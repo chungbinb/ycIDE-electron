@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.35",
+  "version": "0.0.5-beta.36",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -13,6 +13,7 @@
   },
   "main": "./out/main/index.js",
   "scripts": {
+    "predev": "node scripts/ensure-electron.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
@@ -45,7 +46,8 @@
     "krnln:mapping:check": "node scripts/krnln/generate-command-mapping.mjs --check",
     "krnln:pinyin:generate": "node scripts/krnln/generate-pinyin-table.mjs",
     "libraries:package": "node scripts/package-libraries.mjs",
-    "package:win": "electron-vite build && electron-builder --win",
+    "prepare:eui:windows": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File lib/eui/prepare-portable.ps1",
+    "package:win": "npm run prepare:eui:windows && electron-vite build && electron-builder --win",
     "package:win:zip": "npm run package:win && node scripts/package-win-zip.mjs",
     "package:win:signed": "node scripts/security/package-win-signed.mjs",
     "package:mac": "electron-vite build && electron-builder --mac",

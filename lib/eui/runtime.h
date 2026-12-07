@@ -2,6 +2,7 @@
 #include "eui_neo.h"
 #include <GLFW/glfw3.h>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -24,16 +25,39 @@ struct Form {
     bool dark = false, created = false;
     std::vector<Control> controls;
     std::function<void()> onCreated;
+    struct Caption {
+        bool controlBox = true;
+        bool minimize = true, maximize = true, close = true;
+        bool disableMinimize = false, disableMaximize = false, disableClose = false;
+
+        int count() const { return controlBox ? minimize + maximize + close : 0; }
+    } caption;
+    struct Options {
+        int left = 0, top = 0, border = 2, shape = 0, cornerRadius = 20, backgroundColor = 0;
+        int backgroundMode = 0, cursor = 0, startPosition = 0;
+        bool visible = true, disabled = false, movable = true, enterAsTab = false, escClose = false;
+        bool showInTaskbar = true, dragMove = false, topmost = false, keepCaptionActive = false;
+        std::string tag, backgroundImage, iconImage;
+        std::string helpFile;
+        int helpContext = 0;
+        bool f1Help = false;
+
+        bool toolWindow() const { return border == 4 || border == 5; }
+        bool resizable() const { return border == 2 || border == 5; }
+    } options;
     GLFWwindow* handle = nullptr;
     void* nativeWindow = nullptr;
     bool pending = false;
     float windowScale = 1;
     bool modal = false;
     Form* owner = nullptr;
+    void* nativeIcon = nullptr;
+    std::shared_ptr<core::render::ImageStream> iconStream, backgroundStream;
+    int backgroundPixelWidth = 0, backgroundPixelHeight = 0;
 };
 std::vector<Form>& forms();
 void composeForm(std::size_t index, eui::Ui& ui, const eui::Screen& screen);
 [[noreturn]] void fail(const std::string& message);
 bool isOpen(Form& form);
-int outerHeight(int clientHeight);
+int outerHeight(const Form& form);
 }

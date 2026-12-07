@@ -67,7 +67,7 @@ export interface IDESettings {
   aiCustomModels: AICustomModelConfig[]
   /** 插件提供的模型的 API Key：键为「插件ID:提供方ID」（内置 DeepSeek / GLM 仍用上面两个字段） */
   aiProviderApiKeys: Record<string, string>
-  /** 默认编译器（编译器插件提供的编译器 ID）；空 = 自动（优先内置 Zig 编译器）。项目文件里的 Compiler= 优先 */
+  /** 默认编译器的插件贡献 ID。空值按工程目标自动选择，项目文件里的 Compiler= 优先。 */
   compilerId: string
   /** 表格编辑器流程线的渲染后端（渲染后端插件提供的 ID）；空 = 默认（DOM） */
   tableRendererId: string

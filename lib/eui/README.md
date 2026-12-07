@@ -4,23 +4,22 @@
 
 ## 准备与使用
 
-当前仅支持 **Windows x64 宿主与目标**。安装 Visual Studio C++ Build Tools，包含 MSVC x64、Windows SDK、C++ CMake 工具。
+当前支持 **Windows x64 宿主与目标**。Windows x64 发布包包含 EUI-NEO 预编译静态库、头文件、资源和 LLVM-MinGW、CMake、Ninja。解压启动 IDE 后即可创建、预览和构建 EUI 工程，用户机器无需安装 Visual Studio、Windows SDK 或 CMake。
 
 在仓库根目录执行：
 
 ```powershell
-.\lib\eui\prepare-sdk.ps1
-npm run build
-npm run preview
+npm.cmd run prepare:eui:windows
+npm.cmd run dev
 ```
 
-准备脚本下载（或复用独立样例缓存）并校验固定 EUI-NEO v0.6.3 Windows x64 SDK：
+源码运行和 Windows 打包均可复用准备脚本生成的 `lib/eui/portable`。脚本校验固定版本的下载，先构建 EUI-NEO 静态库，再把离线构建所需的文件放入发布目录：
 
 - 上游 commit：`3f951ff1f47e4c9b50cdef59337a62f98c5490a8`。
-- SHA-256：`6c15ed06a3b8cd9a5cbccac302a45a70fb43c68c925d9ecbe711dcc110bfbc8e`。
+- 工具链：LLVM-MinGW 20251104 UCRT、CMake 3.31.12、Ninja 1.13.1。
 - 窗口/渲染后端：GLFW + OpenGL。
 
-SDK 只放在本库的 `sdk` 目录，构建时不联网，也不读取外部源码目录。SDK 和独立 P0 开发目录不随正式 IDE 包发布；缺 SDK/工具链时，向导显示不可用原因。
+首次准备发布包需要联网；此后用户构建应用时使用随包提供的工具与静态库。现有项目的 `Compiler=ycide.eui-msvc` 继续有效，IDE 有便携构建包时优先使用它。开发人员也可通过 `prepare-sdk.ps1` 和本机 MSVC 使用原来的构建方式。
 
 新建 → Windows → 窗口程序 → 选择 EUI → 勾选实验确认，或直接打开 [EUI窗口示例.epp](../../examples/eui-window/EUI窗口示例.epp)。在工具箱选择“EUI自绘控件”，双击控件编辑事件，保存后编译/运行。示例说明见 [项目 README](../../examples/eui-window/README.md)。
 
@@ -33,6 +32,9 @@ SDK 只放在本库的 `sdk` 目录，构建时不联网，也不读取外部源
 - `webview2` 的网页按钮、网页编辑框在 EUI 项目中使用 EUI-NEO 主题控件呈现，不执行原 WebView HTML 模板；浏览框使用真实 WebView2 子窗口，随窗口尺寸/位置/可视/禁止状态更新，并在窗口销毁时由宿主回收。需要系统安装 Microsoft Edge WebView2 Runtime；地址仅接受 `http(s)://` 或 `about:blank`。
 - 主窗口和子窗口使用无原生装饰的承载窗口，标题栏、窗口按钮、边框和客户区由 EUI 自绘；设计器不再套用 Win32 窗口样式。标题栏高度、按钮宽度、字体尺寸及配色来自同一份主题数据。窗口宽/高仍指客户区，原生承载高度额外包含自绘标题栏，控件坐标无需迁移。
 - Windows 保留标题区域拖动/双击最大化、边缘缩放与工作区最大化；自绘按钮支持键盘最小化、最大化/还原、关闭。模态子窗口存在时，父窗口的系统移动/缩放/关闭等操作被阻止。
+- 窗口属性「控制按钮」统一显示或隐藏标题栏按钮。最小化、最大化和关闭各有显示与禁止属性，禁止的图标灰显，相应的 Windows 系统命令也会被拒绝。
+- 属性面板沿用 Win32 的字段和选项配置窗口位置、边框、圆角/椭圆外形、底色、底图与图标，以及可视、禁止、移动、键盘焦点、任务栏和置顶。回车下移焦点用于 EUI 自绘控件。设计器的实际预览会显示窗口并允许交互，便于检查初始隐藏或禁止的窗口。
+- F1 帮助支持在工程中指定本地 `.chm` 或 `.hlp` 文件及主题编号。`.hlp` 需要目标系统仍能运行 WinHelp。自定义窗口类名和自定义鼠标指针仍待接入。
 - `载入 (第二窗口, _启动窗口, 假)` 为非模态载入；标准 `载入` 必须显式第三参数为假。
 - `EUI显示窗口 (“第二窗口”, 真)` 是**异步模态**，立即返回，仅限制主窗口输入；不等同 Win32 同步等待窗口关闭。当前仅支持主窗口作为 owner。
 - `销毁 (第二窗口)` 后可再次载入；主窗口销毁后进程退出。
@@ -81,7 +83,7 @@ EUI置文本 (“标签1”, 脚本组件1.计算表达式 (“total”))
 
 ## 验证与剩余门槛
 
-Windows 实测工具链：MSVC 19.51.36248，Visual Studio 18 BuildTools。相关测试：
+Windows 回归测试：
 
 ```powershell
 npx vitest run tests\unit\euiWindowIntegration.spec.ts tests\unit\pluginPhase2.spec.ts tests\unit\pluginKernel.spec.ts tests\unit\coreLibraryHashes.spec.ts tests\unit\controlCodegenSnapshot.spec.ts

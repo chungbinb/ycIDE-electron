@@ -1,6 +1,8 @@
 #include "runtime.h"
 #include "theme-tokens.h"
 #include "eui/platform.h"
+#include "core/render/image_source.h"
+#include "core/render/image_stream.h"
 #include <algorithm>
 #include <stdexcept>
 #include <iostream>
@@ -10,10 +12,13 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <commctrl.h>
+#include <htmlhelp.h>
 #include <objidl.h>
 #include <propidl.h>
 #include <gdiplus.h>
 #include <cmath>
+#include <cstring>
+#include <filesystem>
 #include <cwchar>
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3native.h>
@@ -45,19 +50,92 @@ bool isOpen(Form& form) {
     form.nativeWindow = nullptr;
     return false;
 }
-int outerHeight(int clientHeight) {
-    return clientHeight + static_cast<int>(titlebarHeight);
+static float captionHeight(const Form& form) {
+    return form.options.border == 0 ? 0 : form.options.toolWindow() ? 22 : titlebarHeight;
+}
+int outerHeight(const Form& form) {
+    return form.height + static_cast<int>(captionHeight(form));
+}
+static int captionCount(const Form& form) {
+    if (form.options.border == 0 || !form.caption.controlBox) return 0;
+    return form.options.toolWindow() ? form.caption.close : form.caption.count();
+}
+static void updateWindowRegion(const Form& form, HWND window) {
+    if (!form.options.shape || IsIconic(window)) return;
+    if (IsZoomed(window)) {
+        SetWindowRgn(window, nullptr, TRUE);
+        return;
+    }
+    RECT bounds{};
+    if (!GetClientRect(window, &bounds)) return;
+    const int diameter = static_cast<int>(std::round(2 * form.options.cornerRadius * form.windowScale));
+    HRGN region = form.options.shape == 2 ? CreateEllipticRgn(0, 0, bounds.right, bounds.bottom) :
+        CreateRoundRectRgn(0, 0, bounds.right, bounds.bottom, diameter, diameter);
+    if (region && !SetWindowRgn(window, region, TRUE)) DeleteObject(region);
+}
+static bool overControl(const Form& form, float x, float y) {
+    return std::any_of(form.controls.begin(), form.controls.end(), [x, y](const Control& item) {
+        return item.visible && item.type != "EuiScript" && x >= item.left && x < item.left + item.width &&
+            y >= item.top && y < item.top + item.height;
+    });
 }
 static bool handleNativeControlMessage(Form& form, UINT message, WPARAM wparam, LPARAM lparam);
+static void openWindowHelp(const Form& form);
 static LRESULT CALLBACK windowChromeProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam, UINT_PTR id, DWORD_PTR data) {
     auto& form = *reinterpret_cast<Form*>(data);
+    const auto& caption = form.caption;
+    const auto& options = form.options;
     if (handleNativeControlMessage(form, message, wparam, lparam)) return 0;
     if (message == WM_NCCALCSIZE) return 0;
+    if (message == WM_ACTIVATE) app::requestUpdate();
+    if (options.f1Help && (message == WM_HELP || (message == WM_KEYDOWN && wparam == VK_F1))) {
+        if (message == WM_HELP || !(lparam & (1u << 30))) openWindowHelp(form);
+        return 0;
+    }
+    if (message == WM_WINDOWPOSCHANGING && !options.visible) {
+        reinterpret_cast<WINDOWPOS*>(lparam)->flags &= ~SWP_SHOWWINDOW;
+    }
+    if (message == WM_SETCURSOR && LOWORD(lparam) == HTCLIENT && options.cursor != 0) {
+        static const WORD cursors[] = { 32512, 32512, 32515, 32513, 32514, 32651, 32650, 32648, 32646, 32645, 32645, 32644, 32642, 32643, 32649 };
+        if (const auto cursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(cursors[options.cursor]))) {
+            SetCursor(cursor);
+            return TRUE;
+        }
+    }
+    if (message == WM_KEYDOWN && wparam == VK_ESCAPE && options.escClose) {
+        SendMessageW(window, WM_CLOSE, 0, 0);
+        return 0;
+    }
+    if (options.enterAsTab && wparam == VK_RETURN) {
+        if (message == WM_CHAR) return 0;
+        if (message == WM_KEYDOWN || message == WM_KEYUP) {
+            const auto scan = static_cast<LPARAM>(MapVirtualKeyW(VK_TAB, MAPVK_VK_TO_VSC)) << 16;
+            return DefSubclassProc(window, message, VK_TAB, (lparam & ~0x1ff0000) | scan);
+        }
+    }
     if (message == WM_NCHITTEST || message == WM_SYSCOMMAND || message == WM_CLOSE) {
         const bool blocked = std::any_of(forms().begin(), forms().end(), [&](Form& child) {
             return child.owner == &form && child.modal && (child.pending || isOpen(child));
         });
         if (blocked) return message == WM_NCHITTEST ? HTCLIENT : 0;
+    }
+    const auto command = wparam & 0xfff0;
+    if (message == WM_SYSCOMMAND && command == SC_MOVE && !options.movable) return 0;
+    if (message == WM_CLOSE || (message == WM_SYSCOMMAND && command == SC_CLOSE)) {
+        if (!caption.controlBox || !caption.close || caption.disableClose) return 0;
+    }
+    if (message == WM_SYSCOMMAND && command == SC_MINIMIZE &&
+        (!caption.controlBox || !caption.minimize || caption.disableMinimize || options.toolWindow() || !options.border)) return 0;
+    if ((message == WM_SYSCOMMAND && command == SC_MAXIMIZE) || (message == WM_NCLBUTTONDBLCLK && wparam == HTCAPTION)) {
+        if (!caption.controlBox || !caption.maximize || caption.disableMaximize || options.toolWindow() || !options.border) return 0;
+    }
+    if (message == WM_LBUTTONDOWN && options.movable && options.dragMove) {
+        const float x = GET_X_LPARAM(lparam) / form.windowScale, y = GET_Y_LPARAM(lparam) / form.windowScale - captionHeight(form);
+        if (y >= 0 && !overControl(form, x, y)) {
+            ReleaseCapture();
+            SendMessageW(window, WM_SYSCOMMAND, SC_MOVE | HTCAPTION, 0);
+            return 0;
+        }
     }
     if (message == WM_NCHITTEST) {
         RECT bounds{};
@@ -66,7 +144,7 @@ static LRESULT CALLBACK windowChromeProc(HWND window, UINT message, WPARAM wpara
         const int y = GET_Y_LPARAM(lparam) - bounds.top;
         const int width = bounds.right - bounds.left, height = bounds.bottom - bounds.top;
         const int grip = static_cast<int>(std::ceil(4 * form.windowScale));
-        if (!IsZoomed(window)) {
+        if (options.resizable() && !IsZoomed(window)) {
             const bool left = x < grip, right = x >= width - grip, top = y < grip, bottom = y >= height - grip;
             if (top && left) return HTTOPLEFT;
             if (top && right) return HTTOPRIGHT;
@@ -77,7 +155,7 @@ static LRESULT CALLBACK windowChromeProc(HWND window, UINT message, WPARAM wpara
             if (top) return HTTOP;
             if (bottom) return HTBOTTOM;
         }
-        if (y < titlebarHeight * form.windowScale && x < width - 3 * captionButtonWidth * form.windowScale) return HTCAPTION;
+        if (options.movable && y < captionHeight(form) * form.windowScale && x < width - captionCount(form) * captionButtonWidth * form.windowScale) return HTCAPTION;
         return HTCLIENT;
     }
     if (message == WM_GETMINMAXINFO) {
@@ -88,12 +166,21 @@ static LRESULT CALLBACK windowChromeProc(HWND window, UINT message, WPARAM wpara
             limits.ptMaxPosition = {monitor.rcWork.left - monitor.rcMonitor.left, monitor.rcWork.top - monitor.rcMonitor.top};
             limits.ptMaxSize = {monitor.rcWork.right - monitor.rcWork.left, monitor.rcWork.bottom - monitor.rcWork.top};
         }
-        limits.ptMinTrackSize = {static_cast<LONG>((3 * captionButtonWidth + 48) * form.windowScale), static_cast<LONG>((titlebarHeight + 32) * form.windowScale)};
+        limits.ptMinTrackSize = {static_cast<LONG>((captionCount(form) * captionButtonWidth + 48) * form.windowScale), static_cast<LONG>((captionHeight(form) + 32) * form.windowScale)};
+        return result;
+    }
+    if (message == WM_SIZE && options.shape) {
+        const auto result = DefSubclassProc(window, message, wparam, lparam);
+        updateWindowRegion(form, window);
         return result;
     }
     if (message == WM_NCDESTROY) {
         RemoveWindowSubclass(window, windowChromeProc, id);
         if (form.nativeWindow == window) {
+            if (form.nativeIcon) DestroyIcon(static_cast<HICON>(form.nativeIcon));
+            form.nativeIcon = nullptr;
+            form.iconStream.reset();
+            form.backgroundStream.reset();
             for (auto& item : form.controls) {
                 if (item.dispose) item.dispose();
                 if (item.nativeBitmap) DeleteObject(static_cast<HBITMAP>(item.nativeBitmap));
@@ -106,6 +193,34 @@ static LRESULT CALLBACK windowChromeProc(HWND window, UINT message, WPARAM wpara
     }
     return DefSubclassProc(window, message, wparam, lparam);
 }
+static void updateCaptionStyle(const Form& form) {
+    const auto window = static_cast<HWND>(form.nativeWindow);
+    const auto& caption = form.caption;
+    auto style = GetWindowLongPtrW(window, GWL_STYLE) & ~(WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME);
+    if (form.options.resizable()) style |= WS_THICKFRAME;
+    if (caption.controlBox && form.options.border) {
+        style |= WS_SYSMENU;
+        if (!form.options.toolWindow() && caption.minimize && !caption.disableMinimize) style |= WS_MINIMIZEBOX;
+        if (!form.options.toolWindow() && caption.maximize && !caption.disableMaximize) style |= WS_MAXIMIZEBOX;
+    }
+    SetLastError(0);
+    if (!SetWindowLongPtrW(window, GWL_STYLE, style) && GetLastError()) fail("Cannot update EUI window style");
+    if (!SetWindowPos(window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)) fail("Cannot update EUI window frame");
+    const auto menu = caption.controlBox && form.options.border ? GetSystemMenu(window, FALSE) : nullptr;
+    if (menu) {
+        EnableMenuItem(menu, SC_CLOSE, MF_BYCOMMAND | (caption.close && !caption.disableClose ? MF_ENABLED : MF_GRAYED));
+    }
+}
+static void applyWindowPresentation(const Form& form) {
+    const auto window = static_cast<HWND>(form.nativeWindow);
+    auto style = GetWindowLongPtrW(window, GWL_EXSTYLE) & ~(WS_EX_APPWINDOW | WS_EX_TOOLWINDOW);
+    style |= form.options.showInTaskbar && !form.options.toolWindow() ? WS_EX_APPWINDOW : WS_EX_TOOLWINDOW;
+    SetWindowLongPtrW(window, GWL_EXSTYLE, style);
+    SetWindowPos(window, form.options.topmost ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+        SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED);
+    EnableWindow(window, !form.options.disabled);
+}
+static void initializeWindowIcon(Form& form);
 static void initializeChrome(Form& form) {
     const auto window = static_cast<HWND>(form.nativeWindow);
     if (GetPropW(window, L"ycIDE.EUI.form") == &form) return;
@@ -115,11 +230,20 @@ static void initializeChrome(Form& form) {
         !SetWindowSubclass(window, windowChromeProc, 1, reinterpret_cast<DWORD_PTR>(&form))) fail("Cannot register EUI window chrome");
     // Child windows have no decorated option in the SDK; change them before their first visible frame.
     glfwSetWindowAttrib(form.handle, GLFW_DECORATED, GLFW_FALSE);
-    SetLastError(0);
-    const auto style = (GetWindowLongPtrW(window, GWL_STYLE) & ~WS_CAPTION) | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
-    if (!SetWindowLongPtrW(window, GWL_STYLE, style) && GetLastError()) fail("Cannot remove native EUI window decoration");
-    if (!SetWindowPos(window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)) fail("Cannot update EUI window frame");
+    updateCaptionStyle(form);
     glfwSetWindowSize(form.handle, width, height);
+    applyWindowPresentation(form);
+    if (form.options.startPosition == 0) glfwSetWindowPos(form.handle, form.options.left, form.options.top);
+    if (form.options.startPosition == 1) {
+        MONITORINFO monitor{sizeof(MONITORINFO)};
+        if (GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) {
+            const auto& area = monitor.rcWork;
+            glfwSetWindowPos(form.handle, area.left + (area.right - area.left - width) / 2,
+                area.top + (area.bottom - area.top - height) / 2);
+        }
+    }
+    updateWindowRegion(form, window);
+    initializeWindowIcon(form);
 }
 static Control& control(const char* name) {
     Control* found = nullptr;
@@ -135,6 +259,28 @@ static Form* form(const char* name) {
     for (auto& item : forms()) if (item.name == name) return &item;
     return nullptr;
 }
+static bool* captionProperty(Form::Caption& caption, const std::string& key) {
+    if (key == "controlBox") return &caption.controlBox;
+    if (key == "minimizeButton") return &caption.minimize;
+    if (key == "maximizeButton") return &caption.maximize;
+    if (key == "closeButton") return &caption.close;
+    if (key == "disableMinimizeButton") return &caption.disableMinimize;
+    if (key == "disableMaximizeButton") return &caption.disableMaximize;
+    if (key == "disableCloseButton") return &caption.disableClose;
+    return nullptr;
+}
+static bool* windowFlag(Form::Options& options, const std::string& key) {
+    if (key == "visible") return &options.visible;
+    if (key == "disabled") return &options.disabled;
+    if (key == "movable") return &options.movable;
+    if (key == "enterAsTab") return &options.enterAsTab;
+    if (key == "escClose") return &options.escClose;
+    if (key == "showInTaskbar") return &options.showInTaskbar;
+    if (key == "dragMove") return &options.dragMove;
+    if (key == "topmost") return &options.topmost;
+    if (key == "keepCaptionActive") return &options.keepCaptionActive;
+    return nullptr;
+}
 static std::wstring toWide(const std::string& value) {
     if (value.empty()) return {};
     const int size = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, value.c_str(), -1, nullptr, 0);
@@ -143,6 +289,29 @@ static std::wstring toWide(const std::string& value) {
     if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, value.c_str(), -1, wide.data(), size)) fail("Cannot convert EUI control text");
     wide.pop_back();
     return wide;
+}
+static void openWindowHelp(const Form& form) {
+    std::filesystem::path file;
+    if (form.options.helpFile.empty()) {
+        std::wstring executable(32768, L'\0');
+        const auto length = GetModuleFileNameW(nullptr, executable.data(), static_cast<DWORD>(executable.size()));
+        if (!length || length == executable.size()) return;
+        executable.resize(length);
+        file = std::move(executable);
+        file.replace_extension(L".chm");
+        if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) file.replace_extension(L".hlp");
+    } else {
+        file = toWide(eui::platform::resolveResourcePath(form.options.helpFile));
+    }
+    const auto window = static_cast<HWND>(form.nativeWindow);
+    const auto context = static_cast<DWORD_PTR>(form.options.helpContext);
+    if (file.extension() == L".chm") {
+        static const auto module = LoadLibraryExW(L"hhctrl.ocx", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        static const auto htmlHelp = module ? reinterpret_cast<decltype(&HtmlHelpW)>(GetProcAddress(module, "HtmlHelpW")) : nullptr;
+        if (htmlHelp && htmlHelp(window, file.c_str(), context ? HH_HELP_CONTEXT : HH_DISPLAY_TOC, context)) return;
+    } else if (GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES &&
+        WinHelpW(window, file.c_str(), context ? HELP_CONTEXT : HELP_FINDER, context)) return;
+    MessageBoxW(window, L"无法打开帮助文件。请检查文件和 Windows 帮助查看器。", L"帮助", MB_OK | MB_ICONINFORMATION);
 }
 static std::string toUtf8(const wchar_t* value) {
     if (!value || !*value) return {};
@@ -187,6 +356,84 @@ static void ensureGdiplus() {
     Gdiplus::GdiplusStartupInput input;
     if (Gdiplus::GdiplusStartup(&gdiplusToken, &input, nullptr) != Gdiplus::Ok)
         fail("Cannot initialize GDI+ for the native image control");
+}
+static void initializeWindowIcon(Form& form) {
+    if (form.options.iconImage.empty()) return;
+    const auto path = toWide(eui::platform::resolveResourcePath(form.options.iconImage));
+    ensureGdiplus();
+    HICON icon = nullptr;
+    if (form.options.iconImage.size() >= 4 && form.options.iconImage.substr(form.options.iconImage.size() - 4) == ".ico") {
+        icon = static_cast<HICON>(LoadImageW(nullptr, path.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE));
+    } else {
+        Gdiplus::Bitmap source(path.c_str());
+        if (source.GetLastStatus() != Gdiplus::Ok) fail("Cannot decode EUI window icon: " + form.name);
+        Gdiplus::Bitmap resized(32, 32, PixelFormat32bppARGB);
+        {
+            Gdiplus::Graphics graphics(&resized);
+            graphics.DrawImage(&source, 0, 0, 32, 32);
+        }
+        resized.GetHICON(&icon);
+    }
+    if (!icon) fail("Cannot load EUI window icon: " + form.name);
+    form.nativeIcon = icon;
+    const auto window = static_cast<HWND>(form.nativeWindow);
+    SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
+    SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+    Gdiplus::Bitmap bitmap(icon);
+    auto pixels = std::make_shared<std::vector<std::uint8_t>>(32 * 32 * 4);
+    for (int y = 0; y < 32; ++y) for (int x = 0; x < 32; ++x) {
+        Gdiplus::Color pixel;
+        bitmap.GetPixel(x, y, &pixel);
+        const int offset = (y * 32 + x) * 4;
+        (*pixels)[offset] = pixel.GetR();
+        (*pixels)[offset + 1] = pixel.GetG();
+        (*pixels)[offset + 2] = pixel.GetB();
+        (*pixels)[offset + 3] = pixel.GetA();
+    }
+    form.iconStream = std::make_shared<core::render::ImageStream>();
+    form.iconStream->submit({pixels, 32, 32, 128});
+}
+
+static void composeBackground(Form& form, eui::Ui& ui, float width, float height) {
+    const auto& options = form.options;
+    if (options.backgroundImage.empty() || width <= 0 || height <= 0) return;
+    const auto path = eui::platform::resolveResourcePath(options.backgroundImage);
+    const auto id = form.name + ".backgroundImage";
+    if (options.backgroundMode == 3) {
+        ui.image(id).size(width, height).source(path).stretch().build();
+        return;
+    }
+    const auto image = core::render::image::loadStaticImageFromPath(path, false);
+    if (!image || image->width <= 0 || image->height <= 0) return;
+    if (options.backgroundMode != 1) {
+        const bool centered = options.backgroundMode == 2;
+        ui.image(id).position(centered ? (width - image->width) / 2 : 0, centered ? (height - image->height) / 2 : 0)
+            .size(image->width, image->height).source(path).stretch().build();
+        return;
+    }
+    const auto tileWidth = static_cast<std::uint32_t>(std::clamp(std::ceil(width), 1.0f, 8192.0f));
+    const auto tileHeight = static_cast<std::uint32_t>(std::clamp(std::ceil(height), 1.0f, 8192.0f));
+    if (!form.backgroundStream || form.backgroundPixelWidth != static_cast<int>(tileWidth) || form.backgroundPixelHeight != static_cast<int>(tileHeight)) {
+        const size_t stride = tileWidth * 4;
+        const size_t sourceStride = static_cast<size_t>(image->width) * 4;
+        auto pixels = std::make_shared<std::vector<std::uint8_t>>(stride * tileHeight);
+        for (std::uint32_t y = 0; y < tileHeight; ++y) {
+            auto* row = pixels->data() + stride * y;
+            const auto* source = image->pixels.get() + sourceStride * (y % image->height);
+            auto copied = std::min(stride, sourceStride);
+            std::memcpy(row, source, copied);
+            while (copied < stride) {
+                const auto count = std::min(copied, stride - copied);
+                std::memcpy(row + copied, row, count);
+                copied += count;
+            }
+        }
+        form.backgroundStream = std::make_shared<core::render::ImageStream>();
+        form.backgroundStream->submit({pixels, tileWidth, tileHeight, static_cast<std::uint32_t>(stride)});
+        form.backgroundPixelWidth = static_cast<int>(tileWidth);
+        form.backgroundPixelHeight = static_cast<int>(tileHeight);
+    }
+    ui.image(id).size(width, height).stream(form.backgroundStream).stretch().build();
 }
 static void syncNativeImage(Control& item) {
     if (item.type != "Win32Image" || !item.nativeWindow || !IsWindow(static_cast<HWND>(item.nativeWindow)) ||
@@ -290,7 +537,7 @@ static void composeNativeControl(Form& form, Control& item) {
             SendMessageW(window, BM_SETCHECK, item.checked ? BST_CHECKED : BST_UNCHECKED, 0);
         const float scale = form.windowScale > 0 ? form.windowScale : 1;
         const int left = static_cast<int>(std::round(item.left * scale));
-        const int top = static_cast<int>(std::round((item.top + titlebarHeight) * scale));
+        const int top = static_cast<int>(std::round((item.top + captionHeight(form)) * scale));
         const int width = static_cast<int>(std::round(item.width * scale));
         const int height = static_cast<int>(std::round(item.height * scale));
         if (!SetWindowPos(window, nullptr, left, top, width, height, SWP_NOZORDER | SWP_NOACTIVATE))
@@ -323,7 +570,7 @@ static void composeNativeControl(Form& form, Control& item) {
     }
     const float scale = form.windowScale > 0 ? form.windowScale : 1;
     const int left = static_cast<int>(std::round(item.left * scale));
-    const int top = static_cast<int>(std::round((item.top + titlebarHeight) * scale));
+    const int top = static_cast<int>(std::round((item.top + captionHeight(form)) * scale));
     const int width = static_cast<int>(std::round(item.width * scale));
     const int height = static_cast<int>(std::round(item.height * scale));
     if (!SetWindowPos(window, nullptr, left, top, width, height, SWP_NOZORDER | SWP_NOACTIVATE)) fail("Cannot position WebView2 child window: " + item.name);
@@ -351,38 +598,58 @@ void composeForm(std::size_t index, eui::Ui& ui, const eui::Screen& screen) {
         if (form.onCreated) form.onCreated();
     }
     const auto theme = projectTheme(form.dark);
+    const auto height = captionHeight(form);
+    const auto color = static_cast<COLORREF>(form.options.backgroundColor);
+    const core::Color background = color ? core::Color{GetRValue(color) / 255.0f, GetGValue(color) / 255.0f, GetBValue(color) / 255.0f, 1} : theme.background;
     ui.stack(form.name).size(screen.width, screen.height).content([&] {
-        ui.rect(form.name + ".background").fill().color(theme.background).build();
-        ui.stack(form.name + ".titlebar").size(screen.width, titlebarHeight).clip().content([&] {
+        ui.rect(form.name + ".background").fill().color(background).build();
+        if (height > 0) ui.stack(form.name + ".titlebar").size(screen.width, height).clip().content([&] {
             ui.rect(form.name + ".titlebar.background").fill().color(theme.surface).build();
-            ui.text(form.name + ".title").position(12, 0).size(std::max(0.0f, screen.width - 3 * captionButtonWidth - 24), titlebarHeight)
-                .text(form.title).fontSize(titleFontSize).verticalAlign(core::VerticalAlign::Center).color(theme.text).build();
-            const auto caption = [&](int index, const char* id, const char* label, std::function<void()> action) {
+            auto titleColor = theme.text;
+            if (!form.options.keepCaptionActive && GetActiveWindow() != static_cast<HWND>(form.nativeWindow)) titleColor.a *= 0.6f;
+            const auto& buttons = form.caption;
+            float nextButton = screen.width - captionCount(form) * captionButtonWidth;
+            const bool showIcon = form.iconStream && !form.options.toolWindow();
+            if (showIcon) ui.image(form.name + ".icon").position(12, (height - 16) / 2).size(16, 16).stream(form.iconStream).contain().build();
+            const float titleLeft = showIcon ? 34 : 12;
+            ui.text(form.name + ".title").position(titleLeft, 0).size(std::max(0.0f, nextButton - titleLeft - 12), height)
+                .text(form.title).fontSize(titleFontSize).fontWeight(400).verticalAlign(core::VerticalAlign::Center).color(titleColor).build();
+            const auto caption = [&](bool visible, bool disabled, const char* id, const char* iconPath, const char* label, std::function<void()> action) {
+                if (!buttons.controlBox || !visible) return;
                 auto style = components::ButtonStyle(theme, false);
                 style.normal = theme.surface;
                 style.hover = theme.surfaceHover;
                 style.pressed = theme.surfaceActive;
-                style.text = theme.text;
                 style.shadow.enabled = false;
                 style.border.width = 0;
                 style.radius = 0;
                 style.pressScale = 1;
-                components::button(ui, form.name + id).position(screen.width - (3 - index) * captionButtonWidth, 0)
-                    .size(captionButtonWidth, titlebarHeight).theme(theme, false).style(style).fontSize(titleFontSize)
-                    .text(label).accessibleName(label).onClick([action] { action(); app::requestUpdate(); }).build();
+                const auto key = form.name + id;
+                components::button(ui, key).position(nextButton, 0)
+                    .size(captionButtonWidth, height).theme(theme, false).style(style)
+                    .text("").accessibleName(label).disabled(disabled)
+                    .onClick([action] { action(); app::requestUpdate(); }).build();
+                const auto channel = [](float value) { return std::to_string(static_cast<int>(std::round(value * 255))); };
+                const auto svg = std::string("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><path d=\"")
+                    + iconPath + "\" fill=\"none\" stroke=\"rgb(" + channel(titleColor.r) + "," + channel(titleColor.g) + "," + channel(titleColor.b)
+                    + ")\" stroke-opacity=\"" + std::to_string(titleColor.a * (disabled ? 0.35f : 1.0f)) + "\"/></svg>";
+                ui.svg(key + ".captionIcon").source(svg).position(nextButton + (captionButtonWidth - captionIconSize) / 2, (height - captionIconSize) / 2)
+                    .size(captionIconSize, captionIconSize).build();
+                nextButton += captionButtonWidth;
             };
-            caption(0, ".minimize", "最小化", [&form] { glfwIconifyWindow(form.handle); });
+            caption(!form.options.toolWindow() && buttons.minimize, buttons.disableMinimize, ".minimize", captionIconPaths::minimize, "最小化", [&form] { glfwIconifyWindow(form.handle); });
             const bool maximized = IsZoomed(static_cast<HWND>(form.nativeWindow));
-            caption(1, ".maximize", maximized ? "还原" : "最大化", [&form, maximized] {
-                if (maximized) glfwRestoreWindow(form.handle);
+            caption(!form.options.toolWindow() && buttons.maximize, buttons.disableMaximize, ".maximize", maximized ? captionIconPaths::restore : captionIconPaths::maximize, maximized ? "还原" : "最大化", [&form] {
+                if (IsZoomed(static_cast<HWND>(form.nativeWindow))) glfwRestoreWindow(form.handle);
                 else glfwMaximizeWindow(form.handle);
             });
-            caption(2, ".close", "关闭", [&form] { glfwSetWindowShouldClose(form.handle, GLFW_TRUE); });
-            ui.rect(form.name + ".titlebar.separator").position(0, titlebarHeight - windowBorderWidth)
+            caption(buttons.close, buttons.disableClose, ".close", captionIconPaths::close, "关闭", [&form] { glfwSetWindowShouldClose(form.handle, GLFW_TRUE); });
+            ui.rect(form.name + ".titlebar.separator").position(0, height - windowBorderWidth)
                 .size(screen.width, windowBorderWidth).color(theme.border).build();
         }).build();
-        ui.stack(form.name + ".client").position(0, titlebarHeight)
-            .size(screen.width, std::max(0.0f, screen.height - titlebarHeight)).clip().content([&] {
+        ui.stack(form.name + ".client").position(0, height)
+            .size(screen.width, std::max(0.0f, screen.height - height)).clip().content([&] {
+                composeBackground(form, ui, screen.width, screen.height - height);
                 for (auto& item : form.controls) {
                     if (item.type == "EuiScript") continue;
                     if (item.type == "EuiWebView" || isWin32Control(item)) {
@@ -510,7 +777,7 @@ void composeForm(std::size_t index, eui::Ui& ui, const eui::Screen& screen) {
                     } else fail("Unregistered EUI component: " + item.type);
                 }
         }).build();
-        ui.rect(form.name + ".border").fill().color(core::Color{0, 0, 0, 0}).border(windowBorderWidth, theme.border).build();
+        if (form.options.border) ui.rect(form.name + ".border").fill().color(core::Color{0, 0, 0, 0}).border(windowBorderWidth, theme.border).build();
     }).build();
 }
 }
@@ -552,12 +819,19 @@ extern "C" int eui_GetNumber(const char* name, const char* property) {
     const std::string key(property);
     if (auto* form = yc_eui::form(name)) {
         if (key == "dark") return form->dark;
+        if (const auto enabled = yc_eui::captionProperty(form->caption, key)) return *enabled;
+        if (const auto enabled = yc_eui::windowFlag(form->options, key)) return *enabled;
+        if (key == "left" || key == "top") {
+            int left = form->options.left, top = form->options.top;
+            if (yc_eui::isOpen(*form)) glfwGetWindowPos(form->handle, &left, &top);
+            return key == "left" ? left : top;
+        }
         if (key == "width" || key == "height") {
             int width = form->width, height = form->height;
             if (yc_eui::isOpen(*form)) {
                 glfwGetWindowSize(form->handle, &width, &height);
                 width = static_cast<int>(std::round(width / form->windowScale));
-                height = static_cast<int>(std::round(height / form->windowScale)) - static_cast<int>(yc_eui::titlebarHeight);
+                height = static_cast<int>(std::round(height / form->windowScale)) - static_cast<int>(yc_eui::captionHeight(*form));
             }
             return key == "width" ? width : height;
         }
@@ -581,12 +855,33 @@ extern "C" void eui_SetNumber(const char* name, const char* property, int value)
     const std::string key(property);
     if (auto* form = yc_eui::form(name)) {
         if (key == "dark") form->dark = value != 0;
+        else if (const auto enabled = yc_eui::captionProperty(form->caption, key)) {
+            *enabled = value != 0;
+            if (yc_eui::isOpen(*form)) yc_eui::updateCaptionStyle(*form);
+        }
+        else if (const auto enabled = yc_eui::windowFlag(form->options, key)) {
+            *enabled = value != 0;
+            if (yc_eui::isOpen(*form)) {
+                if (key == "visible") {
+                    if (*enabled) glfwShowWindow(form->handle);
+                    else glfwHideWindow(form->handle);
+                } else if (key == "disabled" || key == "showInTaskbar" || key == "topmost") {
+                    yc_eui::applyWindowPresentation(*form);
+                }
+            }
+        }
+        else if (key == "left" || key == "top") {
+            form->options.left = key == "left" ? value : eui_GetNumber(name, "left");
+            form->options.top = key == "top" ? value : eui_GetNumber(name, "top");
+            form->options.startPosition = 0;
+            if (yc_eui::isOpen(*form)) glfwSetWindowPos(form->handle, form->options.left, form->options.top);
+        }
         else if ((key == "width" || key == "height") && value > 0) {
             form->width = eui_GetNumber(name, "width");
             form->height = eui_GetNumber(name, "height");
             if (key == "width") form->width = value;
             else form->height = value;
-            if (yc_eui::isOpen(*form)) glfwSetWindowSize(form->handle, static_cast<int>(std::round(form->width * form->windowScale)), static_cast<int>(std::round(yc_eui::outerHeight(form->height) * form->windowScale)));
+            if (yc_eui::isOpen(*form)) glfwSetWindowSize(form->handle, static_cast<int>(std::round(form->width * form->windowScale)), static_cast<int>(std::round(yc_eui::outerHeight(*form) * form->windowScale)));
         }
         else yc_eui::fail("Unsupported mutable EUI window property: " + key);
     } else {
@@ -618,4 +913,12 @@ extern "C" void eui_SetNumber(const char* name, const char* property, int value)
         else yc_eui::fail("Unsupported or invalid EUI property: " + key);
     }
     app::requestUpdate();
+}
+extern "C" const char* eui_GetTag(const char* name) {
+    if (const auto form = yc_eui::form(name)) return form->options.tag.c_str();
+    yc_eui::fail("Unknown EUI window for tag");
+}
+extern "C" void eui_SetTag(const char* name, const char* tag) {
+    if (const auto form = yc_eui::form(name)) form->options.tag = tag ? tag : "";
+    else yc_eui::fail("Unknown EUI window for tag");
 }

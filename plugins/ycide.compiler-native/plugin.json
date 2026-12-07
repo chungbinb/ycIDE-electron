@@ -1,0 +1,19 @@
+{
+  "id": "ycide.compiler-native",
+  "displayName": "ycIDE 自研原生编译器",
+  "version": "0.1.0",
+  "publisher": "ycide",
+  "description": "实验性 Windows x64 控制台和 Win32 窗口编译器，直接从易语言生成原生可执行文件。",
+  "builtin": true,
+  "engines": { "ycide": ">=0.0.5" },
+  "runtime": { "type": "none" },
+  "contributes": {
+    "compilers": [
+      {
+        "id": "ycide.native",
+        "displayName": "ycIDE 自研原生编译器（实验）",
+        "targets": ["windows-x64"]
+      }
+    ]
+  }
+}

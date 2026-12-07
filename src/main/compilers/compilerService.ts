@@ -51,7 +51,9 @@ export interface CompilerServiceDeps {
   getLibraryImplementationLanguages(targetPlatform: string): Array<{ library: string; languages: string[] }>
 }
 
-export const DEFAULT_COMPILER_ID = 'ycide.zig'
+export const NATIVE_COMPILER_ID = 'ycide.native'
+export const ZIG_COMPILER_ID = 'ycide.zig'
+export const DEFAULT_COMPILER_ID = NATIVE_COMPILER_ID
 
 /** 读取项目文件（.epp）里「键=值」行的值，没有则返回空字符串 */
 export function readProjectValue(projectDir: string, key: string): string {
@@ -85,16 +87,26 @@ export class CompilerService {
     return collectCompilers(this.deps.getManifests())
   }
 
-  /** 选出项目要用的编译器：项目指定 → 设置默认 → 第一个可用 */
-  pickCompiler(projectDir?: string): CompilerEntry | null {
+  /** 项目指定和用户设置优先。自动选择按原生后端目前支持的目标范围决定。 */
+  pickCompiler(projectDir?: string, arch?: string): CompilerEntry | null {
     const compilers = this.listCompilers()
     if (compilers.length === 0) return null
-    const wanted = [projectDir ? readProjectCompilerId(projectDir) : '', this.deps.getDefaultCompilerId(), DEFAULT_COMPILER_ID]
-    for (const id of wanted) {
+    for (const id of [projectDir ? readProjectCompilerId(projectDir) : '', this.deps.getDefaultCompilerId()]) {
       const hit = id && compilers.find(c => c.id === id)
       if (hit) return hit
     }
-    return compilers[0]
+
+    const output = projectDir ? readProjectValue(projectDir, 'OutputType') : ''
+    const platform = projectDir ? readProjectValue(projectDir, 'Platform').toLowerCase() : ''
+    const supportsNative = !projectDir || (
+      ['Console', 'WindowsConsole'].includes(output) &&
+      ['', 'windows', 'win32', 'x64'].includes(platform) &&
+      (!arch || arch.toLowerCase() === 'x64')
+    )
+    const preferred = supportsNative ? DEFAULT_COMPILER_ID : ZIG_COMPILER_ID
+    return compilers.find(compiler => compiler.id === preferred)
+      ?? compilers.find(compiler => compiler.id !== NATIVE_COMPILER_ID)
+      ?? null
   }
 
   private createBackend(entry: CompilerEntry): CompilerBackend | null {
@@ -128,7 +140,11 @@ export class CompilerService {
   }
 
   async compile(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
-    const entry = this.pickCompiler(request.projectDir)
+    const entry = this.pickCompiler(request.projectDir, request.mode === 'compile' ? request.arch : undefined)
+    const requested = readProjectCompilerId(request.projectDir) || this.deps.getDefaultCompilerId()
+    if (requested === NATIVE_COMPILER_ID && entry?.id !== requested) {
+      return compileError('自研原生编译器当前不可用，请启用插件或更改项目的编译器设置。')
+    }
     if (!entry) return compileError('没有可用的编译器：请在插件管理中启用编译器插件（如内置的 Zig 编译器）。')
     const windowError = this.deps.validateWindowUi?.(request.projectDir, targetPlatform, entry.id)
     if (windowError) return compileError(windowError)
@@ -141,7 +157,7 @@ export class CompilerService {
 
   /** 编译并运行；返回编译结果，成功时同时启动产物 */
   async compileAndRun(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
-    const entry = this.pickCompiler(request.projectDir)
+    const entry = this.pickCompiler(request.projectDir, request.mode === 'compile' ? request.arch : undefined)
     const result = await this.compile(request, targetPlatform)
     if (!result.success || !result.outputFile || !entry) return result
     const backend = this.createBackend(entry)!

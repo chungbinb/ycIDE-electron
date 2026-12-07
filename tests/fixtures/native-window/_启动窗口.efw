@@ -1,0 +1,48 @@
+{
+  "name": "_启动窗口",
+  "title": "自研编译器窗口",
+  "width": 320,
+  "height": 200,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "label",
+      "type": "标签",
+      "name": "标签1",
+      "left": 20,
+      "top": 16,
+      "width": 240,
+      "height": 24,
+      "text": "Windows 原生窗口",
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "input",
+      "type": "编辑框",
+      "name": "编辑框1",
+      "left": 20,
+      "top": 44,
+      "width": 240,
+      "height": 26,
+      "text": "初始内容",
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "button",
+      "type": "按钮",
+      "name": "按钮1",
+      "left": 20,
+      "top": 86,
+      "width": 96,
+      "height": 30,
+      "text": "运行测试",
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    }
+  ]
+}

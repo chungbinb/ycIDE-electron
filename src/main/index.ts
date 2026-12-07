@@ -14,7 +14,7 @@ import { setRuntimeEnv } from './runtimeEnv'
 import { buildAndRunAndroidProject, shouldRunAsAndroid } from './android-runner'
 import { normalizeRuntimePlatform } from '../shared/platform'
 import { initPluginHost, getPluginService } from './plugins/electronPluginHost'
-import { CompilerService, DEFAULT_COMPILER_ID, readProjectValue, type CompilerEntry, type CompilerBackend } from './compilers/compilerService'
+import { CompilerService, ZIG_COMPILER_ID, NATIVE_COMPILER_ID, readProjectValue, type CompilerEntry, type CompilerBackend } from './compilers/compilerService'
 import { filterWindowUnits, projectWindowUi, resolveWindowProviders, validateProjectWindowUi } from './windowUiService'
 import { collectWindowUiProviders, readWindowUiProject, requireWindowUiProvider } from '../shared/plugin/windowUiProviders'
 import { buildContributionModel } from '../shared/plugin/contributions'
@@ -56,9 +56,47 @@ import { getEProjectImportTarget, importEProjectFile } from './eproject/importSe
 import { initPathGuard, authorizeRoot, validatePath } from './security/pathGuard'
 import { OFFICIAL_STORE_INDEX_KEYS } from './security/signature'
 import { isSafeExternalUrl } from '../shared/urlSafety'
+import { collectOpenFiles, fileOpenArguments } from './fileOpen'
+import { registerWindowsFileAssociations } from './windowsFileAssociations'
 
 const isDev = !app.isPackaged
 const runtimePlatform = normalizeRuntimePlatform(process.platform)
+const startupFiles = fileOpenArguments(process.argv.slice(process.defaultApp ? 2 : 1), process.cwd())
+const primaryInstance = app.requestSingleInstanceLock({ files: startupFiles })
+const pendingExternalFiles: string[] = []
+let externalOpenWindow: BrowserWindow | undefined
+let workbenchReady = false
+
+function enqueueExternalFiles(values: unknown, fromDrop = false): void {
+  const files = collectOpenFiles(values, fromDrop)
+  if (!files.length) return
+  pendingExternalFiles.push(...files)
+  if (externalOpenWindow && !externalOpenWindow.isDestroyed()) {
+    externalOpenWindow.webContents.send('file:externalOpenPending')
+  }
+}
+
+if (!primaryInstance) {
+  app.exit(0)
+} else {
+  enqueueExternalFiles(startupFiles)
+  app.on('open-file', (event, file) => {
+    event.preventDefault()
+    enqueueExternalFiles([file])
+    if (workbenchReady && !externalOpenWindow) createWindow()
+  })
+  app.on('second-instance', (_event, commandLine, workingDirectory, additionalData) => {
+    const files = (additionalData as { files?: unknown } | undefined)?.files
+    enqueueExternalFiles(files ?? fileOpenArguments(commandLine.slice(1), workingDirectory))
+    if (!workbenchReady) return
+    if (!externalOpenWindow) createWindow()
+    else {
+      if (externalOpenWindow.isMinimized()) externalOpenWindow.restore()
+      externalOpenWindow.show()
+      externalOpenWindow.focus()
+    }
+  })
+}
 
 // ── 关于窗口的版本信息收集 ──
 export interface AboutInfo {
@@ -1004,6 +1042,10 @@ function createWindow(): void {
       nodeIntegration: false
     }
   })
+  externalOpenWindow = mainWindow
+  mainWindow.on('closed', () => {
+    if (externalOpenWindow === mainWindow) externalOpenWindow = undefined
+  })
 
   if (windowIconPath) {
     mainWindow.setIcon(windowIconPath)
@@ -1171,10 +1213,20 @@ const builtinWindowCompiler = (entry: CompilerEntry): CompilerBackend => ({
 const compilerService = new CompilerService({
   getManifests: () => getPluginService()?.getState().manifests ?? [],
   builtinBackends: {
-    [DEFAULT_COMPILER_ID]: builtinWindowCompiler,
+    [ZIG_COMPILER_ID]: builtinWindowCompiler,
     'ycide.eui-msvc': builtinWindowCompiler,
+    [NATIVE_COMPILER_ID]: entry => ({
+      id: entry.id,
+      displayName: entry.displayName,
+      build: ({ editorFiles, ...options }) => compileViaWorker({ ...options, backend: 'native' }, editorFiles),
+      run: async outputFile => runExecutable(outputFile),
+      stop: async () => stopExecutable(),
+      isRunning: async () => isRunning(),
+      continueDebug: async () => false,
+    }),
   },
   validateWindowUi: (projectDir, target, compilerId) => {
+    if (compilerId === NATIVE_COMPILER_ID) return null // Native build validates its Win32 provider and supported controls.
     if (readProjectValue(projectDir, 'OutputType') !== 'WindowsApp') return null
     if (/^(android|ios|harmony)/.test(readProjectValue(projectDir, 'Platform'))) return null
     try {
@@ -1221,20 +1273,22 @@ function broadcastCompilerOutput(msg: { type: 'info' | 'warning' | 'error' | 'su
 
 /** 当前默认要用的编译器是不是内置 Zig（只有它需要预热编译缓存） */
 function usesBuiltinZig(): boolean {
-  return compilerService.pickCompiler()?.id === DEFAULT_COMPILER_ID
+  return compilerService.pickCompiler()?.id === ZIG_COMPILER_ID
 }
 
 /** 预热状态：内置 Zig 走真实预热；用其他编译器时直接就绪；没有编译器时提示安装 */
-function getEffectiveWarmupState(): ReturnType<typeof getWarmupState> {
-  const picked = compilerService.pickCompiler()
+function getEffectiveWarmupState(projectDir?: string): ReturnType<typeof getWarmupState> {
+  const picked = compilerService.pickCompiler(projectDir)
   if (!picked) return { phase: 'no-compiler', message: '没有可用的编译器：请在插件管理中启用编译器插件。' }
-  if (picked.id !== DEFAULT_COMPILER_ID) return { phase: 'ready', message: '' }
+  if (picked.id !== ZIG_COMPILER_ID) return { phase: 'ready', message: '' }
+  if (projectDir && getWarmupState().phase === 'idle') void ensureCompilerWarm(findZigCompiler())
   return getWarmupState()
 }
 
-app.whenReady().then(() => {
+if (primaryInstance) void app.whenReady().then(() => {
   if (process.platform === 'win32') {
     app.setAppUserModelId('com.ycide.app')
+    if (app.isPackaged) registerWindowsFileAssociations(process.execPath)
   }
 
   // 存量明文 API Key 一次性升级为密文（仅在真检测到明文时重写，避免每次启动 churn）。
@@ -1263,7 +1317,8 @@ app.whenReady().then(() => {
   })
 
   // 预热状态推送给渲染进程（禁用运行/编译按钮 + 状态栏进度）
-  onWarmupStateChange((state) => {
+  onWarmupStateChange(() => {
+    const state = getEffectiveWarmupState()
     BrowserWindow.getAllWindows().forEach(w => w.webContents.send('compiler:warmupState', state))
   })
 
@@ -1328,6 +1383,18 @@ app.whenReady().then(() => {
     ],
     join(app.getPath('userData'), 'authorized-roots.json'),
   )
+  const fromWorkbench = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
+    event.sender === externalOpenWindow?.webContents && event.senderFrame === event.sender.mainFrame
+  ipcMain.on('file:externalDrop', (event, files: unknown) => {
+    if (fromWorkbench(event)) enqueueExternalFiles(files, true)
+  })
+  ipcMain.handle('file:takeExternalOpenFiles', event => {
+    if (!fromWorkbench(event)) return []
+    const files = [...new Set(pendingExternalFiles.splice(0))]
+    for (const file of files) authorizeRoot(file, 'file')
+    return files.sort((left, right) =>
+      Number(extname(right).toLowerCase() === '.epp') - Number(extname(left).toLowerCase() === '.epp'))
+  })
 
   ensureBuiltinThemeFiles()
   // 插件：解析内置与用户插件、激活 onStartup 插件；插件变化时重建 macOS 原生菜单
@@ -2401,6 +2468,10 @@ app.whenReady().then(() => {
     if (merged.compilerZigPath !== current.compilerZigPath) {
       invalidateWarmup()
       void ensureCompilerWarm(findZigCompiler())
+    } else if (merged.compilerId !== current.compilerId) {
+      if (usesBuiltinZig()) void ensureCompilerWarm(findZigCompiler())
+      const state = getEffectiveWarmupState()
+      BrowserWindow.getAllWindows().forEach(w => w.webContents.send('compiler:warmupState', state))
     }
     return merged
   })
@@ -2435,7 +2506,7 @@ app.whenReady().then(() => {
   })
 
   // 编译环境预热：状态查询 + 主动触发（渲染进程据此禁用运行/编译按钮并显示进度）
-  ipcMain.handle('compiler:warmupState', () => getEffectiveWarmupState())
+  ipcMain.handle('compiler:warmupState', (_event, projectDir?: string) => getEffectiveWarmupState(projectDir))
   ipcMain.handle('compiler:ensureWarm', () => (usesBuiltinZig() ? ensureCompilerWarm(findZigCompiler()) : getEffectiveWarmupState()))
 
   // AI 请求：模型来自插件贡献的 aiProviders（内置 DeepSeek / GLM 也是插件）+ 用户自定义模型；
@@ -3146,7 +3217,7 @@ app.whenReady().then(() => {
     }
     // 内置 Zig 编译器：编译在工作线程完成（不卡界面）；运行 exe 仍在主进程（本就用子进程，不阻塞，且涉及调试交互）。
     const result = await compilerService.compileAndRun(
-      { projectDir, debug: true, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
+      { projectDir, debug: compilerService.pickCompiler(projectDir)?.id !== NATIVE_COMPILER_ID, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
       runtimePlatform,
     )
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })
@@ -3205,6 +3276,7 @@ app.whenReady().then(() => {
   // 启动时自动扫描并加载上次已加载的支持库
   libraryManager.scanAndAutoLoad()
 
+  workbenchReady = true
   createWindow()
 
   // 启动即在后台检查/预热编译环境：热则 1 秒内就绪，冷则边预热边由状态栏提示、

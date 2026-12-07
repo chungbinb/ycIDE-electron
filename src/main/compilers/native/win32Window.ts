@@ -1,0 +1,188 @@
+import type { NativeWindow } from './ir'
+
+interface WindowEmitter {
+  emit: (...bytes: number[]) => void
+  int32: (value: number) => void
+  relative: (label: string | symbol, ...opcode: number[]) => void
+  mark: (label: symbol) => void
+  callImport: (dll: string, name: string) => void
+  loadWide: (value: string, register: 'rax' | 'rdx' | 'r8') => void
+  prologue: () => number
+  frame: (start: number, bytes: number) => void
+}
+
+const INSTANCE = 96
+const HWND = 104
+const WINDOW_CLASS = 112 // WNDCLASSEXW, 80 bytes on x64.
+const MESSAGE = 192 // MSG, 48 bytes on x64.
+const CLIENT_RECT = 240
+const STARTUP_STACK = 264
+const CALLBACK_STACK = 40
+const OVERLAPPED_WINDOW = 0x00cf0000
+const CW_USEDEFAULT = 0x80000000
+const WINDOW_CLASS_NAME = 'ycIDE.NativeWindow'
+
+export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<string>, entry: string, asm: WindowEmitter): void {
+  const { emit, int32, relative, mark, callImport, loadWide, prologue, frame } = asm
+  const wndProc = Symbol()
+  const failure = Symbol()
+  const exit = Symbol()
+  const messageLoop = Symbol()
+  const eventPrefix = `_${window.name}_`
+  const user32 = (name: string): void => callImport('USER32.dll', name)
+
+  function stackAt(offset: number, ...opcode: number[]): void {
+    emit(...opcode, 0x84, 0x24)
+    int32(offset)
+  }
+  function setStack(offset: number, value: number, wide = true): void {
+    stackAt(offset, ...(wide ? [0x48, 0xc7] : [0xc7]))
+    int32(value)
+  }
+  function leaRcx(offset: number): void {
+    emit(0x48, 0x8d, 0x8c, 0x24)
+    int32(offset)
+  }
+  function movEdx(value: number): void {
+    emit(0xba)
+    int32(value)
+  }
+  function callOptional(name: string): void {
+    if (functions.has(name)) relative(name, 0xe8)
+  }
+  function createWindow(className: string, title: string, style: number): void {
+    emit(0x31, 0xc9) // ecx = dwExStyle
+    loadWide(className, 'rdx')
+    loadWide(title, 'r8')
+    emit(0x41, 0xb9)
+    int32(style)
+    stackAt(INSTANCE, 0x48, 0x8b)
+    stackAt(80, 0x48, 0x89)
+    setStack(88, 0) // lpParam
+    user32('CreateWindowExW')
+    emit(0x48, 0x85, 0xc0)
+    relative(failure, 0x0f, 0x84)
+  }
+
+  const start = prologue()
+  emit(0x31, 0xc9)
+  callImport('KERNEL32.dll', 'GetModuleHandleW')
+  stackAt(INSTANCE, 0x48, 0x89)
+  for (let offset = 0; offset < 80; offset += 8) setStack(WINDOW_CLASS + offset, 0)
+  setStack(WINDOW_CLASS, 80)
+  relative(wndProc, 0x48, 0x8d, 0x05) // lea rax, [rip + wndProc]
+  stackAt(WINDOW_CLASS + 8, 0x48, 0x89)
+  stackAt(INSTANCE, 0x48, 0x8b)
+  stackAt(WINDOW_CLASS + 24, 0x48, 0x89)
+  emit(0x31, 0xc9)
+  movEdx(32512) // IDC_ARROW
+  user32('LoadCursorW')
+  stackAt(WINDOW_CLASS + 40, 0x48, 0x89)
+  setStack(WINDOW_CLASS + 48, 6) // COLOR_WINDOW + 1
+  loadWide(WINDOW_CLASS_NAME, 'rax')
+  stackAt(WINDOW_CLASS + 64, 0x48, 0x89)
+  leaRcx(WINDOW_CLASS)
+  user32('RegisterClassExW')
+  emit(0x85, 0xc0)
+  relative(failure, 0x0f, 0x84)
+
+  setStack(CLIENT_RECT, 0)
+  setStack(CLIENT_RECT + 8, window.width, false)
+  setStack(CLIENT_RECT + 12, window.height, false)
+  leaRcx(CLIENT_RECT)
+  movEdx(OVERLAPPED_WINDOW)
+  emit(0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9) // bMenu and dwExStyle = 0
+  user32('AdjustWindowRectEx')
+  emit(0x85, 0xc0)
+  relative(failure, 0x0f, 0x84)
+  setStack(32, CW_USEDEFAULT)
+  setStack(40, CW_USEDEFAULT)
+  stackAt(CLIENT_RECT + 8, 0x8b)
+  stackAt(CLIENT_RECT, 0x2b)
+  stackAt(48, 0x89)
+  stackAt(CLIENT_RECT + 12, 0x8b)
+  stackAt(CLIENT_RECT + 4, 0x2b)
+  stackAt(56, 0x89)
+  setStack(64, 0) // parent
+  setStack(72, 0) // menu
+  createWindow(WINDOW_CLASS_NAME, window.title, OVERLAPPED_WINDOW)
+  stackAt(HWND, 0x48, 0x89)
+
+  for (const [index, control] of window.controls.entries()) {
+    setStack(32, control.x)
+    setStack(40, control.y)
+    setStack(48, control.width)
+    setStack(56, control.height)
+    stackAt(HWND, 0x48, 0x8b)
+    stackAt(64, 0x48, 0x89)
+    setStack(72, index + 1)
+    const style = 0x40000000 | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
+      | (control.className === 'EDIT' ? 0x00810080 : control.className === 'BUTTON' ? 0x00010000 : 0)
+    createWindow(control.className, control.text, style)
+  }
+  callOptional(entry)
+  callOptional(eventPrefix + '创建完毕')
+  emit(0x48, 0x8b, 0x8c, 0x24) // mov rcx, [rsp + HWND]
+  int32(HWND)
+  movEdx(5) // SW_SHOW
+  user32('ShowWindow')
+
+  mark(messageLoop)
+  leaRcx(MESSAGE)
+  emit(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9)
+  user32('GetMessageW')
+  emit(0x85, 0xc0)
+  relative(failure, 0x0f, 0x88) // -1 indicates a message retrieval error.
+  relative(exit, 0x0f, 0x84)
+  leaRcx(MESSAGE)
+  user32('TranslateMessage')
+  leaRcx(MESSAGE)
+  user32('DispatchMessageW')
+  relative(messageLoop, 0xe9)
+  mark(exit)
+  emit(0x31, 0xc9)
+  callImport('KERNEL32.dll', 'ExitProcess')
+  emit(0xcc)
+  mark(failure)
+  emit(0xb9)
+  int32(1)
+  callImport('KERNEL32.dll', 'ExitProcess')
+  emit(0xcc)
+  frame(start, STARTUP_STACK)
+
+  mark(wndProc)
+  const callback = prologue()
+  const destroy = Symbol()
+  const fallback = Symbol()
+  const leave = Symbol()
+  emit(0x83, 0xfa, 2) // WM_DESTROY
+  relative(destroy, 0x0f, 0x84)
+  emit(0x81, 0xfa)
+  int32(0x0111) // WM_COMMAND
+  relative(fallback, 0x0f, 0x85)
+  emit(0x4d, 0x85, 0xc9) // A control notification has a non-null lParam HWND.
+  relative(fallback, 0x0f, 0x84)
+  for (const [index, control] of window.controls.entries()) {
+    const event = `_${control.name}_被单击`
+    if (control.className !== 'BUTTON' || !functions.has(event)) continue
+    const next = Symbol()
+    emit(0x41, 0x81, 0xf8) // BN_CLICKED = 0 (high word); child ID in low word.
+    int32(index + 1)
+    relative(next, 0x0f, 0x85)
+    relative(event, 0xe8)
+    emit(0x31, 0xc0)
+    relative(leave, 0xe9)
+    mark(next)
+  }
+  mark(fallback)
+  user32('DefWindowProcW')
+  relative(leave, 0xe9)
+  mark(destroy)
+  callOptional(eventPrefix + '被销毁')
+  emit(0x31, 0xc9)
+  user32('PostQuitMessage')
+  emit(0x31, 0xc0)
+  mark(leave)
+  emit(0x48, 0x83, 0xc4, CALLBACK_STACK, 0xc3)
+  frame(callback, CALLBACK_STACK)
+}

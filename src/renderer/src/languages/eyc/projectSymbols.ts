@@ -9,6 +9,9 @@ import type { LibWindowUnit } from '../../components/Editor/VisualDesigner'
 import { eycToYiFormat } from '../../components/Editor/eycFormat'
 import { parseLines } from '../../components/Editor/eycBlocks'
 import { windowUnitKey, type WindowControlIdentity } from '../../../../shared/plugin/windowControls'
+import { collectProjectCallables, projectSourcePath, sourcePathKey } from './projectCallables'
+
+const EMPTY_CALLABLES: ReturnType<typeof collectProjectCallables> = { subprograms: [], classes: [] }
 
 export interface ProjectDllParam {
   name: string
@@ -54,7 +57,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
   const [projectConstants, setProjectConstants] = useState<Array<{ name: string; value: string; kind?: 'constant' | 'resource' }>>([])
   const [projectDllCommands, setProjectDllCommands] = useState<ProjectDllCommand[]>([])
   const [projectDataTypes, setProjectDataTypes] = useState<Array<{ name: string; fields: Array<{ name: string; type: string }> }>>([])
-  const [projectClassNames, setProjectClassNames] = useState<Array<{ name: string; methods?: Array<{ name: string; returnType: string; description: string; params: Array<{ name: string; type: string }> }> }>>([])
+  const [projectCallables, setProjectCallables] = useState(EMPTY_CALLABLES)
   const [windowUnits, setWindowUnits] = useState<LibWindowUnit[]>([])
 
   // 从支持库加载窗口组件信息，并在支持库加载后刷新
@@ -406,83 +409,30 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
     return () => { cancelled = true }
   }, [projectDir, debouncedTabs])
 
-  // 收集项目内类名与公开方法（.ecc + 已打开标签页），用于类模块继承补全与成员补全
+  // 以工程文件表为准，未保存的标签页覆盖磁盘源码。
   useEffect(() => {
     let cancelled = false
-
-    type ClassMethodInfo = { name: string; returnType: string; description: string; params: Array<{ name: string; type: string }> }
-
-    const parseClassModules = (content: string, out: Map<string, ClassMethodInfo[]>) => {
-      const lines = content.replace(/\r\n/g, '\n').split('\n')
-      let currentClass = ''
-      let currentMethod: ClassMethodInfo | null = null
-      for (const rawLine of lines) {
-        const t = rawLine.replace(/[\r\t]/g, '').trim()
-        const asmMatch = /^\.程序集\s+(.+)$/.exec(t)
-        if (asmMatch) {
-          currentClass = (asmMatch[1].split(/[,，]/)[0] || '').trim()
-          if (currentClass && !out.has(currentClass)) out.set(currentClass, [])
-          currentMethod = null
-          continue
+    const load = async (): Promise<void> => {
+      try {
+        const files = projectDir ? await window.api.file.readDir(projectDir) as string[] | undefined : []
+        const epp = files?.find(name => /\.epp$/i.test(name))
+        const project = epp && projectDir ? await window.api.project.parseEpp(projectSourcePath(projectDir, epp)) : null
+        if (!projectDir || !project?.files) {
+          if (!cancelled) setProjectCallables(EMPTY_CALLABLES)
+          return
         }
-        const subMatch = /^\.子程序\s+(.+)$/.exec(t)
-        if (subMatch) {
-          const fields = subMatch[1].split(/[,，]/).map(f => f.trim())
-          const subName = fields[0] || ''
-          const isPublic = (fields[2] || '').includes('公开')
-          currentMethod = null
-          if (subName && currentClass && isPublic) {
-            currentMethod = { name: subName, returnType: fields[1] || '', description: fields[3] || '', params: [] }
-            out.get(currentClass)!.push(currentMethod)
-          }
-          continue
-        }
-        const paramMatch = /^\.参数\s+(.+)$/.exec(t)
-        if (paramMatch && currentMethod) {
-          const fields = paramMatch[1].split(/[,，]/).map(f => f.trim())
-          if (fields[0]) currentMethod.params.push({ name: fields[0], type: fields[1] || '' })
-          continue
-        }
-        // 离开声明区（局部变量行不中断参数收集语境，但其后不会再有 .参数）
-        if (t && !t.startsWith('.局部变量')) currentMethod = null
+        const buffers = new Map(debouncedTabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab.value]))
+        const sources = await Promise.all(project.files.filter(file => /\.(eyc|ecc)$/i.test(file.fileName)).map(async file => {
+          const filePath = projectSourcePath(projectDir, file.fileName)
+          const text = buffers.get(sourcePathKey(filePath)) ?? await window.api.project.readFile(filePath).catch(() => null) ?? ''
+          return { filePath, text }
+        }))
+        if (!cancelled) setProjectCallables(collectProjectCallables(sources))
+      } catch {
+        if (!cancelled) setProjectCallables(EMPTY_CALLABLES)
       }
     }
-
-    ;(async () => {
-      if (!projectDir) {
-        if (!cancelled) setProjectClassNames([])
-        return
-      }
-
-      const classMap = new Map<string, Array<{ name: string; returnType: string; description: string; params: Array<{ name: string; type: string }> }>>()
-
-      // 优先使用已打开标签页中的最新内容（含未保存修改）
-      // 注意：类模块标签页的 label 是类名（不带扩展名），必须按 filePath 判断
-      for (const t of debouncedTabs) {
-        const tabFileName = (t.filePath || t.label || '').toLowerCase()
-        if (tabFileName.endsWith('.ecc') && t.value) {
-          parseClassModules(eycToYiFormat(t.value), classMap)
-        }
-      }
-
-      // 读取磁盘上的 .ecc 文件，补齐未打开文件中的类名
-      const openedPaths = new Set(tabs.filter(t => t.filePath).map(t => t.filePath!))
-      const files = await window.api?.file?.readDir(projectDir)
-      if (files) {
-        for (const f of files as string[]) {
-          if (!f.toLowerCase().endsWith('.ecc')) continue
-          const fp = projectDir + '\\' + f
-          if (openedPaths.has(fp)) continue
-          const content = await window.api?.project?.readFile(fp)
-          if (content) parseClassModules(content, classMap)
-        }
-      }
-
-      if (!cancelled) {
-        setProjectClassNames([...classMap].map(([name, methods]) => ({ name, methods })))
-      }
-    })()
-
+    void load()
     return () => { cancelled = true }
   }, [projectDir, debouncedTabs])
 
@@ -598,7 +548,8 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
     projectConstants,
     projectDllCommands,
     projectDataTypes,
-    projectClassNames,
+    projectClassNames: projectCallables.classes,
+    projectSubprograms: projectCallables.subprograms,
     projectWindows,
     activeWindowControls,
     activeWindowControlNames,

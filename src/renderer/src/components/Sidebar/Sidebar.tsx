@@ -8,6 +8,7 @@ import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
 import { filterProjectTree, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
+import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
 import './Sidebar.css'
 
@@ -29,11 +30,6 @@ const MOUSE_POINTER_PICK_OPTIONS = [
   '14.手型',
   '15.自定义型',
 ]
-
-type SidebarTab = 'project' | 'library' | 'property'
-type SidebarTabsPlacement = 'top' | 'bottom'
-
-const SIDEBAR_TABS_PLACEMENT_KEY = 'ycide.sidebar.tabs.placement'
 
 const TREE_ICON_MAP: Record<string, string> = {
   folder: 'folder-closed',
@@ -112,7 +108,6 @@ interface SidebarProps {
   placement?: 'left' | 'right'
   selection?: SelectionTarget
   activeTab: SidebarTab
-  onTabChange: (tab: SidebarTab) => void
   onSelectControl?: (target: SelectionTarget) => void
   onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean) => void
   projectTree?: TreeNode[]
@@ -1904,6 +1899,8 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
                 const borderVal = borderProp ? Number(resolveFormPropValue(borderProp, f)) : 2
                 const borderIsNone = borderVal === 0
                 const controlBoxOn = f.properties?.['控制按钮'] !== false
+                const euiCaptionButtons = ['最大化按钮', '最小化按钮', '关闭按钮']
+                const euiWindow = windowUnit.uiProviders?.includes('ycide.eui.selfdraw')
                 // 外形=圆角矩形(1) 时其下级「圆角半径」可编辑；矩形/椭圆时禁用（椭圆由窗口尺寸决定曲率，无可调半径）
                 const shapeProp = windowUnit.properties.find(p => p.name === '外形')
                 const shapeVal = shapeProp ? Number(resolveFormPropValue(shapeProp, f)) : 0
@@ -1912,12 +1909,16 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
                 return windowUnit.properties.filter(p => !p.isReadOnly).map(p => {
                   const val = resolveFormPropValue(p, f)
                   const isControlBox = p.name === '控制按钮'
+                  const captionButton = euiWindow && p.name.startsWith('禁止') && euiCaptionButtons.includes(p.name.slice(2))
+                    ? p.name.slice(2) : undefined
                   const isSubOfControlBox = p.name === '最大化按钮' || p.name === '最小化按钮'
+                    || (euiWindow && p.name === '关闭按钮') || Boolean(captionButton)
                   const isCornerRadius = p.name === '圆角半径'
                   const isBgMode = p.name === '底图方式'
                   const isSubOption = isSubOfControlBox || isCornerRadius || isBgMode
                   const disabled = (isControlBox && borderIsNone)
                     || (isSubOfControlBox && (borderIsNone || !controlBoxOn))
+                    || (captionButton !== undefined && f.properties?.[captionButton] === false)
                     || (isCornerRadius && shapeVal !== 1)
                     || (isBgMode && !hasBackImage)
                   return (
@@ -2041,7 +2042,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
   )
 }
 
-function Sidebar({ width, onResize, placement = 'left', selection, activeTab, onTabChange, onSelectControl, onPropertyChange, projectTree, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
+function Sidebar({ width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
   const SIDEBAR_MIN_WIDTH = 150
   const SIDEBAR_MAX_WIDTH = 500
   const SIDEBAR_RESIZE_STEP = 16
@@ -2179,15 +2180,6 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
   const [selectedEventIndex, setSelectedEventIndex] = useState('')
   const [existingEventSubs, setExistingEventSubs] = useState<Set<string>>(new Set())
   const [focusedProjectItemId, setFocusedProjectItemId] = useState<string | null>(null)
-  const [tabsPlacement, setTabsPlacement] = useState<SidebarTabsPlacement>(() => {
-    try {
-      const raw = localStorage.getItem(SIDEBAR_TABS_PLACEMENT_KEY)
-      return raw === 'top' ? 'top' : 'bottom'
-    } catch {
-      return 'bottom'
-    }
-  })
-  const [tabsContextMenu, setTabsContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [projectContextMenu, setProjectContextMenu] = useState<{ x: number; y: number; projectDir: string; projectName: string } | null>(null)
   const [nodeContextMenu, setNodeContextMenu] = useState<{ x: number; y: number; nodeId: string; nodeLabel: string; kind: 'category' | 'module' | 'window'; isClassModule: boolean; categoryId: string } | null>(null)
 
@@ -2209,77 +2201,11 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
     return { modifiedFileKeys: keys, aiModifiedFileKeys: aiKeys }
   }, [openTabs])
   const eventSubsCacheRef = useRef<Map<string, Set<string>>>(new Map())
-  const sidebarTabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const sidebarRef = useRef<HTMLElement>(null)
-
-  const sidebarTabs: Array<{ id: SidebarTab; label: string }> = [
-    { id: 'library', label: '支持库' },
-    { id: 'project', label: '项目' },
-    { id: 'property', label: '属性' },
-  ]
-
-  const handleSidebarTabKeyDown = useCallback((event: React.KeyboardEvent<HTMLButtonElement>, tabId: SidebarTab) => {
-    const currentIndex = sidebarTabs.findIndex(tab => tab.id === tabId)
-    if (currentIndex < 0) return
-
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      const nextIndex = (currentIndex + 1) % sidebarTabs.length
-      onTabChange(sidebarTabs[nextIndex].id)
-      sidebarTabRefs.current[nextIndex]?.focus()
-      return
-    }
-
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      const prevIndex = (currentIndex - 1 + sidebarTabs.length) % sidebarTabs.length
-      onTabChange(sidebarTabs[prevIndex].id)
-      sidebarTabRefs.current[prevIndex]?.focus()
-      return
-    }
-
-    if (event.key === 'Home') {
-      event.preventDefault()
-      onTabChange(sidebarTabs[0].id)
-      sidebarTabRefs.current[0]?.focus()
-      return
-    }
-
-    if (event.key === 'End') {
-      event.preventDefault()
-      const lastIndex = sidebarTabs.length - 1
-      onTabChange(sidebarTabs[lastIndex].id)
-      sidebarTabRefs.current[lastIndex]?.focus()
-    }
-  }, [onTabChange, sidebarTabs])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SIDEBAR_TABS_PLACEMENT_KEY, tabsPlacement)
-    } catch {
-      // ignore
-    }
-  }, [tabsPlacement])
 
   useEffect(() => {
     sidebarRef.current?.style.setProperty('--sidebar-width', `${width}px`)
   }, [width])
-
-  useEffect(() => {
-    if (!tabsContextMenu) return
-    const close = (): void => setTabsContextMenu(null)
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') close()
-    }
-    window.addEventListener('click', close)
-    window.addEventListener('contextmenu', close)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('click', close)
-      window.removeEventListener('contextmenu', close)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [tabsContextMenu])
 
   useEffect(() => {
     if (!projectContextMenu) return
@@ -2312,19 +2238,6 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [nodeContextMenu])
-
-  const handleTabsContextMenu = useCallback((event: React.MouseEvent<HTMLElement>) => {
-    event.preventDefault()
-    event.stopPropagation()
-    const menuWidth = 220
-    const menuX = Math.min(event.clientX, window.innerWidth - menuWidth - 8)
-    setTabsContextMenu({ x: Math.max(0, menuX), y: event.clientY })
-  }, [])
-
-  const toggleTabsPlacementFromMenu = useCallback(() => {
-    setTabsPlacement(prev => (prev === 'top' ? 'bottom' : 'top'))
-    setTabsContextMenu(null)
-  }, [])
 
   const handleProjectContextMenu = useCallback((event: React.MouseEvent<HTMLElement>, targetProjectDir: string, targetProjectName: string) => {
     const menuWidth = 260
@@ -2365,36 +2278,6 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
     }
     setNodeContextMenu(null)
   }, [nodeContextMenu, onProjectNodeAction])
-
-  const tabsNode = (
-    <div
-      className={`sidebar-tabs ${tabsPlacement === 'top' ? 'sidebar-tabs-top' : 'sidebar-tabs-bottom'}`}
-      role="tablist"
-      aria-label="侧边栏面板"
-      onContextMenu={handleTabsContextMenu}
-    >
-      {sidebarTabs.map((tab, index) => (
-        <button
-          key={tab.id}
-          ref={(element) => { sidebarTabRefs.current[index] = element }}
-          id={`sidebar-tab-${tab.id}`}
-          className={`sidebar-tab ${activeTab === tab.id ? 'active' : ''}`}
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          tabIndex={activeTab === tab.id ? 0 : -1}
-          onClick={() => onTabChange(tab.id)}
-          onKeyDown={(event) => handleSidebarTabKeyDown(event, tab.id)}
-          onContextMenu={handleTabsContextMenu}
-        >{tab.label}</button>
-      ))}
-    </div>
-  )
-
-  const headerNode = (
-    <div className="sidebar-header">
-      <span>{tabTitle}</span>
-    </div>
-  )
 
   // 读取当前窗口对应 .eyc，解析已存在的 .子程序 名称
   useEffect(() => {
@@ -2474,9 +2357,8 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
   }, [activeTab, projectTree])
 
   return (
-    <aside ref={sidebarRef} className={`sidebar ${placement === 'right' ? 'sidebar-right' : ''}`} role="complementary" aria-label="项目导航">
-      {headerNode}
-      {tabsPlacement === 'top' && tabsNode}
+    <aside id="workbench-side-panel" ref={sidebarRef} className={`sidebar ${placement === 'right' ? 'sidebar-right' : ''}`} aria-labelledby="workbench-side-panel-title">
+      <div className="sidebar-header" id="workbench-side-panel-title">{tabTitle}</div>
       <div className="sidebar-content">
         {activeTab === 'project' && (
           <div id="sidebar-panel-project">
@@ -2590,28 +2472,6 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
               </>
             )}
           </select>
-        </div>
-      )}
-      {tabsPlacement === 'bottom' && tabsNode}
-      {tabsContextMenu && (
-        <div
-          className="sidebar-tabs-context-menu"
-          ref={(element) => setCssVars(element, {
-            '--sidebar-menu-x': `${tabsContextMenu.x}px`,
-            '--sidebar-menu-y': `${tabsContextMenu.y}px`,
-          })}
-          role="menu"
-          onClick={(e) => e.stopPropagation()}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <button
-            type="button"
-            role="menuitem"
-            className="sidebar-tabs-context-menu-item"
-            onClick={toggleTabsPlacementFromMenu}
-          >
-            {tabsPlacement === 'top' ? '将“支持库/项目/属性”按钮移到底部' : '将“支持库/项目/属性”按钮移到顶部'}
-          </button>
         </div>
       )}
       {projectContextMenu && (

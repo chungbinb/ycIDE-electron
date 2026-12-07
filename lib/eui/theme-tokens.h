@@ -3,8 +3,15 @@
 namespace yc_eui {
 inline constexpr float titlebarHeight = 36.0000000000f;
 inline constexpr float captionButtonWidth = 72.0000000000f;
+inline constexpr float captionIconSize = 12.0000000000f;
 inline constexpr float titleFontSize = 14.0000000000f;
 inline constexpr float windowBorderWidth = 1.0000000000f;
+namespace captionIconPaths {
+inline constexpr char minimize[] = "M1 6h10";
+inline constexpr char maximize[] = "M1 1h10v10H1z";
+inline constexpr char restore[] = "M3 3V1h8v8H9 M1 3h8v8H1z";
+inline constexpr char close[] = "m1 1 10 10 M11 1 1 11";
+}
 inline auto projectTheme(bool dark) {
     auto tokens = dark ? components::theme::dark() : components::theme::light();
     tokens.background = dark ? core::Color{0.1000000000f,0.1000000000f,0.1200000000f,1.0000000000f} : core::Color{0.9500000000f,0.9500000000f,0.9700000000f,1.0000000000f};

@@ -25,6 +25,7 @@ export interface CompileMessage {
 // 编译选项
 export interface CompileOptions {
   projectDir: string
+  backend?: 'native'
   debug?: boolean
   arch?: string                    // 目标架构（优先于 .epp 中的 platform）
   mode?: 'compile' | 'run'         // compile: 按 .epp 目标平台；run: 按宿主平台
@@ -906,7 +907,7 @@ export function findZigCompiler(): string | null {
 }
 
 // 解析 .epp 项目文件
-function parseEppFile(eppPath: string): ProjectInfo | null {
+export function parseEppFile(eppPath: string): ProjectInfo | null {
   if (!existsSync(eppPath)) return null
   const content = readFileSync(eppPath, 'utf-8')
   const lines = content.split('\n').map(l => l.trim())
@@ -1540,10 +1541,7 @@ function loadCompileProtocols(): LoadedCompileProtocols {
           controls.push(...parsedControls)
           controlMembers.push(...parsedMembers)
           controlMethods.push(...parsedMethods)
-          sendMessage({
-            type: 'info',
-            text: `已加载支持库编译协议: ${basename(p)} (事件 ${parsedEvents.length} / 命令 ${parsedCommands.length} / 控件 ${parsedControls.length} / 成员 ${parsedMembers.length} / 方法 ${parsedMethods.length})`
-          })
+          compileLogRaw(`已加载支持库编译协议: ${basename(p)} (事件 ${parsedEvents.length} / 命令 ${parsedCommands.length} / 控件 ${parsedControls.length} / 成员 ${parsedMembers.length} / 方法 ${parsedMethods.length})`)
           break
         }
       } catch {
@@ -10487,7 +10485,7 @@ function generateEuiUserSources(project: ProjectInfo, forms: EuiFormInput[], tem
     try {
       const code = transpileEycContent(content, file.fileName, metadata.globals, metadata.constants, metadata.resources, constants, metadata.subprograms, metadata.dataTypes, metadata.dllCommands, false, {}, 'windows')
       const output = join(temp, `source-${sources.length}.cpp`)
-      writeFileSync(output, code, 'utf8')
+      writeFileSync(output, `extern "C" const char* eui_GetTag(const char*);\nextern "C" void eui_SetTag(const char*, const char*);\n${code}`, 'utf8')
       sources.push(output)
     } finally { currentTranspileWindowName = '' }
   }
@@ -10582,6 +10580,8 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       : (normalizeTargetArch(options.arch)
         || normalizeTargetArch(project.platform)
         || (targetPlatform === 'macos' ? 'arm64' : 'x64'))
+    sendMessage({ type: 'info', text: `构建模式: ${buildMode === 'run' ? '运行(宿主平台)' : '编译(项目平台)'}` })
+    sendMessage({ type: 'info', text: `目标平台: ${targetPlatform}, 目标架构: ${targetArch}` })
 
     if (project.outputType === 'WindowsApp' && project.uiProvider === EUI_WINDOW_UI_PROVIDER) {
       if (projectPlatform !== 'windows' || targetPlatform !== 'windows' || targetArch !== 'x64') throw new Error('EUI 当前只支持 Windows x64 项目及本机运行，不会自动改目标平台')
@@ -10589,8 +10589,12 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       if (Object.values(options.breakpoints || {}).some(points => points.length)) throw new Error('EUI 实验后端尚未支持断点调试，请清除断点后普通运行')
       const built = await buildEuiProject(project, getAppDirectory(), libraryManager.getAllWindowUnits('windows'),
         (forms, temp) => generateEuiUserSources(project, forms, temp, editorFiles, !!options.previewWindow),
-        sendMessage, editorFiles, options.previewWindow)
-      finishCompileLog('EUI / MSVC 构建成功')
+        sendMessage, compileLogRaw, editorFiles, options.previewWindow)
+      built.elapsedMs = Date.now() - startTime
+      sendMessage({ type: 'success', text: `编译成功 (${formatElapsedDuration(built.elapsedMs)})` })
+      sendMessage({ type: 'info', text: `输出文件: ${built.outputFile}` })
+      const logPath = finishCompileLog('成功（EUI 编译并链接）')
+      if (logPath) sendMessage({ type: 'info', text: `编译诊断日志: ${logPath}` })
       return built
     }
     if (project.outputType === 'WindowsApp' && project.uiProvider && project.uiProvider !== LEGACY_WINDOW_UI_PROVIDER) {
@@ -10602,8 +10606,6 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     if (buildMode === 'compile' && !projectPlatform) {
       sendMessage({ type: 'warning', text: `警告: .epp 的 Platform 非法或缺失，已回退为宿主平台 ${targetPlatform}` })
     }
-    sendMessage({ type: 'info', text: `构建模式: ${buildMode === 'run' ? '运行(宿主平台)' : '编译(项目平台)'}` })
-    sendMessage({ type: 'info', text: `目标平台: ${targetPlatform}, 目标架构: ${targetArch}` })
 
     // 查找编译器
     const zigPath = findZigCompiler()
@@ -10959,10 +10961,7 @@ export function runExecutable(exePath: string): boolean {
   // 如果已有程序在运行，先停止
   stopExecutable()
 
-  sendMessage({ type: 'info', text: '' })
-  sendMessage({ type: 'info', text: '==========================================' })
   sendMessage({ type: 'info', text: '正在运行程序...' })
-  sendMessage({ type: 'info', text: '==========================================' })
 
   const workDir = dirname(exePath)
   const debugCmdFile = join(workDir, '.ycdbg_cmd')

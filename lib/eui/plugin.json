@@ -8,12 +8,12 @@
   "runtime": { "type": "none" },
   "dependencies": { "ycide.krnln": "*" },
   "targets": ["windows-x64"],
-  "description": "EUI-NEO v0.6.3 自绘窗口，当前仅 Windows x64 实验接入；需要本地 MSVC、CMake 和已准备的 SDK，系统读屏桥接尚未实现。",
+  "description": "EUI-NEO v0.6.3 自绘窗口。Windows x64 发布包内置离线构建工具，系统读屏桥接尚未实现。",
   "contributes": {
     "libraries": [{ "name": "eui" }],
     "compilers": [{
       "id": "ycide.eui-msvc",
-      "displayName": "EUI / MSVC（实验）",
+      "displayName": "EUI Windows x64（实验）",
       "targets": ["windows-x64"],
       "acceptsImplementations": ["cpp", "c"]
     }],

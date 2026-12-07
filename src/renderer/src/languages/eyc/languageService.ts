@@ -16,6 +16,7 @@ export const EMPTY_PROJECT_SYMBOLS: EycProjectSymbols = {
   projectDllCommands: EMPTY_ARRAY,
   projectDataTypes: EMPTY_ARRAY,
   projectClassNames: EMPTY_ARRAY,
+  projectSubprograms: EMPTY_ARRAY,
   projectWindows: EMPTY_ARRAY,
   activeWindowControls: EMPTY_ARRAY,
   activeWindowControlNames: EMPTY_ARRAY,

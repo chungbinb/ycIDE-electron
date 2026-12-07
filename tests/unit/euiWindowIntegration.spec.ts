@@ -159,7 +159,7 @@ describe('window UI provider integration', () => {
       'Compiler=ycide.eui-msvc', 'File=EFW|_启动窗口.efw|1', 'File=EYC|_启动窗口.eyc|0',
     ].join('\n'))
     writeFileSync(join(dir, '_启动窗口.efw'), JSON.stringify({
-      name: '_启动窗口', title: 'EUI integration', width: 640, height: 480, sourceFile: '_启动窗口.eyc',
+      name: '_启动窗口', title: 'EUI integration', width: 640, height: 480, sourceFile: '_启动窗口.eyc', properties: { 标记: '窗口标记' },
       controls: [
         { id: 'name', name: '编辑框1', type: 'EUI编辑框', typeId: 'EuiInput', libraryId: 'eui', left: 20, top: 20, width: 240, height: 44, text: '真实输入' },
         { id: 'label', name: '标签1', type: 'EUI标签', typeId: 'EuiLabel', libraryId: 'eui', left: 20, top: 80, width: 300, height: 36, text: '初始文本' },
@@ -183,6 +183,9 @@ describe('window UI provider integration', () => {
     }))
     writeFileSync(join(dir, '_启动窗口.eyc'), [
       '.版本 2', '.程序集 窗口程序集_启动窗口', '', '.子程序 __启动窗口_创建完毕',
+      '.如果真 (_启动窗口.标记 ≠ “窗口标记”)', '    返回 ()', '.如果真结束',
+      '_启动窗口.标记 ＝ “已更新”',
+      '.如果真 (_启动窗口.标记 ≠ “已更新”)', '    返回 ()', '.如果真结束',
       '标签1.标题 ＝ 编辑框1.内容',
       '库内按钮1.标题 ＝ “ok”', '外库按钮1.标题 ＝ “ok”',
       '选择框1.选中 ＝ 真', '滑块条1.位置 ＝ 6', '进度条1.位置 ＝ 4', '浏览框1.地址 ＝ “about:blank”',
@@ -196,6 +199,10 @@ describe('window UI provider integration', () => {
     setCompilerHost({ emitOutput: message => messages.push(message.text), requestFocusIdeWindow: () => {}, notifyProcessExit: () => {}, openPathExternally: async () => '' })
     const result = await compileProject({ projectDir: dir, mode: 'compile' })
     expect(result.success, messages.join('\n')).toBe(true)
+    const logPath = join(dir, 'temp', '编译诊断日志.log')
+    expect(messages).toEqual(expect.arrayContaining([expect.stringContaining('正在配置 EUI 构建'), '正在编译并链接 EUI 窗口…', expect.stringMatching(/^编译成功 \(/), `输出文件: ${result.outputFile}`, `编译诊断日志: ${logPath}`]))
+    expect(messages.join('\n')).not.toMatch(/已加载支持库编译协议|-- The C compiler identification|Building CXX object/)
+    expect(readFileSync(logPath, 'utf8')).toMatch(/-- The C compiler identification/)
     expect(existsSync(result.outputFile)).toBe(true)
     expect(existsSync(join(dir, 'output', 'windows', 'x64', 'assets', 'project-images', 'image-0.svg'))).toBe(true)
     const generated = readFileSync(join(dir, 'temp', 'eui', 'main.cpp'), 'utf8')
@@ -206,6 +213,18 @@ describe('window UI provider integration', () => {
       execFile(result.outputFile, [], { cwd: tmpdir(), timeout: 15000 }, error => error ? fail(error) : complete())
     })
     const binary = readFileSync(result.outputFile)
+    const fixtureRuntime = libraryManager.getLoadedLibraryFiles('windows').find(library => library.name === 'fixturecontrols')!.libraryPath
+    const validRuntime = readFileSync(fixtureRuntime, 'utf8')
+    messages.length = 0
+    try {
+      writeFileSync(fixtureRuntime, `${validRuntime}\n#error EUI fixture intentionally failed\n`)
+      const brokenBuild = await compileProject({ projectDir: dir, mode: 'compile' })
+      expect(brokenBuild.success).toBe(false)
+      expect(messages).toContainEqual(expect.stringContaining('error: EUI fixture intentionally failed'))
+      expect(messages.join('\n')).not.toMatch(/FAILED:|ninja: build stopped/)
+      expect(readFileSync(logPath, 'utf8')).toContain('EUI fixture intentionally failed')
+      expect(readFileSync(result.outputFile).equals(binary)).toBe(true)
+    } finally { writeFileSync(fixtureRuntime, validRuntime) }
     writeFileSync(join(dir, '_启动窗口.eyc'), '.版本 2\n.程序集 无效源码\n.子程序 错误\n不存在的命令 ()')
     const failed = await compileProject({ projectDir: dir, mode: 'compile' })
     expect(failed.success).toBe(false)
@@ -307,25 +326,37 @@ describe('window UI provider integration', () => {
     const themePath = join(root, 'lib', 'eui', 'theme-tokens.json')
     const theme = JSON.parse(readFileSync(themePath, 'utf8'))
     const example = join(root, 'examples', 'eui-window')
-    for (const darkTheme of [false, true]) {
+    for (const variant of ['light', 'dark', 'restricted']) {
       let directory = example
-      if (darkTheme) {
-        directory = mkdtempSync(join(tmpdir(), 'ycide-eui-dark-'))
+      if (variant !== 'light') {
+        directory = mkdtempSync(join(tmpdir(), `ycide-eui-${variant}-`))
         temporary.push(directory)
         for (const file of ['EUI窗口示例.epp', '_启动窗口.efw', '_启动窗口.eyc', '第二窗口.efw', '第二窗口.eyc']) copyFileSync(join(example, file), join(directory, file))
         const formPath = join(directory, '_启动窗口.efw')
         const form = JSON.parse(readFileSync(formPath, 'utf8'))
-        form.properties['深色主题'] = true
+        if (variant === 'dark') form.properties['深色主题'] = true
+        else {
+          writeFileSync(join(directory, 'background.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#d6e1f1"/></svg>')
+          Object.assign(form.properties, {
+            最小化按钮: false, 禁止最大化按钮: true, 禁止关闭按钮: true,
+            左边: 160, 顶边: 100, 总在最前: true, 在任务条中显示: false, 外形: 1, 圆角半径: 40,
+            底色: 0x335577, 底图: 'background.svg', 底图方式: 0, 图标: join(root, 'resources', 'icon.ico'),
+          })
+        }
         writeFileSync(formPath, JSON.stringify(form))
       }
       const result = await compileProject({ projectDir: directory, mode: 'compile' })
       expect(result.success, messages.join('\n')).toBe(true)
+      if (variant === 'restricted') {
+        expect(existsSync(join(directory, 'output', 'windows', 'x64', 'assets', 'project-images', 'image-0.svg'))).toBe(true)
+        expect(existsSync(join(directory, 'output', 'windows', 'x64', 'assets', 'project-images', 'image-1.ico'))).toBe(true)
+      }
       await new Promise<void>((complete, fail) => {
         execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
           join(root, 'tests', 'unit', 'helpers', 'eui-window-chrome.ps1'), '-ExecutablePath', result.outputFile,
           '-ClientWidth', '800', '-ClientHeight', '520', '-TitlebarHeight', String(theme.titlebarHeight),
           '-CaptionButtonWidth', String(theme.captionButtonWidth), '-ThemePath', themePath,
-          ...(darkTheme ? ['-DarkTheme'] : [])],
+          ...(variant === 'dark' ? ['-DarkTheme'] : []), ...(variant === 'restricted' ? ['-RestrictedCaption'] : [])],
         { timeout: 45000 }, (error, stdout, stderr) => error ? fail(new Error(`${error.message}\n${stdout}\n${stderr}`)) : complete())
       })
     }

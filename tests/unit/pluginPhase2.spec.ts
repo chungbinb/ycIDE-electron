@@ -67,25 +67,36 @@ function makeService(manifests: PluginManifest[], opts: { defaultId?: string; la
 }
 
 describe('编译器贡献点与选择', () => {
-  it('内置 Zig 编译器由 ycide.compiler-zig 插件声明', () => {
-    expect(collectCompilers(builtinManifests).map(c => [c.id, c.pluginId, c.builtin])).toEqual([['ycide.zig', 'ycide.compiler-zig', true]])
+  it('Zig 与自研原生编译器各自通过内置插件声明', () => {
+    expect(collectCompilers(builtinManifests).map(c => [c.id, c.pluginId, c.builtin])).toEqual([
+      ['ycide.zig', 'ycide.compiler-zig', true],
+      ['ycide.native', 'ycide.compiler-native', true],
+    ])
   })
 
-  it('选择顺序：项目文件 Compiler= → 设置默认 → 内置 Zig → 第一个可用', () => {
+  it('项目和用户设置优先，自动选择按工程类型与目标架构分流', () => {
     const all = [...builtinManifests, llvmPlugin]
-    expect(makeService(all).service.pickCompiler()?.id).toBe('ycide.zig')
+    const { service } = makeService(all)
+    expect(service.pickCompiler()?.id).toBe('ycide.native')
     expect(makeService(all, { defaultId: 'acme.clang' }).service.pickCompiler()?.id).toBe('acme.clang')
     const dir = projectDir(['Name=测试', 'Compiler=acme.clang', 'Platform=windows'])
     expect(makeService(all).service.pickCompiler(dir)?.id).toBe('acme.clang')
     expect(readProjectValue(dir, 'Platform')).toBe('windows')
     // 指定的编译器不存在时回落
-    expect(makeService(all, { defaultId: 'nope' }).service.pickCompiler()?.id).toBe('ycide.zig')
+    expect(makeService(all, { defaultId: 'nope' }).service.pickCompiler()?.id).toBe('ycide.native')
     expect(makeService([llvmPlugin]).service.pickCompiler()?.id).toBe('acme.clang')
+    const consoleProject = projectDir(['OutputType=Console', 'Platform=windows'])
+    const windowProject = projectDir(['OutputType=WindowsApp', 'Platform=windows'])
+    expect(service.pickCompiler(consoleProject)?.id).toBe('ycide.native')
+    expect(service.pickCompiler(consoleProject, 'x86')?.id).toBe('ycide.zig')
+    expect(service.pickCompiler(windowProject)?.id).toBe('ycide.zig')
+    expect(makeService(all, { defaultId: 'ycide.zig' }).service.pickCompiler(consoleProject)?.id).toBe('ycide.zig')
   })
 
-  it('没有任何编译器时编译直接报错（编译器可卸载）', async () => {
+  it('停用 Zig 后，自动选择不会用原生后端编译窗口工程', async () => {
     const { service } = makeService(builtinManifests.filter(m => m.id !== 'ycide.compiler-zig'))
-    const result = await service.compile({ projectDir: 'D:/p', mode: 'compile', debug: false }, 'windows')
+    const dir = projectDir(['OutputType=WindowsApp', 'Platform=windows'])
+    const result = await service.compile({ projectDir: dir, mode: 'compile', debug: false }, 'windows')
     expect(result).toMatchObject({ success: false, error: expect.stringMatching(/没有可用的编译器/) })
   })
 

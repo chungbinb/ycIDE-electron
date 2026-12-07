@@ -8,8 +8,11 @@ const { switchThemeFromMenu } = require('./helpers/theme-token-coverage-fixtures
 const { createEuiControlLibrary } = require('../fixtures/eui-control-library.cjs')
 
 test('窗口提供者选择、实验确认、控件身份保存及不兼容平台拒绝', async ({}, testInfo) => {
-  test.skip(process.platform !== 'win32' || !fs.existsSync(path.resolve(__dirname, '../../lib/eui/sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake')),
-    'Requires the explicitly prepared Windows EUI SDK')
+  const euiDir = path.resolve(__dirname, '../../lib/eui')
+  const hasEuiSdk = ['portable/ready-v1', 'sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake']
+    .some(file => fs.existsSync(path.join(euiDir, file)))
+  test.skip(process.platform !== 'win32' || process.arch !== 'x64' || !hasEuiSdk,
+    'Requires a Windows x64 EUI build bundle or local EUI SDK')
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ycide-provider-ui-'))
   const { app, userData } = await launchIsolatedApp()
   try {
@@ -130,14 +133,15 @@ test('窗口提供者选择、实验确认、控件身份保存及不兼容平�
           titleHeight: title.offsetHeight,
           clientOffset: canvas.offsetTop,
           titleColor: getComputedStyle(title).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number),
-          buttons: Array.from(title.querySelectorAll('.vd-form-btn')).map(button => ({ text: button.textContent, width: button.offsetWidth })),
+          buttons: Array.from(title.querySelectorAll('.vd-form-btn')).map(button => ({ name: button.title, iconOnly: !!button.querySelector('svg path') && !button.textContent, width: button.offsetWidth })),
           nativeIcon: !!title.querySelector('.vd-form-titlebar-icon'),
         }
       })
       expect(chrome.titleHeight).toBe(tokens.titlebarHeight)
       expect(chrome.clientOffset).toBe(tokens.titlebarHeight)
       expect(chrome.nativeIcon).toBe(false)
-      expect(chrome.buttons.map(button => button.text)).toEqual(['最小化', '最大化', '关闭'])
+      expect(chrome.buttons.map(button => button.name)).toEqual(['最小化', '最大化', '关闭'])
+      expect(chrome.buttons.every(button => button.iconOnly)).toBe(true)
       expect(chrome.buttons.every(button => button.width === tokens.captionButtonWidth)).toBe(true)
       chrome.titleColor.forEach((channel, index) => expect(Math.abs(channel - Math.round(palette.surface[index] * 255))).toBeLessThanOrEqual(1))
       const contrast = await page.locator('.vd-eui-preview-button').first().evaluate(element => {
@@ -158,6 +162,35 @@ test('窗口提供者选择、实验确认、控件身份保存及不兼容平�
       await expect(page.locator('.vd-preview-slider')).toBeVisible()
       await page.screenshot({ path: testInfo.outputPath(`eui-designer-${theme}.png`) })
     }
+    const captionProperty = name => page.getByRole('rowheader', { name, exact: true }).locator('..').getByRole('combobox')
+    const captionButtons = page.locator('.vd-eui-window .vd-form-btn')
+    await captionProperty('最小化按钮').selectOption({ label: '假' })
+    await expect(captionProperty('禁止最小化按钮')).toBeDisabled()
+    await captionProperty('禁止最大化按钮').selectOption({ label: '真' })
+    await expect(captionButtons).toHaveCount(2)
+    await expect(page.locator('.vd-form-btn[title="最大化"]')).toHaveClass(/vd-form-btn-off/)
+    await captionProperty('禁止关闭按钮').selectOption({ label: '真' })
+    await expect(page.locator('.vd-form-btn[title="关闭"]')).toHaveClass(/vd-form-btn-off/)
+    await captionProperty('关闭按钮').selectOption({ label: '假' })
+    await expect(page.locator('.vd-form-btn[title="关闭"]')).toHaveCount(0)
+    await captionProperty('控制按钮').selectOption({ label: '假' })
+    await expect(captionButtons).toHaveCount(0)
+    await expect(captionProperty('最大化按钮')).toBeDisabled()
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).properties).toMatchObject({
+      控制按钮: false, 最小化按钮: false, 禁止最大化按钮: true, 关闭按钮: false, 禁止关闭按钮: true,
+    })
+    for (const name of ['左边', '顶边', '可视', '禁止', '标记', '鼠标指针', '备注', '外形', '圆角半径', '底色', '底图', '图标', '可否移动', '回车下移焦点', 'Esc键关闭', '在任务条中显示', '随意移动', '总在最前', '保持标题条激活', '帮助文件名', '帮助标志值', 'F1键打开帮助']) {
+      await expect(page.getByRole('rowheader', { name, exact: true })).toBeVisible()
+    }
+    await captionProperty('边框').selectOption({ label: '无边框' })
+    await expect(page.locator('.vd-form-titlebar')).toHaveCount(0)
+    await expect(captionProperty('控制按钮')).toBeDisabled()
+    await captionProperty('外形').selectOption({ label: '1.圆角矩形' })
+    await expect(page.locator('.vd-eui-window.vd-form-shape-1')).toBeVisible()
+    await captionProperty('总在最前').selectOption({ label: '真' })
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).properties).toMatchObject({ 边框: 0, 外形: 1, 总在最前: true })
   } finally {
     await closeAppDiscardingChanges(app)
     fs.rmSync(directory, { recursive: true, force: true })

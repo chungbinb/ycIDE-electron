@@ -27,7 +27,7 @@ describe('核心支持库完整性哈希', () => {
     expect(normalizedTextSha256(Buffer.from('a\r\nb\r\n'))).toBe(normalizedTextSha256(Buffer.from('a\nb\n')))
     const appPath = mkdtempSync(join(tmpdir(), 'ycide-hash-'))
     roots.push(appPath)
-    cpSync(join(repoRoot, 'lib'), join(appPath, 'lib'), { recursive: true })
+    cpSync(join(repoRoot, 'lib', 'krnln'), join(appPath, 'lib', 'krnln'), { recursive: true })
     setRuntimeEnv({ appPath, isPackaged: false, userDataPath: mkdtempSync(join(tmpdir(), 'ycide-hash-ud-')), appVersion: 'test' })
     libraryManager.scan()
     expect(libraryManager.checkCoreLibraryIntegrity()).toEqual({ ok: true, errors: [] })

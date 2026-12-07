@@ -222,6 +222,7 @@ const api = {
     },
   },
   file: {
+    takeExternalOpenFiles: async () => [] as string[],
     openDialog: async () => null,
     saveDialog: async () => null,
     open: async (path: string) => readVfs(path),

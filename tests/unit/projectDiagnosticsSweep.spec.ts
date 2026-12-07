@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { sweepFileDiagnostics } from '@/components/Editor/projectDiagnosticsSweep'
+import { collectProjectCallables } from '@/languages/eyc/projectCallables'
 
 // 编译前全项目诊断扫描：对未打开文件跑问题面板同款诊断
 
@@ -32,6 +33,19 @@ function run(text: string, extra?: Partial<Parameters<typeof sweepFileDiagnostic
 }
 
 describe('sweepFileDiagnostics：未打开文件的编译前扫描', () => {
+  it('索引跨程序集公开子程序，类方法保持在所属类下', () => {
+    const { subprograms, classes } = collectProjectCallables([
+      { filePath: '计算.eyc', text: '.程序集 计算\n.子程序 取结果, 整数型, 公开\n.参数 输入, 整数型\n.子程序 私有计算' },
+      { filePath: '模型.ecc', text: '.程序集 模型\n.子程序 取结果,文本型,公开\n.子程序 刷新，，公开\n.子程序 私有方法' },
+    ])
+    expect(subprograms).toMatchObject([{ name: '取结果', assembly: '计算', returnType: '整数型', params: [{ name: '输入', type: '整数型' }] }])
+    expect(classes).toMatchObject([{ name: '模型', methods: [{ name: '取结果', returnType: '文本型' }, { name: '刷新' }] }])
+    const problems = run('.子程序 启动\n.局部变量 对象, 模型\n取结果 (1)\n对象.刷新 ()\n刷新 ()\n私有计算 ()', {
+      projectSubprogramNames: subprograms.map(sub => sub.name),
+    })
+    expect(problems.map(problem => problem.message)).toEqual(['未知命令"刷新"', '未知命令"私有计算"'])
+  })
+
   it('未知命令被扫出（用户场景：项目里有错但文件没打开）', () => {
     const problems = run('.子程序 测试子程序\n神秘命令 (1)')
     expect(problems.some(p => p.message.includes('未知命令"神秘命令"'))).toBe(true)

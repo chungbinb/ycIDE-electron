@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { normalizeRuntimePlatform } from '../shared/platform'
 import { THEME_CONFIG_VERSION } from '../shared/theme'
 import type { IDESettings } from '../shared/settings'
@@ -19,6 +19,21 @@ import type {
 } from '../shared/theme'
 
 const runtimePlatform = normalizeRuntimePlatform(process.platform)
+// Keep drop authorization in the isolated preload and only accept OS-backed file objects.
+window.addEventListener('dragover', event => {
+  if (event.dataTransfer?.types.includes('Files')) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  }
+}, true)
+window.addEventListener('drop', event => {
+  if (!event.dataTransfer?.types.includes('Files')) return
+  event.preventDefault()
+  if (!event.isTrusted) return
+  event.stopPropagation()
+  const files = Array.from(event.dataTransfer.files, file => webUtils.getPathForFile(file)).filter(Boolean)
+  if (files.length) ipcRenderer.send('file:externalDrop', files)
+}, true)
 void THEME_CONFIG_VERSION
 type CompilerWarmupState = {
   phase: 'idle' | 'checking' | 'warming' | 'ready' | 'failed' | 'no-compiler'
@@ -99,7 +114,7 @@ const api = {
   // 文件操作
   compilerEnv: {
     /** 编译环境预热状态（未就绪时渲染进程禁用运行/编译按钮并在状态栏提示） */
-    getWarmupState: () => ipcRenderer.invoke('compiler:warmupState') as Promise<CompilerWarmupState>,
+    getWarmupState: (projectDir?: string) => ipcRenderer.invoke('compiler:warmupState', projectDir) as Promise<CompilerWarmupState>,
     ensureWarm: () => ipcRenderer.invoke('compiler:ensureWarm') as Promise<CompilerWarmupState>,
     onWarmupState: (cb: (state: CompilerWarmupState) => void) => {
       const h = (_e: unknown, state: CompilerWarmupState): void => cb(state)
@@ -119,6 +134,7 @@ const api = {
     openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url) as Promise<boolean>,
   },
   file: {
+    takeExternalOpenFiles: () => ipcRenderer.invoke('file:takeExternalOpenFiles') as Promise<string[]>,
     openDialog: () => ipcRenderer.invoke('file:openDialog') as Promise<string | null>,
     saveDialog: (defaultPath?: string) => ipcRenderer.invoke('file:saveDialog', defaultPath) as Promise<string | null>,
     open: (path: string) => ipcRenderer.invoke('file:open', path),

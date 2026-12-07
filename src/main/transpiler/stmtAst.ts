@@ -305,7 +305,7 @@ function parseExprForStmt(raw: string, ctx: TranspileContext): Expr | string | n
   }
 }
 
-function parseSimpleCall(line: string): { name: string; args: string[] } | null {
+export function parseSimpleCall(line: string, preserveTrailingArgument = false): { name: string; args: string[] } | null {
   const trimmed = line.trim()
   let openIdx = -1
   for (let i = 0; i < trimmed.length; i++) {
@@ -338,6 +338,7 @@ function parseSimpleCall(line: string): { name: string; args: string[] } | null 
 
   const argsStr = trimmed.substring(openIdx + 1, closeIdx)
   const args = splitArgs(argsStr)
+  if (preserveTrailingArgument && /,\s*$/.test(argsStr)) args.push('')
   return { name, args }
 }
 

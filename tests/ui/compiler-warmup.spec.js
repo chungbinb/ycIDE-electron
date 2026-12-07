@@ -97,7 +97,7 @@ test.describe('编译环境预热', () => {
     }
   });
 
-  test('未检测到编译器时自动弹出设置窗并聚焦编译器路径', async () => {
+  test('未检测到编译器时使用状态栏提示', async () => {
     const app = await launch();
     try {
       const win = await app.firstWindow();
@@ -112,21 +112,8 @@ test.describe('编译环境预热', () => {
         });
       });
 
-      // 系统设置是独立的 window.open 弹窗，不在主窗口 DOM 里
-      const settingsWin = await app.waitForEvent('window', { timeout: 15000 });
-      await settingsWin.waitForLoadState('domcontentloaded');
-
-      const hint = settingsWin.locator('.settings-hint-warning');
-      await expect(hint).toBeVisible({ timeout: 10000 });
-      await expect(hint).toContainText('未检测到编译器');
-
-      // 引导语紧邻的编译器路径输入框应已聚焦，用户直接就能粘路径
-      await expect(settingsWin.locator('input.settings-input:focus'))
-        .toHaveAttribute('title', /Zig 编译器路径/);
-
-      // 方案甲：允许关闭，不是强制模态
-      await settingsWin.keyboard.press('Escape');
-      await expect.poll(async () => app.windows().length, { timeout: 10000 }).toBe(1);
+      await expect(win.locator('.statusbar-error')).toContainText('未配置编译器');
+      expect(app.windows()).toHaveLength(1);
     } finally {
       await app.close();
     }

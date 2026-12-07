@@ -11,6 +11,7 @@ import terminal from '../../../plugins/ycide.terminal/plugin.json'
 import aiDeepseek from '../../../plugins/ycide.ai-deepseek/plugin.json'
 import aiGlm from '../../../plugins/ycide.ai-glm/plugin.json'
 import compilerZig from '../../../plugins/ycide.compiler-zig/plugin.json'
+import compilerNative from '../../../plugins/ycide.compiler-native/plugin.json'
 import langEyc from '../../../plugins/ycide.lang-eyc/plugin.json'
 import editorEycTable from '../../../plugins/ycide.editor-eyc-table/plugin.json'
 import editorFormDesigner from '../../../plugins/ycide.editor-form-designer/plugin.json'
@@ -30,6 +31,7 @@ export const BUILTIN_PLUGIN_CANDIDATES: PluginCandidate[] = [
   { manifest: aiDeepseek, source: '内置:ycide.ai-deepseek' },
   { manifest: aiGlm, source: '内置:ycide.ai-glm' },
   { manifest: compilerZig, source: '内置:ycide.compiler-zig' },
+  { manifest: compilerNative, source: '内置:ycide.compiler-native' },
   { manifest: langEyc, source: '内置:ycide.lang-eyc' },
   { manifest: editorEycTable, source: '内置:ycide.editor-eyc-table' },
   { manifest: editorFormDesigner, source: '内置:ycide.editor-form-designer' },

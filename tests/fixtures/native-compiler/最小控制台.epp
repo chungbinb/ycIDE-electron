@@ -1,0 +1,9 @@
+# YiCode Project File
+Version=1
+ProjectName=最小控制台
+OutputType=WindowsConsole
+Platform=windows
+Compiler=ycide.native
+
+File=EYC|启动.eyc|1
+File=EYC|计算.eyc|0

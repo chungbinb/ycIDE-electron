@@ -331,9 +331,8 @@ export function formatOps(val: string): string {
   return s
 }
 
-/** 逻辑运算符别名（并且→且、或者→或）：着色按命令色处理，但它们是语言级运算符
- *（编译器直接转 &&/||，与命令目录无关），诊断不得按「未知命令」上报。 */
-export const LOGIC_OPERATOR_ALIASES: ReadonlySet<string> = new Set(['且', '或'])
+/** 逻辑运算符沿用命令色，识别时独立于支持库命令目录。 */
+export const LOGIC_OPERATOR_ALIASES: ReadonlySet<string> = new Set(['且', '或', '非'])
 
 export function colorize(raw: string): Span[] {
   const trimmed = raw.replace(/[\r\t]/g, '')
@@ -469,7 +468,7 @@ function colorExpr(expr: string): Span[] {
       continue
     }
 
-    const lm = r.match(/^(且|或)(?=$|[^一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_])/)
+    const lm = r.match(/^[且或非](?=$|[^一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_])/)
     if (lm) {
       out.push({ text: lm[0], cls: 'funccolor' })
       r = r.slice(lm[0].length)

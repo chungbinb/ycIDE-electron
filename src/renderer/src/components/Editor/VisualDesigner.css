@@ -1762,8 +1762,7 @@
   gap: 0;
   border-bottom-width: var(--vd-eui-window-border-width);
 }
-.vd-eui-window .vd-form-titlebar-text,
-.vd-eui-window .vd-form-btn {
+.vd-eui-window .vd-form-titlebar-text {
   font-size: var(--vd-eui-title-font-size);
 }
 .vd-eui-window .vd-form-btn {
@@ -1775,6 +1774,10 @@
 }
 .vd-eui-window .vd-form-btn:active {
   background: var(--vd-eui-caption-pressed);
+}
+.vd-eui-window .vd-form-btn-off:hover,
+.vd-eui-window .vd-form-btn-off:active {
+  background: transparent;
 }
 
 .vd-provider-notice {

@@ -40,7 +40,9 @@ describe('组件代码生成脚本', () => {
     const appPath = mkdtempSync(join(tmpdir(), 'ycide-cgs-'))
     const userDataPath = mkdtempSync(join(tmpdir(), 'ycide-cgs-ud-'))
     roots.push(appPath, userDataPath)
-    cpSync(join(repoRoot, 'lib'), join(appPath, 'lib'), { recursive: true })
+    for (const name of ['krnln', 'script']) {
+      cpSync(join(repoRoot, 'lib', name), join(appPath, 'lib', name), { recursive: true })
+    }
     setRuntimeEnv({ appPath, isPackaged: false, userDataPath, appVersion: 'test' })
     // 用户安装一个带代码生成脚本的支持库：脚本一旦被执行就会留下标记文件
     const marker = join(userDataPath, 'executed.txt')

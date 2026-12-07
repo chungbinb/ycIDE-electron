@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
-import { dirname, extname, join, relative } from 'path'
+import { dirname, extname, join, relative, resolve } from 'path'
 import { getRuntimeEnv } from './runtimeEnv'
 
 export interface YcmdPlatformImplementation {
@@ -183,7 +183,7 @@ function getLibRootPath(): string {
   return join(dirname(process.execPath), 'lib')
 }
 
-function collectYcmdFiles(folderPath: string): string[] {
+function collectYcmdFiles(folderPath: string, skipEuiBuildFiles: boolean): string[] {
   const result: string[] = []
   if (!existsSync(folderPath)) return result
 
@@ -198,6 +198,8 @@ function collectYcmdFiles(folderPath: string): string[] {
     }
 
     for (const child of children) {
+      // EUI SDK 和编译器文件是构建依赖，不是支持库命令清单。
+      if (skipEuiBuildFiles && current === folderPath && (child === 'sdk' || child === 'portable')) continue
       const childPath = join(current, child)
       let isDir = false
       try {
@@ -333,6 +335,7 @@ export function invalidateYcmdRegistryCache(): void {
 // 收集某根目录下所有 .ycmd.json 文件清单，并按库分组（只列文件，不读内容）。
 function collectLibraryYcmdFiles(rootPath: string, children: string[]): Array<{ name: string; folderPath: string; files: string[] }> {
   const libFolders: Array<{ name: string; folderPath: string; files: string[] }> = []
+  const bundled = resolve(rootPath) === resolve(getLibRootPath())
   for (const child of children) {
     const folderPath = join(rootPath, child)
     let isDir = false
@@ -343,7 +346,7 @@ function collectLibraryYcmdFiles(rootPath: string, children: string[]): Array<{ 
     }
     if (!isDir) continue
     if (child === 'x64' || child === 'x86') continue
-    const ycmdFiles = collectYcmdFiles(folderPath)
+    const ycmdFiles = collectYcmdFiles(folderPath, bundled && child === 'eui')
     if (ycmdFiles.length === 0) continue
     libFolders.push({ name: child, folderPath, files: ycmdFiles.slice().sort() })
   }

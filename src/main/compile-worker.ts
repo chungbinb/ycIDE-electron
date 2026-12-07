@@ -7,6 +7,7 @@ import { parentPort, workerData } from 'worker_threads'
 import { setRuntimeEnv, type RuntimeEnv } from './runtimeEnv'
 import { setCompilerHost, compileProject, type CompileOptions, type CompileResult, type CompileMessage } from './compiler'
 import { libraryManager } from './libraryManager'
+import { buildNativeProject } from './compilers/native/build'
 
 if (!parentPort) {
   throw new Error('compile-worker 必须在 worker_threads 环境中运行')
@@ -68,7 +69,9 @@ function runCompile(message: CompileRequestMessage): void {
     if (message.compilerSettings !== undefined) workerCompilerSettings = message.compilerSettings
     if (message.disabledLibraries) libraryManager.setDisabledLibraries(message.disabledLibraries)
     try {
-      const result = await compileProject(message.options, editorFiles)
+      const result = message.options.backend === 'native'
+        ? buildNativeProject(message.options, editorFiles, msg => port.postMessage({ kind: 'output', msg }))
+        : await compileProject(message.options, editorFiles)
       port.postMessage({ kind: 'compileResult', reqId: message.reqId, result })
     } catch (err) {
       port.postMessage({ kind: 'output', msg: { type: 'error', text: `编译线程异常: ${err instanceof Error ? err.message : String(err)}` } })

@@ -269,6 +269,13 @@
         "inputRadius": 6,
         "titlebarHeight": 36,
         "captionButtonWidth": 72,
+        "captionIconSize": 12,
+        "captionIconPaths": {
+          "minimize": "M1 6h10",
+          "maximize": "M1 1h10v10H1z",
+          "restore": "M3 3V1h8v8H9 M1 3h8v8H1z",
+          "close": "m1 1 10 10 M11 1 1 11"
+        },
         "titleFontSize": 14,
         "windowBorderWidth": 1,
         "light": {
@@ -445,6 +452,198 @@
           "description": "标题属性。"
         },
         {
+          "name": "左边",
+          "englishName": "left",
+          "description": "窗口初始左边位置（「位置」为通常时生效）。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": 0,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"left\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"left\", {v})"
+          }
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "窗口初始顶边位置（「位置」为通常时生效）。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": 0,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"top\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"top\", {v})"
+          }
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "窗口标记文本。",
+          "type": 0,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": "",
+          "access": {
+            "get": "yc_utf8_to_wide(eui_GetTag(yc_wide_to_utf8({n})))",
+            "set": "eui_SetTag(yc_wide_to_utf8({n}), yc_wide_to_utf8({vtext}))"
+          }
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "窗口是否可视。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"visible\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"visible\", {v})"
+          }
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "窗口是否禁止（禁止后不响应用户输入）。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"disabled\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"disabled\", {v})"
+          }
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "鼠标移入窗口时的指针形状。",
+          "type": 0,
+          "typeName": "选择整数",
+          "isReadOnly": false,
+          "pickOptions": [
+            "0.默认型",
+            "1.标准箭头型",
+            "2.十字型",
+            "3.文本编辑型",
+            "4.沙漏型",
+            "5.箭头问号型",
+            "6.箭头及沙漏型",
+            "7.禁止符型",
+            "8.四向箭头型",
+            "9.北向箭头型",
+            "10.北<->南箭头型",
+            "11.东<->西箭头型",
+            "12.西北<->东南箭头型",
+            "13.东北<->西南箭头型",
+            "14.手型"
+          ],
+          "defaultValue": 0
+        },
+        {
+          "name": "备注",
+          "englishName": "memo",
+          "description": "窗口备注说明（仅设计期使用）。",
+          "type": 0,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": ""
+        },
+        {
+          "name": "边框",
+          "englishName": "border",
+          "description": "窗口边框样式。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "单线边框",
+            "可调边框",
+            "对话框边框",
+            "工具窗口边框",
+            "可调工具窗口边框"
+          ],
+          "defaultValue": 2
+        },
+        {
+          "name": "外形",
+          "englishName": "shape",
+          "description": "窗口外形。",
+          "type": 0,
+          "typeName": "选择整数",
+          "isReadOnly": false,
+          "pickOptions": [
+            "0.矩形",
+            "1.圆角矩形",
+            "2.椭圆形"
+          ],
+          "defaultValue": 0
+        },
+        {
+          "name": "圆角半径",
+          "englishName": "cornerRadius",
+          "description": "圆角矩形外形的圆角半径（像素）；仅「外形=圆角矩形」时生效。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": 20
+        },
+        {
+          "name": "底色",
+          "englishName": "backColor",
+          "description": "窗口客户区底色；0 表示默认底色。",
+          "type": 0,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": 0
+        },
+        {
+          "name": "底图",
+          "englishName": "backImage",
+          "description": "窗口背景图片（拉伸铺满客户区）。",
+          "type": 0,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": ""
+        },
+        {
+          "name": "底图方式",
+          "englishName": "backImageMode",
+          "description": "底图显示方式；仅设置了底图时生效。",
+          "type": 0,
+          "typeName": "选择整数",
+          "isReadOnly": false,
+          "pickOptions": [
+            "0.图片居左上",
+            "1.图片平铺",
+            "2.图片居中",
+            "3.缩放图片"
+          ],
+          "defaultValue": 0
+        },
+        {
+          "name": "图标",
+          "englishName": "icon",
+          "description": "窗口标题栏与任务栏显示的图标。",
+          "type": 0,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": ""
+        },
+        {
           "name": "深色主题",
           "englishName": "DarkTheme",
           "type": 0,
@@ -457,6 +656,244 @@
           "pickOptions": [],
           "isReadOnly": false,
           "description": "深色主题属性。"
+        },
+        {
+          "name": "控制按钮",
+          "englishName": "CtrlBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"controlBox\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"controlBox\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "控制按钮属性。"
+        },
+        {
+          "name": "最大化按钮",
+          "englishName": "MaxBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"maximizeButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"maximizeButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "最大化按钮属性。"
+        },
+        {
+          "name": "禁止最大化按钮",
+          "englishName": "DisableMaxBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"disableMaximizeButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"disableMaximizeButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "禁止最大化按钮属性。"
+        },
+        {
+          "name": "最小化按钮",
+          "englishName": "MinBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"minimizeButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"minimizeButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "最小化按钮属性。"
+        },
+        {
+          "name": "禁止最小化按钮",
+          "englishName": "DisableMinBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"disableMinimizeButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"disableMinimizeButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "禁止最小化按钮属性。"
+        },
+        {
+          "name": "关闭按钮",
+          "englishName": "CloseBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"closeButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"closeButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "关闭按钮属性。"
+        },
+        {
+          "name": "禁止关闭按钮",
+          "englishName": "DisableCloseBtn",
+          "type": 0,
+          "typeName": "逻辑型",
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"disableCloseButton\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"disableCloseButton\", {v})"
+          },
+          "pickOptions": [],
+          "isReadOnly": false,
+          "description": "禁止关闭按钮属性。"
+        },
+        {
+          "name": "位置",
+          "englishName": "startPos",
+          "description": "窗口初始位置。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "手工",
+            "居中"
+          ]
+        },
+        {
+          "name": "可否移动",
+          "englishName": "movable",
+          "description": "窗口是否可被拖动移动。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"movable\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"movable\", {v})"
+          }
+        },
+        {
+          "name": "回车下移焦点",
+          "englishName": "enterAsTab",
+          "description": "按回车键时焦点是否移动到下一个控件。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"enterAsTab\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"enterAsTab\", {v})"
+          }
+        },
+        {
+          "name": "Esc键关闭",
+          "englishName": "escClose",
+          "description": "按 Esc 键是否关闭窗口。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"escClose\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"escClose\", {v})"
+          }
+        },
+        {
+          "name": "在任务条中显示",
+          "englishName": "showInTaskbar",
+          "description": "窗口是否在任务栏显示图标。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": true,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"showInTaskbar\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"showInTaskbar\", {v})"
+          }
+        },
+        {
+          "name": "随意移动",
+          "englishName": "dragMove",
+          "description": "是否允许按住客户区拖动窗口。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"dragMove\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"dragMove\", {v})"
+          }
+        },
+        {
+          "name": "总在最前",
+          "englishName": "topmost",
+          "description": "是否总在最前显示。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"topmost\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"topmost\", {v})"
+          },
+          "defaultValue": false
+        },
+        {
+          "name": "保持标题条激活",
+          "englishName": "keepCaptionActive",
+          "description": "失去焦点时标题条是否保持激活外观。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false,
+          "access": {
+            "get": "eui_GetNumber(yc_wide_to_utf8({n}), \"keepCaptionActive\")",
+            "set": "eui_SetNumber(yc_wide_to_utf8({n}), \"keepCaptionActive\", {v})"
+          }
+        },
+        {
+          "name": "帮助文件名",
+          "englishName": "helpFile",
+          "description": "按 F1 时打开的帮助文件（.chm/.hlp）。",
+          "type": 0,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": ""
+        },
+        {
+          "name": "帮助标志值",
+          "englishName": "helpContextId",
+          "description": "帮助文件中对应的帮助主题标志值。",
+          "type": 0,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": 0
+        },
+        {
+          "name": "F1键打开帮助",
+          "englishName": "f1Help",
+          "description": "是否允许按 F1 键打开帮助文件。",
+          "type": 0,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "defaultValue": false
         }
       ],
       "events": [

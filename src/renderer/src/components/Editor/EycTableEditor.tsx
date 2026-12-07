@@ -1,5 +1,6 @@
 import { Fragment, memo, useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
 import { useEycProjectSymbolsService, useDocumentDecorations } from '../../languages/eyc/languageService'
+import { sourcePathKey } from '../../languages/eyc/projectCallables'
 import { flushSync } from 'react-dom'
 import { eycToYiFormat, sanitizePastedTextForCurrent, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted } from './eycFormat'
 import {
@@ -127,6 +128,7 @@ export interface EycTableEditorHandle {
 }
 
 interface EycTableEditorProps {
+  filePath?: string
   value: string
   docLanguage?: string
   editorFontFamily?: string
@@ -308,11 +310,11 @@ function ensureMinimalFlowBodies(lines: string[]): string[] {
 const EMPTY_ARRAY: never[] = []
 const EMPTY_LINE_SET: Set<number> = new Set()
 
-const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
+const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
   // 项目语义来自 ycide.lang-eyc 语言服务、装饰来自宿主的装饰服务（设计稿 §6.2、§6.3），不再经 props 下传
   const {
     projectGlobalVars, activeWindowControlNames: windowControlNames, activeWindowControls: windowControlTypes, projectWindows,
-    windowUnits, projectConstants, projectDllCommands, projectDataTypes, projectClassNames,
+    windowUnits, projectConstants, projectDllCommands, projectDataTypes, projectClassNames, projectSubprograms,
   } = useEycProjectSymbolsService()
   const {
     breakpointLines, debugSourceLine, debugVariables, diffHighlightLines,
@@ -2530,16 +2532,21 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return map
   }, [projectClassNames])
 
-  // 按方法名查找项目类的公开方法（支持 对象.方法 形式，取最后一段）
+  // 对象类型已知时，只读取该类的公开方法。
   const findProjectClassMethodByName = useCallback((rawName: string): CompletionItem | null => {
-    const name = (rawName || '').trim().replace(/^.*[.。．]/, '')
-    if (!name) return null
+    const [owner, name, ...rest] = rawName.trim().split(/[.。．]/)
+    if (!owner || !name || rest.length) return null
+    const ownerType = userVarTypeMap.get(owner)
+    if (ownerType) return classMethodMap.get(ownerType)?.find(method => method.name === name) ?? null
+    let match: CompletionItem | null = null
     for (const methods of classMethodMap.values()) {
       const hit = methods.find(m => m.name === name)
-      if (hit) return hit
+      if (!hit) continue
+      if (match) return null
+      match = hit
     }
-    return null
-  }, [classMethodMap])
+    return match
+  }, [classMethodMap, userVarTypeMap])
 
   /** 根据光标位置的"词"更新补全列表 */
   const updateCompletion = useCallback((val: string, cursorPos: number) => {
@@ -4591,8 +4598,26 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         params: [],
       })
     }
+    const activePath = sourcePathKey(filePath || '')
+    const names = new Set(userSubNames)
+    for (const sub of projectSubprograms) {
+      if (sourcePathKey(sub.filePath) === activePath || names.has(sub.name)) continue
+      names.add(sub.name)
+      items.push({
+        name: sub.name,
+        englishName: '',
+        description: sub.description || (sub.assembly ? `程序集「${sub.assembly}」的公开子程序` : '项目公开子程序'),
+        returnType: sub.returnType,
+        category: '子程序',
+        libraryName: '用户定义',
+        isMember: false,
+        ownerTypeName: '',
+        params: sub.params.map(p => ({ ...p, description: '', optional: false, isArray: false, isVariable: false })),
+      })
+    }
     return items
-  }, [userSubNames])
+  }, [userSubNames, filePath, projectSubprograms])
+  const userSubCompletionNames = useMemo(() => new Set(userSubCompletionItems.map(item => item.name)), [userSubCompletionItems])
   useEffect(() => {
     userSubCompletionItemsRef.current = userSubCompletionItems
   }, [userSubCompletionItems])
@@ -4866,13 +4891,13 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const s = new Set<string>()
     for (const c of allCommandsRef.current) s.add(c.name)
     for (const c of dllCompletionItemsRef.current) s.add(c.name)
-    for (const n of userSubNames) s.add(n)
+    for (const name of userSubCompletionNames) s.add(name)
     for (const n of allKnownVarNames) s.add(n)
     for (const k of FLOW_KW) s.add(k)
     for (const a of LOGIC_OPERATOR_ALIASES) s.add(a)
     return s
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userSubNames, allKnownVarNames, cmdLoadId, dllCompletionItems])
+  }, [userSubCompletionNames, allKnownVarNames, cmdLoadId, dllCompletionItems])
   const hasCommandCatalog = useMemo(() => allCommandsRef.current.length > 0, [cmdLoadId])
 
   const missingRhsLineSet = useMemo(() => {
@@ -7886,7 +7911,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const spans = colorize(codeLine)
     for (const s of spans) {
       if ((s.cls === 'funccolor' || s.cls === 'comecolor') && validCommandNames.has(s.text)) {
-        const cmd = allCommandsRef.current.find(c => c.name === s.text) || dllCompletionItemsRef.current.find(c => c.name === s.text)
+        const cmd = userSubCompletionItems.find(c => c.name === s.text && c.params.length > 0)
+          || allCommandsRef.current.find(c => c.name === s.text) || dllCompletionItemsRef.current.find(c => c.name === s.text)
         if (cmd && cmd.params.length > 0) return cmd
       }
       // 对象.方法（项目类公开方法 / 控件方法如 编辑框1.加入文本）同样支持参数展开
@@ -7896,7 +7922,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       }
     }
     return null
-  }, [validCommandNames, findProjectClassMethodByName])
+  }, [validCommandNames, findProjectClassMethodByName, userSubCompletionItems])
 
   const findCommandCallWithParams = useCallback((expr: string): { cmd: CompletionItem; args: string[] } | null => {
     const normalized = (expr || '').trim()
@@ -9061,7 +9087,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                           const isFunc = s.cls === 'funccolor'
                           const isObjMethod = s.cls === 'cometwolr'
                           const isFlowKw = s.cls === 'comecolor'
-                          const isUserSubRef = isFunc && userSubNamesRef.current.has(s.text)
+                          const isUserSubRef = isFunc && userSubCompletionNames.has(s.text)
                           const isAssignTarget = s.cls === 'assignTarget'
                           const isInvalid = (isFunc && hasCommandCatalog && !validCommandNames.has(s.text)) || (isAssignTarget && !isKnownAssignmentTarget(s.text, allKnownVarNames))
                           const isLineSyntaxInvalid = lineHasMissingRhs && (isAssignTarget || (!isFunc && !isObjMethod && !isFlowKw && s.text.trim() !== ''))

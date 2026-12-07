@@ -100,8 +100,12 @@ function getReadyWorker(): Promise<Worker | null> {
 }
 
 async function compileInMain(options: CompileOptions, editorFiles?: Record<string, string>): Promise<CompileResult> {
-  const { compileProject } = await import('./compiler')
   const ef = editorFiles ? new Map(Object.entries(editorFiles)) : undefined
+  if (options.backend === 'native') {
+    const { buildNativeProject } = await import('./compilers/native/build')
+    return buildNativeProject(options, ef, broadcastOutput)
+  }
+  const { compileProject } = await import('./compiler')
   return compileProject(options, ef)
 }
 

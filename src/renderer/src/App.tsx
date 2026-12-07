@@ -43,7 +43,7 @@ import {
 import { createThemeDraftSession, type ThemeDraftSession } from '../../shared/theme-draft'
 import { THEME_TOKEN_GROUPS, DEFAULT_THEME_GROUP_GRADIENT, buildThemeGradientCss, type FlowLineMode, type FlowLineMultiConfig, type ThemeGradientsConfig, type ThemeGradientType, type ThemeTokenGroupId } from '../../shared/theme-tokens'
 import { DEFAULT_IDE_SETTINGS, resolveIDESettings, type IDESettings } from '../../shared/settings'
-import { useUiLayoutStore } from './stores/uiLayoutStore'
+import { useUiLayoutStore, type SidebarTab } from './stores/uiLayoutStore'
 import { useSettingsStore } from './stores/settingsStore'
 import { setCursorPos } from './stores/cursorPosStore'
 import type { AIChatMessage, AIChatTool, AIChatWithToolsResult, AIEditResult, AISupportedModel } from '../../shared/ai'
@@ -135,6 +135,11 @@ type TargetPlatform = 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'harmo
 type TargetArch = 'x64' | 'x86' | 'arm64'
 type ActivityBarSide = 'left' | 'right'
 
+const SIDEBAR_ACTIVITIES = [
+  { id: 'project', label: '项目管理器', icon: 'resource-view' },
+  { id: 'library', label: '支持库', icon: 'library' },
+  { id: 'property', label: '属性', icon: 'property' },
+] as const satisfies ReadonlyArray<{ id: SidebarTab; label: string; icon: string }>
 
 function normalizeTargetPlatform(value?: string | null): TargetPlatform {
   const normalized = (value || '').trim().toLowerCase()
@@ -837,8 +842,6 @@ function App(): React.JSX.Element {
   const [isCompiling, setIsCompiling] = useState(false)
   // 编译环境预热状态：未就绪时禁用运行/编译按钮（首次使用需构建 zig 缓存，详见 compilerWarmup.ts）
   const [warmupState, setWarmupState] = useState<{ phase: string; message: string; elapsedMs?: number }>({ phase: 'idle', message: '' })
-  const [settingsFocusCompiler, setSettingsFocusCompiler] = useState(false)
-  const noCompilerPromptedRef = useRef(false)
   const [showAbout, setShowAbout] = useState(false)
   const [showPluginManager, setShowPluginManager] = useState(false)
   const isCompilingRef = useRef(false)
@@ -846,18 +849,25 @@ function App(): React.JSX.Element {
   // 订阅编译环境预热状态（主进程启动即在后台检查/预热）
   useEffect(() => {
     type WarmState = { phase: string; message: string; elapsedMs?: number }
-    // 绿色版解压即用，编译器目录因人而异：首次没找到就把设置窗推到用户面前（只推一次，可关闭）
-    const apply = (s: WarmState): void => {
-      setWarmupState(s)
-      if (s.phase === 'no-compiler' && !noCompilerPromptedRef.current) {
-        noCompilerPromptedRef.current = true
-        setSettingsFocusCompiler(true)
-        setShowSettings(true)
-      }
+    let request = 0
+    const refresh = (): void => {
+      const id = ++request
+      void window.api?.compilerEnv?.getWarmupState?.(currentProjectDir || undefined)
+        .then((state: WarmState) => { if (state && id === request) setWarmupState(state) }).catch(() => {})
     }
-    void window.api?.compilerEnv?.getWarmupState?.().then((s: WarmState) => { if (s) apply(s) }).catch(() => {})
-    return window.api?.compilerEnv?.onWarmupState?.(apply)
-  }, [setShowSettings])
+    refresh()
+    const unsubscribe = window.api?.compilerEnv?.onWarmupState?.(state => {
+      if (currentProjectDir) refresh()
+      else {
+        request++
+        setWarmupState(state)
+      }
+    })
+    return () => {
+      request++
+      unsubscribe?.()
+    }
+  }, [currentProjectDir])
   const [isRunning, setIsRunning] = useState(false)
   const [forceOutputTab, setForceOutputTab] = useState<'compile' | 'hint' | 'problems' | 'debug' | null>(null)
   const [breakpointsByFile, setBreakpointsByFile] = useState<Record<string, number[]>>({})
@@ -993,7 +1003,6 @@ function App(): React.JSX.Element {
     root.style.setProperty('--sidebar-header-height', `${sidebarHeaderHeight}px`)
     root.style.setProperty('--tree-row-height', `${treeRowHeight}px`)
     root.style.setProperty('--panel-control-height', `${panelControlHeight}px`)
-    root.style.setProperty('--sidebar-tab-font-size', `${ideSettings.fontSize}px`)
     root.style.setProperty('--output-header-height', `${outputHeaderHeight}px`)
     root.style.setProperty('--output-icon-button-size', `${outputIconButtonSize}px`)
     root.style.setProperty('--tree-indent-base', `${treeIndentBase}px`)
@@ -3311,9 +3320,11 @@ function App(): React.JSX.Element {
     const dir = getDirName(eppPath)
 
     const currentDir = currentProjectDirRef.current
+    const lastProject = localStorage.getItem(LAST_PROJECT_EPP_KEY)
     const isSwitchingProject = !!currentDir
-      && normalizeProjectPathForCompare(currentDir) !== normalizeProjectPathForCompare(dir)
-    if (isSwitchingProject) {
+      && (normalizeProjectPathForCompare(currentDir) !== normalizeProjectPathForCompare(dir)
+        || (!!lastProject && normalizeProjectPathForCompare(lastProject) !== normalizeProjectPathForCompare(eppPath)))
+    if (isSwitchingProject || (!currentDir && editorRef.current?.hasModifiedTabs?.())) {
       const closed = await closeCurrentProject({ confirmUnsaved: true, clearLastProject: false })
       if (!closed) return false
     }
@@ -3560,19 +3571,6 @@ function App(): React.JSX.Element {
     })
   }, [eProjectImportDialog, runEProjectImport])
 
-  // 启动时自动恢复上次打开的项目
-  const startupRestoredRef = useRef(false)
-  useEffect(() => {
-    if (startupRestoredRef.current) return
-    startupRestoredRef.current = true
-    try {
-      const lastEpp = localStorage.getItem(LAST_PROJECT_EPP_KEY)
-      if (lastEpp) {
-        void openProjectByEppPath(lastEpp)
-      }
-    } catch {}
-  }, [openProjectByEppPath])
-
   const openFileByPath = useCallback(async (filePath: string, targetLine?: number) => {
     const ext = filePath.split('.').pop()?.toLowerCase()
     if (ext === 'epp') {
@@ -3596,6 +3594,37 @@ function App(): React.JSX.Element {
   useEffect(() => {
     openFileByPathRef.current = openFileByPath
   }, [openFileByPath])
+
+  // 启动参数优先于上次的工程。运行期间到达的路径继续按顺序打开。
+  const startupRestoredRef = useRef(false)
+  const externalOpenQueueRef = useRef(Promise.resolve())
+  useEffect(() => {
+    const consume = (): void => {
+      externalOpenQueueRef.current = externalOpenQueueRef.current.then(async () => {
+        const files = await window.api?.file?.takeExternalOpenFiles?.() ?? []
+        if (!startupRestoredRef.current) {
+          startupRestoredRef.current = true
+          const lastEpp = files.length ? null : localStorage.getItem(LAST_PROJECT_EPP_KEY)
+          if (lastEpp) await openFileByPathRef.current(lastEpp)
+        }
+        for (const file of files) {
+          try {
+            const lastEpp = localStorage.getItem(LAST_PROJECT_EPP_KEY)
+            if (currentProjectDirRef.current && lastEpp && /\.epp$/i.test(file)
+                && normalizeProjectPathForCompare(lastEpp) === normalizeProjectPathForCompare(file)) continue
+            await openFileByPathRef.current(file)
+          } catch {
+            setOutputMessages(prev => [...prev, { type: 'error', text: `无法打开文件：${file}` }])
+          }
+        }
+      }).catch(() => {
+        // 启动恢复失败后仍允许处理新到达的文件。
+      })
+    }
+    const unsubscribe = window.api?.on('file:externalOpenPending', consume)
+    consume()
+    return () => unsubscribe?.()
+  }, [])
 
   // 命令处理函数。命令本身（标题、所在菜单、快捷键）由 plugins/*/plugin.json 声明，这里只负责实现；
   // 阶段 0 先集中留在 App.tsx，后续阶段再迁进各自的插件（见 docs/插件架构设计稿.md §11）。
@@ -4621,12 +4650,12 @@ function App(): React.JSX.Element {
     return () => window.removeEventListener('keydown', handler)
   }, [showLibrary, showNewProject])
 
-  const openProjectExplorer = useCallback(() => {
+  const openSidebarPanel = (panel: SidebarTab): void => {
     setSidebarCollapsed(false)
-    setSidebarTab('project')
-  }, [])
+    setSidebarTab(panel)
+  }
 
-  const openLibraryPanel = useCallback(() => {
+  const openPluginsPanel = useCallback(() => {
     setSidebarCollapsed(false)
     setSidebarTab('project')
     setShowOutput(true)
@@ -5518,15 +5547,23 @@ function App(): React.JSX.Element {
           >
             <Icon preserveOriginalColors className="activity-icon-original" name={sidebarCollapsed ? 'expand-right' : 'collapse-left'} size={ideSettings.toolbarIconSize} />
           </button>
-          <button
-            type="button"
-            className={`activity-button ${!sidebarCollapsed && sidebarTab === 'project' ? 'active' : ''}`}
-            title="资源管理器"
-            aria-label="资源管理器"
-            onClick={openProjectExplorer}
-          >
-            <Icon preserveOriginalColors className="activity-icon-original" name="resource-view" size={ideSettings.toolbarIconSize} />
-          </button>
+          {SIDEBAR_ACTIVITIES.map(({ id, label, icon }) => {
+            const active = !sidebarCollapsed && sidebarTab === id
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`activity-button${active ? ' active' : ''}`}
+                title={label}
+                aria-label={label}
+                aria-pressed={active}
+                aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
+                onClick={() => openSidebarPanel(id)}
+              >
+                <Icon preserveOriginalColors className="activity-icon-original" name={icon} size={ideSettings.toolbarIconSize} />
+              </button>
+            )
+          })}
           <button
             type="button"
             className="activity-button"
@@ -5547,10 +5584,10 @@ function App(): React.JSX.Element {
           </button>
           <button
             type="button"
-            className={`activity-button ${!sidebarCollapsed && sidebarTab === 'library' ? 'active' : ''}`}
+            className="activity-button"
             title="插件"
             aria-label="插件"
-            onClick={openLibraryPanel}
+            onClick={openPluginsPanel}
           >
             <Icon preserveOriginalColors className="activity-icon-original" name="extension" size={ideSettings.toolbarIconSize} />
           </button>
@@ -5594,7 +5631,7 @@ function App(): React.JSX.Element {
           <div className="app-workspace">
             <div className={`app-side${activityBarSide === 'right' ? ' app-side-right' : ''}`}>
               {!sidebarCollapsed && (
-                <Sidebar width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onTabChange={setSidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
+                <Sidebar width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
               )}
               <div className="app-main">
                 <Editor
@@ -5717,10 +5754,9 @@ function App(): React.JSX.Element {
       {showSettings && settingsPortalRoot && createPortal(
         <SettingsDialog
           settings={ideSettings}
-          onClose={() => { setSettingsFocusCompiler(false); handleSettingsCancel() }}
-          onSave={(s) => { setSettingsFocusCompiler(false); void handleSettingsSaveAndClose(s) }}
+          onClose={handleSettingsCancel}
+          onSave={(s) => { void handleSettingsSaveAndClose(s) }}
           onChange={handleSettingsPreviewChange}
-          focusCompiler={settingsFocusCompiler}
         />,
         settingsPortalRoot,
       )}

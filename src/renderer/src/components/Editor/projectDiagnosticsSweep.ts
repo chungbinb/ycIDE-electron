@@ -42,6 +42,7 @@ export function sweepFileDiagnostics(opts: {
   catalogCommands: SweepCommandItem[]
   dllCommands: SweepCommandItem[]
   projectGlobalVarNames: string[]
+  projectSubprogramNames?: string[]
   windowControls: SweepWindowControl[]
   windowUnits: SweepUnit[]
 }): EditorDiagnosticsProblem[] {
@@ -84,6 +85,7 @@ export function sweepFileDiagnostics(opts: {
     }
   }
   for (const n of subs) validCommandNames.add(n)
+  for (const n of opts.projectSubprogramNames ?? []) validCommandNames.add(n)
   for (const n of ownDllNames) {
     if (n) validCommandNames.add(n)
   }

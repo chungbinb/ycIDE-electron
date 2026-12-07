@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest'
+/// <reference types="vitest/jsdom" />
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useUiLayoutStore } from '@/stores/uiLayoutStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 describe('uiLayoutStore', () => {
   beforeEach(() => {
+    vi.stubGlobal('localStorage', jsdom.window.localStorage)
     localStorage.clear()
     useUiLayoutStore.setState({
       sidebarWidth: 260,
@@ -17,6 +19,7 @@ describe('uiLayoutStore', () => {
       showAIPanel: false,
     })
   })
+  afterEach(() => vi.unstubAllGlobals())
 
   it('setter 支持直接值与函数式更新', () => {
     const s = useUiLayoutStore.getState()

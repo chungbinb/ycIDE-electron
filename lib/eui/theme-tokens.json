@@ -4,6 +4,13 @@
   "inputRadius": 6,
   "titlebarHeight": 36,
   "captionButtonWidth": 72,
+  "captionIconSize": 12,
+  "captionIconPaths": {
+    "minimize": "M1 6h10",
+    "maximize": "M1 1h10v10H1z",
+    "restore": "M3 3V1h8v8H9 M1 3h8v8H1z",
+    "close": "m1 1 10 10 M11 1 1 11"
+  },
   "titleFontSize": 14,
   "windowBorderWidth": 1,
   "light": {

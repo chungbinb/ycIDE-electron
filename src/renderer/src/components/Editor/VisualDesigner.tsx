@@ -7,6 +7,7 @@ import './VisualDesigner.css'
 import MenuEditorDialog from './MenuEditorDialog'
 import type { WindowUiPreviewTheme } from '../../../../shared/plugin/windowUiProviders'
 import { euiControlType, findWindowControlUnit, windowUnitKey, type EuiControlType } from '../../../../shared/plugin/windowControls'
+import { captionIconPaths, captionIconSize } from '../../../../../lib/eui/theme-tokens.json'
 
 // ========== 类型定义 ==========
 
@@ -497,7 +498,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
   const rgba = (value: number[]) => `rgba(${value.slice(0, 3).map(channel => channel * 255).join(',')},${value[3]})`
   const formVisualColors = resolveFormVisualColors(form)
   if (euiPalette) {
-    formVisualColors.canvasBg = rgba(euiPalette.background)
+    if (!form.properties?.['底色']) formVisualColors.canvasBg = rgba(euiPalette.background)
     formVisualColors.titleBg = rgba(euiPalette.surface)
     formVisualColors.titleText = rgba(euiPalette.text)
     formVisualColors.border = rgba(euiPalette.border)
@@ -544,9 +545,10 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     : null
   const visualFormWidth = Math.max(form.width, FORM_MIN_WIDTH)
   const visualFormHeight = Math.max(form.height, FORM_MIN_HEIGHT)
-  const formChrome = euiWindow && previewTheme
-    ? { borderStyle: 1, hasTitlebar: true, isToolWindow: false, titlebarHeight: previewTheme.titlebarHeight }
-    : resolveFormChromeStyle(form)
+  const formChrome = resolveFormChromeStyle(form)
+  if (euiWindow && previewTheme && formChrome.hasTitlebar && !formChrome.isToolWindow) {
+    formChrome.titlebarHeight = previewTheme.titlebarHeight
+  }
   const formTitlebarHeight = formChrome.titlebarHeight
   // 窗口铬高度 = 标题栏 + 菜单栏（有可见顶级菜单时 renderFormMenuBar 渲染 22px 条）——几何换算统一用它，
   // 判定条件须与 renderFormMenuBar 的过滤一致（menu 数组存在且至少一个 visible !== false 的顶级项）
@@ -3032,10 +3034,10 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
             '--vd-form-grid': formVisualColors.grid,
             '--vd-form-corner-radius': `${formCornerRadius}px`,
             ...(euiPalette && previewTheme ? {
-              '--vd-eui-titlebar-height': `${previewTheme.titlebarHeight}px`,
+              '--vd-eui-titlebar-height': `${formTitlebarHeight}px`,
               '--vd-eui-caption-width': `${previewTheme.captionButtonWidth}px`,
               '--vd-eui-title-font-size': `${previewTheme.titleFontSize}px`,
-              '--vd-eui-window-border-width': `${previewTheme.windowBorderWidth}px`,
+              '--vd-eui-window-border-width': `${formChrome.borderStyle ? previewTheme.windowBorderWidth : 0}px`,
               '--vd-eui-caption-hover': rgba(euiPalette.surfaceHover),
               '--vd-eui-caption-pressed': rgba(euiPalette.surfaceActive),
             } : {}),
@@ -3045,13 +3047,21 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           <div className={`vd-form-body vd-form-shape-${formShape}`}>
           {formChrome.hasTitlebar && (
             <div className={`vd-form-titlebar${formChrome.isToolWindow ? ' vd-form-titlebar-tool' : ''}`} onMouseDown={handleFormTitleClick} onDoubleClick={handleFormDblClick}>
-              {!euiWindow && !formChrome.isToolWindow && <span className="vd-form-titlebar-icon">{formIcon ? <img className="vd-form-titlebar-icon-img" src={sanitizeImageDisplaySrc(formIcon)} alt="" /> : <Icon name="windows-form" size={14} />}</span>}
+              {!formChrome.isToolWindow && (!euiWindow || formIcon) && <span className="vd-form-titlebar-icon">{formIcon ? <img className="vd-form-titlebar-icon-img" src={sanitizeImageDisplaySrc(formIcon)} alt="" /> : <Icon name="windows-form" size={14} />}</span>}
               <span className="vd-form-titlebar-text">{form.title || form.name}</span>
-              {euiWindow ? (
+              {euiWindow ? formControlBox && (
                 <span className="vd-form-titlebar-btns" aria-hidden="true">
-                  <span className="vd-form-btn">最小化</span>
-                  <span className="vd-form-btn">最大化</span>
-                  <span className="vd-form-btn">关闭</span>
+                  {[
+                    { name: '最小化', visible: !formChrome.isToolWindow && formMinButton, path: captionIconPaths.minimize },
+                    { name: '最大化', visible: !formChrome.isToolWindow && formMaxButton, path: captionIconPaths.maximize },
+                    { name: '关闭', visible: form.properties?.['关闭按钮'] !== false, path: captionIconPaths.close },
+                  ].filter(button => button.visible).map(({ name, path }) => (
+                    <span key={name} title={name} className={`vd-form-btn${form.properties?.[`禁止${name}按钮`] === true ? ' vd-form-btn-off' : ''}`}>
+                      <svg width={captionIconSize} height={captionIconSize} viewBox="0 0 12 12" aria-hidden="true">
+                        <path d={path} fill="none" stroke="currentColor" />
+                      </svg>
+                    </span>
+                  ))}
                 </span>
               ) : formControlBox && (
                 <span className="vd-form-titlebar-btns">

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo, useImperativeHandle, forwardRef, Component, type ErrorInfo, type ReactNode } from 'react'
 import { useEycProjectSymbols, isEycSourceLanguage } from '../../languages/eyc/projectSymbols'
+import { collectProjectCallables, projectSourcePath, sourcePathKey } from '../../languages/eyc/projectCallables'
 import { EycLanguageServiceContext, EditorDecorationsContext } from '../../languages/eyc/languageService'
 import { collectRenderers, pickRenderer } from '../../../../shared/plugin/rendererContributions'
 import { FlowLineRendererContext, getFlowLineRenderer } from './flowLineRenderers'
@@ -468,7 +469,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
   // 项目语义（全局变量、常量、DLL 命令、数据类型、类、窗口与控件、窗口组件）由 ycide.lang-eyc 语言服务索引，
   // 经 EycLanguageServiceContext 提供给表格编辑器（设计稿 §6.2 eyc/symbols），不再逐个作为 props 下传
   const {
-    projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames,
+    projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames, projectSubprograms,
     projectWindows, activeWindowControls, activeWindowControlNames, windowUnits,
   } = useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTabId, targetPlatform })
   const [tabBarPosition, setTabBarPosition] = useState<TabBarPosition>(() => {
@@ -1056,7 +1057,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
     setTabs(prev => {
       if (!projectDir) return prev
       const current = prev.find(t => t.id === activeTabId)
-      if (!current || !current.filePath || !current.label.toLowerCase().endsWith('.ecc')) return prev
+      if (!current?.filePath || !/\.ecc$/i.test(current.filePath)) return prev
       const oldFilePath = current.filePath
       const oldFileName = oldFilePath.split(/[\\/]/).pop() || ''
       const expectedOldFileName = oldName + '.ecc'
@@ -1621,6 +1622,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
         }
         const readDiskText = async (fileName: string): Promise<string> =>
           (await window.api?.project?.readFile(joinPathByBaseDir(projectDir, fileName))) || ''
+        const openSources = new Map(tabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab.value]))
 
         const forms: Array<{ sourceFile: string; controls: SweepWindowControl[] }> = []
         for (const f of eppInfo.files) {
@@ -1647,12 +1649,17 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
           params: (c.params || []).map(p => ({ name: p.name, type: p.type, optional: p.optional, isArray: p.isArray })),
         }))
 
+        const sources = await Promise.all(eppInfo.files
+          .filter(f => ['EYC', 'ECC', 'EGV', 'ECS', 'EDT', 'ELL'].includes(f.type))
+          .map(async f => {
+            const filePath = projectSourcePath(projectDir, f.fileName)
+            const text = openSources.get(sourcePathKey(filePath)) ?? eycToInternalFormat(await readDiskText(f.fileName))
+            return { fileName: f.fileName, filePath, text }
+          }))
+        const { subprograms } = collectProjectCallables(sources.filter(source => /\.(eyc|ecc)$/i.test(source.filePath)))
         const out: Array<{ file: string; problems: EditorDiagnosticsProblem[] }> = []
-        for (const f of eppInfo.files) {
-          if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
-          const tab = tabByName.get(f.fileName.toLowerCase())
-          // 未打开的文件读盘后按打开同款转换成编辑器内部格式，保证诊断输入与面板一致
-          const text = tab ? tab.value : eycToInternalFormat(await readDiskText(f.fileName))
+        for (const f of sources) {
+          const { text } = f
           if (!text) continue
           const form = forms.find(fm => fm.sourceFile === f.fileName.toLowerCase())
           // 多窗口：其它窗口的窗名/控件名也是合法标识符（载入 (选题窗口, …)、跨窗控件访问），
@@ -1668,6 +1675,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
             catalogCommands: independentItems,
             dllCommands: dllItems,
             projectGlobalVarNames: globalNames,
+            projectSubprogramNames: subprograms.filter(sub => sub.filePath !== f.filePath).map(sub => sub.name),
             windowControls: [...ownControls, ...crossControls],
             windowUnits,
           }).filter(p => p.severity === 'error')
@@ -2180,9 +2188,9 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
   const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0] || null
   // 语言服务：项目级符号（引用稳定，避免表格编辑器无谓重渲染）
   const eycLanguageService = useMemo(() => ({
-    projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames,
+    projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames, projectSubprograms,
     projectWindows, activeWindowControls, activeWindowControlNames, windowUnits,
-  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames,
+  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectClassNames, projectSubprograms,
     projectWindows, activeWindowControls, activeWindowControlNames, windowUnits])
   // 语言服务对插件开放的接口（ycide.lang-eyc 声明的命令；第三方插件需要 workspace:read）
   const eycLanguageServiceRef = useRef(eycLanguageService)
@@ -2838,6 +2846,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
                 ref={eycEditorRef}
                 value={activeTab.value}
                 docLanguage={activeTab.language}
+                filePath={activeTab.filePath}
                 editorFontFamily={editorFontFamily}
                 editorFontSize={editorFontSize}
                 editorLineHeight={editorLineHeight}
@@ -2846,7 +2855,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
                 showVarSummaryPanel={editorShowVarSummaryPanel}
                 projectDir={projectDir}
                 targetPlatform={targetPlatform}
-                isClassModule={activeTab.label.toLowerCase().endsWith('.ecc')}
+                isClassModule={/\.ecc$/i.test(activeTab.filePath || activeTab.label)}
                 onClassNameRename={handleClassModuleNameRename}
                 onChange={handleEycChange}
                 onGlobalUndo={globalUndo}

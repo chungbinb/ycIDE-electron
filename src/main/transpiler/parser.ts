@@ -296,7 +296,7 @@ export function parseExpr(
   const enclosed = matchEnclosingParens(expr)
   if (enclosed !== null) {
     const inner = enclosed.trim()
-    if (!inner) return numberLiteral(0n, false, '0')
+    if (!inner) return ctx.strictScalarExpressions ? expr : numberLiteral(0n, false, '0')
     const innerAst = parseExpr(inner, ctx)
     return innerAst
   }
@@ -378,7 +378,8 @@ export function parseExpr(
         return commandCall(call.name, args)
       }
     }
-    if (directCallables?.has(call.name)) {
+    if (directCallables?.has(call.name) && (!ctx.strictScalarExpressions || expr !== call.name)) {
+      if (ctx.strictScalarExpressions && !/\(\s*\)$/.test(expr)) return expr
       const args = (call.args || []).map(a => parseExpr(a, ctx)).filter((a): a is Expr => typeof a !== 'string')
       return commandCall(call.name, args)
     }
@@ -458,6 +459,11 @@ export function parseExpr(
     }
     // 如果操作数是字符串，直接返回 "-原字符串"
     return `-${operand}`
+  }
+
+  if (ctx.strictScalarExpressions && /^[+!]/.test(expr)) {
+    const operand = parseExpr(expr.slice(1).trim(), ctx)
+    if (typeof operand !== 'string') return unaryOp(expr[0] === '+' ? '+' : '!', operand)
   }
 
   // 变量/标识符引用

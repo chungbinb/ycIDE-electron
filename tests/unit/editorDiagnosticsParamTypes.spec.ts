@@ -320,7 +320,7 @@ describe('控件属性赋值类型检查', () => {
   })
 })
 
-describe('逻辑运算符别名 且/或', () => {
+describe('逻辑运算符别名 且/或/非', () => {
   it('用户场景：流程条件里的 且 不报未知命令（并且 的运算符别名，不依赖命令目录）', () => {
     const problems = run(`${SUB_HEAD}.判断循环首 (整数变量 ＜ a 且 整数变量 ≥ a)
 .判断循环尾 ()`)
@@ -333,6 +333,23 @@ describe('逻辑运算符别名 且/或', () => {
 .如果真结束`)
     expect(problems.some(p => p.message.includes('未知命令') && p.message.includes('或'))).toBe(false)
     expect(problems.some(p => p.message.includes('未知命令"神秘命令"'))).toBe(true)
+  })
+
+  it.each(['非 已完成', '非(已完成)'])('识别判断条件中的 %s', condition => {
+    const problems = buildEditorDiagnosticsProblems({
+      text: `.子程序 测试\n.局部变量 已完成, 逻辑型\n.判断开始 (${condition})\n.判断结束`,
+      hasCommandCatalog: true,
+      validCommandNames: ['判断开始', '判断结束'],
+      allKnownVarNames: ['已完成'],
+      reservedNames: [],
+    })
+    expect(problems).toEqual([])
+  })
+
+  it('非 仍会检查其操作数，非开头的变量名保持完整', () => {
+    const problems = run(`${SUB_HEAD}.如果真 (非 非空标志)\n.如果真结束`)
+    expect(problems.map(problem => problem.message)).toContain('未定义变量"非空标志"')
+    expect(problems.map(problem => problem.message)).not.toContain('未定义变量"非"')
   })
 })
 

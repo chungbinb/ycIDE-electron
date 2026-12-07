@@ -14,6 +14,8 @@ export type TranspileContext = {
   directCallables?: DirectCallableNames
   variableTypeResolver?: VariableTypeResolver
   preferBigIntLiteral?: boolean
+  /** 原生标量子集拒绝空表达式和带参数的直接调用。 */
+  strictScalarExpressions?: boolean
 }
 
 export type EycSourceLocation = { fileName: string; lineNo: number }
