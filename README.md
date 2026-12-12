@@ -1,8 +1,12 @@
+<img src="src/renderer/src/assets/peach/app/mascot.svg" width="128" align="right" alt="ycIDE 蜜桃小狐" />
+
 # ycIDE-electron
 
 > 基于 Electron + React + TypeScript 重构的易承语言集成开发环境
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) — 自由使用、修改、分发（含商用），衍生作品须注明基于 ycIDE
+
+[图标预览](docs/ycide-icons.png) · [SVG 原稿](src/renderer/src/assets/peach) · [图标生成脚本](scripts/gen-app-icons.mjs)
 
 ## 主要功能
 

@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, memo } from 'react'
 import { useCursorPos } from '../../stores/cursorPosStore'
 import './StatusBar.css'
 
+const faces = import.meta.glob<string>('../../assets/peach/status/*.svg', { eager: true, import: 'default' })
+
 interface StatusBarProps {
   onToggleOutput: () => void
+  activity?: 'idle' | 'debug' | 'running' | 'compiling' | 'ready'
   errorCount?: number
   warningCount?: number
   docType?: string
@@ -25,6 +28,7 @@ function CursorPositionIndicator(): React.JSX.Element | null {
 
 function StatusBar({
   onToggleOutput,
+  activity = 'ready',
   errorCount = 0,
   warningCount = 0,
   docType,
@@ -34,6 +38,12 @@ function StatusBar({
   onReopenWithEncoding,
   compilerWarmup,
 }: StatusBarProps): React.JSX.Element {
+  const label = { idle: '就绪', debug: '调试暂停', running: '运行中', compiling: '编译中', ready: '就绪' }[activity]
+  const face = activity === 'debug' ? 'debug'
+    : activity === 'compiling' || activity === 'running' ? 'ready'
+    : errorCount || compilerWarmup?.phase === 'failed' ? 'error'
+    : warningCount || compilerWarmup?.phase === 'no-compiler' ? 'warning'
+    : activity === 'idle' ? 'idle' : 'success'
   const [showEncodingMenu, setShowEncodingMenu] = useState(false)
   const encodingMenuRef = useRef<HTMLDivElement | null>(null)
   const canReopenWithEncoding = !!fileEncodingLabel && !!onReopenWithEncoding && encodingOptions.length > 0
@@ -62,7 +72,8 @@ function StatusBar({
     <footer className="statusbar" role="contentinfo" aria-label="状态栏">
       <div className="statusbar-left">
         <button className="statusbar-item" onClick={onToggleOutput}>
-          <span aria-hidden="true">⚡</span> 就绪
+          <img width="20" height="20" src={faces['../../assets/peach/status/' + face + '.svg']} alt="" draggable={false} />
+          {label}
         </button>
         {/* 编译环境预热：首次使用要构建 zig 缓存（约一分钟），期间运行/编译按钮禁用，这里显示进度 */}
         {compilerWarmup && (compilerWarmup.phase === 'checking' || compilerWarmup.phase === 'warming') && (

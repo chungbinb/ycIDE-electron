@@ -1,0 +1,26 @@
+.file-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  color: var(--toolbar-icon-color, var(--text-primary));
+}
+
+.file-icon svg {
+  display: block;
+}
+
+.file-icon-outline,
+.app-side:not([data-original-icon-colors="true"]) .file-icon-color {
+  display: none;
+}
+
+.app-side:not([data-original-icon-colors="true"]) .file-icon-outline {
+  display: block;
+}
+
+.app-side:not([data-original-icon-colors="true"]) .file-icon-common {
+  & [stroke]:not([stroke="none"]) { stroke: currentColor; }
+  & [fill]:not([fill="none"]) { fill: currentColor; }
+  & [stroke="white"], & [stroke="#fff"] { stroke: var(--bg-secondary); }
+}

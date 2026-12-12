@@ -1,7 +1,7 @@
 ﻿import { useState, useRef, useEffect, useCallback, memo } from 'react'
 import './TitleBar.css'
 import { isMacOSPlatform, type RuntimePlatform } from '../../utils/shortcuts'
-import ycideLogo from '../../assets/icons/YcideLogo.png'
+import ycideLogo from '../../assets/peach/app/small.svg'
 import { toPluginHostPlatform, useEnabledManifests, usePluginModel } from '../../workbench/commands'
 import { collectCompilers } from '../../../../shared/plugin/compilerContributions'
 import { resolveMenubar, type ContributionModel, type ResolvedMenu, type ResolvedMenuItem } from '../../../../shared/plugin/contributions'

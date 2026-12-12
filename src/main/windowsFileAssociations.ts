@@ -7,13 +7,13 @@ const register = `
 $ErrorActionPreference = 'Stop'
 $exe = $env:YCIDE_ASSOCIATION_EXE
 $extensions = $env:YCIDE_ASSOCIATION_EXTENSIONS.Split(',')
-$progId = 'ycIDE.Document'
+$legacyProgId = 'ycIDE.Document'
 $capabilitiesPath = 'Software\\ycIDE\\Capabilities'
 $user = [Microsoft.Win32.Registry]::CurrentUser
 $classes = $user.CreateSubKey('Software\\Classes')
 $merged = [Microsoft.Win32.Registry]::ClassesRoot
 
-$class = $classes.CreateSubKey($progId)
+$class = $classes.CreateSubKey($legacyProgId)
 $class.SetValue('', 'ycIDE 文件')
 $class.CreateSubKey('DefaultIcon').SetValue('', ('"{0}",0' -f $exe))
 $class.CreateSubKey('shell\\open\\command').SetValue('', ('"{0}" "%1"' -f $exe))
@@ -26,12 +26,20 @@ $fileTypes = $capabilities.CreateSubKey('FileAssociations')
 $user.CreateSubKey('Software\\RegisteredApplications').SetValue('ycIDE', $capabilitiesPath)
 
 foreach ($extension in $extensions) {
+    $suffix = $extension.TrimStart('.')
+    $progId = "ycIDE.Document.$suffix"
+    $icon = Join-Path $env:YCIDE_ASSOCIATION_ICONS "$suffix.ico"
+    if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) { $icon = $exe }
+    $class = $classes.CreateSubKey($progId)
+    $class.SetValue('', "ycIDE $suffix 文件")
+    $class.CreateSubKey('DefaultIcon').SetValue('', ('"{0}",0' -f $icon))
+    $class.CreateSubKey('shell\\open\\command').SetValue('', ('"{0}" "%1"' -f $exe))
     $registered = $merged.OpenSubKey($extension)
     $choice = $user.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\$extension\\UserChoice")
     $default = if ($registered) { $registered.GetValue('') }
     $chosenProgId = if ($choice) { $choice.GetValue('ProgId') }
     $key = $classes.CreateSubKey($extension)
-    if (-not $default -and -not $chosenProgId) { $key.SetValue('', $progId) }
+    if ((-not $default -or $default -eq $legacyProgId) -and -not $chosenProgId) { $key.SetValue('', $progId) }
     $key.CreateSubKey('OpenWithProgids').SetValue($progId, [byte[]] @(), [Microsoft.Win32.RegistryValueKind]::None)
     $fileTypes.SetValue($extension, $progId)
 }
@@ -46,7 +54,12 @@ public static extern void SHChangeNotify(uint eventId, uint flags, System.IntPtr
 export function registerWindowsFileAssociations(executable: string): void {
   const powershell = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
   execFile(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(register, 'utf16le').toString('base64')], {
-    env: { ...process.env, YCIDE_ASSOCIATION_EXE: executable, YCIDE_ASSOCIATION_EXTENSIONS: YCIDE_FILE_EXTENSIONS.join(',') },
+    env: {
+      ...process.env,
+      YCIDE_ASSOCIATION_EXE: executable,
+      YCIDE_ASSOCIATION_ICONS: join(process.resourcesPath, 'file-icons'),
+      YCIDE_ASSOCIATION_EXTENSIONS: YCIDE_FILE_EXTENSIONS.join(','),
+    },
     windowsHide: true,
     timeout: 15000,
   }, error => {

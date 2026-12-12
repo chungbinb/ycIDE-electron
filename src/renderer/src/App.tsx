@@ -20,7 +20,8 @@ import SettingsDialog from './components/SettingsDialog/SettingsDialog'
 import AboutDialog from './components/AboutDialog/AboutDialog'
 import AIAssistantPanel from './components/AIAssistantPanel/AIAssistantPanel'
 import type { SelectionTarget, DesignForm, DesignControl } from './components/Editor/VisualDesigner'
-import { parseLines } from './components/Editor/eycBlocks'
+import { parseLines, splitCSV, unquote } from './components/Editor/eycBlocks'
+import { mediaSymbol } from './components/Sidebar/ProjectTreeIcon'
 import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
 import { type RuntimePlatform } from './utils/shortcuts'
 import { documentVersion, DOCUMENT_VERSION_STALE } from '../../shared/plugin/documentVersion'
@@ -2863,7 +2864,7 @@ function App(): React.JSX.Element {
   const extractConstantNodes = useCallback((content: string, fileName: string): TreeNode[] => {
     const nodes: TreeNode[] = []
     const lines = (content || '').replace(/\r\n/g, '\n').split('\n')
-    const re = /^\s*\.常量\s+([^,\s]+)/
+    const re = /^\s*\.(?:常量|长文本常量)\s+([^,\s]+)/
     for (let i = 0; i < lines.length; i++) {
       const m = re.exec(lines[i])
       if (!m) continue
@@ -2873,6 +2874,7 @@ function App(): React.JSX.Element {
         id: `${fileName}::const::${i}`,
         label: name,
         type: 'constant',
+        symbol: lines[i].trimStart().startsWith('.长文本常量') ? 'longConstant' : 'constant',
         fileId: fileName,
         fileName,
       })
@@ -2913,6 +2915,7 @@ function App(): React.JSX.Element {
         id: `${fileName}::dll::${i}`,
         label: name,
         type: 'dll',
+        symbol: lines[i].trimStart().startsWith('.指针命令') ? 'pointer' : 'dll',
         fileId: fileName,
         fileName,
       })
@@ -2922,17 +2925,16 @@ function App(): React.JSX.Element {
 
   const extractResourceNodes = useCallback((content: string, tableFileName: string): TreeNode[] => {
     const nodes: TreeNode[] = []
-    const lines = (content || '').replace(/\r\n/g, '\n').split('\n')
-    const re = /^\s*\.(?:资源|常量)\s+([^,\s]+)(?:\s*,\s*(?:["“]([^"”]*)["”]|([^,\s]*)))?/
-    for (let i = 0; i < lines.length; i++) {
-      const m = re.exec(lines[i])
-      if (!m) continue
-      const resourceName = (m[1] || '').trim()
-      const fileName = ((m[2] || m[3]) || '').trim()
+    for (const [i, line] of content.split(/\r?\n/).entries()) {
+      const declaration = /^\s*\.(资源|常量|图片|声音)\s+(.+)/.exec(line)
+      if (!declaration) continue
+      const [resourceName, fileName = '', type] = splitCSV(declaration[2], true).map(field => unquote(field.trim()))
+      const resourceType = declaration[1] === '资源' ? type : declaration[1] === '常量' ? undefined : declaration[1]
       nodes.push({
         id: `${tableFileName}::const::${i}`,
         label: resourceName || fileName || `资源${i + 1}`,
         type: 'resource',
+        symbol: mediaSymbol(fileName, resourceType) ?? 'resource',
         fileId: tableFileName,
         fileName: tableFileName,
       })
@@ -2959,6 +2961,18 @@ function App(): React.JSX.Element {
     }
     projectSourceContentsRef.current = sourceContents
     const unusedSubNames = computeUnusedSubNames(sourceContents.values())
+    // 窗口可以关联不同名的源码，按窗口定义识别，旧项目按同名文件回退。
+    const windowSources = new Set<string>()
+    for (const form of files) {
+      if (form.type !== 'EFW') continue
+      let source = stripFileExtension(form.fileName) + '.eyc'
+      try {
+        const raw = await window.api.project.readFile(joinPath(projectDir, form.fileName))
+        const data = JSON.parse((raw || '').replace(/^\uFEFF/, ''))
+        if (typeof data?.sourceFile === 'string' && data.sourceFile.trim()) source = data.sourceFile.trim()
+      } catch { /* 窗口缺失或损坏时仍允许浏览项目 */ }
+      windowSources.add(source.replace(/\\/g, '/').toLowerCase())
+    }
 
     for (const f of files) {
       if (f.type === 'EFW') {
@@ -2966,7 +2980,12 @@ function App(): React.JSX.Element {
       } else if (f.type === 'EYC') {
         const content = sourceContents.get(f.fileName) || ''
         const subNodes = extractSubroutineNodes(content, f.fileName, unusedSubNames)
-        sourceFiles.push({ id: f.fileName, label: extractAssemblyLabel(content) || stripFileExtension(f.fileName), type: 'module', children: subNodes, expanded: false })
+        sourceFiles.push({
+          id: f.fileName,
+          symbol: windowSources.has(f.fileName.replace(/\\/g, '/').toLowerCase()) ? 'windowAssembly' : undefined,
+          label: extractAssemblyLabel(content) || stripFileExtension(f.fileName),
+          type: 'module', children: subNodes, expanded: false,
+        })
       } else if (f.type === 'EGV') {
         const filePath = joinPath(projectDir, f.fileName)
         const content = await window.api?.project?.readFile(filePath)
@@ -3034,6 +3053,7 @@ function App(): React.JSX.Element {
       ecs: { catId: '_cat_constants', extract: extractConstantNodes },
       edt: { catId: '_cat_datatypes', extract: extractDataTypeNodes },
       ell: { catId: '_cat_dllcmds', extract: extractDllCommandNodes },
+      erc: { catId: '_cat_resources', extract: extractResourceNodes },
     }
     const liveContents = new Map<string, string>()
     for (const tab of tabs) {
@@ -3080,7 +3100,10 @@ function App(): React.JSX.Element {
                   const nextChildren = live.extract(live.content, mod.id)
                   const prevChildren = mod.children || []
                   if (nextChildren.length === prevChildren.length
-                    && nextChildren.every((n, i) => n.id === prevChildren[i].id && n.label === prevChildren[i].label)) return mod
+                    && nextChildren.every((n, i) => {
+                      const old = prevChildren[i]
+                      return n.id === old.id && n.label === old.label && n.symbol === old.symbol
+                    })) return mod
                   changed = true
                   return { ...mod, children: nextChildren }
                 })
@@ -3116,7 +3139,7 @@ function App(): React.JSX.Element {
         })
       })
     }
-  }, [extractSubroutineNodes, extractGlobalVarNodes, extractConstantNodes, extractDataTypeNodes, extractDllCommandNodes])
+  }, [extractSubroutineNodes, extractGlobalVarNodes, extractConstantNodes, extractDataTypeNodes, extractDllCommandNodes, extractResourceNodes])
 
   const projectSyncTimerRef = useRef<number | null>(null)
   const handleOpenTabsChange = useCallback((tabs: EditorTab[]) => {
@@ -3441,6 +3464,7 @@ function App(): React.JSX.Element {
     const rootChildren = await walk(folderPath, '', 0)
     return [{
       id: buildProjectRootId(folderPath),
+      symbol: 'workspace',
       label: getBaseName(folderPath) || folderPath,
       type: 'folder',
       expanded: true,
@@ -4128,6 +4152,7 @@ function App(): React.JSX.Element {
                 id: eycFileName,
                 label: extractAssemblyLabel(eycContent) || stripFileExtension(eycFileName),
                 type: 'module' as const,
+                symbol: 'windowAssembly' as const,
                 children: extractSubroutineNodes(eycContent, eycFileName),
                 expanded: false,
               }],
@@ -4338,6 +4363,7 @@ function App(): React.JSX.Element {
                 id: newEycFileName,
                 label: extractAssemblyLabel(newEycContent) || stripFileExtension(newEycFileName),
                 type: 'module' as const,
+                symbol: 'windowAssembly' as const,
                 children: extractSubroutineNodes(newEycContent, newEycFileName),
                 expanded: false,
               }],
@@ -5629,7 +5655,10 @@ function App(): React.JSX.Element {
         )}
         <div className="app-content">
           <div className="app-workspace">
-            <div className={`app-side${activityBarSide === 'right' ? ' app-side-right' : ''}`}>
+            <div
+              className={`app-side${activityBarSide === 'right' ? ' app-side-right' : ''}`}
+              data-original-icon-colors={themeIconConfig.preserveToolbarIconOriginalColors}
+            >
               {!sidebarCollapsed && (
                 <Sidebar width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
               )}
@@ -5721,6 +5750,7 @@ function App(): React.JSX.Element {
         )}
       </div>
       <StatusBar
+        activity={debugPause && !debugResumePending ? 'debug' : isCompiling ? 'compiling' : isRunning ? 'running' : isWorkspaceEmpty ? 'idle' : 'ready'}
         onToggleOutput={handleToggleOutput}
         errorCount={problemErrorCount}
         warningCount={problemWarningCount}

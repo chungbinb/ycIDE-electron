@@ -146,22 +146,21 @@
   flex-shrink: 0;
 }
 
-.tree-icon {
-  display: inline-block;
-  width: calc(var(--panel-control-height, 22px) - 6px);
-  height: calc(var(--panel-control-height, 22px) - 6px);
-  flex-shrink: 0;
-  border-radius: 2px;
+.project-tree-icon {
+  flex: none;
+  margin-right: 3px;
+  pointer-events: none;
 }
 
-/* 不同类型节点的颜色提示 */
-.tree-icon-folder { background: var(--tree-folder-bg); border: 1px solid var(--tree-folder-border); }
-.tree-icon-module { background: var(--tree-module-bg); border: 1px solid var(--tree-module-border); }
-.tree-icon-class { background: var(--tree-class-bg); border: 1px solid var(--tree-class-border); }
-.tree-icon-sub { background: var(--tree-sub-bg); border: 1px solid var(--tree-sub-border); }
-.tree-icon-func { background: var(--tree-func-bg); border: 1px solid var(--tree-func-border); }
-.tree-icon-window { background: var(--tree-window-bg); border: 1px solid var(--tree-window-border); }
-.tree-icon-resource { background: var(--tree-resource-bg); border: 1px solid var(--tree-resource-border); }
+/* 未启用原色时覆盖 SVG 自带的分类色，与工具栏共用主题色。 */
+.app-side:not([data-original-icon-colors="true"]) svg.project-tree-icon {
+  stroke: var(--toolbar-icon-color, var(--text-primary));
+}
+
+#sidebar-panel-project .tree-arrow,
+#sidebar-panel-project .tree-arrow-placeholder {
+  width: 16px;
+}
 
 .tree-label {
   overflow: hidden;

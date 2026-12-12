@@ -24,7 +24,8 @@ import { buildMultiLinePasteResult } from './editorPasteUtils'
 import { EYC_LONG_TEXT_PLACEHOLDER_RE } from './useEditorInteractionHandlers'
 import { buildMonacoThemeTokens } from './monacoThemeTokens'
 import { parseFontSpec, stringifyFontSpec } from './fontSpec'
-import Icon from '../Icon/Icon'
+import { FileIcon, fileIconKey } from '../Icon/FileIcon'
+import mascot from '../../assets/peach/app/mascot.svg'
 import '../Icon/Icon.css'
 import './Editor.css'
 
@@ -2735,6 +2736,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
       <div className="editor-content" onPasteCapture={handleEditorContentPasteCapture}>
         {!activeTab ? (
           <div className="editor-empty">
+            <img className="editor-mascot" src={mascot} alt="ycIDE 蜜桃小狐" draggable={false} />
             <div className="editor-empty-text">没有打开的文件</div>
             <div className="editor-empty-hint">通过 文件 → 新建项目 或 文件 → 打开项目 开始</div>
           </div>
@@ -2924,7 +2926,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
             title={tab.filePath || tab.label}
           >
             <span className="editor-tab-icon">
-              {getFileIcon(tab.language)}
+              <FileIcon icon={fileIconKey(tab.filePath || tab.id, tab.language) ?? 'text'} />
             </span>
             <span className={`editor-tab-label ${getTabLabelClass(tab.language)}`}>{tab.label}</span>
             {isModified(tab) && (
@@ -2985,27 +2987,7 @@ const Editor = forwardRef<EditorHandle, { onSelectControl?: (target: SelectionTa
   )
 })
 
-/** 根据语言返回文件图标 */
-function getFileIcon(language: string): ReactNode {
-  const iconNameMap: Record<string, string> = {
-    eyc: 'edit',
-    eyw: 'windows-form',
-    erc: 'resource-view',
-  }
-  const iconName = iconNameMap[language]
-  if (iconName) return <Icon name={iconName} size={14} />
-  const textIcons: Record<string, string> = {
-    typescript: 'TS',
-    javascript: 'JS',
-    html: '◇',
-    css: '#',
-    json: '{}',
-    python: 'Py',
-    plaintext: '📄',
-  }
-  return textIcons[language] || '📄'
-}
-
+/** 根据语言返回标签文字样式 */
 function getTabLabelClass(language: string): string {
   const classMap: Record<string, string> = {
     eyc: 'tab-label-eyc',

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import './AboutDialog.css'
-import ycideLogo from '../../assets/icons/YcideLogo.png'
+import ycideLogo from '../../assets/peach/app/avatar.svg'
 import { COMPONENT_LOGOS } from './componentLogos'
 
 type AboutInfo = {

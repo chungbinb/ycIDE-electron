@@ -10,6 +10,7 @@ import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
 import { filterProjectTree, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
+import { ProjectTreeIcon, projectSymbol, projectSymbolLabel, type SymbolName } from './ProjectTreeIcon'
 import './Sidebar.css'
 
 const MOUSE_POINTER_PICK_OPTIONS = [
@@ -30,70 +31,6 @@ const MOUSE_POINTER_PICK_OPTIONS = [
   '14.手型',
   '15.自定义型',
 ]
-
-const TREE_ICON_MAP: Record<string, string> = {
-  folder: 'folder-closed',
-  'folder-expanded': 'folder-opened',
-  module: 'module',
-  class: 'class',
-  sub: 'method',
-  func: 'method',
-  field: 'field',
-  dll: 'dll',
-  constant: 'constant',
-  window: 'windows-form',
-  resource: 'resource-view',
-}
-
-const TREE_TYPE_LABEL: Record<TreeNode['type'], string> = {
-  folder: '文件夹',
-  module: '模块文件',
-  class: '类',
-  sub: '子程序',
-  func: '函数',
-  field: '成员',
-  dll: 'DLL命令',
-  constant: '常量',
-  window: '窗口',
-  resource: '资源',
-}
-
-const FILE_ICON_BY_EXT: Record<string, string> = {
-  c: 'class',
-  cc: 'class',
-  cpp: 'class',
-  cxx: 'class',
-  h: 'field',
-  hh: 'field',
-  hpp: 'field',
-  hxx: 'field',
-  ts: 'method',
-  js: 'method',
-  json: 'property',
-  xml: 'property',
-  yml: 'property',
-  yaml: 'property',
-  md: 'edit',
-  txt: 'edit',
-}
-
-function getWorkspaceFileIconName(node: TreeNode): string {
-  const fileName = (node.fileName || node.label || '').toLowerCase()
-  const ext = fileName.includes('.') ? fileName.split('.').pop() || '' : ''
-  if (ext && FILE_ICON_BY_EXT[ext]) return FILE_ICON_BY_EXT[ext]
-  return 'module'
-}
-
-function getTreeNodeIconName(node: TreeNode, expanded: boolean): string {
-  if (node.type === 'folder') {
-    return expanded ? TREE_ICON_MAP['folder-expanded'] : TREE_ICON_MAP.folder
-  }
-  // 普通文件夹工作区文件：按扩展名给占位语言图标。
-  if (node.id.startsWith('ws:file:')) {
-    return getWorkspaceFileIconName(node)
-  }
-  return TREE_ICON_MAP[node.type] || 'custom-control'
-}
 
 const setCssVars = (element: HTMLElement | null, vars: Record<string, string>): void => {
   if (!element) return
@@ -157,6 +94,7 @@ interface LibItem {
 }
 
 export interface TreeNode {
+  symbol?: SymbolName
   id: string
   label: string
   type: 'folder' | 'module' | 'class' | 'sub' | 'func' | 'field' | 'dll' | 'constant' | 'window' | 'resource'
@@ -240,9 +178,10 @@ function TreeItem({
   const isProjectRoot = depth === 0 && node.type === 'folder' && !!node.projectDir
   const isRovingFocused = focusedItemId ? focusedItemId === node.id : depth === 0
   const childrenCount = node.children?.length || 0
+  const symbol = projectSymbol(node, expanded)
   const treeItemAriaLabel = hasChildren
-    ? `${TREE_TYPE_LABEL[node.type] || '节点'} ${node.label}，${expanded ? '已展开' : '已折叠'}，包含 ${childrenCount} 项`
-    : `${TREE_TYPE_LABEL[node.type] || '节点'} ${node.label}${node.unused ? '，未被调用' : ''}${isActiveLeaf ? '，当前已选中' : ''}`
+    ? `${projectSymbolLabel(symbol)} ${node.label}，${expanded ? '已展开' : '已折叠'}，包含 ${childrenCount} 项`
+    : `${projectSymbolLabel(symbol)} ${node.label}${node.unused ? '，未被调用' : ''}${isActiveLeaf ? '，当前已选中' : ''}`
 
   const focusAdjacentTreeItem = (currentItem: HTMLElement, direction: 'up' | 'down' | 'home' | 'end'): void => {
     const treeRoot = currentItem.closest('.tree')
@@ -361,10 +300,14 @@ function TreeItem({
         }}
       >
         {hasChildren && (
-          <span className={`tree-arrow ${expanded ? 'expanded' : ''}`} aria-hidden="true">▶</span>
+          <span className={`tree-arrow ${expanded ? 'expanded' : ''}`} aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M4 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         )}
         {!hasChildren && <span className="tree-arrow-placeholder" aria-hidden="true" />}
-        <Icon preserveOriginalColors name={getTreeNodeIconName(node, expanded)} size={16} />
+        <ProjectTreeIcon name={symbol} node={node} />
         <span
           className={`tree-label${node.unused ? ' tree-label-unused' : ''}`}
           title={node.unused ? '该子程序未被任何代码调用' : undefined}
