@@ -22,12 +22,11 @@ function manifest(id: string, extra: Record<string, unknown> = {}): PluginManife
 }
 
 describe('AI 模型提供方贡献点', () => {
-  it('内置 DeepSeek / GLM 插件提供原来写死的 4 个模型，Key 沿用原设置字段', () => {
+  it('内置 DeepSeek / GLM 插件提供当前模型，Key 沿用原设置字段', () => {
     const models = collectAIModels(builtinManifests)
     expect(models.map(m => [m.id, m.model, m.endpoint])).toEqual([
       ['deepseek', 'deepseek-v4-pro', 'https://api.deepseek.com/chat/completions'],
-      ['deepseek-v4-flash', 'deepseek-v4-flash', 'https://api.deepseek.com/chat/completions'],
-      ['deepseek-v3.2', 'deepseek-v3.2', 'https://api.deepseek.com/chat/completions'],
+      ['deepseek-flash', 'deepseek-flash', 'https://api.deepseek.com/chat/completions'],
       ['glm', 'glm-4-flash', 'https://open.bigmodel.cn/api/paas/v4/chat/completions'],
     ])
     expect(models.find(m => m.id === 'glm')?.apiKey).toEqual({ kind: 'setting', setting: 'aiGlmApiKey' })
@@ -107,7 +106,7 @@ describe('Agent 循环', () => {
   it('按模型的工具调用执行命令、把结果交回模型；文件清单写进系统提示；记录主要改动', async () => {
     const tools = collectAITools(builtinManifests)
     const { chat, seen } = scriptedChat([
-      { ok: true, message: '', toolCalls: [
+      { ok: true, message: '', reasoningContent: 'tool-context', toolCalls: [
         { id: 'c1', type: 'function', function: { name: 'read_file', arguments: '{"path":"a.eyc"}' } },
         { id: 'c2', type: 'function', function: { name: 'edit_file', arguments: '{"path":"a.eyc","instruction":"改"}' } },
       ] },
@@ -132,6 +131,7 @@ describe('Agent 循环', () => {
     expect(executed[1][2]).toEqual({ projectDir: 'D:/p', runId: 7 })
     expect(seen[0].messages[0].content).toContain('a.eyc\nb.eyc')
     expect(seen[0].tools.map(t => t.function.name)).toContain('terminal_send')
+    expect(seen[1].messages.find(m => m.role === 'assistant')?.reasoning_content).toBe('tool-context')
     // 第二轮把工具结果交回模型
     expect(seen[1].messages.filter(m => m.role === 'tool').map(m => m.name)).toEqual(['read_file', 'edit_file'])
     expect(traces).toEqual(['read_file:true', 'edit_file:true'])

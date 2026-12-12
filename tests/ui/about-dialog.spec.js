@@ -15,7 +15,8 @@ const appRoot = path.resolve(__dirname, '..', '..');
 const APP_VERSION = require(path.join(appRoot, 'package.json')).version;
 
 async function launch() {
-  return electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
+  const userData = test.info().outputPath('user-data');
+  return electron.launch({ args: [appRoot, `--user-data-dir=${userData}`], cwd: appRoot, env: { ...process.env, CI: '1' } });
 }
 
 // 在主进程拦截 shell.openExternal：记录 url 而不真正弹系统浏览器。
@@ -85,7 +86,9 @@ test.describe('关于窗口', () => {
       // 点开源地址 GDI 版 → github.com/chungbinb/ycIDE
       await win.locator('.about-link', { hasText: 'GDI 版' }).click();
       // 点引用的开源项目行 → 各自上游仓库
-      await win.locator('.about-link', { hasText: 'e-packager' }).click();
+      const packager = win.locator('.about-link', { hasText: 'e-packager' });
+      await expect(packager).toContainText('v1.2.30');
+      await packager.click();
       await win.locator('.about-link', { hasText: 'EProjectFile' }).click();
 
       // IPC 异步，轮询到五个 url 都到位

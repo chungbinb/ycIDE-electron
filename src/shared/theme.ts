@@ -75,6 +75,7 @@ export interface CustomThemeNameValidationResult {
 }
 
 export interface SaveAsCustomThemeRequest {
+  activate?: boolean
   name: string
   sourceThemeId: ThemeId
   themePayload: ThemeTokenPayload

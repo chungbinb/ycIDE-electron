@@ -1,4 +1,4 @@
-export type AIBuiltinModel = 'deepseek' | 'deepseek-v4-flash' | 'deepseek-v3.2' | 'glm'
+export type AIBuiltinModel = 'deepseek' | 'deepseek-flash' | 'glm'
 export type AISupportedModel = string
 
 export interface AICustomModelConfig {
@@ -24,6 +24,8 @@ export interface AIChatMessage {
   name?: string
   tool_call_id?: string
   tool_calls?: AIChatToolCall[]
+  /** 仅供同一轮 Agent 工具调用回传，不写入聊天历史。 */
+  reasoning_content?: string
 }
 
 export interface AIChatToolFunction {
@@ -66,6 +68,7 @@ export interface AIChatResult {
 
 export interface AIChatWithToolsResult extends AIChatResult {
   toolCalls?: AIChatToolCall[]
+  reasoningContent?: string
 }
 
 export interface AIEditRequest {

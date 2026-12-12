@@ -165,30 +165,124 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\compiler\ExecutableResourceBuilder.cpp" />
+    <ClCompile Include="src\AutoLinkerCompileCheck.cpp" />
     <ClCompile Include="src\BundlePathUtils.cpp" />
+    <ClCompile Include="src\DependencyDownloader.cpp" />
+    <ClCompile Include="src\VcToolchainSetup.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\ProjectSystemInfo.cpp" />
     <ClCompile Include="src\EFolderCodec.cpp">
       <ObjectFileName>$(IntDir)EFolderCodecCore.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="src\FormControlPropertyCodec.cpp" />
+    <ClCompile Include="src\SelfUpdater.cpp" />
+    <ClCompile Include="src\SimpleXmlDocument.cpp" />
+    <ClCompile Include="src\SourceExpressionParser.cpp" />
+    <ClCompile Include="src\SourceTextCodec.cpp" />
+    <ClCompile Include="src\LongTextConstantCodec.cpp" />
+    <ClCompile Include="src\SourceCallBindingCodec.cpp" />
+    <ClCompile Include="src\SourceIdentityCodec.cpp" />
+    <ClCompile Include="src\SourcePreflightValidator.cpp" />
+    <ClCompile Include="src\SourceValidationCommand.cpp" />
+    <ClCompile Include="src\SourceSemanticValidator.cpp" />
     <ClCompile Include="src\UpdateCheck.cpp" />
     <ClCompile Include="src\WorkspaceProjectSupport.cpp" />
+    <ClCompile Include="src\WorkspaceUpdate.cpp" />
     <ClCompile Include="src\e2txt.cpp" />
     <ClCompile Include="src\e2txt_restore.cpp" />
+    <ClCompile Include="src\ConstantResourceOrder.cpp" />
+	<ClCompile Include="src\compiler\BlackMoonEcodeBridge.cpp" />
+	<ClCompile Include="src\compiler\BlackMoonCompiler.cpp" />
+    <ClCompile Include="src\compiler\CompilerModel.cpp" />
+	<ClCompile Include="src\compiler\WindowModel.cpp" />
+	<ClCompile Include="src\compiler\CppEmitter.cpp" />
+    <ClCompile Include="src\compiler\SemanticOptimization.cpp" />
+    <ClCompile Include="src\compiler\OptimizationReport.cpp" />
+    <ClCompile Include="src\compiler\TypedScalarEmitter.cpp" />
+    <ClCompile Include="src\compiler\ECompiler.cpp" />
+	<ClCompile Include="src\compiler\blackmoon\bm_ecode_to_obj.cpp" />
+	<ClCompile Include="src\compiler\blackmoon\bm_globals.cpp" />
+	<ClCompile Include="src\compiler\blackmoon\bm_mem_scan.cpp" />
+	<ClCompile Include="src\compiler\blackmoon\bm_string.cpp" />
     <ClCompile Include="src\PathHelper.cpp" />
+    <ClCompile Include="src\RuntimeLogger.cpp" />
+    <ClCompile Include="src\ELanguageEnvironment.cpp" />
     <ClCompile Include="src\SupportLibraryPublicInfo.cpp" />
+    <ClCompile Include="src\SupportLibraryRuntime.cpp" />
+    <ClCompile Include="src\FormControlPropertyBridge.cpp" />
+    <ClCompile Include="src\WorkerMessagePipe.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\compiler\ExecutableResourceBuilder.h" />
+    <ClInclude Include="src\AutoLinkerCompileCheck.h" />
     <ClInclude Include="src\BundlePathUtils.h" />
+    <ClInclude Include="src\DependencyDownloader.h" />
+    <ClInclude Include="src\VcToolchainSetup.h" />
     <ClInclude Include="src\EFolderCodec.h" />
+    <ClInclude Include="src\ConstantResourceOrder.h" />
+    <ClInclude Include="src\ProjectSystemInfo.h" />
+    <ClInclude Include="src\ProjectSystemInfoCodec.h" />
+    <ClInclude Include="src\FormControlPropertyCodec.h" />
+    <ClInclude Include="src\FormControlPropertyBridge.h" />
+    <ClInclude Include="src\FormControlPropertyXml.h" />
+    <ClInclude Include="src\WorkerMessagePipe.h" />
+    <ClInclude Include="src\BuiltinTypeNames.h" />
+    <ClInclude Include="src\CallableBinding.h" />
+    <ClInclude Include="src\ConditionalDeclarations.h" />
+    <ClInclude Include="src\CommonWindowEvents.h" />
+    <ClInclude Include="src\SelfUpdater.h" />
+    <ClInclude Include="src\SimpleXmlDocument.h" />
+    <ClInclude Include="src\SourceExpressionParser.h" />
+    <ClInclude Include="src\SourceTextCodec.h" />
+    <ClInclude Include="src\LongTextConstantCodec.h" />
+    <ClInclude Include="src\SourceCallBindingCodec.h" />
+    <ClInclude Include="src\SourceIdentityCodec.h" />
+    <ClInclude Include="src\SourcePreflightValidator.h" />
+    <ClInclude Include="src\SourceValidationCommand.h" />
+    <ClInclude Include="src\SourceSemanticValidator.h" />
     <ClInclude Include="src\UpdateCheck.h" />
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\WorkspaceProjectSupport.h" />
+    <ClInclude Include="src\WorkspaceUpdate.h" />
     <ClInclude Include="src\e2txt.h" />
+	<ClInclude Include="src\compiler\BlackMoonEcodeBridge.h" />
+	<ClInclude Include="src\compiler\BlackMoonCompiler.h" />
+	<ClInclude Include="src\compiler\CompilerModel.h" />
+	<ClInclude Include="src\compiler\WindowModel.h" />
+	<ClInclude Include="src\compiler\NativeWindowControl.h" />
+    <ClInclude Include="src\compiler\NativeDropTargetRuntime.h" />
+	<ClInclude Include="src\compiler\NativeX86Runtime.h" />
+	<ClInclude Include="src\compiler\NativeX86Access.h" />
+	<ClInclude Include="src\compiler\NativeX86Method.h" />
+    <ClInclude Include="src\compiler\NativeMethodBridge.h" />
+	<ClInclude Include="src\compiler\PlatformDllRuntime.h" />
+	<ClInclude Include="src\compiler\BinaryValueRuntime.h" />
+	<ClInclude Include="src\compiler\CompilerTarget.h" />
+	<ClInclude Include="src\compiler\CppEmitter.h" />
+    <ClInclude Include="src\compiler\SemanticOptimization.h" />
+    <ClInclude Include="src\compiler\OptimizationReport.h" />
+    <ClInclude Include="src\compiler\TypedScalarEmitter.h" />
+    <ClInclude Include="src\compiler\ECompiler.h" />
+	<ClInclude Include="src\compiler\blackmoon\bm_ecode_to_obj.h" />
+	<ClInclude Include="src\compiler\blackmoon\bm_globals.h" />
+	<ClInclude Include="src\compiler\blackmoon\bm_mem_scan.h" />
+	<ClInclude Include="src\compiler\blackmoon\bm_string.h" />
+	<ClInclude Include="src\compiler\blackmoon\sdk\elib_sdk.h" />
     <ClInclude Include="src\PathHelper.h" />
+    <ClInclude Include="src\RuntimeLogger.h" />
+    <ClInclude Include="src\OperationStageTimer.h" />
+    <ClInclude Include="src\ELanguageEnvironment.h" />
     <ClInclude Include="src\SupportLibraryPublicInfo.h" />
+    <ClInclude Include="src\SupportLibraryMetadataCodec.h" />
+    <ClInclude Include="src\SupportLibraryRuntime.h" />
+    <ClInclude Include="src\MappedPeCompatibility.inl" />
     <ClInclude Include="elib\lib2.h" />
     <ClInclude Include="thirdparty\json.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CopyWin32PropertyWorker" AfterTargets="Build" Condition="'$(Platform)' == 'x64' and Exists('$(ProjectDir)bin\Win32\$(Configuration)\e-packager.exe')">
+    <Copy SourceFiles="$(ProjectDir)bin\Win32\$(Configuration)\e-packager.exe" DestinationFiles="$(OutDir)e-packager-x86.exe" SkipUnchangedFiles="true" />
+  </Target>
   <ImportGroup Label="ExtensionTargets" />
 </Project>

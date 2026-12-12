@@ -255,15 +255,16 @@ export default function Icon({ name, size = 16, className = '', title, preserveO
   const cacheKey = `${name}_${effectiveMode}`
   let processedSvg = raw ? _svgCache.get(cacheKey) : undefined
   if (raw && !processedSvg) {
+    // 内联 SVG 的 style 在整个文档生效，同名图标不同配色模式必须隔离。
     switch (effectiveMode) {
       case 'original':
-        processedSvg = scopeSvgStyles(stripSvgTitle(raw), name)
+        processedSvg = scopeSvgStyles(stripSvgTitle(raw), cacheKey)
         break
       case 'preserve-accent':
-        processedSvg = normalizeGreyOnly(raw, name)
+        processedSvg = normalizeGreyOnly(raw, cacheKey)
         break
       default:
-        processedSvg = normalizeSvgColor(raw, name)
+        processedSvg = normalizeSvgColor(raw, cacheKey)
         break
     }
     _svgCache.set(cacheKey, processedSvg)

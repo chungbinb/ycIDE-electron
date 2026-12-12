@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useTabWindows } from '../Editor/useTabWindows'
 import { collectAIModels } from '../../../../shared/plugin/aiContributions'
 import { useEnabledManifests } from '../../workbench/commands'
 import type { AIChatMessage, AICustomModelConfig, AIEditResult, AISupportedModel } from '../../../../shared/ai'
-import { resolveIDESettings } from '../../../../shared/settings'
+import { DEFAULT_IDE_SETTINGS, resolveIDESettings } from '../../../../shared/settings'
 import type { IDESettings } from '../../../../shared/settings'
 import type { FileProblem } from '../OutputPanel/OutputPanel'
 import Icon from '../Icon/Icon'
@@ -63,7 +65,17 @@ type AgentTaskResult = {
   }
 }
 
+const keepAssistantActive = (): void => { /* 助手只有一个页面，无需切换编辑器焦点。 */ }
+const assistantTab = [{ id: 'assistant', label: 'AI 助手' }]
+const modes = [
+  { id: 'chat', label: '问答', title: '想了解什么？', path: 'M3 4h18v13H9l-6 4z M7 9h10M7 13h6' },
+  { id: 'edit', label: '编辑', title: '要修改哪些代码？', path: 'M4 16L16 4l4 4L8 20H4z M13 7l4 4M13 20h8' },
+  { id: 'plan', label: '计划', title: '接下来要做什么？', path: 'M9 6h12M9 12h12M9 18h12M2 5l2 2 2-3M2 11l2 2 2-3M2 17l2 2 2-3' },
+  { id: 'agent', label: 'Agent', title: '交给我什么任务？', path: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z' },
+] as const
+
 interface AIAssistantPanelProps {
+  popupRef?: React.MutableRefObject<Window | null>
   model: AISupportedModel
   customModels: AICustomModelConfig[]
   activeFilePath: string | null
@@ -214,6 +226,7 @@ function parseAgentDecision(text: string): AgentDecision {
 }
 
 function AIAssistantPanel({
+  popupRef,
   model,
   customModels,
   activeFilePath,
@@ -236,6 +249,15 @@ function AIAssistantPanel({
   onCancelRunning,
   onAgentTask,
 }: AIAssistantPanelProps): React.JSX.Element {
+  // 只把视图移到子窗口，流式请求和会话仍由同一个组件持有。
+  const { floating, detach, dock, gestures } = useTabWindows(assistantTab, 'assistant', keepAssistantActive)
+  const popup = floating.get('assistant')?.popup
+  useLayoutEffect(() => {
+    if (!popupRef) return
+    popupRef.current = popup ?? null
+    return () => { popupRef.current = null }
+  }, [popup, popupRef])
+
   const [panelWidth, setPanelWidth] = useState(() => {
     try {
       const v = Number(localStorage.getItem('ycide.aiPanel.width.v1'))
@@ -393,6 +415,9 @@ function AIAssistantPanel({
   // 模型列表：插件贡献的 aiProviders（内置 DeepSeek / GLM 也是插件）+ 用户自定义模型
   const pluginManifests = useEnabledManifests()
   const pluginModelIds = useMemo(() => collectAIModels(pluginManifests).map(m => m.id), [pluginManifests])
+  const fallbackModel = pluginModelIds.includes(DEFAULT_IDE_SETTINGS.aiModel)
+    ? DEFAULT_IDE_SETTINGS.aiModel
+    : pluginModelIds[0]
   const modelOptions: Array<{ value: AISupportedModel; label: string }> = useMemo(() => {
     const fromPlugins = collectAIModels(pluginManifests).map(m => ({ value: m.id, label: m.label }))
     const customs = (customModels || []).map((item) => ({ value: item.id, label: item.label }))
@@ -447,9 +472,11 @@ function AIAssistantPanel({
   // 互斥挂载，共用一个 ref。切换模式（容器重挂）后重新贴底。
   const chatLogRef = useRef<HTMLDivElement | null>(null)
   const chatLogPinnedRef = useRef(true)
+  const scrollTop = useRef(0)
   const handleChatLogScroll = useCallback((): void => {
     const el = chatLogRef.current
     if (!el) return
+    scrollTop.current = el.scrollTop
     chatLogPinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
   }, [])
   useLayoutEffect(() => {
@@ -468,8 +495,14 @@ function AIAssistantPanel({
     el.style.height = `${el.scrollHeight}px`
   }, [])
 
-  // 切换 mode 或值变化或字号变化时也重新计算高度
-  useEffect(() => { autoResizeComposer() }, [composerValue, aiFontSize, autoResizeComposer])
+  useLayoutEffect(() => {
+    if (chatLogRef.current && !chatLogPinnedRef.current) chatLogRef.current.scrollTop = scrollTop.current
+    if (popup) composerRef.current?.focus()
+    const host = popup ?? window
+    host.addEventListener('resize', autoResizeComposer)
+    return () => host.removeEventListener('resize', autoResizeComposer)
+  }, [popup, autoResizeComposer])
+  useLayoutEffect(() => { autoResizeComposer() }, [composerValue, aiFontSize, autoResizeComposer, popup, panelWidth])
 
   const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
     if (e.key !== 'Enter' || e.shiftKey) return
@@ -1108,7 +1141,7 @@ function AIAssistantPanel({
 
   const removeCustomModel = (id: string): void => {
     setConfigCustomModels((prev) => prev.filter(item => item.id !== id))
-    setConfigModel((prev) => (prev === id ? 'deepseek' : prev))
+    setConfigModel((prev) => (prev === id ? (fallbackModel ?? DEFAULT_IDE_SETTINGS.aiModel) : prev))
   }
 
   const updateCustomModel = (id: string, patch: Partial<AICustomModelConfig>): void => {
@@ -1140,7 +1173,7 @@ function AIAssistantPanel({
       const currentModelIsCustom = !!sanitizedCustomModels.find(item => item.id === configModel)
       const nextModel = pluginModelIds.includes(configModel) || currentModelIsCustom
         ? configModel
-        : (pluginModelIds[0] ?? 'deepseek')
+        : (fallbackModel ?? sanitizedCustomModels[0]?.id ?? DEFAULT_IDE_SETTINGS.aiModel)
 
       const saved = await window.api?.settings?.save({
         aiModel: nextModel,
@@ -1214,9 +1247,12 @@ function AIAssistantPanel({
     )
   }
 
-  return (
+  const activeMode = modes.find(item => item.id === mode)!
+  const history = { chat: chatHistory, edit: editMessages, plan: planHistory, agent: agentHistory }[mode]
+  const prompts = popup ? history.filter(entry => entry.role === 'user') : []
+  const panel = (
     <aside
-      className={`ai-panel${placement === 'left' ? ' ai-panel-left' : ''}`}
+      className={`ai-panel${popup ? ' ai-panel-expanded' : placement === 'left' ? ' ai-panel-left' : ''}`}
       aria-label="AI 助手面板"
       ref={(element) => setCssVars(element, {
         '--ai-panel-width': `${panelWidth}px`,
@@ -1224,22 +1260,34 @@ function AIAssistantPanel({
         '--ai-font-size': aiFontSize ? `${aiFontSize}px` : 'inherit',
       })}
     >
-      <div
+      {!popup && <div
         className={`ai-panel-resizer${placement === 'left' ? ' ai-panel-resizer-right' : ''}`}
         onMouseDown={handleResizeMouseDown}
         role="separator"
         aria-label="调整 AI 面板宽度"
         aria-orientation="vertical"
         tabIndex={0}
-      />
+      />}
       <header className="ai-panel-header">
-        <div className="ai-panel-title">AI 助手</div>
+        {popup ? <div className="ai-panel-title">{activeMode.label}</div> : (
+          <button type="button" className="ai-panel-title ai-drag-title" title="双击或拖动以分离窗口" {...gestures('assistant')}
+            onClick={event => { if (event.detail === 0) detach('assistant') }}>
+            <span>AI 助手</span>
+          </button>
+        )}
+        <button type="button" className="ai-window-action" onClick={() => popup ? dock('assistant') : detach('assistant')}
+          title={popup ? '停靠到主窗口' : '在独立窗口打开 AI 助手'}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+            <path d={popup ? 'M3 4h18v16H3z M15 4v16' : 'M11 4H4v16h16v-7 M14 3h7v7 M21 3L11 13'} />
+          </svg>
+          {popup && '停靠到主窗口'}
+        </button>
       </header>
 
       {mode === 'chat' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="聊天记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {chatHistory.length === 0 && <div className="ai-empty">开始提问吧，聊天模式不会修改任何文件。</div>}
+            {chatHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}开始提问吧，聊天模式不会修改任何文件。</div>}
             {chatHistory.map((item, idx) => renderChatEntry(item, `${item.role}-${idx}`))}
           </div>
         </div>
@@ -1248,7 +1296,7 @@ function AIAssistantPanel({
       {mode === 'plan' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="计划记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {planHistory.length === 0 && <div className="ai-empty">描述你的目标，Plan 模式会生成结构化执行计划。</div>}
+            {planHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}描述你的目标，Plan 模式会生成结构化执行计划。</div>}
             {planHistory.map((item, idx) => renderChatEntry(item, `plan-${item.role}-${idx}`))}
           </div>
         </div>
@@ -1257,7 +1305,7 @@ function AIAssistantPanel({
       {mode === 'agent' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="Agent 执行记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {agentHistory.length === 0 && <div className="ai-empty">输入任务目标，Agent 模式会自动拆解步骤并尽量执行修改。</div>}
+            {agentHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}输入任务目标，Agent 模式会自动拆解步骤并尽量执行修改。</div>}
             {agentHistory.map((item, idx) => renderChatEntry(item, `agent-${item.role}-${idx}`))}
             {agentRunning && (
               <div className="ai-msg-status">{agentActivity || 'Agent 执行中'}<span className="ai-dots-anim" /></div>
@@ -1269,7 +1317,7 @@ function AIAssistantPanel({
       {mode === 'edit' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="编辑记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {editMessages.length === 0 && !editBusy && !editApplying && <div className="ai-empty">描述你要对当前文件做的修改。</div>}
+            {editMessages.length === 0 && !editBusy && !editApplying && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}描述你要对当前文件做的修改。</div>}
             {editMessages.map((item, idx) => renderChatEntry(item, `edit-${item.role}-${idx}`))}
             {(editBusy || editApplying) && (
               <div className="ai-msg-status">正在编辑 {activeFileLabel ? getFileName(activeFileLabel) : '文件'} 中<span className="ai-dots-anim" /></div>
@@ -1523,6 +1571,40 @@ function AIAssistantPanel({
         </div>
       )}
     </aside>
+  )
+
+  if (!popup) return panel
+  return createPortal(
+    <div className="ai-workspace">
+      <nav className="ai-rail" aria-label="助手导航">
+        <div className="ai-rail-brand"><Icon name="spy" size={19} />AI 助手</div>
+        <div className="ai-rail-project" title={projectDir || undefined}>
+          <Icon name="folder-closed" size={15} /><span>{projectDir ? getFileName(projectDir) : '未打开项目'}</span>
+        </div>
+        {modes.map(item => (
+          <button key={item.id} type="button" aria-pressed={mode === item.id}
+            onClick={() => { setMode(item.id); composerRef.current?.focus() }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" aria-hidden>
+              <path d={item.path} />
+            </svg>
+            {item.label}
+          </button>
+        ))}
+        <div className="ai-rail-heading">最近提问</div>
+        <div className="ai-rail-history">
+          {prompts.length === 0 && <span>暂无记录</span>}
+          {prompts.slice(-30).reverse().map((item, index) => {
+            const position = prompts.length - 1 - index
+            return <button type="button" key={position} title={item.content} onClick={() => {
+              chatLogRef.current?.querySelectorAll('.ai-msg-user')[position]?.scrollIntoView({ block: 'start' })
+            }}><span>{item.content}</span></button>
+          })}
+        </div>
+        <button type="button" onClick={() => void openModelConfig()}>模型配置</button>
+      </nav>
+      {panel}
+    </div>,
+    popup.document.body
   )
 }
 

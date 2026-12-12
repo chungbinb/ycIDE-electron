@@ -46,12 +46,10 @@ export interface UseEycProjectSymbolsParams {
   tabs: EditorTab[]
   /** 防抖后的标签页：声明类符号不随普通代码行输入变化，避免每次按键都全量重扫 */
   debouncedTabs: EditorTab[]
-  activeTabId: string | null
   targetPlatform: string
 }
 
-export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTabId, targetPlatform }: UseEycProjectSymbolsParams) {
-  const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0] || null
+export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPlatform }: UseEycProjectSymbolsParams) {
 
   const [projectGlobalVars, setProjectGlobalVars] = useState<Array<{ name: string; type: string }>>([])
   const [projectConstants, setProjectConstants] = useState<Array<{ name: string; value: string; kind?: 'constant' | 'resource' }>>([])
@@ -485,13 +483,8 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
     return () => { cancelled = true }
   }, [projectDir, debouncedTabs])
 
-  const activeWindowControls = useMemo(() => {
-    if (!activeTab) return [] as Array<{ name: string; type: string; properties?: Record<string, string | number | boolean> }>
-    const isSourceTab = isEycSourceLanguage(activeTab.language)
-    if (!isSourceTab) return [] as Array<{ name: string; type: string; properties?: Record<string, string | number | boolean> }>
-
-    const sourceFileName = (activeTab.filePath?.split(/[\\/]/).pop() || activeTab.label).toLowerCase()
-
+  // 分离后可同时显示多个源码页，控件作用域取决于源码文件，和哪个窗口获得焦点无关。
+  const controlsForSource = useCallback((sourceFileName: string) => {
     const items: Array<{ name: string; type: string; properties?: Record<string, string | number | boolean> }> = []
     const seen = new Set<string>()
     const add = (name: string, type: string, properties?: Record<string, string | number | boolean>, identity?: WindowControlIdentity): void => {
@@ -536,14 +529,9 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
     }
 
     return items
-  }, [activeTab, tabs, projectWindowControlsMap, windowUnits])
+  }, [tabs, projectWindowControlsMap, windowUnits])
 
-  const activeWindowControlNames = useMemo(() => {
-    return activeWindowControls.map(c => c.name)
-  }, [activeWindowControls])
-
-
-  return {
+  const shared = useMemo(() => ({
     projectGlobalVars,
     projectConstants,
     projectDllCommands,
@@ -551,10 +539,16 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, activeTa
     projectClassNames: projectCallables.classes,
     projectSubprograms: projectCallables.subprograms,
     projectWindows,
-    activeWindowControls,
-    activeWindowControlNames,
     windowUnits,
-  }
+  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectCallables, projectWindows, windowUnits])
+
+  const forSource = useCallback((tab: EditorTab) => {
+    const sourceFileName = (tab.filePath?.split(/[\\/]/).pop() || tab.label).toLowerCase()
+    const activeWindowControls = controlsForSource(sourceFileName)
+    return { ...shared, activeWindowControls, activeWindowControlNames: activeWindowControls.map(c => c.name) }
+  }, [controlsForSource, shared])
+
+  return { shared, forSource }
 }
 
-export type EycProjectSymbols = ReturnType<typeof useEycProjectSymbols>
+export type EycProjectSymbols = ReturnType<ReturnType<typeof useEycProjectSymbols>['forSource']>

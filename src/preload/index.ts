@@ -52,6 +52,7 @@ type RecentOpenedItem = { type: 'project' | 'file'; path: string; label: string 
 type PluginState = {
   plugins: Array<{
     id: string
+    description?: string
     displayName: string
     version: string
     status: 'enabled' | 'disabled' | 'unavailable' | 'error'

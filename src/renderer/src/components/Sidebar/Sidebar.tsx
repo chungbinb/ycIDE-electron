@@ -1,3 +1,4 @@
+import { PluginSidebar } from '../PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { findWindowControlUnit } from '../../../../shared/plugin/windowControls'
 import { createPortal } from 'react-dom'
@@ -7,7 +8,7 @@ import { parseFontSpec, stringifyFontSpec, formatFontSummary, fontSpecToCss, col
 import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
-import { filterProjectTree, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
+import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
 import { ProjectTreeIcon, projectSymbol, projectSymbolLabel, type SymbolName } from './ProjectTreeIcon'
@@ -44,6 +45,7 @@ interface SidebarProps {
   onResize: (width: number) => void
   placement?: 'left' | 'right'
   selection?: SelectionTarget
+  themeListRef?: React.Ref<HTMLDivElement>
   activeTab: SidebarTab
   onSelectControl?: (target: SelectionTarget) => void
   onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean) => void
@@ -312,11 +314,7 @@ function TreeItem({
           className={`tree-label${node.unused ? ' tree-label-unused' : ''}`}
           title={node.unused ? '该子程序未被任何代码调用' : undefined}
         >
-          {highlightTerms && highlightTerms.length > 0
-            ? splitLabelByQuery(node.label, highlightTerms).map((part, i) => (
-                part.hit ? <mark key={i} className="tree-label-match">{part.text}</mark> : <span key={i}>{part.text}</span>
-              ))
-            : node.label}
+          {highlightLabel(node.label, highlightTerms)}
         </span>
         {shouldShowModifiedDot && (
           <span
@@ -485,65 +483,144 @@ function buildCommandHint(
   }
 }
 
+function highlightLabel(label: string, terms?: string[]): React.ReactNode {
+  if (!terms?.length) return label
+  return splitLabelByQuery(label, terms).map((part, i) =>
+    part.hit ? <mark key={i} className="tree-label-match">{part.text}</mark> : part.text)
+}
+
+function TreeSearch({ library = false, query, onChange, count, status }: {
+  library?: boolean
+  query: string
+  onChange: (value: string) => void
+  count: number
+  status?: string
+}): React.JSX.Element {
+  return (
+    <div className="sidebar-tree-search">
+      <input
+        className="sidebar-tree-search-input"
+        type="search"
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={library ? '搜索支持库命令…' : '搜索项目…'}
+        aria-label={library ? '搜索支持库命令' : '搜索项目管理器'}
+        spellCheck={false}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            onChange('')
+          } else if (e.key === 'ArrowDown' || (e.key === 'Enter' && query.trim())) {
+            // 跳到第一个结果：Enter 直接打开第一个命中项，↓ 只移动焦点
+            const tree = e.currentTarget.closest('#sidebar-panel-project, #sidebar-panel-library')?.querySelector<HTMLElement>('.tree')
+            const target = e.key === 'Enter'
+              ? tree?.querySelector<HTMLElement>('.tree-item:has(.tree-label-match)') ?? null
+              : tree?.querySelector<HTMLElement>('.tree-item') ?? null
+            if (target) {
+              e.preventDefault()
+              target.focus()
+              if (e.key === 'Enter' && library) target.click()
+              else if (e.key === 'Enter') target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+            }
+          }
+        }}
+      />
+      {query.trim() && (
+        <span className="sidebar-tree-search-count" aria-live="polite">
+          {status || (count ? count + ' 项' : '无匹配')}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function toggleKey(keys: Set<string>, key: string): Set<string> {
+  const next = new Set(keys)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  return next
+}
+
 function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }): React.JSX.Element {
   const [libs, setLibs] = useState<LibItem[]>([])
-  const [loaded, setLoaded] = useState(false)
+  const [listState, setListState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [libDetails, setLibDetails] = useState<Record<string, LibDetail | null>>({})
   const [expandedLibs, setExpandedLibs] = useState<Set<string>>(new Set())
-  const [libDetails, setLibDetails] = useState<Record<string, LibDetail>>({})
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
+  const [query, setQuery] = useState('')
+  const [collapsedResults, setCollapsedResults] = useState<Set<string>>(new Set())
+  const terms = useMemo(() => parseProjectTreeQuery(query), [query])
+  const searching = terms.length > 0
   const [focusedLibraryItemId, setFocusedLibraryItemId] = useState<string | null>(null)
-
   const getLibraryItemId = useCallback((kind: string, ...parts: string[]) => [kind, ...parts].join('::'), [])
 
   useEffect(() => {
-    if (!loaded) {
-      window.api.library.getList().then((list: LibItem[]) => {
-        setLibs(list)
-        setLoaded(true)
-      })
-    }
-  }, [loaded])
-
-  const toggleLib = useCallback(async (name: string) => {
-    const next = new Set(expandedLibs)
-    if (next.has(name)) {
-      next.delete(name)
-    } else {
-      next.add(name)
-      // 首次展开时加载详细信息
-      if (!libDetails[name]) {
-        const info = await window.api.library.getInfo(name)
-        if (info) {
-          setLibDetails(prev => ({ ...prev, [name]: info }))
-        }
-      }
-    }
-    setExpandedLibs(next)
-  }, [expandedLibs, libDetails])
-
-  const toggleCat = useCallback((key: string) => {
-    setExpandedCats(prev => {
-      const next = new Set(prev)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
+    let active = true
+    window.api.library.getList().then((list: LibItem[]) => {
+      if (!active) return
+      setLibs(list.filter(lib => lib.loaded))
+      setListState('ready')
+    }).catch(() => { if (active) setListState('error') })
+    return () => { active = false }
   }, [])
 
-  const loadedLibs = useMemo(() => libs.filter(lib => lib.loaded), [libs])
+  // 折叠的支持库按需读取。输入过程与手动展开共用同一个请求。
+  const pending = useRef(new Set<string>())
+  useEffect(() => {
+    for (const { name } of libs) {
+      if ((!searching && !expandedLibs.has(name)) || Object.prototype.hasOwnProperty.call(libDetails, name) || pending.current.has(name)) continue
+      pending.current.add(name)
+      window.api.library.getInfo(name).catch(() => null).then(info => {
+        pending.current.delete(name)
+        setLibDetails(prev => ({ ...prev, [name]: info ?? null }))
+      })
+    }
+  }, [libs, expandedLibs, libDetails, searching])
+
+  const toggleLib = (name: string): void => {
+    if (searching) setCollapsedResults(prev => toggleKey(prev, 'lib:' + name))
+    else setExpandedLibs(prev => toggleKey(prev, name))
+  }
+  const toggleCat = (key: string): void => {
+    if (searching) setCollapsedResults(prev => toggleKey(prev, 'cat:' + key))
+    else setExpandedCats(prev => toggleKey(prev, key))
+  }
+
+  // 渲染和键盘导航使用同一份分组，搜索时不改变浏览模式的展开状态。
+  const { rows, count } = useMemo(() => {
+    let count = 0
+    const rows = libs.flatMap(lib => {
+      const detail = libDetails[lib.name]
+      const catMap: Record<string, LibDetail['commands']> = Object.create(null)
+      for (const cmd of detail?.commands ?? []) {
+        if (cmd.isHidden) continue
+        if (searching && !matchesProjectTreeQuery(cmd.name, terms) && !matchesProjectTreeQuery(toDisplayEnglishCommandName(cmd.englishName, ''), terms)) continue
+        const category = cmd.category || '其他'
+        if (!catMap[category]) catMap[category] = []
+        catMap[category].push(cmd)
+        count++
+      }
+      const catNames = Object.keys(catMap)
+      if (searching && !catNames.length) return []
+      const windowUnits = searching ? [] : detail?.windowUnits || []
+      const unitNames = new Set(windowUnits.map(unit => unit.name))
+      const plainDataTypes = searching ? [] : detail?.dataTypes.filter(dt => !unitNames.has(dt.name)) || []
+      const isExpanded = searching ? !collapsedResults.has('lib:' + lib.name) : expandedLibs.has(lib.name)
+      return [{ lib, detail, isExpanded, windowUnits, plainDataTypes, catMap, catNames }]
+    })
+    return { rows, count }
+  }, [libs, libDetails, searching, terms, collapsedResults, expandedLibs])
+
+  const categoryExpanded = useCallback((key: string) => searching
+    ? !collapsedResults.has('cat:' + key)
+    : expandedCats.has(key), [searching, collapsedResults, expandedCats])
 
   const visibleLibraryItemIds = useMemo(() => {
     const ids: string[] = []
-    for (const lib of loadedLibs) {
-      const libId = getLibraryItemId('lib', lib.name)
-      ids.push(libId)
-      const isExpanded = expandedLibs.has(lib.name)
-      const detail = libDetails[lib.name]
-      if (!isExpanded || !detail) continue
-
-      const windowUnits = detail.windowUnits || []
-      const windowUnitMap = new Map(windowUnits.map(unit => [unit.name, unit]))
-      const plainDataTypes = detail.dataTypes.filter(dt => !windowUnitMap.has(dt.name))
+    for (const { lib, isExpanded, windowUnits, plainDataTypes, catMap, catNames } of rows) {
+      ids.push(getLibraryItemId('lib', lib.name))
+      if (!isExpanded) continue
 
       if (windowUnits.length > 0 || plainDataTypes.length > 0) {
         const dtGroupId = getLibraryItemId('dt-group', lib.name)
@@ -585,18 +662,10 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
         }
       }
 
-      const catMap: Record<string, LibDetail['commands']> = {}
-      for (const cmd of detail.commands) {
-        if (cmd.isHidden) continue
-        const cat = cmd.category || '其他'
-        if (!catMap[cat]) catMap[cat] = []
-        catMap[cat].push(cmd)
-      }
-
-      for (const cat of Object.keys(catMap)) {
+      for (const cat of catNames) {
         ids.push(getLibraryItemId('cat', lib.name, cat))
         const catKey = `${lib.name}::${cat}`
-        if (expandedCats.has(catKey)) {
+        if (categoryExpanded(catKey)) {
           for (const cmd of catMap[cat]) {
             ids.push(getLibraryItemId('cmd', lib.name, cat, cmd.name))
           }
@@ -604,7 +673,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
       }
     }
     return ids
-  }, [loadedLibs, expandedLibs, libDetails, expandedCats, getLibraryItemId])
+  }, [rows, expandedCats, categoryExpanded, getLibraryItemId])
 
   useEffect(() => {
     setFocusedLibraryItemId(prev => {
@@ -702,26 +771,16 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
 
   return (
     <div className="sidebar-panel">
+      <TreeSearch
+        library
+        query={query}
+        onChange={value => { setQuery(value); setCollapsedResults(new Set()) }}
+        count={count}
+        status={listState === 'loading' || libs.some(lib => !Object.prototype.hasOwnProperty.call(libDetails, lib.name)) ? '搜索中…' : undefined}
+      />
       <div className="library-tree-wrap">
         <ul className="tree" aria-label="支持库列表">
-        {loadedLibs.map(lib => {
-          const isExpanded = expandedLibs.has(lib.name)
-          const detail = libDetails[lib.name]
-          const windowUnits = detail?.windowUnits || []
-          const windowUnitMap = new Map(windowUnits.map(unit => [unit.name, unit]))
-          const plainDataTypes = detail ? detail.dataTypes.filter(dt => !windowUnitMap.has(dt.name)) : []
-          // 按分类分组命令（排除隐藏命令）
-          const catMap: Record<string, LibDetail['commands']> = {}
-          if (detail) {
-            for (const cmd of detail.commands) {
-              if (cmd.isHidden) continue
-              const cat = cmd.category || '其他'
-              if (!catMap[cat]) catMap[cat] = []
-              catMap[cat].push(cmd)
-            }
-          }
-          const catNames = Object.keys(catMap)
-
+        {rows.map(({ lib, detail, isExpanded, windowUnits, plainDataTypes, catMap, catNames }) => {
           return (
             <li key={lib.name} className="tree-node">
               {(() => {
@@ -745,20 +804,21 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                       `版本：${detail?.version || '未知'}，作者：${detail?.author || '未知'}`,
                     ],
                   })
-                  void toggleLib(lib.name)
+                  toggleLib(lib.name)
                 }}
-                onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: true, expanded: isExpanded, onToggle: () => { void toggleLib(lib.name) } })}
+                onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: true, expanded: isExpanded, onToggle: () => toggleLib(lib.name) })}
               >
                 <span
                   className={`tree-arrow ${isExpanded ? 'expanded' : ''}`}
                   aria-hidden="true"
-                  onClick={(e) => { e.stopPropagation(); void toggleLib(lib.name) }}
+                  onClick={(e) => { e.stopPropagation(); toggleLib(lib.name) }}
                 >▶</span>
-                <Icon preserveOriginalColors name="library" size={16} />
+                <Icon colorMode="preserve-accent" name="library" size={16} />
                 <span className="tree-label">{lib.libName || lib.name}</span>
               </div>
                 )
               })()}
+              {isExpanded && !detail && <div className="sidebar-empty">{detail === null ? '读取失败' : '加载中...'}</div>}
               {isExpanded && detail && (
                 <ul>
                   {/* 数据类型分组 */}
@@ -794,7 +854,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                             aria-hidden="true"
                             onClick={(e) => { e.stopPropagation(); toggleCat(dtKey) }}
                           >▶</span>
-                          <Icon preserveOriginalColors name="class" size={16} />
+                          <Icon colorMode="preserve-accent" name="class" size={16} />
                           <span className="tree-label">数据类型</span>
                           <span className="tree-badge">{windowUnits.length + plainDataTypes.length}</span>
                         </div>
@@ -844,7 +904,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                         >▶</span>
                                         )
                                       : <span className="tree-arrow-placeholder" aria-hidden="true" />}
-                                    <Icon preserveOriginalColors name={unitIcon} size={16} />
+                                    <Icon colorMode="preserve-accent" name={unitIcon} size={16} />
                                     <span className="tree-label">{unit.name}</span>
                                   </div>
 
@@ -882,7 +942,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                                 aria-hidden="true"
                                                 onClick={(e) => { e.stopPropagation(); toggleCat(propKey) }}
                                               >▶</span>
-                                              <Icon preserveOriginalColors name="property" size={16} />
+                                              <Icon colorMode="preserve-accent" name="property" size={16} />
                                               <span className="tree-label">属性</span>
                                               <span className="tree-badge">{unit.properties.length}</span>
                                             </div>
@@ -913,7 +973,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                                         onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: false })}
                                                       >
                                                         <span className="tree-arrow-placeholder" aria-hidden="true" />
-                                                        <Icon preserveOriginalColors name="property" size={16} />
+                                                        <Icon colorMode="preserve-accent" name="property" size={16} />
                                                         <span className="tree-label">{prop.name}</span>
                                                       </div>
                                                     </li>
@@ -957,7 +1017,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                                 aria-hidden="true"
                                                 onClick={(e) => { e.stopPropagation(); toggleCat(eventKey) }}
                                               >▶</span>
-                                              <Icon preserveOriginalColors name="event" size={16} />
+                                              <Icon colorMode="preserve-accent" name="event" size={16} />
                                               <span className="tree-label">事件</span>
                                               <span className="tree-badge">{unit.events.length}</span>
                                             </div>
@@ -993,7 +1053,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                                         onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: false })}
                                                       >
                                                         <span className="tree-arrow-placeholder" aria-hidden="true" />
-                                                        <Icon preserveOriginalColors name="event" size={16} />
+                                                        <Icon colorMode="preserve-accent" name="event" size={16} />
                                                         <span className="tree-label">{evt.name}</span>
                                                       </div>
                                                     </li>
@@ -1029,7 +1089,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                   onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: false })}
                                 >
                                   <span className="tree-arrow-placeholder" aria-hidden="true" />
-                                  <Icon preserveOriginalColors name="class" size={16} />
+                                  <Icon colorMode="preserve-accent" name="class" size={16} />
                                   <span className="tree-label">{dt.name}</span>
                                 </div>
                               </li>
@@ -1042,7 +1102,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                   {/* 命令分类 */}
                   {catNames.map(cat => {
                     const catKey = `${lib.name}::${cat}`
-                    const catExpanded = expandedCats.has(catKey)
+                    const catExpanded = categoryExpanded(catKey)
                     const cmds = catMap[cat]
                     const catItemId = getLibraryItemId('cat', lib.name, cat)
                     const isCatFocused = focusedLibraryItemId ? focusedLibraryItemId === catItemId : visibleLibraryItemIds[0] === catItemId
@@ -1074,7 +1134,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                             aria-hidden="true"
                             onClick={(e) => { e.stopPropagation(); toggleCat(catKey) }}
                           >▶</span>
-                          <Icon preserveOriginalColors name="folder-closed" size={16} />
+                          <Icon colorMode="preserve-accent" name="folder-closed" size={16} />
                           <span className="tree-label">{cat}</span>
                           <span className="tree-badge">{cmds.length}</span>
                         </div>
@@ -1100,8 +1160,13 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                   onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: false })}
                                 >
                                   <span className="tree-arrow-placeholder" aria-hidden="true" />
-                                  <Icon preserveOriginalColors name="method" size={16} />
-                                  <span className="tree-label">{cmd.name}</span>
+                                  <Icon colorMode="preserve-accent" name="method" size={16} />
+                                  <span className="tree-label">
+                                    {highlightLabel(cmd.name, terms)}
+                                    {searching && !matchesProjectTreeQuery(cmd.name, terms) && cmd.englishName && (
+                                      <> ({highlightLabel(toDisplayEnglishCommandName(cmd.englishName, ''), terms)})</>
+                                    )}
+                                  </span>
                                 </div>
                               </li>
                             ))}
@@ -1110,15 +1175,16 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                       </li>
                     )
                   })}
-                  {isExpanded && !detail && (
-                    <li className="sidebar-empty">加载中...</li>
-                  )}
                 </ul>
               )}
             </li>
           )
         })}
-        {loadedLibs.length === 0 && (
+        {searching && libs.some(lib => libDetails[lib.name] === null) && (
+          <li className="sidebar-empty">部分支持库读取失败</li>
+        )}
+        {listState === 'error' && <li className="sidebar-empty">支持库列表读取失败</li>}
+        {listState === 'ready' && libs.length === 0 && (
           <li className="sidebar-empty">暂无已加载支持库</li>
         )}
       </ul>
@@ -1985,7 +2051,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
   )
 }
 
-function Sidebar({ width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
+function Sidebar({ themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
   const SIDEBAR_MIN_WIDTH = 150
   const SIDEBAR_MAX_WIDTH = 500
   const SIDEBAR_RESIZE_STEP = 16
@@ -2091,6 +2157,8 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
 
   const tabTitle = activeTab === 'project' ? '项目管理器'
     : activeTab === 'library' ? '支持库'
+    : activeTab === 'plugins' ? '插件管理'
+    : activeTab === 'themes' ? '主题管理器'
     : '属性'
 
   // 当前选中组件的事件列表
@@ -2269,7 +2337,6 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
 
   // 项目管理器搜索：节点多时直接按名称过滤，不用靠滚动条找
   const [projectQuery, setProjectQuery] = useState('')
-  const projectSearchInputRef = useRef<HTMLInputElement>(null)
   const projectQueryTerms = useMemo(() => parseProjectTreeQuery(projectQuery), [projectQuery])
   const filteredProject = useMemo(
     () => filterProjectTree(projectTree || [], projectQuery),
@@ -2307,40 +2374,7 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
           <div id="sidebar-panel-project">
             {projectTree && projectTree.length > 0 ? (
               <>
-                <div className="sidebar-tree-search">
-                  <input
-                    ref={projectSearchInputRef}
-                    className="sidebar-tree-search-input"
-                    type="search"
-                    value={projectQuery}
-                    onChange={(e) => setProjectQuery(e.target.value)}
-                    placeholder="搜索项目…"
-                    aria-label="搜索项目管理器"
-                    spellCheck={false}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
-                        e.preventDefault()
-                        setProjectQuery('')
-                      } else if (e.key === 'ArrowDown' || (e.key === 'Enter' && projectQuery.trim())) {
-                        // 跳到第一个结果：Enter 直接打开第一个命中项，↓ 只移动焦点
-                        const tree = e.currentTarget.closest('#sidebar-panel-project')?.querySelector<HTMLElement>('.tree')
-                        const target = e.key === 'Enter'
-                          ? tree?.querySelector<HTMLElement>('.tree-item:has(.tree-label-match)') ?? null
-                          : tree?.querySelector<HTMLElement>('.tree-item') ?? null
-                        if (target) {
-                          e.preventDefault()
-                          target.focus()
-                          if (e.key === 'Enter') target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-                        }
-                      }
-                    }}
-                  />
-                  {projectQuery.trim() && (
-                    <span className="sidebar-tree-search-count" aria-live="polite">
-                      {filteredProject.matchCount > 0 ? `${filteredProject.matchCount} 项` : '无匹配'}
-                    </span>
-                  )}
-                </div>
+                <TreeSearch query={projectQuery} onChange={setProjectQuery} count={filteredProject.matchCount} />
                 <ul className="tree" aria-label="项目结构">
                   {filteredProject.nodes.map((node) => (
                     <TreeItem
@@ -2365,6 +2399,8 @@ function Sidebar({ width, onResize, placement = 'left', selection, activeTab, on
             )}
           </div>
         )}
+        {activeTab === 'themes' && <div id="sidebar-panel-themes" ref={themeListRef} />}
+        {activeTab === 'plugins' && <PluginSidebar />}
         {activeTab === 'library' && (
           <div id="sidebar-panel-library">
             <LibraryPanel onHint={onLibraryHint} />

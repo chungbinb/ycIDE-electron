@@ -1087,6 +1087,7 @@ function createWindow(): void {
   // 外部链接在系统浏览器打开
   mainWindow.webContents.setWindowOpenHandler((details) => {
     if (details.url === 'about:blank') {
+      const editorWindow = details.frameName.startsWith('ycIDE-editor-')
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
@@ -1095,9 +1096,9 @@ function createWindow(): void {
           minWidth: 720,
           minHeight: 520,
           autoHideMenuBar: true,
-          frame: false,
-          titleBarStyle: 'hidden',
-          title: '主题管理器 - ycIDE',
+          frame: editorWindow,
+          titleBarStyle: editorWindow ? 'default' : 'hidden',
+          title: editorWindow ? 'ycIDE' : '主题管理器 - ycIDE',
           webPreferences: {
             sandbox: true,
             contextIsolation: true,
@@ -2704,7 +2705,7 @@ if (primaryInstance) void app.whenReady().then(() => {
       saveThemeDefinition(themeId, customTheme)
 
       const config = readThemeConfigForWrite()
-      config.currentThemeId = themeId
+      if (request.activate !== false) config.currentThemeId = themeId
       config.themePayloads[themeId] = normalizeThemePayload(themeId, normalizedPayload)
       config.version = THEME_CONFIG_VERSION
       config.lastError = null

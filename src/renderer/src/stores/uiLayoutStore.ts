@@ -9,7 +9,7 @@ import { create } from 'zustand'
  */
 
 export type ActivityBarSide = 'left' | 'right'
-export type SidebarTab = 'project' | 'library' | 'property'
+export type SidebarTab = 'project' | 'library' | 'property' | 'plugins' | 'themes'
 
 const ACTIVITY_BAR_SIDE_KEY = 'ycide.activityBar.side.v1'
 const AI_PANEL_OPEN_KEY = 'ycide.aiPanel.open.v1'

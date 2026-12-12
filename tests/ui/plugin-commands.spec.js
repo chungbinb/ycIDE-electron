@@ -5,13 +5,48 @@
  * 只做不改动用户配置的操作（不切换主题、不打开项目）。
  */
 const path = require('node:path');
-const { test, expect, _electron: electron } = require('@playwright/test');
-
-const appRoot = path.resolve(__dirname, '..', '..');
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
 
 test.describe('插件贡献的菜单与快捷键', () => {
+  test('插件入口只切换侧栏，搜索并点选插件后复用详情标签', async () => {
+    const { app } = await launchIsolatedApp();
+    try {
+      const win = await app.firstWindow();
+      await win.getByTitle('支持库', { exact: true }).first().click();
+      const library = win.locator('#sidebar-panel-library');
+      await expect(library).toBeVisible();
+      const dialog = win.getByRole('region', { name: '插件管理' });
+      const workbench = dialog.locator('[data-plugin-id="ycide.workbench"]');
+      await win.getByRole('button', { name: '插件', exact: true }).click();
+      await expect(workbench).toBeVisible();
+      await expect(library).not.toBeVisible();
+      await expect(win.locator('.editor-tab')).toHaveCount(0);
+      const search = dialog.getByRole('searchbox');
+      await search.fill('ycide.build');
+      await expect(workbench).toHaveCount(0);
+      await dialog.locator('[data-plugin-id="ycide.build"]').click();
+      const detail = win.getByRole('region', { name: '插件详情' });
+      await expect(detail).toContainText('build:compile');
+      await search.press('Escape');
+      await workbench.click();
+      await expect(detail).toContainText('ycide.workbench');
+      await expect(win.locator('.editor-tab')).toHaveCount(1);
+      await win.locator('.editor-tab-close').click();
+      await expect(detail).toHaveCount(0);
+      await expect(workbench).toBeVisible();
+      await win.getByTitle('支持库', { exact: true }).first().click();
+      await expect(win.getByText('插件功能正在开发中。')).toHaveCount(0);
+      await win.getByRole('menuitem', { name: '工具(T)', exact: true }).click();
+      await win.getByRole('menuitem', { name: /插件管理/ }).click();
+      await expect(workbench).toBeVisible();
+    } finally {
+      await app.close();
+    }
+  });
+
   test('菜单由插件清单生成：顶层菜单齐全、未打开项目文件时保存类命令置灰、菜单命令与快捷键可执行', async () => {
-    const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
+    const { app } = await launchIsolatedApp();
     try {
       const win = await app.firstWindow();
       await win.waitForLoadState('domcontentloaded');
@@ -63,10 +98,8 @@ test.describe('插件贡献的菜单与快捷键', () => {
   });
 
   test('用户插件：在独立的插件宿主进程里运行，菜单、快捷键、消息、调用内置命令都打通', async () => {
-    const app = await electron.launch({
-      args: [appRoot],
-      cwd: appRoot,
-      env: { ...process.env, CI: '1', YCIDE_EXTRA_PLUGIN_DIRS: path.join(appRoot, 'tests', 'fixtures', 'plugins') },
+    const { app } = await launchIsolatedApp({
+      YCIDE_EXTRA_PLUGIN_DIRS: path.resolve(__dirname, '..', 'fixtures', 'plugins'),
     });
     try {
       const win = await app.firstWindow();

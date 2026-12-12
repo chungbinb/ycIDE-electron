@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import './ThemeManager.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ThrottledColorInput from './ThrottledColorInput'
@@ -25,8 +26,9 @@ interface ThemeManagerActionResult {
 }
 
 interface ThemeManagerProps {
-  open: boolean
-  detachedWindow?: boolean
+  listRoot: HTMLElement | null
+  detailRoot: HTMLElement | null
+  selectedThemeId: string
   themes: string[]
   /** 主题来源：builtin 内置 / plugin 插件提供 / custom 自定义；内置与插件主题只读 */
   themeSources?: Record<string, 'builtin' | 'plugin' | 'custom'>
@@ -37,7 +39,6 @@ interface ThemeManagerProps {
   flowLineConfig?: FlowLineModeConfig
   preserveToolbarIconOriginalColors?: boolean
   canUndo?: boolean
-  onClose: () => void
   onSelectTheme: (themeId: string) => Promise<void> | void
   onApplyTheme: (themeId: string) => Promise<void> | void
   onTokenChange?: (tokenKey: string, value: string) => void
@@ -84,9 +85,27 @@ function ThemePreviewChip({ color }: { color: string }): React.JSX.Element {
   return <span ref={chipRef} className="theme-manager-preview-chip" aria-hidden />
 }
 
+function ThemePalette({ id, preview }: { id: string; preview?: Record<string, string> }): React.JSX.Element {
+  const [colors, setColors] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let cancelled = false
+    window.api.theme.load(id).then(theme => {
+      if (!cancelled && theme?.colors) setColors(theme.colors)
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [id])
+  const palette = { ...colors, ...preview }
+  return <span className="theme-manager-palette" aria-hidden>
+    {['--bg-primary', '--text-primary', '--accent', '--syntax-keyword'].map(key =>
+      palette[key] && <ThemePreviewChip key={key} color={palette[key]} />
+    )}
+  </span>
+}
+
 function ThemeManager({
-  open,
-  detachedWindow = false,
+  listRoot,
+  detailRoot,
+  selectedThemeId,
   themes,
   themeSources = {},
   currentTheme,
@@ -96,7 +115,6 @@ function ThemeManager({
   flowLineConfig = DEFAULT_FLOW_LINE_MODE_CONFIG,
   preserveToolbarIconOriginalColors = false,
   canUndo = false,
-  onClose,
   onSelectTheme,
   onApplyTheme,
   onTokenChange,
@@ -120,7 +138,7 @@ function ThemeManager({
   onImportThemeCommit,
 }: ThemeManagerProps): React.JSX.Element | null {
   const TOOLBAR_ICON_TOKEN_KEYS = new Set(['--toolbar-icon-color', '--toolbar-icon-disabled-color'])
-  const [selectedThemeId, setSelectedThemeId] = useState('')
+  const [search, setSearch] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [importPreview, setImportPreview] = useState<
@@ -138,53 +156,11 @@ function ThemeManager({
   const [themeContextMenu, setThemeContextMenu] = useState<{ themeId: string; left: number; top: number } | null>(null)
   const [editingThemeId, setEditingThemeId] = useState<string | null>(null)
   const [editingThemeName, setEditingThemeName] = useState('')
-  const [dialogPosition, setDialogPosition] = useState<{ left: number; top: number } | null>(null)
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const headerRef = useRef<HTMLElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const themeContextMenuRef = useRef<HTMLDivElement>(null)
-  const dragOffsetRef = useRef<{ x: number; y: number } | null>(null)
-
   useEffect(() => {
-    const header = headerRef.current
-    const closeButton = closeButtonRef.current
-    if (!header || !closeButton) return
-
-    if (detachedWindow) {
-      header.style.setProperty('-webkit-app-region', 'drag')
-      closeButton.style.setProperty('-webkit-app-region', 'no-drag')
-      return () => {
-        header.style.removeProperty('-webkit-app-region')
-        closeButton.style.removeProperty('-webkit-app-region')
-      }
-    }
-
-    header.style.removeProperty('-webkit-app-region')
-    closeButton.style.removeProperty('-webkit-app-region')
-    return undefined
-  }, [detachedWindow])
-
-  useEffect(() => {
-    if (!open) return
-    const defaultTheme = themes.includes(currentTheme) ? currentTheme : (themes[0] || '')
-    setSelectedThemeId(defaultTheme)
-    setFeedback(null)
-    setSubmitting(false)
-    setImportPreview(null)
-    setImportDecision('')
-    setImportRenameName('')
-    setOverwriteConfirmed(false)
-    setSwitchNowThemeId(null)
     setNameDialogMode(null)
-    setNameDialogValue('')
     setThemeContextMenu(null)
-    setEditingThemeId(null)
-    setEditingThemeName('')
-    setDialogPosition(null)
-    // 仅在打开时重置一次：themes/currentTheme 变化（导入、重命名等）不应清空
-    // 导入确认/立即切换面板与操作反馈；列表变化后的选中项兜底由下方 effect 处理。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }, [selectedThemeId])
 
   useEffect(() => {
     if (!themeContextMenu) return
@@ -193,24 +169,10 @@ function ThemeManager({
       if (target && themeContextMenuRef.current?.contains(target)) return
       setThemeContextMenu(null)
     }
-    const ownerDocument = dialogRef.current?.ownerDocument || document
+    const ownerDocument = listRoot?.ownerDocument || document
     ownerDocument.addEventListener('mousedown', handlePointerDown, true)
     return () => ownerDocument.removeEventListener('mousedown', handlePointerDown, true)
-  }, [themeContextMenu])
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (dialogPosition && !detachedWindow) {
-      dialog.style.left = `${dialogPosition.left}px`
-      dialog.style.top = `${dialogPosition.top}px`
-      dialog.style.position = 'fixed'
-      return
-    }
-    dialog.style.removeProperty('left')
-    dialog.style.removeProperty('top')
-    dialog.style.removeProperty('position')
-  }, [dialogPosition, detachedWindow])
+  }, [themeContextMenu, listRoot])
 
   useEffect(() => {
     const menu = themeContextMenuRef.current
@@ -218,15 +180,6 @@ function ThemeManager({
     menu.style.left = `${themeContextMenu.left}px`
     menu.style.top = `${themeContextMenu.top}px`
   }, [themeContextMenu])
-
-  useEffect(() => {
-    if (!open) return
-    if (selectedThemeId && themes.includes(selectedThemeId)) return
-    const fallbackTheme = themes.includes(currentTheme) ? currentTheme : (themes[0] || '')
-    if (selectedThemeId !== fallbackTheme) {
-      setSelectedThemeId(fallbackTheme)
-    }
-  }, [currentTheme, open, selectedThemeId, themes])
 
   const themeSourceOf = useCallback(
     (themeId: string): 'builtin' | 'plugin' | 'custom' =>
@@ -252,7 +205,7 @@ function ThemeManager({
     [builtinThemes, customThemes]
   )
 
-  if (!open) return null
+  const filtered = orderedThemes.filter(id => id.toLowerCase().includes(search.trim().toLowerCase()))
 
   const handleAction = async (
     action: () => Promise<ThemeManagerActionResult>,
@@ -372,32 +325,6 @@ function ThemeManager({
     setSwitchNowThemeId(null)
   }
 
-  const handleHeaderMouseDown = (event: React.MouseEvent<HTMLElement>) => {
-    if (detachedWindow) return
-    if ((event.target as HTMLElement).closest('.theme-manager-close')) return
-    if (!dialogRef.current) return
-    const rect = dialogRef.current.getBoundingClientRect()
-    dragOffsetRef.current = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    }
-    const handleMove = (moveEvent: MouseEvent) => {
-      const offset = dragOffsetRef.current
-      if (!offset) return
-      setDialogPosition({
-        left: Math.max(12, moveEvent.clientX - offset.x),
-        top: Math.max(12, moveEvent.clientY - offset.y),
-      })
-    }
-    const handleUp = () => {
-      dragOffsetRef.current = null
-      window.removeEventListener('mousemove', handleMove)
-      window.removeEventListener('mouseup', handleUp)
-    }
-    window.addEventListener('mousemove', handleMove)
-    window.addEventListener('mouseup', handleUp)
-  }
-
   const openNameDialog = (mode: 'save') => {
     if (!selectedThemeId) {
       setFeedback('请先选择主题。')
@@ -436,7 +363,6 @@ function ThemeManager({
 
   const handleThemeContextMenu = (event: React.MouseEvent, themeId: string) => {
     event.preventDefault()
-    if (themeId) setSelectedThemeId(themeId)
     setThemeContextMenu({
       themeId,
       left: event.clientX,
@@ -457,6 +383,7 @@ function ThemeManager({
 
   const handleContextImportTheme = async () => {
     setThemeContextMenu(null)
+    await onSelectTheme(selectedThemeId || currentTheme)
     await handleImportPrepare()
   }
 
@@ -479,9 +406,6 @@ function ThemeManager({
     if (!confirmed) return
     await handleAction(async () => {
       const result = await onDeleteTheme(targetThemeId, targetThemeId)
-      if (result.success && selectedThemeId === targetThemeId) {
-        setSelectedThemeId(currentTheme)
-      }
       return result
     })
   }
@@ -526,7 +450,6 @@ function ThemeManager({
       return
     }
     setFeedback(result.message || '重命名成功。')
-    setSelectedThemeId(nextThemeId)
     setSubmitting(false)
     cancelRenameEditor()
   }
@@ -536,31 +459,27 @@ function ThemeManager({
     : flowLineConfig.single.mainColor
 
   return (
-    <div
-      className={`theme-manager-overlay${detachedWindow ? ' detached' : ''}`}
-      onMouseDown={() => setThemeContextMenu(null)}
-    >
-      <div
-        ref={dialogRef}
-        className={`theme-manager-dialog${detachedWindow ? ' detached' : ''}`}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header ref={headerRef} className="theme-manager-header" onMouseDown={handleHeaderMouseDown}>
-          <h2 className="theme-manager-title">主题管理器</h2>
-          <button ref={closeButtonRef} type="button" className="theme-manager-close" onClick={onClose} aria-label="关闭主题管理器">×</button>
-        </header>
-        <div className="theme-manager-body">
+    <>
+      {listRoot && createPortal(
+        <>
+          <div className="sidebar-tree-search">
+            <input className="sidebar-tree-search-input" type="search" aria-label="搜索主题" placeholder="搜索主题…"
+              value={search} onChange={event => setSearch(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Escape') setSearch('') }} />
+            <button type="button" className="theme-import" disabled={submitting} onClick={() => void handleContextImportTheme()}>导入</button>
+          </div>
           <section className="theme-manager-list" aria-label="主题列表" onContextMenu={(event) => { if (event.target === event.currentTarget) handleThemeContextMenu(event, '') }}>
-            {orderedThemes.map((themeId, index) => {
+            {!filtered.length && <div className="sidebar-empty">没有匹配的主题</div>}
+            {filtered.map((themeId, index) => {
               const isActive = themeId === currentTheme
               const sourceLabel = THEME_SOURCE_LABELS[themeSourceOf(themeId)]
               const isDraft = draftVisible && themeId === draftThemeId
               const isEditing = editingThemeId === themeId
-              const showDivider = index === builtinThemes.length && customThemes.length > 0
+              const showDivider = index > 0 && !isReadonlyTheme(themeId) && isReadonlyTheme(filtered[index - 1])
               if (isEditing) {
                 return (
                   <div key={themeId}>
-                    {showDivider && <div className="theme-manager-list-divider" aria-hidden>---------</div>}
+                    {showDivider && <div className="theme-manager-list-divider" aria-hidden>自定义主题</div>}
                     <div
                       className={`theme-manager-list-item editing ${selectedThemeId === themeId ? 'active' : ''}`}
                     >
@@ -596,18 +515,21 @@ function ThemeManager({
               }
               return (
                 <div key={themeId}>
-                  {showDivider && <div className="theme-manager-list-divider" aria-hidden>---------</div>}
+                  {showDivider && <div className="theme-manager-list-divider" aria-hidden>自定义主题</div>}
                   <button
                     type="button"
                     className={`theme-manager-list-item ${selectedThemeId === themeId ? 'active' : ''}`}
                     onClick={() => {
                       setThemeContextMenu(null)
-                      setSelectedThemeId(themeId)
-                      void onSelectTheme(themeId)
+                      if (!submitting) {
+                        setFeedback(null)
+                        void onSelectTheme(themeId)
+                      }
                     }}
                     onContextMenu={(event) => handleThemeContextMenu(event, themeId)}
                   >
                     <span className="theme-manager-list-name">{themeId}</span>
+                    <ThemePalette id={themeId} preview={selectedThemeId === themeId ? tokenValues : undefined} />
                     <span className="theme-manager-list-tags">
                       {isActive && <span className="theme-manager-tag">当前</span>}
                       <span className="theme-manager-tag">{sourceLabel}</span>
@@ -658,6 +580,10 @@ function ThemeManager({
               </div>
             )}
           </section>
+          {!detailRoot && feedback && <div className="theme-manager-feedback" role="status">{feedback}</div>}
+        </>, listRoot)}
+      {detailRoot && selectedThemeId && createPortal(
+        <div className="theme-manager-dialog" role="region" aria-label="主题配置">
           <section className="theme-manager-detail">
             <div className="theme-manager-detail-row">
               <span className="theme-manager-detail-label">主题名称</span>
@@ -669,7 +595,7 @@ function ThemeManager({
             </div>
             {draftVisible && selectedThemeId === draftThemeId && (
               <div className="theme-manager-detail-draft" role="status">
-                当前主题存在未保存草稿，请先保存或放弃后再关闭设置。
+                当前主题存在未保存草稿。切换主题或关闭标签时可选择保存或放弃。
               </div>
             )}
             <div className="theme-manager-detail-actions">
@@ -918,12 +844,11 @@ function ThemeManager({
               </div>
             )}
           </section>
-        </div>
         {feedback && (
           <div className="theme-manager-feedback" role="status">{feedback}</div>
         )}
-      </div>
-    </div>
+        </div>, detailRoot)}
+    </>
   )
 }
 

@@ -1,7 +1,8 @@
+import { lowerControlAssignment } from './controlAssignment'
 import { parseExpr, type Expr } from '../../transpiler/parser'
 import { parseSimpleCall } from '../../transpiler/stmtAst'
 import { parseLocalVarDecl } from '../../transpiler/varDeclAst'
-import type { ArithmeticOperator, ComparisonOperator, NativeFunction, NativeProgram, NativeStatement, NativeValue, ScalarType } from './ir'
+import type { ArithmeticOperator, ComparisonOperator, NativeFunction, NativeProgram, NativeStatement, NativeValue, NativeWindow, ScalarType } from './ir'
 
 export const ENTRY_NAME = '_启动子程序'
 const identifier = /^[\p{L}_][\p{L}0-9_]*$/u
@@ -79,7 +80,7 @@ function alwaysReturns(body: NativeStatement[]): boolean {
   return body.some(stmt => stmt.kind === 'return' || (stmt.kind === 'if' && alwaysReturns(stmt.yes) && alwaysReturns(stmt.no)))
 }
 
-function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction>, callableNames: Set<string>): NativeFunction {
+function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction>, callableNames: Set<string>, window?: NativeWindow): NativeFunction {
   const locals = new Map<string, { type: ScalarType; slot: number }>()
   const initializers: NativeStatement[] = []
   let position = 0
@@ -110,6 +111,7 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
         return { type, value: { kind: 'load', slot } }
       }
       case 'call': {
+        if (expr.args.length) fail(location, '原生子程序暂不接受参数')
         const { resultType } = visibleFunction(expr.name, location)
         if (!resultType) fail(location, `子程序「${expr.name}」没有返回值`)
         return { type: resultType, value: { kind: 'call', name: expr.name } }
@@ -207,6 +209,11 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
         if (fn.resultType && (args.length !== 1 || !args[0])) fail(location, '返回需要一个与子程序类型匹配的值')
         statements.push({ kind: 'return', value: fn.resultType ? value(args[0], location, fn.resultType) : zero })
       } else {
+        const control = window && lowerControlAssignment(text, location, window, callableNames)
+        if (control) {
+          statements.push(control)
+          continue
+        }
         const assignment = /^([\p{L}_][\p{L}0-9_]*)\s*[=＝](?!=)\s*(.+)$/u.exec(text)
         if (assignment) {
           const { type, slot } = local(assignment[1], location)
@@ -269,9 +276,9 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
   return { name: fn.name, localCount: locals.size, body: [...initializers, ...body] }
 }
 
-export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true): NativeProgram {
+export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow): NativeProgram {
   const functions = collectFunctions(sources)
   if (requireEntry && !functions.has(ENTRY_NAME)) throw new Error(`工程缺少 ${ENTRY_NAME}`)
   const callableNames = new Set(functions.keys())
-  return { entry: ENTRY_NAME, functions: [...functions.values()].map(fn => lowerFunction(fn, functions, callableNames)) }
+  return { entry: ENTRY_NAME, functions: [...functions.values()].map(fn => lowerFunction(fn, functions, callableNames, window)) }
 }

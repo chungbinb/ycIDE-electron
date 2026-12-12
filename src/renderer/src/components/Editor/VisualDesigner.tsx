@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { EditorWindow } from './useTabWindows'
+import { useContext, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { parseFontSpec, fontSpecToCss } from './fontSpec'
 import { sanitizeImageDisplaySrc, stripPngProfileChunks } from '../../utils/imageDisplay'
 import Icon, { resolveUnitIconName } from '../Icon/Icon'
@@ -406,6 +407,8 @@ let vdControlClipboard: DesignControl[] = []
 let lastSelectedId: string = '__form__'
 
 function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'center' }: VisualDesignerProps): React.JSX.Element {
+  const view = useContext(EditorWindow)
+  const document = view.document
   const [compatibilityError, setCompatibilityError] = useState('')
   // '__form__' 表示选中窗口自身，null 表示无选中
   const [selectedId, setSelectedId] = useState<string | null>(lastSelectedId)
@@ -720,7 +723,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
 
   useEffect(() => {
     const isTypingTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false
+      if (!(target instanceof document.defaultView!.HTMLElement)) return false
       const tag = target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
       return target.isContentEditable
@@ -748,16 +751,16 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       setIsPanningView(false)
     }
 
-    window.addEventListener('keydown', onKeyDown, true)
-    window.addEventListener('keyup', onKeyUp, true)
-    window.addEventListener('blur', onWindowBlur)
+    view.addEventListener('keydown', onKeyDown, true)
+    view.addEventListener('keyup', onKeyUp, true)
+    view.addEventListener('blur', onWindowBlur)
 
     return () => {
-      window.removeEventListener('keydown', onKeyDown, true)
-      window.removeEventListener('keyup', onKeyUp, true)
-      window.removeEventListener('blur', onWindowBlur)
+      view.removeEventListener('keydown', onKeyDown, true)
+      view.removeEventListener('keyup', onKeyUp, true)
+      view.removeEventListener('blur', onWindowBlur)
     }
-  }, [])
+  }, [view, document])
 
   useEffect(() => {
     const host = canvasAreaRef.current
@@ -770,14 +773,14 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     updateSize()
 
     if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', updateSize)
-      return () => window.removeEventListener('resize', updateSize)
+      view.addEventListener('resize', updateSize)
+      return () => view.removeEventListener('resize', updateSize)
     }
 
     const observer = new ResizeObserver(() => updateSize())
     observer.observe(host)
     return () => observer.disconnect()
-  }, [])
+  }, [view])
 
   useEffect(() => {
     const host = canvasAreaRef.current
@@ -921,7 +924,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     }
     document.addEventListener('mousedown', onMouseDown, true)
     return () => document.removeEventListener('mousedown', onMouseDown, true)
-  }, [zoomMenuOpen])
+  }, [document, zoomMenuOpen])
 
   // 缩放到指定倍率并把窗体居中显示（适应窗口/预设档位用；拖动条缩放不居中）
   const zoomToCentered = useCallback((targetZoomRaw: number) => {
@@ -1010,7 +1013,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
   const handleCanvasPanMouseDownCapture = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     canvasRegionRef.current?.focus({ preventScroll: true })
     const active = document.activeElement
-    if (active instanceof HTMLElement && active !== canvasRegionRef.current && active.tagName === 'BUTTON') {
+    if (active instanceof document.defaultView!.HTMLElement && active !== canvasRegionRef.current && active.tagName === 'BUTTON') {
       active.blur()
     }
 
@@ -1046,7 +1049,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
 
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [])
+  }, [document])
 
   const handleCanvasAreaWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
     const isZoomGesture = e.ctrlKey || e.metaKey
@@ -1296,14 +1299,14 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     const onKey = (ev: KeyboardEvent): void => { if (ev.key === 'Escape') { ev.stopPropagation(); setContextMenu(null) } }
     const t = window.setTimeout(() => {
       document.addEventListener('mousedown', close)
-      window.addEventListener('keydown', onKey, true)
+      view.addEventListener('keydown', onKey, true)
     }, 0)
     return () => {
       window.clearTimeout(t)
       document.removeEventListener('mousedown', close)
-      window.removeEventListener('keydown', onKey, true)
+      view.removeEventListener('keydown', onKey, true)
     }
-  }, [contextMenu])
+  }, [view, document, contextMenu])
 
   // 设计器菜单栏下拉：点别处 / Esc 关闭
   useEffect(() => {
@@ -1312,22 +1315,22 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') setMenuBarOpenTop(null) }
     const t = window.setTimeout(() => {
       document.addEventListener('mousedown', close)
-      window.addEventListener('keydown', onKey, true)
+      view.addEventListener('keydown', onKey, true)
     }, 0)
     return () => {
       window.clearTimeout(t)
       document.removeEventListener('mousedown', close)
-      window.removeEventListener('keydown', onKey, true)
+      view.removeEventListener('keydown', onKey, true)
     }
-  }, [menuBarOpenTop])
+  }, [view, document, menuBarOpenTop])
 
   // 「查看数据类型定义」弹框：Esc 关闭
   useEffect(() => {
     if (!typeInfoUnit) return
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.stopPropagation(); setTypeInfoUnit(null) } }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [typeInfoUnit])
+    view.addEventListener('keydown', onKey, true)
+    return () => view.removeEventListener('keydown', onKey, true)
+  }, [view, typeInfoUnit])
 
   // 通知父组件多选数量变化
   useEffect(() => {
@@ -1381,9 +1384,9 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
         setSelectedId(null)
       }
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [selectedId, deleteSelected])
+    view.addEventListener('keydown', handler)
+    return () => view.removeEventListener('keydown', handler)
+  }, [view, selectedId, deleteSelected])
 
   // 设计器编辑快捷键（Ctrl+C/X/V 复制剪切粘贴、Ctrl+T 置顶）。用「捕获阶段」抢在 App 全局
   // 快捷键之前处理并阻断：否则 App 的 edit:paste 对 efw 会触发命令粘贴，与控件粘贴冲突。
@@ -1392,7 +1395,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     const handler = (e: KeyboardEvent): void => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return
       const tgt = e.target
-      if (tgt instanceof HTMLElement && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return
+      if (tgt instanceof document.defaultView!.HTMLElement && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return
       const hasSel = getSelectedControlIds().length > 0
       let done = false
       switch (e.key.toLowerCase()) {
@@ -1407,9 +1410,9 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       }
       if (done) { e.preventDefault(); e.stopPropagation() }
     }
-    window.addEventListener('keydown', handler, true)
-    return () => window.removeEventListener('keydown', handler, true)
-  }, [getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
+    view.addEventListener('keydown', handler, true)
+    return () => view.removeEventListener('keydown', handler, true)
+  }, [view, document, getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
 
   // 画布鼠标按下 — 开始创建控件或选中窗口
   const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
@@ -1513,7 +1516,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     }
-  }, [activeTool, addControl, getCanvasPoint])
+  }, [document, activeTool, addControl, getCanvasPoint])
 
   // 窗口标题栏点击 — 选中窗口
   const handleFormTitleClick = useCallback((e: React.MouseEvent) => {
@@ -1551,7 +1554,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     document.body.style.cursor = cursorMap[handle]
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [form])
+  }, [document, form])
 
   // 控件双击 — 跳转到默认事件子程序
   const handleControlDblClick = useCallback((e: React.MouseEvent, ctrl: DesignControl) => {
@@ -1644,7 +1647,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     document.body.style.cursor = 'ew-resize'
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [toolboxDockSide, toolboxDockWidth, toolboxFloat, toolboxViewMode])
+  }, [document, toolboxDockSide, toolboxDockWidth, toolboxFloat, toolboxViewMode])
 
   const handleFloatResizeStart = useCallback((e: React.MouseEvent) => {
     if (!toolboxFloat) return
@@ -1673,7 +1676,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     document.body.style.cursor = 'nwse-resize'
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [clampFloatingToolboxRect, toolboxFloat, toolboxPos, toolboxSize.h, toolboxSize.w])
+  }, [document, clampFloatingToolboxRect, toolboxFloat, toolboxPos, toolboxSize.h, toolboxSize.w])
 
   useEffect(() => {
     if (!toolboxFloat) return
@@ -1856,7 +1859,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     }
-  }, [updateControl, selectedIds, selectedId, form.controls, form.width, form.height, getCanvasPoint])
+  }, [document, updateControl, selectedIds, selectedId, form.controls, form.width, form.height, getCanvasPoint])
 
   // 句柄鼠标按下 — 开始缩放
   const handleResizeMouseDown = useCallback((e: React.MouseEvent, ctrl: DesignControl, handle: HandleDir) => {
@@ -1916,7 +1919,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     document.body.style.cursor = cursorMap[handle]
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [updateControl, getCanvasPoint])
+  }, [document, updateControl, getCanvasPoint])
 
   // 渲染单个控件的预览外观
   const renderControlPreview = (ctrl: DesignControl): React.JSX.Element => {
@@ -2459,7 +2462,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     }
     document.addEventListener('mousemove', handleMouseMove)
     document.addEventListener('mouseup', handleMouseUp)
-  }, [clampFloatingToolboxRect, toolboxFloat, toolboxPos, toolboxSize.h, toolboxSize.w])
+  }, [document, clampFloatingToolboxRect, toolboxFloat, toolboxPos, toolboxSize.h, toolboxSize.w])
 
   // 过滤工具箱项（使用支持库的窗口组件）
   const toolboxItems = windowUnits.length > 0
@@ -2718,8 +2721,8 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     const allLocked = hasSel && selIds.every(id => form.controls.find(c => c.id === id)?.locked)
     const anyLocked = hasSel && selIds.some(id => form.controls.find(c => c.id === id)?.locked)
     const menuW = 236, menuH = 408
-    const x = Math.max(4, Math.min(contextMenu.x, window.innerWidth - menuW - 4))
-    const y = Math.max(4, Math.min(contextMenu.y, window.innerHeight - menuH - 4))
+    const x = Math.max(4, Math.min(contextMenu.x, view.innerWidth - menuW - 4))
+    const y = Math.max(4, Math.min(contextMenu.y, view.innerHeight - menuH - 4))
     const alignItems: { label: string; action: Exclude<AlignAction, null> }[] = [
       { label: '左对齐', action: 'align-left' },
       { label: '右对齐', action: 'align-right' },

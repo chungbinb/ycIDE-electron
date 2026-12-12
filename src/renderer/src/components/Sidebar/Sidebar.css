@@ -55,7 +55,7 @@
 }
 
 /* Tree */
-/* 项目管理器搜索框：固定在面板顶部，滚动树时不跟着走 */
+/* 项目管理器和支持库共用搜索框 */
 .sidebar-tree-search {
   position: sticky;
   top: calc(-1 * var(--spacing-sm));
@@ -264,9 +264,23 @@
   padding: var(--spacing-sm) 0;
 }
 
+#sidebar-panel-library {
+  height: 100%;
+}
+
+#sidebar-panel-library .sidebar-panel {
+  padding: 0;
+}
+
+/* 滚动条等图标中的反白箭头需与随主题变亮的底块保持对比。 */
+#sidebar-panel-library .vs-icon [class~="hscrollbar_preserve-accent__white"],
+#sidebar-panel-library .vs-icon [class~="vscrollbar_preserve-accent__white"] {
+  fill: var(--bg-secondary);
+}
+
 .library-tree-wrap {
   flex: 1;
-  min-height: 120px;
+  min-height: 0;
   overflow: auto;
 }
 

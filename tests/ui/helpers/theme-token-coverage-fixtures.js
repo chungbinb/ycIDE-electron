@@ -1,5 +1,5 @@
 const path = require('node:path')
-const { _electron: electron, expect } = require('@playwright/test')
+const { _electron: electron, expect, test } = require('@playwright/test')
 
 function getAppRoot() {
   return path.resolve(__dirname, '..', '..', '..')
@@ -11,7 +11,7 @@ function escapeRegExp(text) {
 
 async function launchApp(appRoot) {
   const electronApp = await electron.launch({
-    args: [appRoot],
+    args: [appRoot, '--user-data-dir=' + test.info().outputPath('theme-profile')],
     cwd: appRoot,
     env: {
       ...process.env,
@@ -38,7 +38,6 @@ async function closeApp(app) {
 
 async function findThemeManagerPage(app) {
   for (const page of app.electronApp.windows()) {
-    if (page === app.window) continue
     if (page.isClosed()) continue
     if (await page.locator('.theme-manager-dialog').isVisible().catch(() => false)) {
       return page
@@ -47,18 +46,15 @@ async function findThemeManagerPage(app) {
   return null
 }
 
-// 主题管理器现以 window.open 独立弹窗呈现（App.tsx themeManagerWindowRef），
-// 通过菜单栏 工具(T) -> 主题管理器(M) 打开，并返回弹窗 Page。
+// 工具菜单先打开侧栏，点选当前主题后才显示配置标签。
 async function openThemeManager(app) {
-  const existing = await findThemeManagerPage(app)
-  if (existing) return existing
-  const popupPromise = app.electronApp.waitForEvent('window')
-  await app.window.getByRole('menuitem', { name: '工具(T)' }).click()
-  await app.window.getByRole('menuitem', { name: '主题管理器(M)' }).click()
-  const popup = await popupPromise
-  await popup.waitForLoadState('domcontentloaded')
-  await expect(popup.locator('.theme-manager-dialog')).toBeVisible()
-  return popup
+  const win = app.window
+  await win.getByRole('menuitem', { name: '工具(T)' }).click()
+  await win.getByRole('menuitem', { name: '主题管理器(M)' }).click()
+  const current = win.locator('.theme-manager-list-item').filter({ has: win.getByText('当前', { exact: true }) })
+  await current.first().click()
+  await expect(win.locator('.theme-manager-dialog')).toBeVisible()
+  return win
 }
 
 // 菜单栏 查看(V) -> 主题 子菜单切换主题（当前主题带“✓ ”前缀）。
@@ -143,6 +139,7 @@ async function saveThemePayload(window, themeId, flowLine) {
 // 在主题管理器中选中主题并点击“设为当前”（持久化切换）。
 async function applyThemeFromManager(managerPage, themeId) {
   await themeListItem(managerPage, themeId).first().click()
+  await expect(managerPage.locator('.theme-manager-detail-row strong')).toHaveText(themeId)
   await managerPage.getByRole('button', { name: '设为当前' }).click()
 }
 

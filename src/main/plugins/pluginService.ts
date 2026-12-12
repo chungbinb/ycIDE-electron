@@ -158,6 +158,7 @@ export interface PluginServiceOptions {
 
 export interface PluginInfo {
   id: string
+  description?: string
   displayName: string
   version: string
   publisher: string
@@ -366,6 +367,7 @@ export class PluginService {
       plugins: this.resolution.plugins.map(p => ({
         id: p.id,
         displayName: p.manifest?.displayName ?? p.id,
+        description: typeof p.manifest?.description === 'string' ? p.manifest.description : undefined,
         version: p.manifest?.version ?? '',
         publisher: p.manifest?.publisher ?? '',
         status: p.status,

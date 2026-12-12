@@ -1,4 +1,11 @@
-﻿#include "e2txt.h"
+﻿#include "SupportLibraryPublicInfo.h"
+#include "BuiltinTypeNames.h"
+#include "CallableBinding.h"
+#include "SourceTextCodec.h"
+#include "SupportLibraryRuntime.h"
+#include "RuntimeLogger.h"
+#include "OperationStageTimer.h"
+#include "e2txt.h"
 
 #include <Windows.h>
 #include <wincrypt.h>
@@ -18,6 +25,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <unordered_map>
@@ -28,7 +36,10 @@
 #include <lib2.h>
 
 #include "BundlePathUtils.h"
+#include "FormControlPropertyCodec.h"
+#include "CommonWindowEvents.h"
 #include "PathHelper.h"
+#include "ELanguageEnvironment.h"
 
 namespace e2txt {
 
@@ -74,18 +85,6 @@ SourceFileKind DetectSourceFileKindFromPath(const std::string& sourcePath)
 }
 
 #pragma pack(push, 1)
-struct RawSystemInfoSection {
-	std::int16_t compileMajor = 0;
-	std::int16_t compileMinor = 0;
-	std::int32_t unknown1 = 0;
-	std::int32_t unknown2 = 0;
-	std::int32_t unknownType = 0;
-	std::int32_t fileType = 0;
-	std::int32_t unknown3 = 0;
-	std::int32_t compileType = 0;
-	std::int32_t unknown9[8] = {};
-};
-
 struct RawSectionHeader {
 	std::uint32_t magic = 0;
 	std::uint32_t infoChecksum = 0;
@@ -202,6 +201,14 @@ std::uint32_t ReadLeU32(const std::uint8_t* data)
 		(static_cast<std::uint32_t>(data[1]) << 8) |
 		(static_cast<std::uint32_t>(data[2]) << 16) |
 		(static_cast<std::uint32_t>(data[3]) << 24);
+}
+
+void WriteLeU32(std::vector<std::uint8_t>& outBytes, const std::uint32_t value)
+{
+	outBytes.push_back(static_cast<std::uint8_t>(value & 0xFF));
+	outBytes.push_back(static_cast<std::uint8_t>((value >> 8) & 0xFF));
+	outBytes.push_back(static_cast<std::uint8_t>((value >> 16) & 0xFF));
+	outBytes.push_back(static_cast<std::uint8_t>((value >> 24) & 0xFF));
 }
 
 bool ComputeMd5Bytes(
@@ -487,6 +494,68 @@ bool NormalizeEcDecryptedModuleBytes(std::vector<std::uint8_t>& bytes, std::stri
 	return true;
 }
 
+bool DenormalizeEcModuleBytesForEncryption(std::vector<std::uint8_t>& bytes, std::string* outError)
+{
+	if (bytes.size() < sizeof(std::uint32_t) * 2) {
+		if (outError != nullptr) {
+			*outError = "encrypt_source_body_too_small";
+		}
+		return false;
+	}
+	if (ReadLeU32(bytes.data()) != kMagicFileHeader1 || ReadLeU32(bytes.data() + sizeof(std::uint32_t)) != kMagicFileHeader2) {
+		if (outError != nullptr) {
+			*outError = "encrypt_source_body_header_invalid";
+		}
+		return false;
+	}
+
+	size_t offset = sizeof(std::uint32_t) * 2;
+	while (offset < bytes.size()) {
+		if (bytes.size() - offset < sizeof(RawSectionHeader) + sizeof(RawSectionInfo)) {
+			if (outError != nullptr) {
+				*outError = "encrypt_source_section_truncated";
+			}
+			return false;
+		}
+
+		RawSectionHeader header = {};
+		std::memcpy(&header, bytes.data() + offset, sizeof(header));
+		if (header.magic != kMagicSection) {
+			if (outError != nullptr) {
+				*outError = "encrypt_source_section_header_invalid";
+			}
+			return false;
+		}
+
+		RawSectionInfo info = {};
+		const size_t infoOffset = offset + sizeof(header);
+		std::memcpy(&info, bytes.data() + infoOffset, sizeof(info));
+		if (info.dataLength < 0) {
+			if (outError != nullptr) {
+				*outError = "encrypt_source_section_length_invalid";
+			}
+			return false;
+		}
+
+		const size_t sectionLength =
+			sizeof(RawSectionHeader) +
+			sizeof(RawSectionInfo) +
+			static_cast<size_t>(info.dataLength);
+		if (bytes.size() - offset < sectionLength) {
+			if (outError != nullptr) {
+				*outError = "encrypt_source_section_body_truncated";
+			}
+			return false;
+		}
+
+		info.dataLength ^= 1;
+		std::memcpy(bytes.data() + infoOffset, &info, sizeof(info));
+		offset += sectionLength;
+	}
+
+	return true;
+}
+
 bool DecodeEncryptedSourceBytes(
 	const std::vector<std::uint8_t>& inputBytes,
 	const ReadOptions& readOptions,
@@ -565,7 +634,7 @@ bool ReadModuleBytesWithReadOptions(
 	std::vector<std::uint8_t> inputBytes;
 	if (!ReadFileBytes(modulePath, inputBytes)) {
 		if (outError != nullptr) {
-			*outError = "read_module_file_failed";
+			*outError = "read_module_file_failed: " + modulePath;
 		}
 		return false;
 	}
@@ -632,6 +701,8 @@ struct FunctionInfo {
 };
 
 struct DataTypeInfo {
+	// 在显示名称消歧之前保存模块声明名。
+	std::string originalName;
 	BlockHeader header;
 	std::int32_t attr = 0;
 	std::string name;
@@ -780,7 +851,7 @@ struct ModuleSections {
 	bool hasClassPublicity = false;
 	bool hasFolders = false;
 	bool hasLosable = false;
-	RawSystemInfoSection systemInfo = {};
+	ProjectSystemInfo systemInfo = {};
 	UserInfoSection userInfo;
 	ProgramSection program;
 	ResourceSection resources;
@@ -968,68 +1039,30 @@ std::string StripWrappedText(const std::string& text, const std::string& left, c
 	return text.substr(left.size(), text.size() - left.size() - right.size());
 }
 
-char ToHexDigit(const std::uint8_t value)
+using source_text::EncodeLiteral;
+
+std::string BuildDumpTextLiteral(const std::string& text, bool longText)
 {
-	return static_cast<char>(value < 10 ? ('0' + value) : ('A' + (value - 10)));
+	return EncodeLiteral(text, longText);
 }
 
-bool NeedsEscapedTextLiteral(const std::string& text)
+// 旧版 IDE 会把含真实换行的文本表达式保存在未解析语句中。
+// 将文本内容转为标准转义字面量，使其仍能进入语义解析。
+std::string NormalizeUnexaminedTextLiterals(const std::string& code)
 {
-	if (StartsWithText(text, kEscapedTextLiteralPrefix) || StartsWithText(text, kEscapedLongTextLiteralPrefix)) {
-		return true;
+	std::string result;
+	size_t offset = 0;
+	while (offset < code.size()) {
+		const size_t begin = code.find(kTextLiteralLeftQuote, offset);
+		if (begin == std::string::npos) { result += code.substr(offset); break; }
+		const size_t content = begin + std::strlen(kTextLiteralLeftQuote);
+		const size_t end = code.find(kTextLiteralRightQuote, content);
+		if (end == std::string::npos) { result += code.substr(offset); break; }
+		result += code.substr(offset, begin - offset);
+		result += BuildDumpTextLiteral(code.substr(content, end - content), false);
+		offset = end + std::strlen(kTextLiteralRightQuote);
 	}
-	for (const unsigned char ch : text) {
-		if (ch == '"' || ch == '\\' || ch == '\r' || ch == '\n' || ch == '\t' || ch < 0x20) {
-			return true;
-		}
-	}
-	return false;
-}
-
-std::string EscapeTextLiteralPayload(const std::string& text)
-{
-	std::string out;
-	out.reserve(text.size());
-	for (const unsigned char ch : text) {
-		switch (ch) {
-		case '\\':
-			out += "\\\\";
-			break;
-		case '\r':
-			out += "\\r";
-			break;
-		case '\n':
-			out += "\\n";
-			break;
-		case '\t':
-			out += "\\t";
-			break;
-		case '"':
-			out += "\\x22";
-			break;
-		default:
-			if (ch < 0x20) {
-				out += "\\x";
-				out.push_back(ToHexDigit(static_cast<std::uint8_t>((ch >> 4) & 0x0F)));
-				out.push_back(ToHexDigit(static_cast<std::uint8_t>(ch & 0x0F)));
-			}
-			else {
-				out.push_back(static_cast<char>(ch));
-			}
-			break;
-		}
-	}
-	return out;
-}
-
-std::string BuildDumpTextLiteral(const std::string& rawText, const bool isLongText)
-{
-	if (!isLongText && !NeedsEscapedTextLiteral(rawText)) {
-		return std::string(kTextLiteralLeftQuote) + rawText + kTextLiteralRightQuote;
-	}
-
-	const char* prefix = isLongText ? kEscapedLongTextLiteralPrefix : kEscapedTextLiteralPrefix;
-	return std::string(kTextLiteralLeftQuote) + prefix + EscapeTextLiteralPayload(rawText) + kTextLiteralRightQuote;
+	return result;
 }
 
 bool NeedsEscapedBodyLine(const std::string& text)
@@ -1048,6 +1081,11 @@ bool NeedsEscapedBodyLine(const std::string& text)
 
 void AppendRenderedBodyLine(std::vector<std::string>& outLines, const int indent, const std::string& body)
 {
+	if (body.empty()) {
+		outLines.emplace_back();
+		return;
+	}
+
 	const std::string indentText = BuildIndent(indent);
 	if (!NeedsEscapedBodyLine(body)) {
 		outLines.push_back(indentText + body);
@@ -1068,8 +1106,7 @@ void AppendRenderedBodyLine(std::vector<std::string>& outLines, const int indent
 
 std::string QuoteIfNotEmpty(const std::string& text)
 {
-	const std::string trimmed = TrimAsciiCopy(text);
-	return trimmed.empty() ? std::string() : Quote(trimmed);
+	return text.empty() ? std::string() : Quote(text);
 }
 
 std::string BuildDefinitionLine(
@@ -1099,6 +1136,58 @@ std::string BuildDefinitionLine(
 		stream << rawItems[i];
 	}
 	return stream.str();
+}
+
+std::string BuildDefinitionLineWithMinimumFieldCount(
+	const std::string& type,
+	const std::vector<std::string>& rawItems,
+	const size_t minimumFieldCount,
+	int indent = 0)
+{
+	std::ostringstream stream;
+	for (int i = 0; i < indent; ++i) {
+		stream << "    ";
+	}
+	stream << "." << type;
+
+	size_t count = rawItems.size();
+	while (count > minimumFieldCount && rawItems[count - 1].empty()) {
+		--count;
+	}
+	if (count == 0) {
+		return stream.str();
+	}
+
+	stream << " ";
+	for (size_t i = 0; i < count; ++i) {
+		if (i != 0) {
+			stream << ",";
+			if (!rawItems[i].empty() || i + 1 < count) {
+				stream << " ";
+			}
+		}
+		stream << rawItems[i];
+	}
+	return stream.str();
+}
+
+// 原生声明备注的首行属于最后一列，后续行独立输出；空首行不制造空备注列。
+std::string BuildCommentedDefinitionLine(
+	const std::string& type,
+	std::vector<std::string> fields,
+	const size_t minimumFieldCount = 0)
+{
+	std::string continuation;
+	if (!fields.empty()) {
+		const size_t newline = fields.back().find_first_of("\r\n");
+		if (newline != std::string::npos) {
+			continuation = fields.back().substr(newline);
+			fields.back().resize(newline);
+		}
+	}
+	return (minimumFieldCount == 0
+		? BuildDefinitionLine(type, fields)
+		: BuildDefinitionLineWithMinimumFieldCount(type, fields, minimumFieldCount)) + continuation;
 }
 
 bool IsTxt2EPlaceholderStruct(const DataTypeInfo& item)
@@ -1607,6 +1696,26 @@ bool ParseDll(ByteReader& reader, DllInfo& outDll)
 		ParseVariableList(paramCount, paramBytes, outDll.params);
 }
 
+// EC 可省略页面的方法索引，但函数记录仍保存所属程序集和完整方法体。
+// 只补齐未在任何页面出现的方法；已有页面索引优先，不能把内联方法移回上游类。
+void CompletePageFunctionLists(ProgramSection& program)
+{
+	std::unordered_map<std::int32_t, CodePageInfo*> owners;
+	std::unordered_set<std::int32_t> listedMethods;
+	for (auto& page : program.codePages) {
+		const auto [entry, inserted] = owners.emplace(page.header.dwId, &page);
+		if (!inserted) entry->second = nullptr; // 重复页面 ID 不足以确定唯一归属。
+		listedMethods.insert(page.functionIds.begin(), page.functionIds.end());
+	}
+	for (const auto& method : program.functions) {
+		if (listedMethods.contains(method.header.dwId)) continue;
+		const auto owner = owners.find(method.ownerClass);
+		if (owner == owners.end() || owner->second == nullptr) continue;
+		owner->second->functionIds.push_back(method.header.dwId);
+		listedMethods.insert(method.header.dwId);
+	}
+}
+
 bool ParseProgramSection(const std::vector<std::uint8_t>& bytes, ProgramSection& outProgram)
 {
 	ByteReader reader(bytes);
@@ -1667,6 +1776,7 @@ bool ParseProgramSection(const std::vector<std::uint8_t>& bytes, ProgramSection&
 		}
 	}
 
+	CompletePageFunctionLists(outProgram);
 	return true;
 }
 
@@ -1902,8 +2012,8 @@ bool ParseConstants(std::int32_t count, const std::vector<std::uint8_t>& bytes, 
 				break;
 			}
 			case kConstTypeBool: {
-				std::int32_t value = 0;
-				if (!itemReader.ReadI32(value)) {
+				std::int16_t value = 0;
+				if (!itemReader.ReadI16(value)) {
 					return false;
 				}
 				item.valueText = value != 0 ? "真" : "假";
@@ -2084,10 +2194,12 @@ void ApplyEventIndicesToForms(ModuleSections& sections)
 			continue;
 		}
 
-		const auto eventPair = std::make_pair(item.eventId, item.methodId);
-		if (std::find(elementIt->events.begin(), elementIt->events.end(), eventPair) == elementIt->events.end()) {
-			elementIt->events.push_back(eventPair);
-		}
+		// IDE 保存的辅助索引按控件和事件标识绑定；资源段可能残留重建前的子程序 ID。
+		// 同一事件以辅助索引为准，不能把新旧 ID 当作两个独立事件导出。
+		std::erase_if(elementIt->events, [&item](const auto& event) {
+			return event.first == item.eventId;
+		});
+		elementIt->events.emplace_back(item.eventId, item.methodId);
 	}
 }
 
@@ -2279,13 +2391,9 @@ bool ParseModuleSectionsFromBytes(
 		}
 
 		if (sectionName == "系统信息段") {
-			if (sectionBytes.size() < sizeof(RawSystemInfoSection)) {
-				if (outError != nullptr) {
-					*outError = "system_info_section_too_small";
-				}
+			if (!DecodeProjectSystemInfo(sectionBytes, outSections.systemInfo, outError)) {
 				return false;
 			}
-			std::memcpy(&outSections.systemInfo, sectionBytes.data(), sizeof(RawSystemInfoSection));
 			outSections.hasSystemInfo = true;
 		}
 		else if (sectionName == "用户信息段") {
@@ -2372,7 +2480,7 @@ bool ParseModuleSections(const std::string& modulePath, ModuleSections& outSecti
 	std::vector<std::uint8_t> bytes;
 	if (!ReadFileBytes(modulePath, bytes)) {
 		if (outError != nullptr) {
-			*outError = "read_module_file_failed";
+			*outError = "read_module_file_failed: " + modulePath;
 		}
 		return false;
 	}
@@ -2610,78 +2718,6 @@ std::string BuildArraySuffix(const std::vector<std::int32_t>& bounds)
 	return "\"" + JoinStrings(parts, ",") + "\"";
 }
 
-std::string GetBuiltinTypeName(std::int32_t typeValue)
-{
-	switch (typeValue) {
-	case 0: return "";
-	case -1: return "";
-	case static_cast<std::int32_t>(0x80000000u): return "通用型";
-	case static_cast<std::int32_t>(0x80000101u): return "字节型";
-	case static_cast<std::int32_t>(0x80000201u): return "短整数型";
-	case static_cast<std::int32_t>(0x80000301u): return "整数型";
-	case static_cast<std::int32_t>(0x80000401u): return "长整数型";
-	case static_cast<std::int32_t>(0x80000501u): return "小数型";
-	case static_cast<std::int32_t>(0x80000601u): return "双精度小数型";
-	case static_cast<std::int32_t>(0x80000002u): return "逻辑型";
-	case static_cast<std::int32_t>(0x80000003u): return "日期时间型";
-	case static_cast<std::int32_t>(0x80000004u): return "文本型";
-	case static_cast<std::int32_t>(0x80000005u): return "字节集";
-	case static_cast<std::int32_t>(0x80000006u): return "子程序指针";
-	case static_cast<std::int32_t>(0x80000008u): return "条件语句型";
-	case 65537: return "窗口";
-	case 65539: return "菜单";
-	case 65540: return "字体";
-	case 65541: return "编辑框";
-	case 65542: return "图片框";
-	case 65543: return "外形框";
-	case 65544: return "画板";
-	case 65545: return "分组框";
-	case 65546: return "标签";
-	case 65547: return "按钮";
-	case 65548: return "选择框";
-	case 65549: return "单选框";
-	case 65550: return "组合框";
-	case 65551: return "列表框";
-	case 65552: return "选择列表框";
-	case 65553: return "横向滚动条";
-	case 65554: return "纵向滚动条";
-	case 65555: return "进度条";
-	case 65556: return "滑块条";
-	case 65557: return "选择夹";
-	case 65558: return "影像框";
-	case 65559: return "日期框";
-	case 65560: return "月历";
-	case 65561: return "驱动器框";
-	case 65562: return "目录框";
-	case 65563: return "文件框";
-	case 65564: return "颜色选择器";
-	case 65565: return "超级链接框";
-	case 65566: return "调节器";
-	case 65567: return "通用对话框";
-	case 65568: return "时钟";
-	case 65569: return "打印机";
-	case 65570: return "字段信息";
-	case 65572: return "数据报";
-	case 65573: return "客户";
-	case 65574: return "服务器";
-	case 65575: return "端口";
-	case 65576: return "打印设置信息";
-	case 65577: return "表格";
-	case 65578: return "数据源";
-	case 65579: return "通用提供者";
-	case 65580: return "数据库提供者";
-	case 65581: return "图形按钮";
-	case 65582: return "外部数据库";
-	case 65583: return "外部数据提供者";
-	case 65584: return "对象";
-	case 65585: return "变体型";
-	case 65586: return "变体类型";
-	case 196611: return "工具条";
-	case 196612: return "超级列表框";
-	case 262145: return "高级表格";
-	default: return std::string();
-	}
-}
 
 namespace epl_system_id {
 
@@ -2738,7 +2774,14 @@ struct SupportLibrarySymbols {
 	bool attempted = false;
 	std::string fileName;
 	std::string filePath;
+	std::string failureReason;
+	std::string failureDetail;
+	std::string loadedGuid;
+	std::string loadedVersion;
+	std::string commandTableError;
+	int declaredCommandCount = 0;
 	std::vector<std::string> commandNames;
+	std::vector<bool> commandMemberOnly;
 	std::vector<std::string> constantNames;
 	std::vector<SupportTypeSymbols> dataTypes;
 };
@@ -2844,19 +2887,49 @@ size_t GetSafeCStringLength(const char* text, const size_t maxLength)
 #endif
 }
 
-const LIB_INFO* CallGetLibInfoSafely(const PFN_GET_LIB_INFO getInfoProc)
+
+thread_local bool g_supportLibraryStringsAreUtf8 = false;
+
+bool IsUtf8SupportLibraryField(const char* text)
 {
-#if defined(_MSC_VER)
-	__try {
-		return getInfoProc == nullptr ? nullptr : getInfoProc();
-	}
-	__except (EXCEPTION_EXECUTE_HANDLER) {
-		return nullptr;
-	}
-#else
-	return getInfoProc == nullptr ? nullptr : getInfoProc();
-#endif
+	const size_t length = GetSafeCStringLength(text, kMaxSupportLibraryStringLength);
+	if (length == static_cast<size_t>(-1) || length == 0) return false;
+	const std::string raw(text, length);
+	const bool hasNonAscii = std::any_of(raw.begin(), raw.end(), [](const unsigned char value) {
+		return value >= 0x80;
+	});
+	if (!hasNonAscii) return false;
+	return MultiByteToWideChar(
+		CP_UTF8, MB_ERR_INVALID_CHARS, raw.data(), static_cast<int>(raw.size()), nullptr, 0) > 0;
 }
+
+bool DetectUtf8SupportLibraryStrings(const LIB_INFO* libInfo)
+{
+	if (libInfo == nullptr) return false;
+	unsigned int utf8FieldCount = 0;
+	for (const char* field : { libInfo->m_szName, libInfo->m_szExplain, libInfo->m_szAuthor }) {
+		if (IsUtf8SupportLibraryField(field)) ++utf8FieldCount;
+	}
+	// A legacy GBK byte sequence can occasionally pass a UTF-8 validity test.
+	// Requiring agreement across independent identity fields avoids changing a
+	// classic FNE's encoding because of one accidental byte sequence.
+	return utf8FieldCount >= 2;
+}
+
+class SupportLibraryStringEncodingScope {
+public:
+	explicit SupportLibraryStringEncodingScope(const bool utf8)
+		: previous_(g_supportLibraryStringsAreUtf8)
+	{
+		g_supportLibraryStringsAreUtf8 = utf8;
+	}
+	~SupportLibraryStringEncodingScope()
+	{
+		g_supportLibraryStringsAreUtf8 = previous_;
+	}
+private:
+	bool previous_ = false;
+};
 
 std::string ReadSupportLibraryName(const char* text)
 {
@@ -2864,7 +2937,90 @@ std::string ReadSupportLibraryName(const char* text)
 	if (length == static_cast<size_t>(-1)) {
 		return std::string();
 	}
-	return text == nullptr ? std::string() : std::string(text, length);
+	if (text == nullptr || length == 0) {
+		return std::string();
+	}
+
+	const std::string raw(text, length);
+	// The FNE format has two historical string encodings. Classic Win32 FNEs
+	// publish the active code page (GBK on a Chinese Windows installation),
+	// while the x64 FNEs used by the independent compiler publish UTF-8. A
+	// byte sequence such as GBK "小时" (D0 A1 CA B1) is also valid UTF-8, so
+	// validity probing alone is not an encoding discriminator.
+#if defined(_WIN64) || defined(_M_X64)
+	const int wideLength = MultiByteToWideChar(
+		CP_UTF8,
+		MB_ERR_INVALID_CHARS,
+		raw.data(),
+		static_cast<int>(raw.size()),
+		nullptr,
+		0);
+	if (wideLength <= 0) {
+		return raw;
+	}
+	std::wstring wide(static_cast<size_t>(wideLength), L'\0');
+	if (MultiByteToWideChar(
+		CP_UTF8,
+		MB_ERR_INVALID_CHARS,
+		raw.data(),
+		static_cast<int>(raw.size()),
+		wide.data(),
+		wideLength) <= 0) {
+		return raw;
+	}
+	const int localLength = WideCharToMultiByte(
+		CP_ACP,
+		0,
+		wide.data(),
+		wideLength,
+		nullptr,
+		0,
+		nullptr,
+		nullptr);
+	if (localLength <= 0) {
+		return raw;
+	}
+	std::string local(static_cast<size_t>(localLength), '\0');
+	if (WideCharToMultiByte(
+		CP_ACP,
+		0,
+		wide.data(),
+		wideLength,
+		local.data(),
+		localLength,
+		nullptr,
+		nullptr) <= 0) {
+		return raw;
+	}
+	return local;
+#else
+	if (g_supportLibraryStringsAreUtf8) {
+		const int wideLength = MultiByteToWideChar(
+			CP_UTF8,
+			MB_ERR_INVALID_CHARS,
+			raw.data(),
+			static_cast<int>(raw.size()),
+			nullptr,
+			0);
+		if (wideLength > 0) {
+			std::wstring wide(static_cast<size_t>(wideLength), L'\0');
+			if (MultiByteToWideChar(
+				CP_UTF8, MB_ERR_INVALID_CHARS, raw.data(), static_cast<int>(raw.size()),
+				wide.data(), wideLength) > 0) {
+				const int localLength = WideCharToMultiByte(
+					CP_ACP, 0, wide.data(), wideLength, nullptr, 0, nullptr, nullptr);
+				if (localLength > 0) {
+					std::string local(static_cast<size_t>(localLength), '\0');
+					if (WideCharToMultiByte(
+						CP_ACP, 0, wide.data(), wideLength, local.data(), localLength, nullptr, nullptr) > 0) {
+						return local;
+					}
+				}
+			}
+		}
+	}
+	return raw;
+#endif
 }
 
 std::vector<std::string> BuildSupportTypeMemberNames(const LIB_DATA_TYPE_INFO& dataType)
@@ -2873,7 +3029,7 @@ std::vector<std::string> BuildSupportTypeMemberNames(const LIB_DATA_TYPE_INFO& d
 	const bool isWinUnit =
 		(dataType.m_dwState & LDT_WIN_UNIT) != 0 &&
 		(dataType.m_dwState & LDT_ENUM) == 0;
-	if (isWinUnit) {
+	if (support_library_runtime::UsesPropertyTable(dataType)) {
 		if (dataType.m_nPropertyCount > 0 &&
 			dataType.m_nPropertyCount <= kMaxSupportLibraryArrayCount &&
 			dataType.m_pPropertyBegin != nullptr &&
@@ -2887,6 +3043,9 @@ std::vector<std::string> BuildSupportTypeMemberNames(const LIB_DATA_TYPE_INFO& d
 			return memberNames;
 		}
 
+		if (!isWinUnit) {
+			return memberNames;
+		}
 		memberNames.reserve(kFixedWinUnitPropertyNames.size());
 		for (const char* name : kFixedWinUnitPropertyNames) {
 			memberNames.emplace_back(name == nullptr ? "" : name);
@@ -2914,99 +3073,44 @@ std::vector<std::string> BuildSupportTypeEventNames(const LIB_DATA_TYPE_INFO& da
 	if (dataType.m_nEventCount <= 0 ||
 		dataType.m_nEventCount > kMaxSupportLibraryArrayCount ||
 		dataType.m_pEventBegin == nullptr ||
-		!IsReadableMemoryRange(
+		!IsReadableMemoryRange(dataType.m_pEventBegin, sizeof(EVENT_INFO))) {
+		return eventNames;
+	}
+
+	// EVENT_INFO2 keeps EVENT_INFO as a prefix, but old FNEs still publish
+	// an EVENT_INFO array.  The two layouts have different strides, so using
+	// EVENT_INFO2[] for every library shifts all events after the first one.
+	const auto* first = reinterpret_cast<const EVENT_INFO*>(dataType.m_pEventBegin);
+	const bool version2 = (first->m_dwState & EV_IS_VER2) != 0;
+	const size_t stride = version2 ? sizeof(EVENT_INFO2) : sizeof(EVENT_INFO);
+	if (!IsReadableMemoryRange(
 			dataType.m_pEventBegin,
-			sizeof(EVENT_INFO2) * static_cast<size_t>(dataType.m_nEventCount))) {
+			stride * static_cast<size_t>(dataType.m_nEventCount))) {
 		return eventNames;
 	}
 
 	eventNames.reserve(static_cast<size_t>(dataType.m_nEventCount));
 	for (int eventIndex = 0; eventIndex < dataType.m_nEventCount; ++eventIndex) {
-		eventNames.emplace_back(ReadSupportLibraryName(dataType.m_pEventBegin[eventIndex].m_szName));
+		const auto* address = reinterpret_cast<const std::uint8_t*>(dataType.m_pEventBegin) +
+			stride * static_cast<size_t>(eventIndex);
+		const char* name = version2
+			? reinterpret_cast<const EVENT_INFO2*>(address)->m_szName
+			: reinterpret_cast<const EVENT_INFO*>(address)->m_szName;
+		eventNames.emplace_back(ReadSupportLibraryName(name));
 	}
 	return eventNames;
 }
 
-std::string ResolveCoreLibraryFallbackMemberName(std::int32_t typeId, std::int32_t memberId)
-{
-	if (memberId == 8) {
-		switch (typeId) {
-		case 0:
-		case 9:
-		case 10:
-		case 13:
-		case 14:
-		case 15:
-			return "标题";
-		default:
-			break;
-		}
-	}
-	return std::string();
-}
-
-void PushUniqueCandidate(std::vector<std::filesystem::path>& candidates, const std::filesystem::path& candidate)
-{
-	if (candidate.empty()) {
-		return;
-	}
-
-	const auto normalized = candidate.lexically_normal();
-	for (const auto& item : candidates) {
-		if (item.lexically_normal() == normalized) {
-			return;
-		}
-	}
-	candidates.push_back(normalized);
-}
-
 std::vector<std::filesystem::path> BuildSupportLibraryCandidatePaths(
-	const std::string& sourcePath,
-	const std::string& libraryFileName)
+    const std::string& sourcePath,
+    const std::string& libraryFileName,
+    const std::vector<std::filesystem::path>* configuredDirectories,
+    const bool restrictToConfiguredDirectories)
 {
-	std::vector<std::filesystem::path> candidates;
-	if (libraryFileName.empty()) {
-		return candidates;
-	}
-
-	std::filesystem::path filePath = std::filesystem::path(libraryFileName);
-	if (!filePath.has_extension()) {
-		filePath += ".fne";
-	}
-
-	if (filePath.is_absolute()) {
-		PushUniqueCandidate(candidates, filePath);
-		return candidates;
-	}
-
-	auto addBaseCandidates = [&](const std::filesystem::path& baseDir) {
-		if (baseDir.empty()) {
-			return;
-		}
-		PushUniqueCandidate(candidates, baseDir / filePath);
-		PushUniqueCandidate(candidates, baseDir / "lib" / filePath);
-
-		std::filesystem::path current = baseDir;
-		while (!current.empty()) {
-			PushUniqueCandidate(candidates, current / "lib" / filePath);
-			if (current == current.root_path()) {
-				break;
-			}
-			current = current.parent_path();
-		}
-	};
-
-	std::error_code ec;
-	if (!sourcePath.empty()) {
-		addBaseCandidates(Utf8PathToPath(sourcePath).parent_path());
-	}
-	addBaseCandidates(std::filesystem::current_path(ec));
-	addBaseCandidates(std::filesystem::path(GetBasePath()));
-	for (const auto& registeredBaseDir : GetRegisteredEplOpenCommandBaseDirs()) {
-		addBaseCandidates(registeredBaseDir);
-	}
-
-	return candidates;
+    return e_language_environment::BuildSupportLibraryCandidates(
+        Utf8PathToPath(sourcePath), std::filesystem::path(libraryFileName),
+        configuredDirectories == nullptr ? std::vector<std::filesystem::path>{} : *configuredDirectories,
+        restrictToConfiguredDirectories);
 }
 
 bool IsCoreSupportLibraryFileName(const std::string& fileName)
@@ -3083,43 +3187,55 @@ public:
 		const ProgramSection& program,
 		const ResourceSection& resources,
 		const std::string& sourcePath,
-		const std::vector<RemovedDefinedItemInfo>* removedDefinedItems = nullptr)
+		const std::vector<RemovedDefinedItemInfo>* removedDefinedItems = nullptr,
+		const std::vector<std::filesystem::path>* supportLibrarySearchDirectories = nullptr,
+		const bool restrictSupportLibrarySearch = false)
 		: m_program(program)
 		, m_resources(resources)
 		, m_sourcePath(sourcePath)
 		, m_sourceFileKind(DetectSourceFileKindFromPath(sourcePath))
 		, m_removedDefinedItems(removedDefinedItems)
+		, m_supportLibrarySearchDirectories(supportLibrarySearchDirectories)
+		, m_restrictSupportLibrarySearch(restrictSupportLibrarySearch)
 	{
+		m_functionById.reserve(program.functions.size());
+		for (const auto& function : program.functions) m_functionById.emplace(function.header.dwId, &function);
+		BuildClassTypePageMap();
 		BuildUserNameCache();
+		BuildReferenceIndexes();
+		for (const auto& type : program.dataTypes)
+			for (const auto& member : type.members) {
+				m_declaredMembers[type.header.dwId].insert(member.marker);
+				m_variableTypes[member.marker] = member.dataType;
+			}
+		for (const auto& page : program.codePages)
+			for (const auto& member : page.pageVars) {
+				m_declaredMembers[page.header.dwId].insert(member.marker);
+				m_variableTypes[member.marker] = member.dataType;
+			}
+		for (const auto& function : program.functions) {
+			m_variableTypes[function.header.dwId] = function.returnType;
+			for (const auto& variable : function.params) m_variableTypes[variable.marker] = variable.dataType;
+			for (const auto& variable : function.locals) m_variableTypes[variable.marker] = variable.dataType;
+		}
+		for (const auto& variable : program.globals) m_variableTypes[variable.marker] = variable.dataType;
+	}
+
+	std::vector<const FunctionInfo*> CollectPageFunctions(const CodePageInfo& page) const
+	{
+		std::vector<const FunctionInfo*> functions;
+		functions.reserve(page.functionIds.size());
+		for (const auto id : page.functionIds)
+			if (const auto found = m_functionById.find(id); found != m_functionById.end()) functions.push_back(found->second);
+		return functions;
 	}
 
 	std::string ResolveType(std::int32_t typeValue)
 	{
-		if (typeValue == 0) {
-			return std::string();
-		}
-		for (const auto& dataType : m_program.dataTypes) {
-			if (dataType.header.dwId == typeValue || dataType.header.dwUnk == typeValue) {
-				return ResolveUserName(dataType.header.dwId);
-			}
-		}
-		for (const auto& page : m_program.codePages) {
-			if (page.header.dwId == typeValue || page.header.dwUnk == typeValue) {
-				return ResolveUserName(page.header.dwId);
-			}
-		}
-
-		const std::string builtin = GetBuiltinTypeName(typeValue);
-		if (!builtin.empty()) {
-			return builtin;
-		}
-		if (epl_system_id::IsLibDataType(typeValue)) {
-			return ResolveSupportLibraryType(typeValue);
-		}
-		if (typeValue != 0 && epl_system_id::GetType(typeValue) != 0) {
-			return ResolveUserName(typeValue);
-		}
-		return std::string();
+		if (const auto found = m_resolvedTypeNames.find(typeValue); found != m_resolvedTypeNames.end()) return found->second;
+		auto name = ResolveTypeUncached(typeValue);
+		m_resolvedTypeNames.emplace(typeValue, name);
+		return name;
 	}
 
 	std::string ResolveUserName(std::int32_t id) const
@@ -3128,6 +3244,28 @@ public:
 			return it->second;
 		}
 
+		if (m_ideDisplay) return {};
+		if (const auto found = m_unresolvedNames.find(id); found != m_unresolvedNames.end()) return found->second;
+		auto name = MakeUnresolvedName(id);
+		// 占位别名不能与真实声明同名；身份来自缺失 ID，而不是名称形状。
+		while (std::any_of(m_userNameCache.begin(), m_userNameCache.end(),
+			[&](const auto& item) { return item.second == name; })) name += "_";
+		m_unresolvedNames.emplace(id, name);
+		return name;
+	}
+
+	std::string ResolveDeclarationName(const std::string& rawName, const std::string& comment, std::int32_t id) const
+	{
+		auto name = TrimAsciiCopy(rawName);
+		if (name.empty()) name = ParseDebugSymbolName(comment);
+		return name.empty() ? ResolveUserName(id) : name;
+	}
+
+	void SetIdeDisplay(bool enabled) { m_ideDisplay = enabled; m_resolvedTypeNames.clear(); }
+	bool IsIdeDisplay() const { return m_ideDisplay; }
+
+	std::string MakeUnresolvedName(std::int32_t id) const
+	{
 		switch (epl_system_id::GetType(id)) {
 		case epl_system_id::kTypeMethod: return "_Sub_0x" + ToHexSuffix(id);
 		case epl_system_id::kTypeGlobal: return "_Global_0x" + ToHexSuffix(id);
@@ -3155,6 +3293,123 @@ public:
 		return stream.str();
 	}
 
+	std::vector<BundleUnresolvedVariable> UnresolvedVariables(std::int32_t methodId) const
+	{
+		const auto found = m_unresolvedVariables.find(methodId);
+		return found == m_unresolvedVariables.end() ? std::vector<BundleUnresolvedVariable>{} : found->second;
+	}
+
+	std::vector<BundleNativeReference> IdentityReferences(std::int32_t methodId) const
+	{
+		const auto it = m_identityReferences.find(methodId);
+		return it == m_identityReferences.end() ? std::vector<BundleNativeReference>{} : it->second;
+	}
+
+	void HintReferenceType(std::int32_t id, std::int32_t type) const
+	{
+		if (!m_ideDisplay && m_currentFunction)
+			m_referenceTypes[m_currentFunction->header.dwId][id] = type;
+	}
+
+	bool HasReferenceType(std::int32_t id) const
+	{
+		if (m_currentFunction) {
+			const auto method = m_referenceTypes.find(m_currentFunction->header.dwId);
+			if (method != m_referenceTypes.end()) {
+				const auto value = method->second.find(id);
+				if (value != method->second.end() && value->second != 0) return true;
+			}
+		}
+		const auto declared = m_variableTypes.find(id);
+		return declared != m_variableTypes.end() && declared->second != 0;
+	}
+
+	bool NeedsNativeMethodBinding(std::int32_t id)
+	{
+		if (!HasReferenceType(id)) return true;
+		const auto found = m_variableTypes.find(id);
+		if (found == m_variableTypes.end() || !epl_system_id::IsLibDataType(found->second)) return false;
+		std::int16_t library = 0, type = 0;
+		epl_system_id::DecomposeLibDataTypeId(found->second, library, type);
+		return !EnsureSupportLibraryCacheByLibraryId(library);
+	}
+
+	// 接收对象类型或支持库元数据缺失时，调用本身仍记录了支持库和命令 ID。
+	std::string ResolveNativeLibraryReference(std::int16_t library, std::int32_t command, size_t argumentCount)
+	{
+		if (m_ideDisplay || !m_currentFunction) return ResolveLibCmdName(library, command, false, argumentCount);
+		std::string alias = "_NativeLib" + std::to_string(library) + "Cmd" + std::to_string(command);
+		while (std::any_of(m_userNameCache.begin(), m_userNameCache.end(),
+			[&](const auto& entry) { return entry.second == alias; })) alias += "_";
+		auto& refs = m_identityReferences[m_currentFunction->header.dwId];
+		if (std::none_of(refs.begin(), refs.end(), [&](const auto& ref) { return ref.name == alias; }))
+			refs.push_back({command, alias, "function", 0, 0, library});
+		return alias;
+	}
+
+	bool HasChangedVariableType(std::int32_t id, std::int32_t nativeType) const
+	{
+		const auto it = m_variableTypes.find(id);
+		return it != m_variableTypes.end() && it->second != nativeType;
+	}
+
+	std::string ResolveReferenceName(std::int32_t id, const std::string& kind,
+		std::int32_t ownerType = 0, std::int16_t library = -2, bool detached = false) const
+	{
+		if (kind == "member") {
+			const auto owner = m_declaredMembers.find(ownerType);
+			detached = detached || owner == m_declaredMembers.end() || !owner->second.contains(id);
+		}
+		if (m_ideDisplay || !m_currentFunction || (!detached && !m_retiredIds.contains(id))) return ResolveUserName(id);
+		auto& alias = m_retiredAliases[id];
+		if (alias.empty()) {
+			alias = MakeUnresolvedName(id);
+			while (std::any_of(m_userNameCache.begin(), m_userNameCache.end(),
+				[&](const auto& entry) { return entry.second == alias; })) alias += "_";
+		}
+		auto& references = m_identityReferences[m_currentFunction->header.dwId];
+		auto it = std::find_if(references.begin(), references.end(), [&](const auto& ref) {
+			return ref.id == id && ref.kind == kind && ref.ownerType == ownerType;
+		});
+		auto type = m_referenceTypes[m_currentFunction->header.dwId][id];
+		if (type == 0)
+			if (const auto known = m_variableTypes.find(id); known != m_variableTypes.end()) type = known->second;
+		if (it == references.end()) references.push_back({id, alias, kind, ownerType, type, library});
+		else if (type != 0) it->type = type;
+		return alias;
+	}
+
+	void SetCurrentFunction(const FunctionInfo* function)
+	{
+		m_currentFunction = function;
+		m_localNames.clear();
+		if (function == nullptr) return;
+		for (const auto& item : function->locals) m_localNames.insert(ResolveUserName(item.marker));
+		for (const auto& item : function->params) m_localNames.insert(ResolveUserName(item.marker));
+	}
+
+	std::string ResolveVariableReferenceName(std::int32_t id) const
+	{
+		const auto name = ResolveReferenceName(id, "variable");
+		if (!name.empty() && m_currentFunction != nullptr && !m_userNameCache.contains(id)) {
+			auto& references = m_unresolvedVariables[m_currentFunction->header.dwId];
+			if (std::none_of(references.begin(), references.end(), [id](const auto& item) { return item.id == id; }))
+				references.push_back({ id, name });
+		}
+		const auto kind = epl_system_id::GetType(id);
+		const bool localCollision = m_localNames.contains(name);
+		if (kind == epl_system_id::kTypeClassMember) {
+			if (localCollision)
+				if (const auto form = m_memberFormById.find(id); form != m_memberFormById.end()) return ResolveUserName(form->second) + "." + name;
+		}
+		if (kind != epl_system_id::kTypeFormControl && kind != epl_system_id::kTypeFormMenu) return name;
+		// 控件与变量同名时显式限定窗口，保留原生 ID 所指的对象身份。
+		const bool collision = localCollision || m_globalMemberNames.contains(name);
+		if (collision)
+			if (const auto form = m_controlFormById.find(id); form != m_controlFormById.end()) return ResolveUserName(form->second) + "." + name;
+		return name;
+	}
+
 	bool TryGetMethodOwnerName(std::int32_t methodId, std::string& outName) const
 	{
 		if (const auto it = m_methodOwnerNameCache.find(methodId); it != m_methodOwnerNameCache.end()) {
@@ -3165,22 +3420,36 @@ public:
 		return false;
 	}
 
-	std::string ResolveLibCmdName(std::int16_t libraryIndex, std::int32_t commandId)
+	std::string ResolveLibCmdName(std::int16_t libraryIndex, std::int32_t commandId, bool qualifyGlobal, size_t argumentCount)
 	{
+		const auto unresolved = [&](const char* reason) {
+			const auto display = UnresolvedCommandName(libraryIndex, commandId, reason);
+			return m_ideDisplay || !m_currentFunction ? display : ResolveNativeLibraryReference(libraryIndex, commandId, argumentCount);
+		};
 		if (!EnsureSupportLibraryCacheByLibraryId(libraryIndex)) {
-			std::ostringstream stream;
-			stream << "_Lib" << libraryIndex << "Cmd" << commandId;
-			return stream.str();
+			return unresolved("library_metadata_unavailable");
 		}
 
 		const auto* symbols = FindSupportLibrarySymbolsByLibraryId(libraryIndex);
 		if (symbols == nullptr || commandId < 0 || static_cast<size_t>(commandId) >= symbols->commandNames.size()) {
-			std::ostringstream stream;
-			stream << "_Lib" << libraryIndex << "Cmd" << commandId;
-			return stream.str();
+			return unresolved("command_id_out_of_range");
 		}
 		const std::string& name = symbols->commandNames[static_cast<size_t>(commandId)];
-		return name.empty() ? std::string("_Lib") + std::to_string(libraryIndex) + "Cmd" + std::to_string(commandId) : name;
+		if (name.empty()) return unresolved("command_name_empty_or_unreadable");
+		// 原生文件允许无接收者的成员命令；裸名称不能在全局命令表中重绑。
+		// 显示仍遵从 IDE，内部视图单独记录原库/命令身份。
+		if (qualifyGlobal && !m_ideDisplay && m_currentFunction &&
+			static_cast<size_t>(commandId) < symbols->commandMemberOnly.size() &&
+			symbols->commandMemberOnly[static_cast<size_t>(commandId)]) {
+			return ResolveNativeLibraryReference(libraryIndex, commandId, argumentCount);
+		}
+		// 用回包器的同一绑定规则检验裸名称，避免两套作用域判定逐渐分叉。
+		const auto owner = m_currentFunction ? ResolveCallableOwnerId(m_currentFunction->ownerClass) : 0;
+		const auto bound = BindCallable(m_callableBindings, TrimAsciiCopy(name), owner, argumentCount,
+			[&]() -> std::optional<CallableSymbol> { return CallableSymbol{ libraryIndex, commandId }; });
+		if (qualifyGlobal && bound && (bound->libraryId != libraryIndex || bound->methodId != commandId))
+			return symbols->fileName + "::" + name;
+		return name;
 	}
 
 	std::string ResolveLibConstantName(std::int16_t libraryIndex, std::int32_t constantId)
@@ -3220,41 +3489,34 @@ public:
 		return name.empty() ? std::string("_Lib") + std::to_string(libraryIndex) + "Type" + std::to_string(typeId) : name;
 	}
 
-	std::string ResolveLibTypeMemberName(std::int16_t libraryIndex, std::int32_t typeId, std::int32_t memberId)
+	std::string ResolveLibTypeMemberName(std::int16_t libraryIndex, std::int32_t typeId, std::int32_t memberId,
+		bool preserveReference = false)
 	{
-		if (libraryIndex == 0) {
-			const std::string fallbackName = ResolveCoreLibraryFallbackMemberName(typeId, memberId);
-			if (!fallbackName.empty()) {
-				return fallbackName;
+		if (EnsureSupportLibraryCacheByLibraryId(libraryIndex)) {
+			const auto* symbols = FindSupportLibrarySymbolsByLibraryId(libraryIndex);
+			if (symbols && typeId >= 0 && static_cast<size_t>(typeId) < symbols->dataTypes.size()) {
+				const auto& members = symbols->dataTypes[static_cast<size_t>(typeId)].memberNames;
+				if (memberId >= 0 && static_cast<size_t>(memberId) < members.size() && !members[memberId].empty())
+					return members[memberId];
 			}
 		}
-
-		if (!EnsureSupportLibraryCacheByLibraryId(libraryIndex)) {
-			std::ostringstream stream;
-			stream << "_Lib" << libraryIndex << "Type" << typeId << "Mem" << memberId;
-			return stream.str();
-		}
-
-		const auto* symbols = FindSupportLibrarySymbolsByLibraryId(libraryIndex);
-		if (symbols == nullptr || typeId < 0 || static_cast<size_t>(typeId) >= symbols->dataTypes.size()) {
-			std::ostringstream stream;
-			stream << "_Lib" << libraryIndex << "Type" << typeId << "Mem" << memberId;
-			return stream.str();
-		}
-
-		const auto& members = symbols->dataTypes[static_cast<size_t>(typeId)].memberNames;
-		if (memberId < 0 || static_cast<size_t>(memberId) >= members.size()) {
-			std::ostringstream stream;
-			stream << "_Lib" << libraryIndex << "Type" << typeId << "Mem" << memberId;
-			return stream.str();
-		}
-
-		const std::string& name = members[static_cast<size_t>(memberId)];
-		return name.empty() ? std::string("_Lib") + std::to_string(libraryIndex) + "Type" + std::to_string(typeId) + "Mem" + std::to_string(memberId) : name;
+		std::string name = "_Lib" + std::to_string(libraryIndex) + "Type" + std::to_string(typeId) + "Mem" + std::to_string(memberId);
+		if (!preserveReference || m_ideDisplay || !m_currentFunction) return name;
+		// 外部类型成员的原生编号和所属类型由表达式给出，不依赖名称或本机支持库版本。
+		name = "_Native" + name.substr(1);
+		while (std::any_of(m_userNameCache.begin(), m_userNameCache.end(),
+			[&](const auto& entry) { return entry.second == name; })) name += "_";
+		auto& refs = m_identityReferences[m_currentFunction->header.dwId];
+		const auto owner = ((static_cast<std::int32_t>(libraryIndex) + 1) << 16) | (typeId + 1);
+		if (std::none_of(refs.begin(), refs.end(), [&](const auto& ref) { return ref.name == name; }))
+			refs.push_back({memberId + 1, name, "member", owner, 0, libraryIndex});
+		return name;
 	}
 
 	std::string ResolveLibTypeEventName(std::int32_t typeValue, std::int32_t eventId)
 	{
+		if (eventId < 0 && eventId >= -static_cast<std::int32_t>(kCommonWindowEvents.size()))
+			return std::string(kCommonWindowEvents[static_cast<size_t>(-eventId - 1)]);
 		if (!epl_system_id::IsLibDataType(typeValue)) {
 			return std::string("事件") + std::to_string(eventId);
 		}
@@ -3284,10 +3546,6 @@ public:
 
 	bool IsTabControlDataType(std::int32_t typeValue)
 	{
-		if (typeValue == 65557) {
-			return true;
-		}
-
 		const auto rawValue = static_cast<std::uint32_t>(typeValue);
 		if ((rawValue & 0x80000000u) != 0) {
 			return false;
@@ -3310,6 +3568,86 @@ public:
 	}
 
 private:
+	// 模块内联可能保留上游类型 ID；名称作用域统一使用实际承载方法的代码页 ID。
+	std::int32_t ResolveCallableOwnerId(std::int32_t owner) const
+	{
+		// 0/-1 表示无基类/根对象，不能把空内存地址索引当成实际类作用域。
+		if (owner <= 0) return owner;
+		if (const auto page = m_classTypePageById.find(owner); page != m_classTypePageById.end())
+			return page->second;
+		if (const auto type = m_typeNameId.find(owner); type != m_typeNameId.end())
+			return type->second;
+		return owner;
+	}
+
+	std::string ResolveTypeUncached(std::int32_t typeValue)
+	{
+		if (typeValue == 0) {
+			return std::string();
+		}
+		// 易模块内联后，函数的 ownerClass 可能仍保留上游模块的
+		// 类型 ID，而实际实现页使用本模块分配的代码页 ID。优先
+		// 将该类型 ID 映射回承载实现的代码页，保证声明和引用一致。
+		if (const auto mappedPage = m_classTypePageById.find(typeValue);
+			mappedPage != m_classTypePageById.end()) {
+			return ResolveUserName(mappedPage->second);
+		}
+		if (const auto found = m_typeNameId.find(typeValue); found != m_typeNameId.end()) return ResolveUserName(found->second);
+
+		const std::string builtin = GetBuiltinTypeName(typeValue);
+		if (!builtin.empty()) {
+			if (epl_system_id::IsLibDataType(typeValue)) {
+				if (m_userTypeNames.contains(builtin)) return ResolveSupportLibraryType(typeValue);
+			}
+			return builtin;
+		}
+		if (epl_system_id::IsLibDataType(typeValue)) {
+			return ResolveSupportLibraryType(typeValue);
+		}
+		if (typeValue != 0 && epl_system_id::GetType(typeValue) != 0) {
+			return ResolveUserName(typeValue);
+		}
+		return std::string();
+	}
+
+	std::string UnresolvedCommandName(const std::int16_t libraryIndex, const std::int32_t commandId,
+		std::string reason)
+	{
+		const std::string placeholder = "_Lib" + std::to_string(libraryIndex) + "Cmd" + std::to_string(commandId);
+		const auto* symbols = FindSupportLibrarySymbolsByLibraryId(libraryIndex);
+		if (libraryIndex < 0 || static_cast<size_t>(libraryIndex) >= m_program.header.supportLibraryInfo.size()) {
+			reason = "library_index_out_of_range";
+		} else if (symbols != nullptr) {
+			if (!symbols->commandTableError.empty()) reason = symbols->commandTableError;
+			else if (!symbols->failureReason.empty()) reason = symbols->failureReason;
+			else if (symbols->commandNames.empty()) reason = "command_table_empty";
+		}
+		std::ostringstream message;
+		message << "support_command_unresolved: source=" << m_sourcePath << ", placeholder=" << placeholder
+			<< ", library_index=" << libraryIndex << ", command_id=" << commandId
+			<< ", reason=" << reason;
+		if (m_currentFunction != nullptr) {
+			message << ", function_id=" << m_currentFunction->header.dwId
+				<< ", function=" << PathToUtf8(std::filesystem::path(m_currentFunction->name));
+		}
+		if (libraryIndex >= 0 && static_cast<size_t>(libraryIndex) < m_program.header.supportLibraryInfo.size()) {
+			const auto tokens = SplitSupportLibraryTokens(m_program.header.supportLibraryInfo[libraryIndex]);
+			if (tokens.size() > 1) message << ", expected_guid=" << tokens[1];
+			if (tokens.size() > 2) message << ", expected_version=" << tokens[2] << (tokens.size() > 3 ? "." + tokens[3] : "");
+		}
+		if (symbols != nullptr) {
+			message << ", library=" << PathToUtf8(std::filesystem::path(symbols->fileName))
+				<< ", path=" << symbols->filePath << ", loaded_guid=" << symbols->loadedGuid
+				<< ", loaded_version=" << symbols->loadedVersion
+				<< ", declared_commands=" << symbols->declaredCommandCount
+				<< ", decoded_commands=" << symbols->commandNames.size()
+				<< ", detail=" << symbols->failureDetail;
+		}
+		// 同一源文件、方法和命令只报告一次，控制台与日志保留相同诊断。
+		AddRuntimeWarning(message.str());
+		return placeholder;
+	}
+
 	static bool IsDebugSymbolIdentifierStart(const unsigned char ch)
 	{
 		return ch == '_' || std::isalpha(ch) || ch >= 0x80;
@@ -3379,6 +3717,79 @@ private:
 		return BuildSequentialPlaceholderName(prefix, counter);
 	}
 
+	void BuildClassTypePageMap()
+	{
+		std::unordered_set<std::int32_t> ambiguousTypeIds;
+		for (const auto& page : m_program.codePages) {
+			for (const std::int32_t functionId : page.functionIds) {
+				const auto found = m_functionById.find(functionId);
+				if (found == m_functionById.end()) continue;
+				const auto* function = found->second;
+				if (function->ownerClass == 0 || function->ownerClass == -1) {
+					continue;
+				}
+				const auto [existing, inserted] = m_classTypePageById.emplace(function->ownerClass, page.header.dwId);
+				if (!inserted && existing->second != page.header.dwId) {
+					ambiguousTypeIds.insert(function->ownerClass);
+				}
+			}
+		}
+		for (const std::int32_t typeId : ambiguousTypeIds) {
+			m_classTypePageById.erase(typeId);
+		}
+	}
+
+	// 索引只在当前解析器内生效；先完成匿名名/同名类型消歧，再建立名称集合。
+	// emplace 保留原遍历的首个匹配，重复 ID 和类型地址别名仍沿用原先的优先级。
+	void BuildReferenceIndexes()
+	{
+		// 此处保留原始名称比较规则，不能与消歧后的显示名称集合合并。
+		m_callableBindings.functionsByName.reserve(m_program.functions.size() + m_program.dlls.size());
+		for (const auto& dll : m_program.dlls)
+			m_callableBindings.functionsByName.insert_or_assign(TrimAsciiCopy(dll.name), CallableSymbol{ -3, dll.header.dwId, dll.returnType });
+		for (const auto& page : m_program.codePages) m_rawTypeNames.insert(page.name);
+		for (const auto& type : m_program.dataTypes) m_rawTypeNames.insert(type.name);
+		for (const auto& type : m_program.dataTypes) {
+			m_typeNameId.emplace(type.header.dwId, type.header.dwId);
+			m_typeNameId.emplace(type.header.dwUnk, type.header.dwId);
+		}
+		for (const auto& page : m_program.codePages) {
+			m_typeNameId.emplace(page.header.dwId, page.header.dwId);
+			m_typeNameId.emplace(page.header.dwUnk, page.header.dwId);
+			m_callableBindings.baseTypes.emplace(page.header.dwId, page.baseClass);
+		}
+		for (auto& [owner, base] : m_callableBindings.baseTypes) base = ResolveCallableOwnerId(base);
+		for (const auto& function : m_program.functions) {
+			const auto owner = ResolveCallableOwnerId(function.ownerClass);
+			CallableSymbol symbol{ -2, function.header.dwId, function.returnType };
+			symbol.maximumArguments = static_cast<std::int32_t>(function.params.size());
+			for (size_t index = 0; index < function.params.size(); ++index)
+				if ((function.params[index].attr & kVarAttrNullable) == 0)
+					symbol.minimumArguments = static_cast<std::int32_t>(index + 1);
+			const auto key = TrimAsciiCopy(function.name);
+			m_callableBindings.methodsByOwnerType[owner].insert_or_assign(key, symbol);
+			if (epl_system_id::GetType(owner) != epl_system_id::kTypeClass)
+				m_callableBindings.functionsByName.insert_or_assign(key, symbol);
+		}
+		for (const auto& [id, name] : m_userNameCache) {
+			const auto kind = epl_system_id::GetType(id);
+			if (kind == epl_system_id::kTypeClass || kind == epl_system_id::kTypeStruct) m_userTypeNames.insert(name);
+			if (kind == epl_system_id::kTypeGlobal || kind == epl_system_id::kTypeClassMember) m_globalMemberNames.insert(name);
+		}
+		std::unordered_set<std::int32_t> formIds;
+		for (const auto& form : m_resources.forms) {
+			formIds.insert(form.header.dwId);
+			for (const auto& element : form.elements) {
+				auto id = element.id;
+				if (epl_system_id::GetType(id) == 0) id |= element.isMenu ? epl_system_id::kTypeFormMenu : epl_system_id::kTypeFormControl;
+				m_controlFormById.emplace(id, form.header.dwId);
+			}
+		}
+		for (const auto& page : m_program.codePages)
+			if (formIds.contains(page.unk1))
+				for (const auto& item : page.pageVars) m_memberFormById.emplace(item.marker, page.unk1);
+	}
+
 	void BuildUserNameCache()
 	{
 		int anonymousAssemblyCount = 0;
@@ -3419,9 +3830,13 @@ private:
 				function.comment,
 				"匿名子程序_",
 				anonymousMethodCount);
-			if (functionName.empty() && function.header.dwId == m_program.header.flag2) {
+			// 程序头明确记录启动方法 ID；EC 的匿名显示名不能覆盖这一身份。
+			if (TrimAsciiCopy(function.name).empty() && ParseDebugSymbolName(function.comment).empty() &&
+				function.header.dwId == m_program.header.flag2) {
 				functionName = "_启动子程序";
 			}
+			if (functionName.empty())
+				functionName = "匿名子程序_" + std::to_string(static_cast<std::uint32_t>(function.header.dwId));
 			m_userNameCache[function.header.dwId] = functionName;
 
 			int anonymousParamCount = 0;
@@ -3440,6 +3855,8 @@ private:
 					item.comment,
 					"匿名局部变量_",
 					anonymousLocalCount);
+				if (m_userNameCache[item.marker].empty())
+					m_userNameCache[item.marker] = "匿名局部变量_" + std::to_string(static_cast<std::uint32_t>(item.marker));
 			}
 		}
 		for (const auto& item : m_program.globals) {
@@ -3506,6 +3923,8 @@ private:
 				if (epl_system_id::GetType(elementId) == 0) {
 					elementId |= element.isMenu ? epl_system_id::kTypeFormMenu : epl_system_id::kTypeFormControl;
 				}
+				m_variableTypes[elementId] = element.dataType;
+				m_declaredMembers[item.header.dwId].insert(elementId);
 				m_userNameCache[elementId] = ResolveVisibleName(
 					element.name,
 					element.comment,
@@ -3527,8 +3946,21 @@ private:
 					}
 				}
 				m_userNameCache[item.id] = name;
+				m_retiredIds.insert(item.id);
 			}
 		}
+		// 结构与类共用源码类型名空间，原生 ID 不同的同名类型必须可区分。
+		std::unordered_set<std::string> typeNames;
+		for (const auto& page : m_program.codePages) typeNames.insert(m_userNameCache[page.header.dwId]);
+		for (const auto& type : m_program.dataTypes) {
+			auto& name = m_userNameCache[type.header.dwId];
+			if (name.empty()) continue;
+			if (!typeNames.insert(name).second) {
+				name += "__结构_" + std::to_string(static_cast<std::uint32_t>(type.header.dwId));
+				while (!typeNames.insert(name).second) name += "_";
+			}
+		}
+
 	}
 
 	SupportLibrarySymbols* FindSupportLibrarySymbolsByLibraryId(std::int16_t libraryIndex)
@@ -3577,83 +4009,70 @@ private:
 		symbols.attempted = true;
 		symbols.fileName = GetFirstSupportLibraryToken(m_program.header.supportLibraryInfo[static_cast<size_t>(supportIndex - 1)]);
 		if (symbols.fileName.empty()) {
+			symbols.failureReason = "library_name_empty";
 			m_supportCache.emplace(supportIndex, std::move(symbols));
 			return false;
 		}
 
-		const auto candidates = BuildSupportLibraryCandidatePaths(m_sourcePath, symbols.fileName);
-		HMODULE module = nullptr;
+		const auto candidates = BuildSupportLibraryCandidatePaths(
+			m_sourcePath,
+			symbols.fileName,
+			m_supportLibrarySearchDirectories,
+			m_restrictSupportLibrarySearch);
+		runtime_logger::LogLibrarySearch("decode", PathToUtf8(std::filesystem::path(symbols.fileName)),
+			Utf8PathToPath(m_sourcePath), candidates);
 		bool candidateExists = false;
 		bool moduleLoaded = false;
 		DWORD lastLoadError = ERROR_SUCCESS;
 		std::string lastCandidatePath;
 		for (const auto& path : candidates) {
 			std::error_code ec;
-			if (!std::filesystem::exists(path, ec)) {
-				continue;
-			}
+			if (!std::filesystem::is_regular_file(path, ec)) continue;
 			candidateExists = true;
 			lastCandidatePath = PathToUtf8(path);
-			module = LoadLibraryExA(path.string().c_str(), nullptr, 0);
-			if (module != nullptr) {
-				symbols.filePath = PathToUtf8(path);
-				moduleLoaded = true;
-				break;
+			symbols.filePath = lastCandidatePath;
+			support_library_public_info::LibraryMetadata metadata;
+			std::string error;
+			if (!support_library_public_info::LoadSupportLibraryMetadata(path, metadata, error)) {
+				lastLoadError = GetLastError();
+				symbols.failureReason = "metadata_load_failed";
+				symbols.failureDetail = error;
+				continue;
 			}
-			lastLoadError = GetLastError();
-		}
-
-		if (module != nullptr) {
-			const auto* getInfoProc = reinterpret_cast<PFN_GET_LIB_INFO>(GetProcAddress(module, FUNCNAME_GET_LIB_INFO));
-			if (getInfoProc != nullptr) {
-				const LIB_INFO* libInfo = CallGetLibInfoSafely(getInfoProc);
-				if (libInfo != nullptr && IsReadableMemoryRange(libInfo, sizeof(LIB_INFO))) {
-					if (libInfo->m_nCmdCount > 0 &&
-						libInfo->m_nCmdCount <= kMaxSupportLibraryArrayCount &&
-						libInfo->m_pBeginCmdInfo != nullptr &&
-						IsReadableMemoryRange(
-							libInfo->m_pBeginCmdInfo,
-							sizeof(CMD_INFO) * static_cast<size_t>(libInfo->m_nCmdCount))) {
-						symbols.commandNames.reserve(static_cast<size_t>(libInfo->m_nCmdCount));
-						for (int i = 0; i < libInfo->m_nCmdCount; ++i) {
-							symbols.commandNames.emplace_back(ReadSupportLibraryName(libInfo->m_pBeginCmdInfo[i].m_szName));
-						}
-					}
-					if (libInfo->m_nLibConstCount > 0 &&
-						libInfo->m_nLibConstCount <= kMaxSupportLibraryArrayCount &&
-						libInfo->m_pLibConst != nullptr &&
-						IsReadableMemoryRange(
-							libInfo->m_pLibConst,
-							sizeof(LIB_CONST_INFO) * static_cast<size_t>(libInfo->m_nLibConstCount))) {
-						symbols.constantNames.reserve(static_cast<size_t>(libInfo->m_nLibConstCount));
-						for (int i = 0; i < libInfo->m_nLibConstCount; ++i) {
-							symbols.constantNames.emplace_back(ReadSupportLibraryName(libInfo->m_pLibConst[i].m_szName));
-						}
-					}
-					if (libInfo->m_nDataTypeCount > 0 &&
-						libInfo->m_nDataTypeCount <= kMaxSupportLibraryArrayCount &&
-						libInfo->m_pDataType != nullptr &&
-						IsReadableMemoryRange(
-							libInfo->m_pDataType,
-							sizeof(LIB_DATA_TYPE_INFO) * static_cast<size_t>(libInfo->m_nDataTypeCount))) {
-						symbols.dataTypes.reserve(static_cast<size_t>(libInfo->m_nDataTypeCount));
-						for (int i = 0; i < libInfo->m_nDataTypeCount; ++i) {
-							const LIB_DATA_TYPE_INFO& dataType = libInfo->m_pDataType[i];
-							SupportTypeSymbols typeSymbols;
-							typeSymbols.name = ReadSupportLibraryName(dataType.m_szName);
-							typeSymbols.isTabControl = (dataType.m_dwState & LDT_IS_TAB_UNIT) != 0;
-							typeSymbols.memberNames = BuildSupportTypeMemberNames(dataType);
-							typeSymbols.eventNames = BuildSupportTypeEventNames(dataType);
-							symbols.dataTypes.push_back(std::move(typeSymbols));
-						}
-					}
-				}
+			moduleLoaded = true;
+			symbols.failureReason.clear();
+			symbols.failureDetail.clear();
+			symbols.loadedGuid = metadata.guid;
+			symbols.loadedVersion = std::to_string(metadata.majorVersion) + "." + std::to_string(metadata.minorVersion) +
+				"." + std::to_string(metadata.buildNumber);
+			symbols.declaredCommandCount = metadata.declaredCommandCount;
+			symbols.commandTableError = metadata.commandTableError;
+			symbols.filePath = lastCandidatePath;
+			for (const auto& command : metadata.commands) {
+				symbols.commandNames.push_back(command.name);
+				symbols.commandMemberOnly.push_back(command.category == -1);
 			}
-			// Intentionally keep the module loaded for the rest of the process lifetime.
-			// Some third-party .fne libraries corrupt the process heap during DLL detach.
+			for (const auto& constant : metadata.constants) symbols.constantNames.push_back(constant.name);
+			for (const auto& type : metadata.dataTypes) {
+				SupportTypeSymbols info;
+				info.name = type.name;
+				info.isTabControl = (type.state & LDT_IS_TAB_UNIT) != 0;
+				info.memberNames = type.propertyNames;
+				if (info.memberNames.empty())
+					for (const auto& member : type.elements) info.memberNames.push_back(member.name);
+				info.eventNames = type.eventNames;
+				symbols.dataTypes.push_back(std::move(info));
+			}
+			break;
 		}
 
 		const bool loaded = !symbols.dataTypes.empty() || !symbols.commandNames.empty() || !symbols.constantNames.empty();
+		if (!candidateExists) {
+			symbols.failureReason = "library_not_found";
+			symbols.failureDetail = "no existing candidate; see support_library_search and e_language_directory diagnostics";
+			runtime_logger::Write(runtime_logger::Level::Warning,
+				"support_library_not_found: context=decode, name=" + PathToUtf8(std::filesystem::path(symbols.fileName)));
+		}
 		if (!loaded && IsCoreSupportLibraryFileName(symbols.fileName)) {
 			if (!candidateExists) {
 				AddRuntimeWarning(BuildCoreSupportLibraryWarning(
@@ -3706,6 +4125,9 @@ private:
 			return stream.str();
 		}
 		const std::string& name = symbols->dataTypes[static_cast<size_t>(typeIndex - 1)].name;
+		// 同名用户类与支持库类型必须在可编辑源码中消歧，防止回包变成自引用。
+		const bool collision = m_rawTypeNames.contains(name);
+		if (collision && !name.empty()) return symbols->fileName + "::" + name;
 		return name.empty() ? std::string() : name;
 	}
 
@@ -3714,7 +4136,26 @@ private:
 	std::string m_sourcePath;
 	SourceFileKind m_sourceFileKind = SourceFileKind::E;
 	const std::vector<RemovedDefinedItemInfo>* m_removedDefinedItems = nullptr;
+	const std::vector<std::filesystem::path>* m_supportLibrarySearchDirectories = nullptr;
+	bool m_restrictSupportLibrarySearch = false;
+	bool m_ideDisplay = false;
+	std::unordered_map<std::int32_t, std::unordered_set<std::int32_t>> m_declaredMembers;
+	std::unordered_map<std::int32_t, std::int32_t> m_variableTypes;
+	std::unordered_set<std::int32_t> m_retiredIds;
+	mutable std::unordered_map<std::int32_t, std::string> m_retiredAliases;
+	mutable std::unordered_map<std::int32_t, std::vector<BundleNativeReference>> m_identityReferences;
+	mutable std::unordered_map<std::int32_t, std::unordered_map<std::int32_t, std::int32_t>> m_referenceTypes;
+	const FunctionInfo* m_currentFunction = nullptr;
+	mutable std::unordered_map<std::int32_t, std::vector<BundleUnresolvedVariable>> m_unresolvedVariables;
+	mutable std::unordered_map<std::int32_t, std::string> m_unresolvedNames;
 	std::unordered_map<std::int32_t, std::string> m_userNameCache;
+	std::unordered_map<std::int32_t, std::string> m_resolvedTypeNames;
+	std::unordered_set<std::string> m_rawTypeNames;
+	CallableBindingTables m_callableBindings;
+	std::unordered_map<std::int32_t, const FunctionInfo*> m_functionById;
+	std::unordered_map<std::int32_t, std::int32_t> m_typeNameId, m_memberFormById, m_controlFormById;
+	std::unordered_set<std::string> m_userTypeNames, m_globalMemberNames, m_localNames;
+	std::unordered_map<std::int32_t, std::int32_t> m_classTypePageById;
 	std::unordered_map<std::int32_t, std::string> m_methodOwnerNameCache;
 	std::unordered_map<std::uint16_t, SupportLibrarySymbols> m_supportCache;
 };
@@ -3782,6 +4223,14 @@ bool MatchWndClassExShape(const std::vector<VariableInfo>& members)
 std::unordered_map<std::int32_t, std::string> BuildLocalAnonymousTypeAliasMap(const ModuleSections& sections)
 {
 	std::unordered_map<std::int32_t, std::string> aliases;
+	std::unordered_set<std::string> usedAliases;
+	const auto setUniqueAlias = [&](const std::int32_t typeId, const std::string& alias) {
+		if (typeId == 0 || alias.empty() || aliases.contains(typeId) || usedAliases.contains(alias)) {
+			return;
+		}
+		aliases.emplace(typeId, alias);
+		usedAliases.insert(alias);
+	};
 
 	for (const auto& item : sections.program.dataTypes) {
 		const std::string ownerName = TrimAsciiCopy(item.name);
@@ -3794,10 +4243,10 @@ std::unordered_map<std::int32_t, std::string> BuildLocalAnonymousTypeAliasMap(co
 				continue;
 			}
 			if (ownerName == "WFSYSCTLBTN" && memberName == "Tips") {
-				SetAnonymousTypeAlias(aliases, member.dataType, "WFTIPSINFO");
+				setUniqueAlias(member.dataType, "WFTIPSINFO");
 			}
 			else if (ownerName == "WFSHADOWINFO" && memberName == "Canvas") {
-				SetAnonymousTypeAlias(aliases, member.dataType, "WFCANVAS");
+				setUniqueAlias(member.dataType, "WFCANVAS");
 			}
 		}
 	}
@@ -3814,10 +4263,10 @@ std::unordered_map<std::int32_t, std::string> BuildLocalAnonymousTypeAliasMap(co
 			}
 			if ((dllName == "GdipDrawString" || dllName == "GdipMeasureString") &&
 				(paramName == "layoutRect" || paramName == "boundingBox")) {
-				SetAnonymousTypeAlias(aliases, param.dataType, "RectF");
+				setUniqueAlias(param.dataType, "RectF");
 			}
 			else if (dllName == "RegisterClassExW" && paramName == "pcWndClassEx") {
-				SetAnonymousTypeAlias(aliases, param.dataType, "WNDCLASSEXW");
+				setUniqueAlias(param.dataType, "WNDCLASSEXW");
 			}
 		}
 	}
@@ -3830,10 +4279,10 @@ std::unordered_map<std::int32_t, std::string> BuildLocalAnonymousTypeAliasMap(co
 			continue;
 		}
 		if (MatchAllMemberTypes(item.members, static_cast<std::int32_t>(0x80000501u), 4)) {
-			SetAnonymousTypeAlias(aliases, item.header.dwId, "RectF");
+			setUniqueAlias(item.header.dwId, "RectF");
 		}
 		else if (MatchWndClassExShape(item.members)) {
-			SetAnonymousTypeAlias(aliases, item.header.dwId, "WNDCLASSEXW");
+			setUniqueAlias(item.header.dwId, "WNDCLASSEXW");
 		}
 	}
 
@@ -3969,12 +4418,23 @@ std::string BuildVarFlags(const VariableInfo& info)
 	return JoinStrings(parts, " ");
 }
 
-std::string BuildTypeField(const VariableInfo& info, SymbolResolver& resolver)
+std::string ResolveTypeWithHints(
+	const std::int32_t typeId,
+	SymbolResolver& resolver,
+	const AnonymousTypeHints& hints)
 {
-	return TrimAsciiCopy(resolver.ResolveType(info.dataType));
+	const std::string resolved = TrimAsciiCopy(resolver.ResolveType(typeId));
+	if (!IsAnonymousPlaceholderTypeName(resolved)) return resolved;
+	if (const auto it = hints.localTypeAliases.find(typeId); it != hints.localTypeAliases.end()) return it->second;
+	return resolved;
 }
 
-std::string BuildMethodParameterLine(const VariableInfo& info, SymbolResolver& resolver)
+std::string BuildTypeField(const VariableInfo& info, SymbolResolver& resolver, const AnonymousTypeHints* hints = nullptr)
+{
+	return hints == nullptr ? TrimAsciiCopy(resolver.ResolveType(info.dataType)) : ResolveTypeWithHints(info.dataType, resolver, *hints);
+}
+
+std::string BuildMethodParameterLine(const VariableInfo& info, SymbolResolver& resolver, const AnonymousTypeHints* hints = nullptr)
 {
 	std::vector<std::string> flags;
 	if ((info.attr & kVarAttrByRef) != 0) {
@@ -3989,49 +4449,49 @@ std::string BuildMethodParameterLine(const VariableInfo& info, SymbolResolver& r
 	return BuildDefinitionLine(
 		"参数",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
-			BuildTypeField(info, resolver),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
+			BuildTypeField(info, resolver, hints),
 			JoinStrings(flags, " "),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		});
 }
 
-std::string BuildLocalVariableLine(const VariableInfo& info, SymbolResolver& resolver)
+std::string BuildLocalVariableLine(const VariableInfo& info, SymbolResolver& resolver, const AnonymousTypeHints* hints = nullptr)
 {
 	return BuildDefinitionLine(
 		"局部变量",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
-			BuildTypeField(info, resolver),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
+			BuildTypeField(info, resolver, hints),
 			(info.attr & 0x0001) != 0 ? "静态" : std::string(),
 			BuildArraySuffix(info.arrayBounds),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		});
 }
 
-std::string BuildClassVariableLine(const VariableInfo& info, SymbolResolver& resolver)
+std::string BuildClassVariableLine(const VariableInfo& info, SymbolResolver& resolver, const AnonymousTypeHints* hints = nullptr)
 {
-	return BuildDefinitionLine(
+	return BuildCommentedDefinitionLine(
 		"程序集变量",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
-			BuildTypeField(info, resolver),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
+			BuildTypeField(info, resolver, hints),
 			std::string(),
 			BuildArraySuffix(info.arrayBounds),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		});
 }
 
-std::string BuildGlobalVariableLine(const VariableInfo& info, SymbolResolver& resolver)
+std::string BuildGlobalVariableLine(const VariableInfo& info, SymbolResolver& resolver, const AnonymousTypeHints* hints = nullptr)
 {
 	return BuildDefinitionLine(
 		"全局变量",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
-			BuildTypeField(info, resolver),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
+			BuildTypeField(info, resolver, hints),
 			(info.attr & 0x0100) != 0 ? "公开" : std::string(),
 			BuildArraySuffix(info.arrayBounds),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		});
 }
 
@@ -4040,11 +4500,11 @@ std::string BuildStructMemberLine(const VariableInfo& info, const std::string& r
 	return BuildDefinitionLine(
 		"成员",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
 			resolvedType,
 			(info.attr & kVarAttrByRef) != 0 ? "传址" : std::string(),
 			BuildArraySuffix(info.arrayBounds),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		},
 		1);
 }
@@ -4061,10 +4521,10 @@ std::string BuildDllParameterLine(const VariableInfo& info, const std::string& r
 	return BuildDefinitionLine(
 		"参数",
 		{
-			TrimAsciiCopy(resolver.ResolveUserName(info.marker)),
+			TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker)),
 			resolvedType,
 			JoinStrings(flags, " "),
-			TrimAsciiCopy(info.comment),
+			info.comment,
 		},
 		1);
 }
@@ -4152,9 +4612,15 @@ bool IsAnonymousRootProgramPage(const CodePageInfo& page)
 	return IsRootProgramPage(page) && IsAnonymousProgramPage(page);
 }
 
-std::string ResolveProgramPageLogicalName(const ProgramSection& program, const CodePageInfo& page)
+std::string ResolveProgramPageLogicalName(
+	const ProgramSection& program,
+	const CodePageInfo& page,
+	SymbolResolver& resolver)
 {
-	std::string logicalName = TrimAsciiCopy(page.name);
+	// 程序页名必须与变量/类型引用使用同一套原生符号解析规则。
+	// 特别是 `.ec` 内嵌类可能没有页名，只在调试符号或可丢失段中
+	// 保留导入时的类型名。
+	std::string logicalName = TrimAsciiCopy(resolver.ResolveUserName(page.header.dwId));
 	if (!logicalName.empty()) {
 		return logicalName;
 	}
@@ -4173,18 +4639,35 @@ std::string ResolveProgramPageLogicalName(const ProgramSection& program, const C
 	return prefix + "_" + std::to_string((std::max)(ordinal, size_t{ 1 }));
 }
 
+// 被其他类继承的匿名/隐藏类仍提供可调用成员，必须进入语义接口。
+bool IsRequiredBaseClass(const ModuleSections& sections, std::int32_t id)
+{
+	return std::any_of(sections.program.codePages.begin(), sections.program.codePages.end(),
+		[id](const CodePageInfo& page) { return page.baseClass == id; });
+}
+
 bool ShouldKeepPage(
 	const ModuleSections& sections,
 	const std::vector<EComDependencyRecord>& dependencyRecords,
 	const CodePageInfo& page,
 	const std::vector<const FunctionInfo*>& functions,
-	bool includeImportedPages)
+	const GenerateOptions& options)
 {
 	if (page.name == "__HIDDEN_TEMP_MOD__") {
 		return false;
 	}
+	// 易模块已经把其上游模块的实现复制进原生程序段。独立编译时
+	// 必须保留这些隐藏页和导入函数，才能在不重新加载上游 .ec 的
+	// 前提下重建该模块的完整实现闭包。
+	if (options.includeImportedFunctions || IsRequiredBaseClass(sections, page.header.dwId)) {
+		return true;
+	}
 	if (IsClassHidden(sections, page.header.dwId) || IsDependencyDefinedId(dependencyRecords, page.header.dwId)) {
-		return false;
+		// 隐藏导入类上的本地扩展仍是用户源码，不能连同导入实现一并过滤。
+		return std::any_of(functions.begin(), functions.end(), [&](const FunctionInfo* method) {
+			return method != nullptr && !IsImportedFunction(*method) &&
+				!IsDependencyDefinedId(dependencyRecords, method->header.dwId);
+		});
 	}
 	if (IsAnonymousProgramPage(page)) {
 		if (!IsRootProgramPage(page)) {
@@ -4198,7 +4681,7 @@ bool ShouldKeepPage(
 			functions.end(),
 			[](const FunctionInfo* item) { return item != nullptr && !IsImportedFunction(*item); });
 	}
-	if (includeImportedPages) {
+	if (options.includeImportedPages) {
 		return true;
 	}
 	if (functions.empty()) {
@@ -4268,20 +4751,6 @@ void BuildDependencies(const ModuleSections& sections, Document& outDocument)
 		}
 	}
 	TraceLine("BuildDependencies end count=" + std::to_string(outDocument.dependencies.size()));
-}
-
-std::vector<const FunctionInfo*> CollectPageFunctions(const ProgramSection& program, const CodePageInfo& page)
-{
-	std::vector<const FunctionInfo*> out;
-	for (const auto functionId : page.functionIds) {
-		for (const auto& function : program.functions) {
-			if (function.header.dwId == functionId) {
-				out.push_back(&function);
-				break;
-			}
-		}
-	}
-	return out;
 }
 
 std::string BuildIndent(int level)
@@ -4364,6 +4833,8 @@ struct Expr {
 	std::int16_t shortValue1 = 0;
 	std::int16_t shortValue2 = 0;
 	bool flagValue = false;
+	bool unexamined = false;
+	bool commentPresent = false;
 	std::string text;
 	std::unique_ptr<Expr> target;
 	std::unique_ptr<Expr> extra;
@@ -4388,6 +4859,7 @@ struct SwitchCase {
 	std::unique_ptr<Expr> condition;
 	std::string unexaminedCode;
 	std::string comment;
+	bool commentPresent = false;
 	bool mask = false;
 	std::unique_ptr<StatementBlock> block;
 };
@@ -4396,6 +4868,8 @@ struct Statement {
 	StatementKind kind = StatementKind::Expression;
 	bool mask = false;
 	bool maskOnEnd = false;
+	bool commentPresent = false;
+	bool endCommentPresent = false;
 	std::string comment;
 	std::string commentOnEnd;
 	std::string unexaminedCode;
@@ -4426,29 +4900,33 @@ struct OperatorInfo {
 
 std::string RenderExpr(const Expr& expr, SymbolResolver& resolver, int expectedLowestPrecedence = (std::numeric_limits<int>::max)());
 bool ParseExpression(ByteReader& reader, std::unique_ptr<Expr>& outExpr, std::string* outError, bool parseMember = true);
-bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& outBlock, std::string* outError);
+bool ParseStatementBlock(
+	ByteReader& reader,
+	std::unique_ptr<StatementBlock>& outBlock,
+	std::string* outError,
+	bool stopOnLoopTailCall);
 void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver, int indent, std::vector<std::string>& outLines);
 
 bool TryGetOperatorInfo(std::int32_t methodId, OperatorInfo& outInfo)
 {
 	switch (methodId) {
-	case 15: outInfo = { "*", 2, OperatorInfo::Type::Multi }; return true;
-	case 16: outInfo = { "/", 2, OperatorInfo::Type::Multi }; return true;
+	case 15: outInfo = { "×", 2, OperatorInfo::Type::Multi }; return true;
+	case 16: outInfo = { "÷", 2, OperatorInfo::Type::Multi }; return true;
 	case 17: outInfo = { "\\", 3, OperatorInfo::Type::Multi }; return true;
-	case 18: outInfo = { "%", 4, OperatorInfo::Type::Multi }; return true;
-	case 19: outInfo = { "+", 5, OperatorInfo::Type::Multi }; return true;
-	case 20: outInfo = { "-", 5, OperatorInfo::Type::Multi }; return true;
-	case 21: outInfo = { "-", 1, OperatorInfo::Type::Unary }; return true;
-	case 38: outInfo = { "==", 6, OperatorInfo::Type::Binary }; return true;
-	case 39: outInfo = { "!=", 6, OperatorInfo::Type::Binary }; return true;
-	case 40: outInfo = { "<", 6, OperatorInfo::Type::Binary }; return true;
-	case 41: outInfo = { ">", 6, OperatorInfo::Type::Binary }; return true;
-	case 42: outInfo = { "<=", 6, OperatorInfo::Type::Binary }; return true;
-	case 43: outInfo = { ">=", 6, OperatorInfo::Type::Binary }; return true;
+	case 18: outInfo = { "％", 4, OperatorInfo::Type::Multi }; return true;
+	case 19: outInfo = { "＋", 5, OperatorInfo::Type::Multi }; return true;
+	case 20: outInfo = { "－", 5, OperatorInfo::Type::Multi }; return true;
+	case 21: outInfo = { "－", 1, OperatorInfo::Type::Unary }; return true;
+	case 38: outInfo = { "＝", 6, OperatorInfo::Type::Binary }; return true;
+	case 39: outInfo = { "≠", 6, OperatorInfo::Type::Binary }; return true;
+	case 40: outInfo = { "＜", 6, OperatorInfo::Type::Binary }; return true;
+	case 41: outInfo = { "＞", 6, OperatorInfo::Type::Binary }; return true;
+	case 42: outInfo = { "≤", 6, OperatorInfo::Type::Binary }; return true;
+	case 43: outInfo = { "≥", 6, OperatorInfo::Type::Binary }; return true;
 	case 44: outInfo = { "?=", 6, OperatorInfo::Type::Binary }; return true;
-	case 45: outInfo = { "&&", 7, OperatorInfo::Type::Multi }; return true;
-	case 46: outInfo = { "||", 8, OperatorInfo::Type::Multi }; return true;
-	case 52: outInfo = { "=", 9, OperatorInfo::Type::Binary }; return true;
+	case 45: outInfo = { "且", 7, OperatorInfo::Type::Multi }; return true;
+	case 46: outInfo = { "或", 8, OperatorInfo::Type::Multi }; return true;
+	case 52: outInfo = { "＝", 9, OperatorInfo::Type::Binary }; return true;
 	default: return false;
 	}
 }
@@ -4479,26 +4957,32 @@ std::string RenderExpr(const Expr& expr, SymbolResolver& resolver, int expectedL
 	case ExprKind::Date:
 		return FormatDateLiteral(expr.numberValue);
 	case ExprKind::String:
-		return "“" + expr.text + "”";
+		return BuildDumpTextLiteral(expr.text, false);
 	case ExprKind::Constant:
 		return expr.shortValue1 == -2
-			? "#" + resolver.ResolveUserName(expr.intValue1)
+			? "#" + resolver.ResolveReferenceName(expr.intValue1, "constant")
 			: "#" + resolver.ResolveLibConstantName(expr.shortValue1, expr.intValue1);
 	case ExprKind::EnumConstant:
 		return "#" + resolver.ResolveLibTypeName(expr.shortValue1, expr.shortValue2) + "." +
 			resolver.ResolveLibTypeMemberName(expr.shortValue1, expr.shortValue2, expr.intValue1);
 	case ExprKind::Variable:
-		return resolver.ResolveUserName(expr.intValue1);
+		return resolver.ResolveVariableReferenceName(expr.intValue1);
 	case ExprKind::MethodPtr:
-		return "&" + resolver.ResolveUserName(expr.intValue1);
+		return "&" + resolver.ResolveReferenceName(expr.intValue1, "function");
 	case ExprKind::ArrayLiteral:
-		return "{" + RenderExprList(expr.items, resolver) + "}";
+		return "{ " + RenderExprList(expr.items, resolver) + " }";
 	case ExprKind::AccessArray:
 		return (expr.target == nullptr ? std::string() : RenderExpr(*expr.target, resolver)) +
-			"[" +
+			" [" +
 			(expr.extra == nullptr ? std::string() : RenderExpr(*expr.extra, resolver)) +
 			"]";
 	case ExprKind::AccessMember: {
+		const Expr* ownerExpression = expr.target.get();
+		while (ownerExpression && ownerExpression->kind == ExprKind::AccessArray)
+			ownerExpression = ownerExpression->target.get();
+		if (expr.shortValue1 == -2 && ownerExpression &&
+			(ownerExpression->kind == ExprKind::Variable || ownerExpression->kind == ExprKind::AccessMember))
+			resolver.HintReferenceType(ownerExpression->intValue1, expr.intValue2);
 		std::string prefix;
 		if (expr.target != nullptr) {
 			const bool omitTarget =
@@ -4513,11 +4997,15 @@ std::string RenderExpr(const Expr& expr, SymbolResolver& resolver, int expectedL
 				(static_cast<std::uint32_t>(expr.intValue1) & 0xFF000000u) == 0) {
 				return prefix + resolver.ResolveLibTypeMemberName(0, 0, expr.intValue1 - 1);
 			}
-			return prefix + resolver.ResolveUserName(expr.intValue1);
+			return prefix + resolver.ResolveReferenceName(expr.intValue1, "member", expr.intValue2, -2,
+				expr.target && expr.target->kind == ExprKind::Variable &&
+				resolver.HasChangedVariableType(expr.target->intValue1, expr.intValue2));
 		}
-		return prefix + resolver.ResolveLibTypeMemberName(expr.shortValue1, expr.intValue2, expr.intValue1);
+		return prefix + resolver.ResolveLibTypeMemberName(expr.shortValue1, expr.intValue2, expr.intValue1, true);
 	}
 	case ExprKind::Call: {
+		// 旧格式允许参数以尚未解析的源码保存（如省略参数和数字常量）。
+		if (expr.shortValue1 == -1 && expr.intValue1 == 0) return NormalizeUnexaminedTextLiterals(expr.text);
 		if (expr.target == nullptr && expr.shortValue1 == 0) {
 			OperatorInfo operatorInfo = {};
 			if (TryGetOperatorInfo(expr.intValue1, operatorInfo)) {
@@ -4527,7 +5015,8 @@ std::string RenderExpr(const Expr& expr, SymbolResolver& resolver, int expectedL
 					text += "(";
 				}
 				if (operatorInfo.type == OperatorInfo::Type::Unary) {
-					text += operatorInfo.text;
+					text += !expr.items.empty() && expr.items[0] != nullptr &&
+						expr.items[0]->kind == ExprKind::Number ? "-" : operatorInfo.text;
 					if (!expr.items.empty() && expr.items[0] != nullptr) {
 						text += RenderExpr(*expr.items[0], resolver, operatorInfo.precedence);
 					}
@@ -4571,8 +5060,13 @@ std::string RenderExpr(const Expr& expr, SymbolResolver& resolver, int expectedL
 			}
 		}
 		text += (expr.shortValue1 == -2 || expr.shortValue1 == -3)
-			? resolver.ResolveUserName(expr.intValue1)
-			: resolver.ResolveLibCmdName(expr.shortValue1, expr.intValue1);
+			? resolver.ResolveReferenceName(expr.intValue1, "function", 0, expr.shortValue1,
+				expr.target && (expr.target->kind == ExprKind::Variable || expr.target->kind == ExprKind::AccessMember) &&
+				resolver.NeedsNativeMethodBinding(expr.target->intValue1))
+			: expr.target && (expr.target->kind == ExprKind::Variable || expr.target->kind == ExprKind::AccessMember) &&
+				resolver.NeedsNativeMethodBinding(expr.target->intValue1)
+				? resolver.ResolveNativeLibraryReference(expr.shortValue1, expr.intValue1, expr.items.size())
+				: resolver.ResolveLibCmdName(expr.shortValue1, expr.intValue1, expr.target == nullptr, expr.items.size());
 		text += " (" + RenderExprList(expr.items, resolver) + ")";
 		return text;
 	}
@@ -4623,7 +5117,10 @@ bool ParseCallExpressionWithoutType(
 		return false;
 	}
 
+	outExpr->commentPresent = !commentIsNull;
+	outExpr->text = unexaminedIsNull ? std::string() : unexaminedCode;
 	outExpr->flagValue = (flag & 0x10) != 0;
+	outExpr->unexamined = (flag & 0x40) != 0;
 	if (outMask != nullptr) {
 		*outMask = (flag & 0x20) != 0;
 	}
@@ -4675,7 +5172,15 @@ bool ParseCallExpressionWithoutType(
 		}
 		else {
 			if (outError != nullptr) {
-				*outError = "call_expression_marker_invalid";
+				std::ostringstream stream;
+				stream << "call_expression_marker_invalid@0x"
+					<< std::hex << std::uppercase
+					<< (reader.position() == 0 ? 0 : reader.position() - 1)
+					<< ":marker=0x"
+					<< std::setw(2) << std::setfill('0')
+					<< static_cast<unsigned int>(marker)
+					<< "|ctx=" << BuildReaderHexContext(reader, reader.position() == 0 ? 0 : reader.position() - 1);
+				*outError = stream.str();
 			}
 			return false;
 		}
@@ -4837,7 +5342,9 @@ bool ParseExpression(ByteReader& reader, std::unique_ptr<Expr>& outExpr, std::st
 				}
 				return false;
 			}
-			return ParseExpression(reader, outExpr, outError, true);
+			if (!ParseExpression(reader, expr, outError, false)) {
+				return false;
+			}
 		}
 		break;
 	case 0x3B:
@@ -4862,7 +5369,8 @@ bool ParseExpression(ByteReader& reader, std::unique_ptr<Expr>& outExpr, std::st
 		return false;
 	}
 
-	if (!parseMember) {
+	// 0x38 的成员链自带 0x37 结束符，下标内也必须完整解析，不能并入外层链。
+	if (!parseMember && type != 0x38) {
 		outExpr = std::move(expr);
 		return true;
 	}
@@ -4914,8 +5422,10 @@ bool ParseExpression(ByteReader& reader, std::unique_ptr<Expr>& outExpr, std::st
 			continue;
 		}
 		if (nextType == 0x37) {
-			reader.ReadU8(nextType);
-			continue;
+			if (type == 0x38) {
+				reader.ReadU8(nextType);
+			}
+			break;
 		}
 		break;
 	}
@@ -4929,7 +5439,18 @@ bool ReadExpectedMarker(ByteReader& reader, std::uint8_t expected, const char* e
 	std::uint8_t marker = 0;
 	if (!reader.ReadU8(marker) || marker != expected) {
 		if (outError != nullptr) {
-			*outError = errorCode;
+			std::ostringstream stream;
+			stream << errorCode << "@0x" << std::hex << std::uppercase
+				<< (reader.position() == 0 ? 0 : reader.position() - 1)
+				<< ":expected=0x" << static_cast<int>(expected)
+				<< ",actual=";
+			if (reader.position() == 0 && marker == 0) {
+				stream << "eof";
+			}
+			else {
+				stream << "0x" << static_cast<int>(marker);
+			}
+			*outError = stream.str();
 		}
 		return false;
 	}
@@ -4941,7 +5462,11 @@ std::int32_t GetCallMethodId(const std::unique_ptr<Expr>& expr)
 	return expr != nullptr && expr->kind == ExprKind::Call ? expr->intValue1 : -1;
 }
 
-bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& outBlock, std::string* outError)
+bool ParseStatementBlock(
+	ByteReader& reader,
+	std::unique_ptr<StatementBlock>& outBlock,
+	std::string* outError,
+	const bool stopOnLoopTailCall)
 {
 	outBlock = std::make_unique<StatementBlock>();
 
@@ -4963,8 +5488,43 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 			}
 		} while (std::find(kKnownTypes.begin(), kKnownTypes.end(), type) == kKnownTypes.end());
 
-		if (type == 0x50 || type == 0x51 || type == 0x52 || type == 0x53 || type == 0x54 || type == 0x6F || type == 0x71) {
+		if (type == 0x50 || type == 0x51 || type == 0x52 || type == 0x53 || type == 0x54 || type == 0x6F) {
 			return reader.SetPosition(reader.position() - 1);
+		}
+		if (type == 0x71 && stopOnLoopTailCall) {
+			const size_t rewindPos = reader.position() - 1;
+			const size_t afterTypePos = reader.position();
+			std::unique_ptr<Expr> probeExpr;
+			std::string ignoredCode;
+			std::string ignoredComment;
+			bool ignoredMask = false;
+			std::string probeError;
+			if (ParseCallExpressionWithoutType(reader, probeExpr, &ignoredCode, &ignoredComment, &ignoredMask, &probeError)) {
+				const std::int32_t methodId = GetCallMethodId(probeExpr);
+				if (methodId == 4 || methodId == 6 || methodId == 8 || methodId == 10) {
+					if (!reader.SetPosition(rewindPos)) {
+						if (outError != nullptr) {
+							*outError = "statement_rewind_failed_after_tail_probe";
+						}
+						return false;
+					}
+					return true;
+				}
+				if (!reader.SetPosition(afterTypePos)) {
+					if (outError != nullptr) {
+						*outError = "statement_restore_failed_after_tail_probe";
+					}
+					return false;
+				}
+			}
+			else {
+				if (!reader.SetPosition(afterTypePos)) {
+					if (outError != nullptr) {
+						*outError = "statement_restore_failed_after_tail_probe_error";
+					}
+					return false;
+				}
+			}
 		}
 		if (type == 0x55) {
 			continue;
@@ -4984,10 +5544,11 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 				if (!ParseCallExpressionWithoutType(reader, callExpr, &caseInfo.unexaminedCode, &caseInfo.comment, &caseInfo.mask, outError)) {
 					return false;
 				}
+				caseInfo.commentPresent = callExpr != nullptr && callExpr->commentPresent;
 				if (callExpr != nullptr && !callExpr->items.empty()) {
 					caseInfo.condition = std::move(callExpr->items.front());
 				}
-				if (!ParseStatementBlock(reader, caseInfo.block, outError)) {
+				if (!ParseStatementBlock(reader, caseInfo.block, outError, false)) {
 					return false;
 				}
 				statement.switchCases.push_back(std::move(caseInfo));
@@ -5010,7 +5571,7 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 				}
 				return false;
 			}
-			if (!ParseStatementBlock(reader, statement.defaultBlock, outError) ||
+			if (!ParseStatementBlock(reader, statement.defaultBlock, outError, false) ||
 				!ReadExpectedMarker(reader, 0x54, "switch_end_missing", outError) ||
 				!ReadExpectedMarker(reader, 0x74, "switch_tail_marker_missing", outError)) {
 				return false;
@@ -5029,7 +5590,7 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 
 		if (type == 0x70) {
 			std::unique_ptr<StatementBlock> loopBody;
-			if (!ParseStatementBlock(reader, loopBody, outError) ||
+			if (!ParseStatementBlock(reader, loopBody, outError, true) ||
 				!ReadExpectedMarker(reader, 0x71, "loop_end_call_missing", outError)) {
 				return false;
 			}
@@ -5045,6 +5606,8 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 			Statement statement;
 			statement.mask = mask;
 			statement.maskOnEnd = endMask;
+			statement.commentPresent = callExpr != nullptr && callExpr->commentPresent;
+			statement.endCommentPresent = endCallExpr != nullptr && endCallExpr->commentPresent;
 			statement.comment = std::move(comment);
 			statement.commentOnEnd = std::move(endComment);
 			statement.unexaminedCode = std::move(unexaminedCode);
@@ -5060,8 +5623,6 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 			case 5:
 				statement.kind = StatementKind::DoWhileLoop;
 				statement.unexaminedCode = std::move(endUnexaminedCode);
-				statement.commentOnEnd.clear();
-				statement.maskOnEnd = false;
 				if (endCallExpr != nullptr && !endCallExpr->items.empty()) {
 					statement.condition = std::move(endCallExpr->items.front());
 				}
@@ -5103,13 +5664,14 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 		if (type == 0x6C) {
 			Statement statement;
 			statement.kind = StatementKind::IfTrue;
+			statement.commentPresent = callExpr != nullptr && callExpr->commentPresent;
 			statement.mask = mask;
 			statement.comment = std::move(comment);
 			statement.unexaminedCode = std::move(unexaminedCode);
 			if (callExpr != nullptr && !callExpr->items.empty()) {
 				statement.condition = std::move(callExpr->items.front());
 			}
-			if (!ParseStatementBlock(reader, statement.block, outError) ||
+			if (!ParseStatementBlock(reader, statement.block, outError, false) ||
 				!ReadExpectedMarker(reader, 0x52, "if_true_end_missing", outError) ||
 				!ReadExpectedMarker(reader, 0x73, "if_true_tail_marker_missing", outError)) {
 				return false;
@@ -5121,15 +5683,16 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 		if (type == 0x6B) {
 			Statement statement;
 			statement.kind = StatementKind::IfElse;
+			statement.commentPresent = callExpr != nullptr && callExpr->commentPresent;
 			statement.mask = mask;
 			statement.comment = std::move(comment);
 			statement.unexaminedCode = std::move(unexaminedCode);
 			if (callExpr != nullptr && !callExpr->items.empty()) {
 				statement.condition = std::move(callExpr->items.front());
 			}
-			if (!ParseStatementBlock(reader, statement.block, outError) ||
+			if (!ParseStatementBlock(reader, statement.block, outError, false) ||
 				!ReadExpectedMarker(reader, 0x50, "if_else_marker_missing", outError) ||
-				!ParseStatementBlock(reader, statement.elseBlock, outError) ||
+				!ParseStatementBlock(reader, statement.elseBlock, outError, false) ||
 				!ReadExpectedMarker(reader, 0x51, "if_end_missing", outError) ||
 				!ReadExpectedMarker(reader, 0x72, "if_tail_marker_missing", outError)) {
 				return false;
@@ -5140,9 +5703,16 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 
 		if (type == 0x6A) {
 			Statement statement;
+			statement.commentPresent = callExpr != nullptr && callExpr->commentPresent;
 			statement.mask = mask;
 			statement.comment = std::move(comment);
-			if (!unexaminedCode.empty()) {
+			if (!unexaminedCode.empty() && callExpr != nullptr && callExpr->shortValue1 == -1 && !callExpr->unexamined &&
+				callExpr->intValue1 == 0 && !mask) {
+				// 原生纯注释保存在未分析文本槽位，不能当作可执行源码输出。
+				statement.kind = StatementKind::Expression;
+				statement.comment = std::move(unexaminedCode);
+			}
+			else if (!unexaminedCode.empty()) {
 				statement.kind = StatementKind::Unexamined;
 				statement.unexaminedCode = std::move(unexaminedCode);
 			}
@@ -5157,7 +5727,12 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 		}
 
 		if (outError != nullptr) {
-			*outError = "statement_type_not_supported";
+			std::ostringstream stream;
+			stream << "statement_type_not_supported@0x"
+				<< std::hex << std::uppercase
+				<< (reader.position() == 0 ? 0 : reader.position() - 1)
+				<< ":type=0x" << static_cast<int>(type);
+			*outError = stream.str();
 		}
 		return false;
 	}
@@ -5167,17 +5742,28 @@ bool ParseStatementBlock(ByteReader& reader, std::unique_ptr<StatementBlock>& ou
 
 void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver, int indent, std::vector<std::string>& outLines)
 {
+	const auto appendControlLine = [&](int depth, std::string line) {
+		// 只转换语法树中的流程节点，普通注释中相同文字不参与转换。
+		if (line.starts_with("' .")) {
+			if (line.starts_with("' .判断开始 ("))
+				line = ".判断开始断 (" + line.substr(std::string_view("' .判断开始 (").size());
+			else line = ".' " + line.substr(3);
+		}
+		AppendRenderedBodyLine(outLines, depth, line);
+	};
 	for (const auto& statement : block.items) {
+		const std::string renderedCode = statement.mask ? statement.unexaminedCode
+			: NormalizeUnexaminedTextLiterals(statement.unexaminedCode);
 		switch (statement.kind) {
 		case StatementKind::Expression: {
 			std::string line;
 			if (statement.mask) {
-				line += "' ";
+				line += statement.expression && !resolver.IsIdeDisplay() ? ".' " : "' ";
 			}
 			if (statement.expression != nullptr) {
 				line += RenderExpr(*statement.expression, resolver);
 			}
-			if (!statement.comment.empty()) {
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += statement.expression == nullptr ? "' " : "  ' ";
 				line += statement.comment;
 			}
@@ -5189,7 +5775,7 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 			if (statement.mask) {
 				line += "' ";
 			}
-			line += statement.unexaminedCode;
+			line += renderedCode;
 			AppendRenderedBodyLine(outLines, indent, line);
 			break;
 		}
@@ -5200,15 +5786,15 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 			}
 			line += statement.unexaminedCode.empty()
 				? ".如果真 (" + (statement.condition == nullptr ? std::string() : RenderExpr(*statement.condition, resolver)) + ")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
+				: "." + renderedCode;
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
-			AppendRenderedBodyLine(outLines, indent, (statement.mask ? "' " : "") + std::string(".如果真结束"));
+			appendControlLine(indent, (statement.mask && !resolver.IsIdeDisplay() ? "' " : "") + std::string(".如果真结束"));
 			break;
 		}
 		case StatementKind::IfElse: {
@@ -5218,19 +5804,19 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 			}
 			line += statement.unexaminedCode.empty()
 				? ".如果 (" + (statement.condition == nullptr ? std::string() : RenderExpr(*statement.condition, resolver)) + ")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
+				: "." + renderedCode;
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
-			AppendRenderedBodyLine(outLines, indent, (statement.mask ? "' " : "") + std::string(".否则"));
+			appendControlLine(indent, (statement.mask && !resolver.IsIdeDisplay() ? "' " : "") + std::string(".否则"));
 			if (statement.elseBlock != nullptr) {
 				AppendStatementLines(*statement.elseBlock, resolver, indent + 1, outLines);
 			}
-			AppendRenderedBodyLine(outLines, indent, (statement.mask ? "' " : "") + std::string(".如果结束"));
+			appendControlLine(indent, (statement.mask && !resolver.IsIdeDisplay() ? "' " : "") + std::string(".如果结束"));
 			break;
 		}
 		case StatementKind::WhileLoop: {
@@ -5240,11 +5826,11 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 			}
 			line += statement.unexaminedCode.empty()
 				? ".判断循环首 (" + (statement.condition == nullptr ? std::string() : RenderExpr(*statement.condition, resolver)) + ")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
+				: "." + renderedCode;
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
@@ -5253,10 +5839,10 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 				endLine += "' ";
 			}
 			endLine += ".判断循环尾 ()";
-			if (!statement.commentOnEnd.empty()) {
+			if (statement.endCommentPresent || !statement.commentOnEnd.empty()) {
 				endLine += "  ' " + statement.commentOnEnd;
 			}
-			AppendRenderedBodyLine(outLines, indent, endLine);
+			appendControlLine(indent, endLine);
 			break;
 		}
 		case StatementKind::DoWhileLoop: {
@@ -5265,24 +5851,24 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 				line += "' ";
 			}
 			line += ".循环判断首 ()";
-			if (!statement.comment.empty()) {
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
 			std::string endLine;
-			if (statement.mask) {
+			if (statement.maskOnEnd) {
 				endLine += "' ";
 			}
 			endLine += statement.unexaminedCode.empty()
 				? ".循环判断尾 (" + (statement.condition == nullptr ? std::string() : RenderExpr(*statement.condition, resolver)) + ")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
-				endLine += "  ' " + statement.comment;
+				: "." + renderedCode;
+			if (statement.endCommentPresent || !statement.commentOnEnd.empty()) {
+				endLine += "  ' " + statement.commentOnEnd;
 			}
-			AppendRenderedBodyLine(outLines, indent, endLine);
+			appendControlLine(indent, endLine);
 			break;
 		}
 		case StatementKind::CounterLoop: {
@@ -5296,11 +5882,11 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 					", " +
 					(statement.expr2 == nullptr ? std::string() : RenderExpr(*statement.expr2, resolver)) +
 					")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
+				: "." + renderedCode;
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
@@ -5309,10 +5895,10 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 				endLine += "' ";
 			}
 			endLine += ".计次循环尾 ()";
-			if (!statement.commentOnEnd.empty()) {
+			if (statement.endCommentPresent || !statement.commentOnEnd.empty()) {
 				endLine += "  ' " + statement.commentOnEnd;
 			}
-			AppendRenderedBodyLine(outLines, indent, endLine);
+			appendControlLine(indent, endLine);
 			break;
 		}
 		case StatementKind::ForLoop: {
@@ -5330,11 +5916,11 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 					", " +
 					(statement.expr4 == nullptr ? std::string() : RenderExpr(*statement.expr4, resolver)) +
 					")"
-				: "." + statement.unexaminedCode;
-			if (!statement.comment.empty()) {
+				: "." + renderedCode;
+			if (statement.commentPresent || !statement.comment.empty()) {
 				line += "  ' " + statement.comment;
 			}
-			AppendRenderedBodyLine(outLines, indent, line);
+			appendControlLine(indent, line);
 			if (statement.block != nullptr) {
 				AppendStatementLines(*statement.block, resolver, indent + 1, outLines);
 			}
@@ -5343,10 +5929,10 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 				endLine += "' ";
 			}
 			endLine += ".变量循环尾 ()";
-			if (!statement.commentOnEnd.empty()) {
+			if (statement.endCommentPresent || !statement.commentOnEnd.empty()) {
 				endLine += "  ' " + statement.commentOnEnd;
 			}
-			AppendRenderedBodyLine(outLines, indent, endLine);
+			appendControlLine(indent, endLine);
 			break;
 		}
 		case StatementKind::SwitchBlock: {
@@ -5355,6 +5941,8 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 			}
 			for (size_t i = 0; i < statement.switchCases.size(); ++i) {
 				const auto& caseItem = statement.switchCases[i];
+				const std::string renderedCaseCode = caseItem.mask ? caseItem.unexaminedCode
+					: NormalizeUnexaminedTextLiterals(caseItem.unexaminedCode);
 				std::string line;
 				if (caseItem.mask) {
 					line += "' ";
@@ -5366,28 +5954,28 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 				}
 				else if (i == 0) {
 					line += ".判断开始";
-					std::string suffix = caseItem.unexaminedCode;
+					std::string suffix = renderedCaseCode;
 					if (suffix.rfind("判断", 0) == 0) {
 						suffix.erase(0, std::string("判断").size());
 					}
 					line += suffix;
 				}
 				else {
-					line += "." + caseItem.unexaminedCode;
+					line += "." + renderedCaseCode;
 				}
-				if (!caseItem.comment.empty()) {
+				if (caseItem.commentPresent || !caseItem.comment.empty()) {
 					line += "  ' " + caseItem.comment;
 				}
-				AppendRenderedBodyLine(outLines, indent, line);
+				appendControlLine(indent, line);
 				if (caseItem.block != nullptr) {
 					AppendStatementLines(*caseItem.block, resolver, indent + 1, outLines);
 				}
 			}
-			AppendRenderedBodyLine(outLines, indent, (statement.switchCases[0].mask ? "' " : "") + std::string(".默认"));
+			appendControlLine(indent, (statement.switchCases[0].mask && !resolver.IsIdeDisplay() ? "' " : "") + std::string(".默认"));
 			if (statement.defaultBlock != nullptr) {
 				AppendStatementLines(*statement.defaultBlock, resolver, indent + 1, outLines);
 			}
-			AppendRenderedBodyLine(outLines, indent, (statement.switchCases[0].mask ? "' " : "") + std::string(".判断结束"));
+			appendControlLine(indent, (statement.switchCases[0].mask && !resolver.IsIdeDisplay() ? "' " : "") + std::string(".判断结束"));
 			break;
 		}
 		}
@@ -5396,6 +5984,7 @@ void AppendStatementLines(const StatementBlock& block, SymbolResolver& resolver,
 
 bool TryRenderFunctionBody(const FunctionInfo& functionInfo, SymbolResolver& resolver, std::vector<std::string>& outLines, std::string* outError)
 {
+	resolver.SetCurrentFunction(&functionInfo);
 	outLines.clear();
 	if (outError != nullptr) {
 		outError->clear();
@@ -5407,9 +5996,23 @@ bool TryRenderFunctionBody(const FunctionInfo& functionInfo, SymbolResolver& res
 	ByteReader reader(functionInfo.expressionData);
 	std::unique_ptr<StatementBlock> block;
 	std::string parseError;
-	if (!ParseStatementBlock(reader, block, &parseError) || block == nullptr) {
+	if (!ParseStatementBlock(reader, block, &parseError, false) || block == nullptr) {
 		if (outError != nullptr) {
 			*outError = parseError.empty() ? "function_body_parse_failed" : parseError;
+		}
+		return false;
+	}
+	if (reader.position() != functionInfo.expressionData.size()) {
+		if (outError != nullptr) {
+			std::ostringstream stream;
+			stream << "function_body_trailing_bytes@0x" << std::hex << std::uppercase
+				<< reader.position();
+			if (reader.position() < functionInfo.expressionData.size()) {
+				stream << ":next=0x"
+					<< std::setw(2) << std::setfill('0')
+					<< static_cast<int>(functionInfo.expressionData[reader.position()]);
+			}
+			*outError = stream.str();
 		}
 		return false;
 	}
@@ -5428,71 +6031,62 @@ bool IsProgramPagePublic(const ModuleSections& sections, std::int32_t pageId)
 	return false;
 }
 
-void BuildProgramPages(const ModuleSections& sections, const GenerateOptions& options, Document& outDocument)
+void BuildProgramPages(
+	const ModuleSections& sections,
+	const AnonymousTypeHints& hints,
+	const GenerateOptions& options,
+	Document& outDocument,
+	SymbolResolver& resolver)
 {
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
-	bool firstProgramPage = true;
 	TraceLine("BuildProgramPages begin");
 	for (const auto& pageInfo : sections.program.codePages) {
-		const auto functions = CollectPageFunctions(sections.program, pageInfo);
-		if (!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, options.includeImportedPages)) {
+		const auto functions = resolver.CollectPageFunctions(pageInfo);
+		if (!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, options)) {
 			continue;
 		}
-		const std::string logicalPageName = ResolveProgramPageLogicalName(sections.program, pageInfo);
+		const std::string logicalPageName = ResolveProgramPageLogicalName(sections.program, pageInfo, resolver);
 		TraceLine("BuildProgramPages page=" + logicalPageName + " funcs=" + std::to_string(functions.size()));
 
 		Page page;
 		page.typeName = "程序集";
 		page.name = logicalPageName;
 		AppendLine(page, ".版本 2");
-		AppendLine(page, "");
-		if (firstProgramPage) {
-			for (const auto& item : outDocument.dependencies) {
-				if (item.kind == DependencyKind::ELib && !item.name.empty()) {
-					AppendLine(page, ".支持库 " + item.name);
-				}
+		for (const auto& item : outDocument.dependencies) {
+			if (item.kind == DependencyKind::ELib &&
+				!item.fileName.empty() &&
+				!IsCoreSupportLibraryFileName(item.fileName)) {
+				AppendLine(page, ".支持库 " + item.fileName);
 			}
-			if (!page.lines.empty() && page.lines.back() != "") {
-				AppendLine(page, "");
-			}
-			firstProgramPage = false;
 		}
+		AppendLine(page, "");
 
 		std::string baseClassName;
 		if (pageInfo.baseClass == -1) {
 			baseClassName = "<对象>";
 		}
-		else if (pageInfo.baseClass != 0) {
+		if (pageInfo.baseClass != 0 && pageInfo.baseClass != -1) {
 			baseClassName = TrimAsciiCopy(resolver.ResolveType(pageInfo.baseClass));
 		}
 		if (baseClassName == "窗口") {
 			baseClassName.clear();
 		}
-		AppendLine(page, BuildDefinitionLine(
-			"程序集",
-			{
-				page.name,
-				baseClassName,
-				IsProgramPagePublic(sections, pageInfo.header.dwId) ? "公开" : std::string(),
-				TrimAsciiCopy(pageInfo.comment),
-			}));
-		AppendLine(page, "");
+		const std::vector<std::string> headerFields{
+			page.name,
+			baseClassName,
+			IsProgramPagePublic(sections, pageInfo.header.dwId) ? "公开" : std::string(),
+			pageInfo.comment,
+		};
+		AppendLine(page, BuildCommentedDefinitionLine("程序集", headerFields, pageInfo.baseClass == -1 ? 2 : 0));
 
 		for (const auto& pageVar : pageInfo.pageVars) {
-			AppendLine(page, BuildClassVariableLine(pageVar, resolver));
+			AppendLine(page, BuildClassVariableLine(pageVar, resolver, &hints));
 		}
-		if (!pageInfo.pageVars.empty()) {
-			AppendLine(page, "");
-		}
+		AppendLine(page, "");
 
 		for (const auto* functionInfo : functions) {
-			if (functionInfo == nullptr || IsImportedFunction(*functionInfo)) {
+			if (functionInfo == nullptr || (!options.includeImportedFunctions && !IsRequiredBaseClass(sections, pageInfo.header.dwId) && IsImportedFunction(*functionInfo))) {
 				continue;
 			}
 			try {
@@ -5500,17 +6094,17 @@ void BuildProgramPages(const ModuleSections& sections, const GenerateOptions& op
 				"子程序",
 				{
 					TrimAsciiCopy(resolver.ResolveUserName(functionInfo->header.dwId)),
-					TrimAsciiCopy(resolver.ResolveType(functionInfo->returnType)),
+					ResolveTypeWithHints(functionInfo->returnType, resolver, hints),
 					(functionInfo->attr & 0x8) != 0 ? "公开" : std::string(),
-					TrimAsciiCopy(functionInfo->comment),
+					functionInfo->comment,
 				}));
 
 				for (const auto& param : functionInfo->params) {
-					AppendLine(page, BuildMethodParameterLine(param, resolver));
+					AppendLine(page, BuildMethodParameterLine(param, resolver, &hints));
 				}
 
 				for (const auto& local : functionInfo->locals) {
-					AppendLine(page, BuildLocalVariableLine(local, resolver));
+					AppendLine(page, BuildLocalVariableLine(local, resolver, &hints));
 				}
 
 				std::vector<std::string> bodyLines;
@@ -5543,7 +6137,6 @@ void BuildProgramPages(const ModuleSections& sections, const GenerateOptions& op
 			}
 
 			AppendLine(page, "");
-			AppendLine(page, "");
 		}
 
 		outDocument.pages.push_back(std::move(page));
@@ -5551,7 +6144,12 @@ void BuildProgramPages(const ModuleSections& sections, const GenerateOptions& op
 	TraceLine("BuildProgramPages end count=" + std::to_string(outDocument.pages.size()));
 }
 
-void BuildGlobalPage(const ModuleSections& sections, Document& outDocument)
+void BuildGlobalPage(
+	const ModuleSections& sections,
+	const AnonymousTypeHints& hints,
+	const GenerateOptions& options,
+	Document& outDocument,
+	SymbolResolver& resolver)
 {
 	if (sections.program.globals.empty()) {
 		return;
@@ -5559,28 +6157,29 @@ void BuildGlobalPage(const ModuleSections& sections, Document& outDocument)
 
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
 	Page page;
 	page.typeName = "全局变量";
 	page.name = "全局变量";
 	AppendLine(page, ".版本 2");
 	AppendLine(page, "");
 	for (const auto& item : sections.program.globals) {
-		if (IsGlobalHidden(item) || IsDependencyDefinedId(dependencyRecords, item.marker)) {
+		if (!options.includeImportedFunctions &&
+			(IsGlobalHidden(item) || IsDependencyDefinedId(dependencyRecords, item.marker))) {
 			continue;
 		}
-		AppendLine(page, BuildGlobalVariableLine(item, resolver));
+		AppendLine(page, BuildGlobalVariableLine(item, resolver, &hints));
 	}
 	if (page.lines.size() > 2) {
 		outDocument.pages.push_back(std::move(page));
 	}
 }
 
-void BuildStructPage(const ModuleSections& sections, const AnonymousTypeHints& hints, Document& outDocument)
+void BuildStructPage(
+	const ModuleSections& sections,
+	const AnonymousTypeHints& hints,
+	const GenerateOptions& options,
+	Document& outDocument,
+	SymbolResolver& resolver)
 {
 	if (sections.program.dataTypes.empty()) {
 		return;
@@ -5588,23 +6187,18 @@ void BuildStructPage(const ModuleSections& sections, const AnonymousTypeHints& h
 
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
 	Page page;
 	page.typeName = "自定义数据类型";
 	page.name = "自定义数据类型";
 	AppendLine(page, ".版本 2");
 	AppendLine(page, "");
 	for (const auto& item : sections.program.dataTypes) {
-		if (IsTxt2EPlaceholderStruct(item) ||
-			IsStructHidden(item) ||
-			IsDependencyDefinedId(dependencyRecords, item.header.dwId)) {
+		if ((IsTxt2EPlaceholderStruct(item) && !options.includeImportedFunctions) ||
+			(!options.includeImportedFunctions &&
+				(IsStructHidden(item) || IsDependencyDefinedId(dependencyRecords, item.header.dwId)))) {
 			continue;
 		}
-		std::string typeName = TrimAsciiCopy(item.name);
+		std::string typeName = TrimAsciiCopy(resolver.ResolveUserName(item.header.dwId));
 		if (typeName.empty()) {
 			if (const auto it = hints.localTypeAliases.find(item.header.dwId); it != hints.localTypeAliases.end()) {
 				typeName = it->second;
@@ -5618,7 +6212,7 @@ void BuildStructPage(const ModuleSections& sections, const AnonymousTypeHints& h
 			{
 				typeName,
 				IsStructPublic(item) ? "公开" : std::string(),
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 		for (const auto& member : item.members) {
 			const std::string resolvedType = ResolveMemberTypeWithHints(member, typeName, resolver, hints);
@@ -5631,7 +6225,12 @@ void BuildStructPage(const ModuleSections& sections, const AnonymousTypeHints& h
 	}
 }
 
-void BuildDllPage(const ModuleSections& sections, const AnonymousTypeHints& hints, Document& outDocument)
+void BuildDllPage(
+	const ModuleSections& sections,
+	const AnonymousTypeHints& hints,
+	const GenerateOptions& options,
+	Document& outDocument,
+	SymbolResolver& resolver)
 {
 	if (sections.program.dlls.empty()) {
 		return;
@@ -5639,18 +6238,14 @@ void BuildDllPage(const ModuleSections& sections, const AnonymousTypeHints& hint
 
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
 	Page page;
 	page.typeName = "DLL命令";
 	page.name = "Dll命令";
 	AppendLine(page, ".版本 2");
 	AppendLine(page, "");
 	for (const auto& item : sections.program.dlls) {
-		if (IsDllHidden(item) || IsDependencyDefinedId(dependencyRecords, item.header.dwId)) {
+		if (!options.includeImportedFunctions &&
+			(IsDllHidden(item) || IsDependencyDefinedId(dependencyRecords, item.header.dwId))) {
 			continue;
 		}
 		const std::string dllName = TrimAsciiCopy(resolver.ResolveUserName(item.header.dwId));
@@ -5658,11 +6253,11 @@ void BuildDllPage(const ModuleSections& sections, const AnonymousTypeHints& hint
 			"DLL命令",
 			{
 				dllName,
-				TrimAsciiCopy(resolver.ResolveType(item.returnType)),
+				ResolveTypeWithHints(item.returnType, resolver, hints),
 				QuoteIfNotEmpty(item.fileName),
 				QuoteIfNotEmpty(item.commandName),
 				(item.attr & 0x2) != 0 ? "公开" : std::string(),
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 		for (const auto& param : item.params) {
 			std::string typeText = ResolveDllParamTypeWithHints(param, dllName, resolver, hints);
@@ -5675,7 +6270,8 @@ void BuildDllPage(const ModuleSections& sections, const AnonymousTypeHints& hint
 	}
 }
 
-void BuildConstantPage(const ModuleSections& sections, Document& outDocument)
+void BuildConstantPage(const ModuleSections& sections, const GenerateOptions& options, Document& outDocument,
+	SymbolResolver& resolver)
 {
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
@@ -5684,18 +6280,13 @@ void BuildConstantPage(const ModuleSections& sections, Document& outDocument)
 		sections.resources.constants.end(),
 		[&](const ConstantInfo& item) {
 			return item.pageType == kConstPageValue &&
-				!IsConstantHidden(item) &&
-				!IsDependencyDefinedId(dependencyRecords, item.marker);
+				(options.includeImportedFunctions ||
+					(!IsConstantHidden(item) && !IsDependencyDefinedId(dependencyRecords, item.marker)));
 		});
 	if (!hasValueConstants) {
 		return;
 	}
 
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
 	Page page;
 	page.typeName = "常量资源";
 	page.name = "常量表...";
@@ -5705,8 +6296,8 @@ void BuildConstantPage(const ModuleSections& sections, Document& outDocument)
 		if (item.pageType != kConstPageValue ||
 			item.valueText == "<图片>" ||
 			item.valueText == "<声音>" ||
-			IsConstantHidden(item) ||
-			IsDependencyDefinedId(dependencyRecords, item.marker)) {
+			(!options.includeImportedFunctions &&
+				(IsConstantHidden(item) || IsDependencyDefinedId(dependencyRecords, item.marker)))) {
 			continue;
 		}
 		std::string valueText = item.valueText;
@@ -5729,9 +6320,8 @@ void BuildConstantPage(const ModuleSections& sections, Document& outDocument)
 			{
 				TrimAsciiCopy(resolver.ResolveUserName(item.marker)),
 				Quote(valueText),
-				std::string(),
 				(item.attr & 0x2) != 0 ? "公开" : std::string(),
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 	}
 	outDocument.pages.push_back(std::move(page));
@@ -5748,6 +6338,9 @@ std::string EscapeXmlAttribute(const std::string& text)
 		case '>': out += "&gt;"; break;
 		case '"': out += "&quot;"; break;
 		case '\'': out += "&apos;"; break;
+		case '\r': out += "&#13;"; break;
+		case '\n': out += "&#10;"; break;
+		case '\t': out += "&#9;"; break;
 		default: out.push_back(static_cast<char>(ch)); break;
 		}
 	}
@@ -5919,6 +6512,11 @@ std::vector<std::pair<std::string, std::string>> BuildFormControlXmlAttributes(
 	if (item.tabIndex != 0) {
 		attributes.emplace_back("停留顺序", std::to_string(item.tabIndex));
 	}
+	if (item.locked) {
+		attributes.emplace_back("锁定", BoolToEText(true));
+	}
+	// 第三方控件从空数据创建可能含未初始化状态，单次逆向重建相等不能证明稳定。
+	// 保留原始持久化基底；回包仍按 XML 修改属性并校验，不复用任何可执行代码。
 	attributes.emplace_back("扩展属性数据", EncodeBase64(item.extensionData));
 	return attributes;
 }
@@ -5941,6 +6539,121 @@ std::vector<std::pair<std::string, std::string>> BuildFormMenuXmlAttributes(cons
 		attributes.emplace_back("快捷键", std::to_string(item.hotKey));
 	}
 	return attributes;
+}
+
+void AppendFormControlPropertyXmlAttributes(
+	std::vector<std::pair<std::string, std::string>>& attributes,
+	FormControlPropertyCodec& codec,
+	const FormInfo::ElementInfo& item,
+	const std::uint32_t formId,
+	FormControlPropertySemanticData* outSemantic)
+{
+	if (outSemantic != nullptr) {
+		*outSemantic = {};
+	}
+	std::vector<FormControlPropertyValue> values;
+	std::string error;
+	if (!codec.Decode(
+			item.dataType,
+			item.extensionData,
+			formId,
+			static_cast<std::uint32_t>(item.id),
+			values,
+			&error,
+			outSemantic)) {
+		AddRuntimeWarning("control_property_decode_failed: form=" + std::to_string(formId) +
+			", unit=" + std::to_string(item.id) + ", type=" + std::to_string(item.dataType) + ", detail=" + error);
+		return;
+	}
+	// lib2.h 的只读/不可初始化属性描述运行期状态，不是设计期持久化输入。
+	// 例如浏览器的程序路径会随工作进程改变，导出后再次赋值会误报修改。
+	const auto designWritable = [](const FormControlPropertyDefinition& definition) {
+		return (definition.state & (UW_ONLY_READ | UW_CANNOT_INIT)) == 0;
+	};
+	if (outSemantic != nullptr) {
+		std::erase_if(outSemantic->collections, [&](const auto& collection) {
+			return !designWritable(collection.definition);
+		});
+		std::erase_if(outSemantic->structured, [&](const auto& node) {
+			return std::any_of(values.begin(), values.end(), [&](const auto& value) {
+				return value.definition.xmlName == node.name && !designWritable(value.definition);
+			});
+		});
+	}
+	for (const auto& value : values) {
+		if (value.definition.xmlName.empty() || !designWritable(value.definition)) {
+			continue;
+		}
+		attributes.emplace_back(
+			value.definition.xmlName,
+			FormControlPropertyCodec::ValueToXmlText(value));
+	}
+}
+
+// 把解码出的结构化属性和集合整理成窗口 XML 子节点；写出 XML 与重建检查共用这一份节点。
+std::vector<FormControlPropertyXmlNode> BuildFormControlPropertyXmlNodes(
+	const std::string& tagName,
+	const FormControlPropertySemanticData& semantic,
+	const bool tabControl)
+{
+	std::vector<FormControlPropertyXmlNode> nodes;
+	for (const auto& node : semantic.structured) {
+		FormControlPropertyXmlNode property = node;
+		property.name = tagName + "." + node.name;
+		nodes.push_back(std::move(property));
+	}
+	for (const auto& collection : semantic.collections) {
+		const std::string propertyName = !collection.definition.xmlName.empty()
+			? collection.definition.xmlName : collection.definition.name;
+		if (propertyName.empty()) continue;
+		FormControlPropertyXmlNode container;
+		container.name = tagName + "." + propertyName;
+		if (collection.kind == FormControlPropertyCollectionKind::Integer) {
+			for (std::size_t index = 0; index < collection.integerValues.size(); ++index) {
+				container.children.push_back({ "项目", {{ "索引", std::to_string(index) },
+					{ "数值", std::to_string(collection.integerValues[index]) }}, {} });
+			}
+		}
+		else {
+			const char* itemName = tabControl ? "子夹" : "项目";
+			const char* valueName = tabControl ? "标题" : "文本";
+			for (std::size_t index = 0; index < collection.textValues.size(); ++index) {
+				container.children.push_back({ itemName, {{ "索引", std::to_string(index) },
+					{ valueName, collection.textValues[index] }}, {} });
+			}
+		}
+		nodes.push_back(std::move(container));
+	}
+	return nodes;
+}
+
+void AppendFormControlPropertyXmlNode(
+	FormXml& formXml,
+	const int indent,
+	const FormControlPropertyXmlNode& node)
+{
+	// 带属性的叶子节点自闭合；集合容器即使为空也保留成对标签，便于直接添加项目。
+	if (node.children.empty() && !node.attributes.empty()) {
+		AppendXmlLine(formXml, indent, BuildXmlOpenTag(node.name, node.attributes, true));
+		return;
+	}
+	AppendXmlLine(formXml, indent, BuildXmlOpenTag(node.name, node.attributes, false));
+	for (const auto& child : node.children) {
+		AppendFormControlPropertyXmlNode(formXml, indent + 1, child);
+	}
+	AppendXmlLine(formXml, indent, "</" + node.name + ">");
+}
+
+std::vector<FormControlSupportLibrary> BuildFormControlSupportLibraries(const ProgramSection& program)
+{
+	std::vector<FormControlSupportLibrary> libraries;
+	libraries.reserve(program.header.supportLibraryInfo.size());
+	for (const auto& rawInfo : program.header.supportLibraryInfo) {
+		FormControlSupportLibrary library;
+		library.fileName = GetFirstSupportLibraryToken(rawInfo);
+		libraries.push_back(std::move(library));
+	}
+	return libraries;
 }
 
 std::string BuildQualifiedMethodName(SymbolResolver& resolver, const std::int32_t methodId)
@@ -5995,31 +6708,69 @@ void AppendFormMenuEventXmlLines(
 	AppendXmlLine(formXml, indent, BuildXmlOpenTag("菜单.事件", attributes, true));
 }
 
-void BuildFormXmlEntries(const ModuleSections& sections, Document& outDocument)
+void BuildFormXmlEntries(
+	const ModuleSections& sections,
+	const GenerateOptions& options,
+	Document& outDocument,
+	SymbolResolver& resolver)
 {
 	if (sections.resources.forms.empty()) {
 		return;
 	}
 
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
+	FormControlPropertyCodec propertyCodec(
 		outDocument.sourcePath,
-		&sections.losable.removedDefinedItems);
+		BuildFormControlSupportLibraries(sections.program),
+		options.supportLibrarySearchDirectories,
+		options.restrictSupportLibrarySearch);
 	for (const auto& form : sections.resources.forms) {
 		FormXml formXml;
-		formXml.name = TrimAsciiCopy(form.name);
+		// 匿名窗口的 XML 声明、文件名、绑定和代码引用使用同一符号名。
+		formXml.name = TrimAsciiCopy(resolver.ResolveUserName(form.header.dwId));
 		formXml.lines.push_back("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
 
 		const FormInfo::ElementInfo* formSelf = FindFormSelfElement(form);
+		FormControlPropertySemanticData rootSemantic;
 		auto rootAttributes = formSelf != nullptr
 			? BuildFormControlXmlAttributes(*formSelf, false)
 			: std::vector<std::pair<std::string, std::string>>();
+		std::vector<FormControlPropertyXmlNode> rootPropertyNodes;
+		if (formSelf != nullptr) {
+			AppendFormControlPropertyXmlAttributes(
+				rootAttributes,
+				propertyCodec,
+				*formSelf,
+				static_cast<std::uint32_t>(form.header.dwId),
+				&rootSemantic);
+			rootPropertyNodes = BuildFormControlPropertyXmlNodes("窗口", rootSemantic, false);
+		}
 		rootAttributes.insert(rootAttributes.begin(), std::make_pair("名称", formXml.name));
 		if (!TrimAsciiCopy(form.comment).empty()) {
 			rootAttributes.insert(rootAttributes.begin() + 1, std::make_pair("备注", TrimAsciiCopy(form.comment)));
 		}
 		AppendXmlLine(formXml, 0, BuildXmlOpenTag("窗口", rootAttributes, false));
+		for (const auto& node : rootPropertyNodes) {
+			AppendFormControlPropertyXmlNode(formXml, 1, node);
+		}
+		std::set<std::int32_t> listedEventTypes;
+		for (const auto& element : form.elements) {
+			if (!element.isMenu) listedEventTypes.insert(element.dataType);
+		}
+		for (const auto dataType : listedEventTypes) {
+			std::vector<FormControlEventDefinition> events;
+			if (!propertyCodec.ReadEvents(dataType, events, nullptr) || events.empty()) continue;
+			AppendXmlLine(formXml, 1, BuildXmlOpenTag("窗口.事件定义", {{"控件类型", resolver.ResolveType(dataType)}}, false));
+			for (const auto& event : events) {
+				AppendXmlLine(formXml, 2, BuildXmlOpenTag("事件", {{"名称", event.name}, {"索引", std::to_string(event.index)},
+					{"返回类型", event.returnType == 0 ? "" : resolver.ResolveType(event.returnType)}}, false));
+				for (const auto& parameter : event.parameters) {
+					AppendXmlLine(formXml, 3, BuildXmlOpenTag("参数", {{"名称", parameter.name},
+						{"类型", resolver.ResolveType(parameter.type)}, {"参考", BoolToEText(parameter.byReference)}}, true));
+				}
+				AppendXmlLine(formXml, 2, "</事件>");
+			}
+			AppendXmlLine(formXml, 1, "</窗口.事件定义>");
+		}
 		if (formSelf != nullptr) {
 			AppendFormControlEventXmlLines(formXml, *formSelf, "窗口", 1, resolver);
 		}
@@ -6054,7 +6805,9 @@ void BuildFormXmlEntries(const ModuleSections& sections, Document& outDocument)
 			AppendXmlLine(formXml, 1, "<窗口.菜单>");
 			std::function<void(size_t, int)> renderMenu = [&](size_t nodeIndex, int indent) {
 				const MenuNode& node = menuNodes[nodeIndex];
-				const auto attributes = BuildFormMenuXmlAttributes(*node.item);
+				auto attributes = BuildFormMenuXmlAttributes(*node.item);
+				// 匿名菜单的声明名称必须与代码引用使用同一原生符号。
+				attributes.front().second = resolver.ResolveUserName(node.item->id | epl_system_id::kTypeFormMenu);
 				const bool hasEventBinding = node.item->clickEvent != 0;
 				if (node.children.empty() && !hasEventBinding) {
 					AppendXmlLine(formXml, indent, BuildXmlOpenTag("菜单", attributes, true));
@@ -6115,16 +6868,28 @@ void BuildFormXmlEntries(const ModuleSections& sections, Document& outDocument)
 
 		std::function<void(const FormInfo::ElementInfo&, int)> renderControl = [&](const FormInfo::ElementInfo& item, int indent) {
 			const std::string tagName = ResolveFormElementXmlName(item, resolver);
-			const auto attributes = BuildFormControlXmlAttributes(item, true);
+			FormControlPropertySemanticData semantic;
+			auto attributes = BuildFormControlXmlAttributes(item, true);
+			attributes.front().second = resolver.ResolveUserName(item.id | epl_system_id::kTypeFormControl);
+			AppendFormControlPropertyXmlAttributes(
+				attributes,
+				propertyCodec,
+				item,
+				static_cast<std::uint32_t>(form.header.dwId),
+				&semantic);
 			const bool isTabControl = resolver.IsTabControlDataType(item.dataType);
+			const auto propertyNodes = BuildFormControlPropertyXmlNodes(tagName, semantic, isTabControl);
 			const bool hasChildren = !item.children.empty();
 			const bool hasEventBindings = !item.events.empty();
-			if (!hasChildren && !hasEventBindings) {
+			if (!hasChildren && !hasEventBindings && propertyNodes.empty()) {
 				AppendXmlLine(formXml, indent, BuildXmlOpenTag(tagName, attributes, true));
 				return;
 			}
 
 			AppendXmlLine(formXml, indent, BuildXmlOpenTag(tagName, attributes, false));
+			for (const auto& node : propertyNodes) {
+				AppendFormControlPropertyXmlNode(formXml, indent + 1, node);
+			}
 			AppendFormControlEventXmlLines(formXml, item, tagName, indent + 1, resolver);
 			if (isTabControl) {
 				std::vector<const FormInfo::ElementInfo*> currentGroup;
@@ -6175,7 +6940,6 @@ void BuildFormPage(const ModuleSections& sections, Document& outDocument)
 	if (sections.resources.forms.empty()) {
 		return;
 	}
-
 	Page page;
 	page.typeName = "窗口/表单";
 	page.name = "窗口";
@@ -6187,12 +6951,15 @@ void BuildFormPage(const ModuleSections& sections, Document& outDocument)
 	outDocument.pages.push_back(std::move(page));
 }
 
-bool BuildDocumentFromSections(
+bool BuildDocumentWithResolver(
 	const ModuleSections& sections,
 	const std::string& sourcePath,
 	const GenerateOptions& options,
-	Document& outDocument)
+	Document& outDocument,
+	const AnonymousTypeHints& anonymousTypeHints,
+	SymbolResolver& resolver)
 {
+	runtime_logger::OperationStageTimer timer("build_document", sourcePath);
 	Document document;
 	document.sourcePath = sourcePath;
 	document.projectName = sections.hasUserInfo && !TrimAsciiCopy(sections.userInfo.programName).empty()
@@ -6201,16 +6968,34 @@ bool BuildDocumentFromSections(
 	document.versionText = BuildVersionText(sections);
 
 	BuildDependencies(sections, document);
-	const AnonymousTypeHints anonymousTypeHints = BuildAnonymousTypeHints(sections, sourcePath);
-	BuildProgramPages(sections, options, document);
-	BuildGlobalPage(sections, document);
-	BuildStructPage(sections, anonymousTypeHints, document);
-	BuildDllPage(sections, anonymousTypeHints, document);
+	timer.Record("dependencies");
+	BuildProgramPages(sections, anonymousTypeHints, options, document, resolver);
+	resolver.SetCurrentFunction(nullptr);
+	timer.Record("source_pages");
+	BuildGlobalPage(sections, anonymousTypeHints, options, document, resolver);
+	BuildStructPage(sections, anonymousTypeHints, options, document, resolver);
+	BuildDllPage(sections, anonymousTypeHints, options, document, resolver);
 	BuildFormPage(sections, document);
-	BuildFormXmlEntries(sections, document);
-	BuildConstantPage(sections, document);
+	timer.Record("declarations");
+	BuildFormXmlEntries(sections, options, document, resolver);
+	timer.Record("form_properties");
+	BuildConstantPage(sections, options, document, resolver);
+	timer.Record("constants");
 	outDocument = std::move(document);
 	return true;
+}
+
+bool BuildDocumentFromSections(
+	const ModuleSections& sections,
+	const std::string& sourcePath,
+	const GenerateOptions& options,
+	Document& outDocument)
+{
+	const auto hints = BuildAnonymousTypeHints(sections, sourcePath);
+	SymbolResolver resolver(sections.program, sections.resources, sourcePath,
+		&sections.losable.removedDefinedItems, &options.supportLibrarySearchDirectories,
+		options.restrictSupportLibrarySearch);
+	return BuildDocumentWithResolver(sections, sourcePath, options, outDocument, hints, resolver);
 }
 
 std::string JoinPageLines(const std::vector<std::string>& lines)
@@ -6246,7 +7031,9 @@ std::string BuildPublicHeaderText(
 	const ModuleSections& sections,
 	const std::string& sourcePath,
 	const std::vector<EComDependencyRecord>& dependencyRecords,
-	const AnonymousTypeHints& anonymousTypeHints)
+	const AnonymousTypeHints& anonymousTypeHints,
+	const GenerateOptions& options,
+	SymbolResolver& resolver)
 {
 	if (DetectSourceFileKindFromPath(sourcePath) != SourceFileKind::EC) {
 		return std::string();
@@ -6260,11 +7047,6 @@ std::string BuildPublicHeaderText(
 		sections.hasUserInfo ? sections.userInfo.programComment : std::string(),
 		projectName);
 
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
-		sourcePath,
-		&sections.losable.removedDefinedItems);
 	std::vector<std::string> lines;
 	lines.push_back("模块名称：" + projectName);
 	lines.push_back("作者：" + author);
@@ -6298,10 +7080,50 @@ std::string BuildPublicHeaderText(
 	};
 
 	bool hasBodyContent = false;
+	GenerateOptions publicHeaderOptions;
+	publicHeaderOptions.includeImportedPages = true;
+	// 公开类的继承链也是模块接口的一部分，保留非公开基类及其公开成员。
+	std::unordered_set<std::int32_t> headerClasses;
+	for (const auto& page : sections.program.codePages) {
+		if (!IsHeaderClassPage(page) || !IsProgramPagePublic(sections, page.header.dwId)) continue;
+		const CodePageInfo* current = &page;
+		while (current != nullptr && headerClasses.insert(current->header.dwId).second) {
+			const auto found = std::find_if(sections.program.codePages.begin(), sections.program.codePages.end(),
+				[&](const CodePageInfo& candidate) { return candidate.header.dwId == current->baseClass; });
+			current = found == sections.program.codePages.end() ? nullptr : &*found;
+		}
+	}
+	// 公开接口引用的私有结构仍是 ABI 的一部分，递归补齐其成员类型。
+	std::unordered_set<std::int32_t> headerStructs;
+	const auto requireStruct = [&](const std::int32_t id) {
+		if (std::any_of(sections.program.dataTypes.begin(), sections.program.dataTypes.end(),
+			[&](const auto& item) { return item.header.dwId == id; })) headerStructs.insert(id);
+	};
+	for (const auto& item : sections.program.dataTypes)
+		if (IsStructPublic(item) && !IsStructHidden(item)) requireStruct(item.header.dwId);
+	for (const auto& item : sections.program.globals)
+		if ((item.attr & 0x0100) != 0) requireStruct(item.dataType);
+	for (const auto& item : sections.program.functions) {
+		if ((item.attr & 0x8) == 0) continue;
+		requireStruct(item.returnType);
+		for (const auto& param : item.params) requireStruct(param.dataType);
+	}
+	for (const auto& item : sections.program.dlls) {
+		if ((item.attr & 0x2) == 0) continue;
+		requireStruct(item.returnType);
+		for (const auto& param : item.params) requireStruct(param.dataType);
+	}
+	for (size_t previous = 0; previous != headerStructs.size();) {
+		previous = headerStructs.size();
+		for (const auto& item : sections.program.dataTypes)
+			if (headerStructs.contains(item.header.dwId))
+				for (const auto& member : item.members) requireStruct(member.dataType);
+	}
 	const auto appendProgramPages = [&](const bool classPagesOnly) {
 		for (const auto& pageInfo : sections.program.codePages) {
-			const auto functions = CollectPageFunctions(sections.program, pageInfo);
-			if (!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, true)) {
+			const auto functions = resolver.CollectPageFunctions(pageInfo);
+			if (!headerClasses.contains(pageInfo.header.dwId) &&
+				!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, publicHeaderOptions)) {
 				continue;
 			}
 
@@ -6309,13 +7131,13 @@ std::string BuildPublicHeaderText(
 			if (isClassPage != classPagesOnly) {
 				continue;
 			}
-			if (isClassPage && !IsProgramPagePublic(sections, pageInfo.header.dwId)) {
+			if (isClassPage && !headerClasses.contains(pageInfo.header.dwId)) {
 				continue;
 			}
 
 			std::vector<const FunctionInfo*> publicFunctions;
 			for (const auto* functionInfo : functions) {
-				if (functionInfo == nullptr || IsImportedFunction(*functionInfo) || (functionInfo->attr & 0x8) == 0) {
+				if (functionInfo == nullptr || (!isClassPage && IsImportedFunction(*functionInfo)) || (functionInfo->attr & 0x8) == 0) {
 					continue;
 				}
 				publicFunctions.push_back(functionInfo);
@@ -6332,8 +7154,8 @@ std::string BuildPublicHeaderText(
 					{
 						TrimAsciiCopy(resolver.ResolveUserName(pageInfo.header.dwId)),
 						BuildProgramPageBaseClassName(pageInfo, resolver),
-						"公开",
-						TrimAsciiCopy(pageInfo.comment),
+						IsProgramPagePublic(sections, pageInfo.header.dwId) ? "公开" : std::string(),
+						pageInfo.comment,
 					}));
 			}
 			for (const auto* functionInfo : publicFunctions) {
@@ -6357,8 +7179,7 @@ std::string BuildPublicHeaderText(
 
 	for (const auto& item : sections.program.dataTypes) {
 		if (IsTxt2EPlaceholderStruct(item) ||
-			!IsStructPublic(item) ||
-			IsStructHidden(item) ||
+			!headerStructs.contains(item.header.dwId) ||
 			IsDependencyDefinedId(dependencyRecords, item.header.dwId)) {
 			continue;
 		}
@@ -6378,7 +7199,7 @@ std::string BuildPublicHeaderText(
 			{
 				typeName,
 				"公开",
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 		for (const auto& member : item.members) {
 			lines.push_back(BuildStructMemberLine(
@@ -6405,7 +7226,7 @@ std::string BuildPublicHeaderText(
 				QuoteIfNotEmpty(item.fileName),
 				QuoteIfNotEmpty(item.commandName),
 				"公开",
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 		for (const auto& param : item.params) {
 			lines.push_back(BuildDllParameterLine(
@@ -6448,9 +7269,8 @@ std::string BuildPublicHeaderText(
 			{
 				TrimAsciiCopy(resolver.ResolveUserName(item.marker)),
 				Quote(valueText),
-				std::string(),
 				"公开",
-				TrimAsciiCopy(item.comment),
+				item.comment,
 			}));
 	}
 
@@ -6484,6 +7304,7 @@ struct SnapshotMethodDef {
 struct SnapshotClassDef {
 	std::string name;
 	std::string baseClassName;
+	bool hasBaseClassField = false;
 	bool isPublic = false;
 	std::string comment;
 	std::vector<SnapshotVariableDef> vars;
@@ -6561,7 +7382,7 @@ std::string ComputeSnapshotVariableDigest(const SnapshotVariableDef& variable)
 std::string ComputeGlobalSnapshotDigest(const VariableInfo& info, SymbolResolver& resolver)
 {
 	SnapshotVariableDef snapshot;
-	snapshot.name = TrimAsciiCopy(resolver.ResolveUserName(info.marker));
+	snapshot.name = TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker));
 	snapshot.typeName = BuildTypeField(info, resolver);
 	snapshot.flagsText = (info.attr & 0x0100) != 0 ? "公开" : std::string();
 	snapshot.arrayText = BuildArraySuffix(info.arrayBounds);
@@ -6575,7 +7396,7 @@ std::string ComputeDllParamSnapshotDigest(
 	SymbolResolver& resolver)
 {
 	SnapshotVariableDef snapshot;
-	snapshot.name = TrimAsciiCopy(resolver.ResolveUserName(info.marker));
+	snapshot.name = TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker));
 	snapshot.typeName = resolvedType;
 	std::vector<std::string> flags;
 	if ((info.attr & kVarAttrByRef) != 0) {
@@ -6595,7 +7416,7 @@ std::string ComputeStructMemberSnapshotDigest(
 	SymbolResolver& resolver)
 {
 	SnapshotVariableDef snapshot;
-	snapshot.name = TrimAsciiCopy(resolver.ResolveUserName(info.marker));
+	snapshot.name = TrimAsciiCopy(resolver.ResolveDeclarationName(info.name, info.comment, info.marker));
 	snapshot.typeName = resolvedType;
 	snapshot.flagsText = (info.attr & kVarAttrByRef) != 0 ? "传址" : std::string();
 	snapshot.arrayText = BuildArraySuffix(info.arrayBounds);
@@ -6609,7 +7430,8 @@ std::string ComputeStructSnapshotDigest(
 	const AnonymousTypeHints& hints)
 {
 	std::ostringstream stream;
-	std::string typeName = TrimAsciiCopy(item.name);
+	// 身份摘要必须使用导出声明名，与同名类消歧后的文本保持一致。
+	std::string typeName = TrimAsciiCopy(resolver.ResolveUserName(item.header.dwId));
 	if (typeName.empty()) {
 		if (const auto it = hints.localTypeAliases.find(item.header.dwId); it != hints.localTypeAliases.end()) {
 			typeName = it->second;
@@ -6715,17 +7537,11 @@ std::string ComputeSnapshotMethodDigest(const SnapshotMethodDef& method)
 		stream << ComputeSnapshotVariableDigest(item) << "\n";
 	}
 	stream << "body=";
-	bool firstBodyLine = true;
-	for (const auto& line : method.bodyLines) {
-		const std::string trimmed = TrimAsciiCopy(line);
-		if (trimmed.empty() || (!trimmed.empty() && trimmed.front() == '\'')) {
-			continue;
-		}
-		if (!firstBodyLine) {
+	for (size_t lineIndex = 0; lineIndex < method.bodyLines.size(); ++lineIndex) {
+		if (lineIndex != 0) {
 			stream << "\r\n";
 		}
-		firstBodyLine = false;
-		stream << line;
+		stream << method.bodyLines[lineIndex];
 	}
 	return ComputeTextDigest(stream.str());
 }
@@ -6734,7 +7550,9 @@ std::string ComputeSnapshotClassShapeDigest(const SnapshotClassDef& snapshot)
 {
 	std::ostringstream stream;
 	stream << "name=" << snapshot.name << "\n";
-	stream << "base=" << snapshot.baseClassName << "\n";
+	stream << "base=" << (snapshot.hasBaseClassField && snapshot.baseClassName.empty()
+		? std::string("<对象>")
+		: snapshot.baseClassName) << "\n";
 	stream << "public=" << (snapshot.isPublic ? 1 : 0) << "\n";
 	stream << "comment=" << snapshot.comment << "\n";
 	stream << "vars=" << snapshot.vars.size() << "\n";
@@ -6770,6 +7588,7 @@ bool TryBuildProgramPageSnapshot(const Page& page, SnapshotClassDef& outSnapshot
 	}
 	outSnapshot.name = GetSnapshotFieldOrEmpty(fields, 0);
 	outSnapshot.baseClassName = GetSnapshotFieldOrEmpty(fields, 1);
+	outSnapshot.hasBaseClassField = fields.size() == 2 || !outSnapshot.baseClassName.empty();
 	outSnapshot.isPublic = GetSnapshotFieldOrEmpty(fields, 2) == "公开";
 	if (fields.size() > 3) {
 		std::vector<std::string> remain(fields.begin() + 3, fields.end());
@@ -6929,14 +7748,32 @@ std::string BuildRelativePath(
 bool BuildBundleFromSections(
 	const ModuleSections& sections,
 	const std::string& sourcePath,
+	const GenerateOptions& requestedOptions,
 	ProjectBundle& outBundle)
 {
+	runtime_logger::OperationStageTimer timer("build_bundle", sourcePath);
 	Document document;
-	GenerateOptions options;
+	GenerateOptions options = requestedOptions;
 	options.includeImportedPages = true;
-	if (!BuildDocumentFromSections(sections, sourcePath, options, document)) {
+	const AnonymousTypeHints anonymousTypeHints = BuildAnonymousTypeHints(sections, sourcePath);
+	SymbolResolver resolver(
+		sections.program,
+		sections.resources,
+		sourcePath,
+		&sections.losable.removedDefinedItems,
+		&options.supportLibrarySearchDirectories,
+		options.restrictSupportLibrarySearch);
+	timer.Record("prepare_symbols");
+	if (!BuildDocumentWithResolver(sections, sourcePath, options, document, anonymousTypeHints, resolver)) {
 		return false;
 	}
+	timer.Record("document");
+	Document displayedDocument;
+	displayedDocument.dependencies = document.dependencies;
+	resolver.SetIdeDisplay(true);
+	BuildProgramPages(sections, anonymousTypeHints, options, displayedDocument, resolver);
+	resolver.SetIdeDisplay(false);
+	size_t displayedPageIndex = 0;
 
 	ProjectBundle bundle;
 	bundle.sourcePath = sourcePath;
@@ -6944,7 +7781,54 @@ bool BuildBundleFromSections(
 	bundle.projectName = document.projectName;
 	bundle.projectNameStored = sections.hasUserInfo && !TrimAsciiCopy(sections.userInfo.programName).empty();
 	bundle.versionText = document.versionText;
+	if (sections.hasSystemInfo) {
+		bundle.systemInfo = sections.systemInfo;
+		bundle.projectSubsystem = GetProjectSubsystem(sections.systemInfo);
+	}
 	bundle.dependencies = document.dependencies;
+	for (const auto& page : sections.program.codePages)
+		bundle.nativeClassOrder.push_back(page.header.dwId);
+	for (const auto& method : sections.program.functions)
+		bundle.nativeMethodOrder.push_back(method.header.dwId);
+	for (const auto& item : sections.program.dataTypes)
+		bundle.nativeStructOrder.push_back(item.header.dwId);
+	for (const auto& item : sections.program.dlls)
+		bundle.nativeDllOrder.push_back(item.header.dwId);
+	const auto hiddenVariable = [](const VariableInfo& source) {
+		NativeDependencyVariableSymbol item;
+		item.id = source.marker;
+		item.dataType = source.dataType;
+		item.attr = source.attr;
+		item.arrayBounds = source.arrayBounds;
+		item.name = source.name;
+		item.comment = source.comment;
+		return item;
+	};
+	for (const auto& source : sections.program.dataTypes) {
+		if (!IsStructHidden(source)) continue;
+		NativeDependencyStructSymbol item;
+		item.id = source.header.dwId;
+		item.memoryAddress = source.header.dwUnk;
+		item.name = source.name;
+		item.attr = source.attr;
+		item.comment = source.comment;
+		for (const auto& member : source.members) item.members.push_back(hiddenVariable(member));
+		bundle.nativeHiddenStructs.push_back(std::move(item));
+	}
+	for (const auto& source : sections.program.dlls) {
+		if (!IsDllHidden(source)) continue;
+		NativeDependencyDllSymbol item;
+		item.id = source.header.dwId;
+		item.memoryAddress = source.header.dwUnk;
+		item.name = source.name;
+		item.attr = source.attr;
+		item.returnType = source.returnType;
+		item.comment = source.comment;
+		item.fileName = source.fileName;
+		item.commandName = source.commandName;
+		for (const auto& param : source.params) item.params.push_back(hiddenVariable(param));
+		bundle.nativeHiddenDlls.push_back(std::move(item));
+	}
 	bundle.nativeProgramHeader = BundleNativeProgramHeaderSnapshot{
 		sections.program.header.versionFlag1,
 		sections.program.header.unk1,
@@ -6960,24 +7844,25 @@ bool BuildBundleFromSections(
 	};
 	std::vector<EComDependencyRecord> dependencyRecords;
 	(void)ParseEComDependencies(sections.ecomSectionBytes, dependencyRecords);
-	const AnonymousTypeHints anonymousTypeHints = BuildAnonymousTypeHints(sections, sourcePath);
-	bundle.publicHeaderText = BuildPublicHeaderText(sections, sourcePath, dependencyRecords, anonymousTypeHints);
-	SymbolResolver resolver(
-		sections.program,
-		sections.resources,
+	bundle.publicHeaderText = BuildPublicHeaderText(
+		sections,
 		sourcePath,
-		&sections.losable.removedDefinedItems);
+		dependencyRecords,
+		anonymousTypeHints,
+		options,
+		resolver);
+	timer.Record("public_header");
 
 	std::unordered_map<std::int32_t, std::string> itemKeys;
 	std::unordered_map<std::string, int> keyCounters;
 	for (const auto& pageInfo : sections.program.codePages) {
-		const auto functions = CollectPageFunctions(sections.program, pageInfo);
-		if (!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, true)) {
+		const auto functions = resolver.CollectPageFunctions(pageInfo);
+		if (!ShouldKeepPage(sections, dependencyRecords, pageInfo, functions, options)) {
 			continue;
 		}
 		itemKeys.insert_or_assign(
 			pageInfo.header.dwId,
-			BuildItemKey("class", ResolveProgramPageLogicalName(sections.program, pageInfo), keyCounters));
+			BuildItemKey("class", ResolveProgramPageLogicalName(sections.program, pageInfo, resolver), keyCounters));
 	}
 	for (const auto& item : sections.program.globals) {
 		if (IsGlobalHidden(item) || IsDependencyDefinedId(dependencyRecords, item.marker)) {
@@ -6988,8 +7873,8 @@ bool BuildBundleFromSections(
 			BuildItemKey("global", resolver.ResolveUserName(item.marker), keyCounters));
 	}
 	for (const auto& item : sections.program.dataTypes) {
-		if (IsTxt2EPlaceholderStruct(item) ||
-			IsStructHidden(item) ||
+		if ((IsTxt2EPlaceholderStruct(item) && !options.includeImportedFunctions) ||
+			(IsStructHidden(item) && !options.includeImportedFunctions) ||
 			IsDependencyDefinedId(dependencyRecords, item.header.dwId)) {
 			continue;
 		}
@@ -7040,8 +7925,8 @@ bool BuildBundleFromSections(
 		if (page.typeName == "程序集") {
 			while (programPageIndex < sections.program.codePages.size()) {
 				const auto& candidate = sections.program.codePages[programPageIndex];
-				const auto functions = CollectPageFunctions(sections.program, candidate);
-				if (ShouldKeepPage(sections, dependencyRecords, candidate, functions, true)) {
+				const auto functions = resolver.CollectPageFunctions(candidate);
+				if (ShouldKeepPage(sections, dependencyRecords, candidate, functions, options)) {
 					break;
 				}
 				++programPageIndex;
@@ -7051,12 +7936,12 @@ bool BuildBundleFromSections(
 			}
 
 			const auto& pageInfo = sections.program.codePages[programPageIndex++];
-			const auto functions = CollectPageFunctions(sections.program, pageInfo);
+			const auto functions = resolver.CollectPageFunctions(pageInfo);
 			BundleSourceFile file;
 			file.key = itemKeys[pageInfo.header.dwId];
 			file.logicalName = TrimAsciiCopy(page.name);
 			if (file.logicalName.empty()) {
-				file.logicalName = ResolveProgramPageLogicalName(sections.program, pageInfo);
+				file.logicalName = ResolveProgramPageLogicalName(sections.program, pageInfo, resolver);
 			}
 			file.relativePath = MakeUniqueRelativePath(
 				BuildRelativePath(
@@ -7066,6 +7951,7 @@ bool BuildBundleFromSections(
 					file.logicalName + ".txt"),
 				usedRelativePaths);
 			file.content = JoinPageLines(page.lines);
+			file.identityDisplay = JoinPageLines(displayedDocument.pages.at(displayedPageIndex++).lines);
 			bundle.sourceFiles.push_back(std::move(file));
 
 			SnapshotClassDef pageSnapshot;
@@ -7081,9 +7967,10 @@ bool BuildBundleFromSections(
 			snapshot.baseClass = pageInfo.baseClass;
 			for (const auto& pageVar : pageInfo.pageVars) {
 				snapshot.classVarIds.push_back(pageVar.marker);
+				snapshot.classVarTypes.push_back(pageVar.dataType);
 			}
 			for (const auto* functionInfo : functions) {
-				if (functionInfo == nullptr || IsImportedFunction(*functionInfo)) {
+				if (functionInfo == nullptr || (!options.includeImportedFunctions && !IsRequiredBaseClass(sections, pageInfo.header.dwId) && IsImportedFunction(*functionInfo))) {
 					continue;
 				}
 				BundleNativeMethodSnapshot methodSnapshot;
@@ -7095,11 +7982,16 @@ bool BuildBundleFromSections(
 				methodSnapshot.id = functionInfo->header.dwId;
 				methodSnapshot.memoryAddress = functionInfo->header.dwUnk;
 				methodSnapshot.attr = functionInfo->attr;
+				methodSnapshot.returnType = functionInfo->returnType;
+				methodSnapshot.unresolvedVariables = resolver.UnresolvedVariables(functionInfo->header.dwId);
+				methodSnapshot.identityReferences = resolver.IdentityReferences(functionInfo->header.dwId);
 				for (const auto& param : functionInfo->params) {
 					methodSnapshot.paramIds.push_back(param.marker);
+					methodSnapshot.paramTypes.push_back(param.dataType);
 				}
 				for (const auto& local : functionInfo->locals) {
 					methodSnapshot.localIds.push_back(local.marker);
+					methodSnapshot.localTypes.push_back(local.dataType);
 				}
 				methodSnapshot.lineOffset = functionInfo->lineOffset;
 				methodSnapshot.blockOffset = functionInfo->blockOffset;
@@ -7121,6 +8013,7 @@ bool BuildBundleFromSections(
 				snapshot.name = TrimAsciiCopy(resolver.ResolveUserName(item.marker));
 				snapshot.textDigest = ComputeGlobalSnapshotDigest(item, resolver);
 				snapshot.id = item.marker;
+				snapshot.dataType = item.dataType;
 				bundle.nativeGlobalSnapshots.push_back(std::move(snapshot));
 			}
 		}
@@ -7133,12 +8026,15 @@ bool BuildBundleFromSections(
 					continue;
 				}
 				BundleNativeStructSnapshot snapshot;
+				snapshot.symbolName = item.originalName.empty()
+					? resolver.ResolveDeclarationName(item.name, item.comment, item.header.dwId) : item.originalName;
 				snapshot.name = TrimAsciiCopy(resolver.ResolveUserName(item.header.dwId));
 				snapshot.textDigest = ComputeStructSnapshotDigest(item, resolver, anonymousTypeHints);
 				snapshot.id = item.header.dwId;
 				snapshot.memoryAddress = item.header.dwUnk;
 				for (const auto& member : item.members) {
 					snapshot.memberIds.push_back(member.marker);
+					snapshot.memberTypes.push_back(member.dataType);
 				}
 				bundle.nativeStructSnapshots.push_back(std::move(snapshot));
 			}
@@ -7154,8 +8050,10 @@ bool BuildBundleFromSections(
 				snapshot.textDigest = ComputeDllSnapshotDigest(item, resolver, anonymousTypeHints);
 				snapshot.id = item.header.dwId;
 				snapshot.memoryAddress = item.header.dwUnk;
+				snapshot.returnType = item.returnType;
 				for (const auto& param : item.params) {
 					snapshot.paramIds.push_back(param.marker);
+					snapshot.paramTypes.push_back(param.dataType);
 				}
 				bundle.nativeDllSnapshots.push_back(std::move(snapshot));
 			}
@@ -7281,8 +8179,8 @@ bool BuildBundleFromSections(
 	};
 
 	for (const auto& item : sections.program.codePages) {
-		const auto functions = CollectPageFunctions(sections.program, item);
-		if (!ShouldKeepPage(sections, dependencyRecords, item, functions, true)) {
+		const auto functions = resolver.CollectPageFunctions(item);
+		if (!ShouldKeepPage(sections, dependencyRecords, item, functions, options)) {
 			continue;
 		}
 		appendRootItemKey(item.header.dwId);
@@ -7291,7 +8189,7 @@ bool BuildBundleFromSections(
 		appendRootItemKey(item.header.dwId);
 	}
 	for (const auto& item : sections.program.dataTypes) {
-		if (IsTxt2EPlaceholderStruct(item) ||
+		if ((IsTxt2EPlaceholderStruct(item) && !options.includeImportedFunctions) ||
 			IsStructHidden(item) ||
 			IsDependencyDefinedId(dependencyRecords, item.header.dwId)) {
 			continue;
@@ -7318,6 +8216,7 @@ bool BuildBundleFromSections(
 	}
 
 	outBundle = std::move(bundle);
+	timer.Record("assemble_snapshots");
 	return true;
 }
 
@@ -7389,6 +8288,92 @@ std::unordered_set<std::string> g_runtimeWarningSet;
 
 }  // namespace
 
+bool EncodeSourceBytesForWrite(
+	const std::vector<std::uint8_t>& inputBytes,
+	const WriteOptions& writeOptions,
+	std::vector<std::uint8_t>& outBytes,
+	std::string* outError)
+{
+	if (outError != nullptr) {
+		outError->clear();
+	}
+
+	if (writeOptions.password.empty()) {
+		outBytes = inputBytes;
+		return true;
+	}
+
+	if (inputBytes.size() < sizeof(std::uint32_t) * 2) {
+		if (outError != nullptr) {
+			*outError = "encrypt_source_body_too_small";
+		}
+		return false;
+	}
+	if (ReadLeU32(inputBytes.data()) == kMagicEncryptedSource) {
+		if (outError != nullptr) {
+			*outError = "encrypt_source_input_already_encrypted";
+		}
+		return false;
+	}
+	if (ReadLeU32(inputBytes.data()) != kMagicFileHeader1 ||
+		ReadLeU32(inputBytes.data() + sizeof(std::uint32_t)) != kMagicFileHeader2) {
+		if (outError != nullptr) {
+			*outError = "encrypt_source_body_header_invalid";
+		}
+		return false;
+	}
+
+	std::vector<std::uint8_t> secretId;
+	std::vector<std::uint8_t> iv;
+	if (!BuildEncryptedSecretId(writeOptions.password, writeOptions.encryptAsEc, secretId, iv, outError)) {
+		return false;
+	}
+
+	std::vector<std::uint8_t> bodyBytes = inputBytes;
+	if (writeOptions.encryptAsEc && !DenormalizeEcModuleBytesForEncryption(bodyBytes, outError)) {
+		return false;
+	}
+
+	const std::vector<std::uint8_t> hintBytes(
+		writeOptions.passwordHint.begin(),
+		writeOptions.passwordHint.end());
+	const std::uint32_t type = writeOptions.encryptAsEc
+		? kMagicEncryptedSourceTypeEC
+		: kMagicEncryptedSourceTypeEStd;
+
+	outBytes.clear();
+	outBytes.reserve(
+		sizeof(std::uint32_t) * (writeOptions.encryptAsEc ? 3 : 2) +
+		hintBytes.size() +
+		secretId.size() +
+		bodyBytes.size());
+	WriteLeU32(outBytes, kMagicEncryptedSource);
+	WriteLeU32(outBytes, type);
+	if (writeOptions.encryptAsEc) {
+		if (hintBytes.size() > static_cast<size_t>((std::numeric_limits<std::int32_t>::max)())) {
+			if (outError != nullptr) {
+				*outError = "encrypt_source_hint_too_large";
+			}
+			return false;
+		}
+		WriteLeU32(outBytes, static_cast<std::uint32_t>(hintBytes.size()));
+		outBytes.insert(outBytes.end(), hintBytes.begin(), hintBytes.end());
+	}
+	outBytes.insert(outBytes.end(), secretId.begin(), secretId.end());
+	outBytes.insert(outBytes.end(), bodyBytes.begin(), bodyBytes.end());
+
+	const size_t overtLength =
+		sizeof(std::uint32_t) * (writeOptions.encryptAsEc ? 3 : 2) +
+		(writeOptions.encryptAsEc ? hintBytes.size() : 0);
+	if (writeOptions.encryptAsEc) {
+		ApplyEcTransform(outBytes, overtLength, secretId, iv);
+	}
+	else {
+		ApplyEStdTransform(outBytes, overtLength, secretId, iv);
+	}
+	return true;
+}
+
 void ClearRuntimeWarnings()
 {
 	std::lock_guard<std::mutex> lock(g_runtimeWarningMutex);
@@ -7406,6 +8391,7 @@ void AddRuntimeWarning(const std::string& warning)
 		return;
 	}
 	g_runtimeWarnings.push_back(warning);
+	runtime_logger::Write(runtime_logger::Level::Warning, warning);
 }
 
 std::vector<std::string> ConsumeRuntimeWarnings()
@@ -7504,6 +8490,16 @@ bool ExtractNativeDependencySymbols(
 		sections.resources,
 		std::string(),
 		&sections.losable.removedDefinedItems);
+	const auto variableIdentity = [&resolver](const VariableInfo& variable) {
+		NativeDependencyVariableSymbol identity;
+		identity.id = variable.marker;
+		identity.dataType = variable.dataType;
+		identity.attr = variable.attr;
+		identity.arrayBounds = variable.arrayBounds;
+		identity.name = TrimAsciiCopy(resolver.ResolveUserName(variable.marker));
+		identity.comment = variable.comment;
+		return identity;
+	};
 	std::unordered_map<std::int32_t, std::string> classNamesById;
 	for (const auto& page : sections.program.codePages) {
 		classNamesById.insert_or_assign(page.header.dwId, TrimAsciiCopy(resolver.ResolveUserName(page.header.dwId)));
@@ -7517,7 +8513,42 @@ bool ExtractNativeDependencySymbols(
 		classSymbol.memoryAddress = page.header.dwUnk;
 		classSymbol.baseClass = page.baseClass;
 		classSymbol.name = classNamesById[page.header.dwId];
+		for (const auto& variable : page.pageVars) classSymbol.variables.push_back(variableIdentity(variable));
 		outRecords[recordIndex].classes.push_back(std::move(classSymbol));
+	}
+
+	for (const auto& dataType : sections.program.dataTypes) {
+		const size_t recordIndex = findRecordIndexById(dataType.header.dwId);
+		if (recordIndex >= outRecords.size()) {
+			continue;
+		}
+
+		NativeDependencyStructSymbol structSymbol;
+		structSymbol.id = dataType.header.dwId;
+		structSymbol.memoryAddress = dataType.header.dwUnk;
+		structSymbol.name = TrimAsciiCopy(resolver.ResolveUserName(dataType.header.dwId));
+		structSymbol.memberIds.reserve(dataType.members.size());
+		for (const auto& member : dataType.members) {
+			structSymbol.memberIds.push_back(member.marker);
+			structSymbol.members.push_back(variableIdentity(member));
+		}
+		outRecords[recordIndex].structs.push_back(std::move(structSymbol));
+	}
+
+	for (const auto& dll : sections.program.dlls) {
+		const auto index = findRecordIndexById(dll.header.dwId);
+		if (index >= outRecords.size()) continue;
+		NativeDependencyDllSymbol symbol;
+		symbol.id = dll.header.dwId;
+		symbol.memoryAddress = dll.header.dwUnk;
+		symbol.attr = dll.attr;
+		symbol.returnType = dll.returnType;
+		symbol.name = dll.name;
+		symbol.comment = dll.comment;
+		symbol.fileName = dll.fileName;
+		symbol.commandName = dll.commandName;
+		for (const auto& param : dll.params) symbol.params.push_back(variableIdentity(param));
+		outRecords[index].dlls.push_back(std::move(symbol));
 	}
 
 	for (const auto& function : sections.program.functions) {
@@ -7547,6 +8578,12 @@ bool ExtractNativeDependencySymbols(
 			paramSymbol.arrayBounds = param.arrayBounds;
 			methodSymbol.params.push_back(std::move(paramSymbol));
 		}
+		methodSymbol.lineOffset = function.lineOffset;
+		methodSymbol.blockOffset = function.blockOffset;
+		methodSymbol.methodReference = function.methodReference;
+		methodSymbol.variableReference = function.variableReference;
+		methodSymbol.constantReference = function.constantReference;
+		methodSymbol.expressionData = function.expressionData;
 		outRecords[recordIndex].methods.push_back(std::move(methodSymbol));
 	}
 
@@ -7591,6 +8628,18 @@ bool ExtractNativeDependencySymbols(
 				outRecords[recordIndex].classes.push_back(std::move(classSymbol));
 			}
 		}
+		else if (idType == epl_system_id::kTypeStruct) {
+			const bool exists = std::any_of(
+				outRecords[recordIndex].structs.begin(),
+				outRecords[recordIndex].structs.end(),
+				[&](const NativeDependencyStructSymbol& item) { return item.id == removedItem.id; });
+			if (!exists) {
+				NativeDependencyStructSymbol structSymbol;
+				structSymbol.id = removedItem.id;
+				structSymbol.name = name;
+				outRecords[recordIndex].structs.push_back(std::move(structSymbol));
+			}
+		}
 		else if (idType == epl_system_id::kTypeMethod) {
 			const bool exists = std::any_of(
 				outRecords[recordIndex].methods.begin(),
@@ -7629,11 +8678,14 @@ std::string ComputeTextDigest(const std::string& text)
 	return writer.FinishHex();
 }
 
-std::string ComputeBundleDigest(const ProjectBundle& bundle)
+namespace {
+
+std::string ComputeBundleDigestInternal(const ProjectBundle& bundle, const bool includeSourceFiles, const bool includeSystemInfo = true)
 {
 	BundleDigestWriter writer;
 	writer.WriteString(bundle.projectName);
 	writer.WriteString(bundle.versionText);
+	writer.WriteI32(static_cast<std::int32_t>(bundle.projectSubsystem));
 
 	writer.WriteU64(static_cast<std::uint64_t>(bundle.dependencies.size()));
 	for (const auto& item : bundle.dependencies) {
@@ -7646,12 +8698,14 @@ std::string ComputeBundleDigest(const ProjectBundle& bundle)
 		writer.WriteBool(item.reExport);
 	}
 
-	writer.WriteU64(static_cast<std::uint64_t>(bundle.sourceFiles.size()));
-	for (const auto& item : bundle.sourceFiles) {
-		writer.WriteString(item.key);
-		writer.WriteString(item.logicalName);
-		writer.WriteString(item.relativePath);
-		writer.WriteString(item.content);
+	writer.WriteU64(includeSourceFiles ? static_cast<std::uint64_t>(bundle.sourceFiles.size()) : 0);
+	if (includeSourceFiles) {
+		for (const auto& item : bundle.sourceFiles) {
+			writer.WriteString(item.key);
+			writer.WriteString(item.logicalName);
+			writer.WriteString(item.relativePath);
+			writer.WriteString(item.content);
+		}
 	}
 
 	writer.WriteU64(static_cast<std::uint64_t>(bundle.formFiles.size()));
@@ -7701,7 +8755,28 @@ std::string ComputeBundleDigest(const ProjectBundle& bundle)
 		writer.WriteString(item.formName);
 		writer.WriteString(item.className);
 	}
+	if (includeSystemInfo) {
+		writer.WriteBool(bundle.systemInfo.has_value());
+		if (bundle.systemInfo) writer.WriteBytes(EncodeProjectSystemInfo(*bundle.systemInfo));
+	}
 	return writer.FinishHex();
+}
+
+}  // namespace
+
+std::string ComputeLegacyBundleDigest(const ProjectBundle& bundle)
+{
+	return ComputeBundleDigestInternal(bundle, true, false);
+}
+
+std::string ComputeBundleDigest(const ProjectBundle& bundle)
+{
+	return ComputeBundleDigestInternal(bundle, true);
+}
+
+std::string ComputeBundleDigestWithoutSourceFiles(const ProjectBundle& bundle)
+{
+	return ComputeBundleDigestInternal(bundle, false);
 }
 
 bool Generator::GenerateDocument(
@@ -7713,12 +8788,14 @@ bool Generator::GenerateDocument(
 	return GenerateDocumentInternal(inputPath, {}, readOptions, outDocument, outError);
 }
 
-bool Generator::GenerateBundle(
+bool Generator::GenerateBundleInternal(
 	const std::string& inputPath,
+	const GenerateOptions& options,
+	const ReadOptions& readOptions,
 	ProjectBundle& outBundle,
-	std::string* outError,
-	const ReadOptions& readOptions) const
+	std::string* outError) const
 {
+	runtime_logger::OperationStageTimer timer("generate_bundle", inputPath);
 	if (outError != nullptr) {
 		outError->clear();
 	}
@@ -7727,19 +8804,220 @@ bool Generator::GenerateBundle(
 	if (!ReadModuleBytesWithReadOptions(inputPath, readOptions, inputBytes, outError)) {
 		return false;
 	}
+	timer.Record("read_decrypt");
 
 	ModuleSections sections;
 	if (!ParseModuleSectionsFromBytes(inputBytes, sections, outError)) {
 		return false;
 	}
-	if (!BuildBundleFromSections(sections, inputPath, outBundle)) {
+	timer.Record("parse_sections");
+	{
+		SymbolResolver originalNames(sections.program, sections.resources, inputPath,
+			&sections.losable.removedDefinedItems);
+		for (auto& type : sections.program.dataTypes)
+			type.originalName = originalNames.ResolveDeclarationName(type.name, type.comment, type.header.dwId);
+	}
+	if (options.includeImportedFunctions) {
+		// 同一 EC 可嵌入多个同名上游类型。先按原生 ID 消歧，再统一解码声明与引用，
+		// 不能在文本层合并名称，否则不同对象会绑定到同一份实现。
+		// 匿名类型先确定统一名称，再按原生 ID 消歧，保证声明和所有引用一致。
+		const auto anonymousAliases = BuildLocalAnonymousTypeAliasMap(sections);
+		for (auto& type : sections.program.dataTypes) {
+			if (!IsAnonymousPlaceholderTypeName(TrimAsciiCopy(type.name))) continue;
+			if (const auto alias = anonymousAliases.find(type.header.dwId); alias != anonymousAliases.end())
+				type.name = alias->second;
+		}
+		SymbolResolver names(sections.program, sections.resources, inputPath,
+			&sections.losable.removedDefinedItems);
+		std::unordered_set<std::string> occupied;
+		const auto uniqueName = [&](std::string& name, const std::int32_t id) {
+			std::string resolved = names.ResolveUserName(id);
+			if (!occupied.insert(resolved).second) {
+				resolved += "__native_" + std::to_string(static_cast<std::uint32_t>(id));
+				while (!occupied.insert(resolved).second) resolved += "_";
+			}
+			name = std::move(resolved);
+		};
+		// 公开类型保留原名，隐藏副本使用稳定 ID 后缀。
+		for (auto& page : sections.program.codePages)
+			if (IsProgramPagePublic(sections, page.header.dwId)) uniqueName(page.name, page.header.dwId);
+		for (auto& page : sections.program.codePages)
+			if (!IsProgramPagePublic(sections, page.header.dwId)) uniqueName(page.name, page.header.dwId);
+		for (auto& type : sections.program.dataTypes) uniqueName(type.name, type.header.dwId);
+		occupied.clear();
+		for (auto& item : sections.program.globals) uniqueName(item.name, item.marker);
+		occupied.clear();
+		for (auto& item : sections.program.dlls) uniqueName(item.name, item.header.dwId);
+		occupied.clear();
+		for (auto& item : sections.resources.constants) uniqueName(item.name, item.marker);
+		occupied.clear();
+		std::unordered_set<std::int32_t> ordinaryMethods;
+		for (const auto& page : sections.program.codePages)
+			if (page.baseClass == 0) ordinaryMethods.insert(page.functionIds.begin(), page.functionIds.end());
+		for (auto& function : sections.program.functions)
+			if (ordinaryMethods.contains(function.header.dwId) && (function.attr & 0x8) != 0)
+				uniqueName(function.name, function.header.dwId);
+		for (auto& function : sections.program.functions)
+			if (ordinaryMethods.contains(function.header.dwId) && (function.attr & 0x8) == 0)
+				uniqueName(function.name, function.header.dwId);
+	}
+	GenerateOptions effectiveOptions = options;
+	effectiveOptions.supportLibrarySearchDirectories = readOptions.supportLibrarySearchDirectories;
+	effectiveOptions.restrictSupportLibrarySearch = readOptions.restrictSupportLibrarySearch;
+	if (!BuildBundleFromSections(sections, inputPath, effectiveOptions, outBundle)) {
 		if (outError != nullptr && outError->empty()) {
 			*outError = "build_bundle_failed";
 		}
 		return false;
 	}
 	outBundle.nativeSourceBytes = std::move(inputBytes);
+	timer.Record("build_bundle");
 	outBundle.nativeBundleDigest = ComputeBundleDigest(outBundle);
+	timer.Record("digest");
+	return true;
+}
+
+bool Generator::GenerateBundle(
+	const std::string& inputPath,
+	ProjectBundle& outBundle,
+	std::string* outError,
+	const ReadOptions& readOptions) const
+{
+	// EC 已内嵌上游实现，匿名类和隐藏函数也是可编辑源码的依赖闭包。
+	// 与编译入口共用完整提取和名称消歧，避免普通拆包漏掉被引用的成员。
+	GenerateOptions options;
+	options.includeImportedFunctions = DetectSourceFileKindFromPath(inputPath) == SourceFileKind::EC;
+	return GenerateBundleInternal(inputPath, options, readOptions, outBundle, outError);
+}
+
+bool Generator::GenerateCompilerBundle(
+	const std::string& inputPath,
+	ProjectBundle& outBundle,
+	std::string* outError,
+	const ReadOptions& readOptions) const
+{
+	GenerateOptions options;
+	options.includeImportedFunctions = true;
+	return GenerateBundleInternal(inputPath, options, readOptions, outBundle, outError);
+}
+
+bool ValidateNativeMethodBodyBytes(
+	const std::vector<std::uint8_t>& expressionData,
+	std::string* outError)
+{
+	if (outError != nullptr) {
+		outError->clear();
+	}
+	if (expressionData.empty()) {
+		return true;
+	}
+
+	ByteReader reader(expressionData);
+	std::unique_ptr<StatementBlock> block;
+	std::string parseError;
+	if (!ParseStatementBlock(reader, block, &parseError, false) || block == nullptr) {
+		if (outError != nullptr) {
+			*outError = parseError.empty() ? "function_body_parse_failed" : parseError;
+		}
+		return false;
+	}
+	if (reader.position() != expressionData.size()) {
+		if (outError != nullptr) {
+			std::ostringstream stream;
+			stream << "function_body_trailing_bytes@0x" << std::hex << std::uppercase
+				<< reader.position();
+			if (reader.position() < expressionData.size()) {
+				stream << ":next=0x"
+					<< std::setw(2) << std::setfill('0')
+					<< static_cast<int>(expressionData[reader.position()]);
+			}
+			*outError = stream.str();
+		}
+		return false;
+	}
+	return true;
+}
+
+bool TryMeasureNativeStatementEndOffset(
+	const std::vector<std::uint8_t>& expressionData,
+	size_t beginOffset,
+	size_t& outEndOffset,
+	std::string* outError)
+{
+	outEndOffset = beginOffset;
+	if (outError != nullptr) {
+		outError->clear();
+	}
+	if (beginOffset >= expressionData.size()) {
+		if (outError != nullptr) {
+			*outError = "statement_begin_offset_out_of_range";
+		}
+		return false;
+	}
+
+	ByteReader reader(expressionData);
+	if (!reader.SetPosition(beginOffset)) {
+		if (outError != nullptr) {
+			*outError = "statement_begin_seek_failed";
+		}
+		return false;
+	}
+
+	std::uint8_t type = 0;
+	if (!reader.ReadU8(type)) {
+		if (outError != nullptr) {
+			*outError = "statement_type_read_failed";
+		}
+		return false;
+	}
+
+	switch (type) {
+	case 0x6A:
+	case 0x6B:
+	case 0x6C:
+	case 0x6E:
+	case 0x70:
+	case 0x71:
+		break;
+	default:
+		if (outError != nullptr) {
+			std::ostringstream stream;
+			stream << "statement_type_not_supported@0x" << std::hex << std::uppercase
+				<< beginOffset << ":type=0x" << static_cast<int>(type);
+			*outError = stream.str();
+		}
+		return false;
+	}
+
+	std::unique_ptr<Expr> callExpr;
+	std::string ignoredCode;
+	std::string ignoredComment;
+	bool ignoredMask = false;
+	std::string parseError;
+	if (!ParseCallExpressionWithoutType(
+			reader,
+			callExpr,
+			&ignoredCode,
+			&ignoredComment,
+			&ignoredMask,
+			&parseError)) {
+		if (outError != nullptr) {
+			*outError = parseError.empty() ? "statement_call_parse_failed" : parseError;
+		}
+		return false;
+	}
+
+	if (type == 0x71) {
+		const std::int32_t methodId = GetCallMethodId(callExpr);
+		if (methodId != 4 && methodId != 6 && methodId != 8 && methodId != 10) {
+			if (outError != nullptr) {
+				*outError = "loop_tail_call_method_invalid";
+			}
+			return false;
+		}
+	}
+
+	outEndOffset = reader.position();
 	return true;
 }
 
@@ -7796,7 +9074,7 @@ bool Generator::GenerateBundleFromBytes(
 	if (!ParseModuleSectionsFromBytes(inputBytes, sections, outError)) {
 		return false;
 	}
-	if (!BuildBundleFromSections(sections, sourcePath, outBundle)) {
+	if (!BuildBundleFromSections(sections, sourcePath, {}, outBundle)) {
 		if (outError != nullptr && outError->empty()) {
 			*outError = "build_bundle_failed";
 		}
@@ -7839,7 +9117,10 @@ bool Generator::GenerateDocumentInternal(
 		" forms=" + std::to_string(sections.resources.forms.size()) +
 		" constants=" + std::to_string(sections.resources.constants.size()));
 
-	if (!BuildDocumentFromSections(sections, inputPath, options, outDocument)) {
+	GenerateOptions effectiveOptions = options;
+	effectiveOptions.supportLibrarySearchDirectories = readOptions.supportLibrarySearchDirectories;
+	effectiveOptions.restrictSupportLibrarySearch = readOptions.restrictSupportLibrarySearch;
+	if (!BuildDocumentFromSections(sections, inputPath, effectiveOptions, outDocument)) {
 		if (outError != nullptr && outError->empty()) {
 			*outError = "build_document_failed";
 		}

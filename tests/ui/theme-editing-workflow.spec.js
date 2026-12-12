@@ -116,16 +116,21 @@ test.describe('theme editing workflow', () => {
         }
       })
 
-      // 独立窗口形态下仅保留两条关闭路径：关闭按钮 + 应用退出
-      await manager.getByRole('button', { name: '关闭主题管理器' }).click()
+      // 自动复制不应更改启动主题，取消切换应保留草稿。
+      expect(await app.window.evaluate(async () => (await window.api.theme.getCurrent()).effectiveThemeId)).toBe('默认深色')
+      await manager.locator('.theme-manager-list-name').filter({ hasText: /^默认浅色$/ }).click()
+      await expect.poll(() => app.window.evaluate(() => window.__draftCloseIntents)).toEqual(['close-button'])
+      expect(await readRootCssVar(app.window, '--text-primary')).toBe('#345678')
+
+      // 测试标签关闭和应用退出两条路径
+      await manager.locator('.editor-tab-close[aria-label^="关闭 主题 ·"]').click()
       await expect(manager.locator('.theme-manager-dialog')).toBeVisible()
 
       await app.window.evaluate(() => window.api.window.close())
       await expect(manager.locator('.theme-manager-dialog')).toBeVisible()
       await expect(app.window.locator('.titlebar')).toBeVisible()
 
-      const intents = await app.window.evaluate(() => window.__draftCloseIntents || [])
-      expect(intents).toEqual(['close-button', 'app-exit'])
+      await expect.poll(() => app.window.evaluate(() => window.__draftCloseIntents || [])).toEqual(['close-button', 'close-button', 'app-exit'])
     } finally {
       await app.window.evaluate(() => {
         window.__ycideTestThemeDraftCloseDecision = async () => 'discard'

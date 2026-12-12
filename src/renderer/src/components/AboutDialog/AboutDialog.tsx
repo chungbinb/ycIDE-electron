@@ -37,7 +37,7 @@ const REPO_HTML = 'https://github.com/chungbinb/ycIDE-electron'
 
 /** 随仓库附带/引用的开源项目（关于页致谢用） */
 const REFERENCED_PROJECTS: Array<{ name: string; desc: string; url: string }> = [
-  { name: 'e-packager', desc: '易语言 .e/.ec 解包 / 回包工具（MIT · aiqinxuancai）', url: 'https://github.com/aiqinxuancai/e-packager' },
+  { name: 'e-packager', desc: 'v1.2.30 · 易语言 .e/.ec 解包 / 回包工具（MIT · aiqinxuancai）', url: 'https://github.com/aiqinxuancai/e-packager' },
   { name: 'EProjectFile', desc: '易语言项目文件读写库（公共领域 · QIQI/OpenEpl）', url: 'https://github.com/OpenEpl/EProjectFile' },
 ]
 

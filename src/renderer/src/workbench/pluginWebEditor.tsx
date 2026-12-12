@@ -79,8 +79,9 @@ export default function PluginWebEditor({ editor, uri, label, language, text, th
         latest.current.onChange(data.text)
       }
     }
-    window.addEventListener('message', handler)
-    return () => window.removeEventListener('message', handler)
+    const host = frameRef.current?.ownerDocument.defaultView ?? window
+    host.addEventListener('message', handler)
+    return () => host.removeEventListener('message', handler)
   }, [sendOpen])
 
   // 换了文档：重新发送 editor/open

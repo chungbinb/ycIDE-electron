@@ -9,7 +9,19 @@ export type NativeValue =
   | { kind: 'unary'; operator: '-' | '!'; operand: NativeValue }
   | { kind: 'binary'; operator: ArithmeticOperator | ComparisonOperator | '&&' | '||'; left: NativeValue; right: NativeValue }
 
+export type RealExpression =
+  | { kind: 'constant'; value: number }
+  | { kind: 'parse'; control: number }
+  | { kind: 'math'; operation: 'sqrt' | 'sin' | 'cos' | 'tan' | 'atan' | 'log' | 'exp'; arg: RealExpression }
+  | { kind: 'operation'; operator: '+' | '-' | '*' | '/' | 'pow'; left: RealExpression; right: RealExpression }
+
+export type ControlText =
+  | { kind: 'text'; value: string }
+  | { kind: 'copy'; control: number }
+  | { kind: 'format'; expression: RealExpression }
+
 export type NativeStatement =
+  | { kind: 'setText'; control: number; text: ControlText }
   | { kind: 'store'; slot: number; value: NativeValue }
   | { kind: 'call'; name: string }
   | { kind: 'trace'; values: Array<{ type: ScalarType; value: NativeValue }> }

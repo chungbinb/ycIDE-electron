@@ -74,7 +74,7 @@ test.describe('theme baseline validation', () => {
 
     const relaunched = await launchElectronApp(appRoot)
     try {
-      // repair_required 警告自动打开主题管理器弹窗，并在输出面板提示回退信息。
+      // repair_required 警告自动打开主题配置标签，并在输出面板提示回退信息。
       const manager = await waitForThemeManagerPage(relaunched)
       await expect(manager.locator('.theme-manager-dialog')).toBeVisible()
       await expect(relaunched.window.locator('.output-panel')).toContainText('已回退到默认深色主题')

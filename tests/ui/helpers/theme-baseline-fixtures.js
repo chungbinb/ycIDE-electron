@@ -52,7 +52,7 @@ async function chooseThemeFromTitlebar(window, themeId) {
   await switchThemeFromMenu(window, themeId)
 }
 
-// repair_required 警告会自动打开主题管理器弹窗，等待其出现。
+// repair_required 警告会自动打开主题配置标签，等待其出现。
 async function waitForThemeManagerPage(app, timeout = 15000) {
   let page = null
   await expect.poll(async () => {

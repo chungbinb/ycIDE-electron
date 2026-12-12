@@ -159,7 +159,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
     if (!response.ok) {
       return { ok: false, logs, error: response.error || 'Agent 执行失败。' }
     }
-    messages.push({ role: 'assistant', content: response.message || '', tool_calls: response.toolCalls })
+    messages.push({ role: 'assistant', content: response.message || '', tool_calls: response.toolCalls, reasoning_content: response.reasoningContent })
 
     const toolCalls = Array.isArray(response.toolCalls) ? response.toolCalls : []
     if (toolCalls.length === 0) {

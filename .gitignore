@@ -5,6 +5,7 @@ dist/
 .DS_Store
 Thumbs.db
 .ycide-session.json
+.ycide-ai-chat.json
 第三方相关文件/
 第三行相关文件/
 .vs/
@@ -30,6 +31,8 @@ resources/Visual Studio 2022 Image Library/
 
 # Compiler toolchains are local assets and should not be versioned
 compiler/
+# e-packager 的 compiler 目录包含上游 C++ 源码
+!/e-packager/src/compiler/
 /tests/fixtures/native-compiler/build/
 /tests/fixtures/native-window/build/
 

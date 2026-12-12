@@ -1,4 +1,8 @@
 ﻿#include "EFolderCodec.h"
+#include "SourceTextCodec.h"
+#include "LongTextConstantCodec.h"
+#include "SourceCallBindingCodec.h"
+#include "SourceIdentityCodec.h"
 
 #include <Windows.h>
 
@@ -14,12 +18,13 @@
 #include "..\thirdparty\json.hpp"
 #include "BundlePathUtils.h"
 #include "PathHelper.h"
+#include "ProjectSystemInfoCodec.h"
 
 namespace e2txt {
 
 namespace {
 
-constexpr std::int32_t kBundleDirectoryFormatVersion = 3;
+constexpr std::int32_t kBundleDirectoryFormatVersion = 8;
 
 using json = nlohmann::json;
 
@@ -203,11 +208,11 @@ bool ReadUtf8TextFile(const std::filesystem::path& path, std::string& outText)
 	}
 
 	size_t offset = 0;
-	if (bytes.size() >= 3 &&
-		bytes[0] == kUtf8Bom[0] &&
-		bytes[1] == kUtf8Bom[1] &&
-		bytes[2] == kUtf8Bom[2]) {
-		offset = 3;
+	while (bytes.size() - offset >= 3 &&
+		bytes[offset] == kUtf8Bom[0] &&
+		bytes[offset + 1] == kUtf8Bom[1] &&
+		bytes[offset + 2] == kUtf8Bom[2]) {
+		offset += 3;
 	}
 	outText.assign(reinterpret_cast<const char*>(bytes.data() + offset), bytes.size() - offset);
 	return true;
@@ -381,14 +386,26 @@ json ResourceMetaToJson(const BundleBinaryResource& resource)
 
 json NativeMethodSnapshotToJson(const BundleNativeMethodSnapshot& snapshot)
 {
+	json retired = json::array();
+	for (const auto& item : snapshot.identityReferences)
+		retired.push_back({ { "id", item.id }, { "name", LocalToUtf8Text(item.name) },
+			{ "kind", item.kind }, { "ownerType", item.ownerType }, { "type", item.type }, { "library", item.library } });
+	json unresolved = json::array();
+	for (const auto& item : snapshot.unresolvedVariables)
+		unresolved.push_back({ { "id", item.id }, { "name", LocalToUtf8Text(item.name) } });
 	return json{
+		{ "unresolvedVariables", std::move(unresolved) },
+		{ "identityReferences", std::move(retired) },
+		{ "returnType", snapshot.returnType },
 		{ "name", LocalToUtf8Text(snapshot.name) },
 		{ "textDigest", snapshot.textDigest },
 		{ "id", snapshot.id },
 		{ "memoryAddress", snapshot.memoryAddress },
 		{ "attr", snapshot.attr },
 		{ "paramIds", snapshot.paramIds },
+		{ "paramTypes", snapshot.paramTypes },
 		{ "localIds", snapshot.localIds },
+		{ "localTypes", snapshot.localTypes },
 		{ "lineOffset", EncodeBase64(snapshot.lineOffset) },
 		{ "blockOffset", EncodeBase64(snapshot.blockOffset) },
 		{ "methodReference", EncodeBase64(snapshot.methodReference) },
@@ -425,6 +442,7 @@ json NativeGlobalSnapshotToJson(const BundleNativeGlobalSnapshot& snapshot)
 		{ "name", LocalToUtf8Text(snapshot.name) },
 		{ "textDigest", snapshot.textDigest },
 		{ "id", snapshot.id },
+		{ "dataType", snapshot.dataType },
 	};
 }
 
@@ -435,18 +453,22 @@ json NativeDllSnapshotToJson(const BundleNativeDllSnapshot& snapshot)
 		{ "textDigest", snapshot.textDigest },
 		{ "id", snapshot.id },
 		{ "memoryAddress", snapshot.memoryAddress },
+		{ "returnType", snapshot.returnType },
 		{ "paramIds", snapshot.paramIds },
+		{ "paramTypes", snapshot.paramTypes },
 	};
 }
 
 json NativeStructSnapshotToJson(const BundleNativeStructSnapshot& snapshot)
 {
 	return json{
+		{ "symbolName", LocalToUtf8Text(snapshot.symbolName) },
 		{ "name", LocalToUtf8Text(snapshot.name) },
 		{ "textDigest", snapshot.textDigest },
 		{ "id", snapshot.id },
 		{ "memoryAddress", snapshot.memoryAddress },
 		{ "memberIds", snapshot.memberIds },
+		{ "memberTypes", snapshot.memberTypes },
 	};
 }
 
@@ -475,6 +497,7 @@ json NativeSourceSnapshotToJson(const BundleNativeSourceFileSnapshot& snapshot)
 		{ "formId", snapshot.formId },
 		{ "baseClass", snapshot.baseClass },
 		{ "classVarIds", snapshot.classVarIds },
+		{ "classVarTypes", snapshot.classVarTypes },
 		{ "methods", std::move(methods) },
 	};
 }
@@ -543,6 +566,13 @@ std::int64_t ReadResourceOrder(const json& item, const std::int64_t fallbackOrde
 BundleNativeMethodSnapshot NativeMethodSnapshotFromJson(const json& item)
 {
 	BundleNativeMethodSnapshot snapshot;
+	snapshot.returnType = item.value("returnType", 0);
+	for (const auto& value : item.value("identityReferences", json::array()))
+		snapshot.identityReferences.push_back({ value.at("id").get<std::int32_t>(),
+			Utf8ToLocalText(value.at("name").get<std::string>()), value.at("kind").get<std::string>(),
+			value.value("ownerType", 0), value.value("type", 0), value.value<std::int16_t>("library", -2) });
+	for (const auto& value : item.value("unresolvedVariables", json::array()))
+		snapshot.unresolvedVariables.push_back({ value.at("id").get<std::int32_t>(), Utf8ToLocalText(value.at("name").get<std::string>()) });
 	snapshot.name = Utf8ToLocalText(item.value("name", ""));
 	snapshot.textDigest = item.value("textDigest", "");
 	snapshot.id = item.value("id", 0);
@@ -555,10 +585,24 @@ BundleNativeMethodSnapshot NativeMethodSnapshotFromJson(const json& item)
 			}
 		}
 	}
+	if (const auto it = item.find("paramTypes"); it != item.end() && it->is_array()) {
+		for (const auto& value : *it) {
+			if (value.is_number_integer()) {
+				snapshot.paramTypes.push_back(value.get<std::int32_t>());
+			}
+		}
+	}
 	if (const auto it = item.find("localIds"); it != item.end() && it->is_array()) {
 		for (const auto& value : *it) {
 			if (value.is_number_integer()) {
 				snapshot.localIds.push_back(value.get<std::int32_t>());
+			}
+		}
+	}
+	if (const auto it = item.find("localTypes"); it != item.end() && it->is_array()) {
+		for (const auto& value : *it) {
+			if (value.is_number_integer()) {
+				snapshot.localTypes.push_back(value.get<std::int32_t>());
 			}
 		}
 	}
@@ -600,6 +644,7 @@ BundleNativeGlobalSnapshot NativeGlobalSnapshotFromJson(const json& item)
 	snapshot.name = Utf8ToLocalText(item.value("name", ""));
 	snapshot.textDigest = item.value("textDigest", "");
 	snapshot.id = item.value("id", 0);
+	snapshot.dataType = item.value("dataType", 0);
 	return snapshot;
 }
 
@@ -610,10 +655,18 @@ BundleNativeDllSnapshot NativeDllSnapshotFromJson(const json& item)
 	snapshot.textDigest = item.value("textDigest", "");
 	snapshot.id = item.value("id", 0);
 	snapshot.memoryAddress = item.value("memoryAddress", 0);
+	snapshot.returnType = item.value("returnType", 0);
 	if (const auto it = item.find("paramIds"); it != item.end() && it->is_array()) {
 		for (const auto& value : *it) {
 			if (value.is_number_integer()) {
 				snapshot.paramIds.push_back(value.get<std::int32_t>());
+			}
+		}
+	}
+	if (const auto it = item.find("paramTypes"); it != item.end() && it->is_array()) {
+		for (const auto& value : *it) {
+			if (value.is_number_integer()) {
+				snapshot.paramTypes.push_back(value.get<std::int32_t>());
 			}
 		}
 	}
@@ -623,6 +676,7 @@ BundleNativeDllSnapshot NativeDllSnapshotFromJson(const json& item)
 BundleNativeStructSnapshot NativeStructSnapshotFromJson(const json& item)
 {
 	BundleNativeStructSnapshot snapshot;
+	snapshot.symbolName = Utf8ToLocalText(item.value("symbolName", ""));
 	snapshot.name = Utf8ToLocalText(item.value("name", ""));
 	snapshot.textDigest = item.value("textDigest", "");
 	snapshot.id = item.value("id", 0);
@@ -631,6 +685,13 @@ BundleNativeStructSnapshot NativeStructSnapshotFromJson(const json& item)
 		for (const auto& value : *it) {
 			if (value.is_number_integer()) {
 				snapshot.memberIds.push_back(value.get<std::int32_t>());
+			}
+		}
+	}
+	if (const auto it = item.find("memberTypes"); it != item.end() && it->is_array()) {
+		for (const auto& value : *it) {
+			if (value.is_number_integer()) {
+				snapshot.memberTypes.push_back(value.get<std::int32_t>());
 			}
 		}
 	}
@@ -661,6 +722,13 @@ BundleNativeSourceFileSnapshot NativeSourceSnapshotFromJson(const json& item)
 		for (const auto& value : *it) {
 			if (value.is_number_integer()) {
 				snapshot.classVarIds.push_back(value.get<std::int32_t>());
+			}
+		}
+	}
+	if (const auto it = item.find("classVarTypes"); it != item.end() && it->is_array()) {
+		for (const auto& value : *it) {
+			if (value.is_number_integer()) {
+				snapshot.classVarTypes.push_back(value.get<std::int32_t>());
 			}
 		}
 	}
@@ -822,6 +890,91 @@ std::string NormalizeRelativePathKey(const std::filesystem::path& path)
 std::string NormalizeRelativePathKey(const std::string& pathText)
 {
 	return NormalizeRelativePathKey(std::filesystem::path(pathText));
+}
+
+// 只认领旧清单中的源码和窗口文件，不扫描删除用户自行新增的文件。
+bool ReadPreviousSourcePaths(
+	const std::filesystem::path& root,
+	std::vector<std::filesystem::path>& paths,
+	std::string* outError)
+{
+	for (const auto& metaPath : { GetMetaJsonPath(root), GetLegacyMetaJsonPath(root) }) {
+		std::error_code ec;
+		const bool exists = std::filesystem::exists(metaPath, ec);
+		if (!ec && !exists) continue;
+		json meta;
+		if (ec || !ReadJsonFile(metaPath, meta) || !meta.is_object()) {
+			if (outError) *outError = "read_previous_meta_json_failed";
+			return false;
+		}
+		for (const auto* field : { "sourceFiles", "formFiles" }) {
+			const auto entries = meta.find(field);
+			if (entries == meta.end()) continue;
+			if (!entries->is_array()) {
+				if (outError) *outError = "invalid_previous_source_files";
+				return false;
+			}
+			for (const auto& item : *entries) {
+				const auto value = item.find("relativePath");
+				if (!item.is_object() || value == item.end() || !value->is_string()) {
+					if (outError) *outError = "invalid_previous_source_path";
+					return false;
+				}
+				const std::filesystem::path relative = Utf8PathToPath(value->get<std::string>());
+				bool safe = !relative.empty() && !relative.has_root_path();
+				for (const auto& part : relative) {
+					if (part == ".." || part.native().find(L':') != std::wstring::npos) safe = false;
+				}
+				const auto normalized = relative.lexically_normal();
+				const auto key = NormalizeRelativePathKey(normalized);
+				const auto extension = ToLowerAscii(normalized.extension().string());
+				if (!safe || !key.starts_with("src/") || (extension != ".txt" && extension != ".xml")) {
+					if (outError) *outError = "invalid_previous_source_path";
+					return false;
+				}
+				paths.push_back(normalized);
+			}
+		}
+		return true;
+	}
+	return true;
+}
+
+bool RemoveObsoleteSourceFiles(
+	const std::filesystem::path& root,
+	const std::vector<std::filesystem::path>& previousPaths,
+	const std::unordered_set<std::string>& writtenPaths,
+	std::string* outError)
+{
+	for (const auto& relative : previousPaths) {
+		if (writtenPaths.contains(NormalizeRelativePathKey(relative))) continue;
+		// 不沿符号链接或目录联接删除工作区外的文件，也不递归删除目录。
+		auto target = root;
+		bool missing = false;
+		for (const auto& part : relative) {
+			target /= part;
+			const DWORD attributes = GetFileAttributesW(target.c_str());
+			if (attributes == INVALID_FILE_ATTRIBUTES) {
+				const DWORD error = GetLastError();
+				if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) {
+					missing = true;
+					break;
+				}
+			}
+			if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+				if (outError) *outError = "inspect_obsolete_source_file_failed: " + PathToUtf8(target);
+				return false;
+			}
+		}
+		if (missing) continue;
+		std::error_code ec;
+		if (!std::filesystem::is_regular_file(target, ec) || ec ||
+			!std::filesystem::remove(target, ec) || ec) {
+			if (outError) *outError = "remove_obsolete_source_file_failed: " + PathToUtf8(target);
+			return false;
+		}
+	}
+	return true;
 }
 
 bool AppendUniqueKey(std::vector<std::string>& keys, const std::string& key)
@@ -1268,6 +1421,9 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 		return false;
 	}
 
+	std::vector<std::filesystem::path> previousSourcePaths;
+	if (!ReadPreviousSourcePaths(root, previousSourcePaths, outError)) return false;
+
 	std::unordered_set<std::string> usedRelativePaths;
 	ReserveBundleRelativePaths(usedRelativePaths);
 
@@ -1288,9 +1444,31 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 	std::error_code legacyRemoveEc;
 	std::filesystem::remove(GetLegacyProjectModuleJsonPath(root), legacyRemoveEc);
 
+	std::string displayedConstants;
+	std::vector<source_text::LongTextConstant> longTexts;
+	source_text::RenderLongTextConstants(bundle.constantText, displayedConstants, longTexts);
+	json textIndex = {{"formatVersion", 1}, {"constants", json::array()}};
+	for (size_t index = 0; index < longTexts.size(); ++index) {
+		const auto& item = longTexts[index];
+		std::string identity = "new-" + std::to_string(index);
+		for (const auto& snapshot : bundle.nativeConstantSnapshots)
+			if (snapshot.name == item.name && snapshot.id != 0) { identity = std::to_string(snapshot.id); break; }
+		const auto relative = "text/constant-" + identity + ".txt";
+		if (!WriteUtf8TextFileBom(root / relative, LocalToUtf8Text(item.value))) {
+			if (outError) *outError = "write_long_text_constant_failed: " + LocalToUtf8Text(item.name);
+			return false;
+		}
+		textIndex["constants"].push_back({{"name", LocalToUtf8Text(item.name)}, {"relativePath", relative},
+			{"displayLength", item.value.size()}});
+	}
+	if (!WriteUtf8TextFileBom(root / "text" / "list.json", NormalizeCrLf(DumpJson(textIndex)))) {
+		if (outError) *outError = "write_long_text_index_failed";
+		return false;
+	}
+
 	if (!WriteLocalTextFileUtf8Bom(root / "src" / ".数据类型.txt", bundle.dataTypeText) ||
 		!WriteLocalTextFileUtf8Bom(root / "src" / ".DLL声明.txt", bundle.dllDeclareText) ||
-		!WriteLocalTextFileUtf8Bom(root / "src" / ".常量.txt", bundle.constantText) ||
+		!WriteLocalTextFileUtf8Bom(root / "src" / ".常量.txt", displayedConstants) ||
 		!WriteLocalTextFileUtf8Bom(root / "src" / ".全局变量.txt", bundle.globalText)) {
 		if (outError != nullptr) {
 			*outError = "write_fixed_text_failed";
@@ -1300,7 +1478,16 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 
 	json metaJson;
 	metaJson["formatVersion"] = kBundleDirectoryFormatVersion;
+	metaJson["programTextFormat"] = "ide-literals-v1";
+	metaJson["constantTextFormat"] = "ide-long-text-v1";
+	metaJson["programCallFormat"] = "provenance-v1";
+	json callBindings = {{"formatVersion", 1}, {"pages", json::object()}};
+	json identityBindings = {{"formatVersion", 1}, {"pages", json::object()}};
+	metaJson["programIdentityFormat"] = "native-views-v1";
 	metaJson["sourceFileKind"] = SourceFileKindToText(bundle.sourceFileKind);
+	metaJson["projectSubsystem"] = ProjectSubsystemToText(bundle.projectSubsystem);
+	if (bundle.systemInfo) metaJson["systemInfo"] = ProjectSystemInfoToJson(*bundle.systemInfo);
+	metaJson["nativeBundleDigestVersion"] = 2;
 	metaJson["projectNameStored"] = bundle.projectNameStored;
 	metaJson["sourceFiles"] = json::array();
 	metaJson["formFiles"] = json::array();
@@ -1318,6 +1505,8 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 	persistedBundle.projectName = bundle.projectName;
 	persistedBundle.projectNameStored = bundle.projectNameStored;
 	persistedBundle.versionText = bundle.versionText;
+	persistedBundle.projectSubsystem = bundle.projectSubsystem;
+	persistedBundle.systemInfo = bundle.systemInfo;
 	persistedBundle.bundleFormatVersion = kBundleDirectoryFormatVersion;
 	persistedBundle.dependencies = bundle.dependencies;
 	persistedBundle.dataTypeText = NormalizeCrLf(bundle.dataTypeText);
@@ -1337,15 +1526,38 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 	for (auto file : bundle.sourceFiles) {
 		const std::string desiredRelativePath = NormalizeSourceRelativePathForWrite(file);
 		file.relativePath = MakeUniqueRelativePath(desiredRelativePath, usedRelativePaths);
-		if (!WriteLocalTextFileUtf8Bom(root / file.relativePath, file.content)) {
-			if (outError != nullptr) {
-				*outError = "write_source_file_failed";
-			}
+		std::string displayed;
+		std::string bareCalls;
+		const bool hasBindings = source_text::RenderCallBindings(file.content, bareCalls);
+		std::string identityDisplay = bareCalls;
+		if (!file.identityDisplay.empty()) source_text::RenderCallBindings(file.identityDisplay, identityDisplay);
+		const bool hasIdentityBindings = identityDisplay != bareCalls;
+		if (hasIdentityBindings) identityBindings["pages"][LocalToUtf8Text(file.key)] = {
+			{ "canonical", LocalToUtf8Text(bareCalls) }, { "displayed", LocalToUtf8Text(identityDisplay) } };
+		const bool nativeLiterals = source_text::RenderIdeProgram(identityDisplay, displayed);
+		const auto outputText = nativeLiterals ? displayed : NormalizeCrLf(identityDisplay);
+		if (hasBindings) callBindings["pages"][LocalToUtf8Text(file.key)] = LocalToUtf8Text(file.content);
+		// 源码换行使用 CRLF；字面量中的 LF/CR 字节不可被整文件规范化改变。
+		if (!WriteUtf8TextFileBom(root / file.relativePath, LocalToUtf8Text(outputText))) {
+			if (outError != nullptr) *outError = "write_source_file_failed";
 			return false;
 		}
 		file.content = NormalizeCrLf(file.content);
-		metaJson["sourceFiles"].push_back(FileMetaToJson(file));
+		auto metadata = FileMetaToJson(file);
+		metadata["literalFormat"] = nativeLiterals ? "ide" : "legacy";
+		metadata["callBindings"] = hasBindings;
+		metadata["identityBindings"] = hasIdentityBindings;
+		metaJson["sourceFiles"].push_back(std::move(metadata));
 		persistedBundle.sourceFiles.push_back(file);
+	}
+
+	if (!WriteUtf8TextFileBom(root / "project" / ".source_identity.json", NormalizeCrLf(DumpJson(identityBindings)))) {
+		if (outError) *outError = "write_source_identity_failed";
+		return false;
+	}
+	if (!WriteUtf8TextFileBom(root / "project" / ".call_bindings.json", NormalizeCrLf(DumpJson(callBindings)))) {
+		if (outError) *outError = "write_call_bindings_failed";
+		return false;
 	}
 
 	for (auto file : bundle.formFiles) {
@@ -1401,7 +1613,7 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 		std::filesystem::remove(GetNativeSourceMapPath(root), removeEc);
 	}
 
-	if (!bundle.nativeGlobalSnapshots.empty() ||
+	if (bundle.nativeProgramHeader.has_value() || !bundle.nativeGlobalSnapshots.empty() ||
 		!bundle.nativeStructSnapshots.empty() ||
 		!bundle.nativeDllSnapshots.empty() ||
 		!bundle.nativeConstantSnapshots.empty()) {
@@ -1466,14 +1678,14 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 		persistedBundle.resources.push_back(resource);
 	}
 
-	metaJson["nativeBundleDigest"] = LocalToUtf8Text(ComputeBundleDigest(persistedBundle));
-
-	if (!WriteUtf8TextFileBom(GetMetaJsonPath(root), NormalizeCrLf(DumpJson(metaJson)))) {
-		if (outError != nullptr) {
-			*outError = "write_meta_json_failed";
-		}
-		return false;
-	}
+	// 只有输入仍匹配原生快照，才可把摘要迁移到规范化后的目录表示。
+	// update 不会重建原生字节，不能替已修改的源码重新签发快照摘要。
+	const bool sourceMatchesNativeSnapshot =
+		!bundle.nativeSourceBytes.empty() && !bundle.nativeBundleDigest.empty() &&
+		ComputeBundleDigest(bundle) == bundle.nativeBundleDigest;
+	metaJson["nativeBundleDigest"] = sourceMatchesNativeSnapshot
+		? LocalToUtf8Text(ComputeBundleDigest(persistedBundle))
+		: std::string();
 
 	if (!WriteUtf8TextFileBom(root / "image" / "list.json", NormalizeCrLf(DumpJson(imageList))) ||
 		!WriteUtf8TextFileBom(root / "audio" / "list.json", NormalizeCrLf(DumpJson(audioList)))) {
@@ -1495,6 +1707,16 @@ bool BundleDirectoryCodec::WriteBundle(const ProjectBundle& bundle, const std::s
 		std::error_code removeEc;
 		std::filesystem::remove(root / "header" / "header.txt", removeEc);
 		std::filesystem::remove(root / "header", removeEc);
+	}
+
+	// 清理成功后再发布新清单，失败时保留旧文件归属以便重试。
+	if (!RemoveObsoleteSourceFiles(root, previousSourcePaths, usedRelativePaths, outError)) return false;
+
+	if (!WriteUtf8TextFileBom(GetMetaJsonPath(root), NormalizeCrLf(DumpJson(metaJson)))) {
+		if (outError != nullptr) {
+			*outError = "write_meta_json_failed";
+		}
+		return false;
 	}
 
 	return true;
@@ -1540,7 +1762,16 @@ bool BundleDirectoryCodec::ReadBundle(const std::string& inputDir, ProjectBundle
 	bundle.sourcePath = moduleJson.value("sourcePath", std::string());
 	bundle.sourceFileKind = ResolveBundleSourceFileKind(metaJson, moduleJson.value("sourcePath", std::string()));
 	bundle.bundleFormatVersion = metaJson.value("formatVersion", 0);
+	const std::string programTextFormat = metaJson.value("programTextFormat", "legacy");
+	if (bundle.bundleFormatVersion > kBundleDirectoryFormatVersion ||
+		(programTextFormat != "legacy" && programTextFormat != "ide-literals-v1")) {
+		if (outError != nullptr) *outError = "unsupported_program_text_format";
+		return false;
+	}
 	bundle.projectNameStored = metaJson.value("projectNameStored", true);
+	if (const auto it = metaJson.find("projectSubsystem"); it != metaJson.end() && it->is_string()) {
+		bundle.projectSubsystem = ProjectSubsystemFromText(it->get<std::string>());
+	}
 	if (const auto it = moduleJson.find("dependencies"); it != moduleJson.end() && it->is_array()) {
 		for (const auto& dependencyItem : *it) {
 			Dependency dependency = DependencyFromJson(dependencyItem);
@@ -1617,6 +1848,22 @@ bool BundleDirectoryCodec::ReadBundle(const std::string& inputDir, ProjectBundle
 		bundle.nativeBundleDigest = Utf8ToLocalText(it->get<std::string>());
 	}
 	(void)ReadFileBytes(GetNativeSourceSnapshotPath(root), bundle.nativeSourceBytes);
+	std::optional<ProjectSystemInfo> originalSystemInfo;
+	const auto systemInfoIt = metaJson.find("systemInfo");
+	const bool legacyDigest = !metaJson.contains("nativeBundleDigestVersion");
+	if (!bundle.nativeSourceBytes.empty() && (systemInfoIt == metaJson.end() || legacyDigest)) {
+		if (!ExtractProjectSystemInfo(bundle.nativeSourceBytes, originalSystemInfo, outError)) return false;
+	}
+	if (systemInfoIt != metaJson.end()) {
+		ProjectSystemInfo info;
+		if (!ProjectSystemInfoFromJson(*systemInfoIt, info, outError)) return false;
+		bundle.systemInfo = std::move(info);
+	}
+	else {
+		// 旧目录缺少系统信息字段时，从已保存的原生文件升级，不能猜成控制台。
+		bundle.systemInfo = originalSystemInfo;
+	}
+
 	json nativeSourceMapJson;
 	if (ReadJsonFile(GetNativeSourceMapPath(root), nativeSourceMapJson) && nativeSourceMapJson.is_array()) {
 		for (const auto& item : nativeSourceMapJson) {
@@ -1708,6 +1955,175 @@ bool BundleDirectoryCodec::ReadBundle(const std::string& inputDir, ProjectBundle
 		return false;
 	}
 
+	if (programTextFormat == "ide-literals-v1") {
+		std::unordered_set<std::string> legacyPages;
+		for (const auto& item : metaJson.value("sourceFiles", json::array())) {
+			const auto format = item.value("literalFormat", "ide");
+			if (format != "ide" && format != "legacy") {
+				if (outError != nullptr) *outError = "unsupported_page_literal_format";
+				return false;
+			}
+			if (format == "legacy") legacyPages.insert(Utf8ToLocalText(item.value("relativePath", "")));
+		}
+		for (auto& file : bundle.sourceFiles) {
+			if (legacyPages.contains(file.relativePath)) continue;
+			file.displayedContent = file.content;
+			auto parsed = source_text::ParseIdeProgram(file.content);
+			file.content = std::move(parsed.canonical);
+			file.sourceLines = std::move(parsed.sourceLines);
+		}
+	}
+
+
+	const auto identityFormat = metaJson.value("programIdentityFormat", "legacy");
+	if ((bundle.bundleFormatVersion >= 7 && identityFormat != "native-views-v1") ||
+		(identityFormat != "legacy" && identityFormat != "native-views-v1")) {
+		if (outError) *outError = "unsupported_program_identity_format";
+		return false;
+	}
+	if (identityFormat == "native-views-v1") {
+		json identities;
+		if (!ReadJsonFile(root / "project" / ".source_identity.json", identities) ||
+			!identities.is_object() || identities.value("formatVersion", 0) != 1 ||
+			!identities.contains("pages") || !identities["pages"].is_object()) {
+			if (outError) *outError = "read_source_identity_failed";
+			return false;
+		}
+		for (const auto& item : metaJson.value("sourceFiles", json::array())) {
+			if (!item.contains("identityBindings") || !item["identityBindings"].is_boolean() ||
+				item.value("identityBindings", false) != identities["pages"].contains(item.value("key", ""))) {
+				if (outError) *outError = "inconsistent_source_identity";
+				return false;
+			}
+		}
+		for (auto& file : bundle.sourceFiles) {
+			const auto key = LocalToUtf8Text(file.key);
+			std::string origin, display;
+			if (identities["pages"].contains(key)) {
+				const auto& entry = identities["pages"][key];
+				if (!entry.is_object() || !entry.contains("canonical") || !entry["canonical"].is_string() ||
+					!entry.contains("displayed") || !entry["displayed"].is_string()) {
+					if (outError) *outError = "invalid_source_identity_page:" + file.relativePath;
+					return false;
+				}
+				origin = Utf8ToLocalText(entry["canonical"].get<std::string>());
+				display = Utf8ToLocalText(entry["displayed"].get<std::string>());
+			}
+			// 更新依赖/资源时继续输出用户当前的显示视图，不能回退到内部别名。
+			file.identityDisplay = file.content;
+			std::string restored, identityError;
+			if (!source_text::RestoreIdentityProgram(origin, display, file.content, restored, identityError)) {
+				if (outError) *outError = file.relativePath + ":" + identityError;
+				return false;
+			}
+			file.content = std::move(restored);
+		}
+	}
+	const auto programCallFormat = metaJson.value("programCallFormat", "legacy");
+	if ((bundle.bundleFormatVersion >= 6 && programCallFormat != "provenance-v1") ||
+		(programCallFormat != "legacy" && programCallFormat != "provenance-v1")) {
+		if (outError) *outError = "unsupported_program_call_format";
+		return false;
+	}
+	if (programCallFormat == "provenance-v1") {
+		json bindings;
+		if (!ReadJsonFile(root / "project" / ".call_bindings.json", bindings) ||
+			!bindings.is_object() || bindings.value("formatVersion", 0) != 1 ||
+			!bindings.contains("pages") || !bindings["pages"].is_object()) {
+			if (outError) *outError = "read_call_bindings_failed";
+			return false;
+		}
+		std::unordered_set<std::string> boundPages;
+		for (const auto& item : metaJson.value("sourceFiles", json::array())) {
+			if (!item.contains("callBindings") || !item["callBindings"].is_boolean()) {
+				if (outError) *outError = "missing_page_call_binding_marker";
+				return false;
+			}
+			const auto key = item.value("key", "");
+			if (item.value("callBindings", false) != bindings["pages"].contains(key)) {
+				if (outError) *outError = "inconsistent_page_call_bindings";
+				return false;
+			}
+			if (item.value("callBindings", false)) boundPages.insert(Utf8ToLocalText(key));
+		}
+		for (auto& file : bundle.sourceFiles) {
+			if (!boundPages.contains(file.key)) continue;
+			const auto& value = bindings["pages"][LocalToUtf8Text(file.key)];
+			std::string canonical, error;
+			if (!value.is_string() || !source_text::RestoreCallBindings(
+				Utf8ToLocalText(value.get<std::string>()), file.content, canonical, error)) {
+				if (outError) *outError = file.relativePath + ":" + error;
+				return false;
+			}
+			file.content = std::move(canonical);
+		}
+	}
+
+	std::string displayedConstants = bundle.constantText;
+	const auto constantTextFormat = metaJson.value("constantTextFormat", "legacy");
+	if (constantTextFormat != "legacy" && constantTextFormat != "ide-long-text-v1") {
+		if (outError) *outError = "unsupported_constant_text_format";
+		return false;
+	}
+	if (constantTextFormat == "ide-long-text-v1") {
+		if (!ReadTextFileUtf8ToLocal(root / "src" / ".常量.txt", displayedConstants)) {
+			if (outError) *outError = "read_constant_text_failed";
+			return false;
+		}
+		json textIndex;
+		if (!ReadJsonFile(root / "text" / "list.json", textIndex) ||
+			!textIndex.is_object() || textIndex.value("formatVersion", 0) != 1 ||
+			!textIndex.contains("constants") || !textIndex["constants"].is_array()) {
+			if (outError) *outError = "invalid_long_text_index";
+			return false;
+		}
+		std::unordered_map<std::string, json> entries;
+		for (const auto& item : textIndex["constants"]) {
+			if (!item.is_object() || !item.contains("name") || !item["name"].is_string() ||
+				!item.contains("relativePath") || !item["relativePath"].is_string() ||
+				!item.contains("displayLength") || !item["displayLength"].is_number_unsigned() ||
+				!entries.emplace(Utf8ToLocalText(item["name"].get<std::string>()), item).second) {
+				if (outError) *outError = "invalid_long_text_entry";
+				return false;
+			}
+		}
+		std::string canonical, error;
+		const auto read = [&](const std::string& name, const std::string& placeholder,
+			std::string& value, std::string& detail) {
+			const auto entry = entries.find(name);
+			if (entry == entries.end()) { detail = "long_text_content_missing: " + LocalToUtf8Text(name); return false; }
+			const auto& item = entry->second;
+			if (placeholder != "<文本长度: " + std::to_string(item["displayLength"].get<size_t>()) + ">") {
+				detail = "long_text_length_is_display_only: " + LocalToUtf8Text(name); return false;
+			}
+			const auto path = Utf8PathToPath(item["relativePath"].get<std::string>());
+			if (path.has_root_path() || path.parent_path() != std::filesystem::path("text") ||
+				path.filename() == "." || path.filename() == ".." || path.extension() != ".txt") {
+				detail = "invalid_long_text_path"; return false;
+			}
+			if (!ReadTextFileUtf8ToLocal(root / path, value)) {
+				detail = "read_long_text_constant_failed: " + LocalToUtf8Text(name); return false;
+			}
+			return true;
+		};
+		if (!source_text::RestoreLongTextConstants(bundle.constantText, read, canonical, error)) {
+			if (outError) *outError = error;
+			return false;
+		}
+		bundle.constantText = std::move(canonical);
+	}
+
+	// 旧摘要只有在原有可见内容和系统信息都未改变时，才允许迁移。
+	const bool migrateDigest = legacyDigest && !bundle.nativeBundleDigest.empty() &&
+		bundle.systemInfo == originalSystemInfo &&
+		ComputeLegacyBundleDigest(bundle) == bundle.nativeBundleDigest;
+	if (!metaJson.contains("projectSubsystem") && bundle.systemInfo) {
+		bundle.projectSubsystem = GetProjectSubsystem(*bundle.systemInfo);
+	}
+	ProjectSystemInfo resolvedInfo;
+	if (!ResolveProjectSystemInfo(bundle.systemInfo, bundle.projectSubsystem, resolvedInfo, outError)) return false;
+	if (bundle.systemInfo) bundle.systemInfo = std::move(resolvedInfo);
+	if (migrateDigest) bundle.nativeBundleDigest = ComputeBundleDigest(bundle);
 	outBundle = std::move(bundle);
 	return true;
 }

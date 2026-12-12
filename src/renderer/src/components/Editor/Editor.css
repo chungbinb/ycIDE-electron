@@ -167,6 +167,56 @@
   flex-shrink: 0;
   transition: color 0.1s;
 }
+.editor-tab-dragging {
+  opacity: 0.38;
+  cursor: grabbing;
+}
+
+.editor-tab-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: var(--font-size) var(--font-family);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 25%);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  transition: border-color 100ms, box-shadow 100ms;
+  animation: editor-tab-lift 110ms ease-out;
+}
+
+.editor-tab-preview.ready {
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+}
+
+.editor-tab-preview.ready::after {
+  content: '松开以分离';
+  padding-left: 8px;
+  border-left: 1px solid var(--border-color);
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+@keyframes editor-tab-lift {
+  from { opacity: 0.5; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-tab-preview { animation: none; transition: none; }
+}
+
 .editor-tab.active {
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -356,4 +406,38 @@
   border: 1px solid currentColor;
   border-radius: 4px;
   line-height: 1.2;
+}
+
+body.editor-floating {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.editor-floating-header {
+  order: -1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.editor-floating-header button {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.editor-floating-header button:hover {
+  background: var(--bg-hover);
 }

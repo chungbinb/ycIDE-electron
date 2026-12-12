@@ -1,280 +1,245 @@
-/* 新建项目对话框 */
-
-.np-field select {
-  min-height: 30px;
-  color: var(--text-primary);
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  font: inherit;
-}
-
-.np-field select:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.np-provider-error {
-  color: var(--error);
-  margin: 0;
-}
-
-.np-experimental {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.np-field .np-experimental input {
-  height: auto;
-  flex: none;
-}
-
-.np-experimental input:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
 .np-dialog-overlay {
   position: fixed;
   inset: 0;
+  display: grid;
+  place-items: center;
   background: var(--overlay-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1000;
 }
 
 .np-dialog {
+  --np-padding: 24px;
+  width: min(800px, 100vw - 32px);
   max-height: calc(100vh - 32px);
-  background: var(--dialog-bg);
-  border: 1px solid var(--dialog-border);
-  border-radius: 6px;
-  width: 560px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 32px var(--dialog-shadow);
+  background: var(--dialog-bg);
+  border: 1px solid var(--dialog-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px var(--dialog-shadow);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.np-dialog-header,
+.np-dialog-title,
+.np-dialog-footer,
+.np-path-row,
+.np-path-row button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .np-dialog-header {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  padding: 16px var(--np-padding);
   border-bottom: 1px solid var(--border-color);
 }
 
 .np-dialog-title {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
-  color: var(--text-primary);
+  gap: 10px;
+}
+
+.np-dialog-title svg,
+.np-type-item.selected > svg {
+  color: var(--text-accent);
 }
 
 .np-dialog-close {
-  background: none;
-  border: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
   color: var(--text-secondary);
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0 4px;
-  line-height: 1;
-}
-.np-dialog-close:hover {
-  color: var(--text-primary);
 }
 
 .np-dialog-body {
   overflow-y: auto;
-  min-height: 0;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
 }
 
-.np-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.np-field label {
-  font-size: 13px;
-  color: var(--text-primary);
+.np-platform {
+  padding: 0 var(--np-padding) 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .np-field-label {
-  font-size: 13px;
-  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.np-field input {
-  height: 28px;
-  padding: 0 8px;
-  font-size: 13px;
-  color: var(--text-primary);
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  outline: none;
-}
-.np-field input:focus {
-  border-color: var(--border-focus);
+.np-templates {
+  padding: 20px 0;
+  background: var(--bg-primary);
+  border-right: 1px solid var(--border-color);
 }
 
-.np-path-row {
+.np-templates > .np-field-label {
+  margin-left: var(--np-padding);
+}
+
+.np-type-list {
+  margin-top: 14px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.np-settings {
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  padding: 20px var(--np-padding);
+  gap: 14px;
+}
+
+.np-dialog-close:hover,
+.np-type-item:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.np-btn-primary {
+  color: var(--danger-contrast);
+  background: var(--accent);
+}
+
+.np-type-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  padding: 14px 12px 14px var(--np-padding);
+  text-align: left;
+  line-height: inherit;
+}
+
+.np-type-item > svg {
+  flex-shrink: 0;
+}
+
+.np-type-item.selected {
+  background: color-mix(in srgb, var(--accent) 16%, var(--dialog-bg));
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.np-type-info {
+  display: grid;
+  gap: 3px;
+}
+
+.np-type-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.np-type-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.np-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
+.np-field input[type=text],
+.np-field select,
+.np-path-row button,
+.np-btn {
+  height: 35px;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 6px;
 }
 
 .np-path-row input {
   flex: 1;
 }
 
-.np-path-row button {
-  height: 28px;
-  padding: 0 12px;
-  font-size: 13px;
-  color: var(--text-primary);
-  background: var(--button-secondary-bg);
-  border: 1px solid var(--button-secondary-border);
-  border-radius: 3px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.np-path-row button:hover {
-  background: var(--button-secondary-hover);
+.np-experimental,
+.np-provider-error {
+  overflow-wrap: anywhere;
+  font-size: 12px;
 }
 
-/* 项目类型列表 */
-.np-type-list {
+.np-provider-error {
+  color: var(--error);
+}
+
+.np-experimental {
   display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  max-height: 160px;
-  overflow-y: auto;
-  background: var(--bg-primary);
-}
-
-.np-type-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--text-primary);
-  cursor: pointer;
-  border: none;
-  background: none;
-  text-align: left;
-  width: 100%;
-}
-.np-type-item:hover {
-  background: var(--bg-hover);
-}
-.np-type-item.selected {
-  background: var(--bg-active);
-}
-
-.np-type-icon {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  font-size: 16px;
-}
-
-.np-type-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.np-type-name {
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-.np-type-desc {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-/* 平台选择 */
-.np-platform-row {
-  display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px;
-}
-
-.np-platform-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
-  font-size: 13px;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
   cursor: pointer;
 }
-.np-platform-btn:hover {
-  background: var(--bg-hover);
-}
-.np-platform-btn.selected {
-  background: var(--bg-active);
-  border-color: var(--accent);
+
+.np-experimental input {
+  accent-color: var(--accent);
 }
 
-/* 底部按钮 */
 .np-dialog-footer {
-  display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 16px;
+  padding: 16px var(--np-padding);
   border-top: 1px solid var(--border-color);
 }
 
 .np-btn {
-  height: 28px;
-  padding: 0 16px;
-  font-size: 13px;
-  border-radius: 3px;
-  cursor: pointer;
-  border: 1px solid transparent;
+  min-width: 80px;
+  padding: 0 20px;
 }
 
-.np-btn-primary {
-  background: var(--accent);
-  color: var(--danger-contrast);
-  border-color: var(--accent);
-}
-.np-btn-primary:hover {
+.np-btn-primary:hover:enabled {
   background: var(--accent-hover);
 }
+
 .np-btn-primary:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.np-btn-secondary {
+.np-btn-secondary,
+.np-path-row button {
   background: var(--button-secondary-bg);
-  color: var(--text-primary);
-  border-color: var(--button-secondary-border);
+  border: 1px solid var(--button-secondary-border);
 }
-.np-btn-secondary:hover {
+
+.np-btn-secondary:hover,
+.np-path-row button:hover {
   background: var(--button-secondary-hover);
 }
 
-.np-dialog-close:focus-visible,
-.np-path-row button:focus-visible,
-.np-type-item:focus-visible,
-.np-platform-btn:focus-visible,
-.np-btn:focus-visible {
-  outline: 1px solid var(--border-focus);
+.np-dialog :is(button, select, input[type=checkbox]):focus-visible {
+  outline: 2px solid var(--border-focus);
   outline-offset: 1px;
+}
+
+.np-dialog .np-type-item:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 750px) {
+  .np-dialog {
+    --np-padding: 16px;
+  }
+
+  .np-dialog-body {
+    display: block;
+  }
+
+  .np-templates {
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 14px 0 0;
+  }
+
+  .np-type-item {
+    padding-block: 9px;
+  }
 }

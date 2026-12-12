@@ -57,7 +57,7 @@ export function buildNativeProject(
     }
     if (isWindow && forms.length !== 1) throw new Error('自研原生窗口后端需要恰好一个 .efw 窗口文件')
     const window = isWindow ? readNativeWindow(forms[0], readProjectFile(forms[0])) : undefined
-    const image = writePeImage(encodeX64({ ...lowerSources(sources, !isWindow), window }))
+    const image = writePeImage(encodeX64({ ...lowerSources(sources, !isWindow, window), window }))
     const directory = join(options.projectDir, 'build', 'native', 'windows-x64')
     mkdirSync(directory, { recursive: true })
     const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + '.exe')

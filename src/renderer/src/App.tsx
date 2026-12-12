@@ -1,3 +1,4 @@
+import { PluginBrowser } from './components/PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { findWindowControlUnit, windowUnitKey } from '../../shared/plugin/windowControls'
 import { createPortal } from 'react-dom'
@@ -11,7 +12,6 @@ import Editor, { type EditorTab, type EditorHandle, type DiffLineInfo } from './
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
 import StatusBar from './components/StatusBar/StatusBar'
 import LibraryDialog from './components/LibraryDialog/LibraryDialog'
-import PluginManagerDialog from './components/PluginManagerDialog/PluginManagerDialog'
 import NewProjectDialog from './components/NewProjectDialog/NewProjectDialog'
 import EProjectImportDialog, { type EProjectImportDialogSubmit } from './components/EProjectImportDialog/EProjectImportDialog'
 import ThemeSettingsDialog from './components/ThemeSettingsDialog/ThemeSettingsDialog'
@@ -766,7 +766,7 @@ function App(): React.JSX.Element {
   const setIdeSettings = useSettingsStore(s => s.setIdeSettings)
   const libraryWindowRef = useRef<Window | null>(null)
   const [libraryPortalRoot, setLibraryPortalRoot] = useState<HTMLElement | null>(null)
-  const themeManagerWindowRef = useRef<Window | null>(null)
+  const [themeListRoot, setThemeListRoot] = useState<HTMLDivElement | null>(null)
   const [themeManagerPortalRoot, setThemeManagerPortalRoot] = useState<HTMLElement | null>(null)
   const settingsWindowRef = useRef<Window | null>(null)
   const [settingsPortalRoot, setSettingsPortalRoot] = useState<HTMLElement | null>(null)
@@ -844,7 +844,6 @@ function App(): React.JSX.Element {
   // 编译环境预热状态：未就绪时禁用运行/编译按钮（首次使用需构建 zig 缓存，详见 compilerWarmup.ts）
   const [warmupState, setWarmupState] = useState<{ phase: string; message: string; elapsedMs?: number }>({ phase: 'idle', message: '' })
   const [showAbout, setShowAbout] = useState(false)
-  const [showPluginManager, setShowPluginManager] = useState(false)
   const isCompilingRef = useRef(false)
   useEffect(() => { isCompilingRef.current = isCompiling }, [isCompiling])
   // 订阅编译环境预热状态（主进程启动即在后台检查/预热）
@@ -1804,6 +1803,8 @@ function App(): React.JSX.Element {
       setThemeDraftSession(null)
       setThemeSaveFeedback(null)
       setThemeRepairMessage(warning.message)
+      setSidebarCollapsed(false)
+      setSidebarTab('themes')
       setShowThemeManager(true)
     }
   }, [pushThemeNotice])
@@ -1971,13 +1972,18 @@ function App(): React.JSX.Element {
     notice?: string | null
   ): Promise<ThemeTokenPayload | null> => {
     setThemeList(payload.themes || [])
+    setThemeManagerCommittedThemeId(payload.currentTheme)
+    // 列表增删或导入其他主题时，保留编辑器里正在预览的配色和草稿。
+    if (showThemeManager && payload.themes.includes(currentTheme) && (themeDraftSession?.dirty || currentTheme !== themeManagerCommittedThemeId)) {
+      return null
+    }
     const nextPayload = payload.config?.themePayloads?.[payload.currentTheme]
     const applied = await applyTheme(payload.currentTheme, false, nextPayload)
     if (notice) {
       pushThemeNotice(`theme-manager-notice:${payload.currentTheme}`, `[主题] ${notice}`, 'info', false)
     }
     return applied
-  }, [applyTheme, pushThemeNotice])
+  }, [applyTheme, currentTheme, pushThemeNotice, showThemeManager, themeDraftSession?.dirty, themeManagerCommittedThemeId])
 
   const applyThemeDraftChange = useCallback((nextThemePayload: ThemeTokenPayload, targetThemeId?: string) => {
     const workingThemeId = targetThemeId || currentTheme
@@ -2028,6 +2034,7 @@ function App(): React.JSX.Element {
     const autoThemeName = buildAutoCopiedThemeName(currentTheme)
     const saveResult = await window.api?.theme?.saveAsCustom({
       name: autoThemeName,
+      activate: false,
       sourceThemeId: currentTheme,
       themePayload: resolveThemeTokenPayload({ tokenValues: themeTokenValues, flowLine: themeFlowLine, icon: themeIconConfig, gradients: themeGradients }, themeTokenValues),
     }) as SaveAsCustomThemeResult | undefined
@@ -2255,15 +2262,6 @@ function App(): React.JSX.Element {
     setThemeDraftSession(nextDraft)
   }, [applyTheme, themeDraftSession])
 
-  const handleThemeManagerPreviewTheme = useCallback(async (themeId: string) => {
-    await applyTheme(themeId, false)
-  }, [applyTheme])
-
-  const handleThemeManagerApplyTheme = useCallback(async (themeId: string) => {
-    await handleThemeSelect(themeId)
-    setThemeManagerCommittedThemeId(themeId)
-  }, [handleThemeSelect])
-
   const getCurrentThemePayloadForManager = useCallback(() => (
     resolveThemeTokenPayload({ tokenValues: themeTokenValues, flowLine: themeFlowLine, icon: themeIconConfig, gradients: themeGradients }, themeTokenValues)
   ), [themeFlowLine, themeGradients, themeIconConfig, themeTokenValues])
@@ -2303,10 +2301,12 @@ function App(): React.JSX.Element {
       return { success: false, message: result.message || '重命名失败。' }
     }
 
-    await syncThemeLifecycleState(result)
+    setThemeList(result.themes)
+    setThemeManagerCommittedThemeId(result.currentTheme)
+    if (currentTheme === result.oldThemeId) setCurrentTheme(result.newThemeId)
     renameThemeInDraftSession(result.oldThemeId, result.newThemeId)
     return { success: true, message: `主题已重命名为“${result.newThemeId}”。` }
-  }, [renameThemeInDraftSession, syncThemeLifecycleState])
+  }, [currentTheme, renameThemeInDraftSession])
 
   const handleThemeManagerDelete = useCallback(async (themeId: string, confirmThemeName: string): Promise<{ success: boolean; message?: string }> => {
     if (!themeId) return { success: false, message: '请选择要删除的主题。' }
@@ -2371,10 +2371,20 @@ function App(): React.JSX.Element {
     if (!config) {
       return { success: false, message: '保存主题失败，请稍后重试。' }
     }
+    setThemeManagerCommittedThemeId(themeId)
     setThemeDraftSession(createThemeDraftSession(themeId, payload))
     setThemeSaveFeedback(null)
     return { success: true, message: `主题“${themeId}”已保存。` }
   }, [currentTheme, themeFlowLine, themeGradients, themeIconConfig, themeTokenValues])
+
+  const handleThemeManagerApplyTheme = useCallback(async (themeId: string) => {
+    if (themeDraftSession?.dirty) {
+      const result = await handleThemeManagerSaveTheme(themeId)
+      setThemeSaveFeedback(result.message ?? null)
+      return
+    }
+    if (await applyTheme(themeId)) setThemeManagerCommittedThemeId(themeId)
+  }, [applyTheme, handleThemeManagerSaveTheme, themeDraftSession])
 
   const handleThemeManagerSaveAsTheme = useCallback(async (sourceThemeId: string, name: string): Promise<{ success: boolean; message?: string }> => {
     if (!sourceThemeId) return { success: false, message: '请选择要另存为的主题。' }
@@ -2412,6 +2422,7 @@ function App(): React.JSX.Element {
     }
 
     setThemeList(prev => prev.includes(saveResult.themeId) ? prev : [...prev, saveResult.themeId])
+    setThemeManagerCommittedThemeId(saveResult.themeId)
     setThemeDraftSession(createThemeDraftSession(saveResult.themeId, payload))
     setThemeSaveFeedback(null)
     return { success: true, message: `已另存为“${saveResult.themeId}”。` }
@@ -2569,6 +2580,26 @@ function App(): React.JSX.Element {
     return true
   }, [handleThemeManagerSaveTheme, handleThemeSettingsClose, themeDraftSession])
 
+  const selectThemeForEditing = useCallback(async (themeId: string) => {
+    if (!themeId) return
+    if (themeId !== currentTheme) {
+      if (themeDraftSession && !await handleThemeDraftCloseIntent('close-button')) return
+      const loaded = await applyTheme(themeId, false)
+      if (!loaded) return
+    }
+    if (!showThemeManager) setThemeManagerCommittedThemeId(currentTheme)
+    setShowThemeManager(true)
+    editorRef.current?.openThemeDetail()
+  }, [applyTheme, currentTheme, handleThemeDraftCloseIntent, setShowThemeManager, showThemeManager, themeDraftSession])
+
+  const closeThemeDetail = useCallback(async () => {
+    if (!await handleThemeDraftCloseIntent('close-button')) return false
+    const restore = (await window.api.theme.getCurrent()).effectiveThemeId || themeManagerCommittedThemeId
+    if (restore && themeList.includes(restore)) await applyTheme(restore, false)
+    setShowThemeManager(false)
+    return true
+  }, [applyTheme, handleThemeDraftCloseIntent, setShowThemeManager, themeList, themeManagerCommittedThemeId])
+
   // 主题列表变化时同步主题来源；插件启停可能增减插件提供的主题，届时重新获取列表
   useEffect(() => {
     let cancelled = false
@@ -2605,62 +2636,10 @@ function App(): React.JSX.Element {
       }
       return
     }
-    if (!themeManagerCommittedThemeId && currentTheme) {
+    if (currentTheme && (!themeManagerCommittedThemeId || !themeList.includes(themeManagerCommittedThemeId))) {
       setThemeManagerCommittedThemeId(currentTheme)
     }
-  }, [showThemeManager, themeManagerCommittedThemeId, currentTheme])
-
-  useEffect(() => {
-    if (!showThemeManager) {
-      if (themeManagerWindowRef.current && !themeManagerWindowRef.current.closed) {
-        themeManagerWindowRef.current.close()
-      }
-      themeManagerWindowRef.current = null
-      setThemeManagerPortalRoot(null)
-      return
-    }
-
-    if (!themeManagerWindowRef.current || themeManagerWindowRef.current.closed) {
-      const popup = window.open('about:blank', 'ycIDE-theme-manager', 'popup=yes,width=1080,height=820,left=120,top=80')
-      if (!popup) {
-        pushThemeNotice('theme-manager-popup-blocked', '[主题] 无法打开独立主题管理窗口，请检查系统拦截设置。')
-        setShowThemeManager(false)
-        return
-      }
-      popup.document.title = '主题管理器 - ycIDE'
-      popup.document.body.innerHTML = ''
-      popup.document.body.style.margin = '0'
-      popup.document.body.style.overflow = 'hidden'
-
-      const root = popup.document.createElement('div')
-      root.id = 'theme-manager-root'
-      root.style.width = '100%'
-      root.style.height = '100%'
-      popup.document.body.appendChild(root)
-
-      popup.document.head.innerHTML = ''
-      document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
-        popup.document.head.appendChild(node.cloneNode(true))
-      })
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-
-      const handlePopupClosed = () => {
-        themeManagerWindowRef.current = null
-        setThemeManagerPortalRoot(null)
-        setShowThemeManager(false)
-      }
-      popup.addEventListener('beforeunload', handlePopupClosed)
-
-      themeManagerWindowRef.current = popup
-      setThemeManagerPortalRoot(root)
-    } else {
-      const popup = themeManagerWindowRef.current
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-      popup.focus()
-      const root = popup.document.getElementById('theme-manager-root') as HTMLElement | null
-      setThemeManagerPortalRoot(root)
-    }
-  }, [showThemeManager, pushThemeNotice])
+  }, [showThemeManager, themeManagerCommittedThemeId, currentTheme, themeList])
 
   useEffect(() => {
     if (!showLibrary) {
@@ -2723,18 +2702,6 @@ function App(): React.JSX.Element {
   useEffect(() => () => {
     if (libraryWindowRef.current && !libraryWindowRef.current.closed) {
       libraryWindowRef.current.close()
-    }
-  }, [])
-
-  useEffect(() => {
-    const popup = themeManagerWindowRef.current
-    if (!popup || popup.closed) return
-    popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-  }, [themeTokenValues, themeFlowLine, currentTheme])
-
-  useEffect(() => () => {
-    if (themeManagerWindowRef.current && !themeManagerWindowRef.current.closed) {
-      themeManagerWindowRef.current.close()
     }
   }, [])
 
@@ -3860,7 +3827,7 @@ function App(): React.JSX.Element {
       setShowSettings(true)
     },
     'tools:themeManager': () => {
-      setShowThemeManager(true)
+      openSidebarPanel('themes')
     },
     'help:about': () => {
       setShowAbout(true)
@@ -4238,13 +4205,15 @@ function App(): React.JSX.Element {
     },
 
     // 主题切换（查看 → 主题 子菜单）
-    'theme:apply': (themeName: unknown) => {
-      applyTheme(String(themeName))
+    'theme:apply': async (themeName: unknown) => {
+      if (themeDraftSession && !await handleThemeDraftCloseIntent('close-button')) return
+      const name = String(themeName)
+      if (await applyTheme(name) && showThemeManager) setThemeManagerCommittedThemeId(name)
     },
 
     // 插件
     'plugins:openManager': () => {
-      setShowPluginManager(true)
+      openSidebarPanel('plugins')
     },
     'plugins:reload': async () => {
       const state = await window.api?.plugins?.reload()
@@ -4681,13 +4650,6 @@ function App(): React.JSX.Element {
     setSidebarTab(panel)
   }
 
-  const openPluginsPanel = useCallback(() => {
-    setSidebarCollapsed(false)
-    setSidebarTab('project')
-    setShowOutput(true)
-    setOutputMessages(prev => [...prev, { type: 'info', text: '插件功能正在开发中。' }])
-  }, [])
-
   const openScmPanel = useCallback(() => {
     setSidebarCollapsed(false)
     setSidebarTab('project')
@@ -4702,7 +4664,12 @@ function App(): React.JSX.Element {
     setOutputMessages(prev => [...prev, { type: 'info', text: '搜索功能正在开发中。' }])
   }, [])
 
+  const aiPopupRef = useRef<Window | null>(null)
   const openAIPanel = useCallback(() => {
+    if (aiPopupRef.current && !aiPopupRef.current.closed) {
+      aiPopupRef.current.focus()
+      return
+    }
     toggleAIPanel()
   }, [toggleAIPanel])
 
@@ -5610,12 +5577,25 @@ function App(): React.JSX.Element {
           </button>
           <button
             type="button"
-            className="activity-button"
+            className={`activity-button${!sidebarCollapsed && sidebarTab === 'plugins' ? ' active' : ''}`}
+            aria-pressed={!sidebarCollapsed && sidebarTab === 'plugins'}
+            aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             title="插件"
             aria-label="插件"
-            onClick={openPluginsPanel}
+            onClick={() => void executeCommand('plugins:openManager')}
           >
             <Icon preserveOriginalColors className="activity-icon-original" name="extension" size={ideSettings.toolbarIconSize} />
+          </button>
+          <button
+            type="button"
+            className={`activity-button${!sidebarCollapsed && sidebarTab === 'themes' ? ' active' : ''}`}
+            title="主题管理器"
+            aria-label="主题管理器"
+            aria-pressed={!sidebarCollapsed && sidebarTab === 'themes'}
+            aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
+            onClick={() => openSidebarPanel('themes')}
+          >
+            <Icon className="activity-icon-original" name="color-picker" size={ideSettings.toolbarIconSize} />
           </button>
           <button
             type="button"
@@ -5654,17 +5634,23 @@ function App(): React.JSX.Element {
           </div>
         )}
         <div className="app-content">
+          <PluginBrowser visible={!sidebarCollapsed && sidebarTab === 'plugins'} storeIndexUrl={ideSettings.libraryStoreIndexUrl}
+            openDetail={name => editorRef.current?.openPluginDetail(name)}>
           <div className="app-workspace">
             <div
               className={`app-side${activityBarSide === 'right' ? ' app-side-right' : ''}`}
               data-original-icon-colors={themeIconConfig.preserveToolbarIconOriginalColors}
             >
               {!sidebarCollapsed && (
-                <Sidebar width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
+                <Sidebar themeListRef={setThemeListRoot} width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
               )}
               <div className="app-main">
                 <Editor
                   ref={editorRef}
+                  themeName={showThemeManager ? currentTheme : undefined}
+                  themeDirty={!!themeDraftSession?.dirty}
+                  themeDetailRef={setThemeManagerPortalRoot}
+                  onCloseTheme={closeThemeDetail}
                   onSelectControl={setSelection}
                   onSidebarTab={setSidebarTab}
                   onPreviewWindow={handlePreviewWindow}
@@ -5699,6 +5685,7 @@ function App(): React.JSX.Element {
               </div>
             </div>
           </div>
+          </PluginBrowser>
           {showOutput && (
             <OutputPanel
               height={outputHeight}
@@ -5725,6 +5712,7 @@ function App(): React.JSX.Element {
         </div>
         {showAIPanel && (
           <AIAssistantPanel
+            popupRef={aiPopupRef}
             model={ideSettings.aiModel}
             customModels={ideSettings.aiCustomModels}
             activeFilePath={activeAIFilePath}
@@ -5767,7 +5755,6 @@ function App(): React.JSX.Element {
       )}
       <NewProjectDialog open={showNewProject} onClose={() => setShowNewProject(false)} onConfirm={handleNewProjectConfirm} />
       <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} />
-      <PluginManagerDialog open={showPluginManager} onClose={() => setShowPluginManager(false)} storeIndexUrl={ideSettings.libraryStoreIndexUrl} />
       <EProjectImportDialog
         open={!!eProjectImportDialog}
         projectName={eProjectImportDialog?.projectName || ''}
@@ -5810,13 +5797,13 @@ function App(): React.JSX.Element {
         canUndo={canUndoThemeDraft}
         onUndo={() => { void handleThemeDraftUndo() }}
         onRestoreBaseline={() => { void handleThemeDraftRestoreBaseline() }}
-        onOpenThemeManager={() => setShowThemeManager(true)}
+        onOpenThemeManager={() => openSidebarPanel('themes')}
         repairMessage={themeRepairMessage}
       />
-      {showThemeManager && themeManagerPortalRoot && createPortal(
-        <ThemeManager
-        open={showThemeManager}
-        detachedWindow={true}
+      {(themeListRoot || showThemeManager) && <ThemeManager
+        listRoot={themeListRoot}
+        detailRoot={themeManagerPortalRoot}
+        selectedThemeId={showThemeManager ? currentTheme : ''}
         themes={themeList}
         themeSources={themeSources}
         currentTheme={themeManagerCommittedThemeId || currentTheme}
@@ -5826,18 +5813,7 @@ function App(): React.JSX.Element {
         flowLineConfig={themeFlowLine}
         preserveToolbarIconOriginalColors={themeIconConfig.preserveToolbarIconOriginalColors}
         canUndo={canUndoThemeDraft}
-        onClose={() => {
-          void (async () => {
-            const canClose = await handleThemeDraftCloseIntent('close-button')
-            if (canClose) {
-              if (themeManagerCommittedThemeId && currentTheme !== themeManagerCommittedThemeId) {
-                await applyTheme(themeManagerCommittedThemeId, false)
-              }
-              setShowThemeManager(false)
-            }
-          })()
-        }}
-        onSelectTheme={async (themeId) => { await handleThemeManagerPreviewTheme(themeId) }}
+        onSelectTheme={selectThemeForEditing}
         onApplyTheme={async (themeId) => { await handleThemeManagerApplyTheme(themeId) }}
         onTokenChange={handleThemeTokenChange}
         gradients={themeGradients}
@@ -5858,9 +5834,7 @@ function App(): React.JSX.Element {
         onRenameTheme={handleThemeManagerRename}
         onImportThemePrepare={handleThemeManagerImportPrepare}
         onImportThemeCommit={handleThemeManagerImportCommit}
-      />,
-        themeManagerPortalRoot
-      )}
+      />}
     </div>
   )
 }

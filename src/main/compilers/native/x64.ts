@@ -1,11 +1,13 @@
 import type { NativeProgram, NativeStatement, NativeValue } from './ir'
-import { emitWin32Window } from './win32Window'
+import { emitControlText, FORM_HANDLE } from './win32Text'
+import { emitWin32Window, type WindowEmitter } from './win32Window'
 
 const compareOpcode = { '==': 0x94, '!=': 0x95, '<': 0x9c, '<=': 0x9e, '>': 0x9f, '>=': 0x9d }
 const SHADOW_SPACE = 32
 type Label = string | symbol
 
 export function encodeX64(program: NativeProgram) {
+  const localBase = program.window ? FORM_HANDLE + 8 : SHADOW_SPACE
   const code: number[] = []
   const fixups: Array<{ offset: number; label: Label }> = []
   const labels = new Map<Label, number>()
@@ -29,7 +31,7 @@ export function encodeX64(program: NativeProgram) {
 
   function stackOperand(slot: number, ...opcode: number[]): void {
     code.push(...opcode, 0x84, 0x24) // Operand [rsp + disp32], reg field is eax.
-    int32(SHADOW_SPACE + slot * 4)
+    int32(localBase + slot * 4)
   }
 
   function callImport(dll: string, name: string): void {
@@ -65,10 +67,11 @@ export function encodeX64(program: NativeProgram) {
     frames.push({ start, end: code.length, unwind })
   }
 
+  const asm: WindowEmitter = {
+    emit: (...bytes) => { code.push(...bytes) }, int32, relative, mark, callImport, loadWide, prologue, frame,
+  }
   if (program.window) {
-    emitWin32Window(program.window, new Set(program.functions.map(fn => fn.name)), program.entry, {
-      emit: (...bytes) => { code.push(...bytes) }, int32, relative, mark, callImport, loadWide, prologue, frame,
-    })
+    emitWin32Window(program.window, new Set(program.functions.map(fn => fn.name)), program.entry, asm)
   } else {
     const start = prologue()
     relative(program.entry, 0xe8)
@@ -81,6 +84,12 @@ export function encodeX64(program: NativeProgram) {
   for (const fn of program.functions) {
     mark(fn.name)
     const start = prologue()
+    if (program.window) code.push(0x48, 0x89, 0x4c, 0x24, FORM_HANDLE) // save incoming HWND
+    function callUser(name: string): void {
+      if (program.window) code.push(0x48, 0x8b, 0x4c, 0x24, FORM_HANDLE)
+      relative(name, 0xe8)
+    }
+    let textBytes = 0
     let highSlot = fn.localCount
     const epilogue = Symbol()
 
@@ -94,7 +103,7 @@ export function encodeX64(program: NativeProgram) {
           stackOperand(value.slot, 0x8b)
           break
         case 'call':
-          relative(value.name, 0xe8)
+          callUser(value.name)
           break
         case 'unary':
           emitValue(value.operand, scratch)
@@ -172,12 +181,17 @@ export function encodeX64(program: NativeProgram) {
     function emitBlock(body: NativeStatement[], loop?: { next: Label; end: Label }): void {
       for (const stmt of body) {
         switch (stmt.kind) {
+          case 'setText': {
+            const buffer = localBase + Math.ceil(fn.localCount / 2) * 8
+            textBytes = Math.max(textBytes, emitControlText(asm, stmt.control, stmt.text, buffer))
+            break
+          }
           case 'store':
             emitValue(stmt.value, fn.localCount)
             stackOperand(stmt.slot, 0x89)
             break
           case 'call':
-            relative(stmt.name, 0xe8)
+            callUser(stmt.name)
             break
           case 'trace':
             emitTrace(stmt.values)
@@ -221,7 +235,7 @@ export function encodeX64(program: NativeProgram) {
     }
 
     emitBlock(fn.body)
-    const stackBytes = Math.ceil((SHADOW_SPACE + highSlot * 4 + 8) / 16) * 16 - 8
+    const stackBytes = Math.ceil((Math.max(textBytes, localBase + highSlot * 4) + 8) / 16) * 16 - 8
     if (stackBytes >= 4096) throw new Error(`子程序「${fn.name}」的栈帧超过当前后端的单页限制`)
     mark(epilogue)
     code.push(0x48, 0x81, 0xc4) // add rsp, imm32; ret

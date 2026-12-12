@@ -125,7 +125,7 @@ export const DEFAULT_IDE_SETTINGS: IDESettings = {
   windowOpacity: 100,
   aiFontFamily: '"Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif',
   aiFontSize: 13,
-  aiModel: 'deepseek',
+  aiModel: 'deepseek-flash',
   aiDeepseekApiKey: '',
   aiGlmApiKey: '',
   aiCustomModels: [],
@@ -163,6 +163,7 @@ export function resolveIDESettings(raw?: Partial<IDESettings> | null): IDESettin
   const d = DEFAULT_IDE_SETTINGS
   if (!raw || typeof raw !== 'object') return { ...d }
 
+  const aiCustomModels = resolveCustomModels(raw.aiCustomModels)
   const resolvedFontFamily = typeof raw.fontFamily === 'string' && raw.fontFamily.trim() ? raw.fontFamily.trim() : d.fontFamily
   const resolvedFontSize = clampInt(raw.fontSize, 10, 24, d.fontSize)
 
@@ -202,10 +203,10 @@ export function resolveIDESettings(raw?: Partial<IDESettings> | null): IDESettin
       ? raw.aiFontFamily.trim()
       : d.aiFontFamily,
     aiFontSize: clampInt(raw.aiFontSize, 10, 24, d.aiFontSize),
-    aiModel: resolveAIModel(raw.aiModel, d.aiModel),
+    aiModel: resolveAIModel(raw.aiModel, d.aiModel, aiCustomModels),
     aiDeepseekApiKey: resolveSecret(raw.aiDeepseekApiKey, d.aiDeepseekApiKey),
     aiGlmApiKey: resolveSecret(raw.aiGlmApiKey, d.aiGlmApiKey),
-    aiCustomModels: resolveCustomModels(raw.aiCustomModels),
+    aiCustomModels,
     aiProviderApiKeys: resolveProviderApiKeys(raw.aiProviderApiKeys),
     compilerId: typeof raw.compilerId === 'string' ? raw.compilerId.trim() : d.compilerId,
     tableRendererId: typeof raw.tableRendererId === 'string' ? raw.tableRendererId.trim() : d.tableRendererId,
@@ -239,9 +240,12 @@ function clampInt(value: unknown, min: number, max: number, fallback: number): n
   return Math.max(min, Math.min(max, Math.round(value)))
 }
 
-function resolveAIModel(value: unknown, fallback: AISupportedModel): AISupportedModel {
+function resolveAIModel(value: unknown, fallback: AISupportedModel, custom: AICustomModelConfig[]): AISupportedModel {
   if (typeof value !== 'string') return fallback
   const normalized = value.trim()
+  if ((normalized === 'deepseek-v4-flash' || normalized === 'deepseek-v3.2') && !custom.some(m => m.id === normalized)) {
+    return 'deepseek-flash'
+  }
   return normalized || fallback
 }
 

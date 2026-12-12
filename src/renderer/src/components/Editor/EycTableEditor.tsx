@@ -1,4 +1,5 @@
-import { Fragment, memo, useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
+import { EditorWindow } from './useTabWindows'
+import { useContext, Fragment, memo, useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
 import { useEycProjectSymbolsService, useDocumentDecorations } from '../../languages/eyc/languageService'
 import { sourcePathKey } from '../../languages/eyc/projectCallables'
 import { flushSync } from 'react-dom'
@@ -311,6 +312,8 @@ const EMPTY_ARRAY: never[] = []
 const EMPTY_LINE_SET: Set<number> = new Set()
 
 const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
+  const view = useContext(EditorWindow)
+  const document = view.document
   // 项目语义来自 ycide.lang-eyc 语言服务、装饰来自宿主的装饰服务（设计稿 §6.2、§6.3），不再经 props 下传
   const {
     projectGlobalVars, activeWindowControlNames: windowControlNames, activeWindowControls: windowControlTypes, projectWindows,
@@ -447,7 +450,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     })
     observer.observe(root, { attributes: true, attributeFilter: ['style'] })
     return () => observer.disconnect()
-  }, [])
+  }, [document])
 
   useEffect(() => {
     if (!editCell) {
@@ -565,15 +568,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   useEffect(() => {
     if (!cmdHoverTip) return
     const dismiss = (): void => clearCmdHoverTip()
-    window.addEventListener('mousedown', dismiss, true)
-    window.addEventListener('keydown', dismiss, true)
-    window.addEventListener('wheel', dismiss, { passive: true, capture: true })
+    view.addEventListener('mousedown', dismiss, true)
+    view.addEventListener('keydown', dismiss, true)
+    view.addEventListener('wheel', dismiss, { passive: true, capture: true })
     return () => {
-      window.removeEventListener('mousedown', dismiss, true)
-      window.removeEventListener('keydown', dismiss, true)
-      window.removeEventListener('wheel', dismiss, true)
+      view.removeEventListener('mousedown', dismiss, true)
+      view.removeEventListener('keydown', dismiss, true)
+      view.removeEventListener('wheel', dismiss, true)
     }
-  }, [cmdHoverTip, clearCmdHoverTip])
+  }, [view, cmdHoverTip, clearCmdHoverTip])
   const [editorContextMenu, setEditorContextMenu] = useState<{ x: number; y: number; lineIndex: number | null } | null>(null)
   const [contextMenuCanPaste, setContextMenuCanPaste] = useState(false)
   const dragAnchor = useRef<number | null>(null)  // 拖选起点行号
@@ -587,9 +590,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') { e.stopPropagation(); setInsertVarPrompt(null) }
     }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [insertVarPrompt])
+    view.addEventListener('keydown', onKey, true)
+    return () => view.removeEventListener('keydown', onKey, true)
+  }, [view, insertVarPrompt])
   const isDragging = useRef(false)
   const dragStartPos = useRef<{ x: number; y: number } | null>(null)
   // 从表格单元格按下时所在的那一个可见行（<tr>）：鼠标还在这一行里就不转行多选。
@@ -618,15 +621,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') close()
     }
-    window.addEventListener('click', close)
-    window.addEventListener('contextmenu', close)
-    window.addEventListener('keydown', onKeyDown)
+    view.addEventListener('click', close)
+    view.addEventListener('contextmenu', close)
+    view.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('click', close)
-      window.removeEventListener('contextmenu', close)
-      window.removeEventListener('keydown', onKeyDown)
+      view.removeEventListener('click', close)
+      view.removeEventListener('contextmenu', close)
+      view.removeEventListener('keydown', onKeyDown)
     }
-  }, [editorContextMenu])
+  }, [view, editorContextMenu])
 
   useEffect(() => {
     if (!editorContextMenu) {
@@ -785,7 +788,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       const ch = (22 * rect.width) / rect.height / 4
       setFlowLineMetrics(prev => (prev && Math.abs(prev.ch - ch) < 0.001 ? prev : { ch }))
     }
-  }, [flowLineRendererForMetrics, editorFontFamily, editorFontSize, eycScale])
+  }, [document, flowLineRendererForMetrics, editorFontFamily, editorFontSize, eycScale])
 
   useEffect(() => {
     const root = editorRootRef.current
@@ -1026,7 +1029,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       scheduleMinimapViewportUpdate()
       scheduleVisibleLineWindowUpdate()
     }
-    window.addEventListener('resize', onResize)
+    view.addEventListener('resize', onResize)
     let resizeObserver: ResizeObserver | null = null
     if ('ResizeObserver' in window) {
       resizeObserver = new ResizeObserver(() => {
@@ -1045,10 +1048,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         visibleLineWindowRafRef.current = null
       }
       wrapper.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
+      view.removeEventListener('resize', onResize)
       resizeObserver?.disconnect()
     }
-  }, [scheduleMinimapViewportUpdate, scheduleVisibleLineWindowUpdate, clearCmdHoverTip])
+  }, [view, scheduleMinimapViewportUpdate, scheduleVisibleLineWindowUpdate, clearCmdHoverTip])
 
   const focusWrapper = useCallback(() => {
     const wrapper = wrapperRef.current
@@ -1568,7 +1571,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     isDragging.current = true
     // 聚焦 wrapper 以便接收键盘事件（Delete等）
     focusWrapper()
-  }, [focusWrapper, applyRowRangeSelection, toggleVisualRow, tableRowElAtY])
+  }, [document, focusWrapper, applyRowRangeSelection, toggleVisualRow, tableRowElAtY])
 
   // 行号区按下：单击=整行选中、按住拖动=整行多选（不进入编辑态）；Shift+单击扩展选择。
   // 折叠按钮自带 stopPropagation 不会到这；断点圆点无独立交互、一并按整行选中处理。
@@ -1869,13 +1872,13 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       pendingInputDragRef.current = null
       stopDragAutoScroll()   // 松手立即停止边界自动滚动
     }
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
+    view.addEventListener('mousemove', onMove)
+    view.addEventListener('mouseup', onUp)
     return () => {
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
+      view.removeEventListener('mousemove', onMove)
+      view.removeEventListener('mouseup', onUp)
     }
-  }, [findLineAtY, focusWrapper, rangeSet, updateLineTextSelect])
+  }, [view, document, findLineAtY, focusWrapper, rangeSet, updateLineTextSelect])
 
   // 全局键盘处理（选择状态下 Ctrl+C 复制、Delete 删除；Ctrl+A 全选）
   useEffect(() => {
@@ -2234,9 +2237,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         return
       }
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [selectedLines, splitPartialRowClears, onChange, pushUndo, repairBrokenFlowAfterDelete, dissolveSingleFlowHeadIfAny, collectMatchingFlowMarkers, protectMinimalFlowInPartialSelection, onGlobalUndo, onGlobalRedo, localRouteLanguage, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, isResourceTableDoc, docLanguage])
+    view.addEventListener('keydown', handler)
+    return () => view.removeEventListener('keydown', handler)
+  }, [view, document, selectedLines, splitPartialRowClears, onChange, pushUndo, repairBrokenFlowAfterDelete, dissolveSingleFlowHeadIfAny, collectMatchingFlowMarkers, protectMinimalFlowInPartialSelection, onGlobalUndo, onGlobalRedo, localRouteLanguage, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, isResourceTableDoc, docLanguage])
 
   // ===== 自动补全状态 =====
   const [acItems, setAcItems] = useState<AcDisplayItem[]>([])
@@ -3216,7 +3219,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     wrapper.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize)
+    view.addEventListener('resize', onResize)
 
     let resizeObserver: ResizeObserver | null = null
     if ('ResizeObserver' in window) {
@@ -3233,10 +3236,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         stickyScopeRafRef.current = null
       }
       wrapper.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
+      view.removeEventListener('resize', onResize)
       resizeObserver?.disconnect()
     }
-  }, [scheduleStickyScopeUpdate, shouldFreezeTableHeader])
+  }, [view, scheduleStickyScopeUpdate, shouldFreezeTableHeader])
 
   const findOwnerSubName = useCallback((lineIndex: number): string => {
     for (let i = lineIndex; i >= 0; i--) {
@@ -4458,7 +4461,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   const getMouseRangeSelectedSourceText = useCallback((): string | null => {
     if (!wrapperRef.current) return null
-    const selection = window.getSelection()
+    const selection = view.getSelection()
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null
     const range = selection.getRangeAt(0)
     if (!wrapperRef.current.contains(range.commonAncestorContainer)) return null
@@ -4477,7 +4480,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const ls = currentText.split('\n')
     const raw = lineIndices.filter(i => i < ls.length).map(i => ls[i]).join('\n')
     return raw ? eycToYiFormat(raw) : null
-  }, [currentText])
+  }, [view, currentText])
 
   // 收集用户定义的子程序名和变量名
   const { userSubNames, userVarNames } = useMemo(() => {
@@ -5482,13 +5485,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (document.hidden) flushEditing()
     }
 
-    window.addEventListener('blur', onWindowBlur)
+    view.addEventListener('blur', onWindowBlur)
+    view.addEventListener('beforeunload', onWindowBlur)
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
-      window.removeEventListener('blur', onWindowBlur)
+      view.removeEventListener('blur', onWindowBlur)
+      view.removeEventListener('beforeunload', onWindowBlur)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [])
+  }, [view, document])
 
   // caretIndex：鼠标点进单元格时点中的字符位置，光标落在点击处；不给（键盘导航等）时光标在末尾
   const startEditCell = useCallback((li: number, ci: number, cellText: string, fieldIdx?: number, sliceField?: boolean, caretIndex?: number) => {
@@ -5754,7 +5759,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         wrapper.scrollTop = prevScrollTop
       }
     }, 0)
-  }, [currentText, pushUndo, flowLines, shouldAliasJudgeStartInTableMode, expandSubContainingLine])
+  }, [document, currentText, pushUndo, flowLines, shouldAliasJudgeStartInTableMode, expandSubContainingLine])
 
   // 同一行内按住拖动（行未聚焦）：进入该行编辑态并选中拖动范围内的文本
   beginLineTextSelectRef.current = (li, isVirtual, anchorX, headX) => {
@@ -5771,7 +5776,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }
 
   startEditLineOnMouseDownRef.current = (li, isVirtual, clientX, target) => {
-    const closest = target instanceof HTMLElement ? target.closest<HTMLElement>('.eyc-code-line') : null
+    const closest = target instanceof document.defaultView!.HTMLElement ? target.closest<HTMLElement>('.eyc-code-line') : null
     const lineEl = closest || wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${li}"] .eyc-code-line`)
     if (!lineEl) return
     // 命令提示联动必须在 mousedown 做：进入编辑态后 input 覆盖该行，
@@ -5851,9 +5856,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         refocusActiveEditorInput()
       }, 0)
     }
-    window.addEventListener('mouseup', handleMouseUp)
-    return () => window.removeEventListener('mouseup', handleMouseUp)
-  }, [refocusActiveEditorInput])
+    view.addEventListener('mouseup', handleMouseUp)
+    return () => view.removeEventListener('mouseup', handleMouseUp)
+  }, [view, refocusActiveEditorInput])
 
   useEffect(() => {
     if (!editCell) return
@@ -5863,7 +5868,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       refocusActiveEditorInput()
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [editCell, visibleBlocks, refocusActiveEditorInput])
+  }, [document, editCell, visibleBlocks, refocusActiveEditorInput])
 
   const {
     getFlowAutoExpandCandidate,
@@ -5909,7 +5914,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       }
     }
     window.setTimeout(() => focusAt(), 0)
-  }, [])
+  }, [document])
 
   const focusCodeInputAt = useCallback((position = 0) => {
     focusInlineInputAt(position)
@@ -7483,9 +7488,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         applyEditorContextAction('unblock')
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection])
+    view.addEventListener('keydown', onKeyDown)
+    return () => view.removeEventListener('keydown', onKeyDown)
+  }, [view, applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection])
 
   const navigateToSubprogramInternal = useCallback((subName: string, fallbackLine?: number, preferredHeaderIndex?: number) => {
     const navSeq = ++subNavSeqRef.current
@@ -8139,20 +8144,20 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   // 代码行点击时，优先取“当前点击到的命令 token”；否则回退到首个命令
   const findCommandNameFromClickTarget = useCallback((target: EventTarget | null, codeLine: string): string | null => {
-    const el = target instanceof HTMLElement ? target : null
+    const el = target instanceof document.defaultView!.HTMLElement ? target : null
     if (el) {
       const tokenEl = el.closest('.funccolor, .comecolor, .cometwolr, .eyc-subrefcolor')
       const tokenText = (tokenEl?.textContent || '').replace(/\u00A0/g, '').trim()
       if (tokenText) return tokenText
     }
     return findFirstCommandName(codeLine)
-  }, [findFirstCommandName])
+  }, [document, findFirstCommandName])
 
   // 成员属性点击（`窗口名.底图` / `编辑框.内容`）→ `__MEMBER__:类型:成员` 供提示面板显示属性详情。
   // 赋值左值与表达式成员 token 分别染 Variablescolor / cometwolr（assignTarget 是另一转译路径的类，一并兼容）。
   // 方法调用（成员后紧跟括号）不接管，走既有命令/方法提示。
   const findMemberPropertyHintFromClickTarget = useCallback((target: EventTarget | null, codeLine: string): string | null => {
-    const el = target instanceof HTMLElement ? target : null
+    const el = target instanceof document.defaultView!.HTMLElement ? target : null
     if (!el) return null
     const tokenEl = el.closest<HTMLElement>('.Variablescolor, .cometwolr, .assignTarget')
     const tokenText = (tokenEl?.textContent || '').replace(/\u00A0/g, '').trim()
@@ -8164,7 +8169,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (rest.startsWith('(') || rest.startsWith('（')) return null
     }
     return resolveMemberPropertyHintTarget(tokenText, windowControlTypeMap, projectWindowMemberMap.keys())
-  }, [windowControlTypeMap, projectWindowMemberMap])
+  }, [document, windowControlTypeMap, projectWindowMemberMap])
 
   /** 格式化参数中的运算符：半角→全角 + 前后加空格 */
   const formatParamOperators = useCallback((val: string): string => {
@@ -8363,9 +8368,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       setSelectedParamRows(null)
       paramSelAnchorRef.current = null
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [selectedParamRows, applyTextChange, pushUndo])
+    view.addEventListener('keydown', handler)
+    return () => view.removeEventListener('keydown', handler)
+  }, [view, document, selectedParamRows, applyTextChange, pushUndo])
 
   /** 渲染某行的流程线段：由设置里选的渲染后端绘制（设计稿 §11 阶段 3/4） */
   const flowLineRenderer = useFlowLineRenderer()
@@ -9753,7 +9758,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           return p.optional ? `［${core}］` : core
         }).join('，')
         // 防右溢出：贴视口右缘回收
-        const maxLeft = Math.max(8, window.innerWidth - 560)
+        const maxLeft = Math.max(8, view.innerWidth - 560)
         return (
           <div
             className="eyc-cmd-hover-tip"
@@ -9783,8 +9788,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
             // 坐标系注意：编辑器根有 zoom 缩放，写入的 fixed 坐标渲染时被 ×eycScale——
             // 故可用空间按写入坐标系折算为 innerWidth/Height ÷ scale；offsetWidth/Height 本就是 zoom 前值，同系可比。
             const menuScale = Math.max(eycScale, 0.01)
-            const vw = window.innerWidth / menuScale
-            const vh = window.innerHeight / menuScale
+            const vw = view.innerWidth / menuScale
+            const vh = view.innerHeight / menuScale
             let left = editorContextMenu.x
             let top = editorContextMenu.y
             if (left + element.offsetWidth > vw) left = Math.max(0, left - element.offsetWidth)

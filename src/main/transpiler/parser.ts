@@ -329,6 +329,7 @@ export function parseExpr(
 
   // 浮点数字面量
   if (/^-?\d+\.\d+$/.test(expr)) {
+    if (ctx.strictScalarExpressions) return numberLiteral(0n, true, expr)
     // 直接返回字符串，不经过 AST（保留原始格式）
     return expr
   }
@@ -350,6 +351,17 @@ export function parseExpr(
   // 命令调用
   const call = parseCommandCall(expr)
   if (call && call.name) {
+    // 原生后端需要保留命令名称和参数个数，不能静默忽略无法解析的参数。
+    if (ctx.strictScalarExpressions && directCallables?.has(call.name) && expr !== call.name) {
+      if (/,\s*\)$/.test(expr)) return expr
+      const args: Expr[] = []
+      for (const rawArg of call.args) {
+        const arg = parseExpr(rawArg, ctx)
+        if (typeof arg === 'string') return expr
+        args.push(arg)
+      }
+      return commandCall(call.name, args)
+    }
     const builtinName = normalizeBuiltinCallName(call.name)
 
     // 到文本
@@ -379,7 +391,6 @@ export function parseExpr(
       }
     }
     if (directCallables?.has(call.name) && (!ctx.strictScalarExpressions || expr !== call.name)) {
-      if (ctx.strictScalarExpressions && !/\(\s*\)$/.test(expr)) return expr
       const args = (call.args || []).map(a => parseExpr(a, ctx)).filter((a): a is Expr => typeof a !== 'string')
       return commandCall(call.name, args)
     }

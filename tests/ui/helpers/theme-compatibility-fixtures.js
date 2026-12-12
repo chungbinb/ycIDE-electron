@@ -21,7 +21,7 @@ async function chooseThemeFromTitlebar(window, themeId) {
 async function closeThemeManager(app) {
   const page = await findThemeManagerPage(app)
   if (!page) return
-  await page.getByRole('button', { name: '关闭主题管理器' }).click()
+  await page.locator('.editor-tab-close[aria-label^="关闭 主题 ·"]').click()
   await expect.poll(async () => (await findThemeManagerPage(app)) === null).toBe(true)
 }
 

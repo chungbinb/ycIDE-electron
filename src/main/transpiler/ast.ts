@@ -14,7 +14,7 @@ export type TranspileContext = {
   directCallables?: DirectCallableNames
   variableTypeResolver?: VariableTypeResolver
   preferBigIntLiteral?: boolean
-  /** 原生标量子集拒绝空表达式和带参数的直接调用。 */
+  /** 原生标量子集拒绝空表达式，保留直接调用的全部参数以便后端检查。 */
   strictScalarExpressions?: boolean
 }
 

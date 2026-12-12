@@ -1,0 +1,10 @@
+# YiCode Project File
+Version=1
+ProjectName=科学计算器
+OutputType=WindowsApp
+Platform=windows
+UiProvider=ycide.krnln.win32
+Compiler=ycide.native
+
+File=EFW|_启动窗口.efw|1
+File=EYC|_启动窗口.eyc|0

@@ -24,12 +24,14 @@ type OpenAIMessage = {
   name?: string
   tool_call_id?: string
   tool_calls?: AIChatToolCall[]
+  reasoning_content?: string
 }
 
 type OpenAIResponse = {
   choices?: Array<{
     message?: {
       content?: string | Array<{ type?: string; text?: string }>
+      reasoning_content?: string
       tool_calls?: AIChatToolCall[]
     }
   }>
@@ -42,6 +44,7 @@ type CompletionResult = {
   ok: true
   content: string
   toolCalls: AIChatToolCall[]
+  reasoningContent?: string
 } | {
   ok: false
   error: string
@@ -175,7 +178,9 @@ async function requestCompletion(
       }
     }
 
-    return { ok: true, content: messageContent, toolCalls }
+    const reasoningContent = toolCalls.length && typeof message?.reasoning_content === 'string'
+      ? message.reasoning_content : undefined
+    return { ok: true, content: messageContent, toolCalls, reasoningContent }
   } catch (error) {
     return {
       ok: false,
@@ -371,6 +376,7 @@ export async function runAIChatWithTools(
       name: item.name,
       tool_call_id: item.tool_call_id,
       tool_calls: item.tool_calls,
+      reasoning_content: item.role === 'assistant' ? item.reasoning_content : undefined,
     }))
     .filter(item => item.role === 'assistant' || item.role === 'tool' || item.content.trim().length > 0)
 
@@ -402,6 +408,7 @@ export async function runAIChatWithTools(
     ok: true,
     message: result.content,
     toolCalls: result.toolCalls,
+    reasoningContent: result.reasoningContent,
   }
 }
 

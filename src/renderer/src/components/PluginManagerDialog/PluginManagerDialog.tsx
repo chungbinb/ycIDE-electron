@@ -1,8 +1,10 @@
 // 插件管理（设计稿 §8、§11 阶段 5）：已安装插件的启用 / 停用 / 授权 / 卸载，以及从商店安装插件与主题。
 // 安装、授权前都把插件申请的权限逐条列出，敏感权限标红，用户确认后才执行。
 
-import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { describePermission, isSensitivePermission } from '../../../../shared/plugin/permissions'
+import Icon from '../Icon/Icon'
 import './PluginManagerDialog.css'
 
 type PluginState = Awaited<ReturnType<typeof window.api.plugins.getState>>
@@ -11,9 +13,9 @@ type StoreListResult = Awaited<ReturnType<typeof window.api.plugins.storeList>>
 type StoreCard = Extract<StoreListResult, { ok: true }>['cards'][number]
 
 interface PluginManagerDialogProps {
-  open: boolean
-  onClose: () => void
-  storeIndexUrl: string
+  popup?: Window
+  visible: boolean
+  onActivate: () => void
 }
 
 interface ConsentRequest {
@@ -52,63 +54,188 @@ function PermissionList({ permissions }: { permissions: string[] }): React.JSX.E
   )
 }
 
-function PluginManagerDialog({ open, onClose, storeIndexUrl }: PluginManagerDialogProps): React.JSX.Element | null {
+interface BrowserProps {
+  visible: boolean
+  storeIndexUrl: string
+  openDetail: (name: string) => void
+  children: ReactNode
+}
+
+type Selection = { kind: 'installed'; id: string; source: string } | { kind: 'store'; id: string }
+
+function useCatalog({ visible, storeIndexUrl, openDetail }: BrowserProps) {
   const [tab, setTab] = useState<'installed' | 'store'>('installed')
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<Selection | null>(null)
   const [state, setState] = useState<PluginState | null>(null)
   const [store, setStore] = useState<StoreCard[] | null>(null)
   const [storeError, setStoreError] = useState('')
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<{ type: 'info' | 'error'; text: string } | null>(null)
-  const [consent, setConsent] = useState<ConsentRequest | null>(null)
-  const [allowUnsigned, setAllowUnsigned] = useState(false)
-
+  const request = useRef(0)
   const refresh = useCallback(async () => {
     setState(await window.api.plugins.getState())
   }, [])
-
   const loadStore = useCallback(async () => {
+    const token = ++request.current
     setStoreError('')
-    setStore(null)
-    const result = await window.api.plugins.storeList(storeIndexUrl)
-    if (result.ok) setStore(result.cards)
-    else setStoreError(result.error)
+    try {
+      const result = await window.api.plugins.storeList(storeIndexUrl)
+      if (token !== request.current) return
+      if (result.ok) setStore(result.cards)
+      else setStoreError(result.error)
+    } catch (err) {
+      if (token === request.current) setStoreError(String(err))
+    }
   }, [storeIndexUrl])
 
+  const active = visible || !!selected
   useEffect(() => {
-    if (!open) return
+    if (!active) return
     void refresh()
-    const off = window.api.on('plugins:changed', () => { void refresh() })
-    return () => { off?.() }
-  }, [open, refresh])
+    return window.api.on('plugins:changed', () => { void refresh() })
+  }, [refresh, active])
 
   useEffect(() => {
-    if (open && tab === 'store' && store === null && !storeError) void loadStore()
-  }, [open, tab, store, storeError, loadStore])
-
+    // 商店地址变更后忽略旧来源仍在返回的请求。
+    request.current++
+    setStore(null)
+    setStoreError('')
+  }, [storeIndexUrl])
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return
-      if (consent) setConsent(null)
-      else onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, consent, onClose])
+    if (((visible && tab === 'store') || selected?.kind === 'store') && !store && !storeError) void loadStore()
+  }, [visible, tab, selected, store, storeError, loadStore])
 
+  const select = (item: Selection, label: string) => {
+    setSelected(item)
+    setMessage(null)
+    openDetail(label)
+  }
   const run = useCallback(async (id: string, action: () => Promise<unknown>, done?: string) => {
     setBusy(id)
     setMessage(null)
     try {
       await action()
       if (done) setMessage({ type: 'info', text: done })
+      if (store && (id === 'reload' || store.some(card => card.id === id))) await loadStore()
     } catch (err) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : String(err) })
     } finally {
       setBusy('')
       await refresh()
     }
-  }, [refresh])
+  }, [refresh, store, loadStore])
+  return { state, store, storeError, loadStore, tab, setTab, query, setQuery, selected, select, busy, message, run, storeIndexUrl }
+}
+
+const CatalogContext = createContext<ReturnType<typeof useCatalog> | null>(null)
+
+export function PluginBrowser(props: BrowserProps) {
+  const catalog = useCatalog(props)
+  return <CatalogContext.Provider value={catalog}>{props.children}</CatalogContext.Provider>
+}
+
+function usePluginCatalog() {
+  const value = useContext(CatalogContext)
+  if (!value) throw new Error('插件页面缺少 PluginBrowser')
+  return value
+}
+
+const pluginIcons = new Map(Object.entries({
+  'ycide.workbench': 'windows-form', 'ycide.project': 'folder-opened', 'ycide.build': 'toolbox',
+  'ycide.debug': 'step-over', 'ycide.themes-colorful': 'color-picker', 'ycide.terminal': 'procedure',
+  'ycide.editor-form-designer': 'windows-form', 'ycide.editor-text': 'new-document', 'ycide.render-image': 'image',
+  'ycide.compiler-native': 'module', 'ycide.compiler-zig': 'module', 'ycide.editor-eyc-table': 'listbox',
+}))
+
+function PluginMark({ id, name }: { id: string; name: string }) {
+  const icon = pluginIcons.get(id)
+  return <span className="pm-mark" aria-hidden="true">{icon ? <Icon name={icon} size={20} colorMode="preserve-accent" /> : Array.from(name.trim())[0] || '◇'}</span>
+}
+
+export function PluginSidebar() {
+  const { state, store, storeError, loadStore, tab, setTab, query, setQuery, selected, select, busy, message, run } = usePluginCatalog()
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const matches = (p: PluginInfo | StoreCard) => {
+    const text = [p.displayName, p.id, p.publisher, 'source' in p ? p.description : p.summary].join(' ').toLowerCase()
+    return terms.every(t => text.includes(t))
+  }
+  const plugins = state?.plugins.filter(matches) ?? []
+  const cards = store?.filter(matches) ?? []
+  const group = (label: string, items: PluginInfo[]) => (
+    <details open>
+      <summary>{label} <span>{items.length}</span></summary>
+      {items.length === 0 && <div className="pm-empty">暂无{label}</div>}
+      {items.map(p => (
+        <button type="button" key={p.id + '@' + p.source} className="pm-row" data-plugin-id={p.id}
+          aria-pressed={selected?.kind === 'installed' && selected.id === p.id && selected.source === p.source}
+          onClick={() => select({ kind: 'installed', id: p.id, source: p.source }, p.displayName)}>
+          <PluginMark id={p.id} name={p.displayName} />
+          <span className="pm-row-text"><strong>{p.displayName}</strong><small>{p.id}</small></span>
+          <span className={'pm-row-state pm-status-' + (p.needsConsent ? 'consent' : p.status)}>
+            {p.needsConsent ? '待授权' : STATUS_LABEL[p.status]}
+          </span>
+        </button>
+      ))}
+    </details>
+  )
+  return (
+    <section id="sidebar-panel-plugins" aria-label="插件管理">
+      <div className="sidebar-tree-search">
+        <input type="search" className="sidebar-tree-search-input" aria-label="搜索插件" placeholder="搜索插件…" value={query}
+          onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQuery('') }} />
+        <button type="button" className="pm-reload" title="重新加载插件" aria-label="重新加载插件" disabled={!!busy}
+          onClick={() => void run('reload', () => window.api.plugins.reload(), '已重新加载插件')}>↻</button>
+      </div>
+      <div className="pm-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'installed'} className="pm-tab" onClick={() => setTab('installed')}>已安装</button>
+        <button type="button" role="tab" aria-selected={tab === 'store'} className="pm-tab" onClick={() => setTab('store')}>商店</button>
+      </div>
+      {message && <div role="status" className={'pm-message pm-message-' + message.type}>{message.text}</div>}
+      <div className="pm-list" key={tab}>
+        {tab === 'installed' ? !state ? <div className="pm-empty">正在加载插件…</div> : !plugins.length ? <div className="pm-empty">没有匹配的插件</div> : (
+          <>
+            {group('第三方插件', plugins.filter(p => !p.builtin))}
+            {group('内置插件', plugins.filter(p => p.builtin))}
+          </>
+        ) : storeError ? (
+          <div className="pm-empty">读取商店失败：{storeError}<button type="button" className="pm-btn" onClick={() => void loadStore()}>重试</button></div>
+        ) : !store ? <div className="pm-empty">正在读取商店…</div> : !cards.length ? (
+          <div className="pm-empty">{query ? '没有匹配的插件' : '商店里暂时没有插件和主题。'}</div>
+        ) : cards.map(card => (
+          <button type="button" key={card.id} className="pm-row" data-store-id={card.id}
+            aria-pressed={selected?.kind === 'store' && selected.id === card.id}
+            onClick={() => select({ kind: 'store', id: card.id }, card.displayName)}>
+            <PluginMark id={card.id} name={card.displayName} />
+            <span className="pm-row-text"><strong>{card.displayName}</strong><small>{card.publisher} · {card.version}</small></span>
+            <span className="pm-row-state">{card.installedVersion ? card.version === card.installedVersion ? '已安装' : '可更新' : card.kind === 'theme' ? '主题' : '插件'}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function PluginManagerDialog(props: PluginManagerDialogProps) {
+  const { selected, storeIndexUrl } = usePluginCatalog()
+  if (!selected) return null
+  // 切换详情或商店来源时清除待确认的授权，避免跨插件复用。
+  return <PluginDetails key={JSON.stringify([selected, storeIndexUrl])} {...props} selected={selected} />
+}
+
+function PluginDetails({ popup, visible, onActivate, selected }: PluginManagerDialogProps & { selected: Selection }) {
+  const { state, store, busy, message, run, storeIndexUrl, storeError } = usePluginCatalog()
+  const [consent, setConsent] = useState<ConsentRequest | null>(null)
+  const [allowUnsigned, setAllowUnsigned] = useState(false)
+  useEffect(() => {
+    if (!visible || !consent) return
+    const view = popup ?? window
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setConsent(null)
+    }
+    view.addEventListener('keydown', onKey)
+    return () => view.removeEventListener('keydown', onKey)
+  }, [visible, consent, popup])
 
   const confirmConsent = useCallback(async () => {
     if (!consent) return
@@ -122,26 +249,25 @@ function PluginManagerDialog({ open, onClose, storeIndexUrl }: PluginManagerDial
       const result = await window.api.plugins.storeInstall(storeIndexUrl, request.id, { permissions: request.permissions, allowUnsigned })
       if (!result.ok) throw new Error(result.error)
     }, `已安装 ${request.name}`)
-    await loadStore()
-  }, [consent, run, storeIndexUrl, allowUnsigned, loadStore])
+  }, [consent, run, storeIndexUrl, allowUnsigned])
 
-  if (!open) return null
-  const plugins = state?.plugins ?? []
-  const thirdParty = plugins.filter(p => !p.builtin)
-  const builtin = plugins.filter(p => p.builtin)
+  if (!visible) return null
+  const plugin = selected.kind === 'installed' ? state?.plugins.find(p => p.id === selected.id && p.source === selected.source) : undefined
+  const card = selected.kind === 'store' ? store?.find(c => c.id === selected.id) : undefined
+  const commands = plugin?.status === 'enabled' ? state?.manifests.find(m => m.id === plugin.id)?.contributes?.commands : undefined
 
   const renderPlugin = (p: PluginInfo): React.JSX.Element => (
     <div key={`${p.id}@${p.source}`} className="pm-item" data-plugin-id={p.id}>
       <div className="pm-item-head">
-        <span className="pm-item-name">{p.displayName}</span>
+        <PluginMark id={p.id} name={p.displayName} /><span className="pm-item-name">{p.displayName}</span>
         <span className="pm-item-meta">{p.id} · {p.version}{p.dev ? ' · 开发中' : ''}</span>
         <span className={`pm-status pm-status-${p.needsConsent ? 'consent' : p.status}`}>
           {p.needsConsent ? '等待授权' : STATUS_LABEL[p.status]}
         </span>
       </div>
+      {p.description && <p className="pm-description">{p.description}</p>}
       {p.reason && !p.needsConsent && p.status !== 'enabled' && <div className="pm-item-reason">{p.reason}</div>}
       {p.processKind && <div className="pm-item-process">运行在：{PROCESS_LABEL[p.processKind]}{p.active ? '（已激活）' : ''}</div>}
-      {!p.builtin && p.permissions.length > 0 && <PermissionList permissions={p.permissions} />}
       <div className="pm-item-actions">
         {p.needsConsent && (
           <button type="button" className="pm-btn pm-btn-primary" disabled={!!busy}
@@ -171,56 +297,49 @@ function PluginManagerDialog({ open, onClose, storeIndexUrl }: PluginManagerDial
           </button>
         )}
       </div>
+      <h3>插件信息</h3>
+      <dl className="pm-facts">
+        <dt>标识符</dt><dd>{p.id}</dd>
+        <dt>发布者</dt><dd>{p.publisher || '未知'}</dd>
+        <dt>来源</dt><dd>{p.builtin ? '内置插件' : p.dev ? '开发目录' : '第三方插件'}</dd>
+        <dt>版本</dt><dd>{p.version || '未知'}</dd>
+      </dl>
+      {!!commands?.length && <>
+        <h3>提供的命令 · {commands.length}</h3>
+        {commands.map(cmd => <div className="pm-command" key={cmd.id}><span>{cmd.title}</span><code>{cmd.id}</code></div>)}
+      </>}
+      {!p.builtin && <><h3>权限</h3><PermissionList permissions={p.permissions} /></>}
     </div>
   )
 
-  return (
-    <div className="pm-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="pm-dialog" role="dialog" aria-label="插件管理">
-        <div className="pm-header">
-          <span className="pm-title">插件管理</span>
-          <div className="pm-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'installed'} className={tab === 'installed' ? 'pm-tab active' : 'pm-tab'} onClick={() => setTab('installed')}>已安装</button>
-            <button type="button" role="tab" aria-selected={tab === 'store'} className={tab === 'store' ? 'pm-tab active' : 'pm-tab'} onClick={() => setTab('store')}>商店</button>
-          </div>
-          <button type="button" className="pm-btn" disabled={!!busy} onClick={() => void run('reload', () => window.api.plugins.reload(), '已重新加载插件')}>重新加载</button>
-          <button type="button" className="pm-close" aria-label="关闭插件管理" onClick={onClose}>×</button>
-        </div>
+  const panel = (
+      <div className="pm-dialog editor-content" onPointerDownCapture={onActivate} role="region" aria-label="插件详情">
         {message && <div className={`pm-message pm-message-${message.type}`}>{message.text}</div>}
         <div className="pm-body">
-          {tab === 'installed' ? (
-            <>
-              <div className="pm-section-title">第三方插件（{thirdParty.length}）</div>
-              {thirdParty.length === 0 ? <div className="pm-empty">还没有安装第三方插件，可以到「商店」里安装。</div> : thirdParty.map(renderPlugin)}
-              <div className="pm-section-title">内置插件（{builtin.length}）</div>
-              {builtin.map(renderPlugin)}
-            </>
-          ) : storeError ? (
-            <div className="pm-empty">
-              读取商店失败：{storeError}
-              <button type="button" className="pm-btn" onClick={() => void loadStore()}>重试</button>
-            </div>
-          ) : store === null ? (
-            <div className="pm-empty">正在读取商店……</div>
-          ) : store.length === 0 ? (
-            <div className="pm-empty">商店里暂时没有插件和主题。</div>
-          ) : store.map(card => (
+          {plugin ? renderPlugin(plugin) : card ? (
             <div key={card.id} className="pm-item" data-store-id={card.id}>
               <div className="pm-item-head">
-                <span className="pm-item-name">{card.displayName}</span>
+                <PluginMark id={card.id} name={card.displayName} /><span className="pm-item-name">{card.displayName}</span>
                 <span className="pm-item-meta">{card.kind === 'theme' ? '主题' : '插件'} · {card.publisher} · {card.version}</span>
                 <span className={card.signed ? 'pm-status pm-status-enabled' : 'pm-status pm-status-error'}>{card.signed ? '已签名' : '未签名'}</span>
               </div>
               {card.summary && <div className="pm-item-reason">{card.summary}</div>}
-              {card.kind === 'plugin' && <PermissionList permissions={card.permissions} />}
+
               <div className="pm-item-actions">
                 <button type="button" className="pm-btn pm-btn-primary" disabled={!!busy || card.installedVersion === card.version}
                   onClick={() => { setAllowUnsigned(false); setConsent({ kind: 'install', id: card.id, name: card.displayName, permissions: card.permissions, signed: card.signed }) }}>
                   {card.installedVersion === card.version ? '已安装' : card.installedVersion ? `更新（当前 ${card.installedVersion}）` : '安装'}
                 </button>
               </div>
+              <h3>商店信息</h3>
+              <dl className="pm-facts">
+                <dt>标识符</dt><dd>{card.id}</dd>
+                <dt>发布者</dt><dd>{card.publisher}</dd>
+                <dt>支持平台</dt><dd>{card.supportedPlatforms.join('、') || '全部'}</dd>
+              </dl>
+              {card.kind === 'plugin' && <><h3>权限</h3><PermissionList permissions={card.permissions} /></>}
             </div>
-          ))}
+          ) : <div className="pm-empty">{selected.kind === 'store' ? storeError || (store ? '商店中已没有此项' : '正在加载…') : '此插件已不在安装列表中'}</div>}
         </div>
         {consent && (
           <div className="pm-consent" role="alertdialog" aria-label="确认权限">
@@ -246,8 +365,8 @@ function PluginManagerDialog({ open, onClose, storeIndexUrl }: PluginManagerDial
           </div>
         )}
       </div>
-    </div>
   )
+  return popup ? createPortal(panel, popup.document.body) : panel
 }
 
 export default PluginManagerDialog

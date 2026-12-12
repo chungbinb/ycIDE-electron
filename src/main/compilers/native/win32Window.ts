@@ -1,6 +1,6 @@
 import type { NativeWindow } from './ir'
 
-interface WindowEmitter {
+export interface WindowEmitter {
   emit: (...bytes: number[]) => void
   int32: (value: number) => void
   relative: (label: string | symbol, ...opcode: number[]) => void
@@ -16,6 +16,7 @@ const HWND = 104
 const WINDOW_CLASS = 112 // WNDCLASSEXW, 80 bytes on x64.
 const MESSAGE = 192 // MSG, 48 bytes on x64.
 const CLIENT_RECT = 240
+const FONT = 256
 const STARTUP_STACK = 264
 const CALLBACK_STACK = 40
 const OVERLAPPED_WINDOW = 0x00cf0000
@@ -47,8 +48,11 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     emit(0xba)
     int32(value)
   }
-  function callOptional(name: string): void {
-    if (functions.has(name)) relative(name, 0xe8)
+  function callStartup(name: string): void {
+    if (!functions.has(name)) return
+    emit(0x48, 0x8b, 0x8c, 0x24) // pass HWND in rcx to both startup callbacks
+    int32(HWND)
+    relative(name, 0xe8)
   }
   function createWindow(className: string, title: string, style: number): void {
     emit(0x31, 0xc9) // ecx = dwExStyle
@@ -65,6 +69,17 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   }
 
   const start = prologue()
+  // CreateFontW uses stack arguments through offset 104. Do this before
+  // storing the instance and window handles in those same slots.
+  emit(0xb9)
+  int32(-15)
+  emit(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9)
+  setStack(32, 400) // FW_NORMAL
+  for (let offset = 40; offset <= 96; offset += 8) setStack(offset, offset === 64 ? 1 : 0) // DEFAULT_CHARSET
+  loadWide('Microsoft YaHei UI', 'rax')
+  stackAt(104, 0x48, 0x89)
+  callImport('GDI32.dll', 'CreateFontW')
+  stackAt(FONT, 0x48, 0x89)
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'GetModuleHandleW')
   stackAt(INSTANCE, 0x48, 0x89)
@@ -78,7 +93,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   movEdx(32512) // IDC_ARROW
   user32('LoadCursorW')
   stackAt(WINDOW_CLASS + 40, 0x48, 0x89)
-  setStack(WINDOW_CLASS + 48, 6) // COLOR_WINDOW + 1
+  setStack(WINDOW_CLASS + 48, 16) // COLOR_BTNFACE + 1, matching the default STATIC background
   loadWide(WINDOW_CLASS_NAME, 'rax')
   stackAt(WINDOW_CLASS + 64, 0x48, 0x89)
   leaRcx(WINDOW_CLASS)
@@ -119,9 +134,14 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     const style = 0x40000000 | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
       | (control.className === 'EDIT' ? 0x00810080 : control.className === 'BUTTON' ? 0x00010000 : 0)
     createWindow(control.className, control.text, style)
+    emit(0x48, 0x89, 0xc1) // rcx = child HWND
+    movEdx(0x30) // WM_SETFONT
+    stackAt(FONT, 0x4c, 0x8b) // r8 = HFONT
+    emit(0x45, 0x31, 0xc9)
+    user32('SendMessageW')
   }
-  callOptional(entry)
-  callOptional(eventPrefix + '创建完毕')
+  callStartup(entry)
+  callStartup(eventPrefix + '创建完毕')
   emit(0x48, 0x8b, 0x8c, 0x24) // mov rcx, [rsp + HWND]
   int32(HWND)
   movEdx(5) // SW_SHOW
@@ -140,6 +160,9 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   user32('DispatchMessageW')
   relative(messageLoop, 0xe9)
   mark(exit)
+  emit(0x48, 0x8b, 0x8c, 0x24)
+  int32(FONT)
+  callImport('GDI32.dll', 'DeleteObject')
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'ExitProcess')
   emit(0xcc)
@@ -178,7 +201,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   user32('DefWindowProcW')
   relative(leave, 0xe9)
   mark(destroy)
-  callOptional(eventPrefix + '被销毁')
+  if (functions.has(eventPrefix + '被销毁')) relative(eventPrefix + '被销毁', 0xe8)
   emit(0x31, 0xc9)
   user32('PostQuitMessage')
   emit(0x31, 0xc0)
