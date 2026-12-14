@@ -106,6 +106,8 @@ type ThemeImportCommitResult =
 const api = {
   // 窗口控制
   window: {
+    ensureWorkspaceWidth: (width: number, side: 'left' | 'right') =>
+      ipcRenderer.send('window:ensureWorkspaceWidth', width, side),
     minimize: () => ipcRenderer.send('window:minimize'),
     maximize: () => ipcRenderer.send('window:maximize'),
     close: () => ipcRenderer.send('window:close'),

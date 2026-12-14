@@ -198,6 +198,7 @@ const api = {
     minimize: () => {},
     maximize: () => {},
     close: () => {},
+    ensureWorkspaceWidth: () => {},
     forceClose: () => {},
     setOpacity: () => {},
   },

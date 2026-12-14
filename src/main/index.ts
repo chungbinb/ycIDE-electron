@@ -1440,6 +1440,21 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   // 窗口控制 IPC
+  ipcMain.on('window:ensureWorkspaceWidth', (event, width: unknown, side: unknown) => {
+    const win = externalOpenWindow
+    if (!win || event.sender !== win.webContents || event.senderFrame !== event.sender.mainFrame ||
+        win.isMaximized() || win.isFullScreen() || win.isMinimized() ||
+        typeof width !== 'number' || !Number.isFinite(width) || (side !== 'left' && side !== 'right')) return
+    const bounds = win.getBounds()
+    const area = screen.getDisplayMatching(bounds).workArea
+    const frame = bounds.width - win.getContentBounds().width
+    const target = Math.min(area.width, Math.ceil(width * event.sender.getZoomFactor()) + frame)
+    if (target <= bounds.width) return
+    const preferredX = side === 'left' ? bounds.x + bounds.width - target : bounds.x
+    const x = Math.max(area.x, Math.min(preferredX, area.x + area.width - target))
+    win.setBounds({ ...bounds, x, width: target })
+  })
+
   ipcMain.on('window:minimize', (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize()
   })

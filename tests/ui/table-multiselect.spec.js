@@ -379,3 +379,129 @@ test('程序集编辑器：代码行与局部变量表多选', async () => {
     await closeAppDiscardingChanges(app)
   }
 })
+
+test('折叠子程序保留展开时的表格行号', async () => {
+  const { dir, file } = writeProject('EYC', '主程序.eyc', [
+    '.版本 2', '.程序集 主程序', '.子程序 前置',
+    ...Array(169).fill("' 前置行"),
+    '.子程序 _正负_被单击', '.参数 数值, 整数型', '.局部变量 临时, 整数型',
+    '.如果真 (真)', ...Array(12).fill('    临时 = 数值'), '.如果真结束',
+    '.子程序 _数字0_被单击', '返回 ()',
+  ].join('\n'))
+  const { app } = await launchIsolatedApp()
+  try {
+    const win = await app.firstWindow()
+    await win.waitForLoadState('domcontentloaded')
+    await openInIde(app, win, dir, file)
+    const wrapper = win.locator('.eyc-table-wrapper')
+    await wrapper.evaluate(el => { el.scrollTop = el.scrollHeight })
+    const gutter = wrapper.locator('.eyc-gutter-cell').filter({ has: win.locator('.eyc-sub-fold') })
+    const previous = gutter.filter({ has: win.locator('.eyc-gutter-linenum', { hasText: /^172$/ }) }).locator('.eyc-sub-fold')
+    const next = gutter.last().locator('.eyc-gutter-linenum')
+    await expect(wrapper.locator('tr.eyc-data-row').filter({ hasText: '_数字0_被单击' })).toBeVisible()
+    await expect(next).toHaveText('188')
+    await previous.click()
+    await expect(previous).toHaveAttribute('title', '展开子程序')
+    await expect(next).toHaveText('188')
+    const summary = wrapper.getByRole('button', { name: '展开子程序_正负_被单击，已折叠 15 行' })
+    await expect(summary).toHaveText('⋯ 15 行')
+    const table = wrapper.locator('.eyc-sub-collapsed .eyc-decl-table')
+    const bounds = await table.boundingBox()
+    const badge = await summary.boundingBox()
+    expect(badge.x).toBeGreaterThanOrEqual(bounds.x + bounds.width)
+    expect(badge.y + badge.height).toBeLessThanOrEqual(bounds.y + bounds.height)
+    await win.screenshot({path: test.info().outputPath('fold.png'), clip: {x: bounds.x - 65, y: bounds.y - 14, width: 490, height: 150}})
+    await summary.click()
+    await expect(summary).toHaveCount(0)
+    await expect(previous).toHaveAttribute('title', '收缩子程序')
+    await expect(next).toHaveText('188')
+  } finally {
+    await closeAppDiscardingChanges(app)
+  }
+})
+
+test('双击调用定位到折叠的声明行及跨文件公开子程序', async () => {
+  const { dir, file } = writeProject('EYC', '主程序.eyc', [
+    '.版本 2', '.程序集 主程序', '.子程序 前置',
+    ...Array(38).fill("' 占位"),
+    '.子程序 检查结果', '返回 ()', '.子程序 _正负_被单击',
+    ...Array(142).fill("' 占位"),
+    '检查结果 ()', '调试输出 (跨文件计算 ())',
+  ].join('\n'))
+  fs.appendFileSync(path.join(dir, 'p.epp'), 'File=EYC|计算.eyc|0\n')
+  fs.writeFileSync(path.join(dir, '计算.eyc'), '.版本 2\n.程序集 计算\n.子程序 跨文件计算, 整数型, 公开\n返回 (42)')
+  const { app } = await launchIsolatedApp()
+  try {
+    const win = await app.firstWindow()
+    await win.waitForLoadState('domcontentloaded')
+    await openInIde(app, win, dir, file)
+    const wrapper = win.locator('.eyc-table-wrapper:visible')
+    const fold = wrapper.locator('.eyc-gutter-cell').filter({ has: win.locator('.eyc-gutter-linenum', { hasText: /^41$/ }) }).locator('.eyc-sub-fold')
+    await fold.click()
+    await expect(fold).toHaveAttribute('aria-expanded', 'false')
+    const bottom = () => wrapper.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await bottom()
+    const call = wrapper.locator('.eyc-block-row-wrap').filter({ hasText: '检查结果' }).last()
+    await expect(call.locator('.eyc-gutter-linenum')).toHaveText('186')
+    await call.locator('.eyc-subrefcolor:visible').last().dblclick()
+    await expect(wrapper.locator('tr.highlight-flash')).toContainText('检查结果')
+    await expect(fold).toHaveAttribute('aria-expanded', 'true')
+    await expect(fold).toBeInViewport()
+    await bottom()
+    await wrapper.locator('.eyc-subrefcolor:visible').filter({ hasText: '跨文件计算' }).last().dblclick()
+    await expect(wrapper.locator('tr.highlight-flash')).toContainText('跨文件计算')
+  } finally {
+    await closeAppDiscardingChanges(app)
+  }
+})
+
+test('双击调用在标准计算器源码中定位声明并忽略文本和注释', async () => {
+  const src = fs.readFileSync(path.resolve(__dirname, '../../examples/standard-calculator/_启动窗口.eyc'), 'utf8')
+  const { dir, file } = writeProject('EYC', '_启动窗口.eyc', src + "\n' 检查结果 ()\n调试输出 ( “检查结果 ()” )")
+  const { app } = await launchIsolatedApp()
+  try {
+    const win = await app.firstWindow()
+    await win.waitForLoadState('domcontentloaded')
+    await openInIde(app, win, dir, file)
+    const wrapper = win.locator('.eyc-table-wrapper:visible')
+    await wrapper.evaluate(el => { el.scrollTop = el.scrollHeight })
+    const lines = wrapper.locator('.eyc-block-row-wrap')
+    for (const text of ["' 检查结果", '“检查结果']) {
+      const row = lines.filter({ hasText: text }).last()
+      await row.locator('.eyc-code-spans').getByText(/检查结果/).last().dblclick()
+      await expect(row.locator('input')).toBeFocused()
+      await expect(wrapper.locator('tr.highlight-flash')).toHaveCount(0)
+    }
+    const call = lines.filter({ has: win.locator('.eyc-subrefcolor', { hasText: '检查结果' }) }).last()
+    await call.locator('.eyc-subrefcolor').last().dblclick()
+    const decl = wrapper.locator('tr.highlight-flash')
+    await expect(decl).toContainText('检查结果')
+    await expect(decl).toBeInViewport()
+  } finally {
+    await closeAppDiscardingChanges(app)
+  }
+})
+
+test('表格勾选标记在公开、参考、可空及静态列使用同一图标', async () => {
+  const { dir, file } = writeProject('EYC', '主程序.eyc', [
+    '.版本 2', '.程序集 主程序', '.子程序 计算, 整数型, 公开',
+    '.参数 输入, 整数型, 参考 可空', '.局部变量 次数, 整数型, 静态', '返回 (输入)',
+  ].join('\n'))
+  const { app } = await launchIsolatedApp()
+  try {
+    const win = await app.firstWindow()
+    await win.waitForLoadState('domcontentloaded')
+    await openInIde(app, win, dir, file)
+    const cells = win.locator('.eyc-block-content td.eTickcolor')
+    await expect(cells.locator('svg.eyc-checkmark')).toHaveCount(4)
+    const checked = cells.first()
+    const table = checked.locator('xpath=ancestor::table')
+    await table.screenshot({ path: test.info().outputPath('checks.png') })
+    await checked.click()
+    await expect(checked.locator('svg')).toHaveCount(0)
+    await checked.click()
+    await expect(checked.locator('svg')).toHaveCount(1)
+  } finally {
+    await closeAppDiscardingChanges(app)
+  }
+})

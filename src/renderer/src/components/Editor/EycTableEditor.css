@@ -734,6 +734,64 @@ tr.eyc-diff-deleted-placeholder-row > td.eyc-diff-deleted-placeholder-cell {
   background: transparent;
 }
 
+/* 子程序折叠提示不占用额外的表格行，保留原来的选区、断点和差异背景。 */
+.eyc-sub-collapsed {
+  --fold-accent: var(--border-focus, var(--accent, #309cfa));
+  --fold-ink: color-mix(in srgb, var(--fold-accent) 55%, var(--table-text, var(--text-primary)));
+}
+.eyc-sub-collapsed .eyc-sub-fold {
+  border: 1px solid var(--fold-accent);
+  border-radius: 3px;
+  color: var(--fold-ink);
+  font-weight: 600;
+}
+.eyc-sub-collapsed .eyc-block-content {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+.eyc-sub-collapsed .eyc-block-content::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--fold-accent) 70%, transparent);
+  pointer-events: none;
+}
+.eyc-sub-collapsed .eyc-decl-table {
+  position: relative;
+  flex: none;
+}
+.eyc-sub-collapsed .eyc-decl-table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-left: 3px solid var(--fold-accent);
+  background: color-mix(in srgb, var(--fold-accent) 12%, transparent);
+  pointer-events: none;
+}
+.eyc-sub-summary {
+  position: relative;
+  align-self: center;
+  flex: none;
+  margin: 4px 8px 0 10px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--fold-accent) 80%, transparent);
+  background: color-mix(in srgb, var(--fold-accent) 13%, var(--table-bg, var(--bg-primary)));
+  color: var(--fold-ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eyc-sub-summary:hover, .eyc-sub-summary:focus-visible, .eyc-sub-collapsed .eyc-sub-fold:hover {
+  background: color-mix(in srgb, var(--fold-accent) 26%, var(--table-bg, var(--bg-primary)));
+  color: var(--table-text, var(--text-primary));
+  border-color: var(--fold-accent);
+}
+
 /* ===== 流程线 ===== */
 .eyc-flow-seg {
   display: inline-block;
@@ -1521,10 +1579,16 @@ tr.eyc-diff-deleted-placeholder-row > td.eyc-diff-deleted-placeholder-cell {
   color: var(--syntax-type, #4fc1ff);
 }
 
-/* 勾选标记 — 红色加粗 */
+/* 勾选标记使用统一的矢量轮廓，不受编辑器字体影响。 */
 .eTickcolor {
   color: var(--error, #f14c4c);
-  font-weight: bold;
+}
+.eyc-checkmark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  pointer-events: none;
 }
 
 /* 备注 — 绿色 */

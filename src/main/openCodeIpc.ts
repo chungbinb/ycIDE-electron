@@ -11,7 +11,12 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
     'node_modules', 'opencode-windows-x64', 'bin', 'opencode.exe')
   const sessions = new Map<WebContents, OpenCodeSession>()
   // 仅保留当前工作台最近成功的文本轮次，不从项目文件加载指令、附件或工具结果。
-  const contexts = new WeakMap<WebContents, { project: string; provider: AgentProvider; turns: string[] }>()
+  const contexts = new WeakMap<WebContents, {
+    project: string
+    provider: AgentProvider
+    activeId: string
+    histories: Map<string, string[]>
+  }>()
   const disposing = new Set<Promise<void>>()
   const watched = new WeakSet<WebContents>()
   const callbacks = new Map<string, { owner: WebContents; finish: (result: OpenCodeToolResult) => void }>()
@@ -50,9 +55,11 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
         void next.disposed.then(() => disposing.delete(next.disposed))
         return next
       }
+      const conversationId = request.conversationId ?? 'default'
+      const previous = contexts.get(sender)
       let session = sessions.get(sender)
       if (session?.busy) throw new Error('OpenCode 正在执行任务。')
-      if (!session || session.closed || session.project !== request.projectDir ||
+      if (!session || session.closed || previous?.activeId !== conversationId || session.project !== request.projectDir ||
         session.provider.key !== provider.key || session.provider.model !== provider.model || session.provider.endpoint !== provider.endpoint) {
         if (!watched.has(sender)) {
           watched.add(sender)
@@ -71,11 +78,14 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
         session?.close()
         session = createSession()
       }
-      const previous = contexts.get(sender)
-      const turns = previous && previous.project === request.projectDir &&
+      const histories = previous && previous.project === request.projectDir &&
         previous.provider.model === provider.model && previous.provider.endpoint === provider.endpoint &&
-        previous.provider.key === provider.key ? previous.turns : []
-      contexts.set(sender, { project: request.projectDir, provider, turns })
+        previous.provider.key === provider.key ? previous.histories : new Map<string, string[]>()
+      const turns = histories.get(conversationId) ?? []
+      histories.delete(conversationId)
+      histories.set(conversationId, turns)
+      if (histories.size > 32) histories.delete(histories.keys().next().value!)
+      contexts.set(sender, { project: request.projectDir, provider, activeId: conversationId, histories })
       const history = turns.join('\n').slice(-16000)
       const askPanel = (event: { type: 'approval'; title: string; detail: string } | { type: 'tool'; name: string; args: Record<string, string> }) =>
         new Promise<OpenCodeToolResult>(resolve => {

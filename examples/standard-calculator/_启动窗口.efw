@@ -1,0 +1,476 @@
+{
+  "name": "_启动窗口",
+  "title": "标准计算器",
+  "width": 420,
+  "height": 506,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl0",
+      "type": "标签",
+      "name": "算式",
+      "left": 12,
+      "top": 6,
+      "width": 394,
+      "height": 38,
+      "text": "",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":10,\"bold\":false}",
+        "横向对齐方式": 2
+      }
+    },
+    {
+      "id": "ctrl1",
+      "type": "标签",
+      "name": "显示屏",
+      "left": 10,
+      "top": 44,
+      "width": 396,
+      "height": 56,
+      "text": "0",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":21,\"bold\":true}",
+        "横向对齐方式": 2
+      }
+    },
+    {
+      "id": "ctrl2",
+      "type": "按钮",
+      "name": "百分比",
+      "left": 10,
+      "top": 104,
+      "width": 97,
+      "height": 62,
+      "text": "%",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl3",
+      "type": "按钮",
+      "name": "清除输入",
+      "left": 111,
+      "top": 104,
+      "width": 97,
+      "height": 62,
+      "text": "CE",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl4",
+      "type": "按钮",
+      "name": "清除全部",
+      "left": 212,
+      "top": 104,
+      "width": 97,
+      "height": 62,
+      "text": "C",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl5",
+      "type": "按钮",
+      "name": "退格",
+      "left": 313,
+      "top": 104,
+      "width": 97,
+      "height": 62,
+      "text": "⌫",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl6",
+      "type": "按钮",
+      "name": "倒数",
+      "left": 10,
+      "top": 170,
+      "width": 97,
+      "height": 62,
+      "text": "1/x",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl7",
+      "type": "按钮",
+      "name": "平方",
+      "left": 111,
+      "top": 170,
+      "width": 97,
+      "height": 62,
+      "text": "x²",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl8",
+      "type": "按钮",
+      "name": "平方根",
+      "left": 212,
+      "top": 170,
+      "width": 97,
+      "height": 62,
+      "text": "√x",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":14,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl9",
+      "type": "按钮",
+      "name": "除法",
+      "left": 313,
+      "top": 170,
+      "width": 97,
+      "height": 62,
+      "text": "÷",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl10",
+      "type": "按钮",
+      "name": "数字7",
+      "left": 10,
+      "top": 236,
+      "width": 97,
+      "height": 62,
+      "text": "7",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl11",
+      "type": "按钮",
+      "name": "数字8",
+      "left": 111,
+      "top": 236,
+      "width": 97,
+      "height": 62,
+      "text": "8",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl12",
+      "type": "按钮",
+      "name": "数字9",
+      "left": 212,
+      "top": 236,
+      "width": 97,
+      "height": 62,
+      "text": "9",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl13",
+      "type": "按钮",
+      "name": "乘法",
+      "left": 313,
+      "top": 236,
+      "width": 97,
+      "height": 62,
+      "text": "×",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl14",
+      "type": "按钮",
+      "name": "数字4",
+      "left": 10,
+      "top": 302,
+      "width": 97,
+      "height": 62,
+      "text": "4",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl15",
+      "type": "按钮",
+      "name": "数字5",
+      "left": 111,
+      "top": 302,
+      "width": 97,
+      "height": 62,
+      "text": "5",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl16",
+      "type": "按钮",
+      "name": "数字6",
+      "left": 212,
+      "top": 302,
+      "width": 97,
+      "height": 62,
+      "text": "6",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl17",
+      "type": "按钮",
+      "name": "减法",
+      "left": 313,
+      "top": 302,
+      "width": 97,
+      "height": 62,
+      "text": "−",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl18",
+      "type": "按钮",
+      "name": "数字1",
+      "left": 10,
+      "top": 368,
+      "width": 97,
+      "height": 62,
+      "text": "1",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl19",
+      "type": "按钮",
+      "name": "数字2",
+      "left": 111,
+      "top": 368,
+      "width": 97,
+      "height": 62,
+      "text": "2",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl20",
+      "type": "按钮",
+      "name": "数字3",
+      "left": 212,
+      "top": 368,
+      "width": 97,
+      "height": 62,
+      "text": "3",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl21",
+      "type": "按钮",
+      "name": "加法",
+      "left": 313,
+      "top": 368,
+      "width": 97,
+      "height": 62,
+      "text": "+",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl22",
+      "type": "按钮",
+      "name": "正负",
+      "left": 10,
+      "top": 434,
+      "width": 97,
+      "height": 62,
+      "text": "±",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl23",
+      "type": "按钮",
+      "name": "数字0",
+      "left": 111,
+      "top": 434,
+      "width": 97,
+      "height": 62,
+      "text": "0",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl24",
+      "type": "按钮",
+      "name": "小数点",
+      "left": 212,
+      "top": 434,
+      "width": 97,
+      "height": 62,
+      "text": ".",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":false}"
+      }
+    },
+    {
+      "id": "ctrl25",
+      "type": "按钮",
+      "name": "等号",
+      "left": 313,
+      "top": 434,
+      "width": 97,
+      "height": 62,
+      "text": "=",
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "字体": "{\"name\":\"Segoe UI\",\"size\":17,\"bold\":true}"
+      }
+    },
+    {
+      "id": "ctrl26",
+      "type": "标签",
+      "name": "暂存数",
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1,
+      "text": "0",
+      "visible": false,
+      "enabled": true,
+      "properties": {
+        "可视": false
+      }
+    },
+    {
+      "id": "ctrl27",
+      "type": "标签",
+      "name": "运算符",
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1,
+      "text": "",
+      "visible": false,
+      "enabled": true,
+      "properties": {
+        "可视": false
+      }
+    },
+    {
+      "id": "ctrl28",
+      "type": "标签",
+      "name": "阶段",
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1,
+      "text": "输入",
+      "visible": false,
+      "enabled": true,
+      "properties": {
+        "可视": false
+      }
+    },
+    {
+      "id": "ctrl29",
+      "type": "标签",
+      "name": "按键",
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1,
+      "text": "",
+      "visible": false,
+      "enabled": true,
+      "properties": {
+        "可视": false
+      }
+    },
+    {
+      "id": "ctrl30",
+      "type": "标签",
+      "name": "右值",
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1,
+      "text": "0",
+      "visible": false,
+      "enabled": true,
+      "properties": {
+        "可视": false
+      }
+    }
+  ]
+}

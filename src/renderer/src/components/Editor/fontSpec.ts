@@ -1,47 +1,15 @@
-// 控件「字体」属性的共享数据模型与解析（面板选择器、设计器预览、导出均复用）。
-// 字体值以 JSON 字符串形式存放在控件 properties['字体'] 里；空串/未设 = 使用默认字体。
-
-export interface FontSpec {
-  name: string
-  size: number          // 磅（point）
-  bold?: boolean
-  italic?: boolean
-  underline?: boolean
-  strikeout?: boolean
-  color?: number        // 文本颜色 COLORREF(0xBBGGRR)；undefined = 默认文本色
-}
+import type { FontSpec } from '../../../../shared/fontSpec'
+export * from '../../../../shared/fontSpec'
 
 // COLORREF(0xBBGGRR) ↔ CSS/hex —— 单一真源在 src/shared/colorNames，这里 re-export 供既有导入者复用。
 export { colorrefToHex, hexToColorref } from '../../../../shared/colorNames'
 import { colorrefToHex } from '../../../../shared/colorNames'
-
-export const DEFAULT_FONT_NAME = '宋体'
-export const DEFAULT_FONT_SIZE = 9
 
 // 常用中英文字体（自绘字体选择器的候选；系统未装的字体运行时会回退到相近字体）。
 export const COMMON_FONT_FAMILIES = [
   '宋体', '新宋体', '微软雅黑', '黑体', '楷体', '仿宋', '等线', '幼圆',
   'Arial', 'Times New Roman', 'Courier New', 'Consolas', 'Tahoma', 'Segoe UI', 'Verdana',
 ]
-
-export function parseFontSpec(value: unknown): FontSpec | null {
-  if (typeof value !== 'string' || !value.trim().startsWith('{')) return null
-  try {
-    const o = JSON.parse(value) as Partial<FontSpec>
-    if (o && typeof o === 'object' && typeof o.name === 'string' && o.name.trim()) {
-      return {
-        name: o.name.trim(),
-        size: Number.isFinite(o.size) && (o.size as number) > 0 ? Math.round(o.size as number) : DEFAULT_FONT_SIZE,
-        bold: !!o.bold,
-        italic: !!o.italic,
-        underline: !!o.underline,
-        strikeout: !!o.strikeout,
-        color: typeof o.color === 'number' && o.color >= 0 ? Math.floor(o.color) : undefined,
-      }
-    }
-  } catch { /* 非法 JSON → 视为未设 */ }
-  return null
-}
 
 export function stringifyFontSpec(f: FontSpec): string {
   return JSON.stringify(f)

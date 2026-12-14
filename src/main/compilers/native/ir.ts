@@ -2,7 +2,13 @@ export type ScalarType = 'int' | 'bool'
 export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
+export type TextQuery =
+  | { kind: 'length'; control: number }
+  | { kind: 'find'; control: number; text: string }
+  | { kind: 'equals'; control: number; text: string }
+
 export type NativeValue =
+  | TextQuery
   | { kind: 'literal'; value: number }
   | { kind: 'load'; slot: number }
   | { kind: 'call'; name: string }
@@ -16,6 +22,8 @@ export type RealExpression =
   | { kind: 'operation'; operator: '+' | '-' | '*' | '/' | 'pow'; left: RealExpression; right: RealExpression }
 
 export type ControlText =
+  | { kind: 'concat'; parts: Array<string | number> }
+  | { kind: 'prefix'; control: number; count: NativeValue }
   | { kind: 'text'; value: string }
   | { kind: 'copy'; control: number }
   | { kind: 'format'; expression: RealExpression }
@@ -57,5 +65,7 @@ export interface NativeWindow {
     height: number
     visible: boolean
     disabled: boolean
+    font?: import('../../../shared/fontSpec').FontSpec
+    align?: number
   }>
 }

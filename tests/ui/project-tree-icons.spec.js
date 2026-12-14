@@ -9,7 +9,7 @@ test('项目树按分类、文件和声明显示图标，搜索后保留对应�
   const project = path.join(tmp, '测试.epp')
   const files = [
     ['EFW', '主窗.efw', JSON.stringify({ name: '主窗', sourceFile: '界面.eyc', controls: [], width: 400, height: 300 })],
-    ['EYC', '界面.eyc', '.程序集 界面\n.子程序 初始化'],
+    ['EYC', '界面.eyc', '.程序集 界面\n.子程序 初始化\n返回 ()\n.子程序 刷新界面\n返回 ()'],
     ['EYC', '计算.eyc', '.程序集 计算\n.子程序 求结果'],
     ['EYC', '向量.ecc', '.程序集 向量\n.子程序 取长度'],
     ['EGV', '共享数据.egv', '.全局变量 当前值, 整数型'],
@@ -57,11 +57,20 @@ test('项目树按分类、文件和声明显示图标，搜索后保留对应�
     const icons = panel.locator('.project-tree-icon')
     const names = () => icons.evaluateAll(items => items.map(item => item.dataset.symbol))
     expect(await names()).toEqual([
-      'project', 'windows', 'window', 'sources', 'windowAssembly', 'sub', 'assembly', 'sub', 'class', 'method',
+      'project', 'windows', 'window', 'sources', 'windowAssembly', 'sub', 'sub', 'assembly', 'sub', 'class', 'method',
       'globals', 'globalFile', 'field', 'constants', 'constantFile', 'constant', 'longConstant',
       'datatypes', 'datatypeFile', 'datatype', 'dllcmds', 'dllFile', 'dll', 'pointer',
       'resources', 'resourceFile', 'image', 'audio', 'video', 'resource',
     ])
+    const active = panel.locator('.tree-item-active')
+    await expect(active).toHaveCount(1)
+    await expect(active).toHaveText('界面')
+    for (const name of ['初始化', '刷新界面']) {
+      await panel.getByText(name, { exact: true }).click()
+      await expect(active).toHaveCount(1)
+      await expect(active).toHaveText(name)
+      await expect(panel.locator('[aria-current="page"]')).toHaveCount(1)
+    }
     await panel.getByRole('searchbox').fill('取长度')
     await expect(icons).toHaveCount(4)
     expect(await names()).toEqual(['project', 'sources', 'class', 'method'])

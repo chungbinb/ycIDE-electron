@@ -1,3 +1,4 @@
+import { parseFontSpec } from '../../../shared/fontSpec'
 import { basename } from 'node:path'
 import type { NativeWindow } from './ir'
 
@@ -57,6 +58,8 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       width: coordinate(control.width, 80, 1),
       height: coordinate(control.height, 24, 1),
       visible: control.visible !== false && settings['可视'] !== false,
+      font: parseFontSpec(settings['字体']) ?? undefined,
+      align: Number(settings['横向对齐方式'] ?? 0),
       disabled: control.enabled === false || settings['禁止'] === true,
     }
   })

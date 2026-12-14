@@ -5,17 +5,20 @@ import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { buildNativeProject } from '../../src/main/compilers/native/build'
 
-const example = resolve('examples/scientific-calculator')
 let projectDir: string
-beforeEach(() => {
-  projectDir = mkdtempSync(join(tmpdir(), 'ycide-science-'))
-  for (const file of ['科学计算器.epp', '_启动窗口.eyc', '_启动窗口.efw']) {
+function copyCalculator(name: string): void {
+  const example = resolve(name === '标准计算器' ? 'examples/standard-calculator' : 'examples/scientific-calculator')
+  for (const file of [name + '.epp', '_启动窗口.eyc', '_启动窗口.efw']) {
     copyFileSync(join(example, file), join(projectDir, file))
   }
+}
+beforeEach(() => {
+  projectDir = mkdtempSync(join(tmpdir(), 'ycide-calculator-'))
 })
 afterEach(() => rmSync(projectDir, { recursive: true, force: true }))
 
 it('科学计算器生成包含原生窗口和数学函数的 PE', () => {
+  copyCalculator('科学计算器')
   const result = buildNativeProject({ projectDir })
   expect(result.error).toBeUndefined()
   const image = readFileSync(result.outputFile)
@@ -31,13 +34,25 @@ it.each([
   ['结果.标题 = 到文本 (求次方 (2))', '需要 2 个参数'],
   ['结果.标题 = 到文本 (求正弦 (1, 2))', '需要 1 个参数'],
 ])('控件表达式报错定位到源码 %s', (statement, error) => {
+  copyCalculator('科学计算器')
   const files = new Map([['_启动窗口.eyc', '.子程序 _加法_被单击\n' + statement]])
   const result = buildNativeProject({ projectDir }, files)
   expect(result.error).toContain('_启动窗口.eyc:2：')
   expect(result.error).toContain(error)
 })
 
-it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')('实际单击科学计算器的所有按钮', async () => {
+it('标准计算器生成包含文本操作和系统控件主题的 PE', () => {
+  copyCalculator('标准计算器')
+  const result = buildNativeProject({ projectDir })
+  expect(result.error).toBeUndefined()
+  const image = readFileSync(result.outputFile)
+  for (const name of ['wcscmp', 'wcsstr', 'wcscat', 'Microsoft.Windows.Common-Controls']) {
+    expect(image.includes(name)).toBe(true)
+  }
+})
+
+it.skipIf(process.platform !== 'win32' || process.arch !== 'x64').each(['科学计算器', '标准计算器'])('实际单击%s的所有按钮', async name => {
+  copyCalculator(name)
   const result = buildNativeProject({ projectDir })
   expect(result.error).toBeUndefined()
   const child = spawn(result.outputFile)

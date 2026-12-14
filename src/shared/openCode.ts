@@ -1,6 +1,7 @@
 import type { AIPermission } from './ai'
 
 export interface OpenCodeRequest {
+  conversationId?: string
   permission?: AIPermission
   id: string
   projectDir: string

@@ -4,6 +4,7 @@ export interface ProjectSubprogram {
   name: string
   assembly: string
   filePath: string
+  line: number
   returnType: string
   description: string
   params: Array<{ name: string; type: string }>
@@ -26,7 +27,7 @@ export function collectProjectCallables(sources: Array<{ filePath: string; text:
     const isClass = /\.ecc$/i.test(filePath)
     let assembly = ''
     let current: ProjectSubprogram | undefined
-    for (const line of parseLines(text)) {
+    for (const [index, line] of parseLines(text).entries()) {
       if (line.type !== 'assembly' && line.type !== 'sub' && line.type !== 'subParam') continue
       const fields = splitCSV(line.raw.trim().replace(/^\.\S+\s+/, ''), true).map(field => field.trim())
       if (line.type === 'assembly') {
@@ -37,7 +38,7 @@ export function collectProjectCallables(sources: Array<{ filePath: string; text:
         const [name, returnType = '', visibility, description = ''] = fields
         current = undefined
         if (name && visibility === '公开' && (!isClass || assembly)) {
-          current = { name, assembly, filePath, returnType, description, params: [] }
+          current = { name, assembly, filePath, line: index + 1, returnType, description, params: [] }
           if (isClass) classes.get(assembly)!.push(current)
           else subprograms.push(current)
         }

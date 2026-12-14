@@ -95,6 +95,14 @@ export function encodeX64(program: NativeProgram) {
 
     function emitValue(value: NativeValue, scratch: number): void {
       switch (value.kind) {
+        case 'length':
+        case 'find':
+        case 'equals': {
+          // Keep the read buffer above live scalar spills.
+          const buffer = localBase + Math.ceil(scratch / 2) * 8
+          textBytes = Math.max(textBytes, emitControlText(asm, 0, value, buffer))
+          break
+        }
         case 'literal':
           code.push(0xb8)
           int32(value.value)
@@ -182,6 +190,7 @@ export function encodeX64(program: NativeProgram) {
       for (const stmt of body) {
         switch (stmt.kind) {
           case 'setText': {
+            if (stmt.text.kind === 'prefix') emitValue(stmt.text.count, fn.localCount)
             const buffer = localBase + Math.ceil(fn.localCount / 2) * 8
             textBytes = Math.max(textBytes, emitControlText(asm, stmt.control, stmt.text, buffer))
             break

@@ -1,4 +1,5 @@
-import { ChatTimeline, type ChatEntry } from './ChatTimeline'
+import { useConversations, type PanelMode } from './useConversations'
+import { ChatTimeline } from './ChatTimeline'
 import { localizeToolLog, toolSummary } from '../../../../shared/aiLanguage'
 import { useApprovals, usePastedImages } from './useComposer'
 import type { OpenCodeEvent, OpenCodeToolResult } from '../../../../shared/openCode'
@@ -33,7 +34,6 @@ type EditChangeSummary = {
   applied: boolean
 }
 
-type PanelMode = 'chat' | 'edit' | 'plan' | 'agent'
 
 type AgentTaskResult = {
   ok: boolean
@@ -50,10 +50,10 @@ type AgentTaskResult = {
 const keepAssistantActive = (): void => { /* 助手只有一个页面，无需切换编辑器焦点。 */ }
 const assistantTab = [{ id: 'assistant', label: 'AI 助手' }]
 const modes = [
-  { id: 'chat', label: '问答', title: '想了解什么？', path: 'M3 4h18v13H9l-6 4z M7 9h10M7 13h6' },
-  { id: 'edit', label: '编辑', title: '要修改哪些代码？', path: 'M4 16L16 4l4 4L8 20H4z M13 7l4 4M13 20h8' },
-  { id: 'plan', label: '计划', title: '接下来要做什么？', path: 'M9 6h12M9 12h12M9 18h12M2 5l2 2 2-3M2 11l2 2 2-3M2 17l2 2 2-3' },
-  { id: 'agent', label: 'Agent', title: '交给我什么任务？', path: 'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z' },
+  { id: 'chat', label: '问答', title: '想了解什么？' },
+  { id: 'edit', label: '编辑', title: '要修改哪些代码？' },
+  { id: 'plan', label: '计划', title: '接下来要做什么？' },
+  { id: 'agent', label: 'Agent', title: '交给我什么任务？' },
 ] as const
 
 interface AIAssistantPanelProps {
@@ -64,6 +64,7 @@ interface AIAssistantPanelProps {
   activeFileLabel: string | null
   problems?: FileProblem[]
   placement?: 'left' | 'right'
+  workbenchSidebarWidth?: number
   // 当前项目目录：聊天记录按项目持久化（.ycide-ai-chat.json），切换项目自动换档
   projectDir?: string | null
   ideContext?: string
@@ -176,14 +177,47 @@ function getFileName(pathOrLabel: string): string {
   return segments[segments.length - 1] || pathOrLabel
 }
 
-function AIAssistantPanel({
-  popupRef,
+function AIAssistantPanel(props: AIAssistantPanelProps): React.JSX.Element {
+  const windows = useTabWindows(assistantTab, 'assistant', keepAssistantActive)
+  const popup = windows.floating.get('assistant')?.popup
+  const { popupRef } = props
+  useLayoutEffect(() => {
+    if (!popupRef) return
+    popupRef.current = popup ?? null
+    return () => { popupRef.current = null }
+  }, [popup, popupRef])
+  return <ProjectConversations key={props.projectDir} {...props} windows={windows} />
+}
+
+type ProjectProps = AIAssistantPanelProps & { windows: ReturnType<typeof useTabWindows> }
+
+function ProjectConversations(props: ProjectProps) {
+  const [initialMode] = useState<PanelMode>(() => {
+    const v = localStorage.getItem('ycide.aiPanel.mode.v1')
+    return v === 'edit' || v === 'plan' || v === 'agent' ? v : 'chat'
+  })
+  const conversations = useConversations(props.projectDir, initialMode)
+  const [sidebar, setSidebar] = useState(false)
+  const drafts = useRef(new Map<string, Record<PanelMode, string>>())
+  const [runtimeReady, setRuntimeReady] = useState(false)
+  const enabled = useEnabledManifests().some(m => m.id === 'ycide.agent-opencode' && m.builtin)
+  useEffect(() => {
+    if (enabled) void window.api?.ai?.openCodeAvailable?.().then(setRuntimeReady).catch(() => setRuntimeReady(false))
+  }, [enabled])
+  if (!conversations.current) return <aside className="ai-panel" role="status">{conversations.error || '正在加载会话…'}</aside>
+  return <ConversationPanel key={conversations.current.id} {...props} conversations={conversations}
+    sidebar={sidebar} setSidebar={setSidebar} drafts={drafts.current} available={enabled && runtimeReady} />
+}
+
+function ConversationPanel({
+  windows, conversations, sidebar, setSidebar, drafts, available,
   model,
   customModels,
   activeFilePath,
   activeFileLabel,
   problems,
   placement = 'right',
+  workbenchSidebarWidth = 0,
   projectDir,
   ideContext,
   aiFontFamily,
@@ -200,30 +234,55 @@ function AIAssistantPanel({
   onCancelRunning,
   onOpenCodeTool,
   onAgentTask,
-}: AIAssistantPanelProps): React.JSX.Element {
-  // 只把视图移到子窗口，流式请求和会话仍由同一个组件持有。
-  const { floating, detach, dock, gestures } = useTabWindows(assistantTab, 'assistant', keepAssistantActive)
+}: ProjectProps & {
+  conversations: ReturnType<typeof useConversations>
+  drafts: Map<string, Record<PanelMode, string>>
+  available: boolean
+  sidebar: boolean
+  setSidebar: (open: boolean) => void
+}): React.JSX.Element {
+  const { floating, detach, dock, gestures } = windows
   const popup = floating.get('assistant')?.popup
-  useLayoutEffect(() => {
-    if (!popupRef) return
-    popupRef.current = popup ?? null
-    return () => { popupRef.current = null }
-  }, [popup, popupRef])
-
+  const current = conversations.current!
   const [panelWidth, setPanelWidth] = useState(() => {
     try {
       const v = Number(localStorage.getItem('ycide.aiPanel.width.v1'))
       return v >= AI_PANEL_MIN_WIDTH && v <= AI_PANEL_MAX_WIDTH ? v : AI_PANEL_DEFAULT_WIDTH
     } catch { return AI_PANEL_DEFAULT_WIDTH }
   })
-  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
+  const dockRef = useRef<HTMLDivElement>(null)
+  const [sessionWidth, setSessionWidth] = useState(() => {
+    try {
+      const width = Number(localStorage.getItem('ycide.aiSessions.width.v1'))
+      if (width >= 180 && width <= 480) return width
+    } catch {}
+    return 240
+  })
+  useEffect(() => {
+    try { localStorage.setItem('ycide.aiSessions.width.v1', String(sessionWidth)) } catch {}
+  }, [sessionWidth])
+
+  useLayoutEffect(() => {
+    const body = dockRef.current?.closest<HTMLElement>('.app-body')
+    if (!body || popup || !sidebar) return
+    const contentMin = workbenchSidebarWidth + 360
+    body.style.setProperty('--ai-content-min', contentMin + 'px')
+    const activityWidth = body.querySelector<HTMLElement>('.activity-bar')?.offsetWidth ?? 0
+    const required = contentMin + activityWidth + panelWidth + sessionWidth
+    if (required > body.clientWidth) window.api.window.ensureWorkspaceWidth(required, placement)
+    return () => { body.style.removeProperty('--ai-content-min') }
+  }, [popup, sidebar, placement, workbenchSidebarWidth, panelWidth, sessionWidth])
+
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent, sessions = false) => {
+    if (e.button !== 0) return
     e.preventDefault()
-    const startX = e.clientX
-    const startWidth = panelWidth
+    const startX = e.screenX
+    const startWidth = e.currentTarget.parentElement!.offsetWidth
     const onMove = (ev: MouseEvent): void => {
-      const delta = placement === 'right' ? startX - ev.clientX : ev.clientX - startX
-      const next = Math.max(AI_PANEL_MIN_WIDTH, Math.min(AI_PANEL_MAX_WIDTH, startWidth + delta))
-      setPanelWidth(next)
+      const delta = placement === 'right' ? startX - ev.screenX : ev.screenX - startX
+      const width = startWidth + delta
+      if (sessions) setSessionWidth(Math.max(180, Math.min(480, width)))
+      else setPanelWidth(Math.max(AI_PANEL_MIN_WIDTH, Math.min(AI_PANEL_MAX_WIDTH, width)))
     }
     const onUp = (): void => {
       document.removeEventListener('mousemove', onMove)
@@ -235,33 +294,30 @@ function AIAssistantPanel({
     document.body.style.userSelect = 'none'
     document.addEventListener('mousemove', onMove)
     document.addEventListener('mouseup', onUp)
-  }, [panelWidth, placement])
+  }, [placement])
   useEffect(() => {
     try { localStorage.setItem('ycide.aiPanel.width.v1', String(panelWidth)) } catch {}
   }, [panelWidth])
 
-  const [mode, setModeState] = useState<PanelMode>(() => {
-    try {
-      const v = localStorage.getItem('ycide.aiPanel.mode.v1')
-      return v === 'edit' || v === 'plan' || v === 'agent' ? v : 'chat'
-    } catch {
-      return 'chat'
-    }
-  })
+  const mode = current.mode
   const setMode = (m: PanelMode): void => {
-    setModeState(m)
+    conversations.setMode(m)
     try { localStorage.setItem('ycide.aiPanel.mode.v1', m) } catch {}
   }
-  const [chatInput, setChatInput] = useState('')
-  const [editInput, setEditInput] = useState('')
-  const [planInput, setPlanInput] = useState('')
-  const [agentInput, setAgentInput] = useState('')
-  const [chatHistory, setChatHistory] = useState<ChatEntry[]>([])
-  const [planHistory, setPlanHistory] = useState<ChatEntry[]>([])
-  const [agentHistory, setAgentHistory] = useState<ChatEntry[]>([])
+  const [chatInput, setChatInput] = useState(drafts.get(current.id)?.chat ?? '')
+  const [editInput, setEditInput] = useState(drafts.get(current.id)?.edit ?? '')
+  const [planInput, setPlanInput] = useState(drafts.get(current.id)?.plan ?? '')
+  const [agentInput, setAgentInput] = useState(drafts.get(current.id)?.agent ?? '')
+  useLayoutEffect(() => {
+    drafts.set(current.id, { chat: chatInput, edit: editInput, plan: planInput, agent: agentInput })
+  }, [current.id, drafts, chatInput, editInput, planInput, agentInput])
+  const { chat: chatHistory, plan: planHistory, agent: agentHistory, edit: editMessages } = current
+  const setChatHistory = conversations.update('chat')
+  const setPlanHistory = conversations.update('plan')
+  const setAgentHistory = conversations.update('agent')
+  const setEditMessages = conversations.update('edit')
   const [pendingEdit, setPendingEdit] = useState<AIEditResult | null>(null)
   const [lastEditInstruction, setLastEditInstruction] = useState('')
-  const [editMessages, setEditMessages] = useState<ChatEntry[]>([])
   const [activeStart, setActiveStart] = useState<number | null>(null)
   const timing = useRef<{ startedAt: number; update: typeof setAgentHistory } | null>(null)
   const startTiming = (kind: PanelMode) => {
@@ -294,87 +350,6 @@ function AIAssistantPanel({
   const withImagePrompt = (text: string) => text.trim() || (images.length ? '请分析所附图片。' : '')
   const [busy, setBusy] = useState(false)
 
-  // ===== 聊天记录按项目持久化 =====
-  // loadedChatDirRef: 已完成加载的项目目录。保存仅在"当前目录已完成加载"后进行，
-  // 防止切换项目瞬间用旧项目/空历史覆盖新项目的存档。
-  const loadedChatDirRef = useRef<string | null>(null)
-  const chatSaveTimerRef = useRef<number | null>(null)
-  const chatSavePayloadRef = useRef<string | null>(null)
-  // 最新历史快照 ref（每渲染仅赋值，不做 JSON.stringify）：供防抖/切项目落盘时读取，
-  // 避免旧实现里"保存 effect 依赖 histories → 每个流式 delta 都在 cleanup 里立即落盘"。
-  const chatHistoriesRef = useRef<{ chat: ChatEntry[]; plan: ChatEntry[]; agent: ChatEntry[]; edit: ChatEntry[] }>({ chat: [], plan: [], agent: [], edit: [] })
-
-  const flushChatSave = useCallback((dir: string | null | undefined): void => {
-    if (!dir || loadedChatDirRef.current !== dir) return
-    const cap = (entries: ChatEntry[]): ChatEntry[] => entries.slice(-200).map(item => ({ ...item, images: undefined }))
-    const { chat, plan, agent, edit } = chatHistoriesRef.current
-    const payload = JSON.stringify({ version: 1, chat: cap(chat), plan: cap(plan), agent: cap(agent), edit: cap(edit) })
-    if (payload === chatSavePayloadRef.current) return
-    chatSavePayloadRef.current = payload
-    void window.api?.project?.saveAiChat?.(dir, JSON.parse(payload))
-  }, [])
-
-  useEffect(() => {
-    loadedChatDirRef.current = null
-    if (chatSaveTimerRef.current !== null) {
-      window.clearTimeout(chatSaveTimerRef.current)
-      chatSaveTimerRef.current = null
-    }
-    setChatHistory([])
-    setPlanHistory([])
-    setAgentHistory([])
-    setEditMessages([])
-    const dir = projectDir
-    if (!dir) return
-
-    let canceled = false
-    void (async () => {
-      const raw = await window.api?.project?.loadAiChat?.(dir)
-      if (canceled) return
-      const data = (raw && typeof raw === 'object') ? raw as Record<string, unknown> : null
-      const pickEntries = (value: unknown): ChatEntry[] => {
-        if (!Array.isArray(value)) return []
-        return value
-          .filter((item): item is ChatEntry =>
-            !!item && typeof item === 'object'
-            && ((item as ChatEntry).role === 'user' || (item as ChatEntry).role === 'assistant')
-            && typeof (item as ChatEntry).content === 'string')
-          // 恢复的思考条目必然已结束，默认收起
-          .map(item => ({ ...item, images: undefined, reasoningDone: item.kind === 'reasoning' || item.reasoningDone }))
-      }
-      if (data) {
-        setChatHistory(pickEntries(data.chat))
-        setPlanHistory(pickEntries(data.plan))
-        setAgentHistory(pickEntries(data.agent))
-        setEditMessages(pickEntries(data.edit))
-      }
-      loadedChatDirRef.current = dir
-    })()
-    return () => {
-      canceled = true
-      // 切换项目/卸载前立即落盘当前项目（此刻 histories ref 仍是该项目内容、loadedChatDirRef 仍为 dir）
-      if (chatSaveTimerRef.current !== null) { window.clearTimeout(chatSaveTimerRef.current); chatSaveTimerRef.current = null }
-      flushChatSave(dir)
-    }
-  }, [projectDir, flushChatSave])
-
-  // 历史快照写入 ref（每渲染仅赋值，供防抖/切项目落盘读取）
-  chatHistoriesRef.current = { chat: chatHistory, plan: planHistory, agent: agentHistory, edit: editMessages }
-
-  // 防抖落盘：历史变化只重新计时；cleanup 只清 timer（不落盘），
-  // 因此流式期间连续 delta 会不断顺延，仅在停顿 800ms 后落盘一次（不再每 delta 写盘）。
-  useEffect(() => {
-    const dir = projectDir
-    if (!dir || loadedChatDirRef.current !== dir) return
-    if (chatSaveTimerRef.current !== null) window.clearTimeout(chatSaveTimerRef.current)
-    chatSaveTimerRef.current = window.setTimeout(() => {
-      chatSaveTimerRef.current = null
-      flushChatSave(dir)
-    }, 800)
-    return () => {
-      if (chatSaveTimerRef.current !== null) { window.clearTimeout(chatSaveTimerRef.current); chatSaveTimerRef.current = null }
-    }
-  }, [projectDir, chatHistory, planHistory, agentHistory, editMessages, flushChatSave])
   const [selectedHunks, setSelectedHunks] = useState<number[]>([])
   const [editChangeSummary, setEditChangeSummary] = useState<EditChangeSummary | null>(null)
   const [showModelConfig, setShowModelConfig] = useState(false)
@@ -391,12 +366,6 @@ function AIAssistantPanel({
   // 模型列表：插件贡献的 aiProviders（内置 DeepSeek / GLM 也是插件）+ 用户自定义模型
   const pluginManifests = useEnabledManifests()
   const [engine, setEngine] = useState(() => localStorage.getItem('ycide.ai.engine') || 'opencode')
-  const [runtimeReady, setRuntimeReady] = useState(false)
-  const enabled = pluginManifests.some(m => m.id === 'ycide.agent-opencode' && m.builtin)
-  useEffect(() => {
-    if (enabled) void window.api?.ai?.openCodeAvailable?.().then(setRuntimeReady).catch(() => setRuntimeReady(false))
-  }, [enabled])
-  const available = enabled && runtimeReady
   const useOpenCode = available && engine === 'opencode'
   const currentTask = useRef<string | null>(null)
   const toolHandler = useRef(onOpenCodeTool)
@@ -714,7 +683,7 @@ function AIAssistantPanel({
     })
     try {
       const context = activeFileLabel ? '当前编辑文件：' + getFileName(activeFileLabel) + '\n' : ''
-      const result = await window.api.ai.openCode({ id, model, permission, mode: kind, projectDir, prompt: context + prompt, images: taskImages })
+      const result = await window.api.ai.openCode({ id, conversationId: current.id, model, permission, mode: kind, projectDir, prompt: context + prompt, images: taskImages })
       if (currentTask.current === id && result.ok && kind === 'plan') setReadyPlan(result.message)
       if (currentTask.current === id && !result.ok) append('\n' + (result.error || 'OpenCode 任务失败。'))
     } catch (error) {
@@ -1209,6 +1178,16 @@ function AIAssistantPanel({
             <span>AI 助手</span>
           </button>
         )}
+        {!popup && (
+          <button type="button" className="ai-sessions-toggle" aria-label="会话记录"
+            aria-expanded={sidebar} aria-controls={sidebar ? 'ai-conversation-list' : undefined}
+            title={sidebar ? '收起会话记录' : '打开会话记录'} onClick={() => setSidebar(!sidebar)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d={placement === 'left' ? 'M10 4v16M6 8h1M6 12h1' : 'M14 4v16M17 8h1M17 12h1'} />
+            </svg>
+          </button>
+        )}
         <button type="button" className="ai-window-action" onClick={() => popup ? dock('assistant') : detach('assistant')}
           title={popup ? '停靠到主窗口' : '在独立窗口打开 AI 助手'}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
@@ -1457,6 +1436,7 @@ function AIAssistantPanel({
         </div>
       </div>
 
+      {conversations.error && <div role="alert" className="ai-status">{conversations.error}</div>}
       {status && <div className="ai-status" role="status">{status}</div>}
 
       {showModelConfig && (
@@ -1562,7 +1542,50 @@ function AIAssistantPanel({
     </aside>
   )
 
-  if (!popup) return panel
+  const sessionList = (popup || sidebar) && (
+    <nav ref={el => setCssVars(el, { '--ai-session-width': sessionWidth + 'px' })}
+      id="ai-conversation-list" aria-label="会话记录" className={'ai-sessions ' + (popup ? 'ai-sessions-inline' : 'ai-sessions-drawer ai-sessions-' + placement)}>
+      {!popup && <div
+        className={`ai-panel-resizer${placement === 'left' ? ' ai-panel-resizer-right' : ''}`}
+        role="separator" aria-label="调整会话记录宽度" aria-orientation="vertical"
+        onMouseDown={event => handleResizeMouseDown(event, true)}
+      />}
+      <header>
+        <strong>会话记录</strong>
+        {!popup && <button type="button" title="关闭会话记录" onClick={() => setSidebar(false)}>×</button>}
+      </header>
+      <button type="button" className="ai-new-conversation" disabled={busy} onClick={() => conversations.select()}>
+        <svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+          <path d="M8 2v12M2 8h12" />
+        </svg>
+        新建会话
+      </button>
+      {busy && <small>请先停止当前任务或等待完成</small>}
+      <div className="ai-session-rows">
+        {[...conversations.sessions].sort((a, b) => b.updatedAt - a.updatedAt).map(item => (
+          <button type="button" key={item.id} aria-current={item.id === current.id}
+            disabled={busy} title={item.title || '新会话'} onClick={() => conversations.select(item.id)}>
+            <span>{item.title || '新会话'}</span>
+            <small>
+              {modes.find(m => m.id === item.mode)?.label}
+              {item.updatedAt > 0 && <time>{new Date(item.updatedAt).toLocaleString('zh-CN', {
+                month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+              })}</time>}
+            </small>
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+
+  if (!popup) return (
+    <div ref={dockRef} className="ai-dock" onKeyDown={event => {
+      if (sidebar && event.key === 'Escape') { setSidebar(false); composerRef.current?.focus() }
+    }}>
+      {panel}
+      {sessionList}
+    </div>
+  )
   return createPortal(
     <div className="ai-workspace">
       <nav className="ai-rail" aria-label="助手导航">
@@ -1570,25 +1593,20 @@ function AIAssistantPanel({
         <div className="ai-rail-project" title={projectDir || undefined}>
           <Icon name="folder-closed" size={15} /><span>{projectDir ? getFileName(projectDir) : '未打开项目'}</span>
         </div>
-        {modes.map(item => (
-          <button key={item.id} type="button" aria-pressed={mode === item.id}
-            onClick={() => { setMode(item.id); composerRef.current?.focus() }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" aria-hidden>
-              <path d={item.path} />
-            </svg>
-            {item.label}
-          </button>
-        ))}
-        <div className="ai-rail-heading">最近提问</div>
-        <div className="ai-rail-history">
-          {prompts.length === 0 && <span>暂无记录</span>}
-          {prompts.slice(-30).reverse().map((item, index) => {
-            const position = prompts.length - 1 - index
-            return <button type="button" key={position} title={item.content} onClick={() => {
-              chatLogRef.current?.querySelectorAll('.ai-msg-user')[position]?.scrollIntoView({ block: 'start' })
-            }}><span>{item.content}</span></button>
-          })}
-        </div>
+        {sessionList}
+        {prompts.length > 0 && (
+          <details className="ai-rail-jump">
+            <summary>本会话提问</summary>
+            <div className="ai-rail-history">
+              {prompts.slice(-30).reverse().map((item, index) => {
+                const position = prompts.length - 1 - index
+                return <button type="button" key={position} title={item.content} onClick={() => {
+                  chatLogRef.current?.querySelectorAll('.ai-msg-user')[position]?.scrollIntoView({ block: 'start' })
+                }}><span>{item.content}</span></button>
+              })}
+            </div>
+          </details>
+        )}
         <button type="button" onClick={() => void openModelConfig()}>模型配置</button>
       </nav>
       {panel}

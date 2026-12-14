@@ -17,7 +17,6 @@ const WINDOW_CLASS = 112 // WNDCLASSEXW, 80 bytes on x64.
 const MESSAGE = 192 // MSG, 48 bytes on x64.
 const CLIENT_RECT = 240
 const FONT = 256
-const STARTUP_STACK = 264
 const CALLBACK_STACK = 40
 const OVERLAPPED_WINDOW = 0x00cf0000
 const CW_USEDEFAULT = 0x80000000
@@ -71,15 +70,28 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   const start = prologue()
   // CreateFontW uses stack arguments through offset 104. Do this before
   // storing the instance and window handles in those same slots.
-  emit(0xb9)
-  int32(-15)
-  emit(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9)
-  setStack(32, 400) // FW_NORMAL
-  for (let offset = 40; offset <= 96; offset += 8) setStack(offset, offset === 64 ? 1 : 0) // DEFAULT_CHARSET
-  loadWide('Microsoft YaHei UI', 'rax')
-  stackAt(104, 0x48, 0x89)
-  callImport('GDI32.dll', 'CreateFontW')
-  stackAt(FONT, 0x48, 0x89)
+  const fonts = new Map<string, number>()
+  const fontSlots = window.controls.map(({ font }) => {
+    const key = JSON.stringify(font ?? null)
+    const known = fonts.get(key)
+    if (known !== undefined) return known
+    const slot = FONT + fonts.size * 8
+    if (slot >= 4080) throw new Error('控件字体种类超过原生窗口栈限制')
+    fonts.set(key, slot)
+    emit(0xb9)
+    int32(font ? -Math.max(1, Math.min(1024, Math.round(font.size * 96 / 72))) : -15)
+    emit(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9)
+    setStack(32, font?.bold ? 700 : 400)
+    setStack(40, Number(!!font?.italic))
+    setStack(48, Number(!!font?.underline))
+    setStack(56, Number(!!font?.strikeout))
+    for (let offset = 64; offset <= 96; offset += 8) setStack(offset, offset === 64 ? 1 : 0)
+    loadWide(font?.name ?? 'Microsoft YaHei UI', 'rax')
+    stackAt(104, 0x48, 0x89)
+    callImport('GDI32.dll', 'CreateFontW')
+    stackAt(slot, 0x48, 0x89)
+    return slot
+  })
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'GetModuleHandleW')
   stackAt(INSTANCE, 0x48, 0x89)
@@ -132,11 +144,11 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     stackAt(64, 0x48, 0x89)
     setStack(72, index + 1)
     const style = 0x40000000 | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
-      | (control.className === 'EDIT' ? 0x00810080 : control.className === 'BUTTON' ? 0x00010000 : 0)
+      | (control.className === 'EDIT' ? 0x00810080 : control.className === 'BUTTON' ? 0x00010000 : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
     createWindow(control.className, control.text, style)
     emit(0x48, 0x89, 0xc1) // rcx = child HWND
     movEdx(0x30) // WM_SETFONT
-    stackAt(FONT, 0x4c, 0x8b) // r8 = HFONT
+    stackAt(fontSlots[index], 0x4c, 0x8b) // r8 = HFONT
     emit(0x45, 0x31, 0xc9)
     user32('SendMessageW')
   }
@@ -160,9 +172,10 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   user32('DispatchMessageW')
   relative(messageLoop, 0xe9)
   mark(exit)
-  emit(0x48, 0x8b, 0x8c, 0x24)
-  int32(FONT)
-  callImport('GDI32.dll', 'DeleteObject')
+  for (const slot of fonts.values()) {
+    stackAt(slot, 0x48, 0x8b)
+    callImport('GDI32.dll', 'DeleteObject')
+  }
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'ExitProcess')
   emit(0xcc)
@@ -171,7 +184,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   int32(1)
   callImport('KERNEL32.dll', 'ExitProcess')
   emit(0xcc)
-  frame(start, STARTUP_STACK)
+  frame(start, FONT + (fonts.size | 1) * 8)
 
   mark(wndProc)
   const callback = prologue()

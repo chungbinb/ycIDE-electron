@@ -17,6 +17,42 @@ for ($i = 0; $i -lt 80; $i++) {
   if ($window -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 50
 }
+if ($process.MainWindowTitle -eq '标准计算器') {
+  $zero = [IntPtr]::Zero
+  $display = [ycIDE.Controls]::FindWindowEx($window, $zero, 'Static', '0')
+  if ($display -eq $zero) { throw 'display missing' }
+  function Test-Keys([string]$sequence, [string]$expected) {
+    foreach ($key in $sequence.Split(' ')) {
+      $button = [ycIDE.Controls]::FindWindowEx($window, $zero, 'Button', $key)
+      if ($button -eq $zero) { throw "button missing: $key" }
+      $null = [ycIDE.Controls]::Send($button, 245, 0, $null)
+    }
+    $buffer = New-Object System.Text.StringBuilder 512
+    $null = [ycIDE.Controls]::Read($display, 13, 512, $buffer)
+    if ($buffer.ToString() -cne $expected) { throw "$sequence expected=$expected actual=$buffer" }
+  }
+  Test-Keys '0 0 1 2 . . 3 0' '12.30'
+  Test-Keys '⌫' '12.3'
+  Test-Keys '+ 7 . 7 =' '20'
+  Test-Keys '=' '27.7'
+  Test-Keys '2 + 3 × 4 =' '20'
+  Test-Keys '8 + − 3 =' '5'
+  Test-Keys 'C 2 0 0 + 1 0 % =' '220'
+  Test-Keys 'C 8 × 2 5 % =' '2'
+  Test-Keys 'C 9 √x x² ±' '-9'
+  Test-Keys '√x' '计算错误'
+  Test-Keys '5 1/x' '0.2'
+  Test-Keys 'C 9 ÷ 0 =' '计算错误'
+  Test-Keys '7 + 9 CE 6 =' '13'
+  Test-Keys 'C 4 ⌫ . 5 × 8 =' '4'
+  Test-Keys 'C 5 × ± 2 . 5 =' '-12.5'
+  Test-Keys 'C 1 ± 2 +' '-12'
+  Test-Keys '4 =' '-8'
+  Test-Keys 'C 2 0 0 − 1 0 % =' '180'
+  Test-Keys 'C 0 1/x' '计算错误'
+  Test-Keys 'C 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6' '123456789012345'
+  exit 0
+}
 if ($process.MainWindowTitle -ne '科学计算器') { throw 'window missing' }
 $zero = [IntPtr]::Zero
 $x = [ycIDE.Controls]::FindWindowEx($window, $zero, 'Edit', [NullString]::Value)

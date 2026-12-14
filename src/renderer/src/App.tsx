@@ -5609,6 +5609,7 @@ function App(): React.JSX.Element {
                   openProjectFiles={openProjectFiles}
                   onOpenTabsChange={handleOpenTabsChange}
                   onActiveTabChange={setActiveFileId}
+                  onOpenDefinition={openFileByPath}
                   onCommandClick={handleCommandClick}
                   onCommandClear={handleCommandClear}
                   onProblemsChange={setFileProblems}
@@ -5663,6 +5664,7 @@ function App(): React.JSX.Element {
         </div>
         {showAIPanel && (
           <AIAssistantPanel
+            workbenchSidebarWidth={sidebarCollapsed ? 0 : sidebarWidth}
             popupRef={aiPopupRef}
             model={ideSettings.aiModel}
             customModels={ideSettings.aiCustomModels}

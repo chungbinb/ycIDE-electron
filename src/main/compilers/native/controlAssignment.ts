@@ -1,5 +1,5 @@
 import { parseExpr, type Expr } from '../../transpiler/parser'
-import type { ControlText, NativeStatement, NativeWindow, RealExpression } from './ir'
+import type { ControlText, NativeStatement, NativeWindow, NativeValue, RealExpression } from './ir'
 
 const unary = new Map<string, Extract<RealExpression, { kind: 'math' }>['operation']>([
   ['求平方根', 'sqrt'], ['求正弦', 'sin'], ['求余弦', 'cos'], ['求正切', 'tan'],
@@ -7,8 +7,18 @@ const unary = new Map<string, Extract<RealExpression, { kind: 'math' }>['operati
 ])
 const commands = new Set([...unary.keys(), '求次方', '到数值', '到文本'])
 
+export const textQueries = ['取文本长度', '寻找文本']
+
+export function controlIndex(form: NativeWindow, location: string, name: string, property: string): number {
+  const index = form.controls.findIndex(control => control.name === name)
+  if (index < 0) throw new Error(location + '：未知控件「' + name + '」')
+  const expected = form.controls[index].className === 'EDIT' ? '内容' : '标题'
+  if (property !== expected) throw new Error(location + '：控件「' + name + '」当前仅支持「' + expected + '」')
+  return index + 1
+}
+
 export function lowerControlAssignment(
-  line: string, location: string, form: NativeWindow, userFunctions: ReadonlySet<string>,
+  line: string, location: string, form: NativeWindow, userFunctions: ReadonlySet<string>, integer: (expr: Expr) => NativeValue,
 ): NativeStatement | undefined {
   const match = /^([\p{L}_][\p{L}0-9_]*)\s*\.\s*([\p{L}_][\p{L}0-9_]*)\s*[=＝](?!=)\s*(.+)$/u.exec(line)
   if (!match) return
@@ -18,11 +28,7 @@ export function lowerControlAssignment(
   }
 
   function controlId(name: string, property: string): number {
-    const index = form.controls.findIndex(control => control.name === name)
-    if (index < 0) fail('未知控件「' + name + '」')
-    const expected = form.controls[index].className === 'EDIT' ? '内容' : '标题'
-    if (property !== expected) fail('控件「' + name + '」当前仅支持「' + expected + '」')
-    return index + 1
+    return controlIndex(form, location, name, property)
   }
 
   function checkCall(call: Extract<Expr, { kind: 'call' }>, count: number): void {
@@ -61,12 +67,29 @@ export function lowerControlAssignment(
   }
 
   const control = controlId(match[1], match[2])
-  const expr = parseExpr(match[3], { directCallables: commands, strictScalarExpressions: true })
+  const expr = parseExpr(match[3], { directCallables: new Set([...commands, ...textQueries, '取文本左边', ...userFunctions]), strictScalarExpressions: true })
   let text: ControlText
   if (typeof expr === 'string') return fail('无法解析控件赋值「' + match[3] + '」')
   if (expr.kind === 'text') text = { kind: 'text', value: expr.value }
   else if (expr.kind === 'ctrlProp') text = { kind: 'copy', control: controlId(expr.objectName, expr.propertyName) }
-  else if (expr.kind === 'call' && expr.name === '到文本') {
+  else if (expr.kind === 'binop' && expr.operator === '+') {
+    const parts: Array<string | number> = []
+    function append(arg: Expr): void {
+      if (arg.kind === 'binop' && arg.operator === '+') {
+        append(arg.left)
+        append(arg.right)
+      } else if (arg.kind === 'text') parts.push(arg.value)
+      else if (arg.kind === 'ctrlProp') parts.push(controlId(arg.objectName, arg.propertyName))
+      else fail('文本拼接仅支持文本常量和控件文本')
+    }
+    append(expr)
+    text = { kind: 'concat', parts }
+  } else if (expr.kind === 'call' && expr.name === '取文本左边') {
+    checkCall(expr, 2)
+    const [arg, length] = expr.args
+    if (arg.kind !== 'ctrlProp') return fail('取文本左边需要控件文本')
+    text = { kind: 'prefix', control: controlId(arg.objectName, arg.propertyName), count: integer(length) }
+  } else if (expr.kind === 'call' && expr.name === '到文本') {
     checkCall(expr, 1)
     text = { kind: 'format', expression: real(expr.args[0]) }
   } else return fail('控件文本赋值需要文本，数值请使用到文本转换')

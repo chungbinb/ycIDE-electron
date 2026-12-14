@@ -198,7 +198,7 @@ function findTopLevelAdditive(expr: string): { left: string; operator: string; r
   for (let i = expr.length - 1; i >= 0; i--) {
     const ch = expr[i]
     if (inString) {
-      if ((stringChar === '"' && ch === '"') || (stringChar === '“' && ch === '”')) inString = false
+      if (ch === stringChar) inString = false
       continue
     }
     if (ch === '"' || ch === '”') {
@@ -241,7 +241,7 @@ function findTopLevelMultiplicative(expr: string): { left: string; operator: str
   for (let i = expr.length - 1; i >= 0; i--) {
     const ch = expr[i]
     if (inString) {
-      if ((stringChar === '"' && ch === '"') || (stringChar === '“' && ch === '”')) inString = false
+      if (ch === stringChar) inString = false
       continue
     }
     if (ch === '"' || ch === '”') {

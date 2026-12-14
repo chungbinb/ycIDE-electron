@@ -1,4 +1,4 @@
-import { lowerControlAssignment } from './controlAssignment'
+import { controlIndex, lowerControlAssignment, textQueries } from './controlAssignment'
 import { parseExpr, type Expr } from '../../transpiler/parser'
 import { parseSimpleCall } from '../../transpiler/stmtAst'
 import { parseLocalVarDecl } from '../../transpiler/varDeclAst'
@@ -100,6 +100,15 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
   }
 
   function lowerValue(expr: Expr, location: string): TypedValue {
+    if (window && expr.kind === 'call' && textQueries.includes(expr.name) && !callableNames.has(expr.name)) {
+      const [source, needle] = expr.args
+      const length = expr.name === '取文本长度'
+      if (source?.kind !== 'ctrlProp' || expr.args.length !== (length ? 1 : 2)) fail(location, expr.name + '需要控件文本及正确的参数数量')
+      const control = controlIndex(window, location, source.objectName, source.propertyName)
+      if (length) return { type: 'int', value: { kind: 'length', control } }
+      if (needle?.kind !== 'text') fail(location, '寻找文本的第二个参数需要文本常量')
+      return { type: 'int', value: { kind: 'find', control, text: needle.value } }
+    }
     switch (expr.kind) {
       case 'number':
         if (expr.isFloat || expr.value < -2147483648n || expr.value > 2147483647n) fail(location, '文字值超出整数型范围')
@@ -123,6 +132,14 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
         return { type, value: { kind: 'unary', operator: expr.operator, operand: value } }
       }
       case 'binop': {
+        if (window && ['=', '==', '!='].includes(expr.operator)) {
+          const [source, literal] = expr.left.kind === 'text' ? [expr.right, expr.left] : [expr.left, expr.right]
+          if (source.kind === 'ctrlProp' && literal.kind === 'text') {
+            const control = controlIndex(window, location, source.objectName, source.propertyName)
+            const equal: NativeValue = { kind: 'equals', control, text: literal.value }
+            return { type: 'bool', value: expr.operator === '!=' ? { kind: 'unary', operator: '!', operand: equal } : equal }
+          }
+        }
         const left = lowerValue(expr.left, location)
         const right = lowerValue(expr.right, location)
         const operator = expr.operator === '=' ? '==' : expr.operator
@@ -148,7 +165,7 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
 
   function scalar(text: string, location: string): TypedValue {
     const normalized = text.replace(/\s+且\s+/g, ' && ').replace(/\s+或\s+/g, ' || ').replace(/(^|[\s(])非(?=\s|\()/g, '$1!')
-    const expr = parseExpr(normalized, { directCallables: callableNames, strictScalarExpressions: true })
+    const expr = parseExpr(normalized, { directCallables: window ? new Set([...callableNames, ...textQueries]) : callableNames, strictScalarExpressions: true })
     if (typeof expr === 'string') fail(location, `原生编译器无法解析表达式「${text}」`)
     return lowerValue(expr, location)
   }
@@ -209,7 +226,11 @@ function lowerFunction(fn: SourceFunction, functions: Map<string, SourceFunction
         if (fn.resultType && (args.length !== 1 || !args[0])) fail(location, '返回需要一个与子程序类型匹配的值')
         statements.push({ kind: 'return', value: fn.resultType ? value(args[0], location, fn.resultType) : zero })
       } else {
-        const control = window && lowerControlAssignment(text, location, window, callableNames)
+        const control = window && lowerControlAssignment(text, location, window, callableNames, arg => {
+          const count = lowerValue(arg, location)
+          if (count.type !== 'int') fail(location, '截取长度需要整数型')
+          return count.value
+        })
         if (control) {
           statements.push(control)
           continue

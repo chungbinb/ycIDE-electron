@@ -6,6 +6,29 @@ const PE_OFFSET = 0x80
 const OPTIONAL_SIZE = 0xf0
 const align = (value: number, boundary: number): number => Math.ceil(value / boundary) * boundary
 
+// A single RT_MANIFEST resource enables themed Win32 controls without a sidecar file.
+function windowManifest(rva: number): Buffer {
+  const xml = Buffer.from(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="ycIDE.NativeWindow" version="1.0.0.0" processorArchitecture="amd64"/>
+  <dependency><dependentAssembly>
+    <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
+      processorArchitecture="amd64" publicKeyToken="6595b64144ccf1df" language="*"/>
+  </dependentAssembly></dependency>
+</assembly>`)
+  // Type, name and language each have one directory entry, followed by IMAGE_RESOURCE_DATA_ENTRY.
+  const header = Buffer.alloc(3 * 24 + 16)
+  for (const [level, id] of [24, 1, 0].entries()) {
+    const base = level * 24
+    header.writeUInt16LE(1, base + 14)
+    header.writeUInt32LE(id, base + 16)
+    header.writeUInt32LE(level === 2 ? 72 : 0x80000000 + base + 24, base + 20)
+  }
+  header.writeUInt32LE(rva + header.length, 72)
+  header.writeUInt32LE(xml.length, 76)
+  return Buffer.concat([header, xml])
+}
+
 export function writePeImage({ bytes, frames, imports, strings, subsystem }: ReturnType<typeof encodeX64>): Buffer {
   const textRva = SECTION_ALIGNMENT
   const dataRva = align(textRva + bytes.length, SECTION_ALIGNMENT)
@@ -56,6 +79,9 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   const unwind = reserve(frames.reduce((size, frame) => size + frame.unwind.length, 0), 4)
   const functionTableSize = frames.length * 12
   const functionTable = reserve(functionTableSize, 4)
+  const resourceOffset = align(dataSize, 4)
+  const manifest = subsystem === 2 ? windowManifest(dataRva + resourceOffset) : undefined
+  if (manifest) reserve(manifest.length, 4)
   const dataRawSize = align(dataSize, FILE_ALIGNMENT)
   const optional = PE_OFFSET + 24
   const sectionTable = optional + OPTIONAL_SIZE
@@ -114,6 +140,10 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   section(sectionTable, '.text', bytes.length, textRva, textRawSize, headersSize, 0x60000020)
   section(sectionTable + 40, '.rdata', dataSize, dataRva, dataRawSize, data, 0x40000040)
 
+  if (manifest) {
+    directory(2, dataRva + resourceOffset, manifest.length)
+    manifest.copy(image, data + resourceOffset)
+  }
   bytes.copy(image, headersSize)
   function patchDataReference(codeOffset: number, dataOffset: number): void {
     image.writeInt32LE(dataRva + dataOffset - (textRva + codeOffset + 4), headersSize + codeOffset)

@@ -821,6 +821,7 @@
   font: 14px "Segoe UI", "Microsoft YaHei UI", sans-serif;
 }
 .ai-rail {
+  overflow-y: auto;
   min-height: 0;
   min-width: 0;
   display: flex;
@@ -830,24 +831,19 @@
   gap: 3px;
 }
 .ai-rail-brand { font-size: 16px; font-weight: 600; }
-.ai-rail-project, .ai-rail-heading, .ai-rail-history > span {
+.ai-rail-project, .ai-rail-jump summary {
   font-size: 12px;
   color: var(--text-secondary);
 }
-.ai-rail-project { margin-bottom: 10px; }
 .ai-rail span, .ai-rail-history button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ai-rail button[aria-pressed=true] {
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  font-weight: 600;
-}
-.ai-rail button[aria-pressed=true] svg { color: var(--accent); }
-.ai-rail-heading { margin: 16px 12px 5px; padding-top: 16px; border-top: 1px solid var(--border-color); }
-.ai-rail-history { flex: 1; min-height: 0; overflow-y: auto; }
-.ai-rail-history > span { display: block; padding: 6px 12px; }
+.ai-rail-jump { border-top: 1px solid var(--border-color); }
+.ai-rail-jump summary { cursor: pointer; padding: 9px 12px; }
+.ai-rail-jump summary:hover { color: var(--text-primary); }
+.ai-rail-history { max-height: 19vh; overflow-y: auto; }
 .ai-rail-history button { width: 100%; font-size: 13px; }
 .ai-panel-expanded { width: 100%; min-width: 0; padding-bottom: 12px; }
 .ai-panel-expanded .ai-panel-header { padding: 11px 20px; }
@@ -934,3 +930,93 @@
   cursor: pointer;
 }
 .ai-attachments button:hover { background: var(--accent); color: white; }
+
+.ai-dock {
+  display: flex;
+  position: relative;
+  flex: none;
+  min-height: 0;
+}
+.ai-sessions-toggle, .ai-sessions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+.ai-sessions-toggle:hover, .ai-sessions button:not(:disabled):hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.ai-sessions-toggle[aria-expanded=true], .ai-sessions button[aria-current=true] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--text-primary);
+}
+.ai-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+.ai-sessions-inline {
+  flex: 1 0 150px;
+  margin: 10px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.ai-sessions-inline > header {
+  padding: 3px 10px;
+  border-bottom: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ai-sessions-inline .ai-session-rows button { font-size: 13px; }
+.ai-sessions-inline .ai-new-conversation { flex-shrink: 0; }
+.app-body:has(.ai-sessions-drawer) { overflow-x: auto; }
+.app-body:has(.ai-sessions-drawer) > .app-content { min-width: var(--ai-content-min, 360px); }
+.ai-dock:has(.ai-sessions-left) { flex-direction: row-reverse; }
+.ai-dock:has(.ai-sessions-drawer) { flex-shrink: 1; min-width: 460px; }
+.ai-dock:has(.ai-sessions-drawer) > .ai-panel { flex-shrink: 1; min-width: 280px; }
+.ai-sessions-drawer {
+  position: relative;
+  width: var(--ai-session-width, 240px);
+  min-width: 180px;
+  padding: 0 10px 10px;
+  border-inline: 1px solid var(--border-color);
+}
+.ai-sessions-drawer header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--border-color);
+}
+.ai-sessions header button { font-size: 19px; line-height: 16px; }
+.ai-sessions button:disabled { opacity: .65; cursor: default; }
+.ai-sessions .ai-new-conversation {
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  background: var(--bg-primary);
+}
+.ai-session-rows { overflow-y: auto; min-height: 0; }
+.ai-session-rows button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  color: var(--text-primary);
+  padding: 9px 10px;
+  margin-bottom: 3px;
+  gap: 5px;
+}
+.ai-session-rows button[aria-current=true] { box-shadow: inset 2px 0 var(--accent); }
+.ai-session-rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-sessions small { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 12px; }

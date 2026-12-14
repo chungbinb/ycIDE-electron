@@ -145,6 +145,7 @@ interface EycTableEditorProps {
   // 全局撤销/重做：编辑器区域内按 Ctrl+Z / Ctrl+Y 时上抛给外层统一的全局撤销栈处理（不再各自维护）
   onGlobalUndo?: () => void
   onGlobalRedo?: () => void
+  onOpenDefinition?: (filePath: string, line: number) => void
   onCommandClick?: (commandName: string, paramIndex?: number) => void
   onCommandClear?: () => void
   onProblemsChange?: (problems: FileProblem[]) => void
@@ -311,7 +312,36 @@ function ensureMinimalFlowBodies(lines: string[]): string[] {
 const EMPTY_ARRAY: never[] = []
 const EMPTY_LINE_SET: Set<number> = new Set()
 
-const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
+function renderDeclarationText(cell: { cls: string; text: string }): React.ReactNode {
+  if (cell.cls !== 'eTickcolor' || cell.text !== '√') return cell.text || '\u00A0'
+  return (
+    <svg className="eyc-checkmark" viewBox="0 0 16 16" role="img" aria-label="已勾选"
+      fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.5 8.2 6.2 12 13.5 4" />
+    </svg>
+  )
+}
+
+// 同一源码行可生成多个表格行。用行对象关联编号，折叠后块索引会变化。
+function numberTableBlocks(blocks: RenderBlock[]) {
+  const tableRowNumMap = new Map<RenderBlock['rows'][number], number>()
+  const sourceLineNumMap = new Map<number, number>()
+  let display = 0
+  for (const blk of blocks) {
+    if (blk.kind === 'table') {
+      for (const row of blk.rows) {
+        if (row.isHeader) continue
+        tableRowNumMap.set(row, ++display)
+        sourceLineNumMap.set(row.lineIndex, display)
+      }
+    } else if (!blk.isVirtual) {
+      sourceLineNumMap.set(blk.lineIndex, ++display)
+    }
+  }
+  return { tableRowNumMap, sourceLineNumMap }
+}
+
+const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
   const view = useContext(EditorWindow)
   const document = view.document
   // 项目语义来自 ycide.lang-eyc 语言服务、装饰来自宿主的装饰服务（设计稿 §6.2、§6.3），不再经 props 下传
@@ -3355,8 +3385,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [])
 
   // 编辑落在折叠范围内时自动展开该子程序（键盘导航/搜索跳转等路径兜底）
-  const expandSubContainingLine = useCallback((lineIndex: number) => {
-    const hit = collapsedSubRangesRef.current.find(range => lineIndex > range.startLine && lineIndex <= range.endLine)
+  const expandSubContainingLine = useCallback((lineIndex: number, includeHeader = false) => {
+    const hit = collapsedSubRangesRef.current.find(range => (lineIndex > range.startLine || (includeHeader && lineIndex === range.startLine)) && lineIndex <= range.endLine)
     if (hit) {
       setCollapsedSubNames(prev => {
         if (!prev.has(hit.name)) return prev
@@ -3474,7 +3504,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     window.setTimeout(() => scrollToLineIndex(lineIndex, 'auto'), 0)
   }, [expandSubContainingLine, scrollToLineIndex])
 
-  const visibleBlocks = useMemo(() => {
+  const unfoldedBlocks = useMemo(() => {
     const result: RenderBlock[] = []
     // 正在编辑流程头（退格清空/改动其关键字）期间，其配对标记会瞬时变孤立、闪现出「否则/各种结束」并把流程线画到
     // 下方别的结构去。此时一律保持这些隐藏标记继续隐藏，等提交溶解时随结构一并消失（都溶解了也就不需要流程线）。
@@ -3493,6 +3523,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           if (paired || editingFlowHead) continue
         }
       }
+      result.push(blk)
+    }
+    return result
+  }, [blocks, flowLines, editCell])
+
+  const visibleBlocks = useMemo(() => {
+    if (!collapsedSubRanges.length) return unfoldedBlocks
+    const result: RenderBlock[] = []
+    for (const blk of unfoldedBlocks) {
       // 折叠的子程序：声明块只保留声明行（表头+子程序名行），范围内其余块全部隐藏
       const owningRange = collapsedSubRanges.find(range => blk.lineIndex > range.startLine && blk.lineIndex <= range.endLine)
       if (owningRange) continue
@@ -3506,7 +3545,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       result.push(blk)
     }
     return result
-  }, [blocks, collapsedSubRanges, flowLines, editCell])
+  }, [unfoldedBlocks, collapsedSubRanges])
 
   const visibleCodeLineIndexes = useMemo(() => {
     const indexes = new Set<number>()
@@ -4236,32 +4275,21 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   // 对实际渲染的可见行按顺序分配连续行号（跳过 isHeader / isVirtual）
   // 注意：表格内可能存在多个可见行映射到同一源码 lineIndex（如 DLL 命令块），
-  // 行号显示应按“可见行”递增，而不是按源码行号去重。
-  const lineNumMaps = useMemo(() => {
-    const tableRowNumMap = new Map<string, number>()
-    const codeLineNumMap = new Map<number, number>()
-    const sourceLineNumMap = new Map<number, number>()
-    let display = 0
-    for (let bi = 0; bi < visibleBlocks.length; bi++) {
-      const blk = visibleBlocks[bi]
-      if (blk.kind === 'table') {
-        for (let ri = 0; ri < blk.rows.length; ri++) {
-          const row = blk.rows[ri]
-          if (row.isHeader) continue
-          display++
-          tableRowNumMap.set(`${bi}:${ri}`, display)
-          sourceLineNumMap.set(row.lineIndex, display)
-        }
-      } else {
-        if (!blk.isVirtual) {
-          display++
-          codeLineNumMap.set(blk.lineIndex, display)
-          sourceLineNumMap.set(blk.lineIndex, display)
-        }
-      }
+  // 行号、诊断及光标位置按展开后的表格编号，仍跳过表头、虚拟行和配对的隐藏流程命令。
+  const lineNumMaps = useMemo(() => numberTableBlocks(unfoldedBlocks), [unfoldedBlocks])
+
+  const foldedSummaries = useMemo(() => {
+    const summaries = new Map<number, { name: string; count: number }>()
+    for (const { startLine, endLine, name } of collapsedSubRanges) {
+      // 源码中的流程结束标记可能没有独立显示行，按展开时的表格行号计算。
+      const start = lineNumMaps.sourceLineNumMap.get(startLine)
+      if (start === undefined) continue
+      let last = endLine
+      while (last > startLine && !lineNumMaps.sourceLineNumMap.has(last)) last--
+      summaries.set(startLine, { name, count: lineNumMaps.sourceLineNumMap.get(last)! - start })
     }
-    return { tableRowNumMap, codeLineNumMap, sourceLineNumMap }
-  }, [visibleBlocks])
+    return summaries
+  }, [collapsedSubRanges, lineNumMaps])
 
   const blockLineSpans = useMemo(() => {
     if (visibleBlocks.length === 0) {
@@ -4318,7 +4346,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const scrollbarStatusMarkers = useMemo(() => {
     type MarkerType = 'error' | 'added' | 'edited' | 'deleted'
     type MarkerSeg = { topRatio: number; heightRatio: number; type: MarkerType }
-    const sourceMap = lineNumMaps.sourceLineNumMap
+    // 滚动条标记按折叠后的实际布局定位。
+    const sourceMap = visibleBlocks === unfoldedBlocks
+      ? lineNumMaps.sourceLineNumMap
+      : numberTableBlocks(visibleBlocks).sourceLineNumMap
     let maxDisplay = 0
     for (const val of sourceMap.values()) {
       if (val > maxDisplay) maxDisplay = val
@@ -4391,7 +4422,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       ...buildTypeSegments('edited'),
       ...buildTypeSegments('deleted'),
     ]
-  }, [diffDeletedAfterLines, lineMarkerTypeMap, lineNumMaps])
+  }, [diffDeletedAfterLines, lineMarkerTypeMap, lineNumMaps, visibleBlocks, unfoldedBlocks])
 
   const laidOutScrollbarStatusMarkers = useMemo(() => {
     type MarkerType = 'error' | 'added' | 'edited' | 'deleted'
@@ -6928,6 +6959,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     // Shift+↑/↓：结束编辑、从当前行开始按行多选（补全弹窗打开时仍由弹窗处理上下键）
     if (e.shiftKey && !(e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !acVisible) {
       if (extendLineSelectionByArrowRef.current(e.key === 'ArrowUp' ? -1 : 1)) {
+        // 扩选会把焦点移到编辑器容器，阻止窗口快捷键再次处理同一次按键。
+        e.stopPropagation()
         e.preventDefault()
         return
       }
@@ -7623,6 +7656,66 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     // 聚焦编辑动作由 flashAfterScrollSettled 触发，确保闪烁先落在目标表格行。
   }, [applyTextChange, currentText, focusCodeInputAt, pushUndo, scrollToLineIndex, startEditLine])
 
+  const navigateToLine = useCallback((line: number) => {
+    const lineIndex = line - 1
+    expandSubContainingLine(lineIndex, true)
+    lastFocusedLine.current = lineIndex
+    const focusTargetLine = (): void => {
+      // 先走统一跳转逻辑：找得到目标行时精准定位，找不到时按比例跳转。
+      scrollToLineIndex(lineIndex, 'auto')
+      const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
+      if (el) {
+        el.scrollIntoView({ behavior: 'auto', block: 'center' })
+        el.classList.add('highlight-flash')
+        setTimeout(() => el.classList.remove('highlight-flash'), 1500)
+      }
+    }
+
+    // 立即执行一次，再在布局稳定后补两次对齐，避免跨文档长文件首跳未到位。
+    focusTargetLine()
+    window.requestAnimationFrame(() => {
+      focusTargetLine()
+      window.requestAnimationFrame(() => focusTargetLine())
+    })
+    window.setTimeout(() => focusTargetLine(), 180)
+  }, [expandSubContainingLine, scrollToLineIndex])
+
+  // 第一次按下时高亮文本会被输入框替换，不能依赖原 span 收到 dblclick。
+  function handleSubReferencePress(e: React.MouseEvent<HTMLDivElement>): void {
+    if (e.detail !== 2 || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    const target = e.target as HTMLElement
+    let name = ''
+    if (target.tagName === 'INPUT') {
+      const input = target as HTMLInputElement
+      const style = getComputedStyle(input)
+      const x = e.clientX - input.getBoundingClientRect().left - parseFloat(style.paddingLeft)
+        - parseFloat(style.borderLeftWidth) + input.scrollLeft
+      if (x < 0) return
+      const pos = textPosForRelativeX(input, input.value, x, 'character')
+      // 只命中实际调用名，跳过字符串、注释及对象成员。
+      const tokens = /"[^"]*(?:"|$)|“[^”]*(?:”|$)|'.*|([\p{L}_][\p{L}\d_]*)(?=\s*[(（])/gu
+      for (const match of input.value.matchAll(tokens)) {
+        if (match.index > pos) break
+        if (match[1] && pos < match.index + match[1].length && !/[.。．#]\s*$/.test(input.value.slice(0, match.index))) {
+          name = match[1]
+          break
+        }
+      }
+    } else {
+      name = target.closest('.eyc-subrefcolor')?.textContent?.trim() || ''
+    }
+    if (!name) return
+    const local = subFoldRanges.find(range => range.name === name)
+    const others = local ? [] : projectSubprograms.filter(sub =>
+      sub.name === name && sourcePathKey(sub.filePath) !== sourcePathKey(filePath || ''))
+    if (!local && (others.length !== 1 || !onOpenDefinition)) return
+    e.preventDefault()
+    e.stopPropagation()
+    focusWrapper()
+    if (local) navigateToLine(local.startLine + 1)
+    else onOpenDefinition?.(others[0].filePath, others[0].line)
+  }
+
   useImperativeHandle(ref, () => ({
     insertSubroutine: () => {
       pushUndo(currentText)
@@ -7860,28 +7953,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         focusCodeInputAt(0)
       }, 150)
     },
-    navigateToLine: (line: number) => {
-      const lineIndex = line - 1
-      lastFocusedLine.current = lineIndex
-      const focusTargetLine = (): void => {
-        // 先走统一跳转逻辑：找得到目标行时精准定位，找不到时按比例跳转。
-        scrollToLineIndex(lineIndex, 'auto')
-        const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
-        if (el) {
-          el.scrollIntoView({ behavior: 'auto', block: 'center' })
-          el.classList.add('highlight-flash')
-          setTimeout(() => el.classList.remove('highlight-flash'), 1500)
-        }
-      }
-
-      // 立即执行一次，再在布局稳定后补两次对齐，避免跨文档长文件首跳未到位。
-      focusTargetLine()
-      window.requestAnimationFrame(() => {
-        focusTargetLine()
-        window.requestAnimationFrame(() => focusTargetLine())
-      })
-      window.setTimeout(() => focusTargetLine(), 180)
-    },
+    navigateToLine,
     navigateToSubprogram: (subName: string, fallbackLine?: number) => {
       navigateToSubprogramInternal(subName, fallbackLine)
     },
@@ -7908,7 +7980,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         return
       }
     },
-  }), [applyTextChange, currentText, focusCodeInputAt, pushUndo, selectedLines, getSelectedSourceText, getMouseRangeSelectedSourceText, isResourceTableDoc, shouldUseNativeInputPaste, lineNumMaps, startEditLine, navigateToSubprogramInternal])
+  }), [applyTextChange, currentText, focusCodeInputAt, pushUndo, selectedLines, getSelectedSourceText, getMouseRangeSelectedSourceText, isResourceTableDoc, shouldUseNativeInputPaste, lineNumMaps, startEditLine, navigateToLine, navigateToSubprogramInternal])
 
   // 查找代码行中第一个有参数的有效命令
   const findCmdWithParams = useCallback((codeLine: string): CompletionItem | null => {
@@ -8575,7 +8647,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                               sliceField: cell.sliceField,
                             })}
                           >
-                            {cell.text}
+                            {renderDeclarationText(cell)}
                           </td>
                         ))}
                         {row.cells.reduce((sum, cell) => sum + (cell.colSpan || 1), 0) < stickyRenderView.colCount && (
@@ -8643,11 +8715,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
             }
             const leadingSpacerRowCount = Math.max(0, startRenderIndex)
             const trailingSpacerRowCount = Math.max(0, tableRenderRowsAll.length - endRenderIndex - 1)
+            const folded = blk.tableType === 'sub' ? foldedSummaries.get(blk.lineIndex) : undefined
             const tableRenderRows = tableRenderRowsAll.slice(startRenderIndex, endRenderIndex + 1)
             return (
               <div
                 key={bi}
-                className={`eyc-block-row${blk.tableType === 'localVar' ? ' eyc-localvar-block' : ''}`}
+                className={`eyc-block-row${blk.tableType === 'localVar' ? ' eyc-localvar-block' : ''}${folded ? ' eyc-sub-collapsed' : ''}`}
                 onMouseDown={(e) => handleTableBlockMouseDown(e, tableLineIndices)}
               >
                 <div className="eyc-line-gutter">
@@ -8676,7 +8749,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                             onMouseDown={row.isHeader ? (e) => handleTableHeaderMouseDown(e, headerGroupLines.get(ri) || [], ri === 0, `${bi}:${ri}`) : (e) => handleGutterMouseDown(e, row.lineIndex, `${bi}:${ri}`)}
                           >
                             {(() => {
-                              const actualLine = row.isHeader ? 0 : (lineNumMaps.tableRowNumMap.get(`${bi}:${ri}`) ?? row.lineIndex + 1)
+                              const actualLine = row.isHeader ? 0 : (lineNumMaps.tableRowNumMap.get(row) ?? row.lineIndex + 1)
                               const sourceLine = row.isHeader ? 0 : (row.lineIndex + 1)
                               const hasBreakpoint = sourceLine > 0 && breakpointLineSet.has(sourceLine)
                               return (
@@ -8692,10 +8765,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                 <span
                                   className="eyc-gutter-fold eyc-sub-fold"
                                   role="button"
-                                  title={collapsedSubNames.has(subFoldNameByLine.get(row.lineIndex)!) ? '展开子程序' : '收缩子程序'}
+                                  aria-expanded={!folded}
+                                  title={folded ? '展开子程序' : '收缩子程序'}
                                   onMouseDown={(e) => { e.stopPropagation(); e.preventDefault() }}
                                   onClick={(e) => { e.stopPropagation(); toggleSubFold(subFoldNameByLine.get(row.lineIndex)!) }}
-                                >{collapsedSubNames.has(subFoldNameByLine.get(row.lineIndex)!) ? '+' : '−'}</span>
+                                >{folded ? '+' : '−'}</span>
                               )}
                             </span>
                           </div>
@@ -8869,7 +8943,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                     />
                                   </div>
                                 ) : (
-                                  cell.text || '\u00A0'
+                                  renderDeclarationText(cell)
                                 )}
                               </td>
                                 )
@@ -8891,6 +8965,16 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       )}
                   </tbody>
                 </table>
+                {folded && (
+                  <button
+                    type="button"
+                    className="eyc-sub-summary"
+                    title={`展开子程序「${folded.name}」，已折叠 ${folded.count} 行`}
+                    aria-label={`展开子程序${folded.name}，已折叠 ${folded.count} 行`}
+                    onMouseDown={e => { e.stopPropagation(); e.preventDefault() }}
+                    onClick={e => { e.stopPropagation(); toggleSubFold(folded.name) }}
+                  >⋯ {folded.count} 行</button>
+                )}
               </div>
             </div>
             )
@@ -8905,7 +8989,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           const hasExpandableDetail = codeMeta.hasExpandableDetail
           const isExpanded = expandedLines.has(blk.lineIndex)
           const isLineSelected = selectedLines.has(blk.lineIndex)
-          const actualLine = blk.isVirtual ? 0 : (lineNumMaps.codeLineNumMap.get(blk.lineIndex) ?? blk.lineIndex + 1)
+          const actualLine = blk.isVirtual ? 0 : (lineNumMaps.sourceLineNumMap.get(blk.lineIndex) ?? blk.lineIndex + 1)
           const sourceLine = blk.isVirtual ? 0 : (blk.lineIndex + 1)
           const hasBreakpoint = sourceLine > 0 && breakpointLineSet.has(sourceLine)
           const isDebugLine = !!debugSourceLine && sourceLine === debugSourceLine
@@ -8937,6 +9021,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
               </div>
               <div
                 className={`eyc-code-line${isDiagnosticErrorLine ? ' eyc-code-line-error' : ''}${editCell && editCell.lineIndex === blk.lineIndex && editCell.isVirtual === blk.isVirtual && editCell.paramIdx === undefined ? ' eyc-code-line-editing' : ''}`}
+                onMouseDownCapture={handleSubReferencePress}
                 onClick={(e) => handleCodeLineClick(e, {
                   lineIndex: blk.lineIndex,
                   codeLineRaw,
@@ -9532,7 +9617,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       <div key={`mini-row-${rowIndex}`} className={`eyc-minimap-row eyc-minimap-row-table${row.marker === 'error' ? ' eyc-minimap-row-error' : ''}`}>
                         <span className={`eyc-minimap-marker eyc-minimap-marker-${row.marker}`} />
                         {row.cells.map((cell, cellIndex) => (
-                          <span key={`mini-cell-${rowIndex}-${cellIndex}`} className={`eyc-minimap-cell ${cell.cls}`}>{cell.text}</span>
+                          <span key={`mini-cell-${rowIndex}-${cellIndex}`} className={`eyc-minimap-cell ${cell.cls}`}>{renderDeclarationText(cell)}</span>
                         ))}
                       </div>
                     )

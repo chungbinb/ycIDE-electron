@@ -170,7 +170,9 @@ function TreeItem({
   const isFileNode = node.type === 'module' || node.type === 'window' || node.type === 'resource'
   const openFileId = node.fileId || ownerFile || node.id
   const openFileName = node.fileName || ownerFile || (isFileNode ? node.id : node.label)
-  const isActiveLeaf = !hasChildren && !!activeFileId && activeFileId === openFileId
+  // 同一文件的声明共用 openFileId，选中状态只匹配一个节点。
+  const activeItemId = activeFileId && focusedItemId?.startsWith(activeFileId + '::') ? focusedItemId : activeFileId
+  const isActiveItem = node.id === activeItemId
   const fileKey = resolveNodeFileKey(node)
   const isModifiedFile = isFileNode && !!fileKey && !!modifiedFileKeys?.has(fileKey)
   const isModifiedCategory = node.type === 'folder' && depth > 0 && hasModifiedDescendant(node, modifiedFileKeys)
@@ -181,9 +183,9 @@ function TreeItem({
   const isRovingFocused = focusedItemId ? focusedItemId === node.id : depth === 0
   const childrenCount = node.children?.length || 0
   const symbol = projectSymbol(node, expanded)
-  const treeItemAriaLabel = hasChildren
-    ? `${projectSymbolLabel(symbol)} ${node.label}，${expanded ? '已展开' : '已折叠'}，包含 ${childrenCount} 项`
-    : `${projectSymbolLabel(symbol)} ${node.label}${node.unused ? '，未被调用' : ''}${isActiveLeaf ? '，当前已选中' : ''}`
+  const treeItemAriaLabel = `${projectSymbolLabel(symbol)} ${node.label}`
+    + (hasChildren ? `，${expanded ? '已展开' : '已折叠'}，包含 ${childrenCount} 项` : node.unused ? '，未被调用' : '')
+    + (isActiveItem ? '，当前已选中' : '')
 
   const focusAdjacentTreeItem = (currentItem: HTMLElement, direction: 'up' | 'down' | 'home' | 'end'): void => {
     const treeRoot = currentItem.closest('.tree')
@@ -220,10 +222,10 @@ function TreeItem({
   return (
     <li className="tree-node">
       <div
-        className={`tree-item ${hasChildren ? 'tree-branch' : 'tree-leaf'}${isActiveLeaf ? ' tree-item-active' : ''}`}
+        className={`tree-item ${hasChildren ? 'tree-branch' : 'tree-leaf'}${isActiveItem ? ' tree-item-active' : ''}`}
         data-level={depth + 1}
         aria-label={treeItemAriaLabel}
-        aria-current={isActiveLeaf ? 'page' : undefined}
+        aria-current={isActiveItem ? 'page' : undefined}
         ref={(element) => setCssVars(element, {
           '--tree-item-padding-left': `calc(${depth} * var(--tree-indent-step, 16px) + var(--tree-indent-base, 8px))`,
         })}

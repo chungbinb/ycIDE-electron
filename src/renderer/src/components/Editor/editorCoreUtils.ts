@@ -657,7 +657,7 @@ export function rebuildLineFlagField(rawLine: string, fieldIdx: number, flag: st
  *
  * 调用方须传入已减去内容起点（padding/border/流程线段宽）并加回 scrollLeft 的相对 x。
  */
-export function textPosForRelativeX(styleSource: Element, text: string, relX: number): number {
+export function textPosForRelativeX(styleSource: Element, text: string, relX: number, hit: 'caret' | 'character' = 'caret'): number {
   if (relX <= 0 || text.length === 0) return 0
   const cs = getComputedStyle(styleSource)
   const mirror = document.createElement('span')
@@ -684,6 +684,7 @@ export function textPosForRelativeX(styleSource: Element, text: string, relX: nu
       if (widthOf(mid) <= relX) lo = mid
       else hi = mid - 1
     }
+    if (hit === 'character') return lo
     const wLo = widthOf(lo)
     const wNext = lo < text.length ? widthOf(lo + 1) : wLo
     return (relX - wLo <= wNext - relX) ? lo : Math.min(lo + 1, text.length)
