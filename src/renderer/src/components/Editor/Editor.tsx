@@ -1,3 +1,4 @@
+import { SourceDecorations, SourceTextEditor } from './SourceDecorations'
 import { createPortal } from 'react-dom'
 import { EditorWindow, useTabWindows } from './useTabWindows'
 import PluginManagerDialog from '../PluginManagerDialog/PluginManagerDialog'
@@ -5,7 +6,7 @@ import Icon from '../Icon/Icon'
 import { useState, useRef, useCallback, useEffect, useMemo, useImperativeHandle, forwardRef, Component, type ErrorInfo, type ReactNode } from 'react'
 import { useEycProjectSymbols, isEycSourceLanguage } from '../../languages/eyc/projectSymbols'
 import { collectProjectCallables, projectSourcePath, sourcePathKey } from '../../languages/eyc/projectCallables'
-import { EycLanguageServiceContext, EditorDecorationsContext, EMPTY_DECORATIONS } from '../../languages/eyc/languageService'
+import { EycLanguageServiceContext, EMPTY_DECORATIONS } from '../../languages/eyc/languageService'
 import { collectRenderers, pickRenderer } from '../../../../shared/plugin/rendererContributions'
 import { FlowLineRendererContext, getFlowLineRenderer } from './flowLineRenderers'
 import { useEnabledManifests, useCommandHandlers } from '../../workbench/commands'
@@ -321,14 +322,8 @@ export interface EditorTab {
   savedValue: string  // 用于判断是否有未保存更改
   filePath?: string   // 实际文件路径
   formData?: DesignForm // 可视化设计器的窗口数据
+  aiDiffBase?: string // 本轮 AI 编辑前的源码，包含用户尚未保存的修改
   aiModified?: boolean // 未保存更改来自 AI 编辑（人工再编辑即清除，回归人工修改样式）
-}
-
-export interface DiffLineInfo {
-  /** 1-based line numbers in the new (proposed) content that are additions */
-  addedLines: number[]
-  /** Deleted line groups: each with afterLine (1-based in new content, the line AFTER which deleted text appears) and text */
-  deletedGroups: Array<{ afterLine: number; text: string }>
 }
 
 export interface EditorHandle {
@@ -348,8 +343,7 @@ export interface EditorHandle {
   sweepProjectDiagnostics: () => Promise<Array<{ file: string; problems: EditorDiagnosticsProblem[] }>>
   openFile: (tab: EditorTab) => void
   upsertFile: (tab: EditorTab) => void
-  applyDiffHighlight: (tabId: string, diffInfo: DiffLineInfo) => void
-  clearDiffHighlight: () => void
+  clearDiffHighlight: (filePath: string) => void
   insertDeclaration: () => void
   insertLocalVariable: () => void
   insertConstant: () => void
@@ -571,14 +565,6 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
   const monacoRef = useRef<Monaco | null>(null)
   const eycEditorRef = useRef<EycTableEditorHandle | null>(null)
-  const diffDecorationsRef = useRef<editor.IEditorDecorationsCollection | null>(null)
-  const diffViewZoneIdsRef = useRef<string[]>([])
-  const [eycDiffHighlightLines, setEycDiffHighlightLines] = useState<Set<number>>(new Set())
-  const [eycDiffAddedLines, setEycDiffAddedLines] = useState<Set<number>>(new Set())
-  const [eycDiffEditedLines, setEycDiffEditedLines] = useState<Set<number>>(new Set())
-  const [eycDiffDeletedAfterLines, setEycDiffDeletedAfterLines] = useState<Set<number>>(new Set())
-  // 锚点行(0-based) → 被删除的原文，供表格编辑器在红色删除占位行里显示删了什么
-  const [eycDiffDeletedTextAfterLines, setEycDiffDeletedTextAfterLines] = useState<Map<number, string>>(new Map())
   const pendingNavigateRef = useRef<PendingSubNavigation | null>(null)
   const tabsRef = useRef<EditorTab[]>([])
   const activeTabIdRef = useRef<string | null>(null)
@@ -649,8 +635,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       const next = prev.map(t => {
         if (t.id !== entry.tabId) return t
         return entry.kind === 'content'
-          ? { ...t, value: value as string, aiModified: undefined }
-          : { ...t, formData: value as DesignForm, aiModified: undefined }
+          ? { ...t, value: value as string, aiModified: undefined, aiDiffBase: undefined }
+          : { ...t, formData: value as DesignForm, aiModified: undefined, aiDiffBase: undefined }
       })
       onOpenTabsChange?.(next)
       return next
@@ -799,6 +785,13 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     }
   }
 
+  const markSaved = (tab: EditorTab, snapshot = tab): EditorTab => {
+    const savedValue = getTabPersistContent(snapshot)
+    // 磁盘写入期间到达的下一次 AI 编辑仍需保留标记。
+    if (tab.value !== snapshot.value || tab.formData !== snapshot.formData) return { ...tab, savedValue }
+    return { ...tab, savedValue, aiModified: undefined, aiDiffBase: undefined }
+  }
+
   const isTabModified = (tab: EditorTab): boolean => getTabPersistContent(tab) !== tab.savedValue
 
   useEffect(() => {
@@ -833,7 +826,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
           filePath: savedPath,
           label: nextLabel,
         }
-        return { ...nextTab, savedValue: getTabPersistContent(nextTab) }
+        return markSaved(nextTab)
       })
       onOpenTabsChange?.(nextTabs)
       return nextTabs
@@ -858,7 +851,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
 
       await saveTabToDisk(tab)
       setTabs(prev => {
-        const nextTabs = prev.map(t => t.id === currentId ? { ...t, savedValue: getTabPersistContent(tab) } : t)
+        const nextTabs = prev.map(t => t.id === currentId ? markSaved(t, tab) : t)
         onOpenTabsChange?.(nextTabs)
         return nextTabs
       })
@@ -871,7 +864,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       prev.map(t => {
         if (t.filePath && isTabModified(t)) {
           void saveTabToDisk(t)
-          return { ...t, savedValue: getTabPersistContent(t) }
+          return markSaved(t)
         }
         return t
       })
@@ -884,7 +877,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       prev.map(t => {
         if (!isFileInProjectDir(t.filePath, projectDir) || !isTabModified(t)) return t
         void saveTabToDisk(t)
-        return { ...t, savedValue: getTabPersistContent(t) }
+        return markSaved(t)
       })
     )
   }, [saveTabToDisk])
@@ -902,6 +895,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
           })
           return {
             ...t,
+            aiModified: undefined,
+            aiDiffBase: undefined,
             value: normalized.value,
             savedValue: normalized.savedValue,
           }
@@ -942,7 +937,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     }
     await saveTabToDisk(currentTab)
     setTabs(prev => {
-      const nextTabs = prev.map(t => t.id === prompt.tabId ? { ...t, savedValue: getTabPersistContent(t) } : t)
+      const nextTabs = prev.map(t => t.id === prompt.tabId ? markSaved(t) : t)
       onOpenTabsChange?.(nextTabs)
       return nextTabs
     })
@@ -975,7 +970,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       const updatedPrev = (closingTab && isTabModified(closingTab))
         ? prev.map(t => {
           if (t.id !== closingTabId) return t
-          return { ...t, savedValue: getTabPersistContent(t) }
+          return markSaved(t)
         })
         : prev
 
@@ -1416,161 +1411,6 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     }
   }, [tabs, activeTabId, buildEventSubName, onOpenTabsChange])
 
-  // 清除 diff 高亮装饰
-  const clearDiffDecorations = useCallback(() => {
-    if (diffDecorationsRef.current) {
-      diffDecorationsRef.current.clear()
-      diffDecorationsRef.current = null
-    }
-    const ed = editorRef.current
-    if (ed && diffViewZoneIdsRef.current.length > 0) {
-      ed.changeViewZones((accessor) => {
-        for (const id of diffViewZoneIdsRef.current) {
-          accessor.removeZone(id)
-        }
-      })
-      diffViewZoneIdsRef.current = []
-    }
-  }, [])
-
-  // 应用 diff 高亮装饰（绿色新增行 + 红色删除行 ViewZone）
-  const applyDiffDecorations = useCallback((diffInfo: DiffLineInfo) => {
-    clearDiffDecorations()
-    const ed = editorRef.current
-    const monaco = monacoRef.current
-    if (!ed || !monaco) return
-
-    // 新增行装饰（绿色背景）
-    const decorations: editor.IModelDeltaDecoration[] = diffInfo.addedLines.map((lineNum) => ({
-      range: new monaco.Range(lineNum, 1, lineNum, 1),
-      options: {
-        isWholeLine: true,
-        className: 'ai-diff-added-line',
-        glyphMarginClassName: 'ai-diff-added-glyph',
-        overviewRuler: {
-          color: 'rgba(40, 167, 69, 0.6)',
-          position: monaco.editor.OverviewRulerLane.Left,
-        },
-      },
-    }))
-
-    diffDecorationsRef.current = ed.createDecorationsCollection(decorations)
-
-    // 删除行 ViewZone（红色背景区域）
-    if (diffInfo.deletedGroups.length > 0) {
-      ed.changeViewZones((accessor) => {
-        const ids: string[] = []
-        for (const group of diffInfo.deletedGroups) {
-          const deletedLines = group.text.split('\n')
-          const domNode = document.createElement('div')
-          domNode.className = 'ai-diff-deleted-zone'
-          for (const line of deletedLines) {
-            const lineDiv = document.createElement('div')
-            lineDiv.className = 'ai-diff-deleted-line'
-            lineDiv.textContent = line || '\u00a0'
-            domNode.appendChild(lineDiv)
-          }
-          const id = accessor.addZone({
-            afterLineNumber: group.afterLine,
-            heightInLines: deletedLines.length,
-            domNode,
-          })
-          ids.push(id)
-        }
-        diffViewZoneIdsRef.current = ids
-      })
-    }
-
-    // 滚动到第一个变更位置
-    const firstChanged = diffInfo.addedLines[0] ?? diffInfo.deletedGroups[0]?.afterLine
-    if (firstChanged) {
-      ed.revealLineInCenter(firstChanged)
-    }
-  }, [clearDiffDecorations])
-
-  // 追加 diff 装饰（不清除已有的）
-  const appendDiffDecorations = useCallback((diffInfo: DiffLineInfo) => {
-    const ed = editorRef.current
-    const monaco = monacoRef.current
-    if (!ed || !monaco) return
-
-    const decorations: editor.IModelDeltaDecoration[] = diffInfo.addedLines.map((lineNum) => ({
-      range: new monaco.Range(lineNum, 1, lineNum, 1),
-      options: {
-        isWholeLine: true,
-        className: 'ai-diff-added-line',
-        glyphMarginClassName: 'ai-diff-added-glyph',
-        overviewRuler: {
-          color: 'rgba(40, 167, 69, 0.6)',
-          position: monaco.editor.OverviewRulerLane.Left,
-        },
-      },
-    }))
-
-    const newCollection = ed.createDecorationsCollection(decorations)
-    // 合并旧 collection 和新 collection：取旧的 ranges 重新创建统一 collection
-    if (diffDecorationsRef.current) {
-      const oldRanges = diffDecorationsRef.current.getRanges()
-      const oldDecorations: editor.IModelDeltaDecoration[] = oldRanges.map((r) => ({
-        range: r,
-        options: {
-          isWholeLine: true,
-          className: 'ai-diff-added-line',
-          glyphMarginClassName: 'ai-diff-added-glyph',
-          overviewRuler: {
-            color: 'rgba(40, 167, 69, 0.6)',
-            position: monaco.editor.OverviewRulerLane.Left,
-          },
-        },
-      }))
-      diffDecorationsRef.current.clear()
-      newCollection.clear()
-      diffDecorationsRef.current = ed.createDecorationsCollection([...oldDecorations, ...decorations])
-    } else {
-      diffDecorationsRef.current = newCollection
-    }
-
-    // 追加 ViewZone
-    if (diffInfo.deletedGroups.length > 0) {
-      ed.changeViewZones((accessor) => {
-        const ids: string[] = [...diffViewZoneIdsRef.current]
-        for (const group of diffInfo.deletedGroups) {
-          const deletedLines = group.text.split('\n')
-          const domNode = document.createElement('div')
-          domNode.className = 'ai-diff-deleted-zone'
-          for (const line of deletedLines) {
-            const lineDiv = document.createElement('div')
-            lineDiv.className = 'ai-diff-deleted-line'
-            lineDiv.textContent = line || '\u00a0'
-            domNode.appendChild(lineDiv)
-          }
-          const id = accessor.addZone({
-            afterLineNumber: group.afterLine,
-            heightInLines: deletedLines.length,
-            domNode,
-          })
-          ids.push(id)
-        }
-        diffViewZoneIdsRef.current = ids
-      })
-    }
-
-    const firstChanged = diffInfo.addedLines[0] ?? diffInfo.deletedGroups[0]?.afterLine
-    if (firstChanged) {
-      ed.revealLineInCenter(firstChanged)
-    }
-  }, [])
-
-  // 编辑器内容变化时自动清除 diff 高亮
-  useEffect(() => {
-    const ed = editorRef.current
-    if (!ed) return
-    const disposable = ed.onDidChangeModelContent(() => {
-      clearDiffDecorations()
-    })
-    return () => disposable.dispose()
-  }, [clearDiffDecorations, activeTabId])
-
   // 暴露给父组件的方法
   useImperativeHandle(ref, () => ({
     openPluginDetail,
@@ -1763,107 +1603,32 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     },
     upsertFile: (tab: EditorTab) => {
       const incoming = normalizeIncomingTab(tab)
+      if (incoming.aiModified) {
+        const before = tabsRef.current.find(t => t.id === tab.id)
+        if (incoming.formData && (before?.formData || tab.savedValue)) recordUndo(tab.id, 'formData', before?.formData ?? JSON.parse(tab.savedValue), incoming.formData)
+        else recordUndo(tab.id, 'content', before?.value ?? incoming.savedValue, incoming.value)
+      }
       setTabs(prev => {
         const idx = prev.findIndex(t => t.id === incoming.id)
-        if (idx >= 0) {
-          const next = [...prev]
-          next[idx] = {
-            ...next[idx],
-            ...incoming,
-          }
-          onOpenTabsChange?.(next)
-          setActiveTabId(incoming.id)
-          return next
-        }
-        const merged = [...prev, incoming]
+        const before = prev[idx]
+        // 从最新的标签状态取基线，避免连续工具调用或切换窗口时使用过期的行号。
+        const aiDiffBase = incoming.aiModified && isEycSourceLanguage(incoming.language)
+          ? before?.aiDiffBase ?? before?.value ?? incoming.savedValue
+          : undefined
+        const merged = [...prev]
+        merged[idx >= 0 ? idx : prev.length] = { ...before, ...incoming, aiDiffBase }
         onOpenTabsChange?.(merged)
         setActiveTabId(incoming.id)
         return merged
       })
       syncSidebarByLanguage(incoming.language)
     },
-    applyDiffHighlight: (_tabId: string, diffInfo: DiffLineInfo) => {
-      const active = tabs.find(t => t.id === activeTabId)
-      const isEycLang = active && ['eyc', 'egv', 'ecs', 'edt', 'ell', 'erc'].includes(active.language)
-      if (isEycLang) {
-        // EycTableEditor: split diff markers into added/edited/deleted lanes for minimap rendering.
-        const incomingAdded = new Set<number>(diffInfo.addedLines.map(l => l - 1))
-        const incomingDeletedAfter = new Set<number>(
-          diffInfo.deletedGroups
-            .map(g => Math.max(g.afterLine - 1, 0))
-            .filter(line => Number.isInteger(line) && line >= 0),
-        )
-        // 在同一次 hunk 内，若新增行与删除锚点相邻（|Δ|≤1）视为"变更"而非"新增"。
-        // 但 applyDiffHighlight 是按 hunk 流式下发的，add 与 delete 可能分多次到达，
-        // 因此在 setter 内以累计状态（prev + incoming）交叉判定，并在 added 与 edited 之间迁移。
-        const NEAR = 1
-        const isNear = (a: number, b: number): boolean => Math.abs(a - b) <= NEAR
-
-        setTimeout(() => {
-          // 先合并 deletedAfter，并拿到合并后的完整集合（用于判定 added 是否应改为 edited）
-          let mergedDeletedAfter: Set<number> = new Set(incomingDeletedAfter)
-          setEycDiffDeletedAfterLines(prev => {
-            mergedDeletedAfter = new Set(prev)
-            for (const line of incomingDeletedAfter) mergedDeletedAfter.add(line)
-            return mergedDeletedAfter
-          })
-          // 记录各锚点被删除的原文（同锚点分多个 hunk 到达时拼接）
-          setEycDiffDeletedTextAfterLines(prev => {
-            const merged = new Map(prev)
-            for (const group of diffInfo.deletedGroups) {
-              const anchor = Math.max(group.afterLine - 1, 0)
-              if (!Number.isInteger(anchor) || anchor < 0) continue
-              const text = group.text || ''
-              if (!text) continue
-              const existing = merged.get(anchor)
-              merged.set(anchor, existing ? `${existing}\n${text}` : text)
-            }
-            return merged
-          })
-          // 再据此计算 added 的最终集合：排除相邻 deletedAnchor 的行
-          const promotedFromAdded = new Set<number>()
-          setEycDiffAddedLines(prev => {
-            const next = new Set<number>()
-            // a) 旧 added 中与本次或历史 deletedAnchor 相邻的，迁出到 edited
-            for (const a of prev) {
-              let near = false
-              for (const d of mergedDeletedAfter) { if (isNear(a, d)) { near = true; break } }
-              if (near) promotedFromAdded.add(a)
-              else next.add(a)
-            }
-            // b) 本次 incomingAdded：相邻任何（历史或本次）deletedAnchor 则走 edited
-            for (const a of incomingAdded) {
-              let near = false
-              for (const d of mergedDeletedAfter) { if (isNear(a, d)) { near = true; break } }
-              if (near) promotedFromAdded.add(a)
-              else next.add(a)
-            }
-            return next
-          })
-          setEycDiffEditedLines(prev => {
-            const merged = new Set(prev)
-            for (const line of promotedFromAdded) merged.add(line)
-            return merged
-          })
-          setEycDiffHighlightLines(prev => {
-            const merged = new Set(prev)
-            for (const line of incomingAdded) merged.add(line)
-            for (const line of promotedFromAdded) merged.add(line)
-            return merged
-          })
-        }, 60)
-      } else {
-        // Monaco: append decorations to existing ones
-        setTimeout(() => appendDiffDecorations(diffInfo), 60)
-      }
-    },
-    clearDiffHighlight: () => {
-      clearDiffDecorations()
-      setEycDiffHighlightLines(new Set())
-      setEycDiffAddedLines(new Set())
-      setEycDiffEditedLines(new Set())
-      setEycDiffDeletedAfterLines(new Set())
-      setEycDiffDeletedTextAfterLines(new Map())
+    clearDiffHighlight: (filePath: string) => {
+      setTabs(prev => {
+        const next = prev.map(t => t.filePath === filePath || t.id === filePath ? { ...t, aiDiffBase: undefined } : t)
+        onOpenTabsChange?.(next)
+        return next
+      })
     },
     insertDeclaration: () => {
       eycEditorRef.current?.insertSubroutine()
@@ -1905,7 +1670,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     },
     updateFormProperty,
     navigateToEventSub,
-  }), [floating, openThemeDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, appendDiffDecorations, clearDiffDecorations, setEycDiffHighlightLines, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
+  }), [floating, openThemeDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
 
   // 接收外部打开的项目文件
   useEffect(() => {
@@ -2282,16 +2047,11 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   const activeBreakpointLines = breakpointsByFile[activeTabLabel]
   const activeDebugLine = debugLocation?.file === activeTabLabel ? debugLocation.line : undefined
   const activeDocumentDecorations = useMemo(() => ({
+    ...EMPTY_DECORATIONS,
     breakpointLines: activeBreakpointLines || EMPTY_BREAKPOINT_LINES,
     debugSourceLine: activeDebugLine,
     debugVariables: activeDebugLine !== undefined ? debugVariables : EMPTY_DEBUG_VARIABLES,
-    diffHighlightLines: eycDiffHighlightLines,
-    diffAddedLines: eycDiffAddedLines,
-    diffEditedLines: eycDiffEditedLines,
-    diffDeletedAfterLines: eycDiffDeletedAfterLines,
-    diffDeletedTextAfterLines: eycDiffDeletedTextAfterLines,
-  }), [activeBreakpointLines, activeDebugLine, debugVariables, eycDiffHighlightLines, eycDiffAddedLines,
-    eycDiffEditedLines, eycDiffDeletedAfterLines, eycDiffDeletedTextAfterLines])
+  }), [activeBreakpointLines, activeDebugLine, debugVariables])
   const activeTabEycMode: EycEditorMode = activeTab ? (eycEditorModeTabs[activeTab.id] || 'table') : 'table'
   // 编辑器提供者：哪种文档用哪个编辑器由插件的 editors 贡献点决定（设计稿 §6.3）
   const enabledManifests = useEnabledManifests()
@@ -2403,7 +2163,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       if (before !== undefined) recordUndo(id, 'content', before, value)
     }
     setTabs(prev => {
-      const next = prev.map(t => t.id === id ? { ...t, value, aiModified: undefined } : t)
+      const next = prev.map(t => t.id === id && t.value !== value ? { ...t, value, aiModified: undefined, aiDiffBase: undefined } : t)
       onOpenTabsChange?.(next)
       return next
     })
@@ -2615,7 +2375,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     }
     setTabs(prev => {
       const next = prev.map(t =>
-        t.id === activeTabId ? { ...t, formData: form, aiModified: undefined } : t
+        t.id === activeTabId ? { ...t, formData: form, aiModified: undefined, aiDiffBase: undefined } : t
       )
       onOpenTabsChange?.(next)
       return next
@@ -2832,7 +2592,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
                 </div>
               )}
               <div className="editor-eyc-textmode-main">
-                <MonacoEditor
+                <SourceTextEditor
+                  base={activeTab.aiDiffBase}
                   key={activeTab.id}
                   language="eyc"
                   value={focused ? activeTabTextModeValue : eycToYiFormat(activeTab.value)}
@@ -2870,7 +2631,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
               }}
             >
               <SourceSymbols tab={activeTab} resolve={forSource}>
-              <EditorDecorationsContext.Provider value={focused ? activeDocumentDecorations : EMPTY_DECORATIONS}>
+              <SourceDecorations base={activeTab.aiDiffBase} source={activeTab.value} debug={focused ? activeDocumentDecorations : EMPTY_DECORATIONS}>
               <FlowLineRendererContext.Provider value={flowLineRenderer}>
               <EycTableEditor
                 ref={focused ? eycEditorRef : null}
@@ -2897,7 +2658,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
                 onRouteDeclarationPaste={handleRouteDeclarationPaste}
               />
               </FlowLineRendererContext.Provider>
-              </EditorDecorationsContext.Provider>
+              </SourceDecorations>
               </SourceSymbols>
             </EycEditorErrorBoundary>
           )

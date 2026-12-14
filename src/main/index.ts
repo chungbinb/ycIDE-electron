@@ -1,3 +1,4 @@
+import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
 import { join, dirname, basename, extname } from 'path'
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, renameSync, appendFileSync, copyFileSync, statSync, unlinkSync, rmSync } from 'fs'
@@ -2525,6 +2526,13 @@ if (primaryInstance) void app.whenReady().then(() => {
       : (settings.aiCustomModels.find(item => item.id === modelId)?.apiKey || '')
     return { apiKey, models }
   }
+
+  registerOpenCode(id => {
+    const { apiKey, models } = resolveAIRequest(id)
+    const entry = models.find(m => m.id === id)
+    if (!entry) return
+    return { endpoint: entry.endpoint, model: entry.modelName, key: apiKey || (entry.envKey && process.env[entry.envKey]) || '' }
+  }, () => !!getPluginService()?.getState().manifests.some(m => m.id === 'ycide.agent-opencode' && m.builtin))
 
   ipcMain.handle('ai:chat', (_event, request: AIChatRequest) => {
     const { apiKey, models } = resolveAIRequest(request.model)

@@ -37,7 +37,17 @@ test('项目树按分类、文件和声明显示图标，搜索后保留对应�
     await expect(panel.locator('[data-symbol="project"]')).toBeVisible()
     const collapsed = panel.locator('.tree-branch:has(> .tree-arrow:not(.expanded))')
     for (let i = 0; i < 20 && await collapsed.count(); i++) await collapsed.first().click()
-    await expect(page.locator('.editor-tab-icon [data-file-icon="efw"]')).toBeVisible()
+    await panel.locator('.tree-item:has([data-file-icon="eyc"])').first().dblclick()
+    const tabIcons = page.locator('.editor-tab-icon')
+    const paths = []
+    for (const type of ['efw', 'eyc']) {
+      const icon = tabIcons.locator('[data-file-icon="' + type + '"]')
+      const outline = icon.locator('.file-icon-outline svg')
+      await expect(outline).toBeVisible()
+      await expect(icon.locator('.file-icon-color')).toBeHidden()
+      paths.push(await outline.locator('path').last().getAttribute('d'))
+    }
+    expect(paths[0]).not.toEqual(paths[1])
     const fileIcons = panel.locator('[data-file-icon]')
     expect(await fileIcons.evaluateAll(items => items.map(item => item.dataset.fileIcon))).toEqual([
       'epp', 'efw', 'eyc', 'eyc', 'ecc', 'egv', 'ecs', 'edt', 'ell', 'erc',

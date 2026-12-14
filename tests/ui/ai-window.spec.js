@@ -21,6 +21,16 @@ test('AI 助手分离与停靠时保留输入、对话和生成中的回复', as
     const toggle = main.getByRole('button', { name: 'AI 助手', exact: true })
     await toggle.click()
     const input = main.getByLabel('聊天输入')
+    const footer = main.locator('.ai-composer-footer')
+    for (const width of [420, 280]) {
+      await main.locator('.ai-panel').evaluate((el, px) => { el.style.width = px + 'px' }, width)
+      const model = await main.getByLabel('AI 模型', { exact: true }).boundingBox()
+      const permission = await main.getByLabel('AI 权限').boundingBox()
+      expect(permission.x).toBeGreaterThanOrEqual(model.x + model.width)
+      expect(permission.y).toBe(model.y)
+      expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+    await main.locator('.ai-panel').evaluate(el => el.style.removeProperty('width'))
     await input.fill('分析当前项目')
     const detach = async (action) => {
       const ready = app.waitForEvent('window')
@@ -34,6 +44,7 @@ test('AI 助手分离与停靠时保留输入、对话和生成中的回复', as
     await expect(popup.getByLabel('聊天输入')).toHaveValue('分析当前项目')
     await popup.getByLabel('聊天输入').press('Enter')
     await expect(popup.locator('.ai-msg-assistant')).toContainText('正在分析')
+    await expect(popup.locator('.ai-elapsed')).toHaveText(/用时 [1-9]\d* 秒/)
     await popup.getByLabel('聊天输入').fill('下一条草稿')
     await toggle.click()
     await expect(popup.locator('.ai-rail-history button')).toHaveText('分析当前项目')

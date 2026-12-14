@@ -228,14 +228,16 @@ describe('命令注册表', () => {
 })
 
 describe('内置插件', () => {
-  it('全部清单合法，三个桌面平台上都能启用且没有合并警告', () => {
+  it('全部清单合法，OpenCode 限 Windows x64，其他内置插件跨平台启用且没有合并警告', () => {
     for (const candidate of BUILTIN_PLUGIN_CANDIDATES) {
       const result = validatePluginManifest(candidate.manifest)
       expect(result.ok ? [] : result.errors).toEqual([])
     }
-    for (const platform of ['windows', 'linux', 'macos'] as const) {
-      const { resolution, model } = loadPlugins({ platform, host: 'electron' })
-      expect(resolution.plugins.every(p => p.status === 'enabled')).toBe(true)
+    for (const [platform, arch] of [['windows', 'x64'], ['windows', 'arm64'], ['linux', 'x64'], ['macos', 'arm64']] as const) {
+      const { resolution, model } = loadPlugins({ platform, arch, host: 'electron' })
+      const supported = platform === 'windows' && arch === 'x64'
+      expect(resolution.plugins.find(p => p.id === 'ycide.agent-opencode')?.status).toBe(supported ? 'enabled' : 'unavailable')
+      expect(resolution.plugins.filter(p => p.id !== 'ycide.agent-opencode').every(p => p.status === 'enabled')).toBe(true)
       expect(model.warnings).toEqual([])
     }
   })

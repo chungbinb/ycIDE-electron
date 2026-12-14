@@ -73,7 +73,8 @@
 
 .ai-model-inline-select {
   width: 100%;
-  min-width: 98px;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .ai-inline-select {
@@ -93,6 +94,8 @@
 }
 
 .ai-inline-select-wrap-fill {
+  min-width: 0;
+  max-width: 100%;
   width: auto;
   justify-self: start;
 }
@@ -175,6 +178,7 @@
 }
 
 .ai-composer {
+  container-type: inline-size;
   margin: 10px 12px;
   padding: 10px;
   border: 1px solid var(--border-color);
@@ -301,15 +305,68 @@
 }
 
 /* ===== 工具调用卡片 ===== */
-.ai-tool-trace {
-  display: grid;
-  gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 85%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-input) 55%, transparent);
-  padding: 6px 8px;
+.ai-chat-log > * { flex-shrink: 0; }
+
+.ai-turn, .ai-turn-steps, .ai-tool-children {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
+.ai-elapsed, .ai-disclosure {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-disclosure {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ai-disclosure .ai-elapsed { color: inherit; }
+.ai-disclosure:hover, .ai-tool-trace-summary:hover { color: var(--text-primary); }
+
+.ai-disclosure::after, .ai-tool-trace-summary::after {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+  margin-inline: 2px;
+}
+.ai-disclosure[aria-expanded="true"]::after, .ai-tool-trace[open] > summary::after {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.ai-tool-mark {
+  width: 12px;
+  height: 10px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  box-shadow: 2px -2px 0 -1px var(--bg-primary), 2px -2px currentColor;
+}
+.ai-step-failures { color: var(--error, #e05252); }
+.ai-tool-children {
+  gap: 6px;
+  margin: 6px 0 0 8px;
+  padding-inline-start: 14px;
+  border-left: 1px solid var(--border-color);
+}
+
+.ai-tool-trace { min-width: 0; padding: 2px; }
+.ai-tool-trace[open] > :not(summary) { margin-top: 6px; }
 .ai-tool-trace-summary {
   display: flex;
   align-items: center;
@@ -318,7 +375,7 @@
   cursor: pointer;
   list-style: none;
   font-size: 12px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   -webkit-user-select: text;
   user-select: text;
 }
@@ -429,9 +486,22 @@
 
 .ai-composer-footer {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
+}
+
+.ai-permission-select:has(option[value="full"]:checked) {
+  color: var(--warning, #d99024);
+}
+
+@container (max-width: 325px) {
+  .ai-composer-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .ai-composer-footer > button { grid-area: 1 / 2; justify-self: end; }
+  .ai-composer-footer > .ai-inline-select-wrap:first-child { justify-self: start; }
 }
 
 .ai-btn {
@@ -532,10 +602,6 @@
 }
 
 @media (max-width: 1180px) {
-  .ai-composer-footer {
-    grid-template-columns: 1fr;
-  }
-
   .ai-mode-tabs-inline {
     width: 100%;
   }
@@ -791,7 +857,7 @@
   padding: 24px max(24px, (100% - 760px) / 2);
   gap: 24px;
 }
-.ai-panel-expanded .ai-chat-log > * { flex-shrink: 0; }
+.ai-panel-expanded .ai-turn-steps { gap: 18px; }
 .ai-panel-expanded .ai-empty { flex-direction: column; gap: 12px; opacity: 1; }
 .ai-panel-expanded .ai-empty strong { color: var(--text-primary); font-size: 24px; font-weight: 600; }
 .ai-panel-expanded .ai-composer, .ai-panel-expanded .ai-change-bar, .ai-panel-expanded .ai-status {
@@ -800,7 +866,71 @@
   box-sizing: border-box;
 }
 .ai-panel-expanded .ai-composer { padding: 15px 16px 10px; border-radius: 16px; gap: 12px; }
-.ai-panel-expanded .ai-composer-footer { grid-template-columns: auto minmax(0, 1fr) auto; }
 .ai-panel-expanded .ai-textarea-composer { min-height: 40px; max-height: 26vh; }
-.ai-panel-expanded .ai-inline-select-wrap-fill { min-width: 0; max-width: 100%; }
 .ai-panel-expanded select option { background: var(--bg-primary); color: var(--text-primary); }
+
+.ai-engine-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 12px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.ai-engine-row button { margin-left: auto; padding-inline: 12px; }
+.ai-panel-expanded .ai-engine-row { width: min(760px, 100% - 48px); margin-inline: auto; }
+
+.ai-approval {
+  margin: 8px 12px 0;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--border-focus);
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  overflow-wrap: anywhere;
+}
+.ai-approval pre {
+  margin: 0;
+  padding: 8px;
+  border-radius: 5px;
+  max-height: min(24vh, 220px);
+  overflow: auto;
+  font-size: 0.94em;
+  white-space: pre-wrap;
+  user-select: text;
+  background: var(--bg-primary);
+}
+.ai-approval > div { display: flex; justify-content: flex-end; gap: 8px; }
+.ai-approval button { padding-inline: 12px; }
+.ai-panel-expanded .ai-approval { width: min(760px, 100% - 48px); margin-inline: auto; }
+.ai-panel:has(.ai-approval) .ai-chat-log { min-height: 0; }
+.ai-panel:has(.ai-approval) { overflow-y: auto; }
+.ai-attachments { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-attachments > div { position: relative; }
+.ai-attachments img, .ai-sent-image {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  object-fit: contain;
+}
+.ai-sent-image { display: inline-block; width: 88px; height: 76px; margin: 2px; }
+.ai-attachments button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  line-height: 16px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.ai-attachments button:hover { background: var(--accent); color: white; }

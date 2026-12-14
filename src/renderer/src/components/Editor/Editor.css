@@ -64,6 +64,11 @@
 }
 
 /* AI Diff 高亮装饰 */
+.ai-diff-edited-line {
+  background: rgba(48, 142, 217, 0.24) !important;
+  border-left: 3px solid rgba(48, 142, 217, 0.8);
+}
+
 .ai-diff-added-line {
   background: rgba(40, 167, 69, 0.18) !important;
   border-left: 3px solid rgba(40, 167, 69, 0.7);

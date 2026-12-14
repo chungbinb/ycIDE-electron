@@ -1,3 +1,5 @@
+import { appendEvent, changeForm } from './workbench/agentDesigner'
+import type { OpenCodeToolResult } from '../../shared/openCode'
 import { PluginBrowser } from './components/PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { findWindowControlUnit, windowUnitKey } from '../../shared/plugin/windowControls'
@@ -8,7 +10,7 @@ import Sidebar from './components/Sidebar/Sidebar'
 import type { TreeNode, ProjectNodeAction } from './components/Sidebar/Sidebar'
 import { computeUnusedSubNames } from './components/Sidebar/unusedSubUtils'
 import Icon from './components/Icon/Icon'
-import Editor, { type EditorTab, type EditorHandle, type DiffLineInfo } from './components/Editor/Editor'
+import Editor, { type EditorTab, type EditorHandle } from './components/Editor/Editor'
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
 import StatusBar from './components/StatusBar/StatusBar'
 import LibraryDialog from './components/LibraryDialog/LibraryDialog'
@@ -19,7 +21,7 @@ import ThemeManager from './components/ThemeManager/ThemeManager'
 import SettingsDialog from './components/SettingsDialog/SettingsDialog'
 import AboutDialog from './components/AboutDialog/AboutDialog'
 import AIAssistantPanel from './components/AIAssistantPanel/AIAssistantPanel'
-import type { SelectionTarget, DesignForm, DesignControl } from './components/Editor/VisualDesigner'
+import type { SelectionTarget, DesignForm, DesignControl, LibWindowUnit } from './components/Editor/VisualDesigner'
 import { parseLines, splitCSV, unquote } from './components/Editor/eycBlocks'
 import { mediaSymbol } from './components/Sidebar/ProjectTreeIcon'
 import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
@@ -47,7 +49,7 @@ import { DEFAULT_IDE_SETTINGS, resolveIDESettings, type IDESettings } from '../.
 import { useUiLayoutStore, type SidebarTab } from './stores/uiLayoutStore'
 import { useSettingsStore } from './stores/settingsStore'
 import { setCursorPos } from './stores/cursorPosStore'
-import type { AIChatMessage, AIChatTool, AIChatWithToolsResult, AIEditResult, AISupportedModel } from '../../shared/ai'
+import type { AIPermission, AIChatMessage, AIChatTool, AIChatWithToolsResult, AIEditResult, AISupportedModel } from '../../shared/ai'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import './App.css'
 
@@ -252,112 +254,6 @@ function isAIEditableFile(filePath: string): boolean {
 
 function toFileEncodingMapKey(filePath: string): string {
   return (filePath || '').replace(/\\/g, '/').toLowerCase()
-}
-
-/** 计算两文本之间的 diff 行信息，用于编辑器高亮 */
-function computeDiffLineInfo(original: string, proposed: string): DiffLineInfo {
-  const oldLines = original.replace(/\r\n/g, '\n').split('\n')
-  const newLines = proposed.replace(/\r\n/g, '\n').split('\n')
-
-  // 简单的 LCS (最长公共子序列) Myers diff
-  const n = oldLines.length
-  const m = newLines.length
-  const max = n + m
-  const v = new Int32Array(2 * max + 1)
-  const trace: Int32Array[] = []
-
-  // Forward pass
-  outer:
-  for (let d = 0; d <= max; d++) {
-    trace.push(v.slice())
-    for (let k = -d; k <= d; k += 2) {
-      let x: number
-      if (k === -d || (k !== d && v[k - 1 + max] < v[k + 1 + max])) {
-        x = v[k + 1 + max]
-      } else {
-        x = v[k - 1 + max] + 1
-      }
-      let y = x - k
-      while (x < n && y < m && oldLines[x] === newLines[y]) {
-        x++
-        y++
-      }
-      v[k + max] = x
-      if (x >= n && y >= m) break outer
-    }
-  }
-
-  // Backtrack to get edit script
-  type Edit = { type: 'keep' | 'delete' | 'insert'; oldIdx?: number; newIdx?: number }
-  const edits: Edit[] = []
-  let cx = n
-  let cy = m
-  for (let d = trace.length - 1; d >= 0; d--) {
-    const vp = trace[d]
-    const k = cx - cy
-    let prevK: number
-    if (k === -d || (k !== d && vp[k - 1 + max] < vp[k + 1 + max])) {
-      prevK = k + 1
-    } else {
-      prevK = k - 1
-    }
-    const prevX = vp[prevK + max]
-    const prevY = prevX - prevK
-
-    // diagonal (equal lines)
-    while (cx > prevX && cy > prevY) {
-      cx--
-      cy--
-      edits.push({ type: 'keep', oldIdx: cx, newIdx: cy })
-    }
-    if (d > 0) {
-      if (cx === prevX) {
-        // insert
-        cy--
-        edits.push({ type: 'insert', newIdx: cy })
-      } else {
-        // delete
-        cx--
-        edits.push({ type: 'delete', oldIdx: cx })
-      }
-    }
-  }
-
-  edits.reverse()
-
-  const addedLines: number[] = []
-  const deletedGroups: Array<{ afterLine: number; text: string }> = []
-
-  let newLineCounter = 0
-  let pendingDeleted: string[] = []
-  let lastNewLine = 0
-
-  for (const edit of edits) {
-    if (edit.type === 'keep') {
-      if (pendingDeleted.length > 0) {
-        deletedGroups.push({ afterLine: lastNewLine, text: pendingDeleted.join('\n') })
-        pendingDeleted = []
-      }
-      newLineCounter++
-      lastNewLine = newLineCounter
-    } else if (edit.type === 'insert') {
-      if (pendingDeleted.length > 0) {
-        deletedGroups.push({ afterLine: lastNewLine, text: pendingDeleted.join('\n') })
-        pendingDeleted = []
-      }
-      newLineCounter++
-      lastNewLine = newLineCounter
-      addedLines.push(newLineCounter)
-    } else if (edit.type === 'delete') {
-      pendingDeleted.push(oldLines[edit.oldIdx!])
-    }
-  }
-
-  if (pendingDeleted.length > 0) {
-    deletedGroups.push({ afterLine: lastNewLine, text: pendingDeleted.join('\n') })
-  }
-
-  return { addedLines, deletedGroups }
 }
 
 function computeTitlebarHeight(menuFontSize: number): number {
@@ -4874,7 +4770,7 @@ function App(): React.JSX.Element {
     }
   }, [ideSettings.aiModel])
 
-  const handleAIRequestEdit = useCallback(async (instruction: string, targetFilePath: string): Promise<AIEditResult> => {
+  const handleAIRequestEdit = useCallback(async (instruction: string, targetFilePath: string, images?: string[]): Promise<AIEditResult> => {
     const tab = getTextTabByPath(targetFilePath)
     const language = inferAIEditableLanguage(targetFilePath)
     if (!language) {
@@ -4914,6 +4810,7 @@ function App(): React.JSX.Element {
     const result = await window.api?.ai?.proposeEdit({
       model: ideSettings.aiModel,
       instruction,
+      images,
       filePath,
       fileContent: currentContent,
       problems: [...fileProblems, ...designProblems].map(p => ({
@@ -4946,6 +4843,7 @@ function App(): React.JSX.Element {
     targetFilePath: string,
     onDelta: (delta: string) => void,
     onReasoning?: (delta: string) => void,
+    images?: string[],
   ): Promise<AIEditResult> => {
     const tab = getTextTabByPath(targetFilePath)
     const language = inferAIEditableLanguage(targetFilePath)
@@ -5004,6 +4902,7 @@ function App(): React.JSX.Element {
       const result = await window.api?.ai?.proposeEditStream({
         model: ideSettings.aiModel,
         instruction,
+        images,
         filePath: targetFilePath,
         fileContent: currentContent,
         problems: [...fileProblems, ...designProblems].map(p => ({
@@ -5062,8 +4961,6 @@ function App(): React.JSX.Element {
     const language = inferAIEditableLanguage(result.filePath)
     if (!language) return false
 
-    const originalContent = result.originalContent || ''
-
     const tab = getTextTabByPath(result.filePath)
     if (tab) {
       editorRef.current?.upsertFile({
@@ -5090,12 +4987,6 @@ function App(): React.JSX.Element {
       })
     }
 
-    // 计算 diff 行信息并高亮
-    const diffInfo = computeDiffLineInfo(originalContent, nextContent)
-    if (diffInfo.addedLines.length > 0 || diffInfo.deletedGroups.length > 0) {
-      editorRef.current?.applyDiffHighlight(result.filePath, diffInfo)
-    }
-
     setShowOutput(true)
     setOutputMessages(prev => [...prev, { type: 'info', text: `已应用 AI 编辑建议到 ${result.filePath}` }])
     return true
@@ -5105,8 +4996,6 @@ function App(): React.JSX.Element {
     if (!result.ok || !result.originalContent) return false
     const language = inferAIEditableLanguage(result.filePath)
     if (!language) return false
-
-    editorRef.current?.clearDiffHighlight()
 
     const tab = getTextTabByPath(result.filePath)
     if (tab) {
@@ -5137,9 +5026,63 @@ function App(): React.JSX.Element {
     return true
   }, [getTextTabByPath, getBaseName])
 
-  const handleAIKeepEdit = useCallback(() => {
-    editorRef.current?.clearDiffHighlight()
+  const handleAIKeepEdit = useCallback((filePath: string) => {
+    editorRef.current?.clearDiffHighlight(filePath)
   }, [])
+
+  const handleOpenCodeTool = async (dir: string, name: string, args: Record<string, string>): Promise<OpenCodeToolResult> => {
+    if (!dir || dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
+    if (name === 'debug') return { ok: true, data: { isRunning, paused: debugPause ? { file: debugPause.file, line: debugPause.line } : null } }
+    if (name === 'get_errors') {
+      const diagnostics = await editorRef.current?.sweepProjectDiagnostics()
+      return { ok: true, data: [...(diagnostics || fileProblems), ...designProblems] }
+    }
+    if (name === 'search_library') {
+      const commands: CommandDetail[] = await window.api.library.getAllCommands(targetPlatform)
+      return { ok: true, data: commands.filter(c => c.name.includes(args.keyword) || c.englishName?.includes(args.keyword)).slice(0, 30) }
+    }
+    if (name === 'compile' || name === 'run') {
+      if (isCompilingRef.current || isRunning) throw new Error('项目正在编译或运行。')
+      isCompilingRef.current = true
+      setIsCompiling(true)
+      setShowOutput(true)
+      try {
+        const files = editorRef.current?.getEditorFiles()
+        const result = name === 'compile'
+          ? await window.api.compiler.compile(dir, files, targetArch)
+          : await window.api.compiler.run(dir, files, targetArch, { breakpoints: breakpointsByFile })
+        if (name === 'run' && result?.success && targetPlatform !== 'android') setIsRunning(true)
+        return { ok: !!result?.success, data: result }
+      } finally {
+        isCompilingRef.current = false
+        setIsCompiling(false)
+      }
+    }
+    const file = args.path
+    if (!file || !isFilePathInProject(file, dir)) throw new Error('文件不属于当前项目。')
+    const tab = openTabsRef.current.find(t => t.filePath && normalizeProjectPathForCompare(t.filePath) === normalizeProjectPathForCompare(file))
+    if (name === 'add_control' || name === 'set_property') {
+      const units: LibWindowUnit[] = await window.api.library.getWindowUnits(targetPlatform, dir)
+      const existing = tab ?? await buildTabFromPath(file)
+      if (!existing?.formData || dir !== currentProjectDirRef.current) throw new Error('无法读取窗口设计数据。')
+      const formData = changeForm(existing.formData, name, args, units)
+      editorRef.current?.upsertFile({ ...existing, formData, aiModified: true })
+      return { ok: true, data: '已在窗口设计器更新，尚未保存。' }
+    }
+    const content: string | null = tab?.formData ? JSON.stringify(tab.formData) : tab?.value ?? await window.api.project.readFile(file)
+    if (typeof content !== 'string') throw new Error('文件读取失败。')
+    if (name === 'read_source' || name === 'get_window') return { ok: true, data: content }
+    if (name === 'find_subroutine') {
+      return { ok: true, data: content.split('\n').flatMap((line, i) =>
+        line.includes('子程序') && line.includes(args.keyword) ? [{ line: i + 1, text: line }] : []) }
+    }
+    if (!['edit_source', 'add_event'].includes(name) || dir !== currentProjectDirRef.current) throw new Error('操作无效。')
+    const index = content.indexOf(args.oldText)
+    if (name === 'edit_source' && (!args.oldText || index < 0 || content.lastIndexOf(args.oldText) !== index)) throw new Error('原文不存在或不唯一，请重新读取。')
+    const proposedContent = name === 'add_event' ? appendEvent(content, args) : content.slice(0, index) + args.newText + content.slice(index + args.oldText.length)
+    const ok = await handleAIApplyEdit({ ok: true, filePath: file, originalContent: content, proposedContent, diff: '', summary: 'OpenCode' })
+    return { ok, data: ok ? '已更新编辑器，尚未保存。' : '无法应用修改。' }
+  }
 
   // AI Agent：循环在 workbench/aiAgent.ts，工具来自插件的 aiTools 贡献点（内置工具见下方 aiTool:* 命令）
   const agentRunSeqRef = useRef(0)
@@ -5147,6 +5090,10 @@ function App(): React.JSX.Element {
 
   const handleAIAgentTask = useCallback(async (
     goal: string,
+    permission: AIPermission,
+    confirm: (title: string, detail: string) => Promise<boolean>,
+    images: string[],
+    signal: AbortSignal,
     onLog?: (line: string) => void,
     onToolTrace?: (trace: AgentToolTrace) => void,
   ): Promise<AgentTaskResult> => {
@@ -5165,8 +5112,12 @@ function App(): React.JSX.Element {
       tools: collectAITools(getEnabledManifests()),
       chatWithTools: handleAIChatWithTools,
       executeCommand,
-      confirmTool: async (tool, args) => window.confirm(
-        `插件 ${tool.pluginId} 提供的 AI 工具「${tool.name}」要${tool.risk === 'exec' ? '执行命令' : '修改文件'}：\n\n${JSON.stringify(args, null, 2)}\n\n是否允许？`,
+      images,
+      signal,
+      permission,
+      confirmTool: (tool, args) => confirm(
+        '允许插件 ' + tool.pluginId + ' 的工具「' + tool.name + '」' + (tool.risk === 'exec' ? '执行命令' : '修改文件') + '？',
+        JSON.stringify(args, null, 2),
       ),
       onLog,
       onToolTrace,
@@ -5733,6 +5684,7 @@ function App(): React.JSX.Element {
             onUndoEdit={handleAIUndoEdit}
             onKeepEdit={handleAIKeepEdit}
             onCancelRunning={handleAICancelRunning}
+            onOpenCodeTool={handleOpenCodeTool}
             onAgentTask={handleAIAgentTask}
           />
         )}

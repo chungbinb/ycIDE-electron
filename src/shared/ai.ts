@@ -1,5 +1,6 @@
 export type AIBuiltinModel = 'deepseek' | 'deepseek-flash' | 'glm'
 export type AISupportedModel = string
+export type AIPermission = 'ask' | 'full'
 
 export interface AICustomModelConfig {
   id: string
@@ -21,6 +22,7 @@ export interface AIModelEndpoint {
 export interface AIChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool'
   content: string
+  images?: string[]
   name?: string
   tool_call_id?: string
   tool_calls?: AIChatToolCall[]
@@ -74,6 +76,7 @@ export interface AIChatWithToolsResult extends AIChatResult {
 export interface AIEditRequest {
   model: AISupportedModel
   instruction: string
+  images?: string[]
   filePath: string
   fileContent: string
   problems?: { line: number; column: number; message: string; severity: string; file?: string }[]

@@ -1,9 +1,13 @@
+import { ChatTimeline, type ChatEntry } from './ChatTimeline'
+import { localizeToolLog, toolSummary } from '../../../../shared/aiLanguage'
+import { useApprovals, usePastedImages } from './useComposer'
+import type { OpenCodeEvent, OpenCodeToolResult } from '../../../../shared/openCode'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTabWindows } from '../Editor/useTabWindows'
 import { collectAIModels } from '../../../../shared/plugin/aiContributions'
 import { useEnabledManifests } from '../../workbench/commands'
-import type { AIChatMessage, AICustomModelConfig, AIEditResult, AISupportedModel } from '../../../../shared/ai'
+import type { AIPermission, AIChatMessage, AICustomModelConfig, AIEditResult, AISupportedModel } from '../../../../shared/ai'
 import { DEFAULT_IDE_SETTINGS, resolveIDESettings } from '../../../../shared/settings'
 import type { IDESettings } from '../../../../shared/settings'
 import type { FileProblem } from '../OutputPanel/OutputPanel'
@@ -13,22 +17,6 @@ import './AIAssistantPanel.css'
 const AI_PANEL_MIN_WIDTH = 280
 const AI_PANEL_MAX_WIDTH = 800
 const AI_PANEL_DEFAULT_WIDTH = 420
-
-type ChatEntry = {
-  role: 'user' | 'assistant'
-  // reasoning: 模型思考过程——以可折叠的无气泡样式展示，区别于正式回答
-  kind?: 'reasoning'
-  // 思考已结束：自动收起（流式进行中展开，结束后折叠，仍可手动展开）
-  reasoningDone?: boolean
-  content: string
-  toolTrace?: {
-    id: string
-    tool: string
-    ok: boolean
-    args: string
-    result: string
-  }
-}
 
 type DiffHunk = {
   id: number
@@ -46,12 +34,6 @@ type EditChangeSummary = {
 }
 
 type PanelMode = 'chat' | 'edit' | 'plan' | 'agent'
-
-type AgentDecision = {
-  intent: 'answer' | 'edit'
-  message: string
-  editInstruction?: string
-}
 
 type AgentTaskResult = {
   ok: boolean
@@ -91,14 +73,19 @@ interface AIAssistantPanelProps {
   onSettingsSync?: (partial: Partial<IDESettings>) => void
   onChat: (messages: AIChatMessage[]) => Promise<{ ok: boolean; message: string; error?: string }>
   onChatStream?: (messages: AIChatMessage[], onDelta: (delta: string) => void) => Promise<{ ok: boolean; message: string; error?: string }>
-  onRequestEdit: (instruction: string, targetFilePath: string) => Promise<AIEditResult>
-  onRequestEditStream?: (instruction: string, targetFilePath: string, onDelta: (delta: string) => void, onReasoning?: (delta: string) => void) => Promise<AIEditResult>
+  onRequestEdit: (instruction: string, targetFilePath: string, images?: string[]) => Promise<AIEditResult>
+  onRequestEditStream?: (instruction: string, targetFilePath: string, onDelta: (delta: string) => void, onReasoning?: (delta: string) => void, images?: string[]) => Promise<AIEditResult>
   onApplyEdit: (result: AIEditResult, overrideContent?: string) => Promise<boolean>
   onUndoEdit: (result: AIEditResult) => Promise<boolean>
-  onKeepEdit: () => void
+  onKeepEdit: (filePath: string) => void
   onCancelRunning?: () => void
-  onAgentTask?: (
+  onOpenCodeTool?: (dir: string, name: string, args: Record<string, string>) => Promise<OpenCodeToolResult>
+  onAgentTask: (
     goal: string,
+    permission: AIPermission,
+    confirm: (title: string, detail: string) => Promise<boolean>,
+    images: string[],
+    signal: AbortSignal,
     onLog?: (line: string) => void,
     onToolTrace?: (trace: { id: string; tool: string; ok: boolean; args: string; result: string }) => void,
   ) => Promise<AgentTaskResult>
@@ -189,42 +176,6 @@ function getFileName(pathOrLabel: string): string {
   return segments[segments.length - 1] || pathOrLabel
 }
 
-function tryParseJsonBlock(text: string): unknown {
-  const trimmed = (text || '').trim()
-  if (!trimmed) return null
-
-  if (trimmed.startsWith('```')) {
-    const firstBreak = trimmed.indexOf('\n')
-    const lastFence = trimmed.lastIndexOf('```')
-    if (firstBreak >= 0 && lastFence > firstBreak) {
-      const body = trimmed.slice(firstBreak + 1, lastFence).trim()
-      try {
-        return JSON.parse(body)
-      } catch {
-        return null
-      }
-    }
-  }
-
-  try {
-    return JSON.parse(trimmed)
-  } catch {
-    return null
-  }
-}
-
-function parseAgentDecision(text: string): AgentDecision {
-  const parsed = tryParseJsonBlock(text) as Partial<AgentDecision> | null
-  const intent = parsed?.intent === 'edit' ? 'edit' : 'answer'
-  const message = typeof parsed?.message === 'string' && parsed.message.trim()
-    ? parsed.message.trim()
-    : (text || '').trim()
-  const editInstruction = typeof parsed?.editInstruction === 'string' && parsed.editInstruction.trim()
-    ? parsed.editInstruction.trim()
-    : undefined
-  return { intent, message, editInstruction }
-}
-
 function AIAssistantPanel({
   popupRef,
   model,
@@ -247,6 +198,7 @@ function AIAssistantPanel({
   onUndoEdit,
   onKeepEdit,
   onCancelRunning,
+  onOpenCodeTool,
   onAgentTask,
 }: AIAssistantPanelProps): React.JSX.Element {
   // 只把视图移到子窗口，流式请求和会话仍由同一个组件持有。
@@ -310,12 +262,36 @@ function AIAssistantPanel({
   const [pendingEdit, setPendingEdit] = useState<AIEditResult | null>(null)
   const [lastEditInstruction, setLastEditInstruction] = useState('')
   const [editMessages, setEditMessages] = useState<ChatEntry[]>([])
+  const [activeStart, setActiveStart] = useState<number | null>(null)
+  const timing = useRef<{ startedAt: number; update: typeof setAgentHistory } | null>(null)
+  const startTiming = (kind: PanelMode) => {
+    const startedAt = Date.now()
+    const update = { chat: setChatHistory, plan: setPlanHistory, agent: setAgentHistory, edit: setEditMessages }[kind]
+    timing.current = { startedAt, update }
+    setActiveStart(startedAt)
+    return startedAt
+  }
+  const finishTiming = useCallback((stopped = false) => {
+    const current = timing.current
+    if (!current) return
+    timing.current = null
+    setActiveStart(null)
+    const elapsedMs = Math.max(0, Date.now() - current.startedAt)
+    current.update(prev => prev.map(item => item.startedAt === current.startedAt ? { ...item, elapsedMs, stopped } : item))
+  }, [])
   const [editBusy, setEditBusy] = useState(false)
   const [editApplying, setEditApplying] = useState(false)
   const [agentRunning, setAgentRunning] = useState(false)
   // Agent 当前进行中的活动（如「正在编辑 xx…」），显示在执行状态行里；由流式日志驱动
   const [agentActivity, setAgentActivity] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
+  const [permission, setPermission] = useState<AIPermission>('ask')
+  useEffect(() => { setPermission('ask') }, [projectDir])
+  const nativeTask = useRef<AbortController | null>(null)
+  const { approval, ask, cancel, respond } = useApprovals()
+  const attachments = usePastedImages(mode, projectDir, setStatus)
+  const { images } = attachments
+  const withImagePrompt = (text: string) => text.trim() || (images.length ? '请分析所附图片。' : '')
   const [busy, setBusy] = useState(false)
 
   // ===== 聊天记录按项目持久化 =====
@@ -330,7 +306,7 @@ function AIAssistantPanel({
 
   const flushChatSave = useCallback((dir: string | null | undefined): void => {
     if (!dir || loadedChatDirRef.current !== dir) return
-    const cap = (entries: ChatEntry[]): ChatEntry[] => entries.slice(-200)
+    const cap = (entries: ChatEntry[]): ChatEntry[] => entries.slice(-200).map(item => ({ ...item, images: undefined }))
     const { chat, plan, agent, edit } = chatHistoriesRef.current
     const payload = JSON.stringify({ version: 1, chat: cap(chat), plan: cap(plan), agent: cap(agent), edit: cap(edit) })
     if (payload === chatSavePayloadRef.current) return
@@ -364,7 +340,7 @@ function AIAssistantPanel({
             && ((item as ChatEntry).role === 'user' || (item as ChatEntry).role === 'assistant')
             && typeof (item as ChatEntry).content === 'string')
           // 恢复的思考条目必然已结束，默认收起
-          .map(item => item.kind === 'reasoning' ? { ...item, reasoningDone: true } : item)
+          .map(item => ({ ...item, images: undefined, reasoningDone: item.kind === 'reasoning' || item.reasoningDone }))
       }
       if (data) {
         setChatHistory(pickEntries(data.chat))
@@ -414,6 +390,34 @@ function AIAssistantPanel({
 
   // 模型列表：插件贡献的 aiProviders（内置 DeepSeek / GLM 也是插件）+ 用户自定义模型
   const pluginManifests = useEnabledManifests()
+  const [engine, setEngine] = useState(() => localStorage.getItem('ycide.ai.engine') || 'opencode')
+  const [runtimeReady, setRuntimeReady] = useState(false)
+  const enabled = pluginManifests.some(m => m.id === 'ycide.agent-opencode' && m.builtin)
+  useEffect(() => {
+    if (enabled) void window.api?.ai?.openCodeAvailable?.().then(setRuntimeReady).catch(() => setRuntimeReady(false))
+  }, [enabled])
+  const available = enabled && runtimeReady
+  const useOpenCode = available && engine === 'opencode'
+  const currentTask = useRef<string | null>(null)
+  const toolHandler = useRef(onOpenCodeTool)
+  toolHandler.current = onOpenCodeTool
+  const [readyPlan, setReadyPlan] = useState('')
+  const [activity, setActivity] = useState('')
+  useEffect(() => {
+    setReadyPlan('')
+    return () => {
+      if (nativeTask.current || currentTask.current) finishTiming(true)
+      if (nativeTask.current) {
+        nativeTask.current.abort()
+        setAgentRunning(false)
+        setBusy(false)
+      }
+      cancel()
+      if (currentTask.current) { setBusy(false); setActivity('') }
+      currentTask.current = null
+      window.api?.ai?.openCodeStop?.()
+    }
+  }, [projectDir, useOpenCode, model, cancel, finishTiming])
   const pluginModelIds = useMemo(() => collectAIModels(pluginManifests).map(m => m.id), [pluginManifests])
   const fallbackModel = pluginModelIds.includes(DEFAULT_IDE_SETTINGS.aiModel)
     ? DEFAULT_IDE_SETTINGS.aiModel
@@ -463,7 +467,7 @@ function AIAssistantPanel({
       : mode === 'plan'
         ? '计划指令'
         : 'Agent 任务指令'
-  const canSend = composerValue.trim().length > 0
+  const canSend = !attachments.reading && (composerValue.trim().length > 0 || images.length > 0)
 
   const composerRef = useRef<HTMLTextAreaElement>(null)
 
@@ -508,6 +512,7 @@ function AIAssistantPanel({
     if (e.key !== 'Enter' || e.shiftKey) return
     if ((e.nativeEvent as KeyboardEvent).isComposing) return
     e.preventDefault()
+    if (!canSend || busy) return
     if (mode === 'chat') {
       void handleSendChat()
       return
@@ -534,14 +539,25 @@ function AIAssistantPanel({
 
   const finishRun = (runId: number): void => {
     canceledRunIdsRef.current.delete(runId)
-    if (activeRunIdRef.current === runId) activeRunIdRef.current = null
+    if (activeRunIdRef.current === runId) {
+      finishTiming()
+      activeRunIdRef.current = null
+    }
   }
 
   const handleStopRunning = (): void => {
+    finishTiming(true)
+    nativeTask.current?.abort()
+    cancel()
     const activeRunId = activeRunIdRef.current
     if (activeRunId !== null) {
       canceledRunIdsRef.current.add(activeRunId)
       activeRunIdRef.current = null
+    }
+    if (currentTask.current) {
+      currentTask.current = null
+      window.api.ai.openCodeStop()
+      setActivity('')
     }
     onCancelRunning?.()
     setBusy(false)
@@ -552,12 +568,14 @@ function AIAssistantPanel({
   }
 
   const handleSendChat = async (): Promise<void> => {
-    const prompt = chatInput.trim()
+    const prompt = withImagePrompt(chatInput)
     if (!prompt || busy) return
     const runId = beginRun()
+    const startedAt = startTiming(mode)
 
-    const nextHistory = [...chatHistory, { role: 'user' as const, content: prompt }]
+    const nextHistory = [...chatHistory, { role: 'user' as const, content: prompt, images, startedAt }]
     setChatHistory([...nextHistory, { role: 'assistant', content: '' }])
+    attachments.clear()
     setChatInput('')
     setBusy(true)
     setStatus(null)
@@ -580,7 +598,7 @@ function AIAssistantPanel({
 
     const messages: AIChatMessage[] = [
       { role: 'system', content: `你是 ycIDE 的 AI 助手。请用简洁、可执行的中文回答。当用户询问 ycIDE 自身功能时，请基于以下信息回答，不要猜测。${ycideIntro}${ideInfo}${problemsContext}` },
-      ...nextHistory.map(item => ({ role: item.role, content: item.content })),
+      ...nextHistory.map((item, i) => ({ role: item.role, content: item.content, images: i === nextHistory.length - 1 ? images : undefined })),
     ]
 
     const appendAssistantDelta = (delta: string): void => {
@@ -642,12 +660,86 @@ function AIAssistantPanel({
     finishRun(runId)
   }
 
+  const runOpenCode = async (kind: 'plan' | 'agent', prompt: string): Promise<void> => {
+    if (busy || !prompt.trim()) return
+    if (!projectDir) { setStatus('请先打开项目，或切换到自研引擎。'); return }
+    if (mode === kind) attachments.clear()
+    const taskImages = mode === kind ? images : []
+    const id = crypto.randomUUID()
+    currentTask.current = id
+    const history = kind === 'plan' ? setPlanHistory : setAgentHistory
+    if (kind === 'plan') { setPlanInput(''); setReadyPlan('') }
+    else setAgentInput('')
+    setMode(kind)
+    setBusy(true)
+    setStatus(null)
+    setActivity('正在连接 OpenCode…')
+    const startedAt = startTiming(kind)
+    history(prev => [...prev, { role: 'user', content: prompt, images: taskImages, startedAt }, { role: 'assistant', content: '' }])
+    const append = (text: string) => history(prev => {
+      const last = prev[prev.length - 1]
+      if (!last || last.role !== 'assistant') return prev
+      return [...prev.slice(0, -1), { ...last, content: last.content + text }]
+    })
+    const dispose = window.api.on('ai:openCodeEvent', raw => {
+      const event = raw as OpenCodeEvent
+      if (event.id !== id || currentTask.current !== id) return
+      if (event.type === 'text') { setActivity('OpenCode 正在回复…'); append(event.text) }
+      if (event.type === 'activity') setActivity(event.text)
+      if (event.type === 'approval') {
+        void ask(event.title, event.detail).then(allowed => {
+          if (currentTask.current === id) window.api.ai.openCodeResult(event.callId, { ok: true, data: allowed })
+        })
+      }
+      if (event.type === 'tool') {
+        const { callId, name, args } = event
+        void (async () => {
+          let result: OpenCodeToolResult
+          try {
+            if (!toolHandler.current) throw new Error('当前工作台不支持项目工具。')
+            result = await toolHandler.current(projectDir, name, args)
+          } catch (error) { result = { ok: false, data: String(error) } }
+          if (currentTask.current !== id) return
+          if (kind === 'agent') {
+            const trace = { id: callId, tool: name, ok: result.ok, args: JSON.stringify(args).slice(0, 2000), result: JSON.stringify(result.data ?? null).slice(0, 2000) }
+            setAgentHistory(prev => {
+              const last = prev[prev.length - 1]
+              const entries = last?.role === 'assistant' && !last.toolTrace && !last.content.trim() ? prev.slice(0, -1) : prev
+              return [...entries, { role: 'assistant', content: toolSummary(name, result.ok), toolTrace: trace }, { role: 'assistant', content: '' }]
+            })
+          }
+          window.api.ai.openCodeResult(callId, result)
+        })()
+      }
+    })
+    try {
+      const context = activeFileLabel ? '当前编辑文件：' + getFileName(activeFileLabel) + '\n' : ''
+      const result = await window.api.ai.openCode({ id, model, permission, mode: kind, projectDir, prompt: context + prompt, images: taskImages })
+      if (currentTask.current === id && result.ok && kind === 'plan') setReadyPlan(result.message)
+      if (currentTask.current === id && !result.ok) append('\n' + (result.error || 'OpenCode 任务失败。'))
+    } catch (error) {
+      if (currentTask.current === id) append(String(error))
+    } finally {
+      dispose()
+      if (currentTask.current === id) {
+        finishTiming()
+        cancel()
+        currentTask.current = null
+        setActivity('')
+        setBusy(false)
+      }
+    }
+  }
+
   const handleGeneratePlan = async (): Promise<void> => {
-    const prompt = planInput.trim()
+    if (useOpenCode) return runOpenCode('plan', withImagePrompt(planInput))
+    const prompt = withImagePrompt(planInput)
     if (!prompt || busy) return
     const runId = beginRun()
+    const startedAt = startTiming(mode)
 
-    const nextHistory = [...planHistory, { role: 'user' as const, content: prompt }]
+    const nextHistory = [...planHistory, { role: 'user' as const, content: prompt, images, startedAt }]
+    attachments.clear()
     setPlanHistory([...nextHistory, { role: 'assistant', content: '' }])
     setPlanInput('')
     setBusy(true)
@@ -669,7 +761,7 @@ function AIAssistantPanel({
         role: 'system',
         content: `你是 ycIDE 的 Plan 模式助手。请基于用户目标输出结构化执行计划，要求包含：目标、前置假设、执行步骤（编号）、风险与回退、验证清单。回复使用中文，格式用 Markdown。不要直接修改代码。${ideInfo}${fileInfo}${problemsContext}`,
       },
-      ...nextHistory.map(item => ({ role: item.role, content: item.content })),
+      ...nextHistory.map((item, i) => ({ role: item.role, content: item.content, images: i === nextHistory.length - 1 ? images : undefined })),
     ]
 
     const appendAssistantDelta = (delta: string): void => {
@@ -732,210 +824,101 @@ function AIAssistantPanel({
   }
 
   const handleRunAgent = async (): Promise<void> => {
-    const goal = agentInput.trim()
+    if (useOpenCode) return runOpenCode('agent', withImagePrompt(agentInput))
+    const goal = withImagePrompt(agentInput)
     if (!goal || busy) return
     const runId = beginRun()
+    const startedAt = startTiming(mode)
 
-    if (onAgentTask) {
-      setAgentInput('')
-      setAgentRunning(true)
-      setAgentActivity(null)
-      setBusy(true)
-      setStatus(null)
-      setPendingEdit(null)
-
-      setAgentHistory(prev => [
-        ...prev,
-        { role: 'user', content: goal },
-      ])
-
-      const streamedLogSet = new Set<string>()
-      const result = await onAgentTask(goal, (line) => {
-        if (!line || isRunCanceled(runId)) return
-        streamedLogSet.add(line)
-        setAgentHistory(prev => [...prev, { role: 'assistant', content: line }])
-        // edit_file 开始时执行状态行带上目标文件（「正在编辑 xx…」），完成/失败日志到达即清除
-        if (/^工具 edit_file：正在编辑 /.test(line)) {
-          setAgentActivity(line.replace(/^工具 edit_file：/, ''))
-        } else if (/^工具 edit_file/.test(line)) {
-          setAgentActivity(null)
-        }
-      }, (trace) => {
-        if (!trace || isRunCanceled(runId)) return
-        setAgentHistory(prev => [...prev, {
-          role: 'assistant',
-          content: `工具 ${trace.tool} (${trace.ok ? '成功' : '失败'})`,
-          toolTrace: trace,
-        }])
-      })
-      if (isRunCanceled(runId)) {
-        finishRun(runId)
-        return
-      }
-      const logEntries = (result.logs || []).filter(Boolean)
-      const remainingLogs = logEntries.filter(line => !streamedLogSet.has(line))
-      if (remainingLogs.length > 0) {
-        setAgentHistory(prev => [...prev, ...remainingLogs.map(content => ({ role: 'assistant' as const, content }))])
-      }
-      if (result.finalMessage) {
-        const finalMessage = result.finalMessage
-        setAgentHistory(prev => [...prev, { role: 'assistant', content: finalMessage }])
-      }
-      if (result.primaryEdit) {
-        setEditChangeSummary({
-          filePath: result.primaryEdit.filePath,
-          fileName: getFileName(result.primaryEdit.filePath),
-          addedLines: result.primaryEdit.addedLines,
-          deletedLines: result.primaryEdit.deletedLines,
-          applied: true,
-        })
-      } else {
-        setEditChangeSummary(null)
-      }
-      if (!result.ok) {
-        const errorMessage = result.error || 'Agent 执行失败。'
-        const hasSameErrorInLogs = logEntries.some(line => line.includes(errorMessage))
-        if (!result.finalMessage && !hasSameErrorInLogs) {
-          setAgentHistory(prev => [...prev, { role: 'assistant', content: errorMessage }])
-        }
-        setStatus(null)
-      }
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
+    attachments.clear()
     setAgentInput('')
     setAgentRunning(true)
+    setAgentActivity(null)
     setBusy(true)
     setStatus(null)
     setPendingEdit(null)
 
     setAgentHistory(prev => [
       ...prev,
-      { role: 'user', content: goal },
-      { role: 'assistant', content: '正在制定执行方案...' },
+      { role: 'user', content: goal, images, startedAt },
     ])
 
-    const problemsContext = (problems && problems.length > 0)
-      ? '\n\n当前问题面板的诊断信息:\n' + problems.map(p => {
-        const loc = p.file ? `${p.file} 行${p.line}:${p.column}` : `行${p.line}:${p.column}`
-        return `  [${p.severity}] ${loc} - ${p.message}`
-      }).join('\n')
-      : ''
-    const ideInfo = ideContext ? `\n\n当前 IDE 环境信息:\n${ideContext}` : ''
-    const fileInfo = resolvedEditTarget
-      ? `\n\n当前激活文件: ${resolvedEditTarget}`
-      : '\n\n当前没有激活可编辑源码文件。'
-
-    const agentMessages: AIChatMessage[] = [
-      {
-        role: 'system',
-        content: `你是 ycIDE 的 Agent 模式编程助手。请先判断用户目标是否需要修改代码。必须只返回 JSON，格式：{"intent":"answer|edit","message":"给用户的说明","editInstruction":"当 intent=edit 时提供具体编辑指令"}。如果无需改代码，用 answer。若需要改代码，用 edit 并提供可直接执行的单文件编辑指令。${ideInfo}${fileInfo}${problemsContext}`,
-      },
-      { role: 'user', content: goal },
-    ]
-
-    const decisionResult = await onChat(agentMessages)
-    if (isRunCanceled(runId)) {
-      finishRun(runId)
-      return
-    }
-    if (!decisionResult.ok) {
-      setAgentHistory(prev => [...prev, { role: 'assistant', content: decisionResult.error || 'Agent 执行失败。' }])
-      setStatus(decisionResult.error || 'Agent 执行失败。')
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
-    const decision = parseAgentDecision(decisionResult.message)
-    setAgentHistory(prev => [...prev, { role: 'assistant', content: decision.message || '已完成分析。' }])
-
-    if (decision.intent !== 'edit' || !decision.editInstruction) {
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
-    if (!resolvedEditTarget) {
-      setAgentHistory(prev => [...prev, { role: 'assistant', content: '当前没有激活可编辑文件，无法执行自动修改。' }])
-      setStatus('请先激活一个可编辑源码文件后再运行 Agent。')
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
-    setAgentHistory(prev => [...prev, { role: 'assistant', content: `开始自动修改 ${getFileName(resolvedEditTarget)} ...` }])
-    const editResult = onRequestEditStream
-      ? await onRequestEditStream(decision.editInstruction, resolvedEditTarget, () => {}, () => {})
-      : await onRequestEdit(decision.editInstruction, resolvedEditTarget)
-
-    if (isRunCanceled(runId)) {
-      finishRun(runId)
-      return
-    }
-
-    setPendingEdit(editResult)
-    if (!editResult.ok) {
-      setAgentHistory(prev => [...prev, { role: 'assistant', content: editResult.error || '自动修改失败。' }])
-      setStatus(editResult.error || '自动修改失败。')
-      setEditChangeSummary(null)
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
-    const applied = await onApplyEdit(editResult)
-    if (!applied) {
-      setAgentHistory(prev => [...prev, { role: 'assistant', content: '已生成修改方案，但自动应用失败。' }])
-      setStatus('自动应用失败，请检查目标文件状态。')
-      setEditChangeSummary(null)
-      setAgentRunning(false)
-      setBusy(false)
-      finishRun(runId)
-      return
-    }
-
-    const hunks = parseDiffHunks(editResult.diff)
-    let added = 0
-    let deleted = 0
-    for (const hunk of hunks) {
-      for (const line of hunk.lines) {
-        if (line.startsWith('+')) added++
-        else if (line.startsWith('-')) deleted++
+    const streamedLogSet = new Set<string>()
+    const controller = new AbortController()
+    nativeTask.current = controller
+    const result = await onAgentTask(goal, permission, ask, images, controller.signal, (line) => {
+      if (!line || isRunCanceled(runId)) return
+      streamedLogSet.add(line)
+      setAgentHistory(prev => [...prev, { role: 'assistant', content: localizeToolLog(line), logTool: /^工具 ([a-z_]+)/.exec(line)?.[1] }])
+      // edit_file 开始时执行状态行带上目标文件（「正在编辑 xx…」），完成/失败日志到达即清除
+      if (/^工具 edit_file：正在编辑 /.test(line)) {
+        setAgentActivity(line.replace(/^工具 edit_file：/, ''))
+      } else if (/^工具 edit_file/.test(line)) {
+        setAgentActivity(null)
       }
-    }
-    setEditChangeSummary({
-      filePath: editResult.filePath,
-      fileName: getFileName(editResult.filePath),
-      addedLines: added,
-      deletedLines: deleted,
-      applied: true,
+    }, (trace) => {
+      if (!trace || isRunCanceled(runId)) return
+      setAgentHistory(prev => {
+        let from = prev.length
+        while (from > 0 && prev[from - 1].logTool === trace.tool) from--
+        const logs = prev.slice(from).map(item => item.content)
+        return [...prev.slice(0, from), {
+          role: 'assistant', content: toolSummary(trace.tool, trace.ok), toolTrace: { ...trace, logs },
+        }]
+      })
     })
-    setAgentHistory(prev => [...prev, { role: 'assistant', content: editResult.summary || 'Agent 已完成自动修改并应用。' }])
+    if (nativeTask.current === controller) nativeTask.current = null
+    if (isRunCanceled(runId) || controller.signal.aborted) {
+      finishRun(runId)
+      return
+    }
+    const logEntries = (result.logs || []).filter(Boolean)
+    const remainingLogs = logEntries.filter(line => !streamedLogSet.has(line))
+    if (remainingLogs.length > 0) {
+      setAgentHistory(prev => [...prev, ...remainingLogs.map(content => ({ role: 'assistant' as const, content: localizeToolLog(content) }))])
+    }
+    if (result.finalMessage) {
+      const finalMessage = result.finalMessage
+      setAgentHistory(prev => [...prev, { role: 'assistant', content: finalMessage }])
+    }
+    if (result.primaryEdit) {
+      setEditChangeSummary({
+        filePath: result.primaryEdit.filePath,
+        fileName: getFileName(result.primaryEdit.filePath),
+        addedLines: result.primaryEdit.addedLines,
+        deletedLines: result.primaryEdit.deletedLines,
+        applied: true,
+      })
+    } else {
+      setEditChangeSummary(null)
+    }
+    if (!result.ok) {
+      const errorMessage = result.error || 'Agent 执行失败。'
+      const hasSameErrorInLogs = logEntries.some(line => line.includes(errorMessage))
+      if (!result.finalMessage && !hasSameErrorInLogs) {
+        setAgentHistory(prev => [...prev, { role: 'assistant', content: errorMessage }])
+      }
+      setStatus(null)
+    }
     setAgentRunning(false)
     setBusy(false)
     finishRun(runId)
   }
 
   const handleGenerateEdit = async (): Promise<void> => {
-    const instruction = editInput.trim()
+    const instruction = withImagePrompt(editInput)
     if (!instruction || busy) return
     if (!resolvedEditTarget) {
       setStatus('请先在编辑器中激活一个可编辑文件。')
       return
     }
     const runId = beginRun()
+    const startedAt = startTiming(mode)
 
+    attachments.clear()
     setEditInput('')
     setLastEditInstruction(instruction)
-    setEditMessages(prev => [...prev, { role: 'user', content: instruction }])
+    setEditMessages(prev => [...prev, { role: 'user', content: instruction, images, startedAt }])
     setEditBusy(true)
     setEditApplying(false)
     setBusy(true)
@@ -981,8 +964,8 @@ function AIAssistantPanel({
     }
 
     const result = onRequestEditStream
-      ? await onRequestEditStream(instruction, resolvedEditTarget, appendContentDelta, appendReasoningDelta)
-      : await onRequestEdit(instruction, resolvedEditTarget)
+      ? await onRequestEditStream(instruction, resolvedEditTarget, appendContentDelta, appendReasoningDelta, images)
+      : await onRequestEdit(instruction, resolvedEditTarget, images)
 
     if (isRunCanceled(runId)) {
       finishRun(runId)
@@ -1198,55 +1181,6 @@ function AIAssistantPanel({
     }
   }
 
-  // 统一的消息条目渲染：
-  // - 用户消息：右对齐圆角气泡
-  // - 助手回答：无气泡全宽纯文本（参考主流聊天产品）
-  // - 思考过程(reasoning)：无气泡、可折叠、小号灰字
-  // - 工具调用：可折叠圆角卡片
-  const renderChatEntry = (item: ChatEntry, key: string): React.JSX.Element => {
-    if (item.kind === 'reasoning') {
-      return (
-        <details key={key} className="ai-reasoning" open={!item.reasoningDone}>
-          <summary className="ai-reasoning-summary">
-            <span className="ai-reasoning-caret" aria-hidden="true">▸</span>
-            {item.reasoningDone ? '思考过程' : <>正在思考<span className="ai-dots-anim" /></>}
-          </summary>
-          {item.content && <pre className="ai-reasoning-content">{item.content}</pre>}
-        </details>
-      )
-    }
-    if (item.toolTrace) {
-      return (
-        <details key={key} className="ai-tool-trace" open={false}>
-          <summary className="ai-tool-trace-summary">
-            <span className={`ai-tool-trace-status ${item.toolTrace.ok ? 'ai-tool-trace-status-ok' : 'ai-tool-trace-status-fail'}`} aria-hidden="true" />
-            <span className="ai-tool-trace-label">{item.content}</span>
-          </summary>
-          <div className="ai-tool-trace-section">
-            <div className="ai-tool-trace-title">参数</div>
-            <pre className="ai-chat-content">{item.toolTrace.args}</pre>
-          </div>
-          <div className="ai-tool-trace-section">
-            <div className="ai-tool-trace-title">返回</div>
-            <pre className="ai-chat-content">{item.toolTrace.result}</pre>
-          </div>
-        </details>
-      )
-    }
-    if (item.role === 'user') {
-      return (
-        <div key={key} className="ai-msg ai-msg-user">
-          <pre className="ai-chat-content">{item.content}</pre>
-        </div>
-      )
-    }
-    return (
-      <div key={key} className="ai-msg ai-msg-assistant">
-        <pre className="ai-chat-content">{item.content}</pre>
-      </div>
-    )
-  }
-
   const activeMode = modes.find(item => item.id === mode)!
   const history = { chat: chatHistory, edit: editMessages, plan: planHistory, agent: agentHistory }[mode]
   const prompts = popup ? history.filter(entry => entry.role === 'user') : []
@@ -1288,7 +1222,7 @@ function AIAssistantPanel({
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="聊天记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
             {chatHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}开始提问吧，聊天模式不会修改任何文件。</div>}
-            {chatHistory.map((item, idx) => renderChatEntry(item, `${item.role}-${idx}`))}
+            <ChatTimeline entries={chatHistory} activeStart={activeStart} />
           </div>
         </div>
       )}
@@ -1297,7 +1231,7 @@ function AIAssistantPanel({
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="计划记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
             {planHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}描述你的目标，Plan 模式会生成结构化执行计划。</div>}
-            {planHistory.map((item, idx) => renderChatEntry(item, `plan-${item.role}-${idx}`))}
+            <ChatTimeline entries={planHistory} activeStart={activeStart} />
           </div>
         </div>
       )}
@@ -1306,7 +1240,7 @@ function AIAssistantPanel({
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="Agent 执行记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
             {agentHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}输入任务目标，Agent 模式会自动拆解步骤并尽量执行修改。</div>}
-            {agentHistory.map((item, idx) => renderChatEntry(item, `agent-${item.role}-${idx}`))}
+            <ChatTimeline entries={agentHistory} activeStart={activeStart} />
             {agentRunning && (
               <div className="ai-msg-status">{agentActivity || 'Agent 执行中'}<span className="ai-dots-anim" /></div>
             )}
@@ -1318,7 +1252,7 @@ function AIAssistantPanel({
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="编辑记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
             {editMessages.length === 0 && !editBusy && !editApplying && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}描述你要对当前文件做的修改。</div>}
-            {editMessages.map((item, idx) => renderChatEntry(item, `edit-${item.role}-${idx}`))}
+            <ChatTimeline entries={editMessages} activeStart={activeStart} />
             {(editBusy || editApplying) && (
               <div className="ai-msg-status">正在编辑 {activeFileLabel ? getFileName(activeFileLabel) : '文件'} 中<span className="ai-dots-anim" /></div>
             )}
@@ -1344,7 +1278,7 @@ function AIAssistantPanel({
               className="ai-btn ai-btn-icon"
               title="保留更改"
               onClick={() => {
-                onKeepEdit()
+                onKeepEdit(editChangeSummary.filePath)
                 setEditChangeSummary(null)
                 setPendingEdit(null)
                 setStatus('已保留本次 AI 编辑。')
@@ -1366,7 +1300,46 @@ function AIAssistantPanel({
         </div>
       )}
 
+      {activity && <div className="ai-status" role="status">{activity}</div>}
+      {(mode === 'plan' || mode === 'agent') && (
+        <div className="ai-engine-row">
+          <select aria-label="智能体引擎" className="ai-model-select" disabled={busy}
+            value={useOpenCode ? 'opencode' : 'native'}
+            onChange={event => {
+              setEngine(event.target.value)
+              localStorage.setItem('ycide.ai.engine', event.target.value)
+            }}>
+            <option value="opencode" disabled={!available}>OpenCode{available ? '' : '（不可用）'}</option>
+            <option value="native">ycIDE 自研</option>
+          </select>
+          {mode === 'plan' && <span>只读</span>}
+          {mode === 'plan' && useOpenCode && readyPlan && (
+            <button className="ai-btn ai-btn-primary" type="button" disabled={busy}
+              onClick={() => void runOpenCode('agent', '请实施以下计划，并验证结果：\n' + readyPlan)}>开始实施</button>
+          )}
+        </div>
+      )}
+      {approval && (
+        <section className="ai-approval" aria-label="权限请求">
+          <strong role="alert">{approval.title}</strong>
+          <pre tabIndex={0}>{approval.detail}</pre>
+          <div>
+            <button type="button" className="ai-btn" onClick={() => respond(false)}>拒绝</button>
+            <button type="button" className="ai-btn ai-btn-primary" onClick={() => respond(true)}>仅允许本次</button>
+          </div>
+        </section>
+      )}
       <div className="ai-composer" aria-label="AI 输入框">
+        {images.length > 0 && (
+          <div className="ai-attachments" aria-label="图片附件">
+            {images.map((url, i) => (
+              <div key={i}>
+                <img src={url} alt={'待发送图片 ' + (i + 1)} />
+                <button type="button" aria-label={'移除图片 ' + (i + 1)} onClick={() => attachments.remove(i)}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
         {(mode === 'edit' || mode === 'agent') && (
           <div className="ai-composer-target-row">
             <div
@@ -1390,6 +1363,8 @@ function AIAssistantPanel({
             else setAgentInput(e.target.value)
             autoResizeComposer()
           }}
+          onPaste={attachments.paste}
+          title="可粘贴图片（Ctrl+V），需使用支持图片输入的模型"
           onKeyDown={handleComposerKeyDown}
           placeholder={composerPlaceholder}
           aria-label={composerAriaLabel}
@@ -1411,6 +1386,7 @@ function AIAssistantPanel({
           <div className="ai-inline-select-wrap ai-inline-select-wrap-fill">
             <select
               className="ai-model-select ai-model-inline-select ai-inline-select"
+              disabled={busy}
               value={model}
               onChange={(e) => {
                 const value = e.target.value
@@ -1427,6 +1403,19 @@ function AIAssistantPanel({
               ))}
               <option value="__sep__" disabled>──────────</option>
               <option value="__config__">模型配置...</option>
+            </select>
+          </div>
+          <div className="ai-inline-select-wrap">
+            <select
+              className="ai-model-select ai-inline-select ai-permission-select"
+              aria-label="AI 权限"
+              title={permission === 'full' ? 'Agent 可直接修改文件和执行命令，切换项目后恢复请求批准' : 'Agent 修改文件或执行命令前先请求批准'}
+              disabled={busy}
+              value={permission}
+              onChange={event => setPermission(event.target.value === 'full' ? 'full' : 'ask')}
+            >
+              <option value="ask">请求批准</option>
+              <option value="full">完全权限</option>
             </select>
           </div>
           {busy ? (

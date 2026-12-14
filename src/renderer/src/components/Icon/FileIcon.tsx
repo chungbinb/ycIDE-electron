@@ -38,7 +38,7 @@ export function fileIconKey(path: string, language = ''): string | undefined {
 
 export function FileIcon({ icon, symbol }: { icon: string; symbol?: string }): React.JSX.Element {
   const svg = projectFiles.get(icon) ?? commonFiles.get(icon) ?? commonFiles.get('text')!
-  const outline = symbol && outlines.get(icon)
+  const outline = outlines.get(icon)
   return (
     <span className={symbol ? 'file-icon project-tree-icon' : 'file-icon'} data-symbol={symbol} data-file-icon={icon} aria-hidden="true">
       <span className={outline ? 'file-icon-color' : 'file-icon-common'} dangerouslySetInnerHTML={{ __html: svg }} />

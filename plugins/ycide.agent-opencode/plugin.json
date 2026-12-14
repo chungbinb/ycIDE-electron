@@ -1,0 +1,17 @@
+{
+  "id": "ycide.agent-opencode",
+  "displayName": "OpenCode 智能体",
+  "version": "1.0.0",
+  "publisher": "ycide",
+  "description": "通过 ACP 驱动计划和 Agent，使用 ycIDE 提供的 MCP 项目工具。Windows x64 内置 OpenCode 1.19.6。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "platforms": [
+    "windows-x64"
+  ],
+  "runtime": {
+    "type": "none"
+  }
+}

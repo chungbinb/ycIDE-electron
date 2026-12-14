@@ -21,10 +21,22 @@ type ProviderConfig = {
 type OpenAIMessage = {
   role: 'system' | 'user' | 'assistant' | 'tool'
   content: string
+  images?: string[]
   name?: string
   tool_call_id?: string
   tool_calls?: AIChatToolCall[]
   reasoning_content?: string
+}
+
+function toModelMessage({ images, ...message }: OpenAIMessage) {
+  if (!images?.length || message.role !== 'user') return message
+  return {
+    ...message,
+    content: [
+      { type: 'text', text: message.content },
+      ...images.map(url => ({ type: 'image_url', image_url: { url } })),
+    ],
+  }
 }
 
 type OpenAIResponse = {
@@ -153,7 +165,7 @@ async function requestCompletion(
       },
       body: JSON.stringify({
         model: provider.model,
-        messages,
+        messages: messages.map(toModelMessage),
         temperature: 0.2,
         ...(Array.isArray(tools) && tools.length > 0 ? { tools, tool_choice: toolChoice || 'auto' } : {}),
       }),
@@ -241,7 +253,7 @@ async function requestCompletionStream(
       },
       body: JSON.stringify({
         model: provider.model,
-        messages,
+        messages: messages.map(toModelMessage),
         temperature: 0.2,
         stream: true,
       }),
@@ -335,6 +347,7 @@ export async function runAIChat(request: AIChatRequest, apiKeyOverride?: string,
     .map(item => ({
       role: item.role,
       content: typeof item.content === 'string' ? item.content : '',
+      images: item.images,
       name: item.name,
       tool_call_id: item.tool_call_id,
       tool_calls: item.tool_calls,
@@ -373,6 +386,7 @@ export async function runAIChatWithTools(
     .map(item => ({
       role: item.role,
       content: typeof item.content === 'string' ? item.content : '',
+      images: item.images,
       name: item.name,
       tool_call_id: item.tool_call_id,
       tool_calls: item.tool_calls,
@@ -419,7 +433,7 @@ export async function runAIChatStream(
   customModels: AIModelEndpoint[] = [],
 ): Promise<AIChatResult> {
   const messages = request.messages
-    .map(item => ({ role: item.role, content: (item.content || '').trim() }))
+    .map(item => ({ role: item.role, images: item.images, content: (item.content || '').trim() }))
     .filter(item => item.content.length > 0)
 
   if (messages.length === 0) {
@@ -486,12 +500,12 @@ export async function runAIEdit(request: AIEditRequest, apiKeyOverride?: string,
 
   const ycideIntro = '\n\n关于 ycIDE：已完成功能包括自定义数据类型/全局变量/常量表/资源/DLL命令编辑器、AI代码助手、自定义主题、自定义字体、无障碍(Accessibility)支持（WAI-ARIA、键盘导航、屏幕阅读器、焦点管理）。开发中：调试器集成、编译输出优化、会员系统、插件系统。'
   const systemContent = request.ideContext
-    ? `你是严谨的代码修改助手。只输出 JSON。${ycideIntro}\n\n当前 IDE 环境信息:\n${request.ideContext}`
-    : `你是严谨的代码修改助手。只输出 JSON。${ycideIntro}`
+    ? `你是严谨的代码修改助手。只输出 JSON，summary 字段必须用简体中文概述修改，保留代码和标识符原文。${ycideIntro}\n\n当前 IDE 环境信息:\n${request.ideContext}`
+    : `你是严谨的代码修改助手。只输出 JSON，summary 字段必须用简体中文概述修改，保留代码和标识符原文。${ycideIntro}`
 
   const completion = await requestCompletion(request.model, [
     { role: 'system', content: systemContent },
-    { role: 'user', content: prompt },
+    { role: 'user', content: prompt, images: request.images },
   ], apiKeyOverride, customModels)
 
   if (!completion.ok) {
@@ -581,12 +595,12 @@ export async function runAIEditStream(
 
   const streamYcideIntro = '\n\n关于 ycIDE：已完成功能包括自定义数据类型/全局变量/常量表/资源/DLL命令编辑器、AI代码助手、自定义主题、自定义字体、无障碍(Accessibility)支持（WAI-ARIA、键盘导航、屏幕阅读器、焦点管理）。开发中：调试器集成、编译输出优化、会员系统、插件系统。'
   const streamSystemContent = request.ideContext
-    ? `你是严谨的代码修改助手。只输出 JSON。${streamYcideIntro}\n\n当前 IDE 环境信息:\n${request.ideContext}`
-    : `你是严谨的代码修改助手。只输出 JSON。${streamYcideIntro}`
+    ? `你是严谨的代码修改助手。只输出 JSON，summary 字段必须用简体中文概述修改，保留代码和标识符原文。${streamYcideIntro}\n\n当前 IDE 环境信息:\n${request.ideContext}`
+    : `你是严谨的代码修改助手。只输出 JSON，summary 字段必须用简体中文概述修改，保留代码和标识符原文。${streamYcideIntro}`
 
   const completion = await requestCompletionStream(request.model, [
     { role: 'system', content: streamSystemContent },
-    { role: 'user', content: prompt },
+    { role: 'user', content: prompt, images: request.images },
   ], onDelta, apiKeyOverride, customModels, onReasoning)
 
   if (!completion.ok) {

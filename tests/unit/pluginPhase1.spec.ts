@@ -103,7 +103,7 @@ describe('Agent 循环', () => {
     },
   })
 
-  it('按模型的工具调用执行命令、把结果交回模型；文件清单写进系统提示；记录主要改动', async () => {
+  it.each(['ask', 'full'] as const)('权限 %s 下只对需要批准的操作询问，记录主要改动', async permission => {
     const tools = collectAITools(builtinManifests)
     const { chat, seen } = scriptedChat([
       { ok: true, message: '', reasoningContent: 'tool-context', toolCalls: [
@@ -120,21 +120,45 @@ describe('Agent 循环', () => {
       if (command === 'aiTool:editFile') return { ok: true, data: { ok: true }, logs: ['改了 a.eyc'], edit: { filePath: 'D:/p/a.eyc', addedLines: 2, deletedLines: 1 } }
       throw new Error(`unexpected ${command}`)
     })
+    const confirmTool = vi.fn(async () => true)
     const traces: string[] = []
     const result = await runAgentTask('改一下 a', {
       projectDir: 'D:/p', runId: 7, runtimePlatform: 'windows', tools, chatWithTools: chat, executeCommand,
-      confirmTool: async () => { throw new Error('内置工具不应询问') },
+      permission, confirmTool,
       onToolTrace: t => traces.push(`${t.tool}:${t.ok}`),
     })
+    expect(confirmTool).toHaveBeenCalledTimes(permission === 'ask' ? 1 : 0)
+    if (permission === 'ask') expect(confirmTool).toHaveBeenCalledWith(expect.objectContaining({ name: 'edit_file' }), expect.anything())
     expect(result).toEqual({ ok: true, logs: ['读了 a.eyc', '改了 a.eyc'], finalMessage: '完成', primaryEdit: { filePath: 'D:/p/a.eyc', addedLines: 2, deletedLines: 1 } })
     expect(executed.map(e => e[0])).toEqual(['aiTool:listFiles', 'aiTool:readFile', 'aiTool:editFile'])
     expect(executed[1][2]).toEqual({ projectDir: 'D:/p', runId: 7 })
     expect(seen[0].messages[0].content).toContain('a.eyc\nb.eyc')
+    expect(seen[1].messages[0].content).toContain('面向用户的输出语言为简体中文')
     expect(seen[0].tools.map(t => t.function.name)).toContain('terminal_send')
     expect(seen[1].messages.find(m => m.role === 'assistant')?.reasoning_content).toBe('tool-context')
     // 第二轮把工具结果交回模型
     expect(seen[1].messages.filter(m => m.role === 'tool').map(m => m.name)).toEqual(['read_file', 'edit_file'])
     expect(traces).toEqual(['read_file:true', 'edit_file:true'])
+  })
+
+  it('等待工具授权时停止任务，不执行写入或再次调用模型', async () => {
+    const controller = new AbortController()
+    const { chat, seen } = scriptedChat([
+      { ok: true, message: '', toolCalls: [
+        { id: 'c1', type: 'function', function: { name: 'format_file', arguments: '{"path":"a.eyc"}' } },
+      ] },
+    ])
+    const executeCommand = vi.fn(async () => ({ ok: true, data: { files: [] } }))
+    const result = await runAgentTask('格式化', {
+      projectDir: 'D:/p', runId: 1, runtimePlatform: 'windows',
+      tools: collectAITools([...builtinManifests, thirdPartyWrite]),
+      chatWithTools: chat, executeCommand, signal: controller.signal,
+      confirmTool: async () => { controller.abort(); return false },
+    })
+    expect(result.ok).toBe(false)
+    expect(controller.signal.aborted).toBe(true)
+    expect(seen).toHaveLength(1)
+    expect(executeCommand).toHaveBeenCalledTimes(1) // 仅读取项目清单
   })
 
   it('第三方插件的写入工具调用前需要确认，拒绝时不执行；未知工具与抛错的工具都转成错误结果交回模型', async () => {

@@ -2,7 +2,8 @@
 // 每个工具对应一条命令，用 executeCommand(工具命令, 参数对象, 运行上下文) 执行。
 // 内置工具（读写项目文件、终端）的实现见 App.tsx 中注册的 aiTool:* 命令。
 
-import type { AIChatMessage, AIChatTool, AIChatWithToolsResult } from '../../../shared/ai'
+import { assistantLanguage } from '../../../shared/aiLanguage'
+import type { AIPermission, AIChatMessage, AIChatTool, AIChatWithToolsResult } from '../../../shared/ai'
 import type { AIToolEntry } from '../../../shared/plugin/aiContributions'
 
 /** 传给工具命令的第二个参数 */
@@ -48,7 +49,10 @@ export interface AgentRunOptions {
   tools: AIToolEntry[]
   chatWithTools: (messages: AIChatMessage[], tools: AIChatTool[]) => Promise<AIChatWithToolsResult>
   executeCommand: (command: string, ...args: unknown[]) => Promise<unknown>
-  /** 第三方插件的 write / exec 工具调用前询问用户，返回 false 表示拒绝 */
+  images?: string[]
+  signal?: AbortSignal
+  permission?: AIPermission
+  /** 写入或执行前询问用户，返回 false 表示拒绝 */
   confirmTool: (tool: AIToolEntry, args: Record<string, unknown>) => Promise<boolean>
   onLog?: (line: string) => void
   onToolTrace?: (trace: AgentToolTrace) => void
@@ -76,9 +80,8 @@ export function normalizeToolResult(raw: unknown): AgentToolResult {
   return { ok: true, data: raw === undefined ? { ok: true } : raw }
 }
 
-/** 第三方插件的写入 / 执行类工具需要用户确认；内置工具保持原有行为 */
-export function toolNeedsConfirmation(tool: AIToolEntry): boolean {
-  return !tool.builtin && (tool.risk === 'write' || tool.risk === 'exec')
+export function toolNeedsConfirmation(tool: AIToolEntry, permission: AIPermission = 'ask'): boolean {
+  return permission !== 'full' && (tool.risk === 'write' || tool.risk === 'exec')
 }
 
 export function toModelTools(tools: AIToolEntry[]): AIChatTool[] {
@@ -104,6 +107,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
   const toolByName = new Map(tools.map(t => [t.name, t]))
 
   const callTool = async (tool: AIToolEntry, args: Record<string, unknown>): Promise<AgentToolResult> => {
+    if (options.signal?.aborted) return { ok: false, data: '任务已停止。' }
     try {
       return normalizeToolResult(await executeCommand(tool.command, args, context))
     } catch (err) {
@@ -117,6 +121,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
   if (terminalSend && NETWORK_GOAL_PATTERN.test((goal || '').toLowerCase())) {
     reportLog('检测到网络连通性意图，优先使用终端命令进行诊断。')
     const command = options.runtimePlatform === 'windows' ? 'ping -n 4 8.8.8.8' : 'ping -c 4 8.8.8.8'
+    if (toolNeedsConfirmation(terminalSend, options.permission) && !(await confirmTool(terminalSend, { command }))) return { ok: false, logs, error: '已拒绝执行命令。' }
     const result = await callTool(terminalSend, { command, pollAttempts: 8, pollIntervalMs: 300, outputLimit: 1800 })
     result.logs?.forEach(reportLog)
     if (!result.ok) {
@@ -142,6 +147,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
       role: 'system',
       content: [
         '你是 ycIDE 的项目级 Agent。',
+        assistantLanguage,
         '你必须优先通过 function calling 使用工具完成任务，只有在任务完成时再给简短最终结论。',
         '当目标涉及网络检查（网络、联网、连通、ping、dns）时，优先使用 terminal_send 执行 ping。',
         '文件路径必须使用项目根目录下的相对路径。',
@@ -149,12 +155,13 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
         `可用文件清单（相对路径）:\n${relFiles.join('\n')}`,
       ].join('\n'),
     },
-    { role: 'user', content: goal },
+    { role: 'user', content: goal, images: options.images },
   ]
 
   let primaryEdit: AgentTaskResult['primaryEdit']
   const maxRounds = options.maxRounds ?? 8
   for (let round = 0; round < maxRounds; round++) {
+    if (options.signal?.aborted) return { ok: false, logs, error: '任务已停止。' }
     const response = await chatWithTools(messages, modelTools)
     if (!response.ok) {
       return { ok: false, logs, error: response.error || 'Agent 执行失败。' }
@@ -167,6 +174,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
     }
 
     for (const toolCall of toolCalls) {
+      if (options.signal?.aborted) return { ok: false, logs, error: '任务已停止。' }
       const name = toolCall?.function?.name || 'unknown'
       let args: Record<string, unknown> = {}
       try {
@@ -188,7 +196,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
         continue
       }
 
-      if (toolNeedsConfirmation(tool) && !(await confirmTool(tool, args))) {
+      if (toolNeedsConfirmation(tool, options.permission) && !(await confirmTool(tool, args))) {
         reportLog(`工具 ${name}：用户拒绝执行。`)
         const data = { ok: false, error: '用户拒绝执行该工具。' }
         messages.push({ role: 'tool', tool_call_id: toolCall.id, name, content: JSON.stringify(data) })

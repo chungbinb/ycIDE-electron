@@ -1,3 +1,4 @@
+import type { OpenCodeRequest, OpenCodeResult, OpenCodeToolResult } from '../shared/openCode'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { normalizeRuntimePlatform } from '../shared/platform'
 import { THEME_CONFIG_VERSION } from '../shared/theme'
@@ -295,6 +296,10 @@ const api = {
     loadBackgroundImage: (filePath: string) => ipcRenderer.invoke('appearance:loadBackgroundImage', filePath) as Promise<string | null>,
   },
   ai: {
+    openCodeAvailable: () => ipcRenderer.invoke('ai:openCodeAvailable') as Promise<boolean>,
+    openCode: (request: OpenCodeRequest) => ipcRenderer.invoke('ai:openCode', request) as Promise<OpenCodeResult>,
+    openCodeStop: () => ipcRenderer.send('ai:openCodeStop'),
+    openCodeResult: (callId: string, result: OpenCodeToolResult) => ipcRenderer.send('ai:openCodeResult', callId, result),
     chat: (request: AIChatRequest) => ipcRenderer.invoke('ai:chat', request) as Promise<AIChatResult>,
     chatWithTools: (request: AIChatWithToolsRequest) => ipcRenderer.invoke('ai:chatWithTools', request) as Promise<AIChatWithToolsResult>,
     chatStream: (request: AIChatRequest, requestId: string) => ipcRenderer.invoke('ai:chatStream', request, requestId) as Promise<AIChatResult>,
