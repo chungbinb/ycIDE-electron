@@ -1223,7 +1223,7 @@ const compilerService = new CompilerService({
       id: entry.id,
       displayName: entry.displayName,
       build: ({ editorFiles, ...options }) => compileViaWorker({ ...options, backend: 'native' }, editorFiles),
-      run: async outputFile => runExecutable(outputFile),
+      run: async (outputFile, projectDir) => runExecutable(outputFile, projectDir),
       stop: async () => stopExecutable(),
       isRunning: async () => isRunning(),
       continueDebug: async () => false,

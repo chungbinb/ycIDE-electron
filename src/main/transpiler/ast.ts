@@ -16,12 +16,15 @@ export type TranspileContext = {
   preferBigIntLiteral?: boolean
   /** 原生标量子集拒绝空表达式，保留直接调用的全部参数以便后端检查。 */
   strictScalarExpressions?: boolean
+  /** 由签名绑定区分可空参数和缺失的必填参数。 */
+  keepOmittedArguments?: boolean
 }
 
 export type EycSourceLocation = { fileName: string; lineNo: number }
 
 /** 顶层表达式树节点 */
 export type Expr =
+  | { kind: 'omitted' }
   | NumberLiteral
   | TextLiteral
   | BooleanLiteral

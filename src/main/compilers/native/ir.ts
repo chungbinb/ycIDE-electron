@@ -1,45 +1,135 @@
-export type ScalarType = 'int' | 'bool'
+export type NativeType = 'int' | 'bool' | 'text' | 'bytes'
+export const typeName = { int: '整数型', bool: '逻辑型', text: '文本型', bytes: '字节集' }
+export function isManaged(type: NativeType | undefined): boolean {
+  return type === 'text' || type === 'bytes'
+}
+/** 栈和静态区按 4 字节编号。文本、字节集各占两个槽，保存一个 64 位指针。 */
+export function slotCount(type: NativeType): number {
+  return isManaged(type) ? 2 : 1
+}
+// 动态数组描述符由数据指针、成员数、容量和元素地址借用计数组成。
+export const ARRAY_SLOTS = 5
+export function storageSlots(type: NativeType, length?: number): number {
+  return length === 0 ? ARRAY_SLOTS : slotCount(type) * (length ?? 1)
+}
+export interface TypedValue {
+  type: NativeType
+  value: NativeValue
+}
+
+export interface NativeParameter {
+  name: string
+  type: NativeType
+  location: string
+  byRef: boolean
+  optional: boolean
+  array: boolean
+}
+
+export interface NativeCall {
+  kind: 'call'
+  name: string
+  args: TypedValue[]
+  resultType?: NativeType
+  location: string
+}
+
+export type RuntimeOperation =
+  | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
+  | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
+  | 'length' | 'codePoint' | 'character' | 'mid' | 'right' | 'find'
+  | 'integerText' | 'booleanText' | 'readFile' | 'writeFile' | 'exists'
+
+export interface RuntimeCall {
+  kind: 'runtime'
+  operation: RuntimeOperation
+  args: TypedValue[]
+  resultType: NativeType
+}
+
+export interface NativeSlot {
+  storage: 'local' | 'static'
+  slot: number
+  type?: NativeType
+  /** 未指定为标量，0 为动态数组或借入的数组描述符，正数为内联定长数组。 */
+  length?: number
+  indirect?: boolean
+}
+
+export type NativeArray = NativeSlot & { length: number; type: NativeType }
+export interface NativeElement {
+  array: NativeArray
+  index: NativeValue
+  location: string
+}
+
 export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
-export type TextQuery =
-  | { kind: 'length'; control: number }
-  | { kind: 'find'; control: number; text: string }
-  | { kind: 'equals'; control: number; text: string }
-
 export type NativeValue =
-  | TextQuery
+  | { kind: 'control'; control: number }
+  | { kind: 'element'; target: NativeElement }
+  | { kind: 'arrayPointer' | 'arrayCount'; array: NativeArray }
+  | { kind: 'address'; target: NativeSlot | NativeElement }
+  | { kind: 'string'; value: string }
+  | RuntimeCall
   | { kind: 'literal'; value: number }
-  | { kind: 'load'; slot: number }
-  | { kind: 'call'; name: string }
+  | { kind: 'load'; source: NativeSlot }
+  | NativeCall
   | { kind: 'unary'; operator: '-' | '!'; operand: NativeValue }
+  | { kind: 'divide'; operator: '/' | '%'; left: NativeValue; right: NativeValue; location: string }
   | { kind: 'binary'; operator: ArithmeticOperator | ComparisonOperator | '&&' | '||'; left: NativeValue; right: NativeValue }
 
 export type RealExpression =
   | { kind: 'constant'; value: number }
+  | { kind: 'integer'; value: NativeValue }
   | { kind: 'parse'; control: number }
   | { kind: 'math'; operation: 'sqrt' | 'sin' | 'cos' | 'tan' | 'atan' | 'log' | 'exp'; arg: RealExpression }
   | { kind: 'operation'; operator: '+' | '-' | '*' | '/' | 'pow'; left: RealExpression; right: RealExpression }
 
 export type ControlText =
-  | { kind: 'concat'; parts: Array<string | number> }
-  | { kind: 'prefix'; control: number; count: NativeValue }
-  | { kind: 'text'; value: string }
-  | { kind: 'copy'; control: number }
+  | { kind: 'managed'; value: NativeValue }
   | { kind: 'format'; expression: RealExpression }
 
 export type NativeStatement =
   | { kind: 'setText'; control: number; text: ControlText }
-  | { kind: 'store'; slot: number; value: NativeValue }
-  | { kind: 'call'; name: string }
-  | { kind: 'trace'; values: Array<{ type: ScalarType; value: NativeValue }> }
+  | { kind: 'store'; target: NativeSlot; value: NativeValue }
+  | { kind: 'clear'; slot: number; bytes: number }
+  | { kind: 'defaultReference'; slot: number; fallback: number; omitted: NativeSlot }
+  | { kind: 'storeElement'; target: NativeElement; value: NativeValue }
+  | { kind: 'resize'; array: NativeArray; preserve: NativeValue; count: NativeValue; location: string }
+  | { kind: 'append'; array: NativeArray; values: TypedValue[]; location: string }
+  | NativeCall
+  | RuntimeCall
+  | { kind: 'trace'; values: TypedValue[] }
   | { kind: 'if'; condition: NativeValue; yes: NativeStatement[]; no: NativeStatement[] }
   | { kind: 'while' | 'do'; condition: NativeValue; body: NativeStatement[] }
+  | {
+      kind: 'for'
+      location: string
+      counter: NativeSlot
+      record?: NativeSlot
+      start: NativeValue
+      limit: NativeValue
+      step: NativeValue
+      limitSlot: number
+      stepSlot: number
+      body: NativeStatement[]
+    }
   | { kind: 'break' | 'continue' }
   | { kind: 'return'; value: NativeValue }
 
 export interface NativeFunction {
   name: string
+  module: string
+  version: import('../../../shared/languageVersion').LanguageVersion
+  exported: boolean
+  location: string
+  parameters: NativeParameter[]
+  resultType?: NativeType
+  maxCallArgs: number
+  managedLocals: NativeSlot[]
+  /** 形参占用最前面的槽，随后为清零的局部变量。 */
   localCount: number
   body: NativeStatement[]
 }
@@ -47,6 +137,8 @@ export interface NativeFunction {
 export interface NativeProgram {
   entry: string
   functions: NativeFunction[]
+  staticCount: number
+  managedStatics: NativeSlot[]
   window?: NativeWindow
 }
 
@@ -65,6 +157,7 @@ export interface NativeWindow {
     height: number
     visible: boolean
     disabled: boolean
+    multiline?: boolean
     font?: import('../../../shared/fontSpec').FontSpec
     align?: number
   }>

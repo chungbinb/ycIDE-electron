@@ -1,4 +1,5 @@
 import type { CellData, DeclType, ParsedLine, RenderBlock } from './eycTableModel'
+import { canEditAsTable, isVersionLine } from '../../../../shared/languageVersion'
 
 export function splitCSV(text: string, compact = false): string[] {
   const result: string[] = []
@@ -76,7 +77,7 @@ const PARSED_LINE_CACHE_LIMIT = 50000
 function parseLineUncached(line: string): ParsedLine {
   const t = line.replace(/[\r\t]/g, '').trim()
   if (!t) return { type: 'blank' as const, raw: line, fields: [] }
-  if (t.startsWith('.版本 ')) return { type: 'version' as const, raw: line, fields: [] }
+  if (isVersionLine(line)) return { type: 'version' as const, raw: line, fields: [] }
   if (t.startsWith('.支持库 ')) return { type: 'supportLib' as const, raw: line, fields: [t.slice(5)] }
   if (t.startsWith("'")) return { type: 'comment' as const, raw: line, fields: [t.slice(1)] }
 
@@ -123,6 +124,9 @@ export function parseLines(text: string): ParsedLine[] {
 }
 
 export function buildBlocks(text: string, isClassModule = false, isResourceTable = false): RenderBlock[] {
+  if (!canEditAsTable(text)) {
+    return text.split(/\r\n?|\n/).map((codeLine, lineIndex) => ({ kind: 'codeline', rows: [], codeLine, lineIndex }))
+  }
   const lines = parseLines(text)
   const blocks: RenderBlock[] = []
   let tbl: RenderBlock | null = null

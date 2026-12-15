@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { rm } from 'node:fs/promises'
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -16,7 +16,9 @@ const canRun = process.platform === 'win32' && process.arch === 'x64'
 let projectDir: string
 beforeEach(() => {
   projectDir = mkdtempSync(join(tmpdir(), 'ycide-native-'))
-  cpSync(new URL('../fixtures/native-compiler/', import.meta.url), projectDir, { recursive: true })
+  for (const file of ['最小控制台.epp', '启动.eyc', '计算.eyc']) {
+    copyFileSync(new URL(`../fixtures/native-compiler/${file}`, import.meta.url), join(projectDir, file))
+  }
 })
 afterEach(() => rm(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 

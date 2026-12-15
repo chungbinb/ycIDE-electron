@@ -22,7 +22,7 @@ const OVERLAPPED_WINDOW = 0x00cf0000
 const CW_USEDEFAULT = 0x80000000
 const WINDOW_CLASS_NAME = 'ycIDE.NativeWindow'
 
-export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<string>, entry: string, asm: WindowEmitter): void {
+export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<string>, entry: string, asm: WindowEmitter, releaseStatics: () => void): void {
   const { emit, int32, relative, mark, callImport, loadWide, prologue, frame } = asm
   const wndProc = Symbol()
   const failure = Symbol()
@@ -144,7 +144,8 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     stackAt(64, 0x48, 0x89)
     setStack(72, index + 1)
     const style = 0x40000000 | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
-      | (control.className === 'EDIT' ? 0x00810080 : control.className === 'BUTTON' ? 0x00010000 : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
+      | (control.className === 'EDIT' ? (control.multiline ? 0x00a11044 : 0x00810080) :
+        control.className === 'BUTTON' ? 0x00010000 : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
     createWindow(control.className, control.text, style)
     emit(0x48, 0x89, 0xc1) // rcx = child HWND
     movEdx(0x30) // WM_SETFONT
@@ -172,6 +173,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   user32('DispatchMessageW')
   relative(messageLoop, 0xe9)
   mark(exit)
+  releaseStatics()
   for (const slot of fonts.values()) {
     stackAt(slot, 0x48, 0x8b)
     callImport('GDI32.dll', 'DeleteObject')

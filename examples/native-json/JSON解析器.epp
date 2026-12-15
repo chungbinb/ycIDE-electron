@@ -1,0 +1,9 @@
+# YiCode Project File
+Version=1
+ProjectName=JSON解析器
+OutputType=WindowsConsole
+Platform=windows
+Compiler=ycide.native
+
+File=EYC|启动.eyc|1
+File=EYC|解析.eyc|0

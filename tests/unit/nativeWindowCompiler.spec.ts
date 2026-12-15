@@ -1,10 +1,14 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { buildNativeProject } from '../../src/main/compilers/native/build'
+import { lowerSources } from '../../src/main/compilers/native/frontend'
+import { readNativeWindow } from '../../src/main/compilers/native/windowModel'
+import { encodeX64 } from '../../src/main/compilers/native/x64'
 
 const canRun = process.platform === 'win32' && process.arch === 'x64'
 let projectDir: string
@@ -15,7 +19,7 @@ beforeEach(() => {
     copyFileSync(new URL(`../fixtures/native-window/${file}`, import.meta.url), join(projectDir, file))
   }
 })
-afterEach(() => rmSync(projectDir, { recursive: true, force: true }))
+afterEach(() => rm(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 
 it('生成 Windows GUI PE，并使用未保存的窗口标题', () => {
   const form = JSON.parse(readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
@@ -34,8 +38,57 @@ it('指出原生后端暂未支持的控件', () => {
   expect(result).toMatchObject({ success: false, error: expect.stringContaining('暂不支持控件「图片框1」') })
 })
 
-it.skipIf(!canRun)('在 Windows 创建实际窗口，执行创建和按钮事件，再正常关闭', async () => {
-  const result = buildNativeProject({ projectDir, mode: 'run' })
+it.each(['__启动窗口_创建完毕', '__启动窗口_被销毁', '_按钮1_被单击', '_启动子程序'])('A06 拒绝错误入口签名 %s', name => {
+  for (const suffix of [', 整数型\n返回 (1)', '\n.参数 值, 整数型']) {
+    const source = '.子程序 ' + name + suffix
+    const result = buildNativeProject({ projectDir }, new Map([['_启动窗口.eyc', source]]))
+    expect(result).toMatchObject({ success: false, outputFile: '' })
+    expect(result.error).toContain(name === '_启动子程序' ? '启动子程序' : '窗口事件')
+    expect(result.error).toContain('_启动窗口.eyc:')
+  }
+})
+
+const withParameters = `.版本 2
+.程序集 窗口程序集_启动窗口
+.子程序 __启动窗口_创建完毕
+调试输出 (17)
+.子程序 _按钮1_被单击
+.局部变量 结果, 整数型
+结果 ＝ 合计 (19, 真, 3, 4, 12, 取文本长度 (编辑框1.内容))
+调试输出 (结果)
+标签1.标题 ＝ 到文本 (结果)
+编辑框1.内容 ＝ 到文本 (2 + 合计 (10, 真, 2, 3, 4, 取文本长度 (标签1.标题)))
+.子程序 合计, 整数型
+    .参数 甲, 整数型
+    .参数 标志, 逻辑型
+    .参数 乙, 整数型
+    .参数 丙, 整数型
+    .参数 丁, 整数型
+    .参数 长度, 整数型
+.如果真 (标志)
+    标签1.标题 ＝ “处理中”
+    返回 (甲 + 乙 + 丙 + 丁 + 长度)
+.如果真结束
+返回 (-1)
+.子程序 __启动窗口_被销毁
+调试输出 (19)`
+
+it('A06 外层到文本和嵌套查询按需分配文本，栈帧容纳传出参数和隐式句柄', () => {
+  const form = readNativeWindow('_启动窗口.efw', readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
+  const program = lowerSources([['_启动窗口.eyc', withParameters]], false, form)
+  const { frames, bytes, imports } = encodeX64(program)
+  const frame = frames[2 + program.functions.findIndex(fn => fn.name === '_按钮1_被单击')]
+  const size = bytes.readUInt32LE(frame.start + 3)
+  expect(size).toBeGreaterThanOrEqual(7 * 8 + 8 + 7 * 4)
+  expect(size).toBeLessThan(256)
+  expect(imports.map(item => item.name)).toEqual(expect.arrayContaining(['GetWindowTextLengthW', 'calloc', 'free']))
+  const decoded = frame.unwind[2] === 1 ? ((frame.unwind[5] >> 4) + 1) * 8 : frame.unwind.readUInt16LE(6) * 8
+  expect(decoded).toBe(size)
+})
+
+it.skipIf(!canRun).each([false, true])('在 Windows 创建实际窗口，执行创建和按钮事件，再正常关闭，A06 有参调用 %s', async useParams => {
+  const files = useParams ? new Map([['_启动窗口.eyc', withParameters]]) : undefined
+  const result = buildNativeProject({ projectDir, mode: 'run' }, files)
   expect(result.error).toBeUndefined()
   const child = spawn(result.outputFile, [], { stdio: ['ignore', 'pipe', 'pipe'] })
   let stdout = ''
@@ -53,6 +106,8 @@ Add-Type -Namespace ycIDE -Name WindowProbe -MemberDefinition @'
 public static extern System.IntPtr FindChild(System.IntPtr parent, System.IntPtr after, string className, System.IntPtr title);
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern System.IntPtr SendMessage(System.IntPtr window, uint msg, System.IntPtr wParam, System.IntPtr lParam);
+[System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint="SendMessageW", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+public static extern System.IntPtr GetText(System.IntPtr window, uint msg, int size, System.Text.StringBuilder buffer);
 '@
 $process = Get-Process -Id ${child.pid}
 for ($i = 0; $i -lt 100; $i++) {
@@ -69,6 +124,13 @@ $label = [ycIDE.WindowProbe]::FindChild($window, $zero, 'Static', $zero)
 $input = [ycIDE.WindowProbe]::FindChild($window, $zero, 'Edit', $zero)
 if ($button -eq $zero -or $label -eq $zero -or $input -eq $zero) { throw 'missing native controls' }
 $null = [ycIDE.WindowProbe]::SendMessage($button, 0x00f5, $zero, $zero)
+if (${useParams ? '$true' : '$false'}) {
+  $text = New-Object System.Text.StringBuilder 256
+  $null = [ycIDE.WindowProbe]::GetText($label, 13, 256, $text)
+  if ($text.ToString() -ne '处理中') { throw "unexpected label: $text" }
+  $null = [ycIDE.WindowProbe]::GetText($input, 13, 256, $text)
+  if ($text.ToString() -ne '23') { throw "unexpected result: $text" }
+}
 if (-not $process.CloseMainWindow()) { throw 'could not close window' }
 `
     const probe = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(verifyWindow, 'utf16le').toString('base64')], {

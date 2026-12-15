@@ -22,7 +22,11 @@ async function openInIde(app, win, dir, file) {
   }, p)
   await send({ type: 'project', path: path.join(dir, 'p.epp') })
   await expect(win.locator('#sidebar-panel-project .tree-item').first()).toContainText('多选')
-  await send({ type: 'file', path: file })
+  // 工程加载时主进程的调试上下文可能切换。直接双击工程树中的首个程序集，
+  // 避免第二次 app.evaluate 与加载竞态。writeProject 始终将测试文件列在首位。
+  if (path.extname(file) === '.eyc') {
+    await win.locator('#sidebar-panel-project .tree-item:has([data-file-icon="eyc"])').first().dblclick()
+  } else await send({ type: 'file', path: file })
 }
 
 /** 某源码行被高亮的可见行数（DLL 命令声明一行源码画成命令名 / 库文件名 / 对应命令名 3 个可见行） */

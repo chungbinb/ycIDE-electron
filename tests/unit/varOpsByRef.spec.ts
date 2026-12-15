@@ -46,7 +46,7 @@ async function build(lines: string[]) {
   const errs = messages.slice(before).filter(m => m.type === 'error').map(m => m.text).join('\n')
   const out = r.success ? execFileSync(r.outputFile, [], { encoding: 'buffer', timeout: 30000 }).toString('utf-8') : ''
   const gen = existsSync(join(dir, 'temp', '程序.cpp')) ? readFileSync(join(dir, 'temp', '程序.cpp'), 'utf-8') : ''
-  rmSync(dir, { recursive: true, force: true })
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   return { r, errs, out, gen }
 }
 

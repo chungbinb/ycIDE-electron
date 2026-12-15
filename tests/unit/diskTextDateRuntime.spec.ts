@@ -95,6 +95,6 @@ describe('到文本(字节集/日期时间) 与 寻找文件 · 运行时', () =
     expect(val('省略'), '省略属性：除子目录外的所有文件').toBe('a.txt;b.txt;')
     expect(val('含目录'), '16+32：目录连同 . 与 .. 一起返回（调用方自行跳过）').toBe('.;..;a.txt;b.txt;sub;')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 })

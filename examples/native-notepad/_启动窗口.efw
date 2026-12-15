@@ -1,0 +1,77 @@
+{
+  "name": "_启动窗口",
+  "title": "易承记事本",
+  "width": 640,
+  "height": 438,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "widget0",
+      "type": "按钮",
+      "name": "打开",
+      "text": "打开",
+      "left": 18,
+      "top": 14,
+      "width": 82,
+      "height": 32,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "widget1",
+      "type": "按钮",
+      "name": "保存",
+      "text": "保存",
+      "left": 110,
+      "top": 14,
+      "width": 82,
+      "height": 32,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "widget2",
+      "type": "标签",
+      "name": "路径",
+      "text": "笔记.txt   ·   UTF-8",
+      "left": 212,
+      "top": 22,
+      "width": 400,
+      "height": 24,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "widget3",
+      "type": "编辑框",
+      "name": "正文",
+      "text": "",
+      "left": 18,
+      "top": 60,
+      "width": 604,
+      "height": 326,
+      "visible": true,
+      "enabled": true,
+      "properties": {
+        "是否允许多行": true,
+        "滚动条": 2
+      }
+    },
+    {
+      "id": "widget4",
+      "type": "标签",
+      "name": "状态",
+      "text": "新建笔记",
+      "left": 18,
+      "top": 402,
+      "width": 600,
+      "height": 24,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    }
+  ]
+}

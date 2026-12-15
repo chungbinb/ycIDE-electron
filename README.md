@@ -24,7 +24,7 @@
 - **前端**：React 19 + TypeScript + Vite
 - **桌面框架**：Electron 43
 - **编辑器**：Monaco Editor（文本文件）+ 自研表格式代码编辑器（.eyc 源码）
-- **编译器**：内置 Zig（Windows GNU 目标），可经编译器插件替换
+- **编译器**：内置 Windows x64 原生后端和可选的 Zig 转译后端，可经编译器插件替换
 - **插件系统**：插件清单 + 独立插件宿主进程（JSON-RPC），第三方插件运行在受限进程中
 - **构建工具**：electron-vite + electron-builder
 
@@ -35,10 +35,20 @@
 - [易承语言双版本与双自举总体设计](docs/易承语言双版本与双自举总体设计.md) 说明 `.版本 2` 兼容目标、`.版本 3` 扩展规则，以及编译器和 IDE 的自举路线。
 - [迭代计划与验收用例](docs/编译器与IDE自举迭代计划.md) 列出当前能力、首轮任务和测试入口。
 - [原生编译器实施方案](docs/自研原生编译器实施方案.md) 记录现有 Windows x64 后端的设计与实现。
+- [ycc0 命令行与验收](docs/ycc0.md) 说明如何使用 Node.js 单独检查、构建和运行原生工程。
+- [数据与运行时验收](docs/原生数据与运行时验收.md) 包含可运行的[记事本](examples/native-notepad/记事本.epp)、[递归 JSON 解析器](examples/native-json/JSON解析器.epp)和[版本 2 词法分析器](bootstrap/lexer/词法分析器.epp)。
+
+在已安装仓库依赖的 Windows x64 环境，可用以下命令运行跨文件求和样例，预期输出 `* 42`。
+
+```powershell
+npm.cmd run build:ycc0
+node out/ycc0/ycc0.cjs test
+node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
+```
 
 ## 编译器环境准备（首次拉取后必读）
 
-编译链路使用 `Zig (windows-gnu)`：不需要 MinGW，也不依赖本地 MSVC/Windows SDK。仓库**不包含** `compiler/zig/` 二进制文件（体积超过 GitHub 单文件 100MB 限制），首次使用请自行下载放置：
+原生编译器直接生成 Windows x64 程序。使用 Zig 插件时需要 `Zig (windows-gnu)`，仓库不包含 `compiler/zig/` 二进制文件。可按以下步骤配置。
 
 1. 从 [Zig 官方下载页](https://ziglang.org/download/) 按宿主平台下载：
    - Windows x64：`zig-windows-x86_64-*.zip`

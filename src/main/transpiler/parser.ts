@@ -25,6 +25,7 @@ import {
   castExpr,
   placeholder,
 } from './ast'
+import { parseSimpleCall } from './callSyntax'
 
 // 重新导出（供 compiler.ts 使用）
 export type { TranspileContext, Expr } from './ast'
@@ -35,7 +36,7 @@ const REAL_DIV_MARK = ''
 const APPROX_EQ_OP = '≈'
 
 /** 全角运算符转 C 运算符（字符串字面量内不改写） */
-function convertFullWidthOps(expr: string): string {
+function convertFullWidthOps(expr: string, strict = false): string {
   const conv = (seg: string): string => seg
     .replace(/<>/g, '!=')
     .replace(/\?=/g, APPROX_EQ_OP)
@@ -50,7 +51,7 @@ function convertFullWidthOps(expr: string): string {
     .replace(/×/g, '*')
     .replace(/÷/g, REAL_DIV_MARK)
     .replace(/％/g, '%')
-    .replace(/＼/g, '/')
+    .replace(strict ? /[＼\\]/g : /＼/g, '/')
   let out = ''
   let i = 0
   while (i < expr.length) {
@@ -65,7 +66,8 @@ function convertFullWidthOps(expr: string): string {
     }
     let j = i
     while (j < expr.length && expr[j] !== '"' && expr[j] !== '“') j++
-    out += conv(expr.slice(i, j))
+    const segment = conv(expr.slice(i, j))
+    out += strict ? segment.replace(/\s+且\s+/g, ' && ').replace(/\s+或\s+/g, ' || ').replace(/(^|[\s(,])非(?=\s|\()/g, '$1!') : segment
     i = j
   }
   return out
@@ -124,8 +126,8 @@ function findTopLevelLogical(expr: string): { left: string; operator: '&&' | '||
         stringChar = ch
         continue
       }
-      if (ch === '(' || ch === '（') { depth++; continue }
-      if (ch === ')' || ch === '）') { depth = Math.max(0, depth - 1); continue }
+      if (ch === '(' || ch === '（' || ch === '[') { depth++; continue }
+      if (ch === ')' || ch === '）' || ch === ']') { depth = Math.max(0, depth - 1); continue }
       if (depth !== 0) continue
       if (expr.slice(i, i + 2) === op) {
         found = i
@@ -158,11 +160,11 @@ function findTopLevelComparison(expr: string): { left: string; operator: string;
       stringChar = ch
       continue
     }
-    if (ch === '(' || ch === '（') {
+    if (ch === '(' || ch === '（' || ch === '[') {
       depth++
       continue
     }
-    if (ch === ')' || ch === '）') {
+    if (ch === ')' || ch === '）' || ch === ']') {
       depth = Math.max(0, depth - 1)
       continue
     }
@@ -206,11 +208,11 @@ function findTopLevelAdditive(expr: string): { left: string; operator: string; r
       stringChar = ch === '”' ? '“' : ch
       continue
     }
-    if (ch === ')' || ch === '）') {
+    if (ch === ')' || ch === '）' || ch === ']') {
       depth++
       continue
     }
-    if (ch === '(' || ch === '（') {
+    if (ch === '(' || ch === '（' || ch === '[') {
       depth--
       continue
     }
@@ -249,11 +251,11 @@ function findTopLevelMultiplicative(expr: string): { left: string; operator: str
       stringChar = ch === '”' ? '“' : ch
       continue
     }
-    if (ch === ')' || ch === '）') {
+    if (ch === ')' || ch === '）' || ch === ']') {
       depth++
       continue
     }
-    if (ch === '(' || ch === '（') {
+    if (ch === '(' || ch === '（' || ch === '[') {
       depth--
       continue
     }
@@ -288,7 +290,7 @@ export function parseExpr(
 ): Expr | string {
   const { commandMap, directCallables, variableTypeResolver, preferBigIntLiteral = false } = ctx
   // 全角运算符 → C 运算符（字符串字面量内不改写，与 fallback 逻辑一致）
-  const expr = convertFullWidthOps(raw || '').trim()
+  const expr = convertFullWidthOps(raw || '', ctx.strictScalarExpressions).trim()
   // 空表达式返回字面量 0（string 形式，保持与原始逻辑一致）
   if (!expr) return '0'
 
@@ -336,7 +338,7 @@ export function parseExpr(
 
   // 颜色字面量（rgb/rgba 调用）
   if (/^rgba?\s*[（(]/i.test(expr)) {
-    const colorCall = parseCommandCall(expr)
+    const colorCall = parseSimpleCall(expr)
     const colorBuiltin = colorCall && colorCall.name ? normalizeBuiltinCallName(colorCall.name) : ''
     if (colorCall && (colorBuiltin === 'rgb' || colorBuiltin === 'rgba')) {
       const args = (colorCall.args || []).map(a => parseExpr(a, ctx)).filter((a): a is Expr => typeof a !== 'string')
@@ -349,13 +351,17 @@ export function parseExpr(
   }
 
   // 命令调用
-  const call = parseCommandCall(expr)
+  const call = parseSimpleCall(expr, ctx.strictScalarExpressions)
   if (call && call.name) {
     // 原生后端需要保留命令名称和参数个数，不能静默忽略无法解析的参数。
-    if (ctx.strictScalarExpressions && directCallables?.has(call.name) && expr !== call.name) {
-      if (/,\s*\)$/.test(expr)) return expr
+    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*$/u.test(call.name) && expr !== call.name) {
       const args: Expr[] = []
       for (const rawArg of call.args) {
+        if (!rawArg) {
+          if (!ctx.keepOmittedArguments) return expr
+          args.push({ kind: 'omitted' })
+          continue
+        }
         const arg = parseExpr(rawArg, ctx)
         if (typeof arg === 'string') return expr
         args.push(arg)
@@ -414,12 +420,15 @@ export function parseExpr(
   }
 
   // 数组下标引用
-  const arrayIdxMatch = expr.match(/^([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)\[(.+)\]$/)
+  const arrayIdxMatch = ctx.strictScalarExpressions
+    ? matchArrayElement(expr)
+    : expr.match(/^([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)\[(.+)\]$/)
   if (arrayIdxMatch) {
     const name = arrayIdxMatch[1]
     const indexExpr = arrayIdxMatch[2]
     const idxAst = parseExpr(indexExpr, ctx)
     if (typeof idxAst === 'string') {
+      if (ctx.strictScalarExpressions) return expr
       return arrayIdx(name, [parseExpr(idxAst, ctx)].filter((a): a is Expr => typeof a !== 'string'))
     }
     return arrayIdx(name, [idxAst])
@@ -648,6 +657,8 @@ function emitExpr(expr: Expr, ctx: TranspileContext): string {
       return `yc_value_to_big(${inner})`
     }
 
+    case 'omitted':
+      throw new Error('省略参数需要先绑定子程序签名')
     case 'placeholder': {
       return `${REAL_DIV_MARK}${emitExpr(expr.inner, ctx)}`
     }
@@ -686,90 +697,20 @@ function isTextRawOperand(raw: Expr, variableTypeResolver?: (name: string) => st
 
 // -- 辅助函数 --
 
-function parseCommandCall(line: string): { name: string; args: string[] } | null {
-  const trimmed = line.trim()
-  let openIdx = -1
-  for (let i = 0; i < trimmed.length; i++) {
-    const ch = trimmed[i]
-    if (ch === '(' || ch === '（') {
-      openIdx = i
-      break
-    }
-  }
 
-  if (openIdx < 0) {
-    return { name: trimmed, args: [] }
-  }
-
-  const name = trimmed.substring(0, openIdx).trim()
-  if (!name) return null
-
-  let depth = 1
-  let closeIdx = -1
-  for (let i = openIdx + 1; i < trimmed.length; i++) {
-    const ch = trimmed[i]
-    if (ch === '(' || ch === '（') depth++
-    else if (ch === ')' || ch === '）') {
-      depth--
-      if (depth === 0) { closeIdx = i; break }
-    }
-  }
-
-  if (closeIdx < 0) return null
-
-  const trailing = trimmed.substring(closeIdx + 1).trim()
-  if (trailing) return null
-
-  const argsStr = trimmed.substring(openIdx + 1, closeIdx)
-  const args = splitArguments(argsStr)
-  return { name, args }
-}
-
-function splitArguments(argsStr: string): string[] {
-  const args: string[] = []
-  let current = ''
+function matchArrayElement(expr: string): [string, string, string] | null {
+  const match = /^([\p{L}_][\p{L}0-9_]*)\s*\[(.+)\]$/u.exec(expr)
+  if (!match) return null
   let depth = 0
-  let inString = false
-  let stringChar = ''
-
-  for (let i = 0; i < argsStr.length; i++) {
-    const ch = argsStr[i]
-    if (inString) {
-      if ((stringChar === '"' && ch === '"') || (stringChar === '“' && ch === '”')) {
-        inString = false
-      }
-      current += ch
-      continue
-    }
-    if (ch === '"' || ch === '“') {
-      inString = true
-      stringChar = ch
-      current += ch
-      continue
-    }
-    if (ch === '(' || ch === '（') {
-      depth++
-      current += ch
-      continue
-    }
-    if (ch === ')' || ch === '）') {
-      depth--
-      current += ch
-      continue
-    }
-    if (ch === ',' && depth === 0) {
-      args.push(current.trim())
-      current = ''
-      continue
-    }
-    current += ch
+  let quote = ''
+  for (const ch of match[2]) {
+    if (quote) {
+      if (ch === quote) quote = ''
+    } else if (ch === '“' || ch === '"') quote = ch === '“' ? '”' : ch
+    else if (ch === '[') depth++
+    else if (ch === ']' && --depth < 0) return null
   }
-
-  if (current.trim()) {
-    args.push(current.trim())
-  }
-
-  return args
+  return depth || quote ? null : [match[0], match[1], match[2]]
 }
 
 function normalizeBuiltinCallName(name: string): string {

@@ -125,7 +125,15 @@ describe('控件代码生成快照', () => {
     for (const mode of ['compile', 'run', 'preview'] as const) {
       expect(Object.keys(actual[mode]), mode).toEqual(Object.keys(expected[mode]))
       for (const file of Object.keys(expected[mode])) {
-        expect(actual[mode][file] === expected[mode][file], `${mode}/${file} 与快照不一致`).toBe(true)
+        const generated = actual[mode][file]
+        const snapshot = expected[mode][file]
+        if (generated !== snapshot) {
+          let i = 0
+          while (i < generated.length && generated[i] === snapshot[i]) i++
+          const line = generated.slice(0, i).split('\n').length
+          const fragment = (text: string) => text.slice(Math.max(0, i - 50), i + 100)
+          expect(fragment(generated), `${mode}/${file} 第 ${line} 行与快照不一致`).toBe(fragment(snapshot))
+        }
       }
     }
   }, 600000)

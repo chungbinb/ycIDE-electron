@@ -1324,7 +1324,7 @@ function App(): React.JSX.Element {
         if (emitted >= 50) break
         // 附 location：raw=「第 N 行」，输出面板会把其中的行号就地改写为「表格行(文本行)」并可点击跳转。
         ;(locatedErrorsRef.current[base] ||= new Set()).add(p.line)
-        appendOutputMessage({ type: 'error', text: `    第 ${p.line} 行: ${p.message}`, location: { file: f.file, line: p.line, raw: `第 ${p.line} 行` } })
+        appendOutputMessage({ type: 'error', text: `    第 ${p.line} 行第 ${p.column} 列，${p.message}`, location: { file: f.file, line: p.line, raw: `第 ${p.line} 行` } })
         emitted++
       }
       if (emitted >= 50) break
@@ -1352,6 +1352,7 @@ function App(): React.JSX.Element {
     }
     setIsCompiling(true)
     editorRef.current?.save()
+    const editorFiles = editorRef.current?.getEditorFiles(true)
     if (await sweepAndReportProjectErrors()) {
       setIsCompiling(false)
       return
@@ -1363,7 +1364,6 @@ function App(): React.JSX.Element {
     setDebugDisplayLine(null)
     setDebugPause(null)
     debugBreakAccumRef.current = null
-    const editorFiles = editorRef.current?.getEditorFiles()
     const result = await window.api.compiler.run(currentProjectDir, editorFiles, targetArch, { breakpoints: breakpointsByFile })
     setIsCompiling(false)
     setForceOutputTab(null)
@@ -1381,6 +1381,7 @@ function App(): React.JSX.Element {
     }
     setIsCompiling(true)
     editorRef.current?.save()
+    const editorFiles = editorRef.current?.getEditorFiles(true)
     if (await sweepAndReportProjectErrors()) {
       setIsCompiling(false)
       return
@@ -1388,7 +1389,6 @@ function App(): React.JSX.Element {
     resetOutputMessages()
     setShowOutput(true)
     setForceOutputTab('compile')
-    const editorFiles = editorRef.current?.getEditorFiles()
     await window.api.compiler.compile(currentProjectDir, editorFiles, targetArch)
     setIsCompiling(false)
     setForceOutputTab(null)

@@ -11,7 +11,7 @@ import type { PluginManifest } from '../../shared/plugin/manifest'
 import { collectCompilers, type CompilerEntry } from '../../shared/plugin/compilerContributions'
 
 export { collectCompilers, type CompilerEntry }
-import type { CompileResult } from '../compiler'
+import type { CompileResult } from './types'
 
 export interface CompileRequest {
   projectDir: string
@@ -29,7 +29,7 @@ export interface CompilerBackend {
   displayName: string
   build(request: CompileRequest): Promise<CompileResult>
   /** 启动编译产物；返回是否启动成功 */
-  run(outputFile: string): Promise<boolean>
+  run(outputFile: string, projectDir: string): Promise<boolean>
   stop(): Promise<boolean>
   isRunning(): Promise<boolean>
   continueDebug(): Promise<boolean>
@@ -161,7 +161,7 @@ export class CompilerService {
     const result = await this.compile(request, targetPlatform)
     if (!result.success || !result.outputFile || !entry) return result
     const backend = this.createBackend(entry)!
-    if (!await backend.run(result.outputFile)) {
+    if (!await backend.run(result.outputFile, request.projectDir)) {
       return { ...result, success: false, errorCount: result.errorCount + 1, error: '程序编译成功，但启动失败。请查看运行输出。' }
     }
     this.lastRunBackend = backend

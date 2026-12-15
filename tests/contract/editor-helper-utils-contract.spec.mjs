@@ -26,6 +26,9 @@ function loadTsModule(tsPath, mockRequire = {}) {
 
   const module = { exports: {} }
   const localRequire = (request) => {
+    if (request === '../../../../shared/languageVersion') {
+      return loadTsModule(path.resolve(path.dirname(tsPath), request + '.ts'))
+    }
     if (Object.prototype.hasOwnProperty.call(mockRequire, request)) {
       return mockRequire[request]
     }

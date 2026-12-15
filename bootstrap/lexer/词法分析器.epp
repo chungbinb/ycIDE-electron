@@ -1,0 +1,9 @@
+# YiCode Project File
+Version=1
+ProjectName=词法分析器
+OutputType=WindowsConsole
+Platform=windows
+Compiler=ycide.native
+
+File=EYC|启动.eyc|1
+File=EYC|扫描.eyc|0

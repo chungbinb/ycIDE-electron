@@ -1,26 +1,38 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { parseEppFile, type CompileMessage, type CompileOptions, type CompileResult } from '../../compiler'
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { parseEppFile } from '../project'
+import type { CompileMessage, CompileOptions, CompileResult } from '../types'
 import { lowerSources } from './frontend'
 import { writePeImage } from './pe'
 import { encodeX64 } from './x64'
 import { readNativeWindow } from './windowModel'
+import { matchEditorFiles } from '../sourceSnapshot'
+import { getDiagnostic } from './diagnostic'
 import { LEGACY_WINDOW_UI_PROVIDER } from '../../../shared/plugin/windowUiProviders'
 
+export interface NativeBuildOptions extends CompileOptions {
+  projectFile?: string
+  checkOnly?: boolean
+}
+
 export function buildNativeProject(
-  options: CompileOptions,
+  options: NativeBuildOptions,
   editorFiles?: Map<string, string>,
   emit?: (message: CompileMessage) => void,
 ): CompileResult & { error?: string } {
   const started = Date.now()
+  const sources = new Map<string, string>()
   try {
     if (options.debug || Object.values(options.breakpoints ?? {}).some(points => points.length)) {
       throw new Error('自研原生编译器暂不支持断点和源码调试')
     }
     if (options.previewWindow) throw new Error('自研原生编译器暂不支持窗口预览')
 
-    const projectFile = readdirSync(options.projectDir).find(name => name.toLowerCase().endsWith('.epp'))
+    const projectFile = options.projectFile ?? readdirSync(options.projectDir).find(name => name.toLowerCase().endsWith('.epp'))
+    if (projectFile && (basename(projectFile) !== projectFile || !/\.epp$/i.test(projectFile))) {
+      throw new Error('需要工程目录中的 .epp 文件')
+    }
     const project = projectFile && parseEppFile(join(options.projectDir, projectFile))
     if (!projectFile || !project) throw new Error('项目目录中找不到可读取的 .epp 文件')
     const isWindow = project.outputType === 'WindowsApp'
@@ -40,24 +52,31 @@ export function buildNativeProject(
     }
 
     emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows x64 程序…' })
+    const buffers = matchEditorFiles(project, editorFiles)
     function readProjectFile(fileName: string): string {
       const sourcePath = resolve(options.projectDir, fileName)
       const localPath = relative(options.projectDir, sourcePath)
       if (localPath === '..' || localPath.startsWith('..' + sep) || isAbsolute(localPath)) {
         throw new Error(`源码文件必须位于工程目录内：${fileName}`)
       }
-      return editorFiles?.get(fileName) ?? readFileSync(sourcePath, 'utf8')
+      return buffers.get(fileName) ?? readFileSync(sourcePath, 'utf8')
     }
-    const sources: Array<[string, string]> = []
     const forms: string[] = []
     for (const { type, fileName } of project.files) {
-      if (type === 'EYC' && /\.eyc$/i.test(fileName)) sources.push([fileName, readProjectFile(fileName)])
-      else if (isWindow && type === 'EFW') forms.push(fileName)
+      if ((type === 'EYC' && /\.eyc$/i.test(fileName)) || (type === 'EGV' && /\.egv$/i.test(fileName)) ||
+          (type === 'EDT' && /\.edt$/i.test(fileName))) {
+        if (sources.has(fileName)) throw new Error('工程重复引用源码「' + fileName + '」')
+        sources.set(fileName, readProjectFile(fileName))
+      } else if (isWindow && type === 'EFW') forms.push(fileName)
       else throw new Error(`自研原生编译器暂不支持工程文件「${fileName}」（${type}）`)
     }
     if (isWindow && forms.length !== 1) throw new Error('自研原生窗口后端需要恰好一个 .efw 窗口文件')
     const window = isWindow ? readNativeWindow(forms[0], readProjectFile(forms[0])) : undefined
-    const image = writePeImage(encodeX64({ ...lowerSources(sources, !isWindow, window), window }))
+    // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
+    const image = writePeImage(encodeX64(lowerSources(sources, !isWindow, window)))
+    if (options.checkOnly) {
+      return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
+    }
     const directory = join(options.projectDir, 'build', 'native', 'windows-x64')
     mkdirSync(directory, { recursive: true })
     const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + '.exe')
@@ -72,6 +91,9 @@ export function buildNativeProject(
     return { success: true, outputFile, errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    return { success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: Date.now() - started, error: message }
+    return {
+      success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: Date.now() - started,
+      error: message, diagnostics: [getDiagnostic(error, sources)],
+    }
   }
 }

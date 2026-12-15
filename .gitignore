@@ -35,6 +35,11 @@ compiler/
 !/e-packager/src/compiler/
 /tests/fixtures/native-compiler/build/
 /tests/fixtures/native-window/build/
+/tests/fixtures/native-parameters/build/
+/bootstrap/lexer/build/
+/examples/native-notepad/build/
+/examples/native-notepad/笔记.txt
+/examples/native-json/build/
 
 # 本地编辑器行为验证框架（组件复现 + Playwright 回归脚本），不入库
 .tmp-harness/

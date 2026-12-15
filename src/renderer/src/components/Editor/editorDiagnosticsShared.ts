@@ -1,4 +1,5 @@
 import { FLOW_AUTO_TAG } from './eycFlow'
+import { parseSourceVersion } from '../../../../shared/languageVersion'
 import { windowUnitKey } from '../../../../shared/plugin/windowControls'
 import { parseLines } from './eycBlocks'
 import {
@@ -557,6 +558,10 @@ function checkCommandArgTypes(
 export function buildEditorDiagnosticsProblems(
   request: Omit<EditorDiagnosticsRequest, 'id'>,
 ): EditorDiagnosticsProblem[] {
+  const { diagnostics } = parseSourceVersion(request.text)
+  if (diagnostics.length) {
+    return diagnostics.map(({ line, column, message }) => ({ line, column, message, severity: 'error' }))
+  }
   const problems: EditorDiagnosticsProblem[] = []
   const parsedForDiagnostics = parseLines(request.text)
   const validCommandNames = new Set(request.validCommandNames)

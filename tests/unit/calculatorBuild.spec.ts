@@ -15,7 +15,7 @@ function copyCalculator(name: string): void {
 beforeEach(() => {
   projectDir = mkdtempSync(join(tmpdir(), 'ycide-calculator-'))
 })
-afterEach(() => rmSync(projectDir, { recursive: true, force: true }))
+afterEach(() => rmSync(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 
 it('科学计算器生成包含原生窗口和数学函数的 PE', () => {
   copyCalculator('科学计算器')
@@ -46,7 +46,7 @@ it('标准计算器生成包含文本操作和系统控件主题的 PE', () => {
   const result = buildNativeProject({ projectDir })
   expect(result.error).toBeUndefined()
   const image = readFileSync(result.outputFile)
-  for (const name of ['wcscmp', 'wcsstr', 'wcscat', 'Microsoft.Windows.Common-Controls']) {
+  for (const name of ['memcmp', 'memcpy', 'GetWindowTextLengthW', 'WideCharToMultiByte', 'MultiByteToWideChar', 'Microsoft.Windows.Common-Controls']) {
     expect(image.includes(name)).toBe(true)
   }
 })

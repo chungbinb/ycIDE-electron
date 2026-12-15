@@ -29,7 +29,7 @@ function windowManifest(rva: number): Buffer {
   return Buffer.concat([header, xml])
 }
 
-export function writePeImage({ bytes, frames, imports, strings, subsystem }: ReturnType<typeof encodeX64>): Buffer {
+export function writePeImage({ bytes, frames, imports, strings, staticRefs, staticBytes, subsystem }: ReturnType<typeof encodeX64>): Buffer {
   const textRva = SECTION_ALIGNMENT
   const dataRva = align(textRva + bytes.length, SECTION_ALIGNMENT)
   const textRawSize = align(bytes.length, FILE_ALIGNMENT)
@@ -67,13 +67,17 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
       hintNames.set(key, reserve(2 + Buffer.byteLength(name, 'ascii') + 1, 2))
     }
   }
-  const readOnlyStrings = new Map<string, { offset: number; value: string; encoding: 'utf8' | 'utf16le' }>()
+  const readOnlyStrings = new Map<string, (typeof strings)[number]>()
   const stringKey = (value: string, encoding: string): string => encoding + '\0' + value
   for (const { value, encoding } of strings) {
     const key = stringKey(value, encoding)
     if (!readOnlyStrings.has(key)) {
       const width = encoding === 'utf16le' ? 2 : 1
-      readOnlyStrings.set(key, { offset: reserve(Buffer.byteLength(value, encoding) + width, width), value, encoding })
+      const managed = encoding === 'managed'
+      const length = Buffer.byteLength(value, managed ? 'utf8' : encoding)
+      const prefix = managed ? 8 : 0
+      const offset = reserve(prefix + length + width, managed ? 8 : width) + prefix
+      readOnlyStrings.set(key, { offset, value, encoding })
     }
   }
   const unwind = reserve(frames.reduce((size, frame) => size + frame.unwind.length, 0), 4)
@@ -85,7 +89,9 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   const dataRawSize = align(dataSize, FILE_ALIGNMENT)
   const optional = PE_OFFSET + 24
   const sectionTable = optional + OPTIONAL_SIZE
-  const headersSize = align(sectionTable + 2 * 40, FILE_ALIGNMENT)
+  const sectionCount = staticBytes ? 3 : 2
+  const staticRva = align(dataRva + dataSize, SECTION_ALIGNMENT)
+  const headersSize = align(sectionTable + sectionCount * 40, FILE_ALIGNMENT)
   const image = Buffer.alloc(headersSize + textRawSize + dataRawSize)
   const u16 = (offset: number, value: number): void => { image.writeUInt16LE(value, offset) }
   const u32 = (offset: number, value: number): void => { image.writeUInt32LE(value, offset) }
@@ -95,13 +101,14 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   u32(0x3c, PE_OFFSET)
   image.write('PE\0\0', PE_OFFSET, 'ascii')
   u16(PE_OFFSET + 4, 0x8664) // AMD64
-  u16(PE_OFFSET + 6, 2)
+  u16(PE_OFFSET + 6, sectionCount)
   u16(PE_OFFSET + 20, OPTIONAL_SIZE)
   u16(PE_OFFSET + 22, 0x23) // executable, large-address aware, relocations stripped
 
   u16(optional, 0x20b) // PE32+
   u32(optional + 4, textRawSize)
   u32(optional + 8, dataRawSize)
+  u32(optional + 12, align(staticBytes, FILE_ALIGNMENT))
   u32(optional + 16, textRva)
   u32(optional + 20, textRva)
   u64(optional + 24, 0x140000000n)
@@ -109,7 +116,7 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   u32(optional + 36, FILE_ALIGNMENT)
   u16(optional + 40, 6)
   u16(optional + 48, 6)
-  u32(optional + 56, align(dataRva + dataSize, SECTION_ALIGNMENT))
+  u32(optional + 56, align(staticRva + staticBytes, SECTION_ALIGNMENT))
   u32(optional + 60, headersSize)
   u16(optional + 68, subsystem)
   u16(optional + 70, 0x100) // NX compatible
@@ -139,12 +146,17 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   const data = headersSize + textRawSize
   section(sectionTable, '.text', bytes.length, textRva, textRawSize, headersSize, 0x60000020)
   section(sectionTable + 40, '.rdata', dataSize, dataRva, dataRawSize, data, 0x40000040)
+  // 无文件负载的独立可读写零初始化区，由 Windows 装载时分配。
+  if (staticBytes) section(sectionTable + 80, '.bss', staticBytes, staticRva, 0, 0, 0xc0000080)
 
   if (manifest) {
     directory(2, dataRva + resourceOffset, manifest.length)
     manifest.copy(image, data + resourceOffset)
   }
   bytes.copy(image, headersSize)
+  for (const { offset, slot } of staticRefs) {
+    image.writeInt32LE(staticRva + slot * 4 - (textRva + offset + 4), headersSize + offset)
+  }
   function patchDataReference(codeOffset: number, dataOffset: number): void {
     image.writeInt32LE(dataRva + dataOffset - (textRva + codeOffset + 4), headersSize + codeOffset)
   }
@@ -152,7 +164,13 @@ export function writePeImage({ bytes, frames, imports, strings, subsystem }: Ret
   for (const { offset, value, encoding } of strings) {
     patchDataReference(offset, readOnlyStrings.get(stringKey(value, encoding))!.offset)
   }
-  for (const { value, offset, encoding } of readOnlyStrings.values()) image.write(value, data + offset, encoding)
+  for (const { value, offset, encoding } of readOnlyStrings.values()) {
+    if (encoding === 'managed') {
+      u32(data + offset - 8, 0xffffffff) // 只读常量不修改计数
+      u32(data + offset - 4, Buffer.byteLength(value))
+    }
+    image.write(value, data + offset, encoding === 'managed' ? 'utf8' : encoding)
+  }
   for (const [index, group] of groups.entries()) {
     const descriptor = data + index * 20
     u32(descriptor, dataRva + group.lookup)

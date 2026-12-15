@@ -1,4 +1,5 @@
 import { parseLines } from './eycBlocks'
+import { canEditAsTable, isVersionLine } from '../../../../shared/languageVersion'
 
 function normalizeEycText(text: string): string {
   return text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '')
@@ -115,6 +116,7 @@ function convertYiFlowToInternal(src: string): string {
 }
 
 function eycToYiFormat(text: string): string {
+  if (!canEditAsTable(text)) return text
   const flowKeywords = new Set([
     '如果', '如果真', '否则', '如果结束', '如果真结束', '判断开始', '判断', '默认', '判断结束',
     '判断循环首', '判断循环尾', '循环判断首', '循环判断尾', '计次循环首', '计次循环尾', '变量循环首', '变量循环尾',
@@ -320,6 +322,7 @@ function eycToYiFormat(text: string): string {
 }
 
 function eycToInternalFormat(text: string): string {
+  if (!canEditAsTable(text)) return text
   const normalized = normalizeEycText(text)
   const markerCount = countFlowMarkers(normalized)
   if (markerCount.mark200c > 0 || markerCount.mark200d > 0 || markerCount.mark2060 > 0) {
@@ -361,7 +364,8 @@ function sanitizePastedTextForCurrent(text: string, currentSource: string): stri
       outputPreview: normalized.split('\n').slice(0, 8),
       outputMarkerCount: countFlowMarkers(normalized),
     })
-    return normalized
+    // 粘贴片段不能替接收文件选择或升级语言版本。
+    return normalized.split('\n').filter(line => !isVersionLine(line)).join('\n')
   }
 
   const shouldDropAssemblyLevelDirective = (line: string): boolean => {
@@ -371,7 +375,7 @@ function sanitizePastedTextForCurrent(text: string, currentSource: string): stri
     // `.程序集变量` 也在此剔除；调用方（buildMultiLinePasteResult）会单独提取它们
     // 并插入到现有文档最顶部的 `.程序集` 程序集变量区，而不是在光标处内联。
     return trimmed.startsWith('.程序集 ')
-      || trimmed.startsWith('.版本 ')
+      || isVersionLine(trimmed)
       || trimmed.startsWith('.支持库 ')
       || trimmed.startsWith('.程序集变量 ')
   }

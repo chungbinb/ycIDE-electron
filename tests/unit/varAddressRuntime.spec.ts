@@ -78,7 +78,7 @@ describe('取变量地址/取变量数据地址 · 运行时', () => {
     expect(val('垃圾指针整数'), '不可读地址返回 0 而不是崩').toBe('0')
     expect(val('垃圾指针字节集长度'), '不可读地址返回空字节集而不是崩').toBe('0')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 
   // 转译期硬拦截：地址赋给 整数型 直接编译失败并给出改 长整数型 的指引（编辑器问题面板有同款诊断）。
@@ -103,6 +103,6 @@ describe('取变量地址/取变量数据地址 · 运行时', () => {
     expect(errs).toContain('截断')
     expect(errs).toContain('指针')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 120000)
 })

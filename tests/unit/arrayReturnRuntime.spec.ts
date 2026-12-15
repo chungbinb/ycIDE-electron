@@ -65,7 +65,7 @@ describe('数组返回 ABI · 运行时', () => {
     expect(val('多字符分隔'), '分隔符可多字符').toBe('3|乙')
     expect(val('复制数组'), '复制数组(目标, 分割文本(…)) 走临时槽也要拿到真数据').toBe('2|x/y')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 
   // 字节集数组（元素存储的第 4 类 bin：堆上 YC_BIN 的指针位模式，同文本型的路子）。
@@ -110,7 +110,7 @@ describe('数组返回 ABI · 运行时', () => {
     expect(val('显式分隔'), '分割字节集 显式分隔符').toBe('3|A/C')
     expect(val('文本数组'), '加入成员 + 下标赋值（此前都编不过）').toBe('2|甲/丙')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 
   // 「拼音处理」五条共用 impl/pinyin-table.inc（6763 个国标汉字，由 pinyin-pro 生成）。
@@ -157,6 +157,6 @@ describe('数组返回 ABI · 运行时', () => {
     expect(val('取声母'), 'zh 要先于 z 匹配；一=yi 是零声母 → 空文本').toBe('zh/h/[]')
     expect(val('取韵母'), '声母之后的部分；零声母则整串').toBe('ong/ang/yi')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 })

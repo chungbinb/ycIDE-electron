@@ -84,7 +84,7 @@ describe('字节集 ABI v2 · 运行时', () => {
     expect(val('取字节集右边'), '含 0 字节的数据上取右边 3 字节').toBe('3')
     expect(val('寻找字节集'), '“BC” 在第 4 字节起（一基）').toBe('4')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 
   // 【到字节集(数值) + 取字节集数据 · 用户字节集测试程序暴露的三处】
@@ -147,6 +147,6 @@ describe('字节集 ABI v2 · 运行时', () => {
     expect(val('长整数读回'), '取变量地址→指针到字节集→取字节集数据 完整往返').toBe('9876543210')
     expect(val('小数印字'), 'float 按 ~7 位有效数字印，不带 double 噪声位').toBe('3.14159')
 
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }, 180000)
 })

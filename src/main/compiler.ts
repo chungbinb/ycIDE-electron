@@ -13,36 +13,14 @@ import { parseColorLiteralToColorref } from '../shared/colorNames'
 import { parseStmtFromLine, emitStmt, type EycStmt } from './transpiler/stmtAst'
 import { parseVarDeclFromLine, type EycVarDecl } from './transpiler/varDeclAst'
 import { buildEuiProject, type EuiFormInput, type EuiUserCode } from './euiCompiler'
-import { EUI_WINDOW_UI_PROVIDER, LEGACY_WINDOW_UI_PROVIDER, readWindowUiProject } from '../shared/plugin/windowUiProviders'
+import { EUI_WINDOW_UI_PROVIDER, LEGACY_WINDOW_UI_PROVIDER } from '../shared/plugin/windowUiProviders'
 import { findWindowControlUnit } from '../shared/plugin/windowControls'
+import { snapshotProjectSources } from './compilers/sourceSnapshot'
+import { parseEppFile, type ProjectInfo } from './compilers/project'
+import type { CompileMessage, CompileOptions, CompileResult } from './compilers/types'
 
-// 编译消息类型
-export interface CompileMessage {
-  type: 'info' | 'warning' | 'error' | 'success'
-  text: string
-}
-
-// 编译选项
-export interface CompileOptions {
-  projectDir: string
-  backend?: 'native'
-  debug?: boolean
-  arch?: string                    // 目标架构（优先于 .epp 中的 platform）
-  mode?: 'compile' | 'run'         // compile: 按 .epp 目标平台；run: 按宿主平台
-  breakpoints?: Record<string, number[]>
-  // 窗口预览：以该 .efw（文件名或窗体名）为启动窗口、跳过所有源代码(.eyc等)转译，
-  // 只编译出纯 UI 窗口（事件走 WEAK 空实现），用于「预览」——不编译对应源代码。
-  previewWindow?: string
-}
-
-// 编译结果
-export interface CompileResult {
-  success: boolean
-  outputFile: string
-  errorCount: number
-  warningCount: number
-  elapsedMs: number
-}
+export { parseEppFile }
+export type { CompileMessage, CompileOptions, CompileResult }
 
 // 窗口控件信息
 interface WindowControlInfo {
@@ -125,24 +103,6 @@ function mapMousePointerCursor(mousePointer: number): string {
   return controlCodegen<string>('mousePointerCursor', mousePointer)
 }
 
-// 项目文件条目
-interface ProjectFileEntry {
-  type: string
-  fileName: string
-  flag: number
-}
-
-// 项目信息
-interface ProjectInfo {
-  uiProvider?: string
-  uiProviderApiVersion?: number
-  uiProviderPluginVersion?: string
-  projectName: string
-  outputType: string
-  platform: string
-  files: ProjectFileEntry[]
-  projectDir: string
-}
 
 interface ProjectResourceEntry {
   name: string
@@ -906,40 +866,6 @@ export function findZigCompiler(): string | null {
   return null
 }
 
-// 解析 .epp 项目文件
-export function parseEppFile(eppPath: string): ProjectInfo | null {
-  if (!existsSync(eppPath)) return null
-  const content = readFileSync(eppPath, 'utf-8')
-  const lines = content.split('\n').map(l => l.trim())
-  const info: Record<string, string> = {}
-  const files: ProjectFileEntry[] = []
-  for (const line of lines) {
-    if (line.startsWith('#') || line === '') continue
-    if (line.startsWith('File=')) {
-      const parts = line.substring(5).split('|')
-      if (parts.length >= 2) {
-        files.push({
-          type: parts[0],
-          fileName: parts[1],
-          flag: parts[2] ? parseInt(parts[2], 10) : 0
-        })
-      }
-    } else {
-      const eqIdx = line.indexOf('=')
-      if (eqIdx > 0) {
-        info[line.substring(0, eqIdx)] = line.substring(eqIdx + 1)
-      }
-    }
-  }
-  return {
-    projectName: info['ProjectName'] || '',
-    outputType: info['OutputType'] || 'WindowsApp',
-    platform: info['Platform'] || 'x64',
-    ...readWindowUiProject(content),
-    files,
-    projectDir: dirname(eppPath)
-  }
-}
 
 function parseProjectResourceEntries(content: string): ProjectResourceEntry[] {
   const entries: ProjectResourceEntry[] = []
@@ -986,7 +912,7 @@ function collectProjectResourceEntries(project: ProjectInfo, editorFiles?: Map<s
     hasErcDeclarationSource = true
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
     for (const entry of parseProjectResourceEntries(content)) {
       addEntry(entry)
@@ -2169,7 +2095,7 @@ function collectProjectGlobalVars(project: ProjectInfo, editorFiles?: Map<string
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const vars = parseGlobalVarDeclarations(content)
@@ -2191,7 +2117,7 @@ function collectProjectConstants(project: ProjectInfo, editorFiles?: Map<string,
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const constants = parseConstantDeclarations(content)
@@ -2239,7 +2165,7 @@ function collectUsedLibraryFileNames(project: ProjectInfo, editorFiles?: Map<str
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const lines = content.split('\n')
@@ -2361,7 +2287,7 @@ function collectGenericFallbackLibraryFileNames(project: ProjectInfo, editorFile
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const lines = content.split('\n')
@@ -2427,7 +2353,7 @@ function collectCommandSourceLocationsByLibrary(project: ProjectInfo, editorFile
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const lines = content.split('\n')
@@ -2580,7 +2506,7 @@ function collectProjectSubprogramDefs(project: ProjectInfo, editorFiles?: Map<st
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const isClassFile = /\.ecc$/i.test(f.fileName)
@@ -2644,7 +2570,7 @@ function collectProjectClassModules(project: ProjectInfo, editorFiles?: Map<stri
     if (f.type !== 'EYC' || !/\.ecc$/i.test(f.fileName)) continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     let current: ProjectClassModuleDef | null = null
@@ -2748,7 +2674,7 @@ function collectProjectDataTypes(project: ProjectInfo, editorFiles?: Map<string,
     if (f.type !== 'EDT' && f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     for (const dt of parseProjectDataTypes(content)) {
@@ -2843,7 +2769,7 @@ function collectProjectDllCommands(project: ProjectInfo, editorFiles?: Map<strin
     if (f.type !== 'ELL' && !/\.ell$/i.test(f.fileName)) continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     for (const dllCmd of parseProjectDllCommands(content)) {
@@ -2992,7 +2918,7 @@ function validateProjectCommandSignatures(project: ProjectInfo, editorFiles?: Ma
     if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
     const sourcePath = join(project.projectDir, f.fileName)
     const editorContent = editorFiles?.get(f.fileName)
-    const content = editorContent || (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
+    const content = editorContent ?? (existsSync(sourcePath) ? readFileSync(sourcePath, 'utf-8') : '')
     if (!content) continue
 
     const lines = content.split('\n')
@@ -7710,7 +7636,7 @@ function generateMainC(
       for (const f of project.files) {
         if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
         const eycPath = join(project.projectDir, f.fileName)
-        const content = editorFiles?.get(f.fileName) || (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
+        const content = editorFiles?.get(f.fileName) ?? (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
         if (!content) continue
         for (const line of content.split('\n')) {
           if (assignRe.test(line)) return true
@@ -7730,7 +7656,7 @@ function generateMainC(
       for (const f of project.files) {
         if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
         const eycPath = join(project.projectDir, f.fileName)
-        const content = editorFiles?.get(f.fileName) || (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
+        const content = editorFiles?.get(f.fileName) ?? (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
         if (!content) continue
         for (const line of content.split('\n')) {
           if (assignRe.test(line)) return true
@@ -7981,7 +7907,7 @@ function generateMainC(
         if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
         const eycPath = join(project.projectDir, f.fileName)
         const editorContent = editorFiles?.get(f.fileName)
-        const content = editorContent || (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
+        const content = editorContent ?? (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
         if (!content) continue
 
         // 当前文件所属窗口（裸 销毁() 的目标；模块等非窗口文件为空串）
@@ -10372,7 +10298,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       if (f.type !== 'EYC' && f.type !== 'EGV' && f.type !== 'ECS' && f.type !== 'EDT' && f.type !== 'ELL') continue
       const eycPath = join(project.projectDir, f.fileName)
       const editorContent = editorFiles?.get(f.fileName)
-      const content = editorContent || (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
+      const content = editorContent ?? (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
       if (!content) continue
 
       // 与窗口分支一致注入支持库常量，否则控制台项目用 #键代码_回车 等常量会报 undeclared identifier。
@@ -10393,7 +10319,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       if (f.type !== 'EYC') continue
       const eycPath = join(project.projectDir, f.fileName)
       const editorContent = editorFiles?.get(f.fileName)
-      const content = editorContent || (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
+      const content = editorContent ?? (existsSync(eycPath) ? readFileSync(eycPath, 'utf-8') : '')
       if (content && content.includes('.子程序 _启动子程序')) {
         hasStartupSub = true
         mainCode += '    extern void _启动子程序(void);\n'
@@ -10538,6 +10464,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     compileLogRaw(`项目目录: ${projectDir}`)
     compileLogRaw(`文件数: ${project.files.length}, 输出类型: ${project.outputType}, 平台标记: ${project.platform}`)
     compileLogMark('解析项目文件 .epp')
+    if (!options.previewWindow) editorFiles = snapshotProjectSources(project, editorFiles)
 
     const buildMode = options.mode || 'compile'
     const hostPlatform = getHostTargetPlatform()
@@ -10952,7 +10879,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 }
 
 // 运行已编译的程序
-export function runExecutable(exePath: string): boolean {
+export function runExecutable(exePath: string, projectDir?: string): boolean {
   if (!exePath || !existsSync(exePath)) {
     sendMessage({ type: 'error', text: '错误: 可执行文件不存在: ' + exePath })
     return false
@@ -10963,8 +10890,8 @@ export function runExecutable(exePath: string): boolean {
 
   sendMessage({ type: 'info', text: '正在运行程序...' })
 
-  const workDir = dirname(exePath)
-  const debugCmdFile = join(workDir, '.ycdbg_cmd')
+  const workDir = projectDir ?? dirname(exePath)
+  const debugCmdFile = join(dirname(exePath), '.ycdbg_cmd')
 
   const formatLaunchError = (err: NodeJS.ErrnoException): string => {
     const parts = [err.message]

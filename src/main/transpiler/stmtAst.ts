@@ -10,6 +10,9 @@ import type { Expr } from './ast'
 import type { TranspileContext } from './ast'
 import type { ResolvedCommand, DirectCallableNames, VariableTypeResolver } from '../compiler'
 import { exprToC, parseExpr } from './parser'
+import { parseSimpleCall } from './callSyntax'
+
+export { parseSimpleCall }
 
 // -- 语句节点类型 --
 
@@ -303,64 +306,4 @@ function parseExprForStmt(raw: string, ctx: TranspileContext): Expr | string | n
   } catch {
     return null
   }
-}
-
-export function parseSimpleCall(line: string, preserveTrailingArgument = false): { name: string; args: string[] } | null {
-  const trimmed = line.trim()
-  let openIdx = -1
-  for (let i = 0; i < trimmed.length; i++) {
-    const ch = trimmed[i]
-    if (ch === '(' || ch === '（') {
-      openIdx = i
-      break
-    }
-  }
-  if (openIdx < 0) {
-    return { name: trimmed, args: [] }
-  }
-  const name = trimmed.substring(0, openIdx).trim()
-  if (!name) return null
-
-  let depth = 1
-  let closeIdx = -1
-  for (let i = openIdx + 1; i < trimmed.length; i++) {
-    const ch = trimmed[i]
-    if (ch === '(' || ch === '（') depth++
-    else if (ch === ')' || ch === '）') {
-      depth--
-      if (depth === 0) { closeIdx = i; break }
-    }
-  }
-  if (closeIdx < 0) return null
-
-  const trailing = trimmed.substring(closeIdx + 1).trim()
-  if (trailing) return null
-
-  const argsStr = trimmed.substring(openIdx + 1, closeIdx)
-  const args = splitArgs(argsStr)
-  if (preserveTrailingArgument && /,\s*$/.test(argsStr)) args.push('')
-  return { name, args }
-}
-
-function splitArgs(s: string): string[] {
-  const args: string[] = []
-  let cur = ''
-  let depth = 0
-  let inStr = false
-  let strCh = ''
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i]
-    if (inStr) {
-      if ((strCh === '"' && ch === '"') || (strCh === '“' && ch === '”')) inStr = false
-      cur += ch
-      continue
-    }
-    if (ch === '"' || ch === '“') { inStr = true; strCh = ch; cur += ch; continue }
-    if (ch === '(' || ch === '（') { depth++; cur += ch; continue }
-    if (ch === ')' || ch === '）') { depth--; cur += ch; continue }
-    if (ch === ',' && depth === 0) { args.push(cur.trim()); cur = ''; continue }
-    cur += ch
-  }
-  if (cur.trim()) args.push(cur.trim())
-  return args
 }

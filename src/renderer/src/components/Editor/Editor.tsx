@@ -24,6 +24,7 @@ import { buildCompletionCatalog } from './editorCompletionCatalogUtils'
 import VisualDesigner, { type DesignForm, type DesignControl, type SelectionTarget, type LibWindowUnit, type LibUnitEvent } from './VisualDesigner'
 import { eycToInternalFormat, eycToYiFormat, sanitizePastedTextForCurrent, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted } from './eycFormat'
 import { parseLines } from './eycBlocks'
+import { canEditAsTable, parseSourceVersion } from '../../../../shared/languageVersion'
 import { parseColorLiteralToColorref } from '../../../../shared/colorNames'
 import { buildMultiLinePasteResult } from './editorPasteUtils'
 import { EYC_LONG_TEXT_PLACEHOLDER_RE } from './useEditorInteractionHandlers'
@@ -339,7 +340,7 @@ export interface EditorHandle {
   clearAllTabs: () => void
   hasModifiedTabs: () => boolean
   editorAction: (action: string) => void
-  getEditorFiles: () => Record<string, string>
+  getEditorFiles: (projectOnly?: boolean) => Record<string, string>
   sweepProjectDiagnostics: () => Promise<Array<{ file: string; problems: EditorDiagnosticsProblem[] }>>
   openFile: (tab: EditorTab) => void
   upsertFile: (tab: EditorTab) => void
@@ -511,6 +512,15 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     floating.get(pluginPage.id)?.popup.focus()
   }, [floating])
   const monacoEditors = useRef(new Map<string, editor.IStandaloneCodeEditor>())
+  // 标签切换会卸载编辑器，保留文档模型才能在返回后撤销版本修改。
+  const sourceModels = useRef(new Map<string, editor.ITextModel>())
+  useEffect(() => {
+    const models = sourceModels.current
+    return () => {
+      for (const model of models.values()) model.dispose()
+      models.clear()
+    }
+  }, [])
   // 防抖版 tabs：项目元数据收集（全局变量/常量/数据类型/DLL命令/类）依赖它而非 tabs，
   // 避免每次按键都重跑 5 遍全文解析 + readDir + 逐个 readFile（这些声明不随普通代码行输入变化）。
   const [debouncedTabs, setDebouncedTabs] = useState<EditorTab[]>([])
@@ -533,6 +543,16 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   const [tabContextMenu, setTabContextMenu] = useState<{ x: number; y: number; tabId: string | null } | null>(null)
   const [eycFallbackTabs, setEycFallbackTabs] = useState<Record<string, true>>({})
   const [eycEditorModeTabs, setEycEditorModeTabs] = useState<Record<string, EycEditorMode>>({})
+  useEffect(() => {
+    for (const [id, model] of sourceModels.current) {
+      if (model.isAttachedToEditor()) continue
+      const tab = tabs.find(candidate => candidate.id === id)
+      if (tab && (eycEditorModeTabs[id] === 'text' || !canEditAsTable(tab.value))
+        && model.getValue() === eycToYiFormat(tab.value)) continue
+      model.dispose()
+      sourceModels.current.delete(id)
+    }
+  }, [tabs, eycEditorModeTabs])
   // 「打开方式」：标签页 → 用户选的编辑器 ID（插件网页编辑器，或窗口文件改用文本编辑器）
   const [editorChoiceTabs, setEditorChoiceTabs] = useState<Record<string, string>>({})
   // 编辑器崩溃回退（设计稿 §6.3）：标签页 → 出错的编辑器与原因；出错后改用文本编辑器打开
@@ -1449,6 +1469,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       const activeIsEycSource = !!active && isEycSourceLanguage(active.language)
       const activeIsTableMode = !!active && activeIsEycSource
         && (eycEditorModeTabs[active.id] || 'table') === 'table'
+        && canEditAsTable(active.value)
         && !eycFallbackTabs[active.id]
 
       // 撤销/重做：表格代码编辑器与可视化设计器统一走全局栈（Monaco 文本模式仍用自身 undo）
@@ -1485,10 +1506,13 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
         case 'replace': ed.trigger('menu', 'editor.action.startFindReplaceAction', null); break
       }
     },
-    getEditorFiles: () => {
+    getEditorFiles: (projectOnly = false) => {
       const files: Record<string, string> = {}
       for (const t of tabs) {
-        const fileName = t.filePath?.replace(/^.*[\\/]/, '') || t.label
+        if (projectOnly && projectDir && !isFileInProjectDir(t.filePath, projectDir)) continue
+        const fileName = projectOnly && projectDir && t.filePath
+          ? t.filePath.slice(projectDir.replace(/[\\/]+$/, '').length + 1).replace(/\\/g, '/')
+          : t.filePath?.replace(/^.*[\\/]/, '') || t.label
         if (t.language === 'efw' && t.formData) {
           files[fileName] = JSON.stringify(t.formData, null, 2)
         } else if (t.language === 'eyc' || t.language === 'egv' || t.language === 'ecs' || t.language === 'edt' || t.language === 'ell' || t.language === 'erc') {
@@ -1515,19 +1539,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
         const rawCmds = await window.api.library.getAllCommands(targetPlatform).catch(() => [])
         const { independentItems } = buildCompletionCatalog(rawCmds || [])
 
-        const tabByName = new Map<string, EditorTab>()
-        for (const t of tabs) {
-          const base = ((t.filePath?.split(/[\\/]/).pop()) || t.label || '').toLowerCase()
-          if (base && !tabByName.has(base)) tabByName.set(base, t)
-        }
+        const openTabs = new Map(tabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab]))
         const readDiskText = async (fileName: string): Promise<string> =>
           (await window.api?.project?.readFile(joinPathByBaseDir(projectDir, fileName))) || ''
-        const openSources = new Map(tabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab.value]))
 
         const forms: Array<{ sourceFile: string; controls: SweepWindowControl[] }> = []
         for (const f of eppInfo.files) {
           if (f.type !== 'EFW') continue
-          const tab = tabByName.get(f.fileName.toLowerCase())
+          const tab = openTabs.get(sourcePathKey(projectSourcePath(projectDir, f.fileName)))
           let fd = tab?.formData || null
           if (!fd) {
             try { fd = JSON.parse(await readDiskText(f.fileName)) as typeof fd } catch { fd = null }
@@ -1553,7 +1572,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
           .filter(f => ['EYC', 'ECC', 'EGV', 'ECS', 'EDT', 'ELL'].includes(f.type))
           .map(async f => {
             const filePath = projectSourcePath(projectDir, f.fileName)
-            const text = openSources.get(sourcePathKey(filePath)) ?? eycToInternalFormat(await readDiskText(f.fileName))
+            const text = openTabs.get(sourcePathKey(filePath))?.value ?? eycToInternalFormat(await readDiskText(f.fileName))
             return { fileName: f.fileName, filePath, text }
           }))
         const { subprograms } = collectProjectCallables(sources.filter(source => /\.(eyc|ecc)$/i.test(source.filePath)))
@@ -1640,11 +1659,25 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       eycEditorRef.current?.insertConstant()
     },
     navigateToLine: (line: number) => {
-      eycEditorRef.current?.navigateToLine(line)
+      const editor = editorRef.current
+      if (editor) {
+        editor.setPosition({ lineNumber: line, column: 1 })
+        editor.revealLineInCenter(line)
+        editor.focus()
+      } else eycEditorRef.current?.navigateToLine(line)
     },
     navigateToSubprogram: (subName: string, fallbackLine?: number) => {
       const active = tabs.find(t => t.id === activeTabId)
       const activeIsSource = !!active && isEycSourceLanguage(active.language)
+      if (active && activeIsSource && !canEditAsTable(active.value)) {
+        const index = parseLines(active.value).findIndex(line => line.type === 'sub' && line.fields[0] === subName)
+        const lineNumber = index >= 0 ? index + 1 : fallbackLine
+        if (lineNumber) {
+          editorRef.current?.setPosition({ lineNumber, column: 1 })
+          editorRef.current?.revealLineInCenter(lineNumber)
+        }
+        return
+      }
       const activeMode: EycEditorMode = active ? (eycEditorModeTabs[active.id] || 'table') : 'table'
       const fallbackTextMode = !!(active && eycFallbackTabs[active.id])
       const useTextMode = activeMode === 'text' || fallbackTextMode
@@ -1980,6 +2013,10 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     if (!pendingNavigateRef.current) return
     const activeT = tabs.find(t => t.id === activeTabId)
     if (!activeT || activeT.language !== 'eyc') return
+    if (!canEditAsTable(activeT.value)) {
+      pendingNavigateRef.current = null
+      return
+    }
 
     const tabMode: EycEditorMode = eycEditorModeTabs[activeT.id] || 'table'
     const fallbackTextMode = !!eycFallbackTabs[activeT.id]
@@ -2072,7 +2109,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     && !activeTabFallbackTextMode
   )
   // 表格编辑器插件不可用时，易语言源码一律用文本编辑器打开
-  const activeTabUseTextMode = !eycTableAvailable
+  const versionProblem = useMemo(() => activeTab && isEycSourceLanguage(activeTab.language)
+    ? parseSourceVersion(activeTab.value).diagnostics[0] : undefined, [activeTab])
+  const activeTabUseTextMode = !eycTableAvailable || !!versionProblem
     || ((activeTabEycMode === 'text' || activeTabFallbackTextMode) && !activeTabForceTableForPendingNavigation)
   // 只有文本模式才需要转换格式：表格模式下每次按键都整篇转换是输入延迟的热点之一
   const activeTabTextModeValue = useMemo(() => {
@@ -2449,6 +2488,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   const contextMenuTabMode: EycEditorMode = contextMenuTab ? (eycEditorModeTabs[contextMenuTab.id] || 'table') : 'table'
   const contextMenuTabFallbackTextMode = !!(contextMenuTab && eycFallbackTabs[contextMenuTab.id])
   const contextMenuTabUseTextMode = contextMenuTabMode === 'text' || contextMenuTabFallbackTextMode
+    || !!(contextMenuTab && contextMenuTabIsEyc && !canEditAsTable(contextMenuTab.value))
 
   // 「打开方式」选择编辑器：易语言源码的表格 / 文本仍走原有的模式切换，其它记在 editorChoiceTabs
   const chooseEditorForTab = useCallback((tabId: string, language: string, entry: EditorEntry) => {
@@ -2519,7 +2559,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     const picked = activeTab ? pickEditor(activeTab.language, editorEntries, activeEditorChoice) : null
     const activeWebEditor = picked?.ui.type === 'web' ? picked : null
     const activeTabFallbackTextMode = !!activeTab && !!eycFallbackTabs[activeTab.id]
-    const textMode = focused ? activeTabUseTextMode : !eycTableAvailable || activeTabFallbackTextMode || (activeTab && eycEditorModeTabs[activeTab.id] === 'text')
+    const problem = focused ? versionProblem : activeTab && isEycSourceLanguage(activeTab.language)
+      ? parseSourceVersion(activeTab.value).diagnostics[0] : undefined
+    const textMode = focused ? activeTabUseTextMode : !eycTableAvailable || !!problem || activeTabFallbackTextMode || (activeTab && eycEditorModeTabs[activeTab.id] === 'text')
     return (
       <div className="editor-content" key={activeTab?.id} onPointerDownCapture={() => { if (activeTab && !focused) setActiveTabId(activeTab.id) }} onPasteCapture={focused ? handleEditorContentPasteCapture : undefined}>
         {!activeTab ? (
@@ -2573,7 +2615,12 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
         ) : isEycSourceLanguage(activeTab.language) ? (
           textMode ? (
             <div className="editor-eyc-textmode-shell">
-              {activeTabFallbackTextMode && (
+              {problem && (
+                <div className="editor-eyc-fallback-banner" role="alert">
+                  <span className="editor-eyc-fallback-text">第 {problem.line} 行第 {problem.column} 列，{problem.message}</span>
+                </div>
+              )}
+              {!problem && activeTabFallbackTextMode && (
                 <div className="editor-eyc-fallback-banner" role="alert">
                   <span className="editor-eyc-fallback-text">表格模式异常，已临时切换到文本模式</span>
                   <button
@@ -2595,11 +2642,17 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
                 <SourceTextEditor
                   base={activeTab.aiDiffBase}
                   key={activeTab.id}
+                  path={'ycide-source:///' + encodeURIComponent(activeTab.id)}
+                  keepCurrentModel
                   language="eyc"
                   value={focused ? activeTabTextModeValue : eycToYiFormat(activeTab.value)}
                   theme={monacoThemeId}
                   onChange={value => { if (value !== undefined) updateText(activeTab.id, eycToInternalFormat(value)) }}
-                  onMount={mountEditor(activeTab.id)}
+                  onMount={(instance, monaco) => {
+                    const model = instance.getModel()
+                    if (model) sourceModels.current.set(activeTab.id, model)
+                    mountEditor(activeTab.id)(instance, monaco)
+                  }}
                   beforeMount={(monaco) => {
                     registerEycLanguage(monaco)
                     registerEditorThemes(monaco, themeTokenValues)

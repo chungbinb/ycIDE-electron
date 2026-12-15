@@ -28,8 +28,9 @@ function createDiagnosticsWorker(): Worker | null {
   }
 }
 
+const NO_PROBLEMS: EditorDiagnosticsProblem[] = []
+
 export function useEditorDiagnosticsProblems(input: DiagnosticsWorkerInput): EditorDiagnosticsProblem[] {
-  const [problems, setProblems] = useState<EditorDiagnosticsProblem[]>([])
   const workerRef = useRef<Worker | null>(null)
   const requestIdRef = useRef(0)
 
@@ -45,20 +46,12 @@ export function useEditorDiagnosticsProblems(input: DiagnosticsWorkerInput): Edi
     }
   }, [input.text, input.hasCommandCatalog, input.validCommandNames, input.allKnownVarNames, input.reservedNameSet, input.commandSignatures, input.controlPropTypes])
 
+  const [result, setResult] = useState<{ input: typeof normalized; problems: EditorDiagnosticsProblem[] }>()
   useEffect(() => {
     const worker = createDiagnosticsWorker()
     workerRef.current = worker
     if (!worker) return
-
-    const onMessage = (event: MessageEvent<EditorDiagnosticsResponse>): void => {
-      const message = event.data
-      if (!message || message.id !== requestIdRef.current) return
-      setProblems(message.problems || [])
-    }
-
-    worker.addEventListener('message', onMessage)
     return () => {
-      worker.removeEventListener('message', onMessage)
       worker.terminate()
       workerRef.current = null
     }
@@ -69,22 +62,19 @@ export function useEditorDiagnosticsProblems(input: DiagnosticsWorkerInput): Edi
     const worker = workerRef.current
 
     if (!worker) {
-      setProblems(buildEditorDiagnosticsProblems(normalized))
+      setResult({ input: normalized, problems: buildEditorDiagnosticsProblems(normalized) })
       return
     }
 
-    const payload: EditorDiagnosticsRequest = {
-      id,
-      text: normalized.text,
-      hasCommandCatalog: normalized.hasCommandCatalog,
-      validCommandNames: normalized.validCommandNames,
-      allKnownVarNames: normalized.allKnownVarNames,
-      reservedNames: normalized.reservedNames,
-      commandSignatures: normalized.commandSignatures,
-      controlPropTypes: normalized.controlPropTypes,
+    const onMessage = (event: MessageEvent<EditorDiagnosticsResponse>): void => {
+      const message = event.data
+      if (message?.id === id) setResult({ input: normalized, problems: message.problems })
     }
+    const payload: EditorDiagnosticsRequest = { id, ...normalized }
+    worker.addEventListener('message', onMessage)
     worker.postMessage(payload)
+    return () => worker.removeEventListener('message', onMessage)
   }, [normalized])
 
-  return problems
+  return result?.input === normalized ? result.problems : NO_PROBLEMS
 }

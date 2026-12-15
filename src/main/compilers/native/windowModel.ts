@@ -1,6 +1,7 @@
 import { parseFontSpec } from '../../../shared/fontSpec'
 import { basename } from 'node:path'
 import type { NativeWindow } from './ir'
+import { NativeDiagnosticError } from './diagnostic'
 
 const controlClasses = new Map<string, NativeWindow['controls'][number]['className']>([
   ['按钮', 'BUTTON'], ['Button', 'BUTTON'],
@@ -23,7 +24,7 @@ function coordinate(value: unknown, fallback: number, min = 0): number {
 }
 
 export function readNativeWindow(fileName: string, source: string): NativeWindow {
-  const fail = (message: string): never => { throw new Error(`${fileName}：${message}`) }
+  const fail = (message: string): never => { throw new NativeDiagnosticError({ code: 'window.invalid', file: fileName, message }) }
   let form: Record<string, unknown>
   try {
     form = record(JSON.parse(source.replace(/^\uFEFF/, '')))
@@ -61,6 +62,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       font: parseFontSpec(settings['字体']) ?? undefined,
       align: Number(settings['横向对齐方式'] ?? 0),
       disabled: control.enabled === false || settings['禁止'] === true,
+      multiline: className === 'EDIT' && settings['是否允许多行'] === true,
     }
   })
   return {

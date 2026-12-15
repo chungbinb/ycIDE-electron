@@ -1,0 +1,9 @@
+# YiCode Project File
+Version=1
+ProjectName=标量调用
+OutputType=WindowsConsole
+Platform=windows
+Compiler=ycide.native
+
+File=EYC|启动.eyc|1
+File=EYC|运算.eyc|0

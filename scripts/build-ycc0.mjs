@@ -1,0 +1,47 @@
+import { build, version as esbuildVersion } from 'esbuild'
+import { isBuiltin } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const directory = resolve(root, 'out/ycc0')
+const options = {
+  absWorkingDir: root,
+  entryPoints: ['src/main/compilers/native/cli.ts'],
+  platform: 'node', target: 'node22', format: 'cjs', charset: 'utf8',
+  bundle: true, write: false, metafile: true,
+  banner: { js: '#!/usr/bin/env node' },
+}
+const artifact = await build(options)
+for (const output of Object.values(artifact.metafile.outputs)) {
+  for (const dependency of output.imports) {
+    if (!isBuiltin(dependency.path)) throw new Error('ycc0 存在外部依赖 ' + dependency.path)
+  }
+}
+const inputs = Object.keys(artifact.metafile.inputs).sort()
+if (inputs.some(path => path.includes('node_modules/') || path === 'src/main/compiler.ts')) {
+  throw new Error('ycc0 不应打包 IDE 或旧编译器的运行时依赖')
+}
+const bytes = artifact.outputFiles[0].contents
+const sha256 = createHash('sha256').update(bytes).digest('hex')
+const sourceHash = createHash('sha256')
+const buildInputs = ['scripts/build-ycc0.mjs', 'package-lock.json']
+for (const path of [...inputs, ...buildInputs]) {
+  sourceHash.update(path + '\0').update(readFileSync(resolve(root, path))).update('\0')
+}
+let revision
+try {
+  revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+} catch {
+  revision = null
+}
+mkdirSync(directory, { recursive: true })
+writeFileSync(resolve(directory, 'ycc0.cjs'), bytes, { mode: 0o755 })
+writeFileSync(resolve(directory, 'build.json'), JSON.stringify({
+  stage: 0, baseRevision: revision, sourceSha256: sourceHash.digest('hex'),
+  node: process.version, esbuild: esbuildVersion, target: 'windows-x64', sha256, inputs, buildInputs,
+  bundle: { platform: options.platform, target: options.target, format: options.format, charset: options.charset },
+}, null, 2) + '\n')
