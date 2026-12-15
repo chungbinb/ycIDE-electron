@@ -1,0 +1,118 @@
+{
+  "version": "1.0",
+  "library": "iext",
+  "constants": [
+    {
+      "name": "凹入",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "无边框",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "凸出",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "普通按钮",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "多选按钮",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "单选按钮",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "下拉按钮",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "分隔条",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "选中",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "按下",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "禁止",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "隐藏",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "变灰",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "左对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "中间对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "右对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    }
+  ]
+}

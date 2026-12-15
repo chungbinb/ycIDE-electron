@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "系统音量",
+      "englishName": "SysVolume",
+      "description": "本对象提供对控制Windows系统音量的支持",
+      "properties": [],
+      "events": [
+        {
+          "name": "音量改变",
+          "description": "当前对象所控制的音量被改变后触发此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "静音改变",
+          "description": "当前对象所控制的静音被改变后触发此事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "录音",
+      "englishName": "WaveRecord",
+      "description": "本对象提供对Wave格式录音的支持",
+      "properties": [],
+      "events": []
+    },
+    {
+      "name": "MIDI演奏",
+      "englishName": "MIDIPlay",
+      "description": "本对象提供对MIDI演奏的基本支持",
+      "properties": [],
+      "events": []
+    },
+    {
+      "name": "录音音波",
+      "englishName": "WaveInForm",
+      "description": "本对象提供对获取录音音波的支持",
+      "properties": [],
+      "events": []
+    },
+    {
+      "name": "CD播放",
+      "englishName": "CDPlay",
+      "description": "本对象提供对CD播放的支持。注意：本对象是架构在Windows MCI基础之上的，本对象提供了\"取别名\"方法，您可以通过该方法所得的文本，通过Windows API mciSendString等命令和本对象一起控制MCI播放",
+      "properties": [],
+      "events": []
+    },
+    {
+      "name": "媒体播放",
+      "englishName": "MediaPlay",
+      "description": "本对象提供对媒体播放的支持，注意：本对象是架构在Windows MCI基础之上的，本对象提供了\"取别名\"方法，您可以通过该方法所得的文本，通过Windows API mciSendString等命令和本对象一起控制MCI播放。如果有媒体文件不能播放，请安装相应解码器",
+      "properties": [],
+      "events": []
+    },
+    {
+      "name": "音频转换",
+      "englishName": "AudioConvert",
+      "description": "本对象提供了对音频格式转换的支持。目前支持wav到mp3，mp3到wav以及wav到其他支持格式的转换。部分功能需要DirectX支持，转换的成功与否依赖于您Windows系统中关于音频的编码器和解码器。",
+      "properties": [],
+      "events": []
+    }
+  ]
+}

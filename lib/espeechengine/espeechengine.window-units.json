@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "语音识别",
+      "englishName": "ESpeechReco",
+      "description": "该控件提供语音识别功能",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "识别到语音",
+          "description": "在外部发出一段语音后,如果系统识别到当前的语音,则触发该事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "识别文本",
+              "description": "参数值指示当前识别系统识别到的文本",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

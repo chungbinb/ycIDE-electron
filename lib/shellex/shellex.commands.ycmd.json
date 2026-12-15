@@ -1,0 +1,343 @@
+{
+  "contractVersion": "1.0",
+  "library": "shellex",
+  "libraryDisplayName": "扩展功能支持库一（仅接口）",
+  "libraryVersion": "3.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "shellex.AddTooltip",
+      "commandIndex": 0,
+      "displayName": "添加提示",
+      "summary": "创建一个提示标签。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "控件句柄",
+          "type": "整数型",
+          "description": "需要添加提示标签的控件的句柄。",
+          "optional": false
+        },
+        {
+          "name": "提示文本",
+          "type": "通用型",
+          "description": "提示标签上显示的文字，如果要显示多行，请加上#换行符。",
+          "optional": false
+        },
+        {
+          "name": "是否为气泡型",
+          "type": "逻辑型",
+          "description": "comctl32.dll版本必须≥v5.8，以第一次调用为准，因为所有提示都相同，不能分开定义。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "提示工具位置",
+          "type": "逻辑型",
+          "description": "为真表示总显示在控件的中下方，为假表示跟随鼠标。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shellex.DelTooltip",
+      "commandIndex": 1,
+      "displayName": "删除提示",
+      "summary": "删除一个控件的提示标签。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "控件句柄",
+          "type": "整数型",
+          "description": "需要删除提示标签的控件的句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipText",
+      "commandIndex": 2,
+      "displayName": "置提示文本",
+      "summary": "设置指定控件的提示文本。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "控件句柄",
+          "type": "整数型",
+          "description": "需要修改提示标签的控件的句柄。",
+          "optional": false
+        },
+        {
+          "name": "提示文本",
+          "type": "通用型",
+          "description": "新的提示标签的文本。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipBColor",
+      "commandIndex": 3,
+      "displayName": "置提示底色",
+      "summary": "设置所有控件的提示标签的背景颜色。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "背景底色",
+          "type": "整数型",
+          "description": "新的提示标签的背景颜色，-1表示系统背景颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipTColor",
+      "commandIndex": 4,
+      "displayName": "置提示文本色",
+      "summary": "设置所有控件的提示标签的文本颜色。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "新的提示标签的文本颜色，-1表示系统文本颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipTime",
+      "commandIndex": 5,
+      "displayName": "置提示时间",
+      "summary": "设置所有控件的提示标签的显示时间。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "显示时间",
+          "type": "整数型",
+          "description": "提示标签的显示时间，-1表示一直显示。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipIcon",
+      "commandIndex": 6,
+      "displayName": "置提示图标",
+      "summary": "设置所有控件的提示标签的显示图标。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "图标类型",
+          "type": "整数型",
+          "description": "提示标签的图标类型，0:无图标,1:信息,2:警告,3:错误",
+          "optional": false
+        },
+        {
+          "name": "图标标题文本",
+          "type": "通用型",
+          "description": "提示标签的图标标题文本，如果为空文本，则表示无图标。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "shellex.SetTooltipFont",
+      "commandIndex": 7,
+      "displayName": "置提示字体",
+      "summary": "设置所有控件的提示标签的字体。",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "需要修改提示标签的窗口句柄。",
+          "optional": false
+        },
+        {
+          "name": "提示字体",
+          "type": "字体",
+          "description": "需要设置的提示字体，注意角度属性无效。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shellex.DragFiles",
+      "commandIndex": 8,
+      "displayName": "设置文件拖放",
+      "summary": "将组件设置成拖放状态",
+      "category": "拖放功能",
+      "params": [
+        {
+          "name": "标签句柄",
+          "type": "整数型",
+          "description": "使用标签的反馈事件来操作拖放后的功能，标签反馈事件传递过来的参数中参数一为拖放的控件句柄，参数二第一次为拖放的文件个数，而后为拖放的文件名",
+          "optional": false
+        },
+        {
+          "name": "控件句柄",
+          "type": "整数型",
+          "description": "需要设置成拖放状态的组件的句柄",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shellex.DragTree",
+      "commandIndex": 9,
+      "displayName": "设置树型框拖放",
+      "summary": "将组件设置拖放",
+      "category": "拖放功能",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "树型框父窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "树型框句柄",
+          "type": "整数型",
+          "description": "需要设置成拖放状态的树型框的句柄",
+          "optional": false
+        },
+        {
+          "name": "标签句柄",
+          "type": "整数型",
+          "description": "使用标签的反馈事件来操作拖放后的功能，标签反馈事件传递过来的参数中参数一为拖放的控件句柄，参数二第一次为拖放的文件个数，而后为拖放的文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shellex.RegHotKey",
+      "commandIndex": 10,
+      "displayName": "注册热键",
+      "summary": "注册系统热键，返回一个热键标识，失败返回0。",
+      "category": "热键功能",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "标签句柄",
+          "type": "整数型",
+          "description": "使用标签的反馈事件来接受热键，反馈事件中的第一个参数为热键标识，第二个参数无效",
+          "optional": false
+        },
+        {
+          "name": "功能键",
+          "type": "整数型",
+          "description": "可以为：0-无功能键；1-CTRL键状态；2-SHIFT键状态；4-ALT键状态或各键状态值之和",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "主热键",
+          "type": "整数型",
+          "description": "键代码，可以使用易语言中的键代码常量",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "shellex.UnRegHotKey",
+      "commandIndex": 11,
+      "displayName": "撤销热键",
+      "summary": "撤销所注册的系统热键",
+      "category": "热键功能",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "热键标识",
+          "type": "整数型",
+          "description": "注册热键时所返回的热键标识",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shellex.GetAddr",
+      "commandIndex": 12,
+      "displayName": "取指针地址",
+      "summary": "返回一个结构的指针地址。",
+      "category": "系统功能",
+      "params": [
+        {
+          "name": "参数",
+          "type": "通用型",
+          "description": "要取得地址的一个参数",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "shellex.CallPtr",
+      "commandIndex": 13,
+      "displayName": "执行子程序",
+      "summary": "执行一个易语言的子程序。",
+      "category": "系统功能",
+      "params": [
+        {
+          "name": "指针地址",
+          "type": "子程序指针",
+          "description": "指针的地址",
+          "optional": false
+        },
+        {
+          "name": "参数",
+          "type": "通用型",
+          "description": "参数",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "shellex.SetDelayDisplay",
+      "commandIndex": 14,
+      "displayName": "置提示延迟",
+      "summary": "设置提示框延迟显示的时间 也是就鼠标放上去多长时间显示 ",
+      "category": "提示工具",
+      "params": [
+        {
+          "name": "延迟时间",
+          "type": "整数型",
+          "description": "欲显示时鼠标需悬停的时间",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

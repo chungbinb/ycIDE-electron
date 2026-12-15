@@ -1,0 +1,340 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "数码设备",
+      "englishName": "TwainControl",
+      "description": "实现了对数码设备(静态图像)的控制",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "来源总数",
+          "englishName": "SourceCount",
+          "description": "返回系统中可用的来源的总数。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "来源名称",
+          "englishName": "SourceName",
+          "description": "返回当前来源的名称。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "当前来源",
+          "englishName": "SourceNo",
+          "description": "设置或返回当前的来源。取值范围从1开始到“来源总数”属性所指定的数值",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "错误信息",
+          "englishName": "ErrorText",
+          "description": "返回最后一条错误信息。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "像素类型",
+          "englishName": "PixelType",
+          "description": "设置或返回像素类型,可以为“像素类型”数据类型中的常量",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "横向分辨率",
+          "englishName": "ResulotionX",
+          "description": "设置或返回横向分辨率（dpi）。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图像顶边",
+          "englishName": "ImageTop",
+          "description": "设置或返回图像顶边，单位为英寸。",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图像底边",
+          "englishName": "ImageBottom",
+          "description": "设置或返回图像底边，单位为英寸。",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图像左边",
+          "englishName": "ImageLeft",
+          "description": "设置或返回图像左边，单位为英寸。",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图像右边",
+          "englishName": "ImageRight",
+          "description": "设置或返回图像右边，单位为英寸。",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "纵向分辨率",
+          "englishName": "ResulotionY",
+          "description": "设置或返回纵向分辨率（dpi）。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "图片传送完毕",
+          "description": "当图片传送完毕时触发此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图片",
+              "description": "参数值表示本图片的数据",
+              "isByRef": false,
+              "dataType": "字节集"
+            },
+            {
+              "name": "图片宽度",
+              "description": "参数值表示本图片的宽度",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "图片高度",
+              "description": "参数值表示本图片的高度",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "视频设备",
+      "englishName": "capControl",
+      "description": "实现了对数码设备(动态图像)的控制",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "来源总数",
+          "englishName": "SourceCount",
+          "description": "返回系统中可用的来源的总数。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "来源名称",
+          "englishName": "SourceName",
+          "description": "返回当前来源的名称。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "当前来源",
+          "englishName": "SourceNo",
+          "description": "设置或返回当前的来源。取值范围从1开始到“来源总数”属性所指定的数值",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "错误信息",
+          "englishName": "ErrorText",
+          "description": "返回最后一条错误信息。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "收到一帧数据后",
+          "description": "当收到一帧数据后触发此事件。此事件只有在捕获状态下才触发。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图片",
+              "description": "参数值表示这一帧的数据(位图格式)",
+              "isByRef": false,
+              "dataType": "字节集"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "guid": "7B68736E818E41c5A28B0AE4D43C128C",
+  "description": "本库用来压缩/解压缩文件，目前支持.zip格式。本库可以解压缩用WINZIP或者WINRAR等压缩软件生成的.zip文件,同时用本库压缩的.zip文件也可以被其他压缩软件使用",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "ZIP压缩",
+      "englishName": "ZIP",
+      "description": "本数据类型支持ZIP格式的文件压缩/解压缩",
+      "isWindowUnit": true,
+      "nativeType": "yczip::Archive"
+    }
+  ]
+}

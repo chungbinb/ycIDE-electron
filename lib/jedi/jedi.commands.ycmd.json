@@ -1,0 +1,144 @@
+{
+  "contractVersion": "1.0",
+  "library": "jedi",
+  "libraryDisplayName": "jedi（仅接口）",
+  "libraryVersion": "1.0.2",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "jedi.Start",
+      "commandIndex": 0,
+      "displayName": "开始",
+      "summary": "开始处理鼠标手势。当在本组件上按下鼠标左键时，会自动调用本方法",
+      "category": "鼠标手势框",
+      "ownerTypeName": "鼠标手势框",
+      "params": [
+        {
+          "name": "鼠标横向位置",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "鼠标纵向位置",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "jedi.End",
+      "commandIndex": 1,
+      "displayName": "结束",
+      "summary": "鼠标手势结束。在本组件上放开鼠标左键时，会自动调用本方法",
+      "category": "鼠标手势框",
+      "ownerTypeName": "鼠标手势框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "jedi.Trail",
+      "commandIndex": 2,
+      "displayName": "跟踪",
+      "summary": "在“开始”和“结束”之间调用本方法（一般多次调用）来报告鼠标位置。在本组件上按下鼠标左键后移动鼠标位置，会自动调用本方法",
+      "category": "鼠标手势框",
+      "ownerTypeName": "鼠标手势框",
+      "params": [
+        {
+          "name": "鼠标横向位置",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "鼠标纵向位置",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "jedi.DoClick",
+      "commandIndex": 3,
+      "displayName": "按下",
+      "summary": "",
+      "category": "文件名编辑框",
+      "ownerTypeName": "文件名编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "jedi.DoClick_4",
+      "commandIndex": 4,
+      "displayName": "按下",
+      "summary": "",
+      "category": "目录编辑框",
+      "ownerTypeName": "目录编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "jedi.LoadFromFile",
+      "commandIndex": 5,
+      "displayName": "载入文件",
+      "summary": "将指定文件的内容作为提示内容",
+      "category": "每日一贴",
+      "ownerTypeName": "每日一贴",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "路径加文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "jedi.SaveToFile",
+      "commandIndex": 6,
+      "displayName": "存入文件",
+      "summary": "将提示内容保存到指定文件中",
+      "category": "每日一贴",
+      "ownerTypeName": "每日一贴",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "路径加文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "jedi.Execute",
+      "commandIndex": 7,
+      "displayName": "打开",
+      "summary": "启动提示窗口",
+      "category": "每日一贴",
+      "ownerTypeName": "每日一贴",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "jedi.DoClick_8",
+      "commandIndex": 8,
+      "displayName": "按下",
+      "summary": "",
+      "category": "带按钮编辑框",
+      "ownerTypeName": "带按钮编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "_启动窗口",
+  "title": "ycUI 自绘按钮",
+  "width": 380,
+  "height": 160,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl1", "libraryId": "ycui", "typeId": "ycButton",
+      "type": "ycUI按钮", "name": "样式按钮", "text": "切换到灰色直角",
+      "left": 24, "top": 35, "width": 184, "height": 42,
+      "visible": true, "enabled": true,
+      "properties": { "圆角半径": 12, "主色模式": true }
+    },
+    {
+      "id": "ctrl2", "libraryId": "ycui", "typeId": "ycButton",
+      "type": "ycUI按钮", "name": "关闭按钮", "text": "关闭",
+      "left": 224, "top": 35, "width": 112, "height": 42,
+      "visible": true, "enabled": true,
+      "properties": { "圆角半径": 4, "主色模式": false }
+    }
+  ]
+}

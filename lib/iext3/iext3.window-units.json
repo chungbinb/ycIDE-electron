@@ -1,0 +1,994 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "卷帘式菜单",
+      "englishName": "OutlookBar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目",
+          "englishName": "Items",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目图标图片组",
+          "englishName": "BigImageList",
+          "description": "当“排列方式”属性为“0.图标方式”时项目使用的图标",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目列表图片组",
+          "englishName": "SmallImageList",
+          "description": "当“排列方式”属性为“1.列表方式”时项目使用的图标",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "排列方式",
+          "englishName": "RangeStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "图标方式",
+            "列表方式"
+          ]
+        },
+        {
+          "name": "现行选中菜单",
+          "englishName": "FolderIndex",
+          "description": "序号从0开始。如果没有现行选中菜单，该属性值为-1。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行选中项目",
+          "englishName": "ItemIndex",
+          "description": "序号从0开始。如果没有现行选中项目，该属性值为-1。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单底色",
+          "englishName": "FolderBgColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单下按色",
+          "englishName": "FolderBgDownColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单悬停色",
+          "englishName": "FolderBgHoverColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单选中色",
+          "englishName": "FolderSelBgColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单文本色",
+          "englishName": "FolderTextColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单下按文本色",
+          "englishName": "FolderTextDownColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单悬停文本色",
+          "englishName": "FolderTextHoverColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单选中文本色",
+          "englishName": "FolderSelTextColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目文本色",
+          "englishName": "ItemTextColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目悬停文本色",
+          "englishName": "ItemTextHoverColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目选中文本色",
+          "englishName": "ItemSelTextColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "亮边框色",
+          "englishName": "HilightBorder",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "暗边框色",
+          "englishName": "DarkBorder",
+          "description": "如果“平面”属性为“真”，使用该颜色作为边框色。",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单字体",
+          "englishName": "FolderFont",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目字体",
+          "englishName": "ItemFont",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单高度",
+          "englishName": "FolderHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单滚动速度",
+          "englishName": "FolderScrollSpeed",
+          "description": "值越大滚动越快，0表示没有滚动效果。此值如果不为0，必须大于菜单高度。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "平面",
+          "englishName": "FlatStyle",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "XP风格",
+          "englishName": "XPStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "蓝色XP风格",
+            "绿色XP风格",
+            "银色XP风格",
+            "自定义"
+          ]
+        },
+        {
+          "name": "闪烁选中项目",
+          "englishName": "IsFlashItem",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单图标图片组",
+          "englishName": "FolderIcon",
+          "description": "",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单背景图片组",
+          "englishName": "FolerBackImage",
+          "description": "",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示菜单文本",
+          "englishName": "IsShowTextOnImage",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示菜单图标",
+          "englishName": "IsShowIconOnImage",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "项目被选择",
+          "description": "当用户单击项目时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "项目索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "菜单被改变",
+          "description": "当菜单被改变时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "项目名称被改变",
+          "description": "当修改项目名称时产生本事件。返回假表示不允许修改，返回真或不返回值表示允许修改。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "项目文本",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "菜单名称被改变",
+          "description": "当修改菜单名称时产生本事件。返回假表示不允许修改，返回真或不返回值表示允许修改。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "菜单文本",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "项目被拖动",
+          "description": "当用户在菜单内部拖动项目时产生本事件。返回假表示不允许调整，返回真或不返回值表示允许调整。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "指定被拖动项目所在菜单",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "项目索引",
+              "description": "指定被拖动的项目",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "菜单被单击",
+          "description": "当用户单击菜单时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "菜单被右击",
+          "description": "当用户用鼠标右键单击菜单时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "项目被右击",
+          "description": "当用户用鼠标右键单击项目时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "项目索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "项目被双击",
+          "description": "当用户用鼠标左键双击项目时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "菜单索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "项目索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "高级选择夹",
+      "englishName": "PageControl",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头方向",
+          "englishName": "TabDirection",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "上",
+            "下",
+            "左",
+            "右"
+          ]
+        },
+        {
+          "name": "允许多行表头",
+          "englishName": "AllowMultiLines",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "当“字体”属性改变时，“子夹头高度”属性也将被自动调整。",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "子夹管理",
+          "englishName": "Items",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行子夹",
+          "englishName": "PageIndex",
+          "description": "本属性指定现行被选中子夹的索引，索引值从 0 开始。注：在设计时，此属性值用于指定程序启动后的初始选中子夹。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏表头",
+          "englishName": "HideTabs",
+          "description": "如果本属性为“真”，则不显示表头(子夹头)。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏自身",
+          "englishName": "HideMe",
+          "description": "如果本属性为“真”，则整个控件背景以“背景颜色”填充，基本上让用户感觉不到选择夹控件的存在。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "子夹头高度",
+          "englishName": "TabHeight",
+          "description": "如果“表头样式”属性为“1.梯形”，则此属性值为4的倍数时有最好的外观显示。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "界面风格",
+          "englishName": "UIStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "自定义风格",
+            "蓝色XP风格",
+            "绿色XP风格",
+            "银色XP风格"
+          ]
+        },
+        {
+          "name": "表头样式",
+          "englishName": "TabStyle",
+          "description": "仅当“界面风格”属性为“0.自定义风格”时有效",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "矩形",
+            "梯形"
+          ]
+        },
+        {
+          "name": "标题对齐方式",
+          "englishName": "CaptionAlign",
+          "description": "当表头在左右方向且属性“竖排子夹名称”为“真”时，本属性无效。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "居中",
+            "左对齐"
+          ]
+        },
+        {
+          "name": "图标图片组",
+          "englishName": "IconImageList",
+          "description": "指定显示于子夹头中的图标图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景图片组",
+          "englishName": "TabBackImageList",
+          "description": "指定显示于子夹头中的背景图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动按钮图片组",
+          "englishName": "ScrollButtonsImageList",
+          "description": "自动使用其中的前8个图片，依次作为“左按钮正常”“左按钮点燃”“左按钮按下”“左按钮禁止”“右按钮正常”“右按钮点燃”“右按钮按下”“右按钮禁止”时的背景图片。图片组中单个图片的宽度和高度最好相等且在10到20象素之间为宜。如果本属性为空，将使用默认的滚动按钮背景图片(13x13)。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头底色渐变",
+          "englishName": "GradientTabBackColor",
+          "description": "是否使用颜色渐变风格的表头。仅当“界面风格”属性为“0. 自定义风格”时有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "正常表头底色",
+          "englishName": "NomalTabBackColor",
+          "description": "子夹头未被选中也未被点燃时的背景颜色。仅当“界面风格”属性为“0. 自定义风格”时有效。",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃表头底色",
+          "englishName": "HoverTabBackColor",
+          "description": "子夹头被点燃(鼠标指向子夹头区域)时的背景颜色。仅当“界面风格”属性为“0. 自定义风格”时有效",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选中表头底色",
+          "englishName": "SelTabBackColor",
+          "description": "子夹头被选中时的背景颜色。仅当“界面风格”属性为“0. 自定义风格”时有效。",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "页面底色",
+          "englishName": "PageBackColor",
+          "description": "仅当“界面风格”属性为“0. 自定义风格”时有效。",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框颜色",
+          "englishName": "BordlineColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "正常标题颜色",
+          "englishName": "NomalCaptionColor",
+          "description": "子夹未被选中也未被点燃时的标题文本颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃标题颜色",
+          "englishName": "HoverCaptionColor",
+          "description": "子夹被点燃(鼠标指向子夹头区域)时的标题文本颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选中标题颜色",
+          "englishName": "SelCaptionColor",
+          "description": "子夹被选中时的标题文本颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "竖排子夹名称",
+          "englishName": "VerticalCaption",
+          "description": "是否使用类似于古籍中的竖排文本显示模式。本属性仅当表头在左右方向时有效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示隐藏子夹",
+          "englishName": "ShowHiddenPage",
+          "description": "指定“在运行模式下”是否显示“所有被隐藏的”子夹(头)。在设计模式下，为方便用户操作，始终显示被隐藏的子夹。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "启用禁止子夹",
+          "englishName": "EnableDisabledPage",
+          "description": "指定“在运行模式下”是否启用“所有被禁止的”子夹(头)。如果本属性为假，则运行模式下被禁止的子夹不响应鼠标单击事件。在设计模式下，为方便用户操作，始终启用被禁止的子夹。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "指定渐变起始色",
+          "englishName": "UseUserGradientColors",
+          "description": "仅当“界面风格”属性为“0. 自定义风格”且“表头底色渐变”属性为真时有效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "正常渐变起始色",
+          "englishName": "NormalGradientColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃渐变起始色",
+          "englishName": "HoverGradientColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选中渐变起始色",
+          "englishName": "SelGradientColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "页面区左边",
+          "englishName": "PageLeft",
+          "description": "相对组件自身窗口区域而言。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "页面区顶边",
+          "englishName": "PageTop",
+          "description": "相对组件自身窗口区域而言",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "页面区宽度",
+          "englishName": "PageWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "页面区高度",
+          "englishName": "PageHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "不点燃选中子夹",
+          "englishName": "NotHoverSelTab",
+          "description": "不点然当前被选中的子夹，即鼠标指向它时不改变其文本背景颜色或图片",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "子夹被改变",
+          "description": "当子夹被改变时产生本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "将改变子夹",
+          "description": "当将要改变子夹时产生本事件，注意此时还没有切换到新的子夹。事件参数“子夹索引”标识了将要被切换到的子夹。如果返回“假”表示不允许切换到新的子夹，返回“真”或不返回值表示允许切换。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "子夹索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "子夹头被单击",
+          "description": "当用户单击子夹头时产生本事件，注意此时还没有切换到新的子夹。事件参数“子夹索引”标识了被单击的子夹。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "子夹索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "子夹头被点燃",
+          "description": "当鼠标第一次移动到子夹头区域时产生本事件。事件参数“子夹索引”标识了被点燃的子夹。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "子夹索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "子夹头被右击",
+          "description": "当用户用鼠标右键单击子夹头时产生本事件。事件参数“子夹索引”标识了被右击的子夹。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "子夹索引",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

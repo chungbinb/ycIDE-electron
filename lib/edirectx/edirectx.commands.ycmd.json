@@ -1,0 +1,5768 @@
+{
+  "contractVersion": "1.0",
+  "library": "edirectx",
+  "libraryDisplayName": "DirectX2D支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "edirectx.con",
+      "commandIndex": 0,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.des",
+      "commandIndex": 1,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.CreateWithFile",
+      "commandIndex": 2,
+      "displayName": "文件创建",
+      "summary": "通过文件创建页面。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "屏幕",
+          "type": "屏幕",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "存储位置",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.CreateWithSurface",
+      "commandIndex": 3,
+      "displayName": "页面创建",
+      "summary": "通过一个已知的页面来创建本页面。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "本参数的表示要创建的页面。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ScrollUp",
+      "commandIndex": 4,
+      "displayName": "向上滚动",
+      "summary": "对已创建页面向上滚动。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "偏移",
+          "type": "整数型",
+          "description": "本参数的表示滚动的偏移，单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ScrollDown",
+      "commandIndex": 5,
+      "displayName": "向下滚动",
+      "summary": "对已创建页面向下滚动。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "偏移",
+          "type": "整数型",
+          "description": "本参数的表示滚动的偏移，单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ScrollLeft",
+      "commandIndex": 6,
+      "displayName": "向左滚动",
+      "summary": "对已创建页面向左滚动。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "偏移",
+          "type": "整数型",
+          "description": "本参数的表示滚动的偏移，单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ScrollRight",
+      "commandIndex": 7,
+      "displayName": "向右滚动",
+      "summary": "对已创建页面向右滚动。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "偏移",
+          "type": "整数型",
+          "description": "本参数的表示滚动的偏移，单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.MoveTo",
+      "commandIndex": 8,
+      "displayName": "移动",
+      "summary": "移动已创建页面到指定的位置。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "横向偏移",
+          "type": "整数型",
+          "description": "本参数的表示移动的横向偏移（X轴），单位为像素。",
+          "optional": false
+        },
+        {
+          "name": "纵向偏移",
+          "type": "整数型",
+          "description": "本参数的表示移动的纵向偏移（Y轴），单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Draw",
+      "commandIndex": 9,
+      "displayName": "绘制页面",
+      "summary": "将已创建页面根据滚动位置绘制到指定的页面上。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "目标页面",
+          "type": "页面",
+          "description": "要绘制的目标页面。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawWithOffset",
+      "commandIndex": 10,
+      "displayName": "偏移绘制",
+      "summary": "将已创建页面根据滚动位置及指定位置绘制到指定的页面上。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "目标页面",
+          "type": "页面",
+          "description": "要绘制的目标页面。",
+          "optional": false
+        },
+        {
+          "name": "横向偏移",
+          "type": "整数型",
+          "description": "本参数的表示的横向偏移（X轴），单位为像素。",
+          "optional": false
+        },
+        {
+          "name": "纵向偏移",
+          "type": "整数型",
+          "description": "本参数的表示的纵向偏移（Y轴），单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawWithOffsetTP",
+      "commandIndex": 11,
+      "displayName": "透明偏移绘制",
+      "summary": "将已创建页面根据滚动位置及指定位置绘制到指定的页面上,透明色根据已创建页面。",
+      "category": "滚动页面",
+      "ownerTypeName": "滚动页面",
+      "params": [
+        {
+          "name": "目标页面",
+          "type": "页面",
+          "description": "要绘制的目标页面。",
+          "optional": false
+        },
+        {
+          "name": "横向偏移",
+          "type": "整数型",
+          "description": "本参数的表示的横向偏移（X轴），单位为像素。",
+          "optional": false
+        },
+        {
+          "name": "纵向偏移",
+          "type": "整数型",
+          "description": "本参数的表示的纵向偏移（Y轴），单位为像素。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.con_12",
+      "commandIndex": 12,
+      "displayName": "input构造函数",
+      "summary": "",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.des_13",
+      "commandIndex": 13,
+      "displayName": "input析构函数",
+      "summary": "",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Create",
+      "commandIndex": 14,
+      "displayName": "初始化",
+      "summary": "初始化输入设备。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要获取输入设备的窗口句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Update",
+      "commandIndex": 15,
+      "displayName": "刷新",
+      "summary": "刷新所有输入设备的状态，在检查输入设备的状态前调用此函数。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.UpdateLastKey",
+      "commandIndex": 16,
+      "displayName": "刷新最后按键",
+      "summary": "刷新最后按键,刷新后可用“取最后按键”方法得到此键值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否重置",
+          "type": "逻辑型",
+          "description": "是否重置最后按键为0。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FlushKeyboardData",
+      "commandIndex": 17,
+      "displayName": "清空键盘数据",
+      "summary": "清空所有的键盘数据。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickLimits",
+      "commandIndex": 18,
+      "displayName": "置控制器边界",
+      "summary": "设置控制器位置边界(最大值和最小值)。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向最小",
+          "type": "整数型",
+          "description": "横向(X轴)的最小值。",
+          "optional": false
+        },
+        {
+          "name": "纵向最小",
+          "type": "整数型",
+          "description": "纵向(Y轴)的最小值。",
+          "optional": false
+        },
+        {
+          "name": "横向最大",
+          "type": "整数型",
+          "description": "横向(X轴)的最大值。",
+          "optional": false
+        },
+        {
+          "name": "纵向最大",
+          "type": "整数型",
+          "description": "纵向(Y轴)的最大值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseLimits",
+      "commandIndex": 19,
+      "displayName": "置鼠标边界",
+      "summary": "设置鼠标位置边界（最大值和最小值）。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向最小",
+          "type": "整数型",
+          "description": "横向(X轴)的最小值。",
+          "optional": false
+        },
+        {
+          "name": "纵向最小",
+          "type": "整数型",
+          "description": "纵向(Y轴)的最小值。",
+          "optional": false
+        },
+        {
+          "name": "横向最大",
+          "type": "整数型",
+          "description": "横向(X轴)的最大值。",
+          "optional": false
+        },
+        {
+          "name": "纵向最大",
+          "type": "整数型",
+          "description": "纵向(Y轴)的最大值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseSensitivity",
+      "commandIndex": 20,
+      "displayName": "置鼠标灵敏度",
+      "summary": "设置鼠标灵敏度。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "灵敏度",
+          "type": "小数型",
+          "description": "鼠标的灵敏度。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickSensitivity",
+      "commandIndex": 21,
+      "displayName": "置控制器灵敏度",
+      "summary": "设置控制器灵敏度。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "灵敏度",
+          "type": "小数型",
+          "description": "控制器的灵敏度。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMousePos",
+      "commandIndex": 22,
+      "displayName": "置鼠标有界位置",
+      "summary": "设置鼠标有边界位置,不能超过最小和最大位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseFreePos",
+      "commandIndex": 23,
+      "displayName": "置鼠标无界位置",
+      "summary": "设置鼠标无边界位置,可以超过最小和最大位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickPos",
+      "commandIndex": 24,
+      "displayName": "置控制器有界位置",
+      "summary": "设置控制器有边界位置,不能超过最小和最大位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickFreePos",
+      "commandIndex": 25,
+      "displayName": "置控制器无界位置",
+      "summary": "设置控制器无边界位置,可以超过最小和最大位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetMousePos",
+      "commandIndex": 26,
+      "displayName": "取鼠标有界位置",
+      "summary": "获取鼠标有边界位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetMouseFreePos",
+      "commandIndex": 27,
+      "displayName": "取鼠标无界位置",
+      "summary": "获取鼠标无边界位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetMouseDeltas",
+      "commandIndex": 28,
+      "displayName": "取鼠标偏移位置",
+      "summary": "获取鼠标偏移位置,与一上次位置之差。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetMouseScroll",
+      "commandIndex": 29,
+      "displayName": "取鼠标滚动",
+      "summary": "获取鼠标滚轮滚动值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "滚动方向",
+          "type": "整数型",
+          "description": "鼠标滚轮的滚动方向,0为上，1为下。",
+          "optional": false
+        },
+        {
+          "name": "滚动距离",
+          "type": "整数型",
+          "description": "鼠标滚动的距离。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetJoystickPos",
+      "commandIndex": 30,
+      "displayName": "取控制器有界位置",
+      "summary": "获取控制器有边界位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetJoystickFreePos",
+      "commandIndex": 31,
+      "displayName": "取控制器无界位置",
+      "summary": "获取控制器无边界位置。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetJoystickDeltas",
+      "commandIndex": 32,
+      "displayName": "取控制器偏移位置",
+      "summary": "获取控制器偏移位置,与上一次位置之差。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "横向(X轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "纵向(Y轴)的位置。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.RunMouseControlPanel",
+      "commandIndex": 33,
+      "displayName": "鼠标控制面板",
+      "summary": "运行鼠标控制面板。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "父窗口句柄",
+          "type": "整数型",
+          "description": "父窗口的句柄",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.RunJoystickControlPanel",
+      "commandIndex": 34,
+      "displayName": "控制器控制面板",
+      "summary": "控制器控制面板。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "父窗口句柄",
+          "type": "整数型",
+          "description": "父窗口的句柄",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetActiveDevices",
+      "commandIndex": 35,
+      "displayName": "选择输入设备",
+      "summary": "选择你需要的输入设备,包括键盘，鼠标和控制器, 如果要选择设备需要在窗口的“被激活”事件中调用此函数，如果要取消设备选择需要在窗口的“被取消激活”事件中调用此函数。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "鼠标",
+          "type": "逻辑型",
+          "description": "是否选择鼠标",
+          "optional": false
+        },
+        {
+          "name": "键盘",
+          "type": "逻辑型",
+          "description": "是否选择键盘",
+          "optional": false
+        },
+        {
+          "name": "控制器",
+          "type": "逻辑型",
+          "description": "是否选择控制器",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseAbs",
+      "commandIndex": 36,
+      "displayName": "置鼠标模式",
+      "summary": "置鼠标轴模式为绝对轴模式。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickAbs",
+      "commandIndex": 37,
+      "displayName": "置控制器模式",
+      "summary": "置控制器模式为绝对轴模式。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.RefreshTime",
+      "commandIndex": 38,
+      "displayName": "置刷新时间",
+      "summary": "多长时间刷新一次输入设备的状态。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "刷新时间",
+          "type": "整数型",
+          "description": "刷新时间,如果本参数为0，则说明设备不需要刷新。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.StartFeedback",
+      "commandIndex": 39,
+      "displayName": "控制器开始振动",
+      "summary": "控制器开始振动。注：调用此方法前必须先调用“置控制器独占”参数为真方法，将控制器制于独止模式下。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "频率",
+          "type": "整数型",
+          "description": "控制器振动的频率,范围在-10000到10000之间。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.EndFeedback",
+      "commandIndex": 40,
+      "displayName": "控制器停止振动",
+      "summary": "控制器停止振动。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseExclusive",
+      "commandIndex": 41,
+      "displayName": "置鼠标独占",
+      "summary": "设置鼠标是否为独占模式。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "是否独占",
+          "type": "逻辑型",
+          "description": "是否独占",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetKeyboardExclusive",
+      "commandIndex": 42,
+      "displayName": "置键盘独占",
+      "summary": "设置键盘是否为独占模式。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "是否独占",
+          "type": "逻辑型",
+          "description": "是否独占",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetJoystickExclusive",
+      "commandIndex": 43,
+      "displayName": "置控制器独占",
+      "summary": "设置控制器是否为独占模式。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "是否独占",
+          "type": "逻辑型",
+          "description": "是否独占",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetLastKey",
+      "commandIndex": 44,
+      "displayName": "取最后按键",
+      "summary": "获取最后一次的按键值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetShiftedKeyState",
+      "commandIndex": 45,
+      "displayName": "取上下档键状态",
+      "summary": "获取上下档键的状态。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要测试的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetKeyState",
+      "commandIndex": 46,
+      "displayName": "取键状态",
+      "summary": "获取给定一个键的状态。返回0表示无状态，1表示此键被放开, 2表示此键被第一次被按下, 3表示此键一直按着。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要测试的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetKeyRaw",
+      "commandIndex": 47,
+      "displayName": "取键值",
+      "summary": "获取键的立即值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要测试的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetKeyDesc",
+      "commandIndex": 48,
+      "displayName": "取键描述",
+      "summary": "获取指定键的描述。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要取的键值",
+          "optional": false
+        },
+        {
+          "name": "描述",
+          "type": "文本型",
+          "description": "返回描述值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.RawToAscii",
+      "commandIndex": 49,
+      "displayName": "键值到标准码",
+      "summary": "键值转换为标准码(ASCII)。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要转换的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetMouseSensitivity",
+      "commandIndex": 50,
+      "displayName": "取鼠标灵敏值",
+      "summary": "获取鼠标灵敏值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "小数型"
+    },
+    {
+      "commandId": "edirectx.GetJoystickSensitivity",
+      "commandIndex": 51,
+      "displayName": "取控制器灵敏值",
+      "summary": "。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "小数型"
+    },
+    {
+      "commandId": "edirectx.HasJoystick",
+      "commandIndex": 52,
+      "displayName": "是否有控制器",
+      "summary": "系统中是否有控制器。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.HasMouse",
+      "commandIndex": 53,
+      "displayName": "是否有鼠标",
+      "summary": "系统中是否有鼠标。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.IsGamePad",
+      "commandIndex": 54,
+      "displayName": "是否游戏毯",
+      "summary": "系统是否有游戏毯。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetNumberOfJoystickButtons",
+      "commandIndex": 55,
+      "displayName": "取控制器键数",
+      "summary": "获取控制器中按键的个数。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetJoystickType",
+      "commandIndex": 56,
+      "displayName": "取控制器类型",
+      "summary": "获取控制器的类型。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetLastKeyChar",
+      "commandIndex": 57,
+      "displayName": "取最后键虚拟值",
+      "summary": "获取最后键值并把它转化为虚拟键值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.CDXKEYToDIK",
+      "commandIndex": 58,
+      "displayName": "转换键",
+      "summary": "转换一个键值为DirectX中对应的键值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要转换的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetKeyName",
+      "commandIndex": 59,
+      "displayName": "取键名",
+      "summary": "获取指定的键名字。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "要取的键值",
+          "optional": false
+        },
+        {
+          "name": "名字",
+          "type": "文本型",
+          "description": "返回名字",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMouseAccelerator",
+      "commandIndex": 60,
+      "displayName": "置鼠标加速",
+      "summary": "设置鼠标的加速值。",
+      "category": "输入设备",
+      "ownerTypeName": "输入设备",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否启用",
+          "type": "逻辑型",
+          "description": "是否启用鼠标加速。",
+          "optional": false
+        },
+        {
+          "name": "左边界",
+          "type": "整数型",
+          "description": "左边界",
+          "optional": false
+        },
+        {
+          "name": "左边界速度",
+          "type": "双精度小数型",
+          "description": "左边界速度,在小于右边界时用这个速度。",
+          "optional": false
+        },
+        {
+          "name": "右边界",
+          "type": "整数型",
+          "description": "右边界",
+          "optional": false
+        },
+        {
+          "name": "右边界速度",
+          "type": "双精度小数型",
+          "description": "右边界速度,在大于左边界时用这个速度。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ScreenConstruct",
+      "commandIndex": 61,
+      "displayName": "屏幕构造函数",
+      "summary": "默认调用",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.ScreenDestruct",
+      "commandIndex": 62,
+      "displayName": "屏幕析构函数",
+      "summary": "默认调用",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.CreateFullScreen",
+      "commandIndex": 63,
+      "displayName": "创建全屏模式",
+      "summary": "初始化屏幕为全屏模式。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "创建全屏模式的主窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "屏幕宽度",
+          "type": "整数型",
+          "description": "全屏模式下的屏幕宽度，单位为像素",
+          "optional": false
+        },
+        {
+          "name": "屏幕高度",
+          "type": "整数型",
+          "description": "全屏模式下的屏幕高度，单位为像素",
+          "optional": false
+        },
+        {
+          "name": "像素位数",
+          "type": "整数型",
+          "description": "单个像素的数据长度，例如8，16，24，32等",
+          "optional": false
+        },
+        {
+          "name": "标志",
+          "type": "逻辑型",
+          "description": "是否允许老的VGA显示模式的分辨率",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.CreateWindowed",
+      "commandIndex": 64,
+      "displayName": "创建窗口模式",
+      "summary": "初始化屏幕为窗口模式。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "创建全屏模式的主窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "缓冲区宽度",
+          "type": "整数型",
+          "description": "窗口模式下后台缓冲区的宽度，单位为像素",
+          "optional": false
+        },
+        {
+          "name": "缓冲区高度",
+          "type": "整数型",
+          "description": "窗口模式下后台缓冲区的高度，单位为像素",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.LoadBitmapW",
+      "commandIndex": 65,
+      "displayName": "载入位图",
+      "summary": "将位图载入后台缓冲区。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "位图的全路径文件名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.LoadPalette",
+      "commandIndex": 66,
+      "displayName": "载入调色板",
+      "summary": "从一个位图文件中载入调色板。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "位图的全路径文件名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Fill",
+      "commandIndex": 67,
+      "displayName": "填充",
+      "summary": "用特定的颜色填充后台缓冲区。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "填充的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Restore",
+      "commandIndex": 68,
+      "displayName": "恢复页面",
+      "summary": "恢复已经丢失的页面。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Flip",
+      "commandIndex": 69,
+      "displayName": "交换页面",
+      "summary": "将后台缓冲区中的内容显示在屏幕上。成功返回真，失败返回假",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "异步标志",
+          "type": "逻辑型",
+          "description": "当该值为真，则等待到系统默认的时间再交换页面，为假则立刻交换页面",
+          "optional": false
+        },
+        {
+          "name": "是否拉伸",
+          "type": "逻辑型",
+          "description": "当处于窗口显示模式的时候，如果该值为真，则将拉伸后台缓冲页面为窗口的大小",
+          "optional": false
+        },
+        {
+          "name": "显示祯率",
+          "type": "逻辑型",
+          "description": "是否在左上角显示每秒的显示的祯数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetColor",
+      "commandIndex": 70,
+      "displayName": "置调色板颜色",
+      "summary": "设置当前的调色板的颜色值",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲设置调色板上的颜色值",
+          "optional": false
+        },
+        {
+          "name": "红色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中红色的数量，取值在0到255之间",
+          "optional": false
+        },
+        {
+          "name": "绿色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中绿色的数量，取值在0到255之间",
+          "optional": false
+        },
+        {
+          "name": "兰色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中兰色的数量，取值在0到255之间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetColor",
+      "commandIndex": 71,
+      "displayName": "取调色板颜色",
+      "summary": "取当前的调色板的颜色值",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲取调色板中的颜色值",
+          "optional": false
+        },
+        {
+          "name": "红色值",
+          "type": "整数型",
+          "description": "取出的颜色值中红色的数量",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "绿色值",
+          "type": "整数型",
+          "description": "取出的颜色值中绿色的数量",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "兰色值",
+          "type": "整数型",
+          "description": "取出的颜色值中兰色的数量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetPalette",
+      "commandIndex": 72,
+      "displayName": "设置调色板",
+      "summary": "设置指定数量的调色板单元",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "欲设置调色板中单元的起始位置",
+          "optional": false
+        },
+        {
+          "name": "数量",
+          "type": "整数型",
+          "description": "欲设置调色板中单元的数量",
+          "optional": false
+        },
+        {
+          "name": "调色板单元",
+          "type": "调色板单元",
+          "description": "欲设置的调色板单元数组",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetPalette",
+      "commandIndex": 73,
+      "displayName": "取调色板",
+      "summary": "取指定位置和数量的调色板单元",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "欲取调色板中单元的起始位置",
+          "optional": false
+        },
+        {
+          "name": "数量",
+          "type": "整数型",
+          "description": "欲取调色板中单元的数量",
+          "optional": false
+        },
+        {
+          "name": "调色板单元",
+          "type": "调色板单元",
+          "description": "取出的调色板单元数组，作为返回值",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FillPalette",
+      "commandIndex": 74,
+      "displayName": "填充调色板",
+      "summary": "填充所有的调色板为单一的颜色",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "红色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中红色的数量，取值在0到255之间",
+          "optional": false
+        },
+        {
+          "name": "绿色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中绿色的数量，取值在0到255之间",
+          "optional": false
+        },
+        {
+          "name": "兰色值",
+          "type": "整数型",
+          "description": "欲设置的颜色值中兰色的数量，取值在0到255之间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GreyScale",
+      "commandIndex": 75,
+      "displayName": "转换调色板",
+      "summary": "转换当前的调色板为单色的调色板",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FadeIn",
+      "commandIndex": 76,
+      "displayName": "淡入",
+      "summary": "平滑的由当前的调色板转变成为参数调色板，这个方法仅仅适合8位颜色模式",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "调色板淡入过程中的等待时间，取值范围是：0不等待，10大约1秒， 25大约2秒，50大约4秒，100大约8秒",
+          "optional": false
+        },
+        {
+          "name": "调色板单元",
+          "type": "调色板单元",
+          "description": "欲变换成的调色板单元数组",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FadeOut",
+      "commandIndex": 77,
+      "displayName": "淡出",
+      "summary": "平滑的转变当前的调色板为黑色，这个方法仅仅适合8位颜色模式",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "调色板淡出过程中的等待时间，取值范围是：0不等待，10大约1秒， 25大约2秒，25大约4秒，100大约8秒",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FadeTo",
+      "commandIndex": 78,
+      "displayName": "平滑变换",
+      "summary": "平滑的转变当前的调色板为特定的颜色",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "红色值",
+          "type": "整数型",
+          "description": "欲转换调色板到的颜色中的红色成份值",
+          "optional": false
+        },
+        {
+          "name": "绿色值",
+          "type": "整数型",
+          "description": "欲转换调色板到的颜色中的绿色成份值",
+          "optional": false
+        },
+        {
+          "name": "兰色值",
+          "type": "整数型",
+          "description": "欲转换调色板到的颜色中的兰色成份值",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "调色板淡出过程中的等待时间，取值范围是：0不等待，10大约1秒， 25大约2秒，25大约4秒，100大约8秒",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetWidth",
+      "commandIndex": 79,
+      "displayName": "取宽度",
+      "summary": "取当前屏幕的宽度值，单位为像素",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetHeight",
+      "commandIndex": 80,
+      "displayName": "取高度",
+      "summary": "取当前屏幕的高度值，单位为像素",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetBPP",
+      "commandIndex": 81,
+      "displayName": "取色深",
+      "summary": "取当前的颜色深度值",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetFront",
+      "commandIndex": 82,
+      "displayName": "取前端页面",
+      "summary": "取屏幕的前端页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "页面"
+    },
+    {
+      "commandId": "edirectx.GetBack",
+      "commandIndex": 83,
+      "displayName": "取后台页面",
+      "summary": "取屏幕的后台缓冲页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "页面"
+    },
+    {
+      "commandId": "edirectx.GetCurrentPalette",
+      "commandIndex": 84,
+      "displayName": "取当前调色板句柄",
+      "summary": "取当前的调色板句柄",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetNumberOfVideoModes",
+      "commandIndex": 85,
+      "displayName": "取视频模式数",
+      "summary": "取当前显卡支持的视频模式数量",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetVideoModeInformation",
+      "commandIndex": 86,
+      "displayName": "取视频模式信息",
+      "summary": "取当前显卡支持的视频模式信息",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "欲从视频信息数组中取出信息的索引，该索引以1开始",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "视频模式信息的宽度值，作为返回值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "视频模式信息的高度值，作为返回值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "色深",
+          "type": "整数型",
+          "description": "视频模式信息的色深值，作为返回值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.CheckIfVideoModeExists",
+      "commandIndex": 87,
+      "displayName": "测试视频模式",
+      "summary": "测试当前显卡是否支持该显示模式",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "测试视频模式是否支持的宽度值",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "测试视频模式是否支持的高度值",
+          "optional": false
+        },
+        {
+          "name": "色深",
+          "type": "整数型",
+          "description": "测试视频模式是否支持的色深值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.WaitForVerticalBlank",
+      "commandIndex": 88,
+      "displayName": "等待空白调整",
+      "summary": "等待垂直的空白调整",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.CreateBackBufferInVRAM",
+      "commandIndex": 89,
+      "displayName": "设置建缓冲位置",
+      "summary": "是否在视频存储器中创建后台缓冲页面，还是在系统的随机存储器中创建后台缓冲页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "标志",
+          "type": "逻辑型",
+          "description": "该值为真代表在视频存储器中创建后台缓冲页面，为假代表在系统的随机存储器中创建后台缓冲页面",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetTripleBuffering",
+      "commandIndex": 90,
+      "displayName": "设置支持多缓冲",
+      "summary": "设置是否支持多个后台缓冲页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "标志",
+          "type": "逻辑型",
+          "description": "是否支持多个缓冲页面",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetTripleBuffering",
+      "commandIndex": 91,
+      "displayName": "是否支持多缓冲",
+      "summary": "取得是否支持多个后台缓冲页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ChangeVideoMode",
+      "commandIndex": 92,
+      "displayName": "改变显示模式",
+      "summary": "改变当前的显示模式为参数指定的值",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "新的显示模式的宽度",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "新的显示模式的高度",
+          "optional": false
+        },
+        {
+          "name": "色深",
+          "type": "整数型",
+          "description": "新的显示模式的色深",
+          "optional": false
+        },
+        {
+          "name": "标志",
+          "type": "逻辑型",
+          "description": "是否允许老的VGA显示模式的分辨率",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.MakeColor",
+      "commandIndex": 93,
+      "displayName": "改变颜色值",
+      "summary": "改变参数的颜色值适合被选择的颜色格式。返回改变后的颜色值。在8位的颜色模式下，颜色不会被转变",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "改变的颜色值",
+          "optional": false
+        },
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "欲改变颜色值的页面。默认使用后台缓冲页面作为转换页面",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.AddSurfaceToList",
+      "commandIndex": 94,
+      "displayName": "加入页面链表",
+      "summary": "将参数页面加入到内部的页面链表",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "欲加入内部页面链表的页面",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.ReleaseAllSurfaces",
+      "commandIndex": 95,
+      "displayName": "释放所有页面",
+      "summary": "释放所有的页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.ReleaseSurfaceFromList",
+      "commandIndex": 96,
+      "displayName": "释放链表中页面",
+      "summary": "从页面链表中释放指定的参数页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "欲释放的存在于链表中的页面",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SelectDriver",
+      "commandIndex": 97,
+      "displayName": "选择显卡驱动",
+      "summary": "选择机器已经安装的显卡驱动",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "机器已经安装的显卡索引",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FadeToBlack",
+      "commandIndex": 98,
+      "displayName": "淡入到黑色",
+      "summary": "淡入屏幕页面到黑色",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "整个淡入过程经历的时间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FadeToSource",
+      "commandIndex": 99,
+      "displayName": "淡入到缓冲图片",
+      "summary": "淡入当前屏幕页面到缓冲页面的图片",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "整个淡入过程经历的时间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.IsFullScreen",
+      "commandIndex": 100,
+      "displayName": "是否全屏",
+      "summary": "当前是否为全屏模式",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetWindowHandle",
+      "commandIndex": 101,
+      "displayName": "取窗口句柄",
+      "summary": "取当前窗口的句柄",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.ScreenCopyContruct",
+      "commandIndex": 102,
+      "displayName": "屏幕拷贝构造函数",
+      "summary": "默认调用",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "屏幕",
+          "type": "屏幕",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SaveAllSurfaces",
+      "commandIndex": 103,
+      "displayName": "保存页面",
+      "summary": "保存当前的所有页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ReloadAllSurfaces",
+      "commandIndex": 104,
+      "displayName": "重新装入页面",
+      "summary": "重新装入所有页面",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetNextId",
+      "commandIndex": 105,
+      "displayName": "取下一页面代码",
+      "summary": "取下一个页面的代码",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetFPS",
+      "commandIndex": 106,
+      "displayName": "取祯率",
+      "summary": "取每秒显示的祯数",
+      "category": "屏幕",
+      "ownerTypeName": "屏幕",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SurfaceConstruct",
+      "commandIndex": 107,
+      "displayName": "页面构造函数",
+      "summary": "默认调用",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SurfaceDestruct",
+      "commandIndex": 108,
+      "displayName": "页面析构函数",
+      "summary": "默认调用",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SurfaceCopyContruct",
+      "commandIndex": 109,
+      "displayName": "页面拷贝构造函数",
+      "summary": "默认调用",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源页面",
+          "type": "页面",
+          "description": "不复制,只是做一个备份",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Create1",
+      "commandIndex": 110,
+      "displayName": "建空页面",
+      "summary": "根据参数创建一个空的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "屏幕",
+          "type": "屏幕",
+          "description": "欲创建页面的屏幕",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "欲创建页面的宽度值",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "欲创建页面的高度值",
+          "optional": false
+        },
+        {
+          "name": "内存种类",
+          "type": "内存类别",
+          "description": "欲创建的页面所在的位置，默认采用优化选择方式",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Create2",
+      "commandIndex": 111,
+      "displayName": "建位图页面",
+      "summary": "创建一个拥有位图的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "屏幕",
+          "type": "屏幕",
+          "description": "欲创建页面的屏幕",
+          "optional": false
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "位图文件的路径名称",
+          "optional": false
+        },
+        {
+          "name": "内存种类",
+          "type": "内存类别",
+          "description": "欲创建的页面所在的位置，默认采用优化选择方式",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.PutPixel",
+      "commandIndex": 112,
+      "displayName": "置像素颜色",
+      "summary": "设置指定像素的颜色",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "像素的横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "像素的纵坐标",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "像素的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.PutAAPixel",
+      "commandIndex": 113,
+      "displayName": "置像素透明色",
+      "summary": "设置指定像素的透明颜色",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "像素的横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "像素的纵坐标",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "像素的颜色值",
+          "optional": false
+        },
+        {
+          "name": "透明值",
+          "type": "整数型",
+          "description": "像素的透明值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetPixel",
+      "commandIndex": 114,
+      "displayName": "取像素颜色",
+      "summary": "取指定像素的颜色值",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "像素的横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "像素的纵坐标",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.VLine",
+      "commandIndex": 115,
+      "displayName": "画竖直线",
+      "summary": "在指定位置画一条指定颜色的竖直线",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起终点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画线的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.HLine",
+      "commandIndex": 116,
+      "displayName": "画水平线",
+      "summary": "在指定位置画一条指定颜色的水平线",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起终点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画线的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Rect",
+      "commandIndex": 117,
+      "displayName": "画矩形",
+      "summary": "在指定位置画一个指定颜色的矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "左上点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "左上点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画矩形的边框颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FillRect",
+      "commandIndex": 118,
+      "displayName": "填充矩形",
+      "summary": "在指定位置填充一个指定颜色的矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "左上点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "左上点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画矩形的填充颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Line",
+      "commandIndex": 119,
+      "displayName": "画线",
+      "summary": "画一条指定颜色的线段",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画线的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.AALine",
+      "commandIndex": 120,
+      "displayName": "画反转线",
+      "summary": "在指定位置画一条反转的线段",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画线的颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Circle",
+      "commandIndex": 121,
+      "displayName": "画圆",
+      "summary": "在指定位置画一个圆",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "圆心横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆心纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "半径长",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画圆的边框线颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FillCircle",
+      "commandIndex": 122,
+      "displayName": "填充圆",
+      "summary": "在指定位置填充一个指定颜色的圆",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "圆心横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆心纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "半径长",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画圆的填充颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.RoundedRect",
+      "commandIndex": 123,
+      "displayName": "画圆角矩形",
+      "summary": "在指定位置画一个圆角矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "左上点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "左上点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆角半径长",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "欲画圆角矩形的边框颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Fill_124",
+      "commandIndex": 124,
+      "displayName": "填充页面",
+      "summary": "用指定颜色填充整个页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "填充颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.InvertColors",
+      "commandIndex": 125,
+      "displayName": "反转颜色",
+      "summary": "反转制定位置线段的颜色。注：页面的色深不能大于8",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.TextXY",
+      "commandIndex": 126,
+      "displayName": "写文字",
+      "summary": "在指定位置画文字",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "文本的颜色值",
+          "optional": false
+        },
+        {
+          "name": "输出文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTextW",
+      "commandIndex": 127,
+      "displayName": "写区域文字",
+      "summary": "在指定的矩形区域内画文字",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "输出文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "文本的颜色值",
+          "optional": false
+        },
+        {
+          "name": "区域",
+          "type": "矩形",
+          "description": "输出文本的矩形区域",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SaveAsBMP",
+      "commandIndex": 128,
+      "displayName": "保存",
+      "summary": "保存当前页面到一个位图文件",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ValidateBlt",
+      "commandIndex": 129,
+      "displayName": "调整参数",
+      "summary": "根据源页面和目的页面的大小调整参数值",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "目标页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目标页面上的横坐标值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目标页面上的纵坐标值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的矩形区域",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ClipRect",
+      "commandIndex": 130,
+      "displayName": "剪裁矩形",
+      "summary": "根据页面的剪裁区域剪裁一个矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "被剪裁的矩形区域",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.LoadAlphaMask",
+      "commandIndex": 131,
+      "displayName": "LoadAlphaMask",
+      "summary": "",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlk",
+      "commandIndex": 132,
+      "displayName": "块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点纵坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkSW",
+      "commandIndex": 133,
+      "displayName": "锁定块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面，这个方法应该被用在从系统内存页面复制到系统或视频内存页面，这个方法的优势是使用“锁定”方法，进行页面区域复制",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTrans",
+      "commandIndex": 134,
+      "displayName": "透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransSW",
+      "commandIndex": 135,
+      "displayName": "锁定透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果，这个方法应该被用在从系统内存页面复制到系统或视频内存页面，这个方法的优势是使用“锁定”方法，进行页面区域复制",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkHFlip",
+      "commandIndex": 136,
+      "displayName": "水平块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面，采用水平复制像素方式",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransHFlip",
+      "commandIndex": 137,
+      "displayName": "水平透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面，源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkVFlip",
+      "commandIndex": 138,
+      "displayName": "垂直块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面，采用垂直复制像素方式",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransVFlip",
+      "commandIndex": 139,
+      "displayName": "垂直透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面，源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkAlphaFast",
+      "commandIndex": 140,
+      "displayName": "半透明块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并出现半透明效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransAlphaFast",
+      "commandIndex": 141,
+      "displayName": "半透明透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并出现半透明效果。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkAlpha",
+      "commandIndex": 142,
+      "displayName": "透明块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并根据参数产生透明效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "透明值",
+          "type": "整数型",
+          "description": "取值范围在0到256之间，默认取值0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransAlpha",
+      "commandIndex": 143,
+      "displayName": "透明透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并根据参数产生透明效果。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "透明值",
+          "type": "整数型",
+          "description": "取值范围在0到256之间",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkShadow",
+      "commandIndex": 144,
+      "displayName": "遮蔽块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并根据参数产生阴影效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "遮蔽值",
+          "type": "整数型",
+          "description": "取值范围在0到256之间，默认取值0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransShadow",
+      "commandIndex": 145,
+      "displayName": "遮蔽透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并根据参数产生阴影效果。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "遮蔽值",
+          "type": "整数型",
+          "description": "取值范围在0到256之间，默认取值0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkShadowFast",
+      "commandIndex": 146,
+      "displayName": "半遮蔽块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并产生半遮蔽阴影效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransShadowFast",
+      "commandIndex": 147,
+      "displayName": "半遮蔽透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面上的像素颜色覆盖到目的页面上，并产生半遮蔽阴影效果。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransAlphaMask",
+      "commandIndex": 148,
+      "displayName": "多透明透空块复制",
+      "summary": "从当前页面复制一块像素区域到目的页面。源页面复制到目的页面上将产生透明效果，每个像素的透明效果都根据页面的已经设置的透明掩体位来决定。源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransScaled",
+      "commandIndex": 149,
+      "displayName": "缩放透空块复制",
+      "summary": "从当前页面复制一块经过一定比例的放大或缩小的像素区域到目的页面。比例因子小于1则为缩小源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "比例因子",
+          "type": "小数型",
+          "description": "块复制过程中的放大或缩小比例值。默认值为1",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkScaled",
+      "commandIndex": 150,
+      "displayName": "缩放块复制",
+      "summary": "从当前页面复制一块经过一定比例的放大或缩小的像素区域到目的页面。比例因子小于1则为缩小",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "比例因子",
+          "type": "小数型",
+          "description": "块复制过程中的放大或缩小比例值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkStretched",
+      "commandIndex": 151,
+      "displayName": "拉伸块复制",
+      "summary": "将源页面的像素块拉伸后复制到目的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "目的页面上的块复制矩形区域的宽度。默认值为0",
+          "optional": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "目的页面上的块复制矩形区域的高度。默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransStretched",
+      "commandIndex": 152,
+      "displayName": "拉伸透空块复制",
+      "summary": "将源页面的像素块拉伸后复制到目的页面，源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "目的页面上的块复制矩形区域的宽度。默认值为0",
+          "optional": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "目的页面上的块复制矩形区域的高度。默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Fade",
+      "commandIndex": 153,
+      "displayName": "淡入",
+      "summary": "源页面的全部或一部分淡入到目的页面中",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的淡入起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的淡入起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域。默认为源页面的整个大小",
+          "optional": true
+        },
+        {
+          "name": "淡入因子",
+          "type": "整数型",
+          "description": "取值范围在0到256之间。默认值为0。256代表没有淡入，完全显示源页面的像素内容；0代表纯黑，看不到源页面",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawBlkRotoZoom",
+      "commandIndex": 154,
+      "displayName": "缩放旋转块复制",
+      "summary": "将源页面按一定的角度旋转，一定的比例放缩后复制到目的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域",
+          "optional": true
+        },
+        {
+          "name": "转角",
+          "type": "小数型",
+          "description": "源页面的转角",
+          "optional": false
+        },
+        {
+          "name": "缩放比例",
+          "type": "小数型",
+          "description": "源页面的缩放比例",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.DrawTransRotoZoom",
+      "commandIndex": 155,
+      "displayName": "缩放旋转透空块复制",
+      "summary": "将源页面按一定的角度旋转，一定的比例放缩后复制到目的页面，源页面上像素的颜色值如果和关键色相同，则不会被复制到目的页面，目的页面上出现透空效果",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "目的页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "目的页面上的复制起点横坐标",
+          "optional": false
+        },
+        {
+          "name": "矩形区域",
+          "type": "矩形",
+          "description": "源页面上的复制区域",
+          "optional": true
+        },
+        {
+          "name": "转角",
+          "type": "小数型",
+          "description": "源页面的转角",
+          "optional": false
+        },
+        {
+          "name": "缩放比例",
+          "type": "小数型",
+          "description": "源页面的缩放比例",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetColorKey1",
+      "commandIndex": 156,
+      "displayName": "置关键色",
+      "summary": "设置关键颜色，关键颜色在页面透空复制的时候会完全透明",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "关键色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetColorKey2",
+      "commandIndex": 157,
+      "displayName": "置顶点关键色",
+      "summary": "设置页面左上顶点的像素颜色为关键色，关键颜色在画到屏幕上的时候会透明",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetColorKey",
+      "commandIndex": 158,
+      "displayName": "取关键色",
+      "summary": "取当前页面的关键色",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.Restore_159",
+      "commandIndex": 159,
+      "displayName": "恢复页面",
+      "summary": "当页面和位图丢失的时候，该方法可以恢复丢失的页面和位图",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ChangeFont",
+      "commandIndex": 160,
+      "displayName": "选择字体",
+      "summary": "选择输出文字的字体",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "字体宽度",
+          "type": "整数型",
+          "description": "单位为像素",
+          "optional": false
+        },
+        {
+          "name": "字体高度",
+          "type": "整数型",
+          "description": "单位为像素",
+          "optional": false
+        },
+        {
+          "name": "字体属性",
+          "type": "整数型",
+          "description": "取值范围在0到1000。默认为普通字体。例如：400是普通字体，1000是粗体",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetFont",
+      "commandIndex": 161,
+      "displayName": "设置字体",
+      "summary": "设置已经被选入设备环境中的字体",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Lock",
+      "commandIndex": 162,
+      "displayName": "锁定",
+      "summary": "锁定页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.UnLock",
+      "commandIndex": 163,
+      "displayName": "解锁",
+      "summary": "解除已经锁定的页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetDC",
+      "commandIndex": 164,
+      "displayName": "取设备环境",
+      "summary": "取当前的设备环境句柄",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.ReleaseDC",
+      "commandIndex": 165,
+      "displayName": "释放设备环境",
+      "summary": "释放设备环境句柄",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetTextureEnabled",
+      "commandIndex": 166,
+      "displayName": "置材质状态",
+      "summary": "设置当前页面是否可以做为材质",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "状态",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetTextureEnabled",
+      "commandIndex": 167,
+      "displayName": "取材质状态",
+      "summary": "取当前页面是否可以做为材质",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetWidth_168",
+      "commandIndex": 168,
+      "displayName": "取宽度",
+      "summary": "取页面宽度",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetHeight_169",
+      "commandIndex": 169,
+      "displayName": "取高度",
+      "summary": "取页面高度",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetPitch",
+      "commandIndex": 170,
+      "displayName": "取斜度",
+      "summary": "取页面斜度",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetSurfacePointer",
+      "commandIndex": 171,
+      "displayName": "取页面句柄",
+      "summary": "取得当前页面的句柄",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetClipRect",
+      "commandIndex": 172,
+      "displayName": "取剪裁矩形",
+      "summary": "取当前页面的剪裁矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "剪裁矩形",
+          "type": "矩形",
+          "description": "作为返回值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetClipRect",
+      "commandIndex": 173,
+      "displayName": "置剪裁矩形",
+      "summary": "设置当前页面的剪裁矩形",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "剪裁矩形",
+          "type": "矩形",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetFileName",
+      "commandIndex": 174,
+      "displayName": "取文件名",
+      "summary": "取文件名",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "edirectx.GetScreen",
+      "commandIndex": 175,
+      "displayName": "取屏幕",
+      "summary": "取页面所在的屏幕值",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "屏幕"
+    },
+    {
+      "commandId": "edirectx.GetSIMDType",
+      "commandIndex": 176,
+      "displayName": "取系统类型",
+      "summary": "是否支持多媒体增强指令集",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetFontName",
+      "commandIndex": 177,
+      "displayName": "取字体名称",
+      "summary": "取字体名称",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "edirectx.GetAlphaMaskPointer",
+      "commandIndex": 178,
+      "displayName": "取透明掩体",
+      "summary": "取当前页面的透明掩体",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [],
+      "returnType": "字节型数组"
+    },
+    {
+      "commandId": "edirectx.SetAlphaMaskPointer",
+      "commandIndex": 179,
+      "displayName": "置透明掩体",
+      "summary": "设置当前页面的透明掩体，设置页面上面的每一个点的透明比例",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "透明掩体数据",
+          "type": "字节型",
+          "description": "数组大小为页面的宽度和高度的乘积，也就是所有的象素点都对应一个透明值",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetNext",
+      "commandIndex": 180,
+      "displayName": "置下个页面",
+      "summary": "设置参数页面为下一个页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetPrev",
+      "commandIndex": 181,
+      "displayName": "置上个页面",
+      "summary": "设置参数页面为上一个页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "页面",
+          "type": "页面",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetNext",
+      "commandIndex": 182,
+      "displayName": "取下个页面",
+      "summary": "取下一个页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "页面"
+    },
+    {
+      "commandId": "edirectx.GetPrev",
+      "commandIndex": 183,
+      "displayName": "取上个页面",
+      "summary": "取当前页面的上一个页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "页面"
+    },
+    {
+      "commandId": "edirectx.GetSIMDInstrctionSet",
+      "commandIndex": 184,
+      "displayName": "GetSIMDInstrctionSet",
+      "summary": "",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetPixelFormat",
+      "commandIndex": 185,
+      "displayName": "取像素格式",
+      "summary": "取页面的像素格式",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "像素位数",
+          "type": "整数型",
+          "description": "每个像素的位数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "深度",
+          "type": "整数型",
+          "description": "每个信道的精度位数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "颜色开始的位置",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.ReLoadBitmap",
+      "commandIndex": 186,
+      "displayName": "重装入位图",
+      "summary": "重新装入位图",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "params": [
+        {
+          "name": "文件名称",
+          "type": "文本型",
+          "description": "位图的文件名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.FunctionMapper",
+      "commandIndex": 187,
+      "displayName": "FunctionMapper",
+      "summary": "",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetCaptureFileName",
+      "commandIndex": 188,
+      "displayName": "置捕获文件名",
+      "summary": "设置捕获文件名称",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetCaptureFileName",
+      "commandIndex": 189,
+      "displayName": "取捕获文件名",
+      "summary": "取得捕获文件名称",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "edirectx.GetSurfaceId",
+      "commandIndex": 190,
+      "displayName": "取页面代码",
+      "summary": "取得当前的页面代码",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.Attach",
+      "commandIndex": 191,
+      "displayName": "关联句柄",
+      "summary": "释放当前页面，将当前页面关联到一个页面句柄，使当前页面具有关联句柄页面的所有属性值",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "页面句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Copy",
+      "commandIndex": 192,
+      "displayName": "复制",
+      "summary": "从参数页面拷贝数据到当前页面",
+      "category": "页面",
+      "ownerTypeName": "页面",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源页面",
+          "type": "页面",
+          "description": "复制的源页面",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.constructor",
+      "commandIndex": 193,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.destructor",
+      "commandIndex": 194,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetHwnd",
+      "commandIndex": 195,
+      "displayName": "置窗口句柄",
+      "summary": "设置要播放MIDI音乐的窗口。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要播放MIDI文件的窗口句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Play",
+      "commandIndex": 196,
+      "displayName": "播放",
+      "summary": "播放指定的MIDI文件。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [
+        {
+          "name": "MIDI文件名",
+          "type": "文本型",
+          "description": "指定要播放的MIDI文件名。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Stop",
+      "commandIndex": 197,
+      "displayName": "停止",
+      "summary": "停止当前播放的MIDI文件。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Pause",
+      "commandIndex": 198,
+      "displayName": "暂停",
+      "summary": "暂停当前播放的MIDI文件。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Resume",
+      "commandIndex": 199,
+      "displayName": "继续",
+      "summary": "继续播放当前被暂停的MIDI文件。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Restart",
+      "commandIndex": 200,
+      "displayName": "重新播放",
+      "summary": "重新播放MIDI文件。",
+      "category": "MIDI音乐",
+      "ownerTypeName": "MIDI音乐",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.constructor_201",
+      "commandIndex": 201,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.destructor_202",
+      "commandIndex": 202,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetNumberOfTracks",
+      "commandIndex": 203,
+      "displayName": "取音轨数",
+      "summary": "取当前CD的音轨数量。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetNumberOfTracks",
+      "commandIndex": 204,
+      "displayName": "置音轨号",
+      "summary": "设置当前CD的音轨数量。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [
+        {
+          "name": "音轨号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetTotalLength",
+      "commandIndex": 205,
+      "displayName": "取CD总长度",
+      "summary": "取当前播放CD的总长度（单位：秒）。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetTrackLength",
+      "commandIndex": 206,
+      "displayName": "置音轨长度",
+      "summary": "设置指定音轨的长度。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [
+        {
+          "name": "音轨号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "长度",
+          "type": "整数型",
+          "description": "要设置音轨的长度（单位：秒）。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetTrackLength",
+      "commandIndex": 207,
+      "displayName": "取音轨长度",
+      "summary": "取指定音轨的长度（单位：秒）。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [
+        {
+          "name": "音轨号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.Play_208",
+      "commandIndex": 208,
+      "displayName": "播放",
+      "summary": "播放CD的指定音轨。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [
+        {
+          "name": "音轨号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Stop_209",
+      "commandIndex": 209,
+      "displayName": "停止",
+      "summary": "停止播放CD。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Read",
+      "commandIndex": 210,
+      "displayName": "读取CD",
+      "summary": "读取CD数据。",
+      "category": "CD音乐",
+      "ownerTypeName": "CD音乐",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.constructor_211",
+      "commandIndex": 211,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.destructor_212",
+      "commandIndex": 212,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Create_213",
+      "commandIndex": 213,
+      "displayName": "初始化",
+      "summary": "初始化DirectSound对象。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "独占模式",
+          "type": "逻辑型",
+          "description": "是否为独占模式，默认值为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Enable3d",
+      "commandIndex": 214,
+      "displayName": "使用3D",
+      "summary": "",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetCaps",
+      "commandIndex": 215,
+      "displayName": "取设备性能",
+      "summary": "取声音硬件的设备性能。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetFormat",
+      "commandIndex": 216,
+      "displayName": "置主声音缓冲区格式",
+      "summary": "设置主声道缓冲区格式，必须在独占模式下进行此操作。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "频率",
+          "type": "整数型",
+          "description": "声音频率。",
+          "optional": false
+        },
+        {
+          "name": "是否16位",
+          "type": "逻辑型",
+          "description": "默认值为真。",
+          "optional": true
+        },
+        {
+          "name": "是否立体声",
+          "type": "逻辑型",
+          "description": "默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.ContinuousPlay",
+      "commandIndex": 217,
+      "displayName": "连续播放",
+      "summary": "使混音器连续播放。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "是否连续播放",
+          "type": "逻辑型",
+          "description": "默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Set3dFactors",
+      "commandIndex": 218,
+      "displayName": "置3D听者因子",
+      "summary": "设置3D听者因子。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "多普勒因子",
+          "type": "小数型",
+          "description": "取值范围：0.0 - 10.0；默认值为1.0。取0.0时表示不计算多普勒效应；取1.0时表示使用真实世界的多普勒效应；大于1.0的值都将合成多普勒效应。",
+          "optional": true
+        },
+        {
+          "name": "衰减因子",
+          "type": "小数型",
+          "description": "通过调整衰减因子来表示声音的对象和听者之间的距离，取值范围：0.0 - 10.0；默认值为1.0。如果衰减值小于1.0（但大于0.0），表示声音比在真实世界中传播的路程更远。如果衰减值大于1.0，则表示声音比在真实世界中传播的距离短得多。",
+          "optional": true
+        },
+        {
+          "name": "距离因子",
+          "type": "小数型",
+          "description": "取值范围：1.0 - 1000000000.0，默认值为1。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Place3dListener",
+      "commandIndex": 219,
+      "displayName": "置3D听者位置",
+      "summary": "设置3D听者的详细位置。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "X坐标",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "Y坐标",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "Z坐标",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "前向量X坐标",
+          "type": "小数型",
+          "description": "前向量从听者脸的外部向前指，默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "前向量Y坐标",
+          "type": "小数型",
+          "description": "前向量从听者脸的外部向前指，默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "前向量Z坐标",
+          "type": "小数型",
+          "description": "前向量从听者脸的外部向前指，默认值为1。",
+          "optional": true
+        },
+        {
+          "name": "顶向量X坐标",
+          "type": "小数型",
+          "description": "顶向量指向上，默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "顶向量Y坐标",
+          "type": "小数型",
+          "description": "顶向量指向上，默认值为1。",
+          "optional": true
+        },
+        {
+          "name": "顶向量Z坐标",
+          "type": "小数型",
+          "description": "顶向量指向上，默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "定位向量",
+          "type": "逻辑型",
+          "description": "是否定位向量，默认值为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetSoundOn",
+      "commandIndex": 220,
+      "displayName": "声音重放开关",
+      "summary": "设置声音重放开关。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "重放开关",
+          "type": "逻辑型",
+          "description": "真为开；假为关。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetSoundOn",
+      "commandIndex": 221,
+      "displayName": "取声音重放状态",
+      "summary": "声音重放打开则返回真；否则返回假。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetMIDIVolume",
+      "commandIndex": 222,
+      "displayName": "置MIDI输出音量",
+      "summary": "设置MIDI音乐的输出音量。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "右声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        },
+        {
+          "name": "左声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetDIGIVolume",
+      "commandIndex": 223,
+      "displayName": "置数字输出音量",
+      "summary": "设置数字输出音量。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "右声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        },
+        {
+          "name": "左声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetCDVolume",
+      "commandIndex": 224,
+      "displayName": "置CD输出音量",
+      "summary": "设置CD输出音量。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "右声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        },
+        {
+          "name": "左声道音量",
+          "type": "字节型",
+          "description": "必须为0-100之间的数字。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.GetMIDIVolume",
+      "commandIndex": 225,
+      "displayName": "取MIDI输出音量",
+      "summary": "取当前MIDI输出音量。返回100表示最大音量；0表示静音。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "声道",
+          "type": "字节型",
+          "description": "为以下两个常量值之一：0、#声音常量.左声道；1、#声音常量.右声道。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetDIGIVolume",
+      "commandIndex": 226,
+      "displayName": "取数字输出音量",
+      "summary": "取当前数字输出音量。返回100表示最大音量；0表示静音。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "params": [
+        {
+          "name": "声道",
+          "type": "字节型",
+          "description": "为以下两个常量值之一：0、#声音常量.左声道；1、#声音常量.右声道。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetCDVolume",
+      "commandIndex": 227,
+      "displayName": "取CD输出音量",
+      "summary": "取当前CD输出音量。返回100表示最大音量；0表示静音；-1表示取音量失败。",
+      "category": "声音",
+      "ownerTypeName": "声音",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "声道",
+          "type": "字节型",
+          "description": "为以下两个常量值之一：0、#声音常量.左声道；1、#声音常量.右声道。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.constructor_228",
+      "commandIndex": 228,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.destructor_229",
+      "commandIndex": 229,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Load",
+      "commandIndex": 230,
+      "displayName": "载入Wave文件",
+      "summary": "载入要播放的Wave文件。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "声音句柄",
+          "type": "声音",
+          "description": "DirectSound对象句柄。",
+          "optional": false
+        },
+        {
+          "name": "Wave文件名",
+          "type": "文本型",
+          "description": "要播放的Wave文件名。",
+          "optional": false
+        },
+        {
+          "name": "声音缓冲数量",
+          "type": "整数型",
+          "description": "声音缓冲创建的数量。默认值为1。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Play_231",
+      "commandIndex": 231,
+      "displayName": "播放",
+      "summary": "播放载入的Wave文件。不带音量、声道和频率参数。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "循环标记",
+          "type": "整数型",
+          "description": "为1时，循环播放Wave文件。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.PlayExtended",
+      "commandIndex": 232,
+      "displayName": "播放扩展",
+      "summary": "播放载入的Wave文件。带音量、声道和频率参数。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "声道平衡",
+          "type": "整数型",
+          "description": "用dB来测量，取值范围：-10000 -- 10000。负值减小右声道音量，正值则减小左声道音量，0则两个声道以最大的音量播放。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "音量",
+          "type": "整数型",
+          "description": "用dB来测量，取值范围：0 -- -10000。0为正常声音。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "频率",
+          "type": "整数型",
+          "description": "用Hz来测量，取值范围：100 -- 100000。声音经常以11kHz、22kHz或44kHz的频率进行记录。例如，将频率设置为15000Hz，这样能有效地放慢一个22kHz的声音。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "循环标记",
+          "type": "整数型",
+          "description": "为1时，循环播放Wave文件。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.PlayExtended_233",
+      "commandIndex": 233,
+      "displayName": "播放扩展1",
+      "summary": "播放载入的Wave文件。带声音来源位置参数。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "音源X坐标",
+          "type": "整数型",
+          "description": "声音来源位置的X坐标。",
+          "optional": false
+        },
+        {
+          "name": "音源Y坐标",
+          "type": "整数型",
+          "description": "声音来源位置的Y坐标。",
+          "optional": false
+        },
+        {
+          "name": "音源Z坐标",
+          "type": "整数型",
+          "description": "声音来源位置的Z坐标。",
+          "optional": false
+        },
+        {
+          "name": "循环标记",
+          "type": "整数型",
+          "description": "为1时，循环播放Wave文件。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Stop_234",
+      "commandIndex": 234,
+      "displayName": "停止",
+      "summary": "停止播放Wave文件。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetVolume",
+      "commandIndex": 235,
+      "displayName": "置音量",
+      "summary": "设置声音缓冲区的音量。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "音量",
+          "type": "整数型",
+          "description": "用dB来测量，取值范围：0 -- -10000。0为正常声音。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetVolume",
+      "commandIndex": 236,
+      "displayName": "取音量",
+      "summary": "取声音缓冲区的音量。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetPan",
+      "commandIndex": 237,
+      "displayName": "置声道平衡",
+      "summary": "设置声音缓冲区的声道平衡。设置音量之后才能应用声道平衡。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "声道平衡",
+          "type": "整数型",
+          "description": "用dB来测量，取值范围：-10000 -- 10000。负值减小右声道音量，正值则减小左声道音量，0则两个声道以最大的音量播放。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetPan",
+      "commandIndex": 238,
+      "displayName": "取声道平衡",
+      "summary": "取声音缓冲区的声道平衡音量。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetFrequency",
+      "commandIndex": 239,
+      "displayName": "置频率",
+      "summary": "设置声音缓冲区的频率。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "频率",
+          "type": "整数型",
+          "description": "用Hz来测量，取值范围：100 -- 100000。声音经常以11kHz、22kHz或44kHz的频率进行记录。例如，将频率设置为15000Hz，这样能有效地放慢一个22kHz的声音。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetFrequency",
+      "commandIndex": 240,
+      "displayName": "取频率",
+      "summary": "取声音缓冲区的频率。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.Playing",
+      "commandIndex": 241,
+      "displayName": "是否正在播放",
+      "summary": "检查是否正在播放Wave文件。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetCone",
+      "commandIndex": 242,
+      "displayName": "置3d投射锥",
+      "summary": "设置3d声音缓冲的声音投射锥、投射锥的角度、锥的外部声音。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "X方位",
+          "type": "小数型",
+          "description": "声音投射锥的X方位。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "Y方位",
+          "type": "小数型",
+          "description": "声音投射锥的Y方位。默认值为1.0。",
+          "optional": true
+        },
+        {
+          "name": "Z方位",
+          "type": "小数型",
+          "description": "声音投射锥的Z方位。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "内角",
+          "type": "整数型",
+          "description": "声音投射锥的内角（范围：0 -- 360度）。默认值为360。",
+          "optional": true
+        },
+        {
+          "name": "外角",
+          "type": "整数型",
+          "description": "声音投射锥的外角（范围：0 -- 360度）。默认值为360。",
+          "optional": true
+        },
+        {
+          "name": "外部声音",
+          "type": "整数型",
+          "description": "声音投射锥的外部声音（范围：-10000 -- 0）。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Set3dProperties",
+      "commandIndex": 243,
+      "displayName": "置3d属性",
+      "summary": "设置3d声音缓冲的处理模式、最小/最大距离、速率等属性。",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [
+        {
+          "name": "处理模式",
+          "type": "整数型",
+          "description": "3D声音处理模式。可以为以下常量值之一：0、#声音常量.正常3D模式；1、#声音常量.关联3D模式；2、#声音常量.关闭3D模式。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "最小距离",
+          "type": "小数型",
+          "description": "默认值为1.0。",
+          "optional": true
+        },
+        {
+          "name": "最大距离",
+          "type": "小数型",
+          "description": "默认值为1000000000.0。",
+          "optional": true
+        },
+        {
+          "name": "X速度",
+          "type": "小数型",
+          "description": "默认值为1.0。",
+          "optional": true
+        },
+        {
+          "name": "Y速度",
+          "type": "小数型",
+          "description": "默认值为1.0。",
+          "optional": true
+        },
+        {
+          "name": "Z速度",
+          "type": "小数型",
+          "description": "默认值为1.0。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Enable3D",
+      "commandIndex": 244,
+      "displayName": "打开3D模式",
+      "summary": "",
+      "category": "WAVE声音",
+      "ownerTypeName": "WAVE声音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.constructor_245",
+      "commandIndex": 245,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.destructor_246",
+      "commandIndex": 246,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.Create_247",
+      "commandIndex": 247,
+      "displayName": "创建精灵对象",
+      "summary": "根据指定的屏幕句柄和位置文件创建精灵对象。创建成功返回真；否则返回假。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "屏幕句柄",
+          "type": "屏幕",
+          "description": "显示精灵的屏幕句柄。",
+          "optional": false
+        },
+        {
+          "name": "精灵位图文件名",
+          "type": "文本型",
+          "description": "保存精灵的位图文件名。",
+          "optional": false
+        },
+        {
+          "name": "动画祯宽度",
+          "type": "整数型",
+          "description": "一个动画祯的宽度。",
+          "optional": false
+        },
+        {
+          "name": "动画祯高度",
+          "type": "整数型",
+          "description": "一个动画祯的高度。",
+          "optional": false
+        },
+        {
+          "name": "动画祯数",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "内存类型",
+          "type": "整数型",
+          "description": "创建页面的内存类型。为以下三个常量值之一：0、CDXMEM_VIDEOONLY；1、CDXMEM_SYSTEMONLY；2、CDXMEM_VIDTHENSYS。默认值为2。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SetPos",
+      "commandIndex": 248,
+      "displayName": "置精灵位置",
+      "summary": "设置精灵的当前位置。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "X坐标",
+          "type": "整数型",
+          "description": "精灵的X坐标。",
+          "optional": true
+        },
+        {
+          "name": "Y坐标",
+          "type": "整数型",
+          "description": "精灵的Y坐标。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetPosX",
+      "commandIndex": 249,
+      "displayName": "取精灵横坐标",
+      "summary": "取精灵当前的X坐标。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetPosY",
+      "commandIndex": 250,
+      "displayName": "取精灵纵坐标",
+      "summary": "取精灵当前的Y坐标。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetVel",
+      "commandIndex": 251,
+      "displayName": "置精灵速度",
+      "summary": "设置精灵的移动速度。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "X速度",
+          "type": "整数型",
+          "description": "精灵在X轴上的移动速度。",
+          "optional": true
+        },
+        {
+          "name": "Y速度",
+          "type": "整数型",
+          "description": "精灵在Y轴上的移动速度。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetVelX",
+      "commandIndex": 252,
+      "displayName": "取精灵X速度",
+      "summary": "取精灵在X轴上的移动速度。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.GetVelY",
+      "commandIndex": 253,
+      "displayName": "取精灵Y速度",
+      "summary": "取精灵在Y轴上的移动速度。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetFrame",
+      "commandIndex": 254,
+      "displayName": "置当前祯",
+      "summary": "置精灵的当前祯。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "当前祯",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetFrame",
+      "commandIndex": 255,
+      "displayName": "取当前祯",
+      "summary": "取精灵的当前祯。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.CountFrames",
+      "commandIndex": 256,
+      "displayName": "取祯数",
+      "summary": "取精灵的祯数。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetDelay",
+      "commandIndex": 257,
+      "displayName": "置延迟",
+      "summary": "设置两个祯之间的延时。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "延迟",
+          "type": "整数型",
+          "description": "Used for game timing, the time till the next frame.",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetDelay",
+      "commandIndex": 258,
+      "displayName": "取延迟",
+      "summary": "取两祯之间的延时。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetState",
+      "commandIndex": 259,
+      "displayName": "置用户定义状态",
+      "summary": "设置用户自定义状态。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "用户定义状态",
+          "type": "整数型",
+          "description": "用户自定义状态。如行走、跳跃等等。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetState",
+      "commandIndex": 260,
+      "displayName": "取用户定义状态",
+      "summary": "取用户自定义状态。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetType",
+      "commandIndex": 261,
+      "displayName": "置用户定义类型",
+      "summary": "设置置用户定义类型。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "用户定义类型",
+          "type": "整数型",
+          "description": "用户自定义类型。如武器、健康等等。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetType",
+      "commandIndex": 262,
+      "displayName": "取用户定义类型",
+      "summary": "取用户定义的类型。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetAngle",
+      "commandIndex": 263,
+      "displayName": "置精灵旋转角度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵旋转角度",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetAngle",
+      "commandIndex": 264,
+      "displayName": "取精灵旋转角度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "edirectx.SetScale",
+      "commandIndex": 265,
+      "displayName": "置精灵比例",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵比例",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetScale",
+      "commandIndex": 266,
+      "displayName": "取精灵比例",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "小数型"
+    },
+    {
+      "commandId": "edirectx.SetShadowOffset",
+      "commandIndex": 267,
+      "displayName": "置阴影偏移量",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "X轴阴影偏移量",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "Y轴阴影偏移量",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.SetShadowValue",
+      "commandIndex": 268,
+      "displayName": "置阴影值",
+      "summary": "设置阴影值。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "阴影值",
+          "type": "整数型",
+          "description": "必须为0-256之间的数字。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetShadowValue",
+      "commandIndex": 269,
+      "displayName": "取阴影值",
+      "summary": "取当前阴影值。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetAlphaValue",
+      "commandIndex": 270,
+      "displayName": "置透明度",
+      "summary": "设置透明度。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "透明度",
+          "type": "整数型",
+          "description": "必须为0-256之间的数字。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetAlphaValue",
+      "commandIndex": 271,
+      "displayName": "取透明度",
+      "summary": "取当前透明度。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetStretchWidth",
+      "commandIndex": 272,
+      "displayName": "置精灵拉伸宽度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "拉伸宽度",
+          "type": "整数型",
+          "description": "精灵的拉伸宽度。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetStretchWidth",
+      "commandIndex": 273,
+      "displayName": "取精灵拉伸宽度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetStretchHeight",
+      "commandIndex": 274,
+      "displayName": "置精灵拉伸高度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "拉伸高度",
+          "type": "整数型",
+          "description": "精灵的拉伸高度。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetStretchHeight",
+      "commandIndex": 275,
+      "displayName": "取精灵拉伸高度",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edirectx.SetNext_276",
+      "commandIndex": 276,
+      "displayName": "置下一个精灵",
+      "summary": "将指定的精灵对象置为当前精灵的下一个对象。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵对象",
+          "type": "精灵",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetNext_277",
+      "commandIndex": 277,
+      "displayName": "取下一个精灵",
+      "summary": "取当前精灵的下一个精灵对象。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "精灵"
+    },
+    {
+      "commandId": "edirectx.SetPrev_278",
+      "commandIndex": 278,
+      "displayName": "置上一个精灵",
+      "summary": "将指定的精灵对象置为当前精灵的上一个对象。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵对象",
+          "type": "精灵",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edirectx.GetPrev_279",
+      "commandIndex": 279,
+      "displayName": "取上一个精灵",
+      "summary": "取当前精灵的上一个精灵对象。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "精灵"
+    },
+    {
+      "commandId": "edirectx.SpriteHit",
+      "commandIndex": 280,
+      "displayName": "是否碰撞",
+      "summary": "检测两个精灵之间是否产生碰撞。如果指定的精灵与当前精灵产生了碰撞，返回真；否则返回假。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵对象",
+          "type": "精灵",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.SpriteHitPixel",
+      "commandIndex": 281,
+      "displayName": "SpriteHitPixel",
+      "summary": "This function first performs a bounding box collision detection check and if the 2 bounding boxes are coliding it then performs a pixel level collision detection check.。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "精灵对象",
+          "type": "精灵",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.IsFlipped",
+      "commandIndex": 282,
+      "displayName": "是否被攻击",
+      "summary": "检测精灵是否被攻击。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edirectx.Draw_283",
+      "commandIndex": 283,
+      "displayName": "绘画",
+      "summary": "Staging area for all blit types.",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "页面对象",
+          "type": "页面",
+          "description": "目标页面对象。",
+          "optional": false
+        },
+        {
+          "name": "ScrnWorldX",
+          "type": "整数型",
+          "description": "X location of the upper-left corner of the view within your world.",
+          "optional": false
+        },
+        {
+          "name": "ScrnWorldY",
+          "type": "整数型",
+          "description": "Y location of the upper-left corner of the view within your world.",
+          "optional": false
+        },
+        {
+          "name": "BltType",
+          "type": "整数型",
+          "description": "what kind of drawing operation you want see header for values",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

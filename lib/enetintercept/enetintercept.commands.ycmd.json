@@ -1,0 +1,578 @@
+{
+  "contractVersion": "1.0",
+  "library": "enetintercept",
+  "libraryDisplayName": "网络拦截支持库（仅接口）",
+  "libraryVersion": "1.1.6",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "enetintercept.CallerInfoConstruction",
+      "commandIndex": 0,
+      "displayName": "网调者信息构造",
+      "summary": "",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.CallerInfoDestruction",
+      "commandIndex": 1,
+      "displayName": "网调者析构",
+      "summary": "",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.CallerInfoCopyCmd",
+      "commandIndex": 2,
+      "displayName": "网调者复制构造",
+      "summary": "",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "调用者信息",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.GetProcessName",
+      "commandIndex": 3,
+      "displayName": "取进程名",
+      "summary": "返回进程名",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "enetintercept.GetProcessID",
+      "commandIndex": 4,
+      "displayName": "取进程标识",
+      "summary": "返回进程标识(ProcessID)",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.GetThreadID",
+      "commandIndex": 5,
+      "displayName": "取线程标识",
+      "summary": "返回线程标识(ThreadID)",
+      "category": "调用者信息",
+      "ownerTypeName": "调用者信息",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.SockAddrConstruction",
+      "commandIndex": 6,
+      "displayName": "网址构造",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.SockAddrDestruction",
+      "commandIndex": 7,
+      "displayName": "网址析构",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.SockAddrCopyCmd",
+      "commandIndex": 8,
+      "displayName": "网址复制构造",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "网址信息",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.GetFamily",
+      "commandIndex": 9,
+      "displayName": "取族",
+      "summary": "获取地址族",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "params": [],
+      "returnType": "短整数型"
+    },
+    {
+      "commandId": "enetintercept.SetFamily",
+      "commandIndex": 10,
+      "displayName": "置族",
+      "summary": "设置地址组。成功返回真，失败返回假",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "params": [
+        {
+          "name": "族",
+          "type": "短整数型",
+          "description": "地址组，必须为2(既:AF_INET)",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.GetData",
+      "commandIndex": 11,
+      "displayName": "取数据",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "序号",
+          "type": "整数型",
+          "description": "数据序号，注意该序号必须大于等于0小于数据长度 - 1，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节型",
+          "description": "需要获取的数据",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.SetData",
+      "commandIndex": 12,
+      "displayName": "置数据",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "序号",
+          "type": "整数型",
+          "description": "数据序号，注意该序号必须大于等于0小于数据长度 - 1，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节型",
+          "description": "要设置的数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.GetDataCount",
+      "commandIndex": 13,
+      "displayName": "取数据个数",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.SetDataCount",
+      "commandIndex": 14,
+      "displayName": "置数据个数",
+      "summary": "",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "数据长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.SockDataConstruction",
+      "commandIndex": 15,
+      "displayName": "网络数据构造",
+      "summary": "",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.SockDataDestruction",
+      "commandIndex": 16,
+      "displayName": "网络数据析构",
+      "summary": "",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.SockDataCopyCmd",
+      "commandIndex": 17,
+      "displayName": "网络数据复制构造",
+      "summary": "",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "网络数据",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.GetLen",
+      "commandIndex": 18,
+      "displayName": "取长度",
+      "summary": "获取网络数据的长度",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.Malloc",
+      "commandIndex": 19,
+      "displayName": "分配",
+      "summary": "分配网络数据的空间，原数据将被删除。成功返回真，失败返回假",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [
+        {
+          "name": "数据大小",
+          "type": "整数型",
+          "description": "要分配的数据大小，必须大于等于1",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.MallocFromText",
+      "commandIndex": 20,
+      "displayName": "从文本分配",
+      "summary": "根据指定文本分配并复制新的网络数据，原数据将被删除。成功返回真，失败返回假",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "要分配并复制的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.MallocFromBin",
+      "commandIndex": 21,
+      "displayName": "从字节集分配",
+      "summary": "根据指定字节集分配并复制新的网络数据，原数据将被删除。成功返回真，失败返回假",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [
+        {
+          "name": "字节集",
+          "type": "字节集",
+          "description": "要分配并复制的字节集",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.Free",
+      "commandIndex": 22,
+      "displayName": "释放",
+      "summary": "删除现有的网络数据。成功返回真，失败返回假",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.GetData_23",
+      "commandIndex": 23,
+      "displayName": "取数据",
+      "summary": "获取指定位置的网络数据，注意：指定的位置必须合法，否则将引起程序或系统崩溃。成功返回真，失败返回假",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [
+        {
+          "name": "序号",
+          "type": "整数型",
+          "description": "数据的序号(相当于内存偏移)，该参数必须大于等于0且小于数据长度",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节型",
+          "description": "要获取的数据",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.ToText",
+      "commandIndex": 24,
+      "displayName": "到文本",
+      "summary": "将现有网络数据转换到文本并返回该文本，注意:字符值等于0的值将被转换为空格' '",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "enetintercept.ToBin",
+      "commandIndex": 25,
+      "displayName": "到字节集",
+      "summary": "将现有网络数据转换到字节集并返回该字节集",
+      "category": "网络数据",
+      "ownerTypeName": "网络数据",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "enetintercept.ProviderInstallConstruction",
+      "commandIndex": 26,
+      "displayName": "网络服务安装构造",
+      "summary": "",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.ProviderInstallDestruction",
+      "commandIndex": 27,
+      "displayName": "网络服务安装析构",
+      "summary": "",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.ProviderInstallCopyCmd",
+      "commandIndex": 28,
+      "displayName": "网络服务复制构造",
+      "summary": "",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "网络服务安装",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "enetintercept.IsInstalled",
+      "commandIndex": 29,
+      "displayName": "是否已安装",
+      "summary": "判断当前系统中是否已安装了网络服务提供者(ESPINN.dll(NN为当前版本))，和已安装到系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))是否是合法的并且是否存在",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.Install",
+      "commandIndex": 30,
+      "displayName": "安装",
+      "summary": "安装网络服务提供者(ESPINN.dll(NN为当前版本))到系统路径下，例如：\"C:\\Windows\\System32\\ESPI11.dll\"。注意：11表示当前的网络服务提供者版本是1.1。成功返回真，失败返回假，失败通常会由以下原因引起：1，要安装的文件不存在；2，要安装的文件是非法的(不是随支持库附带的网络服务提供者(ESPINN.dll(NN为当前版本)))；3，低一层的网络服务是非法的；4，Windows系统其他原因；5，先前安装的同版本的网络服务提供者没有先卸载。 [ 警告 ]如果网络服务提供者(ESPINN.dll(NN为当前版本))已经安装成功，并且\"卸载\"命令没有成功执行,(注意：只有\"卸载\"命令返回\"真\"才代表真正成功卸载了)，或根本没有使用\"卸载\"命令，系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))文件不可以改名、删除或移动路径，否则很有可能将导致整个系统的WinSock瘫痪。如果上述情况真的发生了也不要紧，您可以将随本支持库附带的网络服务提供者(ESPINN.dll(NN为当前版本))文件再次复制到系统路径中(推荐使用此方法，因为后面的方法在某些特定情况下可能不保险)，或者直接执行\"卸载\"命令，并确定该命令是执行成功了",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "params": [
+        {
+          "name": "文件全名",
+          "type": "文本型",
+          "description": "要安装的文件全名，警告：该文件必须是随本支持库一起提供的网络服务提供者(ESPINN.dll(NN为当前版本))，该文件将会复制到系统路径下并安装，该文件的版本必须和本支持库所需要的版本吻合",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.Uninstall",
+      "commandIndex": 31,
+      "displayName": "卸载",
+      "summary": "删除网络服务提供者在系统中已注册信息，但是并不实际删除系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))文件。卸载后，请重新启动系统。成功返回真，失败返回假，失败可由以下原因引起：1，低一层网络服务是非法的；2，安装后的注册信息有损坏；3，Windows系统其他原因  [警告]要删除/改名/移动系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))，必须先使用本命令成功卸载，详细信息请参见本支持库的解释",
+      "category": "网络服务安装",
+      "ownerTypeName": "网络服务安装",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.Open",
+      "commandIndex": 32,
+      "displayName": "打开",
+      "summary": "开始网络拦截。注意：在执行本命令前，您必须保证已经正确安装了随本支持库提供的网络服务提供者网络服务提供者(ESPINN.dll(NN为当前版本))文件到系统路径下。成功返回真，失败返回假，失败可由以下原因引起：1，网络服务提供者(ESPINN.dll(NN为当前版本))没有安装；2，网络服务提供者(ESPINN.dll(NN为当前版本))已安装，但该文件在系统路径下并不存在3，Windows系统其他原因",
+      "category": "网截",
+      "ownerTypeName": "网截",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.Close",
+      "commandIndex": 33,
+      "displayName": "关闭",
+      "summary": "结束当前网络拦截。成功返回真，失败返回假。注意：在您不需要继续进行网络拦截前必须使用本命令结束当前的网络拦截",
+      "category": "网截",
+      "ownerTypeName": "网截",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.GetProviderVersion",
+      "commandIndex": 34,
+      "displayName": "取版本",
+      "summary": "获取网络服务提供者版本,10表示1.0,20表示2.0以此类推",
+      "category": "网截",
+      "ownerTypeName": "网截",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "enetintercept.GetIPPort",
+      "commandIndex": 35,
+      "displayName": "取IP端口",
+      "summary": "获取IP和端口的信息",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "params": [
+        {
+          "name": "IP1",
+          "type": "字节型",
+          "description": "IP地址1",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "IP2",
+          "type": "字节型",
+          "description": "IP地址2",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "IP3",
+          "type": "字节型",
+          "description": "IP地址3",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "IP4",
+          "type": "字节型",
+          "description": "IP地址4",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "端口号",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "enetintercept.SetIPPort",
+      "commandIndex": 36,
+      "displayName": "置IP端口",
+      "summary": "设置IP和端口等信息。成功返回真，失败返回假",
+      "category": "网址信息",
+      "ownerTypeName": "网址信息",
+      "params": [
+        {
+          "name": "IP1",
+          "type": "字节型",
+          "description": "IP地址1",
+          "optional": false
+        },
+        {
+          "name": "IP2",
+          "type": "字节型",
+          "description": "IP地址2",
+          "optional": false
+        },
+        {
+          "name": "IP3",
+          "type": "字节型",
+          "description": "IP地址3",
+          "optional": false
+        },
+        {
+          "name": "IP4",
+          "type": "字节型",
+          "description": "IP地址4",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "端口号",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "version": "1.0",
+  "library": "shell",
+  "constants": [
+    {
+      "name": "编辑文档",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "浏览文件夹",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "寻找文件",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "打开文件",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "打印文档",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "我的文档",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "我的收藏夹",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "系统桌面",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "系统字体",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "开始菜单组",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "程序菜单组",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "启动菜单组",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "程序数据目录",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "Windows安装目录",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "9"
+    },
+    {
+      "name": "Windows系统目录",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "10"
+    },
+    {
+      "name": "临时文件目录",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "11"
+    },
+    {
+      "name": "不询问删除",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "不提示错误",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "不显示进度",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "关机",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "重启",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "注销",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "休眠",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "冬眠",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    }
+  ]
+}

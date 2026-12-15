@@ -1,0 +1,24 @@
+{
+  "id": "ycide.figures",
+  "displayName": "自定义图形支持库",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "在图形窗口中绘制、选择、编辑和组合图形。支持 Windows 系统原生窗口。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "figures"
+      }
+    ]
+  }
+}

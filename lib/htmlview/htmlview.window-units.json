@@ -1,0 +1,235 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "超文本浏览框",
+      "englishName": "HtmlViewer",
+      "description": "提供对HTML页面的浏览支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体大小",
+          "englishName": "FontSize",
+          "description": "指定浏览页面时所使用的字体尺寸",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "最小",
+            "较小",
+            "中等",
+            "较大",
+            "最大"
+          ]
+        },
+        {
+          "name": "离线浏览",
+          "englishName": "Offline",
+          "description": "指定浏览器是否从缓存里面读取超文本页面数据",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "静默",
+          "englishName": "Silent",
+          "description": "本属性如果为真，则浏览过程中不允许浏览器显示自己的对话框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "地址",
+          "englishName": "url",
+          "description": "指定欲显示的网络或本机超文本页面地址。出于安全目的（避免打开别人恶意设定的不安全网页），默认在设计期间仅显示网页地址，运行时才正常显示网页内容。如果确实需要在设计期间预览网页，可临时设置“允许设计时预览”属性为真。",
+          "type": 1016,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "状态条文本",
+          "englishName": "StatusText",
+          "description": "用作在运行时提供浏览器的当前状态条文本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Caption",
+          "description": "用作在运行时提供浏览器的当前标题文本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "允许设计时预览",
+          "englishName": "PreviewInDesignMode",
+          "description": "本属性仅在当前设计期间有效，且每次创建组件或打开易语言源码文件时都默认还原为假。此举既可方便用户在设计期间实时预览网页（以便调整组件大小等属性），又能有效阻止预览别人设定的不安全网页。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "即将跳转",
+          "description": "在浏览器即将跳转到另一个页面之前产生此事件，在事件处理子程序中读取“地址”属性即可得知即将跳转到的地址，返回假不允许跳转，返回真或不返回值允许跳转",
+          "returnType": "逻辑型",
+          "args": []
+        },
+        {
+          "name": "跳转完毕",
+          "description": "当浏览器已跳转到另一个页面之后产生此事件，在事件处理子程序中读取“地址”属性即可得知已跳转到的地址",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "载入开始",
+          "description": "本事件在“即将跳转”事件之后触发，表示浏览器已开始载入将要显示的文档。注意文档可能会被分批载入。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "载入进度改变",
+          "description": "在浏览器载入文档的过程中，每当文档被载入一部分即触发本事件，用作通知载入进度",
+          "returnType": "",
+          "args": [
+            {
+              "name": "进度百分比",
+              "description": "参数值指示当前文档已经被载入的百分比",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "载入完毕",
+          "description": "当将要显示在浏览器内的文档被载入完毕后触发本事件。注意文档可能会被分批载入，此事件发生时并不一定意味着整个文档被已载入完毕。另请参考“已就绪”事件。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "已就绪",
+          "description": "当浏览器已经将所需显示的文档处理完毕后发送本事件，在事件处理子程序中读取“地址”属性即可得知已就绪文档的地址",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "状态文本被改变",
+          "description": "当浏览器的状态条文本被改变后发送本事件，在事件处理子程序中读取“状态条文本”属性即可得知其内容",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "标题被改变",
+          "description": "当浏览器的标题文本被改变后发送本事件，在事件处理子程序中读取“标题”属性即可得知其内容",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "命令状态被改变",
+          "description": "当“前进”、“后退”等命令的允许状态被改变后发送此事件，用户程序应该根据状态值允许或禁止对应的按钮或菜单项。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "命令",
+              "description": "参数值指示允许状态被改变的命令类型，为以下常量值之一：0: #前进； 1: #后退",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "是否被允许",
+              "description": "参数值指示该命令当前是否被允许",
+              "isByRef": false,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "即将打开新窗口",
+          "description": "在浏览器即将打开新窗口浏览另一个页面之前产生此事件，此时属性“状态条文本”里应该包含了即将打开的页面地址，事件处理子程序返回假不允许打开，返回真或不返回值允许打开",
+          "returnType": "逻辑型",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

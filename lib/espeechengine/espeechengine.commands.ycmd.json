@@ -1,0 +1,272 @@
+{
+  "contractVersion": "1.0",
+  "library": "espeechengine",
+  "libraryDisplayName": "文本语音转换支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "espeechengine.StartSpeech",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "支持库升级后会自动创建语音引擎，因而此命令已被取消。如果您打开了以前的源代码，由于此命令不存在而编译失败，请直接删除对此命令的调用即可。如果需要重新创建语音引擎，请调用“重新创建并初始化()”。",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "espeechengine.CloseSpeech",
+      "commandIndex": 1,
+      "displayName": "释放",
+      "summary": "支持库升级后会自动释放语音引擎，因而此命令已被取消。如果您打开了以前的源代码，由于此命令不存在而编译失败，请直接删除对此命令的调用即可。",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "espeechengine.Speek",
+      "commandIndex": 2,
+      "displayName": "文本到语音",
+      "summary": "通过已经启动的发音引擎，把文本或者文件转换成为语音输出，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [
+        {
+          "name": "数据类别",
+          "type": "整数型",
+          "description": "本参数应提供由“文本到语音”命令所要求的数据类别常量。0 为字符串；1 为文本文件名；2 为XML文件名",
+          "optional": false
+        },
+        {
+          "name": "发音数据",
+          "type": "文本型",
+          "description": "本参数提供“文本到语音”命令所要求的发声数据。该参数的内容以第一个参数的值来确定，对应关系参见参数“数据类别”的详细解释",
+          "optional": false
+        },
+        {
+          "name": "等待超时",
+          "type": "整数型",
+          "description": "如果大于0，本方法将等待直到语音输出完毕或超时才返回；如果小于0，表示不设超时时间，等待直到语音输出完毕；如果等于0，或参数被省略，本方法将在启动语音输出后立刻返回，不等待语音输出完毕（语音在后台线程播放，不影响程序执行）。单位为毫秒。",
+          "optional": true
+        },
+        {
+          "name": "事件反馈标签",
+          "type": "标签",
+          "description": "如果提供了本参数，可通过该标签的“反馈事件”得到语音输出过程中的相关通知。反馈事件的第一个参数指定了通知类型：1: 开始播放语音；2: 结束播放语音。注意1：如果与上一次调用本方法指定的不是同一个标签，会导致之前的标签不再接收通知。注意2：因为等待超时会阻塞主线程的执行，导致标签反馈事件被延迟处理，所以最好不要同时使用超时等待和反馈标签。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.SpeekToWav",
+      "commandIndex": 3,
+      "displayName": "输出声音文件",
+      "summary": "通过已经启动的发音引擎，把文本或者文件转换成为语音输出到指定WAV文件，成功返回真，失败返回假。该方法采用同步执行方式，即执行完毕后才返回。",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [
+        {
+          "name": "数据类别",
+          "type": "整数型",
+          "description": "本参数应提供由“输出声音文件”命令所要求的数据类别常量。0 为字符串；1 为文本文件名；2 为XML文件名",
+          "optional": false
+        },
+        {
+          "name": "发音数据",
+          "type": "文本型",
+          "description": "本参数提供“输出声音文件”命令所要求的发声数据。该参数的内容以第一个参数的值来确定，对应关系参见参数“数据类别”的详细解释",
+          "optional": false
+        },
+        {
+          "name": "保存文件名",
+          "type": "文本型",
+          "description": "本参数提供“输出声音文件”命令所要求的保存声音文件的全名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.StopSpeek",
+      "commandIndex": 4,
+      "displayName": "停止发音",
+      "summary": "停止发音，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.PauseSpeek",
+      "commandIndex": 5,
+      "displayName": "暂停发音",
+      "summary": "暂停发音，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.ResumeSpeek",
+      "commandIndex": 6,
+      "displayName": "恢复发音",
+      "summary": "恢复发音，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.SetVolume",
+      "commandIndex": 7,
+      "displayName": "设置声音大小",
+      "summary": "根据参数设置声音大小，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [
+        {
+          "name": "声音大小",
+          "type": "整数型",
+          "description": "本参数应提供由“设置声音大小”命令所要求的声音大小数值。该参数的范围是0到100之间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.SetRate",
+      "commandIndex": 8,
+      "displayName": "设置语速",
+      "summary": "根据参数设置语速快慢，成功返回真，失败返回假",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [
+        {
+          "name": "语速快慢",
+          "type": "整数型",
+          "description": "本参数应提供由“设置语速”命令所要求的语速快慢数值。该参数的范围是从-10到10之间",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.EnumAllVoice",
+      "commandIndex": 9,
+      "displayName": "列举语音库",
+      "summary": "返回当前系统所安装的所有语音库的名称",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "espeechengine.SetVoice",
+      "commandIndex": 10,
+      "displayName": "设置语音库",
+      "summary": "设置当前发音的语音库为参数名称的语音库，成功返回真，失败返回假。在本对象创建时，已自动设置了一个“可能”为中文的语音库（通过名称猜测）。",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [
+        {
+          "name": "语音库名称",
+          "type": "文本型",
+          "description": "本参数应提供由“设置语音库”命令所要求的语音库的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.SetUpSR",
+      "commandIndex": 11,
+      "displayName": "创建",
+      "summary": "创建语音识别引擎，该引擎提供语音识别的功能.成功返回真，失败返回假",
+      "category": "语音识别",
+      "ownerTypeName": "语音识别",
+      "params": [
+        {
+          "name": "识别引擎",
+          "type": "整数型",
+          "description": "本参数应提供由“创建”命令所要求的识别引擎常量。该参数为0代表创建中文识别引擎,为1代表创建英文识别引擎",
+          "optional": false
+        },
+        {
+          "name": "作用域",
+          "type": "整数型",
+          "description": "本参数提供由“创建”命令所要创建的识别系统的作用范围常量。该参数为0代表系统作用域，指的是无论识别程序是否拥有系统焦点该识别程序都能进行语音识别。该参数为1代表程序作用域，指的是只有在识别程序拥有系统焦点的时候该识别程序才能进行语音识别",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.ReleaseSR",
+      "commandIndex": 12,
+      "displayName": "释放",
+      "summary": "释放已经创建的语音识别引擎.成功返回真，失败返回假",
+      "category": "语音识别",
+      "ownerTypeName": "语音识别",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.Training",
+      "commandIndex": 13,
+      "displayName": "训练",
+      "summary": "通过训练可以提高系统语音识别引擎的识别精确度，训练越多，识别系统对训练人的语音辨认越好，退出程序后，该训练结果仍然保留",
+      "category": "语音识别",
+      "ownerTypeName": "语音识别",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.AddWord",
+      "commandIndex": 14,
+      "displayName": "加入常用",
+      "summary": "该方法在识别系统中加入常用的字词或者句子，在识别的过程中，这些字词或者句子更加容易被系统识别。该方法的执行结果仅仅对该识别程序有效,如果要重新设置常用的字词或者句子,直接再次调用该方法即可。成功返回真，失败返回假",
+      "category": "语音识别",
+      "ownerTypeName": "语音识别",
+      "params": [
+        {
+          "name": "字词句数组",
+          "type": "文本型",
+          "description": "本参数提供由“加入常用”命令所要求的字词句数组。该数组是字符型的数组，其中的元素可以是单个的字或者是词汇，也可以是较长的句子",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.IsValid",
+      "commandIndex": 15,
+      "displayName": "是否可用",
+      "summary": "返回真表示文本到语音引擎已安装并初始化成功，本对象可正常工作；返回假表示本对象目前无法工作（通常是因为没有安装 MS Speech SDK 5.1），所有方法都将直接返回而不执行任何功能。",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "espeechengine.ReCreateAndInit",
+      "commandIndex": 16,
+      "displayName": "重新创建并初始化",
+      "summary": "",
+      "category": "机读文本",
+      "ownerTypeName": "机读文本",
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

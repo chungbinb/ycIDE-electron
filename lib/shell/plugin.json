@@ -1,0 +1,24 @@
+{
+  "id": "ycide.shell",
+  "displayName": "操作系统界面功能支持库（仅接口）",
+  "version": "3.2.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。\r\n本支持库封装了常用的Windows API功能。\r\n",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "shell"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1147 @@
+{
+  "guid": "F7FC1AE45C5C4758AF03EF19F18A395D",
+  "description": "已实现 43 个应用接口命令，其他命令标有【仅接口】。",
+  "author": "阿龙",
+  "email": "   ",
+  "homePage": "   ",
+  "otherInfo": "   ",
+  "dataTypes": [
+    {
+      "name": "接口常量",
+      "englishName": "ApiConst",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "控制面板",
+          "englishName": "CONTROL_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "系统属性",
+          "englishName": "SYSTEM_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "显示属性",
+          "englishName": "DISPLAY_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "辅助功能选项",
+          "englishName": "ADD_OPTIONS_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "添加打印机向导",
+          "englishName": "ADD_PRINTER_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "添加或删除程序",
+          "englishName": "ADD_AND_DEL_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "日期和时间属性",
+          "englishName": "DATETIME_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "字体文件夹",
+          "englishName": "FONTSFOLDER_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "游戏控制器",
+          "englishName": "GAME_SET_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "鼠标属性",
+          "englishName": "MOUSE_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "键盘属性",
+          "englishName": "KEYBORAD_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "声音和音频属性",
+          "englishName": "MEDIA_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "ODBC数据源管理器",
+          "englishName": "ODBC_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "电源选项属性",
+          "englishName": "POWER_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "区域和语言选项",
+          "englishName": "LANGUAGE_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "互联网属性",
+          "englishName": "INTERNET_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "用户帐号",
+          "englishName": "USERACCOUNT_WINDOWS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "系统信息对话框",
+          "englishName": "SYSTEM_INFO_DLG",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "左键单击",
+          "englishName": "LeftClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "左键双击",
+          "englishName": "LeftDblClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "右键单击",
+          "englishName": "RightClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "右键双击",
+          "englishName": "RightDblClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "总物理内存",
+          "englishName": "PhysMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "可用物理内存",
+          "englishName": "AvailPhysMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "总虚拟内存",
+          "englishName": "VitualMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "可用虚拟内存",
+          "englishName": "AvailVitualMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "总页面文件",
+          "englishName": "PageFile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "可用页面文件",
+          "englishName": "AvailPageFile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "居中",
+          "englishName": "Center",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "平铺",
+          "englishName": "Tile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "拉伸",
+          "englishName": "Stretch",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "所有驱动器",
+          "englishName": "AllDrives",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "硬盘驱动器",
+          "englishName": "HD",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "光盘驱动器",
+          "englishName": "CD-ROM",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "可移动驱动器",
+          "englishName": "Removable",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "系统临时文件",
+          "englishName": "Temp",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "IE临时文件",
+          "englishName": "IE Temp",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "回收站",
+          "englishName": "Recycle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "存根文件",
+          "englishName": "Cookies",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "浏览器历史地址记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "表单自动完成历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "自动密码历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "收藏夹",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "自动拨号历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "运行中的自动匹配历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "打开文档历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "网络连接历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "远程登录历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "浏览网址历史记录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "数字锁定键盘灯",
+          "englishName": "Num Lock",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "大小写锁定键盘灯",
+          "englishName": "Caps Lock",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "滚动锁定键盘灯",
+          "englishName": "Scroll Lock",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "像素",
+          "englishName": "UNIT_PT",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "英寸",
+          "englishName": "UNIT_INCH",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "毫米",
+          "englishName": "UNIT_MM",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "厘米",
+          "englishName": "UNIT_CM",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "到文件",
+          "englishName": "ToFile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "到剪贴板",
+          "englishName": "ToClipboard",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "到字节集",
+          "englishName": "ToBin",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "磁盘0",
+          "englishName": "Primary Controller - Master drive",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "磁盘1",
+          "englishName": "Primary Controller - Slave drive",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "磁盘2",
+          "englishName": "Secondary Controller - Master drive",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "磁盘3",
+          "englishName": "Secondary Controller - Slave drive",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "开始菜单",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "开始菜单程序",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "桌面",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "到注册表",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "到启动组",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "计算机",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "工作组",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "广播",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "所有共享资源",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "共享目录或文件",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "共享打印机",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "网络驱动器",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "标准打印设置对话框",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "打印对话框",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "打印属性对话框",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "矩形数据",
+      "englishName": "RECT",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "左边",
+          "englishName": "Left",
+          "description": "left",
+          "type": "整数型"
+        },
+        {
+          "name": "顶边",
+          "englishName": "Top",
+          "description": "top",
+          "type": "整数型"
+        },
+        {
+          "name": "右边",
+          "englishName": "Right",
+          "description": "right",
+          "type": "整数型"
+        },
+        {
+          "name": "底边",
+          "englishName": "Bottom",
+          "description": "bottom",
+          "type": "整数型"
+        }
+      ],
+      "nativeType": "yceapi::Rect"
+    },
+    {
+      "name": "CPU信息",
+      "englishName": "CpuInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "制造商",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "名称",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "时钟频率",
+          "englishName": "ClockFrequency",
+          "description": "单位：MHz",
+          "type": "整数型"
+        },
+        {
+          "name": "描述",
+          "englishName": "Description",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "一级缓存大小",
+          "englishName": "L1 Size",
+          "description": "单位：KB",
+          "type": "整数型"
+        },
+        {
+          "name": "二级缓存大小",
+          "englishName": "L2 Size",
+          "description": "单位：KB",
+          "type": "整数型"
+        },
+        {
+          "name": "序列号",
+          "englishName": "SerialNumber",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "数据宽度",
+          "englishName": "bit",
+          "description": "单位：位",
+          "type": "整数型"
+        },
+        {
+          "name": "三级缓存大小",
+          "englishName": "L3 Size",
+          "description": "单位：KB",
+          "type": "整数型"
+        },
+        {
+          "name": "核心数",
+          "englishName": "NumberOfCores",
+          "description": "单位：KB",
+          "type": "整数型"
+        },
+        {
+          "name": "线程数",
+          "englishName": "ThreadCount",
+          "description": "单位：KB",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "系统信息",
+      "englishName": "CpuInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "操作系统",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "版本",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "编译版本",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "最后服务包",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "当前用户",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "系统安装目录",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "系统目录",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "代码",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "本地语言",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "国家代码",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "国家",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "货币符号",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "日期格式",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "时间格式",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "时区",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "国家ISO",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "是否为x64架构",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "逻辑型"
+        }
+      ]
+    },
+    {
+      "name": "文件版本信息",
+      "englishName": "CpuInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "文件版本",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "文件描述",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "内部名称",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "公司名称",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "合法版权",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "合法商标",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "源文件名",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "产品名称",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "产品版本",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "语言",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "备注",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "开发者构建",
+          "englishName": "ProcessorName",
+          "description": " 个人编译版本说明",
+          "type": "文本型"
+        },
+        {
+          "name": "特殊构建",
+          "englishName": "ProcessorName",
+          "description": " 特殊编译版本说明",
+          "type": "文本型"
+        }
+      ],
+      "nativeType": "yceapi::Version"
+    },
+    {
+      "name": "BIOS信息",
+      "englishName": "CpuInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "名称",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "制造商",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "版权信息",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "日期",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "序列号",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "OEM信息",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        }
+      ]
+    },
+    {
+      "name": "硬盘信息",
+      "englishName": "CpuInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "型号",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "版本号",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "序列号",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "容量",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "缓存大小",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "每磁道扇区数",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "磁头数",
+          "englishName": "NumHeaders",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "柱面数",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "网卡信息",
+      "englishName": "NetCardInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "网卡名称",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "序号",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "物理地址",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "IP地址",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "子网掩码",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "默认网关",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "Wins服务器地址",
+          "englishName": "NumHeaders",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "DHCP服务器地址",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        }
+      ]
+    },
+    {
+      "name": "进程信息",
+      "englishName": "ProcInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "进程标识符",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "进程名称",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "进程模块标识符",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "父进程标识符",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "线程优先权",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "线程数",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "显示模式信息",
+      "englishName": "DisPlayInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "宽度",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "高度",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "颜色位数",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "刷新频率",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        }
+      ],
+      "nativeType": "yceapi::Mode"
+    },
+    {
+      "name": "打印信息",
+      "englishName": "PrintInf",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "打印机名称",
+          "englishName": "Vendor",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "纸张方向",
+          "englishName": "Vendor",
+          "description": "指定打印纸的放置方向。可以为以下常量值之一： 1、#纵向； 2、#横向。如省略本参数，默认为“#纵向”。",
+          "type": "整数型"
+        },
+        {
+          "name": "纸张类型",
+          "englishName": "ProcessorName",
+          "description": "指定所使用的打印纸类型。可以为以下常量值之一：-1、自定义纸张（必须在后面参数中指定自定义纸张的大小）； 0、#默认纸； 1、#A3纸(297x420毫米)； 2、#A4纸(210x297毫米)； 3、#A5纸(148x210毫米)； 4、#B4纸(250x354毫米)； 5、#B5纸(182x257毫米)； 6、#四开(215x275毫米)； 7、#十六开(146x215毫米)； 8、#三十二开(97x151毫米)； 9、#信纸(216x279毫米)； 10、#法律用纸(216x355毫米)； 11、#行政用纸(184x266毫米)； 12、#声明(140x216毫米)； 13、#小报(279x432毫米)； 14、#笔记(216x279毫米)； 15、#帐本(432x279毫米)； 16、#对开纸(216x330毫米)。",
+          "type": "整数型"
+        },
+        {
+          "name": "纸张宽度",
+          "englishName": "ProcessorName",
+          "description": "指定自定义纸张的宽度，单位为0.1毫米。只有当前面的“纸张”参数给定值为-1时，本参数才有作用且必须提供具体值。",
+          "type": "整数型"
+        },
+        {
+          "name": "纸张高度",
+          "englishName": "ProcessorName",
+          "description": "指定自定义纸张的高度，单位为0.1毫米。只有当前面的“纸张”参数给定值为-1时，本参数才有作用且必须提供具体值。",
+          "type": "整数型"
+        },
+        {
+          "name": "打印份数",
+          "englishName": "ProcessorName",
+          "description": "",
+          "type": "整数型"
+        }
+      ],
+      "nativeType": "yceapi::PrintInfo"
+    }
+  ]
+}

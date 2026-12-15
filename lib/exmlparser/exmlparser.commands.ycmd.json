@@ -1,0 +1,905 @@
+{
+  "contractVersion": "1.0",
+  "library": "exmlparser",
+  "libraryDisplayName": "XML解析支持库（仅接口）",
+  "libraryVersion": "2.2.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "exmlparser.CreateNewTree",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "在内存中创建一个新的XML的解析树。如果XML树已经创建，则自动释放当前XML树，然后执行创建操作。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "根节点名",
+          "type": "文本型",
+          "description": "本参数提供所要新建解析树根节点的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.LoadFrom",
+      "commandIndex": 1,
+      "displayName": "导入",
+      "summary": "从XML文件或字节集中导入数据，并根据该数据重建XML树（如果XML树已经创建，则自动释放当前XML树，然后执行导入操作）。该方法执行成功返回真，执行失败返回假。本方法将对导入的数据进行必要的语法检查，如果发现非法的数据格式，将直接返回假。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "XML文件名或字节集",
+          "type": "通用型",
+          "description": "指定欲导入的XML文件名称或欲导入的XML字节集数据。如果参数类型为“文本型”，则从文件导入（文件名可以是绝对路径名，也可以是相对路径名）；如果参数类型为“字节集型”，则从字节集导入；其它类型不予处理。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.WriteToFile",
+      "commandIndex": 2,
+      "displayName": "导出到文件",
+      "summary": "保存当前XML树的全部数据到指定的文件。该方法执行成功返回真，执行失败返回假。注：可使用“取XML数据()”获取相同的字节集数据而不必保存到文件。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "XML文件名",
+          "type": "文本型",
+          "description": "欲导出的XML文件名称。该文件名可以是绝对路径名，也可以是相对路径名。注意：如果指定的文件已经存在，原有文件内容将被覆盖。",
+          "optional": false
+        },
+        {
+          "name": "字符集",
+          "type": "文本型",
+          "description": "指定欲使用的XML字符集属性，默认为“gb18030”。注意，本参数仅用于对“<?xml ... ?>”节点的“encoding”属性赋值，不据此进行编码转换。",
+          "optional": true
+        },
+        {
+          "name": "换行文本",
+          "type": "文本型",
+          "description": "用于格式化XML文本，默认为 #换行符。注意，如果此参数不为空文本，导出又导入后，会对有子节点的节点值产生影响。",
+          "optional": true
+        },
+        {
+          "name": "缩进文本",
+          "type": "文本型",
+          "description": "用于格式化XML文本，默认为TAB键字符文本。注意，如果此参数不为空文本，导出又导入后，会对有子节点的节点值产生影响。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.Release",
+      "commandIndex": 3,
+      "displayName": "释放",
+      "summary": "释放当前XML树，释放后该XML树将不再可用。如果XML树在离开作用域前没有释放，系统会自动释放XML树",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "exmlparser.GetRootNodeCaption",
+      "commandIndex": 4,
+      "displayName": "取根节点名",
+      "summary": "取得当前解析树根节点的名称。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "根节点名称",
+          "type": "文本型",
+          "description": "本参数作为“取根节点名”命令的填充参数。“取根节点名”命令执行完毕后，该参数的内容为当前解析树根节点的名称。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetChildNodeNumber",
+      "commandIndex": 5,
+      "displayName": "取子节点数",
+      "summary": "取得参数节点的所有子节点的个数。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "子节点个数",
+          "type": "整数型",
+          "description": "本参数作为“取子节点数”命令的填充参数。“取子节点数”命令执行完毕后，该参数内容为子节点的个数。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetChildNodeCaption",
+      "commandIndex": 6,
+      "displayName": "取子节点名",
+      "summary": "取得参数节点的所有子节点名称。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "子节点名称数组",
+          "type": "文本型",
+          "description": "本参数作为“取子节点名”命令的填充参数。“取子节点名”命令执行完毕后，该参数内容为所有子节点名称组成的数组。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetChildNodeValue",
+      "commandIndex": 7,
+      "displayName": "取节点值",
+      "summary": "取得参数节点的值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "节点值",
+          "type": "文本型",
+          "description": "本参数作为“取节点值”命令的填充参数。“取节点值”命令执行完毕后，该参数的内容为节点的值。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetBinaryValue",
+      "commandIndex": 8,
+      "displayName": "取二进制值",
+      "summary": "取得参数节点的二进制数据的值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "二进制节点值",
+          "type": "字节集",
+          "description": "本参数作为“取二进制值”命令的填充参数。“取二进制值”命令执行完毕后，该参数内容为节点的二进制值。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetNodeAttrName",
+      "commandIndex": 9,
+      "displayName": "取全部属性名",
+      "summary": "取得参数节点的所有属性的名称。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名称数组",
+          "type": "文本型",
+          "description": "本参数作为“取全部属性名”命令的填充参数。“取全部属性名”命令执行完毕后，该参数内容为节点的所有属性名称组成的数组。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetNodeAttrValue",
+      "commandIndex": 10,
+      "displayName": "取属性值",
+      "summary": "取得参数节点的特定属性的值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名",
+          "type": "文本型",
+          "description": "本参数提供“取属性值”命令所需要的节点属性的名称。该参数也可以是属性的索引，例如“@1”表示节点的第一个属性",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "文本型",
+          "description": "本参数作为“取属性值”命令的填充参数。“取属性值”命令执行完毕后，该参数内容为节点属性的值。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.InsertNode",
+      "commandIndex": 11,
+      "displayName": "插入节点",
+      "summary": "新建一个节点，并把该参数节点作为该新节点的父节点，然后插入到XML树中。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "父节点全路径",
+          "type": "文本型",
+          "description": "本参数为要插入节点的父节点在解析树中的全路径，格式有两种形式，一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”，另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”，另外这两种形式可以混合使用，例如“根节点/@1/@2”",
+          "optional": false
+        },
+        {
+          "name": "新节点名",
+          "type": "文本型",
+          "description": "本参数提供“插入节点”命令所需要的新插入节点的名称",
+          "optional": false
+        },
+        {
+          "name": "新节点值",
+          "type": "文本型",
+          "description": "本参数作为“插入节点”命令所需要的新插入节点的值",
+          "optional": false
+        },
+        {
+          "name": "使用CDATA",
+          "type": "逻辑型",
+          "description": "如果本参数为真，则节点值文本将被“<![CDATA[”和“]]>”包围，这意味着该文本可以包含任意字符（以不影响CDATA解析为限）。如果被省略，默认为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.InsertAttr",
+      "commandIndex": 12,
+      "displayName": "插入属性",
+      "summary": "在参数节点中插入一个新的属性，并给属性赋值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "新属性名",
+          "type": "文本型",
+          "description": "本参数提供“插入属性”命令欲插入的节点新属性的名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "文本型",
+          "description": "本参数作为“插入属性”命令欲插入的节点新属性的值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.DelNode",
+      "commandIndex": 13,
+      "displayName": "删除节点",
+      "summary": "该方法会删除给定节点和他的所有子节点，该方法不允许删除根节点。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.DelAttr",
+      "commandIndex": 14,
+      "displayName": "删除属性",
+      "summary": "该方法会删除给定节点的指定属性。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名",
+          "type": "文本型",
+          "description": "本参数提供“删除属性”命令欲删除属性的名称。该参数也可以是属性的索引，例如“@1”表示节点的第一个属性",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.ModifyNodeCaption",
+      "commandIndex": 15,
+      "displayName": "修改节点名",
+      "summary": "该方法会修改指定节点的名称。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "新节点名",
+          "type": "文本型",
+          "description": "本参数提供“修改节点名”命令欲修改节点的新名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.ModifyNodeValue",
+      "commandIndex": 16,
+      "displayName": "修改节点值",
+      "summary": "该方法会修改指定节点的值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "新节点值",
+          "type": "文本型",
+          "description": "本参数提供“修改节点值”命令欲修改节点的新值",
+          "optional": false
+        },
+        {
+          "name": "使用CDATA",
+          "type": "逻辑型",
+          "description": "如果本参数为真，则节点值文本将被“<![CDATA[”和“]]>”包围，这意味着该文本可以包含任意字符（以不影响CDATA解析为限）。如果被省略，默认为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.ModifyNodeBinaryValue",
+      "commandIndex": 17,
+      "displayName": "修改二进制值",
+      "summary": "该方法会修改指定节点的值为二进制的值。注意该方法指定的二进制数据不应太大，否则该支持库将无法解析。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "新节点二进制值",
+          "type": "字节集",
+          "description": "本参数提供“修改二进制值”命令欲修改节点的新的二进制值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.ModifyNodeAttrCaption",
+      "commandIndex": 18,
+      "displayName": "修改属性名",
+      "summary": "该方法会修改指定节点的属性名称。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名",
+          "type": "文本型",
+          "description": "本参数提供“修改属性名”命令欲修改的节点属性名。该参数也可以是属性的索引，例如“@1”表示节点的第一个属性",
+          "optional": false
+        },
+        {
+          "name": "新属性名",
+          "type": "文本型",
+          "description": "本参数提供“修改属性名”命令欲修改节点的新属性名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.ModifyNodeAttrValue",
+      "commandIndex": 19,
+      "displayName": "修改属性值",
+      "summary": "该方法会修改指定节点的属性值。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名",
+          "type": "文本型",
+          "description": "本参数提供“修改属性值”命令欲修改节点的属性名。该参数也可以是属性的索引，例如“@1”表示节点的第一个属性",
+          "optional": false
+        },
+        {
+          "name": "新属性值",
+          "type": "文本型",
+          "description": "本参数提供“修改属性值”命令欲修改节点的新属性值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.BatchDeleteNode",
+      "commandIndex": 20,
+      "displayName": "批量删除节点",
+      "summary": "该方法要删除节点的路径参数可以支持通配符（*,?），该方法会删除所有符合路径条件的节点和该节点的子节点，该方法不允许删除根节点。注意索引形式的路径参数不支持通配符。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。注意该参数支持通配符（*, ?）——仅在路径中使用节点名称时支持通配符，使用索引时不支持通配符。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.BatchGetNodeValue",
+      "commandIndex": 21,
+      "displayName": "批量取节点值",
+      "summary": "该方法要取值节点的路径参数可以支持通配符（*,?），该方法会取所有符合路径条件的节点的值。注意索引形式的路径参数不支持通配符。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。注意该参数支持通配符（*, ?）——仅在路径中使用节点名称时支持通配符，使用索引时不支持通配符。",
+          "optional": false
+        },
+        {
+          "name": "批量节点值",
+          "type": "文本型",
+          "description": "本参数作为“批量取节点值”命令的填充参数。“批量取节点值”命令执行完毕后，该参数内容为节点值的数组。如果命令执行失败，该参数的值无意义",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.BatchModifyNodeValue",
+      "commandIndex": 22,
+      "displayName": "批量修改节点值",
+      "summary": "该方法要修改节点的路径参数可以支持通配符（*,?），该方法会修改所有符合路径条件的节点的值。注意索引形式的路径参数不支持通配符。该方法执行成功返回真，执行失败返回假",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。注意该参数支持通配符（*, ?）——仅在路径中使用节点名称时支持通配符，使用索引时不支持通配符。",
+          "optional": false
+        },
+        {
+          "name": "新节点值",
+          "type": "文本型",
+          "description": "本参数作为“批量修改节点值”命令欲修改节点的新值。如果命令执行失败，该参数的值无意义",
+          "optional": false
+        },
+        {
+          "name": "使用CDATA",
+          "type": "逻辑型",
+          "description": "如果本参数为真，则节点值文本将被“<![CDATA[”和“]]>”包围，这意味着该文本可以包含任意字符（以不影响CDATA解析为限）。如果被省略，默认为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.BlurMatch",
+      "commandIndex": 23,
+      "displayName": "匹配通配符",
+      "summary": "该方法第一个参数包含通配符（*,?），通配符“*”代表零个或多个任意字符，通配符“?”代表一个任意字符，第二个参数是一个不包含通配符的常量字符串，该方法得到匹配字符串和常量字符串的比较结果。比较相等返回真，不等返回假",
+      "category": "匹配通配符",
+      "params": [
+        {
+          "name": "匹配文本",
+          "type": "文本型",
+          "description": "包含通配符的文本",
+          "optional": false
+        },
+        {
+          "name": "常量文本",
+          "type": "文本型",
+          "description": "不包含通配符的普通文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_24",
+      "commandIndex": 24,
+      "displayName": "无法识别的名字_24",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_25",
+      "commandIndex": 25,
+      "displayName": "无法识别的名字_25",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_26",
+      "commandIndex": 26,
+      "displayName": "无法识别的名字_26",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_27",
+      "commandIndex": 27,
+      "displayName": "无法识别的名字_27",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_28",
+      "commandIndex": 28,
+      "displayName": "无法识别的名字_28",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.command_29",
+      "commandIndex": 29,
+      "displayName": "无法识别的名字_29",
+      "summary": "",
+      "category": "匹配通配符",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "exmlparser.GetRootNodeCaption_30",
+      "commandIndex": 30,
+      "displayName": "取根节点名文本",
+      "summary": "取得当前解析树根节点的名称文本。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "exmlparser.GetChildNodeNumber_31",
+      "commandIndex": 31,
+      "displayName": "取子节点个数",
+      "summary": "取得参数节点的所有子节点的个数。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "exmlparser.GetAllChildNodeCaption",
+      "commandIndex": 32,
+      "displayName": "取所有子节点名",
+      "summary": "取得由参数节点的所有子节点名称组成的文本数组。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "exmlparser.GetChildNodeValue_33",
+      "commandIndex": 33,
+      "displayName": "取节点值文本",
+      "summary": "取得参数节点值文本。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "exmlparser.GetBinaryValue_34",
+      "commandIndex": 34,
+      "displayName": "取节点值字节集",
+      "summary": "取得参数节点的二进制数据值。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "exmlparser.GetNodeAttrCount",
+      "commandIndex": 35,
+      "displayName": "取属性个数",
+      "summary": "取得由参数节点的属性个数。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "exmlparser.GetNodeAllAttrName",
+      "commandIndex": 36,
+      "displayName": "取所有属性名",
+      "summary": "取得由参数节点的所有属性名称组成的文本数组。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "exmlparser.GetNodeAttrValue_37",
+      "commandIndex": 37,
+      "displayName": "取属性值文本",
+      "summary": "取得参数节点的特定属性值文本。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "属性名",
+          "type": "文本型",
+          "description": "本参数提供“取属性值”命令所需要的节点属性的名称。该参数也可以是属性的索引，例如“@1”表示节点的第一个属性",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "exmlparser.GetXMLData",
+      "commandIndex": 38,
+      "displayName": "取XML数据",
+      "summary": "取当前XML树的全部数据，并转换为字节集后返回。如果执行失败，返回值为空字节集。本方法所返回的数据与“导出到文件()”所写入文件的数据完全等同。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "字符集",
+          "type": "文本型",
+          "description": "指定欲使用的XML字符集属性，默认为“gb18030”。注意，本参数仅用于对“<?xml ... ?>”节点的“encoding”属性赋值，不据此进行编码转换。",
+          "optional": true
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "换行文本",
+          "type": "文本型",
+          "description": "用于格式化XML文本，默认为 #换行符。注意，如果此参数不为空文本，导出又导入后，会对有子节点的节点值产生影响。",
+          "optional": true
+        },
+        {
+          "name": "缩进文本",
+          "type": "文本型",
+          "description": "用于格式化XML文本，默认为TAB键字符文本。注意，如果此参数不为空文本，导出又导入后，会对有子节点的节点值产生影响。",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "exmlparser.GetNodeCaption",
+      "commandIndex": 39,
+      "displayName": "取节点名文本",
+      "summary": "取得参数指定节点的节点名。通常用于以索引形式（如\"@1/@2\"）指定节点路径的情况。",
+      "category": "XML树",
+      "ownerTypeName": "XML树",
+      "params": [
+        {
+          "name": "节点全路径",
+          "type": "文本型",
+          "description": "本参数为节点在解析树中的全路径，格式有两种形式：一种为通过“/”字符把节点名称串联起来，例如“根节点/子节点/叶子节点”；另一种是采用索引的形式，索引的最小值为1，表示它是它父节点的第几个子节点，然后在索引前面加上@符号，例如“@1/@2/@1”。这两种形式可以混合使用，例如“根节点/@1/@2”。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将存放本方法的执行结果——成功为“真”，失败为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    }
+  ]
+}

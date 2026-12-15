@@ -1,0 +1,619 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "图形窗口",
+      "englishName": "FigureWindow",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文档属性",
+          "englishName": "DocProperties",
+          "description": "当前图形窗口的文档数据。仅支持读写 ycIDE 图形文档。",
+          "type": 1024,
+          "typeName": "字节集",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::save({h})",
+            "set": "ycfig::load({h}, {vbin})"
+          }
+        },
+        {
+          "name": "文档索引",
+          "englishName": "DocIndex",
+          "description": "指定当前显示的文档，索引从0开始。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::get({h}, 1)",
+            "set": "ycfig::set({h}, 1, {v})"
+          },
+          "messageIndex": 1,
+          "defaultValue": 0
+        },
+        {
+          "name": "文档个数",
+          "englishName": "DocCount",
+          "description": "本控件中可能包含多个文档，但同一时刻只能显示其中之一。本属性为只读属性。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::get({h}, 2)"
+          }
+        },
+        {
+          "name": "图形个数",
+          "englishName": "FigureCount",
+          "description": "当前文档中的图形个数。本属性为只读属性。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::get({h}, 3)"
+          }
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::get({h}, 4)",
+            "set": "ycfig::set({h}, 4, {v})"
+          },
+          "messageIndex": 4,
+          "defaultValue": 16777215
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ],
+          "access": {
+            "get": "ycfig::get({h}, 5)",
+            "set": "ycfig::set({h}, 5, {v})"
+          },
+          "messageIndex": 5,
+          "defaultValue": 0
+        },
+        {
+          "name": "允许滚动",
+          "englishName": "AllowScroll",
+          "description": "如果本属性为真，则视需要显示滚动条，并允许滚动显示文档内容；否则不显示滚动条，超出控件区域的文档内容将被剪切。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "(bool)ycfig::get({h}, 6)",
+            "set": "ycfig::set({h}, 6, {v})"
+          },
+          "messageIndex": 6,
+          "defaultValue": false
+        },
+        {
+          "name": "显示比例",
+          "englishName": "Rate",
+          "description": "本属性值为100时，表示按正常比例显示。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "ycfig::get({h}, 7)",
+            "set": "ycfig::set({h}, 7, {v})"
+          },
+          "messageIndex": 7,
+          "defaultValue": 100
+        },
+        {
+          "name": "允许编辑文本",
+          "englishName": "AllowEditText",
+          "description": "本属性指定是否允许用户在运行时通过双击图形修改其显示文本。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "(bool)ycfig::get({h}, 8)",
+            "set": "ycfig::set({h}, 8, {v})"
+          },
+          "messageIndex": 8,
+          "defaultValue": false
+        },
+        {
+          "name": "允许右键菜单",
+          "englishName": "AllowContextMenu",
+          "description": "本属性决定了用户在运行时用鼠标右键单击控件时是否显示内置的右键操作菜单。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "access": {
+            "get": "(bool)ycfig::get({h}, 9)",
+            "set": "ycfig::set({h}, 9, {v})"
+          },
+          "messageIndex": 9,
+          "defaultValue": false
+        }
+      ],
+      "events": [
+        {
+          "name": "图形鼠标位置被移动",
+          "description": "当鼠标指针在某个图形区域内移动时产生本事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图形索引",
+              "description": "表示触发事件的图形。索引值从0开始。该图形必然位于当前文档中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ],
+          "channel": "WM_NOTIFY",
+          "code": "22272",
+          "notifyItem": true
+        },
+        {
+          "name": "图形鼠标进入",
+          "description": "当鼠标指针进入某个图形区域内时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图形索引",
+              "description": "表示触发事件的图形。索引值从0开始。该图形必然位于当前文档中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ],
+          "channel": "WM_NOTIFY",
+          "code": "22273",
+          "notifyItem": true
+        },
+        {
+          "name": "图形鼠标离开",
+          "description": "当鼠标指针离开某个图形区域内时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图形索引",
+              "description": "表示触发事件的图形。索引值从0开始。该图形必然位于当前文档中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ],
+          "channel": "WM_NOTIFY",
+          "code": "22274",
+          "notifyItem": true
+        },
+        {
+          "name": "图形鼠标左键被单击",
+          "description": "当在某个图形区域内按下鼠标左键时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "图形索引",
+              "description": "表示触发事件的图形。索引值从0开始。该图形必然位于当前文档中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ],
+          "channel": "WM_NOTIFY",
+          "code": "22275",
+          "notifyItem": true
+        }
+      ],
+      "className": "YcFigureWindow",
+      "style": "WS_CHILD | WS_TABSTOP | WS_CLIPCHILDREN",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "GDI控件"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "图形窗口",
+      "member": "加入文档",
+      "memberEnglishName": "AddDocument",
+      "call": "ycfig::addDocument({h}, {0|nullptr}, {1|-1})"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "删除文档",
+      "memberEnglishName": "DeleteDocument",
+      "call": "ycfig::deleteDocument({h}, {0})"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "取操作接口",
+      "memberEnglishName": "GetFigureInterface",
+      "call": "ycfig::select({h}, {0})"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "加入图形",
+      "memberEnglishName": "AddFigure",
+      "call": "ycfig::add({h}, {0|3})"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "取实际宽度",
+      "memberEnglishName": "GetRealWidth",
+      "call": "ycfig::extent({h}, true)"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "取实际高度",
+      "memberEnglishName": "GetRealHeight",
+      "call": "ycfig::extent({h}, false)"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "取所有图形索引",
+      "memberEnglishName": "GetAllComIndex",
+      "call": "ycfig::indices({h}, false)"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "取选中图形索引",
+      "memberEnglishName": "GetPickedComIndex",
+      "call": "ycfig::indices({h}, true)"
+    },
+    {
+      "unit": "图形窗口",
+      "member": "刷新显示",
+      "memberEnglishName": "UpdateWindow",
+      "call": "ycfig::refresh({h})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "刷新显示",
+      "memberEnglishName": "UpdateCom",
+      "call": "{h}.UpdateCom()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置位置和大小",
+      "memberEnglishName": "SetRectMM",
+      "call": "{h}.SetRectMM({0|ycfig::skip}, {1|ycfig::skip}, {2|ycfig::skip}, {3|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取位置和大小",
+      "memberEnglishName": "GetRectMM",
+      "call": "{h}.GetRectMM(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}), ycfig::out({3|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "移动",
+      "memberEnglishName": "SetRectPixel",
+      "call": "{h}.SetRectPixel({0|ycfig::skip}, {1|ycfig::skip}, {2|ycfig::skip}, {3|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取图形区域",
+      "memberEnglishName": "GetRectPixel",
+      "call": "{h}.GetRectPixel(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}), ycfig::out({3|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置边线",
+      "memberEnglishName": "SetLine",
+      "call": "{h}.SetLine({0|ycfig::skip}, {1|ycfig::skip}, {2|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取边线",
+      "memberEnglishName": "GetLine",
+      "call": "{h}.GetLine(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置文本对齐方式",
+      "memberEnglishName": "SetTextAlign",
+      "call": "{h}.SetTextAlign({0|ycfig::skip}, {1|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取文本对齐方式",
+      "memberEnglishName": "GetTextAlign",
+      "call": "{h}.GetTextAlign(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置文本",
+      "memberEnglishName": "SetText",
+      "call": "{h}.SetText({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT({h}.GetText())"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置文本字体",
+      "memberEnglishName": "ZhiWenBenZiTi",
+      "call": "{h}.SetFont({0|nullptr}, {1|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置文本字体属性",
+      "memberEnglishName": "SetFontProperty",
+      "call": "{h}.SetFontProperty({0|nullptr}, {1|ycfig::skip}, {2|ycfig::skip}, {3|ycfig::skip}, {4|ycfig::skip}, {5|ycfig::skip}, {6|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取文本字体属性",
+      "memberEnglishName": "GetFont",
+      "call": "{h}.GetFont(ycfig::textOut({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}), ycfig::out({3|nullptr}), ycfig::out({4|nullptr}), ycfig::out({5|nullptr}), ycfig::out({6|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置旋转角度",
+      "memberEnglishName": "SetAngle",
+      "call": "{h}.SetAngle({0|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取旋转角度",
+      "memberEnglishName": "GetAngle",
+      "call": "{h}.GetAngle(ycfig::out({0|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置阴影",
+      "memberEnglishName": "SetShadow",
+      "call": "{h}.SetShadow({0|ycfig::skip}, {1|ycfig::skip}, {2|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取阴影",
+      "memberEnglishName": "GetShadow",
+      "call": "{h}.GetShadow(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置填充风格",
+      "memberEnglishName": "SetFillType",
+      "call": "{h}.SetFillType({0|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置填充底纹类型",
+      "memberEnglishName": "SetFillBrushType",
+      "call": "{h}.SetFillBrushType({0|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置填充色",
+      "memberEnglishName": "SetFillColor",
+      "call": "{h}.SetFillColor({0|ycfig::skip}, {1|ycfig::skip})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置填充图片",
+      "memberEnglishName": "SetFillPic",
+      "call": "{h}.SetFillPic({0|ycfig::skip}, {1|nullptr})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取填充属性",
+      "memberEnglishName": "GetFill",
+      "call": "{h}.GetFill(ycfig::out({0|nullptr}), ycfig::out({1|nullptr}), ycfig::out({2|nullptr}), ycfig::out({3|nullptr}), ycfig::out({4|nullptr}))"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置图形类型",
+      "memberEnglishName": "SetFigureType",
+      "call": "{h}.SetFigureType({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取图形类型",
+      "memberEnglishName": "GetFigureType",
+      "call": "{h}.GetFigureType()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "置自定义图形",
+      "memberEnglishName": "SetDrawData",
+      "call": "{h}.SetDrawData({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取绘图数据",
+      "memberEnglishName": "GetDrawData",
+      "call": "{h}.GetDrawData()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "刷新",
+      "memberEnglishName": "Refresh",
+      "call": "{h}.Refresh()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "选中",
+      "memberEnglishName": "Pick",
+      "call": "{h}.Pick()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "是否已选中",
+      "memberEnglishName": "IsPicked",
+      "call": "{h}.IsPicked()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "复制",
+      "memberEnglishName": "Copy",
+      "call": "{h}.Copy()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "粘贴",
+      "memberEnglishName": "Paste",
+      "call": "{h}.Paste()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "删除",
+      "memberEnglishName": "Delete",
+      "call": "{h}.Delete()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "剪切",
+      "memberEnglishName": "Cut",
+      "call": "{h}.Cut()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "锁定",
+      "memberEnglishName": "Lock",
+      "call": "{h}.Lock()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "取消锁定",
+      "memberEnglishName": "Unlock",
+      "call": "{h}.Unlock()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "调整层次",
+      "memberEnglishName": "ZOrder",
+      "call": "{h}.ZOrder({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "排列",
+      "memberEnglishName": "Align",
+      "call": "{h}.Align({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "微调",
+      "memberEnglishName": "Position",
+      "call": "{h}.Position({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "翻转",
+      "memberEnglishName": "Overturn",
+      "call": "{h}.Overturn({0})"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "跳转",
+      "memberEnglishName": "Jump",
+      "call": "{h}.Jump()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "组合",
+      "memberEnglishName": "Group",
+      "call": "{h}.Group()"
+    },
+    {
+      "unit": "图形操作接口",
+      "member": "分解",
+      "memberEnglishName": "UnGroup",
+      "call": "{h}.UnGroup()"
+    }
+  ]
+}

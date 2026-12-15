@@ -1,0 +1,193 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "取键盘指示灯状态",
+      "nativeCall": "yceapi::keyLight({0|0})"
+    },
+    {
+      "command": "取驱动器数量",
+      "nativeCall": "yceapi::driveCount({0|0})"
+    },
+    {
+      "command": "取驱动器列表",
+      "nativeCall": "yc_ary_from_text(yceapi::drives({0|0}))"
+    },
+    {
+      "command": "取光驱盘符",
+      "nativeCall": "YC_TEXT(yceapi::cdrom())"
+    },
+    {
+      "command": "光驱中是否有盘",
+      "nativeCall": "yceapi::hasDisc()"
+    },
+    {
+      "command": "取文件版本信息",
+      "nativeCall": "yceapi::fileVersion({0}, {1})"
+    },
+    {
+      "command": "取CPU占用率",
+      "nativeCall": "yceapi::cpuUsage()"
+    },
+    {
+      "command": "取内存容量信息",
+      "nativeCall": "yceapi::memory({0|0})"
+    },
+    {
+      "command": "取声卡名称",
+      "nativeCall": "YC_TEXT(yceapi::soundCard())"
+    },
+    {
+      "command": "打开屏幕",
+      "nativeCall": "yceapi::monitor(true)"
+    },
+    {
+      "command": "打开监视器",
+      "nativeCall": "yceapi::monitor(true)"
+    },
+    {
+      "command": "关闭屏幕",
+      "nativeCall": "yceapi::monitor(false)"
+    },
+    {
+      "command": "关闭监视器",
+      "nativeCall": "yceapi::monitor(false)"
+    },
+    {
+      "command": "取系统字体列表",
+      "nativeCall": "yc_ary_from_text(yceapi::fonts())"
+    },
+    {
+      "command": "安装字体",
+      "nativeCall": "yceapi::installFont({0})"
+    },
+    {
+      "command": "删除字体",
+      "nativeCall": "yceapi::uninstallFont({0})"
+    },
+    {
+      "command": "取图片宽度",
+      "nativeCall": "yceapi::image({0}).width"
+    },
+    {
+      "command": "取图片高度",
+      "nativeCall": "yceapi::image({0}).height"
+    },
+    {
+      "command": "取快捷方式目标",
+      "nativeCall": "YC_TEXT(yceapi::shortcut({0}, yceapi::out({1|nullptr}), yceapi::out({2|nullptr}), yceapi::out({3|nullptr}), yceapi::out({4|nullptr}), yceapi::out({5|nullptr}), yceapi::out({6|nullptr}), yceapi::out({7|nullptr})))"
+    },
+    {
+      "command": "撰写邮件",
+      "nativeCall": "yceapi::open({0}, true)"
+    },
+    {
+      "command": "是否联网",
+      "nativeCall": "yceapi::online()"
+    },
+    {
+      "command": "是否与互联网连接",
+      "nativeCall": "yceapi::online()"
+    },
+    {
+      "command": "是否存在网络",
+      "nativeCall": "yceapi::network()"
+    },
+    {
+      "command": "打开指定网址",
+      "nativeCall": "yceapi::open({0|nullptr}, false)"
+    },
+    {
+      "command": "设置窗口透明度",
+      "nativeCall": "yceapi::transparency({0}, {1|255}, {2|-1}, {3|false})"
+    },
+    {
+      "command": "取显示模式列表",
+      "nativeCall": "yceapi::modes()"
+    },
+    {
+      "command": "取当前显示模式",
+      "nativeCall": "yceapi::mode()"
+    },
+    {
+      "command": "屏幕单位转换",
+      "nativeCall": "yceapi::convert({0}, {1|0}, {2|0})"
+    },
+    {
+      "command": "取当前鼠标处颜色值",
+      "nativeCall": "yceapi::pixel({0}, {1}, {2})"
+    },
+    {
+      "command": "捕获鼠标",
+      "nativeCall": "yceapi::capture({0})"
+    },
+    {
+      "command": "释放鼠标",
+      "nativeCall": "yceapi::release()"
+    },
+    {
+      "command": "取窗口标题",
+      "nativeCall": "YC_TEXT(yceapi::windowText({0},false))"
+    },
+    {
+      "command": "取窗口类名",
+      "nativeCall": "YC_TEXT(yceapi::windowText({0},true))"
+    },
+    {
+      "command": "取鼠标所在窗口句柄",
+      "nativeCall": "yceapi::atCursor()"
+    },
+    {
+      "command": "格式化字符串",
+      "nativeCall": "YC_TEXT(yceapi::format({args}))"
+    },
+    {
+      "command": "格式化文本",
+      "nativeCall": "YC_TEXT(yceapi::format({args}))"
+    },
+    {
+      "command": "取打印机列表",
+      "nativeCall": "yc_ary_from_text(yceapi::printers())"
+    },
+    {
+      "command": "取默认打印机",
+      "nativeCall": "YC_TEXT(yceapi::defaultPrinter())"
+    },
+    {
+      "command": "设置默认打印机",
+      "nativeCall": "yceapi::setPrinter({0})"
+    },
+    {
+      "command": "打开打印机对话框",
+      "nativeCall": "yceapi::printerDialog({0|0}, yceapi::out({1|nullptr}))"
+    },
+    {
+      "command": "取屏幕DPI",
+      "nativeCall": "yceapi::dpi({0|0})"
+    },
+    {
+      "command": "隐藏鼠标",
+      "nativeCall": "yceapi::showMouse(false)"
+    },
+    {
+      "command": "显示鼠标",
+      "nativeCall": "yceapi::showMouse(true)"
+    },
+    {
+      "command": "取图片格式",
+      "nativeCall": "YC_TEXT(yceapi::image({0}).format)"
+    },
+    {
+      "command": "蜂鸣",
+      "nativeCall": "yceapi::beep({0|0})"
+    },
+    {
+      "command": "圆角化窗口",
+      "nativeCall": "yceapi::rounded({0}, {1|12}, {2|12})"
+    },
+    {
+      "command": "窗口置顶",
+      "nativeCall": "yceapi::onTop({0}, {1|false})"
+    }
+  ]
+}

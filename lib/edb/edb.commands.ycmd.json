@@ -1,0 +1,1017 @@
+{
+  "contractVersion": "1.0",
+  "library": "edb",
+  "libraryDisplayName": "数据库操作支持库（仅接口）",
+  "libraryVersion": "2.7.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "edb.Connect",
+      "commandIndex": 0,
+      "displayName": "连接",
+      "summary": "连接到数据源，如果连接成功返回真，失败返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "连接文本",
+          "type": "文本型",
+          "description": "本参数提供连接时使用的连接文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ConnectAccess",
+      "commandIndex": 1,
+      "displayName": "连接Access",
+      "summary": "连接Access数据库，如果连接成功返回真，失败返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数提供Access数据库文件的完整路径名",
+          "optional": false
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数提供Access数据库的访问密码。可以为空，若为空，表示Access数据库没有密码",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ConnectSQLServer",
+      "commandIndex": 2,
+      "displayName": "连接SQLServer",
+      "summary": "连接SQL Server数据库，如果连接成功返回真，失败返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "服务器名",
+          "type": "文本型",
+          "description": "本参数提供 SQL SERVER 服务器名",
+          "optional": false
+        },
+        {
+          "name": "数据库名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Close",
+      "commandIndex": 3,
+      "displayName": "关闭",
+      "summary": "断开当前数据库连接，成功返回真，失败返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ExecuteSQL",
+      "commandIndex": 4,
+      "displayName": "执行SQL",
+      "summary": "执行参数指定的SQL语句或存储过程调用，执行成功返回真，否则返回假。另请参考“记录集.打开()”。",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "SQL语句",
+          "type": "文本型",
+          "description": "本参数提供要执行的SQL语句。有关SQL语句的具体内容请参看SQL的专业手册",
+          "optional": false
+        },
+        {
+          "name": "超时时间",
+          "type": "整数型",
+          "description": "单位为秒，用于设定本命令最长执行时间，超时后直接返回假。本命令执行后将自动恢复先前的超时时间。如果本参数被省略或为-1，表示不设置超时时间（即自动采用先前设置的超时时间，或数据库默认的超时时间）。如果本参数为0，表示设置超时时间为无限长。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.GetMode",
+      "commandIndex": 5,
+      "displayName": "取得权限",
+      "summary": "取得访问及相关权限，并返回一个整数代表用户连接当前的权限。该整数为以下常量值之一或之和：0、#未知权限； 1、#只读权限； 2、#只写权限； 3、#读写权限； 4、#独占读权限； 8、#独占写权限； 12、#独占权限；16、#共享权限",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.SetMode",
+      "commandIndex": 6,
+      "displayName": "设置权限",
+      "summary": "设置访问及相关权限，并返回一个逻辑型值，如果设置成功，即返回真，如果设置不成功，即返回假。注意，该方法只能在连接处于关闭状态的时候才可以使用。",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "要设置的模式",
+          "type": "整数型",
+          "description": "要设置的模式为以下常量值之一或之和：0、#未知权限； 1、#只读权限； 2、#只写权限； 3、#读写权限； 4、#独占读权限； 8、#独占写权限； 12、#独占权限；16、#共享权限",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SetConnectTimeout",
+      "commandIndex": 7,
+      "displayName": "置连接超时",
+      "summary": "用于限制连接数据库时最长等待时间，以秒为单位，若时间超出，则连接失败",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "超时时间",
+          "type": "整数型",
+          "description": "单位为秒。0表示超时时间为无限长。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.GetConnectTimeout",
+      "commandIndex": 8,
+      "displayName": "取连接超时",
+      "summary": "取得连接超时时间，以秒为单位",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.BeginTrans",
+      "commandIndex": 9,
+      "displayName": "开始事务",
+      "summary": "开始新事务，返回一个整数型值，该数值表示当前事务嵌套的层数，譬如如果返回1，则表明为顶层事务",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.CommitTrans",
+      "commandIndex": 10,
+      "displayName": "保存事务",
+      "summary": "保存任何更改并结束当前事务，返回一个逻辑值，如果保存事务成功返回真，否则返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.RollbackTrans",
+      "commandIndex": 11,
+      "displayName": "回滚事务",
+      "summary": "取消当前事务中所作的任何更改并结束事务，返回一个逻辑值，如果操作成功返回真，否则返回假",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SetConnection",
+      "commandIndex": 12,
+      "displayName": "置连接",
+      "summary": "设置数据库连接",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "连接",
+          "type": "数据库连接",
+          "description": "本参数提供要设置的数据库连接对象",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.GetConnection",
+      "commandIndex": 13,
+      "displayName": "取连接",
+      "summary": "取得数据库连接",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "数据库连接"
+    },
+    {
+      "commandId": "edb.Open",
+      "commandIndex": 14,
+      "displayName": "打开",
+      "summary": "打开记录集。根据参数“命令类型”的不同，可以打开SQL记录集、数据库表、XML或ADTG持久文件，或执行存储过程。执行成功返回真，否则返回假。注意：必须先使用“数据库连接”连接数据库，再用“记录集.置连接()”关联数据库连接，然后才能打开记录集进行数据操作。",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "命令文本",
+          "type": "文本型",
+          "description": "本参数可以是SQL语句、数据表名、XML或ADTG持久文件名，或存储过程调用语句，具体视参数“命令类型”而定。",
+          "optional": false
+        },
+        {
+          "name": "命令类型",
+          "type": "整数型",
+          "description": "本参数提供指定命令文本的类型，可以为以下常量或数值之一：1、#SQL语句；2、#数据表名；4、#存储过程；256、持久文件名。如果要打开持久文件，与本记录集绑定的数据库连接可先调用“数据库连接.连接持久文件()”。",
+          "optional": false
+        },
+        {
+          "name": "游标类型",
+          "type": "整数型",
+          "description": "可以为以下常量或数值之一：1、#无游标；2、#服务器端游标；3、#客户端游标。如果此参数被省略，默认为 #客户端游标。以上三个常量分别对应ADO中CursorLocationEnum类型常量 adUseNone, adUseServer, adUseClient，如不理解请保持默认值不变。在某些情况下设置为 #服务器端游标 可解决对Access数据库执行SQL语句不能应用like操作符的错误。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.OpenAndSort",
+      "commandIndex": 15,
+      "displayName": "打开并排序",
+      "summary": "打开数据表，请切以指定条件排序。返回一个逻辑型值，如果排序成功返回真，否则返回假。",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数提供数据库表的名称",
+          "optional": false
+        },
+        {
+          "name": "排序条件",
+          "type": "文本型",
+          "description": "本参数指定排序条件，ASC为升序，DESC为降序例如让学生姓名字段按照升序排，成绩字段按照降序排，那排序条件可以为 \"学生姓名 ASC,成绩 DESC\"",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Close_16",
+      "commandIndex": 16,
+      "displayName": "关闭",
+      "summary": "关闭当前打开的数据库表，打开一个数据表并使用后必须进行关闭操作",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edb.AddNew",
+      "commandIndex": 17,
+      "displayName": "添加",
+      "summary": "添加一个新的空记录，返回一个逻辑值。如果添加成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Update",
+      "commandIndex": 18,
+      "displayName": "更新",
+      "summary": "更新记录，刷新显示，返回一个逻辑值。如果更新成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Delete",
+      "commandIndex": 19,
+      "displayName": "删除",
+      "summary": "删除记录，返回一个逻辑值。如果删除成功返回真，否则返回假，选项可为删除当前记录，或全部记录",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "删除选项",
+          "type": "整数型",
+          "description": "本参数为以下常量或数值之一：1、删除当前记录；3、删除全部记录。注：删除全部记录仅对以“表名称”的打开的记录集有效，对以“查询类SQL语句(selete)”打开的记录集无效；请参考“打开”方法。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteString",
+      "commandIndex": 20,
+      "displayName": "写文本",
+      "summary": "通过序号或字段名写入文本。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "本参数提供所要写入的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteDouble",
+      "commandIndex": 21,
+      "displayName": "写双精度",
+      "summary": "通过序号或字段名写入双精度值。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "双精度",
+          "type": "双精度小数型",
+          "description": "本参数提供要写入的双精度小数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteFloat",
+      "commandIndex": 22,
+      "displayName": "写单精度",
+      "summary": "通过序号或字段名写入单精度值。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "单精度",
+          "type": "小数型",
+          "description": "本参数提供要写入的单精度小数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteInt",
+      "commandIndex": 23,
+      "displayName": "写整数",
+      "summary": "通过序号或字段名写入整型值。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "整数",
+          "type": "整数型",
+          "description": "本参数提供要写入的整数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteBool",
+      "commandIndex": 24,
+      "displayName": "写逻辑值",
+      "summary": "通过序号或字段名写入逻辑型数据。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "逻辑",
+          "type": "逻辑型",
+          "description": "本参数提供要写入的逻辑型值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteDateTime",
+      "commandIndex": 25,
+      "displayName": "写日期时间",
+      "summary": "通过序号或字段名写入日期型数据。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "日期时间",
+          "type": "日期时间型",
+          "description": "本参数提供要写入的日期型数据",
+          "optional": false
+        },
+        {
+          "name": "日期时间类型",
+          "type": "整数型",
+          "description": "本参数提供要写入的日期时间型数据的类型，为以下值之一：0、日期时间型；1、日期型；2、时间型。注意：如果参数值被省略或为无效值，将视为0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadString",
+      "commandIndex": 26,
+      "displayName": "读文本",
+      "summary": "通过序号或字段名读取文本数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "文本变量",
+          "type": "文本型",
+          "description": "本参数提供要读取到的文本变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadDouble",
+      "commandIndex": 27,
+      "displayName": "读双精度",
+      "summary": "通过序号或字段名读取双精度小数数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "双精度变量",
+          "type": "双精度小数型",
+          "description": "本参数提供要读取到的双精度变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadFloat",
+      "commandIndex": 28,
+      "displayName": "读单精度",
+      "summary": "通过序号或字段名读取单精度小数数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假。注意，MSSQL中的float类型视其精度可能是单精度或双精度，如为后者，用本命令读取将返回假，但其值仍被尽量读取（数值超出易语言小数范围则被截断）。",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "单精度变量",
+          "type": "小数型",
+          "description": "本参数提供要读取到的单精度变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadInt",
+      "commandIndex": 29,
+      "displayName": "读整数",
+      "summary": "通过序号或字段名读取整数数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "整型变量",
+          "type": "整数型",
+          "description": "本参数提供要读取到的整型变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadBool",
+      "commandIndex": 30,
+      "displayName": "读逻辑值",
+      "summary": "通过序号或字段名读取逻辑型数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "逻辑变量",
+          "type": "逻辑型",
+          "description": "本参数提供要读取到的逻辑变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadDateTime",
+      "commandIndex": 31,
+      "displayName": "读日期时间",
+      "summary": "通过序号或字段名读取日期数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "日期变量",
+          "type": "日期时间型",
+          "description": "本参数提供要读取到的日期变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SaveToXML",
+      "commandIndex": 32,
+      "displayName": "保存到XML",
+      "summary": "将数据库表保存到XML文本文件，以作为交换通用数据表，返回一个逻辑值，如果保存XML文件成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "XML文件名",
+          "type": "文本型",
+          "description": "本参数提供要写出到的XML文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SaveToADTG",
+      "commandIndex": 33,
+      "displayName": "保存到ADTG",
+      "summary": "将数据库表用专用的\"Advanced Data Tablegram\"格式保存。返回一个逻辑值，如果保存ADTG文件成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "ADTG文件名",
+          "type": "文本型",
+          "description": "本参数提供要写出到的ADTG文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.MoveFirst",
+      "commandIndex": 34,
+      "displayName": "到首记录",
+      "summary": "移动到表的第一条记录，返回一个逻辑值，如果移动成功返回真，否则返回假。操作本命令之前要确保数据库及表打开",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.MoveLast",
+      "commandIndex": 35,
+      "displayName": "到尾记录",
+      "summary": "移动到表的最后一条记录，返回一个逻辑值，如果移动成功返回真，否则返回假。操作本命令之前要确保数据库及表打开",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.MoveNext",
+      "commandIndex": 36,
+      "displayName": "到下一条",
+      "summary": "移动到下一条记录，返回一个逻辑值，如果移动成功返回真，否则返回假。操作本命令之前要确保数据库及表打开",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.MovePrevious",
+      "commandIndex": 37,
+      "displayName": "到前一条",
+      "summary": "移动到前一条记录，返回一个逻辑值，如果移动成功返回真，否则返回假。操作本命令之前要确保数据库及表打开",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Move",
+      "commandIndex": 38,
+      "displayName": "移到",
+      "summary": "移到指定记录",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "目标记录号",
+          "type": "整数型",
+          "description": "本参数提供目标记录号值，该值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.GetFieldName",
+      "commandIndex": 39,
+      "displayName": "取字段名",
+      "summary": "取得指定序号字段的名称，返回一个文本型值，为字段名称文本",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "字段序号",
+          "type": "整数型",
+          "description": "本参数提供当前表中指定字段的序号值，从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "edb.GetFieldAttributes",
+      "commandIndex": 40,
+      "displayName": "取字段属性",
+      "summary": "通过序号或字段名取得字段属性，返回一个整数值。为以下常量值之一或之和： 2、#字段被延迟； 4、#字段可写入； 8、#写入无法确定； 16、#定长数据； 32、#允许空值； 64、#可以读空值； 128、#二进制类型； 256、#持久标识符； 512、#包含标记； 4096、#字段被缓存",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.GetFieldDefineSize",
+      "commandIndex": 41,
+      "displayName": "取字段定义长度",
+      "summary": "通过序号或字段名取得字段定义长度，本命令返回一个整数值",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.GetFieldActualSize",
+      "commandIndex": 42,
+      "displayName": "取字段实际长度",
+      "summary": "通过序号或字段名取得字段实际长度，返回一个整数型值",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.GetFieldType",
+      "commandIndex": 43,
+      "displayName": "取字段类型",
+      "summary": "通过序号或字段名取得字段类型，返回以下常量值之一： 20、#超长整数字段； 128、#二进制字段； 11、#逻辑型字段； 8、#宽文本字段1； 129、#字符型字段； 6、#货币型字段； 7、#日期型字段； 133、#数据库日期型字段； 134、#时间型字段； 135、#时间戳字段； 14、#数值型字段； 5、#双精度字段； 0、#空白型字段； 10、#错误码字段； 72、#标识型字段； 9、#IDispatch字段； 3、#整数型字段； 13、#IUnknown字段； 205、#超变长二进制字段； 201、#超变长文本字段； 203、#超变长宽文本字段； 131、#数字型字段； 4、#单精度字段； 2、#短整数字段； 16、#有符号字节字段； 21、#无符号超长整数字段； 19、#无符号整数字段； 18、#无符号短整数字段； 17、#字节型字段； 132、#自定义型字段； 204、#变长二进制字段； 200、#变长文本字段； 12、#变体型字段； 202、#变长宽文本字段； 130、#宽文本字段2",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edb.IsFieldNull",
+      "commandIndex": 44,
+      "displayName": "字段是否为空",
+      "summary": "判断指定字段是否为空。返回一个逻辑型值，如果为空即为真，否则为假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.Find",
+      "commandIndex": 45,
+      "displayName": "查找",
+      "summary": "查找满足条件的记录，返回一个逻辑型值，如果找到记录即返回真，并停留在满足条件的记录上，否则返回假。找到第一个满足条件的记录后，以后可以用\"查找下一个\"方法继续进行查找",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "查找条件",
+          "type": "文本型",
+          "description": "本参数提供在数据表中查找的条件",
+          "optional": false
+        },
+        {
+          "name": "查找方向",
+          "type": "整数型",
+          "description": "本参数指定在数据表中查找的方向。可以为以下常量之一：1、#正向搜索； -1、#反向搜索",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.FindNext",
+      "commandIndex": 46,
+      "displayName": "查找下一个",
+      "summary": "查找下一个满足条件的记录。此命令用于\"查找\"命令之后使用，可继续按查找命令找到下一个满足条件的记录。返回一个逻辑型值，如果找到返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SetFilter",
+      "commandIndex": 47,
+      "displayName": "过滤记录",
+      "summary": "过滤出满足条件的记录，返回一个逻辑型值，如果过滤成功返回真，否则返回假。注意：在不使用过滤的时候，一定要再次调用本函数并将过滤条件指定为空文本",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "过滤条件",
+          "type": "文本型",
+          "description": "本参数提供过滤的条件",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.OpenFilter",
+      "commandIndex": 48,
+      "displayName": "打开并过滤",
+      "summary": "用指定过滤条件打开一个表",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "数据库表名",
+          "optional": false
+        },
+        {
+          "name": "过滤条件",
+          "type": "文本型",
+          "description": "过滤的条件，例如：\"文本字段 = 'abc' and 整数字段 > 1\"",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteBin",
+      "commandIndex": 49,
+      "displayName": "写字节集",
+      "summary": "通过序号或字段名写入字节集数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假。",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "本参数将写入读取的数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadBin",
+      "commandIndex": 50,
+      "displayName": "读字节集",
+      "summary": "通过序号或字段名读取字节集数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假。",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "本参数提供要读入的数据",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.WriteInt64",
+      "commandIndex": 51,
+      "displayName": "写长整数",
+      "summary": "通过序号或字段名写入长整数值。返回一个逻辑型值，如果写成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "长整数值",
+          "type": "长整数型",
+          "description": "本参数提供要写入的长整数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ReadInt64",
+      "commandIndex": 52,
+      "displayName": "读长整数",
+      "summary": "通过序号或字段名读取长整数型数据到变量中。返回一个逻辑型值，如果读成功返回真，否则返回假",
+      "category": "记录集",
+      "ownerTypeName": "记录集",
+      "params": [
+        {
+          "name": "序号或字段名",
+          "type": "通用型",
+          "description": "本参数提供字段的序号或者字段名，只能为数值或文本型，序号值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "长整数变量",
+          "type": "长整数型",
+          "description": "本参数提供要读取到的长整数变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.ConnectPersist",
+      "commandIndex": 53,
+      "displayName": "连接持久文件",
+      "summary": "用于连接持久文件，如：用“记录集.保存到XML()”生成的XML文件，或用“记录集.保存到ADTG()”生成的ADTG文件。参见“记录集.打开()”。",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.SetCommandTimeout",
+      "commandIndex": 54,
+      "displayName": "置命令超时",
+      "summary": "用于限制数据库操作命令的最长执行时间，以秒为单位，若时间超出，则命令执行失败并提前返回",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [
+        {
+          "name": "超时时间",
+          "type": "整数型",
+          "description": "单位为秒。0表示超时时间为无限长。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edb.GetCommandTimeout",
+      "commandIndex": 55,
+      "displayName": "取命令超时",
+      "summary": "取得命令执行超时时间，以秒为单位",
+      "category": "数据库连接",
+      "ownerTypeName": "数据库连接",
+      "params": [],
+      "returnType": "整数型"
+    }
+  ]
+}

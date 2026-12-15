@@ -61,7 +61,8 @@ function readManifestMeta(libraryDir, id) {
       }
       if (manifest.implementations && typeof manifest.implementations === 'object') {
         for (const platform of ['windows', 'macos', 'linux']) {
-          if (manifest.implementations[platform]?.entry) platforms.add(platform)
+          if (manifest.implementations[platform]?.entry ||
+              (manifest.interfaceOnly && manifest.supportedPlatforms?.includes(platform))) platforms.add(platform)
         }
       }
     } catch {

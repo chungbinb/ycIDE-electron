@@ -16,6 +16,10 @@ export function setRuntimeEnv(next: RuntimeEnv): void {
   env = next
 }
 
+export function hasRuntimeEnv(): boolean {
+  return env !== null
+}
+
 export function getRuntimeEnv(): RuntimeEnv {
   if (!env) {
     throw new Error('runtimeEnv 未初始化：必须先调用 setRuntimeEnv（主进程启动或 worker 初始化时）')

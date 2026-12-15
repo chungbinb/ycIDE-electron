@@ -1,0 +1,1279 @@
+{
+  "contractVersion": "1.0",
+  "library": "mysql",
+  "libraryDisplayName": "MySQL支持库（仅接口）",
+  "libraryVersion": "3.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "mysql.path",
+      "commandIndex": 0,
+      "displayName": "设置MySql目录",
+      "summary": "设置MySql的安装目录。如果返回假，您将不能使用本支持库提供的函数。并且这说明了没有在您提供的路径中找到MYSQL,请您检查安装路径，如果没有安装MYSQL请您到 http://www.mysql.com 下载",
+      "category": "MySql操作",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "MySql的安装目录",
+          "type": "文本型",
+          "description": "本参数的作用是设置MYSQL的安装目录的。请输入您安装mysql的目录，如: c:\\mysql",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.mysql_connect",
+      "commandIndex": 1,
+      "displayName": "连接MySql",
+      "summary": "连接到MySql服务器，返回一个MySql句柄。返回0表示连接失败，请检查该MYSQL服务器是否允许连接。有效的Mysql句柄使用完毕后需通过“断开Mysql”命令释放相关资源。",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql服务器地址",
+          "type": "文本型",
+          "description": "本参数的作用是设置MYSQL服务器的地址。请输入您想要连接的MySql服务器的地址，如果为空或字符串\"localhost\"，则是到本地主机的一个连接",
+          "optional": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数的作用是设置您的用户名，如果为空，为当前用户",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数的作用是设置您的密码，如果为空，且USER表中设置了“空字段可用”属性则可以匿名登陆",
+          "optional": true
+        },
+        {
+          "name": "数据库名",
+          "type": "文本型",
+          "description": "本参数的作用是设置您想要访问的数据库，如果为空则为默认数据库",
+          "optional": true
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "本参数的作用是设置您想要连接的MySql服务器的端口，如果为空则为默认端口",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.mysql_close",
+      "commandIndex": 2,
+      "displayName": "断开MySql",
+      "summary": "断开一个MySql连接。断开之后原连接句柄不可再用。",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值。对于参数值为0的情况不执行任何操作（注意，本库3.0以前的版本在参数为0时执行断开最后一次连接，易语言5.0针对静态编译对此库进行改造后已不支持该功能）。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "mysql.mysql_query",
+      "commandIndex": 3,
+      "displayName": "执行SQL语句",
+      "summary": "执行一条SQL语句，执行成功返回真，失败返回假。如果执行成功可以通过“取记录集”命令得到记录集句柄。",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "Sql语句",
+          "type": "文本型",
+          "description": "本参数是设置查询数据库的SQL语句，如Select,Update,Insert,Delete等等语句。详细信息请参考相关SQL语言书籍",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.store_result",
+      "commandIndex": 4,
+      "displayName": "取记录集",
+      "summary": "得到查询后的记录的集合(简称：记录集)。返回记录集句柄。当使用完记录集后要通过“释放记录集”命令来释放记录集",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.free_result",
+      "commandIndex": 5,
+      "displayName": "释放记录集",
+      "summary": "释放记录集之后，原记录集句柄不可再用。",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "mysql.fetch_text",
+      "commandIndex": 6,
+      "displayName": "读字段值",
+      "summary": "读记录集中当前行的字段内容，字段索引从0开始。读取成功返回真，失败返回假。如果读取成功将把字段中的数据写入结果变量",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "字段",
+          "type": "通用型",
+          "description": "本参数指定您想要读取的字段，可以是字段名称或是字段序号",
+          "optional": false
+        },
+        {
+          "name": "结果变量",
+          "type": "通用型",
+          "description": "本参数是存放返回结果的变量，如果字段类型为#MYSQL日期型或#MYSQL时间型或#MYSQL年份型时系统会转换为易语言中的日期时间型，如：字段为#MYSQL时间型，值为“23:33:34”，通过本命令得到的日期时间型变量的值为“2000-1-1 23:33:34”，如果字段为空时返回0或空字符串或空字节集。可以通过“字段是否为空”命令确定",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.num_rows",
+      "commandIndex": 7,
+      "displayName": "取记录集行数",
+      "summary": "获取记录集的行数",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "长整数型"
+    },
+    {
+      "commandId": "mysql.row_tell",
+      "commandIndex": 8,
+      "displayName": "当前行号",
+      "summary": "获得记录集指针指向的行的位置",
+      "category": "MySql操作",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "长整数型"
+    },
+    {
+      "commandId": "mysql.row_up",
+      "commandIndex": 9,
+      "displayName": "到上一行",
+      "summary": "将当前记录指针向上移动一行，返回移动后的位置",
+      "category": "MySql操作",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "长整数型"
+    },
+    {
+      "commandId": "mysql.row_next",
+      "commandIndex": 10,
+      "displayName": "到下一行",
+      "summary": "将当前记录指针向下移动一行，成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.row_seek",
+      "commandIndex": 11,
+      "displayName": "到指定行",
+      "summary": "将当前记录指针移动到指定行，移动成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "记录位置",
+          "type": "长整数型",
+          "description": "本参数是准备移动到的新记录号，记录号值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.row_head",
+      "commandIndex": 12,
+      "displayName": "到首行",
+      "summary": "将当前记录指针移动到记录集首记录，移动成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.row_cauda",
+      "commandIndex": 13,
+      "displayName": "到尾行",
+      "summary": "将当前记录指针移动到记录集尾记录，移动成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.num_fields",
+      "commandIndex": 14,
+      "displayName": "取字段总数",
+      "summary": "取得记录集的字段总数，返回字段总数",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.field_name",
+      "commandIndex": 15,
+      "displayName": "序号到字段名",
+      "summary": "通过序号得到字段名，如果成功返回真，结果变量为得到的字段名，失败返回假，结果变量无效",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "序号",
+          "type": "整数型",
+          "description": "本参数是字段的序号",
+          "optional": false
+        },
+        {
+          "name": "结果变量",
+          "type": "文本型",
+          "description": "本参数是存放返回的字段名的变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.field_index",
+      "commandIndex": 16,
+      "displayName": "字段名到序号",
+      "summary": "通过字段名得到序号，如果成功返回真，结果变量为得到的序号，失败返回假，结果变量无效",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "字段名",
+          "type": "文本型",
+          "description": "本参数是字段的名称",
+          "optional": false
+        },
+        {
+          "name": "结果变量",
+          "type": "整数型",
+          "description": "本参数是存放返回的序号的变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.mysql_select",
+      "commandIndex": 17,
+      "displayName": "查找记录",
+      "summary": "查找满足条件的记录，返回记录集句柄。注意执行这条语句后不需要再执行“取记录集”命令，如果为中文字段名请在字段名两边加“`”，如：`姓名`",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是您要查询的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "字段名",
+          "type": "文本型",
+          "description": "本参数是您要查询的表中字段的名称，可以使用逗号连接多个字段，如果为*号则表示查询所有字段。例子1 单个字段 name  例子2 多个字段 name,email,id  例子3 所有字段 *",
+          "optional": false
+        },
+        {
+          "name": "查找条件",
+          "type": "文本型",
+          "description": "本参数是您要查询的条件。例子1 如果您要查找name的值为jack的记录 name='jack' 例子2 如果您要查找name的值为jack并且id的值为2的记录 name='jack' and id=2 例子3 如果您要查找name的值为jack或者id的值为2的记录 name='jack' or id=2",
+          "optional": false
+        },
+        {
+          "name": "排序条件",
+          "type": "文本型",
+          "description": "本参数是排序的条件，ASC为升序，DESC为降序。例如要对name字段进行降序排序: name DESC ",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.insert",
+      "commandIndex": 18,
+      "displayName": "增加记录",
+      "summary": "写入信息到新记录的指定字段，执行成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是您要写入新记录的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "赋值语句",
+          "type": "文本型",
+          "description": "本参数是您要执行的赋值语句。例如增加一条记录并且为字段name与email分别赋予值“jack”、“jack@126.com”: name='jack',email='jack@126.com'，如果为中文字段名请在字段名两边加“`”，如：`姓名`",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.update",
+      "commandIndex": 19,
+      "displayName": "更新记录",
+      "summary": "更新指定字段的数据，更新成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是您要更新数据的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "赋值语句",
+          "type": "文本型",
+          "description": "本参数是您要执行的赋值语句。例如为字段name与email分别赋予值“sun”、“sun@126.com”: name='sun',email='sun@126.com'，如果为中文字段名请在字段名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "条件",
+          "type": "文本型",
+          "description": "本参数是查找符合条件的记录。如果为“”空字符串那么将更新所有记录。例如当字段name的内容“jack”时更新记录: name='jack'",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.delete",
+      "commandIndex": 20,
+      "displayName": "删除记录",
+      "summary": "删除一条记录，删除成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是您要进行删除操作的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "条件",
+          "type": "文本型",
+          "description": "本参数是删除符合条件的记录。如果为“”(空字符串)将删除所有记录。例如当字段name的内容为“jack”时删除记录: name='jack',如果为中文字段名请在字段名两边加“`”,如：`姓名`",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.field_len",
+      "commandIndex": 21,
+      "displayName": "取字段宽度",
+      "summary": "取得指定字段的名称宽度，出错返回-1",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "字段序号",
+          "type": "整数型",
+          "description": "本参数是您要取的宽度的字段的序号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.field_type",
+      "commandIndex": 22,
+      "displayName": "取字段属性",
+      "summary": "取得字段的属性，返回与字段类型常量向对应的值，出错返回-1",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "字段名或字段序号",
+          "type": "通用型",
+          "description": "本参数是您要取得属性的字段的名称或序号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "mysql.server_info",
+      "commandIndex": 23,
+      "displayName": "取服务器版本",
+      "summary": "取得MYSQL服务器的版本信息并设置结果变量，成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "结果变量",
+          "type": "文本型",
+          "description": "本参数存放调用本命令后的结果",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.client_info",
+      "commandIndex": 24,
+      "displayName": "取客户端版本",
+      "summary": "取得MYSQL客户端的版本信息并设置结果变量，成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "结果变量",
+          "type": "文本型",
+          "description": "本参数存放调用本命令后的结果",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.create_db",
+      "commandIndex": 25,
+      "displayName": "创建库",
+      "summary": "创建一个数据库。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数是将用创建的库的名称，如果为中文库名请在字段名两边加“`”，如：`测试库`",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.delete_db",
+      "commandIndex": 26,
+      "displayName": "删除库",
+      "summary": "删除一个数据库。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数是将要删除的库的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.search_db",
+      "commandIndex": 27,
+      "displayName": "查找库",
+      "summary": "查找一个数据库。找到返回真，没找到返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数是将要查找的库的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.show_databases",
+      "commandIndex": 28,
+      "displayName": "取库名列表",
+      "summary": "取得数据库名称的列表。成功返回真，失败返回假。结果可以通过“取记录集”取得",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.create_table",
+      "commandIndex": 29,
+      "displayName": "创建表",
+      "summary": "创建一个表。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要创建的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名表`",
+          "optional": false
+        },
+        {
+          "name": "字段信息表",
+          "type": "字段信息类型",
+          "description": "本参数是由字段信息类型组成的数组，这个数组中最多有一个类型为#字段附加类型的元素",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.change_table",
+      "commandIndex": 30,
+      "displayName": "修改表",
+      "summary": "修改一个表，注：只能做“修改类型”中指定的操作。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要修改表的表名，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "更改信息表",
+          "type": "表更改信息类型",
+          "description": "本参数记录了新表的相关信息",
+          "optional": false
+        },
+        {
+          "name": "字段信息",
+          "type": "字段信息类型",
+          "description": "本参数在修改类型为#增加字段或#修改字段时使用",
+          "optional": false
+        },
+        {
+          "name": "修改类型",
+          "type": "整数型",
+          "description": "本参数是#增加字段，#修改字段#，#删除字段，#增加索引，#删除索引，#增加主键，#删除主键其中之一",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.drop_table",
+      "commandIndex": 31,
+      "displayName": "删除表",
+      "summary": "删除一个表。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要删除的表的表名，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.search_table",
+      "commandIndex": 32,
+      "displayName": "查找表",
+      "summary": "查找一个表，找到返回真，没找到返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要查找的表的表名，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.show_table",
+      "commandIndex": 33,
+      "displayName": "取表名列表",
+      "summary": "取得当前数据库中所有表的名称列表。成功返回真，失败返回假。结果可以通过“取记录集”取得",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.create_user",
+      "commandIndex": 34,
+      "displayName": "创建用户",
+      "summary": "创建一个用户。成功返回真，失败返回假。具体规则请参见MYSQL相关手册",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "主机",
+          "type": "文本型",
+          "description": "本参数是与新用户相关联的主机名，如果为空文本则为所有主机",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数是新用户名",
+          "optional": false
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数是用户的密码",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数是新用户所操作的库，如果为空文本或“*”，则为所有库，如果为中文表名请在表名两边加“`”",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是新用户所操作的表，当库名不为空文本或“*”时本参数可以为空文本或“*”即所有表，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "权限",
+          "type": "整数型",
+          "description": "本参数是新用户对库或表的操作权限。如果为零则为无权限",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.delete_user",
+      "commandIndex": 35,
+      "displayName": "删除用户",
+      "summary": "删除一个用户。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数是将要删除用户的名字",
+          "optional": false
+        },
+        {
+          "name": "主机",
+          "type": "文本型",
+          "description": "本参数是与用户名相关联的主机名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.search_user",
+      "commandIndex": 36,
+      "displayName": "查找用户",
+      "summary": "查找一个用户。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数是欲查找的用户名",
+          "optional": false
+        },
+        {
+          "name": "主机",
+          "type": "文本型",
+          "description": "本参数是与用户名相关联的主机名，实际对应mysql.user表中的host字段",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.show_user",
+      "commandIndex": 37,
+      "displayName": "取用户列表",
+      "summary": "取得用户名列表。成功返回真，失败返回假。结果可以通过“取记录集”取得。注：记录集字段0为主机名，1是用户名，2是密码等，详情请参考mysql.user表",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.change_user",
+      "commandIndex": 38,
+      "displayName": "修改用户",
+      "summary": "修改一个用户。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数是将要修改的用户名",
+          "optional": false
+        },
+        {
+          "name": "主机名",
+          "type": "文本型",
+          "description": "本参数是与新用户相关联的主机名",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数是用户操作的新库，如果为空文本或“*”，则为所有库",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是用户操作的新表，当库名不为空文本或“*”时本参数可以为空文本或“*”即所有表，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "权限",
+          "type": "整数型",
+          "description": "本参数是用户的新权限。如果为零则无任何权限",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.create_index",
+      "commandIndex": 39,
+      "displayName": "建立索引",
+      "summary": "建立一个索引。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要建立索引的表，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "列名",
+          "type": "文本型",
+          "description": "本参数是将要建立索引使用的列（字段）名",
+          "optional": false
+        },
+        {
+          "name": "索引名",
+          "type": "文本型",
+          "description": "本参数是将要建立的索引名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.drop_index",
+      "commandIndex": 40,
+      "displayName": "删除索引",
+      "summary": "删除一个索引。成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是将要删除的索引所在的表，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "索引名",
+          "type": "文本型",
+          "description": "本参数是将要删除的索引",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.error_info",
+      "commandIndex": 41,
+      "displayName": "取错误文本",
+      "summary": "有错误发生返回真，并填充错误信息，没错误发生返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "错误信息",
+          "type": "文本型",
+          "description": "本参数为错误信息字符串",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.begin_trans",
+      "commandIndex": 42,
+      "displayName": "开始事务",
+      "summary": "开始一件事务。成功返回真，失败返回假。注意 事务不可以用于MyISAM数据表类型，但是返回值为真。关于数据表类型设置请参考相关MYSQL资料",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.commit_trans",
+      "commandIndex": 43,
+      "displayName": "保存事务",
+      "summary": "保存一件事务。成功返回真，失败返回假。注意 事务不可以用于MyISAM数据表类型，但是返回值为真。关于数据表类型设置请参考相关MYSQL资料",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.rollback_trans",
+      "commandIndex": 44,
+      "displayName": "回滚事务",
+      "summary": "回滚一件事务。成功返回真，失败返回假。注意 事务不可以用于MyISAM数据表类型，但是返回值为真。关于数据表类型设置请参考相关MYSQL资料",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.mysql_type",
+      "commandIndex": 45,
+      "displayName": "到MYSQL文本",
+      "summary": "从易语言中的数据类型转换到可以被MYSQL识别的文本。可以将易语言中的时间，逻辑型到MYSQL中相应数据类型，转换成功返回MYSQL可以识别的文本，失败返回空文本",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "易语言类型数据",
+          "type": "通用型",
+          "description": "本参数是易语言中时间日期型或逻辑型的数据",
+          "optional": false
+        },
+        {
+          "name": "时间类型",
+          "type": "整数型",
+          "description": "本参数是要转换到MYSQL的时间与日期类的类型常量，如#MYSQL日期，#MYSQL时间， #MYSQL日期与时间型，#MYSQL年份型等。注意:当“易语言类型数据”为日期时间型时，本参数有效",
+          "optional": true,
+          "defaultValue": "12"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "mysql.write_bin",
+      "commandIndex": 46,
+      "displayName": "写字节集字段",
+      "summary": "写字节集字段。本命令只用于写字段类型为字节集的字段，如果条件参数为空(或空字符串)则增加一条新记录，如果条件参数为一个条件字符串则更新符合条件的记录。注意:一次写入数据的大小MYSQL做了限制，如果需要改动请参考相应MYSQL手册，对MYSQL服务器进行调整",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "表名",
+          "type": "文本型",
+          "description": "本参数是您要更新数据的表的名称，如果为中文表名请在表名两边加“`”，如：`姓名`",
+          "optional": false
+        },
+        {
+          "name": "字段名",
+          "type": "文本型",
+          "description": "本参数是待写入字段名称，注意此字段的字段类型必须是字节集，如果为中文字段名请在字段名两边加“`”",
+          "optional": false
+        },
+        {
+          "name": "条件",
+          "type": "文本型",
+          "description": "本参数是查找符合条件的记录。如果为“”空字符串那么将添加一条记录。例如当字段name的内容“jack”时更新记录: name='jack'，如果为中文字段名请在字段名两边加“`”",
+          "optional": true
+        },
+        {
+          "name": "字节集",
+          "type": "字节集",
+          "description": "本参数是待写入的字节集：如果本参数被省略且对应字段可以为NULL，则将该字段值置为NULL；如果本参数未被省略且为空字节集，则将该字段值清空。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.field_is_null",
+      "commandIndex": 47,
+      "displayName": "字段是否为空",
+      "summary": "判断记录集中当前行的某个字段是否为空，不为空返回真，为空返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "记录集句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“取记录集”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "字段",
+          "type": "通用型",
+          "description": "本参数指定您想要读取的字段，可以是字段名称或是字段序号",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.select_database",
+      "commandIndex": 48,
+      "displayName": "选择库",
+      "summary": "选择一个数据库为当前用户默认使用的数据库，成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "库名",
+          "type": "文本型",
+          "description": "本参数为要选择的数据库名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.shupdown_mysql",
+      "commandIndex": 49,
+      "displayName": "关闭MySql",
+      "summary": "让数据库服务器关闭。连接的用户必须有shutdown权限，成功返回真，失败返回假",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.mysql_status",
+      "commandIndex": 50,
+      "displayName": "返回服务器状态",
+      "summary": "返回一个服务器状态字符串",
+      "category": "MySql操作",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        },
+        {
+          "name": "状态信息",
+          "type": "文本型",
+          "description": "本参数为状态信息字符串",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "mysql.affected_rows",
+      "commandIndex": 51,
+      "displayName": "取影响行数",
+      "summary": "返回一个长整数，表示刚才某个非查询SQL语句（update,delete,insert）执行后所影响到的记录数，即：返回上次UPDATE更改的行数，上次DELETE删除的行数，或上次INSERT语句插入的行数。返回值大于0表明受影响或检索的行数；返回值为0表示UPDATE语句未更新记录，在查询中没有与WHERE匹配的行，或未执行查询；返回值为-1表示未取到实际影响行数。",
+      "category": "MySql操作",
+      "params": [
+        {
+          "name": "MySql句柄",
+          "type": "整数型",
+          "description": "本参数必须是本进程调用“连接MySql”命令得到的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "长整数型"
+    },
+    {
+      "commandId": "mysql.SQL语句序号",
+      "commandIndex": 52,
+      "displayName": "输出SQL",
+      "summary": "SQL语句的序号",
+      "category": "MySql操作",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "SQL语句序号",
+          "type": "整数型",
+          "description": "SQL语句的序号",
+          "optional": false
+        },
+        {
+          "name": "返回SQL语句",
+          "type": "文本型",
+          "description": "返回SQL语句",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

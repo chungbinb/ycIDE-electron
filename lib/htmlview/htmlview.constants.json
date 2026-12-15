@@ -1,0 +1,76 @@
+{
+  "version": "1.0",
+  "library": "htmlview",
+  "constants": [
+    {
+      "name": "前进",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "后退",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "到首页",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "到搜索页",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "刷新",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "停止",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "另存为",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "打印",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "打印预览",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "页面设置",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "9"
+    }
+  ]
+}

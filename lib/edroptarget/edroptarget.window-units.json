@@ -1,0 +1,174 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "拖放对象",
+      "englishName": "DropTarget",
+      "description": "提供对文本，超文本，URL，文件等对象的拖放支持。注意：(1) 某些被拖放对象具有多种属性，比如，URL既是URL又是超文本，如果“接收超文本”与“接收URL”都设为真，有URL被拖入时“得到超文本”与“得到URL”都会被激发。(2) 一个本控件的实例只能注册一个其它控件",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "接收文本",
+          "englishName": "Text",
+          "description": "是否接收文本拖收，真为接收，假为不接收",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "接收超文本",
+          "englishName": "Html",
+          "description": "是否接收超文本拖收，真为接收，假为不接收",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "接收URL",
+          "englishName": "Url",
+          "description": "是否接收URL拖收，真为接收，假为不接收",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "接收文件",
+          "englishName": "File",
+          "description": "是否接收文件拖收，真为接收，假为不接收",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "得到文本",
+          "description": "有文本被拖放到放置本控件的窗体且“接收文本”属性为真时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "接收到的文本",
+              "description": "参数值为接收到的文本",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "得到超文本",
+          "description": "有超文本被拖放到放置本控件的窗体且“接收超文本”属性为真时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "接收到的超文本",
+              "description": "参数值为接收到的超文本",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "得到URL",
+          "description": "有URL被拖放到放置本控件的窗体且“接收URL”属性为真时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "接收到的URL",
+              "description": "参数值为接收到的URL",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "得到文件",
+          "description": "有文件被拖放到放置本控件的窗体且“接收文件”属性为真时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "接收到的文件路径",
+              "description": "参数值为接收到的文件名文本，如果拖放多个文件，那么每个文件路径通过“#换行符”分隔",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2541 @@
+{
+  "contractVersion": "1.0",
+  "library": "ecalc",
+  "libraryDisplayName": "数值计算支持库（仅接口）",
+  "libraryVersion": "2.3.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "ecalc.ComplexConstruction",
+      "commandIndex": 0,
+      "displayName": "复数构造",
+      "summary": "",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.ComplexDestruction",
+      "commandIndex": 1,
+      "displayName": "复数析构",
+      "summary": "",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.ComplexAdd",
+      "commandIndex": 2,
+      "displayName": "复数相加",
+      "summary": "求两个复数之和",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据1",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据1，例如：复数1 + 复数2，本参数提供复数1",
+          "optional": false
+        },
+        {
+          "name": "复数数据2",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据2，例如：复数1 + 复数2算式，本参数提供复数2",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算"
+    },
+    {
+      "commandId": "ecalc.ComplexSub",
+      "commandIndex": 3,
+      "displayName": "复数相减",
+      "summary": "求两个复数之差",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据1",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据1，例如：复数1 + 复数2，本参数提供复数1",
+          "optional": false
+        },
+        {
+          "name": "复数数据2",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据2，例如：复数1 + 复数2算式，本参数提供复数2",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算"
+    },
+    {
+      "commandId": "ecalc.ComplexMul",
+      "commandIndex": 4,
+      "displayName": "复数相乘",
+      "summary": "求两个复数乘积",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据1",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据1，例如：复数1 + 复数2，本参数提供复数1",
+          "optional": false
+        },
+        {
+          "name": "复数数据2",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据2，例如：复数1 + 复数2算式，本参数提供复数2",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算"
+    },
+    {
+      "commandId": "ecalc.ComplexDiv",
+      "commandIndex": 5,
+      "displayName": "复数相除",
+      "summary": "求两个负数除商",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据1",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据1，例如：复数1 + 复数2，本参数提供复数1",
+          "optional": false
+        },
+        {
+          "name": "复数数据2",
+          "type": "复数运算",
+          "description": "该参数提供参与计算的复数数据2，例如：复数1 + 复数2算式，本参数提供复数2",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算"
+    },
+    {
+      "commandId": "ecalc.ComplexExp",
+      "commandIndex": 6,
+      "displayName": "求复数指数",
+      "summary": "计算以e为底，以复数为幂的值",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据",
+          "type": "复数运算",
+          "description": "该参数提供需要参与计算的复数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算"
+    },
+    {
+      "commandId": "ecalc.ComplexMag",
+      "commandIndex": 7,
+      "displayName": "求复数长度",
+      "summary": "计算一个复数的长度",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据",
+          "type": "复数运算",
+          "description": "该参数提供需要参与计算的复数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ComplexAngle",
+      "commandIndex": 8,
+      "displayName": "求复数极角",
+      "summary": "计算复数的极角",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "复数数据",
+          "type": "复数运算",
+          "description": "该参数提供需要参与计算的复数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.GetRealComplex",
+      "commandIndex": 9,
+      "displayName": "取实数",
+      "summary": "获取复数中的实数部分",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.GetImaComplex",
+      "commandIndex": 10,
+      "displayName": "取虚数",
+      "summary": "获取复数中的虚数部分",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.SetRealComplex",
+      "commandIndex": 11,
+      "displayName": "置实数",
+      "summary": "设置复数的实数部分",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "要设置的数据",
+          "type": "双精度小数型",
+          "description": "要设置的数据，实数部分或虚数部分",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.SetImaComplex",
+      "commandIndex": 12,
+      "displayName": "置虚数",
+      "summary": "设置复数的虚数部分",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "params": [
+        {
+          "name": "要设置的数据",
+          "type": "双精度小数型",
+          "description": "要设置的数据，实数部分或虚数部分",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.MatrixMul",
+      "commandIndex": 13,
+      "displayName": "矩阵相乘",
+      "summary": "计算两个矩阵的乘积，注意：必须保证矩阵1的列数等于矩阵2的行数，如果参数错误或者计算失败，本方法将返回一个1维宽度为1的数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵1",
+          "type": "双精度小数型",
+          "description": "参与运算的实数矩阵1",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "实数矩阵2",
+          "type": "双精度小数型",
+          "description": "参与运算的实数矩阵2",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "双精度小数型数组"
+    },
+    {
+      "commandId": "ecalc.CMatrixMul",
+      "commandIndex": 14,
+      "displayName": "复矩阵相乘",
+      "summary": "计算两个复矩阵的乘积，注意：必须保证矩阵1的列数等于矩阵2的行数，如果参数错误或者计算失败，本方法将返回一个1维宽度为1的数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "复数矩阵1",
+          "type": "复数运算",
+          "description": "参与运算的复数矩阵1",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "复数矩阵2",
+          "type": "复数运算",
+          "description": "参与运算的复数矩阵2",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "复数运算数组"
+    },
+    {
+      "commandId": "ecalc.MatrixAdd",
+      "commandIndex": 15,
+      "displayName": "矩阵相加",
+      "summary": "求两个二维矩阵之和，两个矩阵的宽度和高度必须相等，如果参数错误或者计算失败，本方法将返回一个1维宽度为1的数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵1",
+          "type": "双精度小数型",
+          "description": "参与运算的实数矩阵1",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "实数矩阵2",
+          "type": "双精度小数型",
+          "description": "参与运算的实数矩阵2",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "双精度小数型数组"
+    },
+    {
+      "commandId": "ecalc.CMatrixMul_16",
+      "commandIndex": 16,
+      "displayName": "复矩阵相加",
+      "summary": "计算两个复矩阵之和",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "复数矩阵1",
+          "type": "复数运算",
+          "description": "参与运算的复数矩阵1",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "复数矩阵2",
+          "type": "复数运算",
+          "description": "参与运算的复数矩阵2",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "复数运算数组"
+    },
+    {
+      "commandId": "ecalc.MatrixInvert",
+      "commandIndex": 17,
+      "displayName": "实矩阵逆",
+      "summary": "计算一个实矩阵的逆。如果参数错误或者计算失败，本方法将返回一个大小为 1 的一维数组。不是所有矩阵都有逆矩阵。",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵",
+          "type": "双精度小数型",
+          "description": "该实数矩阵必须是一个正方型矩阵",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "保留参数",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型数组"
+    },
+    {
+      "commandId": "ecalc.CMatrixInvert",
+      "commandIndex": 18,
+      "displayName": "复矩阵逆",
+      "summary": "计算复矩阵的逆阵。采用的算法是把N x N复矩阵转换成2N x 2N的实数矩阵。标准Gauss Jordan函数被用于计算2N x 2N数组的逆。这个数组的逆又被变换回所要求的复数逆数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "复数矩阵",
+          "type": "复数运算",
+          "description": "该复数矩阵必须是一个正方型矩阵",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "行列式",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "复数运算数组"
+    },
+    {
+      "commandId": "ecalc.MatrixTranspose",
+      "commandIndex": 19,
+      "displayName": "矩阵转置",
+      "summary": "计算矩阵的转置,如果参数错误或者计算失败，本方法将返回一个1维宽度为1的数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵",
+          "type": "双精度小数型",
+          "description": "该参数提供将被转置的矩阵",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "双精度小数型数组"
+    },
+    {
+      "commandId": "ecalc.CMatrixTranspose",
+      "commandIndex": 20,
+      "displayName": "复矩阵转置",
+      "summary": "计算一个复矩阵的转置",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "复数矩阵",
+          "type": "复数运算",
+          "description": "该参数提供将被转置的复数矩阵",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "复数运算数组"
+    },
+    {
+      "commandId": "ecalc.CyclicJacobi",
+      "commandIndex": 21,
+      "displayName": "求矩阵特征",
+      "summary": "用循环Jacobi算法计算一个实对称矩阵的特征值",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵",
+          "type": "双精度小数型",
+          "description": "该参数为一个正方形实数矩阵",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "向量",
+          "type": "双精度小数型",
+          "description": "该参数是一维数组，列数和第一个参数一样，返回第一个参数矩阵的特征值向量",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "返回实数矩阵",
+          "type": "双精度小数型",
+          "description": "该参数数组是维数和行列数和第一个参数一样的矩阵，它的列是原始矩阵的eigenvectors",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "记数",
+          "type": "整数型",
+          "description": "包含完成迭代的最大迭代次数，它返回完成迭代的实际迭代次数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "收敛标志",
+          "type": "逻辑型",
+          "description": "通过该参数判断是否收敛成功",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.MatrixScalarMul",
+      "commandIndex": 22,
+      "displayName": "矩阵标量乘积",
+      "summary": "计算矩阵和一个标量值的乘积,如果参数错误或者计算失败，本方法将返回一个1维宽度为1的数组",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "params": [
+        {
+          "name": "实数矩阵",
+          "type": "双精度小数型",
+          "description": "提供一个二维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标量操作数",
+          "type": "双精度小数型",
+          "description": "定义一个标量操作数",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型数组"
+    },
+    {
+      "commandId": "ecalc.CMatrixScalarMul",
+      "commandIndex": 23,
+      "displayName": "复矩阵标量乘积",
+      "summary": "计算矩阵和一个复数的乘积",
+      "category": "矩阵运算",
+      "ownerTypeName": "矩阵运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "复数矩阵",
+          "type": "复数运算",
+          "description": "二维复数数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标量操作数",
+          "type": "复数运算",
+          "description": "包含标量错误数，同样也是复数类型",
+          "optional": false
+        }
+      ],
+      "returnType": "复数运算数组"
+    },
+    {
+      "commandId": "ecalc.FFTCalc",
+      "commandIndex": 24,
+      "displayName": "求傅立叶变换",
+      "summary": "采用快速Fourier变换技术(FFT)计算由N个等距样本组成的数据集的Fourier变换。特别说明：1.数据点的个数必须是2的幂，例如32,64,128......,最大为81922.为了保存内存，第一个参数和第二个参数用于输入和输出（记住：在内存中浮点数占4个字节，双精度数占8个字节，因此一个1024个元素的向量要求4K - 8K的字节!)。如果你想保存原始数据，则把他拷贝到另一个向量中。3.把调和转换成频率:为了确定一个波形的主要频率成分，通常需要在一个调和信号上运行FFT。为了从调和数据中计算频率，你需对原始数据集知道样本频率(或两个样本间的周期)。谐波频率可用下述公式计算：频率 = (谐波下标) / (nd_数据点个数 * 样本周期)",
+      "category": "傅立叶变换",
+      "ownerTypeName": "傅立叶变换",
+      "params": [
+        {
+          "name": "数据集实值",
+          "type": "双精度小数型",
+          "description": "该参数是维数为\"数据点数\"的向量。假设本参数是xr[维数]数组，抽样数据集的实值包含从xr[1]起始的数组xr中。它返回数组xr中FFT调和函数的余弦系数。其中,xr[1]保存了DC分量,xr[2]保存了第1个谐波,xr[3]保存了第2个谐波，依次类推。系数与采样数据集中数据点的个数有关。对每一调和项a(i) * cos(...)的实际余弦函数用numdat / 2 除",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据集虚值",
+          "type": "双精度小数型",
+          "description": "该参数是维数为\"数据点数\"的向量，数据集的假设本参数是yi[维数]数组虚值包含从yi[1]起始的yi中。它返回yi中FFT调和函数的正弦系数 - 其中yi[2]保存第1个谐波，yi[3]保存了第2个谐波，依次类推。系数与采样数据集中数据点个数有关。对调和项a(i)sin(...)的实际正弦系数用numdat / 2 除",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据点数",
+          "type": "整数型",
+          "description": "包含了在前两个参数中数据点的个数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.FFTInvCalc",
+      "commandIndex": 25,
+      "displayName": "求傅立叶反变换",
+      "summary": "采用快速Fourier变换技术(FFT)计算由N个等距调和函数组成的数据集的Fourier反变换。特别说明：1.数据点的个数(nd)必须是2的幂，例如32, 64, 128,......最大为8192。2.为了保存内存，本方法前两个参数xr和yi被用于输入和输出 (记注:在内存中浮点数占4字节，双精度数占8字节，因此，一个1024个元素的向量要求4k-8k字节!)。如果你想保留原始数据，把他拷贝到另一个向量中",
+      "category": "傅立叶变换",
+      "ownerTypeName": "傅立叶变换",
+      "params": [
+        {
+          "name": "数据集实值",
+          "type": "双精度小数型",
+          "description": "该参数是维数为\"数据点数\"的向量。假设本参数是xr[维数]数组，抽样数据集的实值包含从xr[1]起始的数组xr中。它返回数组xr中FFT调和函数的余弦系数。其中,xr[1]保存了DC分量,xr[2]保存了第1个谐波,xr[3]保存了第2个谐波，依次类推。系数与采样数据集中数据点的个数有关。对每一调和项a(i) * cos(...)的实际余弦函数用numdat / 2 除",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据集虚值",
+          "type": "双精度小数型",
+          "description": "该参数是维数为\"数据点数\"的向量，数据集的假设本参数是yi[维数]数组虚值包含从yi[1]起始的yi中。它返回yi中FFT调和函数的正弦系数 - 其中yi[2]保存第1个谐波，yi[3]保存了第2个谐波，依次类推。系数与采样数据集中数据点个数有关。对调和项a(i)sin(...)的实际正弦系数用numdat / 2 除",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据点数",
+          "type": "整数型",
+          "description": "包含了在前两个参数中数据点的个数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.WindowFFTData",
+      "commandIndex": 26,
+      "displayName": "窗口傅立叶",
+      "summary": "在谐波分析中使用窗口来减少与光谱泄露有关的不必要的影响，光谱泄露是抽样波形中不连续的结果。因为波形是对一有限时间长度的抽样，因此在波形的端点会产生不连续性。窗口是用于初始数据的加权函数，以减少与有限次观察区间有关的光谱泄露。窗口通常是用一个函数在样本区间中乘以数据，该函数在其中心处为1，在两个端点处为0。特别说明：1.数据点的个数必须是2的幂，即32,64,128......,最大为8192。2.为了保存内存，前两个方法参数均被用于输入和输出(记注：在内存中浮点数占4字节，双精度数占8字节，因此一个1024个元素的向量要求4k~8K字节！)。如果您想保留原始数据，请把它拷贝到另一个向量中",
+      "category": "傅立叶变换",
+      "ownerTypeName": "傅立叶变换",
+      "params": [
+        {
+          "name": "数据集实值",
+          "type": "双精度小数型",
+          "description": "本参数是列数为\"数据点数\"的向量，假设本参数为xr[维数]数组，它包含了从xr[1]处起始的在xr中抽样数据集的实值，并返回带有窗口的xr值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据集虚值",
+          "type": "双精度小数型",
+          "description": "本参数是列数为\"数据点数\"的向量，假设本参数为yi[维数]数组，它包含了从yi[1]处起始的在yi中的抽样数据集的虚值，并返回带有窗口的yi值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据点数",
+          "type": "整数型",
+          "description": "包含在前两个参数中的数据点个数",
+          "optional": false
+        },
+        {
+          "name": "抽样数据窗口",
+          "type": "整数型",
+          "description": "包含应用于抽样数据的窗口，为以下常量之一：0、#矩形Window；1、#Parzen Window2、#Hanning Window；3、#Welch Window；4、#Hamming Window；5、#Exact Blackman Window",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.FFT2DCalc",
+      "commandIndex": 27,
+      "displayName": "二维傅立叶变换",
+      "summary": "采用快速Fourier变换技术(FFT)计算由C x R个等距样本组成的数据集的二维Fourier变换。特别说明：1.行和列(c和r)必须是2的幂，例如2,4,8......128。2.为了保存内存，两个参数数组均被用于输入和输出(记住：在内存中浮点数占4字节，双精度数占8字节，因此，一个有1024个元素的向量要求4K~8K字节!)。如果你想要保留原始数据，把它拷贝到另一个变量中。3.二维FFT占用很多内存。",
+      "category": "傅立叶变换",
+      "ownerTypeName": "傅立叶变换",
+      "params": [
+        {
+          "name": "数据集实值",
+          "type": "双精度小数型",
+          "description": "该参数为二维数组，它包含了从数组起始数据中的抽样数据的实值，并返回FFT调和函数的余弦系数",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据集虚值",
+          "type": "双精度小数型",
+          "description": "该数组的维数、行列数是和前一个参数一样的数组，它包含了从数组起始到本数组中的抽样数据的虚值，并返回FFT调和系数的正弦余数",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标志",
+          "type": "逻辑型",
+          "description": "真表示反变换，假表示正变换",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.PowerSpectrumCalc",
+      "commandIndex": 28,
+      "displayName": "求能谱周期图",
+      "summary": "计算抽样数据集的能谱周期图。返回每个频率箱的能谱密度，以及每个频率箱的精确频率(以Hz为单位)。特别说明：1.数据点的个数必须是2的幂，例如：32,64,128......,最大为8192。2.为保存内存。两个数组参数均被用于输入和输出。如果你想保留原始数据，则应把它拷贝到另一个变量中",
+      "category": "傅立叶变换",
+      "ownerTypeName": "傅立叶变换",
+      "params": [
+        {
+          "name": "数据集实值",
+          "type": "双精度小数型",
+          "description": "一维数组向量，假设本参数为xr[维数]数组，它包含xr中从xr[1]处起始的抽样数据的实值，并返回原始数据(从xr[1]到xr[numdat/2] - 1的有效数据)的能谱",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "数据集虚值",
+          "type": "双精度小数型",
+          "description": "该数组的维数、行列数是和前一个参数一样的数组，假设该参数为yi[维数]数组，它包含从yi中yi[0]起始的抽样数据的虚值，并返回能谱调和函数(从yi[1]到yi[numdat/2] - 1的有效数据)的频率值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "时间间隔",
+          "type": "双精度小数型",
+          "description": "包含了前两个参数数据集中样本之间的时间间隔",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.IntegrateVector",
+      "commandIndex": 29,
+      "displayName": "离散化数值积分",
+      "summary": "计算一个离散化的抽样数据集的数值积分(即通常曲线下的面积)。采用的算法是Simpson 1/3法则和Simpson 3/8法则，与其他方法不同，这个方法可以同时处理偶数次和奇数次观察的数据集",
+      "category": "微积分",
+      "ownerTypeName": "微积分",
+      "params": [
+        {
+          "name": "浮点向量",
+          "type": "双精度小数型",
+          "description": "一维数组，它保存离散样本集",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "样本区间",
+          "type": "双精度小数型",
+          "description": "定义采样数据集之间的样本区间",
+          "optional": false
+        },
+        {
+          "name": "积分下限",
+          "type": "整数型",
+          "description": "积分的下限，本参数为大于等于0且小于等于\"浮点向量\"参数数组下标数减1的整数，该参数必须小于参数\"积分上限\"，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "积分上限",
+          "type": "整数型",
+          "description": "积分的上限，本参数为大于等于0且小于等于\"浮点向量\"参数数组下标数减1的整数，该参数必须大于参数\"积分下限\"",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.IntegrateFunction",
+      "commandIndex": 30,
+      "displayName": "函数数值积分",
+      "summary": "计算一个所指定的函数的数值积分(即通常曲线下的面积)。采用的算法是Simpson 1/3法则和Simpson 3/8 法则",
+      "category": "微积分",
+      "ownerTypeName": "微积分",
+      "params": [
+        {
+          "name": "样本区间",
+          "type": "整数型",
+          "description": "数据集的样本区间，该参数必须为正整数，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "积分下限",
+          "type": "双精度小数型",
+          "description": "积分下限，该参数必须小于参数\"积分上限\"，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "积分上限",
+          "type": "双精度小数型",
+          "description": "积分上限，该参数必须大于参数\"积分下限\"，否则将出错",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.RungeKutta",
+      "commandIndex": 31,
+      "displayName": "一阶微分方程",
+      "summary": "求解形式如下的一阶微分方程y' = f(x,y)",
+      "category": "微积分",
+      "ownerTypeName": "微积分",
+      "params": [
+        {
+          "name": "x已知值",
+          "type": "双精度小数型",
+          "description": "包含x的已知值",
+          "optional": false
+        },
+        {
+          "name": "y已知值",
+          "type": "双精度小数型",
+          "description": "包含y的已知值",
+          "optional": false
+        },
+        {
+          "name": "要求解的x",
+          "type": "双精度小数型",
+          "description": "包含要求解的x的值",
+          "optional": false
+        },
+        {
+          "name": "允许误差",
+          "type": "双精度小数型",
+          "description": "保存允许误差，若误差估计小于 (et * h) / 32，则步长(后一个参数)在函数中使用时加倍，若误差估计大于 (本参数 * 步长)时，则步长减半",
+          "optional": false
+        },
+        {
+          "name": "初始步长",
+          "type": "双精度小数型",
+          "description": "包含用从已知x值迭代到x的初始步长",
+          "optional": false
+        },
+        {
+          "name": "最小步长",
+          "type": "双精度小数型",
+          "description": "包含最小步长(若步长小于本参数，则函数退出)，本参数必须为大于0的数",
+          "optional": false
+        },
+        {
+          "name": "y的估值",
+          "type": "双精度小数型",
+          "description": "返回y的估值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "状态",
+          "type": "逻辑型",
+          "description": "若x值已被求解，则返回真；若在解出步长前已小于最小步长，则返回假",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.SummaryStats",
+      "commandIndex": 32,
+      "displayName": "统计数据概要",
+      "summary": "对数据集的每一列计算概要统计 - 最大值、最小值、范围、总和、平均值、方差、标准偏差、众数和平均值的标准误差",
+      "category": "概要统计",
+      "ownerTypeName": "概要统计",
+      "params": [
+        {
+          "name": "原数据",
+          "type": "双精度小数型",
+          "description": "必须是二维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "最小值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的最小值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "最大值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的最大值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "范围值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的最大值和最小值的差",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "总和",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的和",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "平均值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的平均值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "方差值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的方差值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标准偏差值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的标准偏差值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标准误差",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据平均值的标准误差",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "众数值",
+          "type": "双精度小数型",
+          "description": "该参数为宽度和\"原数据\"高度一样的一维数组，它返回\"原数据\"中每一列数据的众数值",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.GaussJordan",
+      "commandIndex": 33,
+      "displayName": "线性方程组",
+      "summary": "本函数采用Gauss - Jordan方法求解实型线性方程组",
+      "category": "联立方程",
+      "ownerTypeName": "联立方程",
+      "params": [
+        {
+          "name": "x变量系数",
+          "type": "双精度小数型",
+          "description": "该参数是一个二维正方形数组，数组宽度和高度相等，宽度和高度必须小于等于50，它保存x变量系数的方阵，该参数数组的数据必须提供全部不为0的数值，否则本方法将失败",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "y向量",
+          "type": "双精度小数型",
+          "description": "该参数是列数和前一个参数一样的一维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x变量解",
+          "type": "双精度小数型",
+          "description": "列数和第一个参数一样的一维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x变量系数逆阵",
+          "type": "双精度小数型",
+          "description": "和第一个参数行列数一样的二维数组，它保存x变量系数矩阵的逆阵",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x矩阵行列式",
+          "type": "双精度小数型",
+          "description": "返回x变量系数矩阵的行列式",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.ComplexGaussJordan",
+      "commandIndex": 34,
+      "displayName": "复数线性方程组",
+      "summary": "本函数采用Gauss - Jordan方法求解复型线性方程系统。函数使用了一种把N个复数方程转换成2N个实数方法的算法，再利用标准GaussJordan函数求解这个新的方程组，产生2N个解。然后，实数解向量被转换回N个复数解矢量，原始复数系数矩阵的逆也返回给用户。返回的行列是一实值，它是临时的2N个方程组的行列式。这个行列式可用来确定这个函数是否可收敛到一个精确解",
+      "category": "联立方程",
+      "ownerTypeName": "联立方程",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "x变量系数",
+          "type": "复数运算",
+          "description": "二维数组。行表示方程的系数，列表示x变量的系数",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "y向量",
+          "type": "复数运算",
+          "description": "列数和第一个参数一样的一维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x变量解",
+          "type": "双精度小数型",
+          "description": "列数和第一个参数一样的一维数组，它是保存复数x变量的解向量- [1]表示值x0,[2]表示值x1,依次类推",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x变量系数逆阵",
+          "type": "复数运算",
+          "description": "行列数和第一个参数一样的二维数组，它保存x变量系数矩阵的逆阵",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x矩阵行列式",
+          "type": "双精度小数型",
+          "description": "返回x变量系数矩阵的总行列式",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.MulReg",
+      "commandIndex": 35,
+      "displayName": "多重回归",
+      "summary": "对数据集建立一个最小二乘线性多重回归方程。它返回回归方程的系数、y的估值、残差、估计的标准误差、回归系数的标准误差、确定系数和相关系数",
+      "category": "多重回归",
+      "ownerTypeName": "多重回归",
+      "params": [
+        {
+          "name": "原始数据",
+          "type": "双精度小数型",
+          "description": "该参数是二维数组，保存被分析的原始数据",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "x矩阵行列式",
+          "type": "双精度小数型",
+          "description": "列数和第一个参数行数一样的一维数组",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "回归方程系数",
+          "type": "双精度小数型",
+          "description": "该参数为列数和第一个参数一样的一维数组，它返回计算出来的回归方程系数",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "y估值",
+          "type": "双精度小数型",
+          "description": "该参数为列数与第一个参数行数一样的二维数组，它返回用回归系数计算的y的估值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "残差值",
+          "type": "双精度小数型",
+          "description": "该参数为列数与第一个参数行数一样的二维数组，它返回残差值(y的估值与y的观察值之差)",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标准误差",
+          "type": "双精度小数型",
+          "description": "返回估计的标准误差",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "估计标准误差",
+          "type": "双精度小数型",
+          "description": "该参数是列数与第一个参数一样的一维数组，它返回系数估计的标准误差",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "r平方值",
+          "type": "双精度小数型",
+          "description": "返回r平方值 - 样本确定系数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "r值",
+          "type": "双精度小数型",
+          "description": "返回r值 - 样本相关系数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "是否回归矩阵奇异",
+          "type": "整数型",
+          "description": "如果回归矩阵奇异，则返回一个非\"0\"值，否则返回\"0\"",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.PolyCurveFit",
+      "commandIndex": 36,
+      "displayName": "二乘曲线拟合",
+      "summary": "本函数是一个广义最小二乘曲线拟合函数，它对一个相关或不相关变量数据集用线性系数拟合一个多项式",
+      "category": "曲线拟合",
+      "ownerTypeName": "曲线拟合",
+      "params": [
+        {
+          "name": "独立变量观察值",
+          "type": "双精度小数型",
+          "description": "该参数是一个一维数组，保存独立变量的观察值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "相关变量观察值",
+          "type": "双精度小数型",
+          "description": "该参数为列数和第一个参数一样的一维数组，它保存相关变量的观察值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "多项式系数",
+          "type": "双精度小数型",
+          "description": "该参数是列数小于第一个参数的一维数组，它保存拟合多项式的系数，数组第1个成员保存常数，数组第2个成员保存x ^ 1的系数，数组第3个成员保存x ^ 2的系数，依此类推",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "y估值",
+          "type": "双精度小数型",
+          "description": "该参数为列数和第一个参数一样的一维数组，它返回用多项式系数计算的y的估值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "残差值",
+          "type": "双精度小数型",
+          "description": "返回残差值。",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "标准误差",
+          "type": "双精度小数型",
+          "description": "返回估计的标准误差",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "估计标准误差",
+          "type": "双精度小数型",
+          "description": "该参数为列数和\"多项式系数\"一样的一维数组，它返回系数估计的标准误差",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "r平方值",
+          "type": "双精度小数型",
+          "description": "返回r平方值 - 样本确定系数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "r值",
+          "type": "双精度小数型",
+          "description": "返回r值 - 样本相关系数",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "是否奇异",
+          "type": "整数型",
+          "description": "如果曲线拟合矩阵奇异则返回1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.CubicSplines",
+      "commandIndex": 37,
+      "displayName": "三次多项式方程",
+      "summary": "本函数对离散数据集拟合一系列三次多项式方程。通过把原始数据点区间上的三次方程应用于插值中要使用的x值，在那个区间上的y值可能被插值。在每个子区间上(sv[i],sv[i+1])，三次样条形如：y的估值 = a[i] + b[i] * (x - xv[i]) + c[i] * (x - sv[i]) ^ 2 + d[i] * (s - sv[i]) ^ 3",
+      "category": "曲线拟合",
+      "ownerTypeName": "曲线拟合",
+      "params": [
+        {
+          "name": "x值",
+          "type": "双精度小数型",
+          "description": "该参数是一个一维数组，它保存离散数据的x值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "y值",
+          "type": "双精度小数型",
+          "description": "该参数是列数和第一个参数一样的一维数组，它保存离散数据集的y值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "三次样条方程系数",
+          "type": "双精度小数型",
+          "description": "该参数是行数和第一个参数列数一样，列数为4的二维数组，它返回每个子区间上三次样条方程的系数",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.CalcSpline",
+      "commandIndex": 38,
+      "displayName": "三次样条插值",
+      "summary": "该函数计算给定一个x值和由\"三次多项式方程\"计算的三次样条系数矩阵，y值的三次样条插值",
+      "category": "曲线拟合",
+      "ownerTypeName": "曲线拟合",
+      "params": [
+        {
+          "name": "x值",
+          "type": "双精度小数型",
+          "description": "该参数为一维数组，它保存离散数据集的x值。用来确定在计算过程中使用哪个样条区间",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "三次样条方程系数",
+          "type": "双精度小数型",
+          "description": "该参数是行数和第一个参数一样，列数为4的二维数组。它保存每个子区间的三次样条方程的系数",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "插值x",
+          "type": "双精度小数型",
+          "description": "包含在插值中使用的x值",
+          "optional": false
+        },
+        {
+          "name": "y值",
+          "type": "双精度小数型",
+          "description": "被计算的y值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.Tanh",
+      "commandIndex": 39,
+      "displayName": "求双曲正切",
+      "summary": "",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Cosh",
+      "commandIndex": 40,
+      "displayName": "求双曲余弦",
+      "summary": "",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Sinh",
+      "commandIndex": 41,
+      "displayName": "求双曲正弦",
+      "summary": "",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Sech",
+      "commandIndex": 42,
+      "displayName": "求双曲正割",
+      "summary": "",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ArcTanh",
+      "commandIndex": 43,
+      "displayName": "求反双曲正切",
+      "summary": "",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Gamma",
+      "commandIndex": 44,
+      "displayName": "求伽玛",
+      "summary": "求指定数的伽玛函数",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "欲求Gamma的值",
+          "type": "双精度小数型",
+          "description": "欲求Gamma的值",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.LogGamma",
+      "commandIndex": 45,
+      "displayName": "求伽玛对数",
+      "summary": "求指定数的伽玛函数的对数",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "欲求Gamma的值",
+          "type": "双精度小数型",
+          "description": "欲求Gamma的值",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.IncGamma",
+      "commandIndex": 46,
+      "displayName": "求不完全伽玛",
+      "summary": "求指定数的不完全伽玛函数，本函数是定义在所有大于0的实数上的",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "a",
+          "type": "双精度小数型",
+          "description": "欲求Gamma值的a",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "欲求Gamma值的x",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.IncGammaComp",
+      "commandIndex": 47,
+      "displayName": "求不完全伽玛2",
+      "summary": "本函数是定义在所有大于0的实数上的",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "a",
+          "type": "双精度小数型",
+          "description": "欲求Gamma值的a",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "欲求Gamma值的x",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Beta",
+      "commandIndex": 48,
+      "displayName": "求贝它",
+      "summary": "根据指定参数求贝它",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "必须是大于0的参数",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "双精度小数型",
+          "description": "必须是大于0的参数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.IncBeta",
+      "commandIndex": 49,
+      "displayName": "求不完全贝它",
+      "summary": "根据指定参数求贝它",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "a",
+          "type": "双精度小数型",
+          "description": "大于0的参数",
+          "optional": false
+        },
+        {
+          "name": "b",
+          "type": "双精度小数型",
+          "description": "大于0的参数",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "任意一个浮点数",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Bessel",
+      "commandIndex": 50,
+      "displayName": "求贝塞尔",
+      "summary": "通过指定参数求贝塞尔",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "v",
+          "type": "双精度小数型",
+          "description": "该参数表示次数，必须大于等于 0",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "该参数必须大于0或者小于0\t",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ModBessel",
+      "commandIndex": 51,
+      "displayName": "求修正贝塞尔",
+      "summary": "通过指定参数求修正过的贝塞尔值",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "双精度小数型",
+          "description": "该参数指定多项式的阶，必须大于等于0",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "双精度小数型",
+          "description": "该参数提供任意浮点数\t",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ModBesselR",
+      "commandIndex": 52,
+      "displayName": "求修正贝塞尔R",
+      "summary": "通过指定参数求修正过的贝塞尔值",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "双精度小数型",
+          "description": "该参数指定多项式的阶，必须大于等于0\t",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "双精度小数型",
+          "description": "任一浮点值",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ErrFunc",
+      "commandIndex": 53,
+      "displayName": "求高斯误差",
+      "summary": "求指定参数的高斯误差值",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "该参数提供任意不等于0的数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ErrFuncCom",
+      "commandIndex": 54,
+      "displayName": "求误差余",
+      "summary": "求解误差函数的余函数",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "该参数提供任意一个不等于0的数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ErrFuncR",
+      "commandIndex": 55,
+      "displayName": "求误差实部",
+      "summary": "计算误差函数Z = x + iy 的实部",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "保存复数的实部",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "双精度小数型",
+          "description": "保存复数的实部",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.ErrFuncI",
+      "commandIndex": 56,
+      "displayName": "求误差虚部",
+      "summary": "计算误差函数Z = x + iy的虚部",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "保存复数的实部",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "type": "双精度小数型",
+          "description": "保存复数的虚部",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Hermite",
+      "commandIndex": 57,
+      "displayName": "求厄密多项式",
+      "summary": "求解Hermite方程中多项式的第n个根",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "整数型",
+          "description": "该参数指定多项式次数的整数，必须大于等于0",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "保存任意数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Legend",
+      "commandIndex": 58,
+      "displayName": "求勒让德方程系数",
+      "summary": "求Gauss Legendre方程系数",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "整数型",
+          "description": "指定多项式次数的整数，必须大于等于0",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "保存任一数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Laguerre",
+      "commandIndex": 59,
+      "displayName": "求拉格尔",
+      "summary": "本函数是在下列方程中寻找多项式第n个根的向前方法:Ln(a)(x) = xy'' + (a + 1 - x)y' + ny = 0",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "整数型",
+          "description": "该参数是指定多项式次数的一个整数",
+          "optional": false
+        },
+        {
+          "name": "a",
+          "type": "双精度小数型",
+          "description": "任一大于-1的数",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "任意浮点数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Jacobi",
+      "commandIndex": 60,
+      "displayName": "求雅各比方程",
+      "summary": "求解雅各比方程。由于雅各比方程中包含特殊符号，因此方程原型无法在此显示，对此表示抱歉",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "整数型",
+          "description": "本参数为指定多项式的次数的整数，必须大于0",
+          "optional": false
+        },
+        {
+          "name": "a",
+          "type": "双精度小数型",
+          "description": "本参数为任一大于-1的数",
+          "optional": false
+        },
+        {
+          "name": "b",
+          "type": "双精度小数型",
+          "description": "本参数为任一大于-1的数",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "本参数为任一浮点参数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.Tcheb",
+      "commandIndex": 61,
+      "displayName": "求车切多项式",
+      "summary": "求解n阶的Tchebychev的多项式: Tn(x) = (1 - x ^ 2)y' - xy + n ^ 2 * y = 0",
+      "category": "其他计算",
+      "ownerTypeName": "其他计算",
+      "params": [
+        {
+          "name": "n",
+          "type": "整数型",
+          "description": "指定多项式阶的整数",
+          "optional": false
+        },
+        {
+          "name": "x",
+          "type": "双精度小数型",
+          "description": "任一数",
+          "optional": false
+        },
+        {
+          "name": "错误码",
+          "type": "整数型",
+          "description": "可为以下常量之一：0、#无错误；1、#参数必须是一个不为0的数字；2、#参数不能为负数；3、#多项式序号必须大于0；4、#参数必须大于-1",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.UnlNumConstruction",
+      "commandIndex": 62,
+      "displayName": "大数构造",
+      "summary": "",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.UnlNumDestruction",
+      "commandIndex": 63,
+      "displayName": "大数析构",
+      "summary": "",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.Destroy",
+      "commandIndex": 64,
+      "displayName": "销毁",
+      "summary": "删除本对象已存在的数据，使用本方法后，本对象的数据将被变成整数\"0\"",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.ImportTxtFile",
+      "commandIndex": 65,
+      "displayName": "导入文本文件",
+      "summary": "导入存储数字的文本文件，该文本文件必须仅为存储数字的格式，否则本方法将失败，并返回假，本方法成功返回真，本对象以前存储的数据将被舍弃",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "文本文件名",
+          "type": "文本型",
+          "description": "以数字为内容的文本文件名，例如：\"c:\\1.txt\"",
+          "optional": false
+        },
+        {
+          "name": "忽略非法字符",
+          "type": "逻辑型",
+          "description": "如果本参数为真，那么无论文本文件中有多少个非法字符都将被忽略；如果本参数为假，只要文本文件中有非法字符，本方法将失败，并返回假。合法法字符包括'0' ~ '9'的数字和'.'号和'-'号，除此之外都为非法字符。注意，以下情况不论本参数是否为真都将视为非法字符，并导致本方法失败：'.'号和'-'号在文本中出现一次以上，并且出现在非法的字符位上，例如以下文本都是非法的：0.0.1；-3212.-33；421...00；000.3123；-00.33",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.ImportTxtFile_66",
+      "commandIndex": 66,
+      "displayName": "导出文本文件",
+      "summary": "导出本对象当前所存储的数字到文本文件，成功返回真，失败返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "文本文件名",
+          "type": "文本型",
+          "description": "要将数据导出的目的文本文件名，例如：\"c:\\1.txt\"",
+          "optional": false
+        },
+        {
+          "name": "覆盖现有",
+          "type": "逻辑型",
+          "description": "本参数指明是否覆盖已存在的文件",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.ImportString",
+      "commandIndex": 67,
+      "displayName": "导入文本",
+      "summary": "导入存储数字的文本型的数据为本对象的当前数据，该文本型必须为存储合法数字格式的文本，该数字可以是任何长度和精度，本对象以前存储的数据将被舍弃，成功返回真，失败返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "数字文本",
+          "type": "文本型",
+          "description": "合法的文本格式的数字数据，可以是任意精度，该数字将被转换成本数据类型特有的数字储存格式，并参与计算",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.ExportString",
+      "commandIndex": 68,
+      "displayName": "导出文本",
+      "summary": "以文本型的格式导出当前本对象所存储的数字数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "ecalc.ImportNum",
+      "commandIndex": 69,
+      "displayName": "导入数字",
+      "summary": "导入当前易语言支持的所有格式的数字为当前数据类型的数据，以前的数据将被舍弃，成功返回真，失败返回假，注意：如果您导入的数据是小数有可能产生误差",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "数字",
+          "type": "通用型",
+          "description": "该参数可以是易语言兼容的所有数字格式数据，例如:字节型，短整数型，整数型，长整数型，小数型，双精度小数型",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.GetNumType",
+      "commandIndex": 70,
+      "displayName": "取类型",
+      "summary": "计算并获取当前本对象所对应易语言的基础数据类型，便于导出数据到易语言基础数字数据类型，返回值为以下常量值之一：0、#非任何类型；1、#字节型；2、#短整数型；3、#整数型；4、#长整数型；5、#小数型；6、#双精度小数型",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecalc.GetStrLen",
+      "commandIndex": 71,
+      "displayName": "取长度",
+      "summary": "计算并获取本对象如果转换为文本型数据时，字符的长度",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecalc.GetIntStrLen",
+      "commandIndex": 72,
+      "displayName": "取整数长度",
+      "summary": "计算并获取本对象如果转换为文本型数据时，整数部分字符的长度",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecalc.GetFloatStrLen",
+      "commandIndex": 73,
+      "displayName": "取小数长度",
+      "summary": "计算并获取本对象如果转换为文本型数据时，小数部分字符的长度，注意：尾端0将被忽略",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecalc.GetChar",
+      "commandIndex": 74,
+      "displayName": "取字符",
+      "summary": "获取本对象所表示的数字文本在任意位置的数字字符，指定的序号参数必须大于等于1且小于等于字符串长度",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "字符位置序号",
+          "type": "整数型",
+          "description": "要获取的字符在整个数字文本中的位置，序号从\"1\"开始。如果本参数指定的序号在数字文本中不存在，那么本方法将出错",
+          "optional": false
+        }
+      ],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "ecalc.ExportByte",
+      "commandIndex": 75,
+      "displayName": "导出字节",
+      "summary": "导出本对象到字节数据，注意：本对象当前所存储的数据必须是吻合字节型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "ecalc.ExportShort",
+      "commandIndex": 76,
+      "displayName": "导出短整数",
+      "summary": "导出本对象到短整型数据，注意：本对象当前所存储的数据必须是吻合短整型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "短整数型"
+    },
+    {
+      "commandId": "ecalc.ExportInt",
+      "commandIndex": 77,
+      "displayName": "导出整数",
+      "summary": "导出本对象到整数型数据，注意：本对象当前所存储的数据必须是吻合整数型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecalc.ExportInt64",
+      "commandIndex": 78,
+      "displayName": "导出长整数",
+      "summary": "导出本对象到长整型数据，注意：本对象当前所存储的数据必须是吻合长整型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "长整数型"
+    },
+    {
+      "commandId": "ecalc.ExportFloat",
+      "commandIndex": 79,
+      "displayName": "导出小数",
+      "summary": "导出本对象到小数型数据，注意：本对象当前所存储的数据必须是吻合小数型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [],
+      "returnType": "小数型"
+    },
+    {
+      "commandId": "ecalc.ExportDouble",
+      "commandIndex": 80,
+      "displayName": "导出双精度数",
+      "summary": "导出本对象到双精度型数据，注意：本对象当前所存储的数据必须是吻合双精度型的数据",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "ecalc.CopyTo",
+      "commandIndex": 81,
+      "displayName": "复制到",
+      "summary": "复制当前数据到另一个目标存储大数的对象中，目标大数以前所存储的数据将被舍弃",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "目标大数",
+          "type": "大数",
+          "description": "要复制到的目标大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.GetSignal",
+      "commandIndex": 82,
+      "displayName": "取符号",
+      "summary": "获取本对象所表示的符号，如果本对象表示正数或0，返回真，如果表示负数，则返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.HasFloat",
+      "commandIndex": 83,
+      "displayName": "是否有小数",
+      "summary": "判断本对象是否有存储小数，有则返回真，否则返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.IsZero",
+      "commandIndex": 84,
+      "displayName": "是否为零",
+      "summary": "判断本对象当前所存储的数据是否为\"0\"，如果为\"0\"，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.EqualThan",
+      "commandIndex": 85,
+      "displayName": "等于",
+      "summary": "判断本对象和指定对象是否相等。如相等，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "比较数据",
+          "type": "大数",
+          "description": "本参数提供待和本大数数据比较的大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.BiggerThan",
+      "commandIndex": 86,
+      "displayName": "大于",
+      "summary": "判断本对象是否大于指定对象。如大于，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "比较数据",
+          "type": "大数",
+          "description": "本参数提供待和本大数数据比较的大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.SmallerThan",
+      "commandIndex": 87,
+      "displayName": "小于",
+      "summary": "判断本对象是否小于指定对象。如小于，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "比较数据",
+          "type": "大数",
+          "description": "本参数提供待和本大数数据比较的大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.BiggerEqualThan",
+      "commandIndex": 88,
+      "displayName": "大于等于",
+      "summary": "判断本对象是否大于等于指定对象。如大于等于，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "比较数据",
+          "type": "大数",
+          "description": "本参数提供待和本大数数据比较的大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.SmallerEqualThan",
+      "commandIndex": 89,
+      "displayName": "小于等于",
+      "summary": "判断本对象是否小于等于指定对象。如小于等于，则返回真；否则，返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "比较数据",
+          "type": "大数",
+          "description": "本参数提供待和本大数数据比较的大数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.GetIntPart",
+      "commandIndex": 90,
+      "displayName": "取整数",
+      "summary": "获取本对象的整数部分，小数部分将被忽略，注意：返回数据的符号和原数据一致",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.GetFloatPart",
+      "commandIndex": 91,
+      "displayName": "取小数",
+      "summary": "获取本对象的小数部分，整数部分将被忽略， 注意：返回数据的符号和原数据一致",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Add",
+      "commandIndex": 92,
+      "displayName": "加",
+      "summary": "将本对象与指定对象做加法运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Sub",
+      "commandIndex": 93,
+      "displayName": "减",
+      "summary": "将本对象与指定对象做减法运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Mul",
+      "commandIndex": 94,
+      "displayName": "乘",
+      "summary": "将本对象与指定对象做乘法运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Div",
+      "commandIndex": 95,
+      "displayName": "除",
+      "summary": "将本对象与指定对象做除法运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        },
+        {
+          "name": "除法精度",
+          "type": "整数型",
+          "description": "本参数提供本除法运算结果的精度",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.DivExact",
+      "commandIndex": 96,
+      "displayName": "整除",
+      "summary": "将本对象与指定对象做整除运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Mod",
+      "commandIndex": 97,
+      "displayName": "求余",
+      "summary": "将本对象与指定对象做求余运算，并返回运算后的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算数据",
+          "type": "大数",
+          "description": "本参数提供待和本数据计算的大数数据",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Pow",
+      "commandIndex": 98,
+      "displayName": "求次方",
+      "summary": "计算并返回本对象的指定次方",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "次方数",
+          "type": "大数",
+          "description": "该参数指定对欲求次方数值的运算指数",
+          "optional": false
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Abs",
+      "commandIndex": 99,
+      "displayName": "取绝对值",
+      "summary": "取本对象的绝对值",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Neg",
+      "commandIndex": 100,
+      "displayName": "负",
+      "summary": "反转一个本对象的正负符号并返回反转后的值",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.Round",
+      "commandIndex": 101,
+      "displayName": "四舍五入",
+      "summary": "返回本对象按照指定的方式进行四舍五入运算的结果",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "舍入位置",
+          "type": "整数型",
+          "description": "如果大于0，表示小数点右边应保留的位数；如果等于0，表示舍入到整数；如果小于0，表示小数点左边舍入到的位置。例如：四舍五入 (1056.65, 1) 返回 1056.7； 四舍五入 (1056.65, 0) 返回 1057； 四舍五入 (1056.65, -1) 返回 1060",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.KillFloatNum",
+      "commandIndex": 102,
+      "displayName": "清除小数",
+      "summary": "清除本对象的小数部分，成功返回真，失败返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.KillIntNum",
+      "commandIndex": 103,
+      "displayName": "清除整数",
+      "summary": "清除本对象的整数部分，整数部分将被重置为0，成功返回真，失败返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.KillBackZero",
+      "commandIndex": 104,
+      "displayName": "清除尾导零",
+      "summary": "清除本对象小数部分的尾段0，成功返回真，失败返回假",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.Sin",
+      "commandIndex": 105,
+      "displayName": "求正弦",
+      "summary": "反回本对象的正弦值，目前支持计算整数的正弦值，小数部分将被忽略",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算精度",
+          "type": "整数型",
+          "description": "指明计算精度，注意：该精度为计算中的除法精度",
+          "optional": true,
+          "defaultValue": "3"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Cos",
+      "commandIndex": 106,
+      "displayName": "求余弦",
+      "summary": "反回本对象的余弦值，目前支持计算整数的余弦值，小数部分将被忽略",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算精度",
+          "type": "整数型",
+          "description": "指明计算精度，注意：该精度为计算中的除法精度",
+          "optional": true,
+          "defaultValue": "3"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Tan",
+      "commandIndex": 107,
+      "displayName": "求正切",
+      "summary": "反回本对象的正切值， 目前支持计算整数的正切值，小数部分将被忽略",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算精度",
+          "type": "整数型",
+          "description": "指明计算精度，注意：该精度为计算中的除法精度",
+          "optional": true,
+          "defaultValue": "3"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.Atn",
+      "commandIndex": 108,
+      "displayName": "求余切",
+      "summary": "反回本对象的余切值， 目前支持计算整数的余切值，小数部分将被忽略",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "params": [
+        {
+          "name": "计算精度",
+          "type": "整数型",
+          "description": "指明计算精度，注意：该精度为计算中的除法精度",
+          "optional": true,
+          "defaultValue": "3"
+        }
+      ],
+      "returnType": "大数"
+    },
+    {
+      "commandId": "ecalc.CalcIntegrateExpression",
+      "commandIndex": 109,
+      "displayName": "求积分表达式",
+      "summary": "本方法可求各种复杂的积分表达式，可含任何数学函数，如  3*exp(x)*tan(x)/(8+log(x))，并且可以检查出表达式的错误，如果积分表达式有误或计算失败，本方法将返回假，计算成功本方法返回真",
+      "category": "算式解析",
+      "ownerTypeName": "算式解析",
+      "params": [
+        {
+          "name": "计算表达式",
+          "type": "文本型",
+          "description": "该参数提供表示式文本，支持各种复杂的积分表达式，可含任何数学函数，如  3*exp(x)*tan(x)/(8+log(x))",
+          "optional": false
+        },
+        {
+          "name": "积分上限",
+          "type": "双精度小数型",
+          "description": "积分的上限",
+          "optional": false
+        },
+        {
+          "name": "积分下限",
+          "type": "双精度小数型",
+          "description": "积分的下限",
+          "optional": false
+        },
+        {
+          "name": "误差",
+          "type": "双精度小数型",
+          "description": "允许的误差",
+          "optional": false
+        },
+        {
+          "name": "计算结果",
+          "type": "双精度小数型",
+          "description": "计算的结果",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ecalc.UnlNumCopyCmd",
+      "commandIndex": 110,
+      "displayName": "大数复制构造",
+      "summary": "",
+      "category": "大数",
+      "ownerTypeName": "大数",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "大数",
+          "description": "省略",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ecalc.ComplexCopyCmd",
+      "commandIndex": 111,
+      "displayName": "复数复制构造",
+      "summary": "",
+      "category": "复数运算",
+      "ownerTypeName": "复数运算",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "复数运算",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

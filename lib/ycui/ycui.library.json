@@ -1,0 +1,8 @@
+{
+  "guid": "B9F3E2C1A4D84F1E8B7C0D2E3F4A5B6C",
+  "description": "使用 Direct2D 和 DirectWrite 绘制的 Windows 控件。",
+  "author": "ycIDE",
+  "dataTypes": [
+    { "name": "ycUI按钮", "englishName": "ycButton", "description": "支持圆角和主色模式的自绘按钮。", "isWindowUnit": true }
+  ]
+}

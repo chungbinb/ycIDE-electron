@@ -1,0 +1,24 @@
+{
+  "id": "ycide.mysql",
+  "displayName": "MySQL支持库（仅接口）",
+  "version": "3.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对MySQL数据库的支持，在使用本支持库前请学习MySQL相关知识，如果出错可以通过“取错误文本()”查看出错信息。从易语言5.0开始本库有内部调整，请对照命令说明检查“断开Mysql”“释放记录集”相关代码，确认代码书法无误。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "mysql"
+      }
+    ]
+  }
+}

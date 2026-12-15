@@ -1,0 +1,194 @@
+{
+  "contractVersion": "1.0",
+  "library": "htmlview",
+  "libraryDisplayName": "超文本浏览框支持库（仅接口）",
+  "libraryVersion": "2.2.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "htmlview.Execute",
+      "commandIndex": 0,
+      "displayName": "执行命令",
+      "summary": "执行指定的浏览器命令",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [
+        {
+          "name": "欲执行的命令",
+          "type": "整数型",
+          "description": "指定欲执行命令的类型，为以下常量值之一： 0: #前进； 1: #后退； 2: #到首页； 3: #到搜索页； 4: #刷新； 5: #停止； 6: #另存为； 7: #打印； 8: #打印预览； 9: #页面设置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.Navigate",
+      "commandIndex": 1,
+      "displayName": "跳转",
+      "summary": "打开互联网或者本机上指定位置处的文档",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [
+        {
+          "name": "欲打开文档地址",
+          "type": "文本型",
+          "description": "指定文档位于互联网或本机上的地址",
+          "optional": false
+        },
+        {
+          "name": "CHM文件名称",
+          "type": "文本型",
+          "description": "如果欲打开文档处于 .CHM 文件内，本参数提供该 CHM 文件的名称。如果本参数被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "目标窗口名称",
+          "type": "文本型",
+          "description": "指定文档是否在单独窗口中打开，相同的名称指定相同的窗口。如果欲在浏览框内部打开，提供空文本参数值即可。如果本参数被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.GetType",
+      "commandIndex": 2,
+      "displayName": "取文档类型",
+      "summary": "返回超文本浏览框中现行文档的类型文本",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "htmlview.GetBusy",
+      "commandIndex": 3,
+      "displayName": "是否正在下载",
+      "summary": "如果当前正在下载文档或执行页面跳转，返回真，否则返回假",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "htmlview.IsReady",
+      "commandIndex": 4,
+      "displayName": "是否就绪",
+      "summary": "如果浏览框当前已经准备就绪，返回真，否则返回假",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "htmlview.command_5",
+      "commandIndex": 5,
+      "displayName": "无法识别的名字_5",
+      "summary": "",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.command_6",
+      "commandIndex": 6,
+      "displayName": "无法识别的名字_6",
+      "summary": "",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.command_7",
+      "commandIndex": 7,
+      "displayName": "无法识别的名字_7",
+      "summary": "",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.HttpPost",
+      "commandIndex": 8,
+      "displayName": "提交数据",
+      "summary": "使用HTTP POST方式提交数据",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [
+        {
+          "name": "URL",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "数据头",
+          "type": "文本型",
+          "description": "每项数据的格式为“名称: 值”，各项之间以 #换行符 分隔。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "htmlview.command_9",
+      "commandIndex": 9,
+      "displayName": "无法识别的名字_9",
+      "summary": "",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.command_10",
+      "commandIndex": 10,
+      "displayName": "无法识别的名字_10",
+      "summary": "",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "htmlview.GetBrowser",
+      "commandIndex": 11,
+      "displayName": "取浏览器对象",
+      "summary": "返回IWebBrowser2对象",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "htmlview.GetDocument",
+      "commandIndex": 12,
+      "displayName": "取文档对象",
+      "summary": "返回IHTMLDocument2对象",
+      "category": "超文本浏览框",
+      "ownerTypeName": "超文本浏览框",
+      "params": [],
+      "returnType": "对象"
+    }
+  ]
+}

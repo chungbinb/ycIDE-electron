@@ -1,0 +1,1523 @@
+{
+  "contractVersion": "1.0",
+  "library": "isapi",
+  "libraryDisplayName": "互联网服务支持库（仅接口）",
+  "libraryVersion": "3.1.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "isapi.con",
+      "commandIndex": 0,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.des",
+      "commandIndex": 1,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.InitVersionInfo",
+      "commandIndex": 2,
+      "displayName": "初始化版本信息",
+      "summary": "本方法应该在GetExtensionVersion子程序中调用",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "版本信息",
+          "type": "整数型",
+          "description": "要求必须是 GetExtensionVersion 函数的参数",
+          "optional": false
+        },
+        {
+          "name": "描述信息",
+          "type": "文本型",
+          "description": "用于描述此扩展程序的文本，可能会被显示在IIS管理器中",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.InitHttp",
+      "commandIndex": 3,
+      "displayName": "初始化互联网扩展",
+      "summary": "本方法应该在(HttpExtensionProc)子程序中调用",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "扩展程序上下文",
+          "type": "整数型",
+          "description": "要求必须是 HttpExtensionProc 函数的参数",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.WriteText",
+      "commandIndex": 4,
+      "displayName": "写出文本",
+      "summary": "写出文本给客户端。文本一般是(HTML)文本。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "本参数表示要写的文本。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.GetServerVar",
+      "commandIndex": 5,
+      "displayName": "取服务器变量",
+      "summary": "取服务器变量。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "变量类型",
+          "type": "整数型",
+          "description": "要取的变量类型，可以为“服务器变量类型”中的常量值。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.GetDataMethoed",
+      "commandIndex": 6,
+      "displayName": "获取传入数据方法",
+      "summary": "获取传入数据方法，成功返回“GET”或“POST”。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.GetContentType",
+      "commandIndex": 7,
+      "displayName": "获取内容类型",
+      "summary": "获取内容类型(ContentType)。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.GetPathInfo",
+      "commandIndex": 8,
+      "displayName": "获取路径信息",
+      "summary": "获取路径信息。如客户端传入 xxx.dll/111.txt。0: 相对路径为 /111.txt，1: 绝对路径为 c:\\wwwroot\\interput\\111.txt, c:\\wwwroot\\interput为服务器所在目录",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "路径类型",
+          "type": "整数型",
+          "description": "路径类型: 0为相对路径，1为绝对路径",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.GetQueryString",
+      "commandIndex": 9,
+      "displayName": "获取客户端字符串",
+      "summary": "获取客户端传来的字符串，是客户端用获取(GET)方法传来的字符串。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.ReadText",
+      "commandIndex": 10,
+      "displayName": "读取文本",
+      "summary": "读取客户端用投递(POST)方法传入的文本。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.DecodeText",
+      "commandIndex": 11,
+      "displayName": "解码文本",
+      "summary": "将客户端用获取(GET)或用投递(POST)传上来的文本进行解码。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "本参数表示要解码的文本",
+          "optional": false
+        },
+        {
+          "name": "连接符",
+          "type": "字节型",
+          "description": "连接各文本的字符，本字符将被替换为空格，默认为 +",
+          "optional": true,
+          "defaultValue": "43"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.GetKeyField",
+      "commandIndex": 12,
+      "displayName": "据关键字找文本",
+      "summary": "根据关键字找文本。如这样一个文本“key1=value1+key2=value2”根据“key”找“value”。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "本参数表示要查找的文本",
+          "optional": false
+        },
+        {
+          "name": "关键字",
+          "type": "文本型",
+          "description": "关键字名字",
+          "optional": false
+        },
+        {
+          "name": "分割字符",
+          "type": "字节型",
+          "description": "分割的字符。黙认为'&'。 ",
+          "optional": true,
+          "defaultValue": "38"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.SetReplaceFlag",
+      "commandIndex": 13,
+      "displayName": "设置替换标志",
+      "summary": "设置替换HTML模板的标志，如:<!--$站点$-->,“站点”前后的就是标志。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "前标志",
+          "type": "文本型",
+          "description": "本参数表示变量前面的标志。",
+          "optional": true
+        },
+        {
+          "name": "后标志",
+          "type": "文本型",
+          "description": "本参数表示变量后面的标志。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.GetReplaceFlag",
+      "commandIndex": 14,
+      "displayName": "获取替换标志",
+      "summary": "获取“设置替换标志”方法设置的标志。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "前标志",
+          "type": "文本型",
+          "description": "本参数表示变量前面的标志。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "后标志",
+          "type": "文本型",
+          "description": "本参数表示变量后面的标志。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.TemplateReplace",
+      "commandIndex": 15,
+      "displayName": "模板替换",
+      "summary": "对给定的HTML模板进行替换, 注如果有相同的变量只替换一次。调用此方法之前要调用“设置替换标志”设置标志",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "要替换的模板",
+          "type": "文本型",
+          "description": "本参数表示要替换的模板。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "变量名称替换数据",
+          "type": "文本型",
+          "description": "本参数的每一对参数值顺序指定欲被替换的变量名称及其相应的替换值。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.SetCookie",
+      "commandIndex": 16,
+      "displayName": "设置存根",
+      "summary": "设定存根(Cookie)。注本功能需要浏览器的支持。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "本参数表示存根(Cookie)的名称。",
+          "optional": false
+        },
+        {
+          "name": "路径",
+          "type": "文本型",
+          "description": "限定浏览器发送存根(Cookie)的路径，如果此参数指定则只有在浏览此路径下的网页时存根(Cookie)才会被发送。注：发送路径时请注意路径的大小写要和(Windows)目录的一致。",
+          "optional": true
+        },
+        {
+          "name": "网站",
+          "type": "文本型",
+          "description": "限定了存根(Cookie)发送的网站。",
+          "optional": true
+        },
+        {
+          "name": "安全",
+          "type": "逻辑型",
+          "description": "本参数为真表示传递中就实行了加密算法，如果你正在使用安全接口层，那么你就可以使用这个属性。安全接口层在IIS中设置。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "失效日期",
+          "type": "日期时间型",
+          "description": "本参数表示到到日期后存根(Cookie)就失效。",
+          "optional": false
+        },
+        {
+          "name": "变量分割符",
+          "type": "字节型",
+          "description": "本参数表示如果有多个变量的话它们之间用什么符号分割。黙认为'&'。",
+          "optional": true,
+          "defaultValue": "38"
+        },
+        {
+          "name": "变量名称和值",
+          "type": "文本型",
+          "description": "本参数的每一对参数值顺序指定变量名称及其相应的值。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.GetCookie",
+      "commandIndex": 17,
+      "displayName": "获取存根",
+      "summary": "获取存根(Cookie)的值。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "本参数表示存根(Cookie)的名称。是“设置存根”方法设置的名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.SessionStart",
+      "commandIndex": 18,
+      "displayName": "会话开始",
+      "summary": "开始一个新的会话(session)。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "超时",
+          "type": "整数型",
+          "description": "本参数表示此会话过多长时间失效。单位为秒。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.SessionEnd",
+      "commandIndex": 19,
+      "displayName": "会话结束",
+      "summary": "结束当前的会话。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.SessionRegVarAndVal",
+      "commandIndex": 20,
+      "displayName": "会话注册变量和值",
+      "summary": "为当前会话注册变量和值，如果变量已注册则修改变量的值。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "变量名",
+          "type": "文本型",
+          "description": "本参数表示要注册或修改变量名。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "本参数表示赋予变量的值。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.SessionIsReg",
+      "commandIndex": 21,
+      "displayName": "会话变量是否注册",
+      "summary": "检查当前会话中此变量是否注册。如果注册过了返回真，否则返回假。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "变量名",
+          "type": "文本型",
+          "description": "本参数表示查询的变量名。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.SessionUnReg",
+      "commandIndex": 22,
+      "displayName": "会话取消注册变量",
+      "summary": "从当前会话中取消此变量。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "变量名",
+          "type": "文本型",
+          "description": "本参数表示要取消的变量名。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.SessionGetVal",
+      "commandIndex": 23,
+      "displayName": "会话获取变量值",
+      "summary": "从当前会话获取此变量的值。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "变量名",
+          "type": "文本型",
+          "description": "本参数表示要取值的变量名。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.SessionInTurnTime",
+      "commandIndex": 24,
+      "displayName": "会话轮询时间",
+      "summary": "程序多长时间轮询一次，将失效的会话删掉。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "时间",
+          "type": "整数型",
+          "description": "本参数表示要轮询的时间，单位为秒。注：如果本参数设的时间过长可能会使“会话超时”不准，如果本参数设的时间过短对性能有影响。默认为2分钟。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.EncodeText",
+      "commandIndex": 25,
+      "displayName": "编码文本",
+      "summary": "将一段文本编码为URL格式的。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "本参数表示要编码的文本。",
+          "optional": false
+        },
+        {
+          "name": "连接符",
+          "type": "字节型",
+          "description": "本参数表示要将空格替换为哪个字符，默认为'+'。",
+          "optional": true,
+          "defaultValue": "43"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.ReadBin",
+      "commandIndex": 26,
+      "displayName": "读取字节集",
+      "summary": "读取客户端用投递(POST)方法传入的内容，并以字节集的方式返回。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "大小",
+          "type": "整数型",
+          "description": "本参数表示期望返回字节集的最大长度。如果实际数据比本长度大，就按本长度返回；如果实际数据比本长度小，就按实际长度返回。",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "isapi.Redirect",
+      "commandIndex": 27,
+      "displayName": "重定向",
+      "summary": "进行重定向，让浏览器访问一个指定的网页。",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "地址",
+          "type": "文本型",
+          "description": "本参数表示要重定向的地址，所有HEAD的其它信息如Content-Type，可以写在地址的后面，注意加回车换行。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.ServerSupportFunction",
+      "commandIndex": 28,
+      "displayName": "调用扩展函数",
+      "summary": "调用服务器提供的扩展函数，完成其他各种功能，具体视参数“欲调用的函数”而定",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "欲调用的函数",
+          "type": "整数型",
+          "description": "应为枚举型常量 #互联网扩展函数.xxx 成员之一",
+          "optional": false
+        },
+        {
+          "name": "缓冲区地址",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "缓冲区长度",
+          "type": "整数型",
+          "description": "返回后此参数值可能会被改写",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "数据类型",
+          "type": "整数型",
+          "description": "仅在调用部分扩展函数时用到",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.WriteBinary",
+      "commandIndex": 29,
+      "displayName": "写出字节集",
+      "summary": "",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.SendResponeHeaderEx",
+      "commandIndex": 30,
+      "displayName": "写出回复头",
+      "summary": "等效于调用扩展函数HSE_REQ_SEND_RESPONSE_HEADER_EX",
+      "category": "互联网扩展",
+      "ownerTypeName": "互联网扩展",
+      "params": [
+        {
+          "name": "HTTP状态",
+          "type": "文本型",
+          "description": "如果被省略，默认为空文本",
+          "optional": true
+        },
+        {
+          "name": "HTTP头",
+          "type": "文本型",
+          "description": "如果被省略，默认为空文本。通常应以两个 #换行符 结尾。",
+          "optional": true
+        },
+        {
+          "name": "是否保持连接",
+          "type": "逻辑型",
+          "description": "如果被省略，默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.command_31",
+      "commandIndex": 31,
+      "displayName": "无法识别的名字_31",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_32",
+      "commandIndex": 32,
+      "displayName": "无法识别的名字_32",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_33",
+      "commandIndex": 33,
+      "displayName": "无法识别的名字_33",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_34",
+      "commandIndex": 34,
+      "displayName": "无法识别的名字_34",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_35",
+      "commandIndex": 35,
+      "displayName": "无法识别的名字_35",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_36",
+      "commandIndex": 36,
+      "displayName": "无法识别的名字_36",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_37",
+      "commandIndex": 37,
+      "displayName": "无法识别的名字_37",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_38",
+      "commandIndex": 38,
+      "displayName": "无法识别的名字_38",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_39",
+      "commandIndex": 39,
+      "displayName": "无法识别的名字_39",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_40",
+      "commandIndex": 40,
+      "displayName": "无法识别的名字_40",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_41",
+      "commandIndex": 41,
+      "displayName": "无法识别的名字_41",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_42",
+      "commandIndex": 42,
+      "displayName": "无法识别的名字_42",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_43",
+      "commandIndex": 43,
+      "displayName": "无法识别的名字_43",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_44",
+      "commandIndex": 44,
+      "displayName": "无法识别的名字_44",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_45",
+      "commandIndex": 45,
+      "displayName": "无法识别的名字_45",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_46",
+      "commandIndex": 46,
+      "displayName": "无法识别的名字_46",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_47",
+      "commandIndex": 47,
+      "displayName": "无法识别的名字_47",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_48",
+      "commandIndex": 48,
+      "displayName": "无法识别的名字_48",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_49",
+      "commandIndex": 49,
+      "displayName": "无法识别的名字_49",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_50",
+      "commandIndex": 50,
+      "displayName": "无法识别的名字_50",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_51",
+      "commandIndex": 51,
+      "displayName": "无法识别的名字_51",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_52",
+      "commandIndex": 52,
+      "displayName": "无法识别的名字_52",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_53",
+      "commandIndex": 53,
+      "displayName": "无法识别的名字_53",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_54",
+      "commandIndex": 54,
+      "displayName": "无法识别的名字_54",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_55",
+      "commandIndex": 55,
+      "displayName": "无法识别的名字_55",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_56",
+      "commandIndex": 56,
+      "displayName": "无法识别的名字_56",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_57",
+      "commandIndex": 57,
+      "displayName": "无法识别的名字_57",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.command_58",
+      "commandIndex": 58,
+      "displayName": "无法识别的名字_58",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.constructor",
+      "commandIndex": 59,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.destructor",
+      "commandIndex": 60,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.copyconstructor",
+      "commandIndex": 61,
+      "displayName": "备用拷贝构造函数",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.FilterInitVersion",
+      "commandIndex": 62,
+      "displayName": "初始化版本信息",
+      "summary": "在筛选器DLL的公开导出函数 GetFilterVersion() 中必须调用本方法",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "版本信息",
+          "type": "整数型",
+          "description": "必须是 GetFilterVersion() 函数的参数",
+          "optional": false
+        },
+        {
+          "name": "筛选器标记",
+          "type": "整数型",
+          "description": "此标记用于指定本筛选器欲处理的事件类型、端口、优先级等。仅当相应条件（事件/端口）满足时IIS服务器才会调用 HttpFilterProc() 函数。参数值可以是枚举类型常量 #筛选器事件 中的一个或多个，可以是 #筛选器端口 中的一个，也可以是 #筛选器优先级 中的一个，或其数值之和。例如：#筛选器事件.预处理头 + #筛选器事件.结束请求 + #筛选器优先级.默认 + #筛选器端口.非安全端口",
+          "optional": false
+        },
+        {
+          "name": "筛选器描述",
+          "type": "文本型",
+          "description": "可以是任意文本，但长度不得超过256字节（128个汉字）。此文本可被IIS服务器获取并显示。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterInitFilterProc",
+      "commandIndex": 63,
+      "displayName": "初始化互联网筛选器",
+      "summary": "在筛选器DLL的公开导出函数 HttpFilterProc() 中必须首先调用本方法",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "筛选器上下文",
+          "type": "整数型",
+          "description": "必须是 HttpFilterProc() 函数的第一个参数",
+          "optional": false
+        },
+        {
+          "name": "通知类型",
+          "type": "整数型",
+          "description": "必须是 HttpFilterProc() 函数的第二个参数",
+          "optional": false
+        },
+        {
+          "name": "通知数据",
+          "type": "整数型",
+          "description": "必须是 HttpFilterProc() 函数的第三个参数",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "isapi.FilterGetEventType",
+      "commandIndex": 64,
+      "displayName": "取事件类型",
+      "summary": "返回当前的事件类型，返回值应该是枚举类型常量 #筛选器事件 的成员之一。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "isapi.FilterIsSecurePort",
+      "commandIndex": 65,
+      "displayName": "是否为安全端口",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterGetServerVariable",
+      "commandIndex": 66,
+      "displayName": "取服务器变量",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "服务器变量名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.FilterAddResponseHeader",
+      "commandIndex": 67,
+      "displayName": "添加回复头",
+      "summary": "建议在 #筛选器事件.发送回复 之前的筛选器事件中使用此命令。当“取事件类型()”返回值为 #筛选器事件.预处理头、#筛选器事件.发送回复、#筛选器事件.认证完成 的情况下，应使用“加HTTP头()”或“置HTTP头()”",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterAddResponseHeaders",
+      "commandIndex": 68,
+      "displayName": "批量添加回复头",
+      "summary": "建议在 #筛选器事件.发送回复 之前的筛选器事件中使用此命令。当“取事件类型()”返回值为 #筛选器事件.预处理头、#筛选器事件.发送回复、#筛选器事件.认证完成 的情况下，应使用“加HTTP头()”或“置HTTP头()”",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "回复头文本",
+          "type": "文本型",
+          "description": "要求格式如下：“名称1:值1” + #换行符 + “名称2:值2” + #换行符 ……",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterWriteClient",
+      "commandIndex": 69,
+      "displayName": "向客户端写数据",
+      "summary": "",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "欲写出的数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterAllocMem",
+      "commandIndex": 70,
+      "displayName": "申请内存",
+      "summary": "执行成功返回申请到的内存地址，否则返回假。申请到的内存会在连接结束时被自动释放。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "欲申请的内存长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "isapi.FilterServerSupportFunction",
+      "commandIndex": 71,
+      "displayName": "调用扩展函数",
+      "summary": "执行成功返回真，否则返回假",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "欲调用的函数",
+          "type": "整数型",
+          "description": "可以为枚举类型常量 #筛选器扩展函数 的成员之一",
+          "optional": false
+        },
+        {
+          "name": "参数1",
+          "type": "整数型",
+          "description": "视调用的函数不同，此参数含义也不相同",
+          "optional": false
+        },
+        {
+          "name": "参数2",
+          "type": "整数型",
+          "description": "视调用的函数不同，此参数含义也不相同",
+          "optional": false
+        },
+        {
+          "name": "参数3",
+          "type": "整数型",
+          "description": "视调用的函数不同，此参数含义也不相同",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterGetRawData",
+      "commandIndex": 72,
+      "displayName": "取读写数据",
+      "summary": "仅当“取事件类型()”返回值为 #筛选器事件.读取数据 或 #筛选器事件.发送数据 的情况下才能调用此方法。执行成功返回真，否则返回假",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "数据缓冲区地址",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "数据长度",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "缓冲区长度",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterGetHttpStatus",
+      "commandIndex": 73,
+      "displayName": "HTTP状态码",
+      "summary": "返回HTTP状态码，也可以通过参数设定新的HTTP状态码。仅当“取事件类型()”返回值为 #筛选器事件.预处理头 的情况下才能调用此方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "HTTP状态码",
+          "type": "整数型",
+          "description": "如果此参数未被省略，参数值将被设定为新的HTTP状态码",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "isapi.FilterGetHeader",
+      "commandIndex": 74,
+      "displayName": "取HTTP头",
+      "summary": "返回HTTP头中指定名称所对应的值。仅当“取事件类型()”返回值为 #筛选器事件.预处理头、#筛选器事件.发送回复、#筛选器事件.认证完成 的情况下才能调用此方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "普通名称必须以\":\"结尾。另有一些特殊名称可供使用：\"method\", \"url\", \"version\", \"status\"，其中前三个在 #筛选器事件.预处理头 和 #筛选器事件.认证完成 事件中有效，最后一个\"status\"在 #筛选器事件.发送回复 事件中有效。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.FilterSetHeader",
+      "commandIndex": 75,
+      "displayName": "置HTTP头",
+      "summary": "设置HTTP头中指定名称所对应的值，或在参数“值”被省略或为空文本的情况下删除“名称”。仅当“取事件类型()”返回值为 #筛选器事件.预处理头、#筛选器事件.发送回复、#筛选器事件.认证完成 的情况下才能调用此方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "普通名称必须以\":\"结尾。另有一些特殊名称可供使用：\"method\", \"url\", \"version\", \"status\"，其中前三个在 #筛选器事件.预处理头 和 #筛选器事件.认证完成 事件中有效，最后一个\"status\"在 #筛选器事件.发送回复 事件中有效。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "如果本参数被省略或为空文本，表示从HTTP头中删除对应的名称",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterAddHeader",
+      "commandIndex": 76,
+      "displayName": "加HTTP头",
+      "summary": "添加指定名称和值到HTTP头中，或在参数“值”被省略或为空文本的情况下删除“名称”。仅当“取事件类型()”返回值为 #筛选器事件.预处理头、#筛选器事件.发送回复、#筛选器事件.认证完成 的情况下才能调用此方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "普通名称必须以\":\"结尾。另有一些特殊名称可供使用：\"method\", \"url\", \"version\", \"status\"，其中前三个在 #筛选器事件.预处理头 和 #筛选器事件.认证完成 事件中有效，最后一个\"status\"在 #筛选器事件.发送回复 事件中有效。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "如果本参数被省略或为空文本，表示从HTTP头中删除对应的名称",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterGetAuthInfo",
+      "commandIndex": 77,
+      "displayName": "取认证信息",
+      "summary": "获取客户端提交的用户名密码认证信息。仅当“取事件类型()”返回值为 #筛选器事件.认证 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterSetAuthInfo",
+      "commandIndex": 78,
+      "displayName": "置认证信息",
+      "summary": "修改客户端提交的用户名密码认证信息。仅当“取事件类型()”返回值为 #筛选器事件.认证 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "如果文本太长可能会被截断。省略此参数表示不修改用户名。",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "如果文本太长可能会被截断。省略此参数表示不修改密码。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterURLMap",
+      "commandIndex": 79,
+      "displayName": "URL映射信息",
+      "summary": "获取或修改URL映射信息，返回URL映射到的服务器文件名。仅当“取事件类型()”返回值为 #筛选器事件.映射URL 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "URL",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "服务器文件",
+          "type": "文本型",
+          "description": "如果提供了此参数，表示修改URL映射结果，要求参数是服务器中的一个完整路径文件名。如果此参数被省略，表示不修改URL映射结果。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "isapi.FilterGetLogInfo",
+      "commandIndex": 80,
+      "displayName": "取日志信息",
+      "summary": "获取日志信息，通过变量参数返回。仅当“取事件类型()”返回值为 #筛选器事件.记录日志 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "主机名",
+          "type": "文本型",
+          "description": "The client's host name",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "The client's user name",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "服务器名",
+          "type": "文本型",
+          "description": "The name of the server to which the client is connected",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "操作类型",
+          "type": "文本型",
+          "description": "The HTTP operation type",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "目标",
+          "type": "文本型",
+          "description": "The target of the HTTP command",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "参数",
+          "type": "文本型",
+          "description": "The parameters passed to the HTTP command",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "HTTP状态码",
+          "type": "整数型",
+          "description": "The HTTP return status",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "Win32错误码",
+          "type": "整数型",
+          "description": "The Win32 error code",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "发送字节数",
+          "type": "整数型",
+          "description": "The number of bytes sent from the server to the client",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "接收字节数",
+          "type": "整数型",
+          "description": "The number of bytes received by the server from the client",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "处理时间(ms)",
+          "type": "整数型",
+          "description": "单位毫秒。The time in milliseconds required to process the client request",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterSetLogInfo",
+      "commandIndex": 81,
+      "displayName": "置日志信息",
+      "summary": "修改日志信息。修改后的日志信息，将替换原有日志信息被IIS写入日志中。仅当“取事件类型()”返回值为 #筛选器事件.记录日志 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "主机名",
+          "type": "文本型",
+          "description": "The client's host name",
+          "optional": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "The client's user name",
+          "optional": true
+        },
+        {
+          "name": "服务器名",
+          "type": "文本型",
+          "description": "The name of the server to which the client is connected",
+          "optional": true
+        },
+        {
+          "name": "操作类型",
+          "type": "文本型",
+          "description": "The HTTP operation type",
+          "optional": true
+        },
+        {
+          "name": "目标",
+          "type": "文本型",
+          "description": "The target of the HTTP command",
+          "optional": true
+        },
+        {
+          "name": "参数",
+          "type": "文本型",
+          "description": "The parameters passed to the HTTP command",
+          "optional": true
+        },
+        {
+          "name": "HTTP状态码",
+          "type": "整数型",
+          "description": "The HTTP return status",
+          "optional": true
+        },
+        {
+          "name": "Win32错误码",
+          "type": "整数型",
+          "description": "The Win32 error code",
+          "optional": true
+        },
+        {
+          "name": "发送字节数",
+          "type": "整数型",
+          "description": "The number of bytes sent from the server to the client",
+          "optional": true
+        },
+        {
+          "name": "接收字节数",
+          "type": "整数型",
+          "description": "The number of bytes received by the server from the client",
+          "optional": true
+        },
+        {
+          "name": "处理时间(ms)",
+          "type": "整数型",
+          "description": "单位毫秒。The time in milliseconds required to process the client request",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "isapi.FilterGetAccessDenied",
+      "commandIndex": 82,
+      "displayName": "取拒绝访问信息",
+      "summary": "获取拒绝访问信息。仅当“取事件类型()”返回值为 #筛选器事件.拒绝访问 的情况下才能调用本方法。",
+      "category": "互联网筛选器",
+      "ownerTypeName": "互联网筛选器",
+      "params": [
+        {
+          "name": "URL",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "服务器文件",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "拒绝理由",
+          "type": "整数型",
+          "description": "应为枚举类型常量 #筛选器拒绝理由.xxx 成员之一",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

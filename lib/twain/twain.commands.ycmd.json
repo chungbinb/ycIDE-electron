@@ -1,0 +1,310 @@
+{
+  "contractVersion": "1.0",
+  "library": "twain",
+  "libraryDisplayName": "数码设备支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "twain.ChooseSource",
+      "commandIndex": 0,
+      "displayName": "选定来源",
+      "summary": "选择用哪个设备来获取图象,返回值:1表示选取了新的来源，2表示取消了选择，-1表示出错",
+      "category": "数码设备",
+      "ownerTypeName": "数码设备",
+      "params": [
+        {
+          "name": "是否用默认选择",
+          "type": "逻辑型",
+          "description": "本参数表示是否使用系统默认选择",
+          "optional": false
+        },
+        {
+          "name": "来源选项",
+          "type": "整数型",
+          "description": "-1表示弹出默认的对话框让用户选择,取值范围从1开始到“来源总数”属性所指定的数值，表示选择哪个来源。",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "twain.GetImage",
+      "commandIndex": 1,
+      "displayName": "获取图像",
+      "summary": "从所选的设备中获取图象,如果获取成功则会触发图片传送完毕事件",
+      "category": "数码设备",
+      "ownerTypeName": "数码设备",
+      "params": [
+        {
+          "name": "是否显示用户界面",
+          "type": "逻辑型",
+          "description": "本参数表示是否显示用户界面",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SaveToFile",
+      "commandIndex": 2,
+      "displayName": "保存到文件",
+      "summary": "将捕获到的图片保存到文件中,格式是BMP的。注：此方法需要在“图片发送完毕”事件中调用",
+      "category": "数码设备",
+      "ownerTypeName": "数码设备",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数表示要保存的文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.Init",
+      "commandIndex": 3,
+      "displayName": "初始化",
+      "summary": "初始化外部设备",
+      "category": "数码设备",
+      "ownerTypeName": "数码设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SetVideoSource",
+      "commandIndex": 4,
+      "displayName": "设置视频输入",
+      "summary": "显示视频输入对话框对当前来源进行设置。注：此对话框是由硬件厂商实现的。有些硬件有可能不支持。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SetVideoFormat",
+      "commandIndex": 5,
+      "displayName": "设置视频格式",
+      "summary": "显示视频格式对话框对当前来源进行设置。注：此对话框是由硬件厂商实现的。有些硬件有可能不支持。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SetVideoDisplay",
+      "commandIndex": 6,
+      "displayName": "设置视频显示",
+      "summary": "显示视频显示对话框对当前来源进行设置。注：此对话框是由硬件厂商实现的。有些硬件有可能不支持。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.Preview",
+      "commandIndex": 7,
+      "displayName": "预览",
+      "summary": "预览视频。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "预览或取消预览",
+          "type": "逻辑型",
+          "description": "本参数为真表示预览，为假表示取消预览",
+          "optional": false
+        },
+        {
+          "name": "预览速率",
+          "type": "整数型",
+          "description": "本参数表示要预览的速率，单位为毫秒, -1代表取设备默认值。比如设为60,说明60毫秒捕获一帧。",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.VideoOverlay",
+      "commandIndex": 8,
+      "displayName": "视频重叠",
+      "summary": "启用/禁用视频重叠。注：此功能某些硬件可能不支持。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "启用或禁用",
+          "type": "逻辑型",
+          "description": "本参数为真表示启用视频重叠，为假表示禁用视频重叠。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.StartCapture",
+      "commandIndex": 9,
+      "displayName": "捕获视频",
+      "summary": "捕获视频到文件(avi格式)。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "是否使用默认值",
+          "type": "逻辑型",
+          "description": "本参数表示是否使用硬件默认的参数。",
+          "optional": false
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数表示捕获的数据存放的文件名。如文件名为空，则表示只捕获不保存为文件。",
+          "optional": true
+        },
+        {
+          "name": "几毫秒一帧",
+          "type": "整数型",
+          "description": "本参数表示几毫秒捕获一帧数据。",
+          "optional": true,
+          "defaultValue": "66"
+        },
+        {
+          "name": "是否显示提示对话框",
+          "type": "逻辑型",
+          "description": "本参数表示是否显示提示对话框让用户来选择是否捕获。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "是否鼠标左键单击时结束",
+          "type": "逻辑型",
+          "description": "本参数表示是否鼠标左键单击时结束捕获。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "是否鼠标右键单击时结束",
+          "type": "逻辑型",
+          "description": "本参数表示是否鼠标右键单击时结束捕获。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "捕获时间",
+          "type": "整数型",
+          "description": "本参数表示捕获的时间，-1表示不限时间(单位为秒)。",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SetVideoCompression",
+      "commandIndex": 10,
+      "displayName": "设置压缩格式",
+      "summary": "显示视频压缩对话框对当前来源进行设置。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.SaveToImage",
+      "commandIndex": 11,
+      "displayName": "保存为图片",
+      "summary": "保存当前帧为一个bmp文件。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数表示要保存到的文件名(BMP格式)。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.StopCapture",
+      "commandIndex": 12,
+      "displayName": "结束捕获",
+      "summary": "结束当前的捕获。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.Compress",
+      "commandIndex": 13,
+      "displayName": "压缩一帧图像",
+      "summary": "对一帧图像进行压缩并返回结果。目前使用“Microsoft Windows Media Video 9”编码器进行压缩，用户可能需要另外下载。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "图像",
+          "type": "字节集",
+          "description": "本参数表示要压缩的图像。",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "twain.UnCompress",
+      "commandIndex": 14,
+      "displayName": "解压缩一帧图像",
+      "summary": "对一帧图像进行解压缩并返回结果(BMP格式)。目前使用“Microsoft Windows Media Video 9”解码器进行解压缩，用户可能需要另外下载。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "图像",
+          "type": "字节集",
+          "description": "本参数表示要解压缩的图像。",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "twain.FillOneFrame",
+      "commandIndex": 15,
+      "displayName": "填充一帧图像",
+      "summary": "将一帧图像填充到视频窗口。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "params": [
+        {
+          "name": "图像",
+          "type": "字节集",
+          "description": "本参数表示填充的图像，必须为“压缩一帧图像”方法返回的字节集。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "twain.IsCanDestroy",
+      "commandIndex": 16,
+      "displayName": "是否可销毁",
+      "summary": "是否可销毁本数据类型。注：一般在主程序结束时调用，如果此函数返回假，不可结束主程序否则会发生死机现象。",
+      "category": "视频设备",
+      "ownerTypeName": "视频设备",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

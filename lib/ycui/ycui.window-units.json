@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "ycUI按钮",
+      "englishName": "ycButton",
+      "description": "使用 Direct2D 和 DirectWrite 绘制的按钮，支持鼠标单击和空格键。",
+      "className": "ycButton",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": ["windows"],
+      "toolboxCategory": "Direct2D控件",
+      "properties": [
+        {
+          "name": "标题", "englishName": "caption", "type": 1005, "typeName": "文本型",
+          "description": "按钮上显示的文字。",
+          "access": { "get": "yc_ctrl_get_text({h})", "set": "krnln_ctrl_set_text({h}, {vtext})" }
+        },
+        {
+          "name": "圆角半径", "englishName": "cornerRadius", "type": 1001, "typeName": "整数型",
+          "messageIndex": 1, "defaultValue": 4, "description": "圆角半径，设为 0 时显示直角。",
+          "access": { "get": "(int)SendMessageW({h}, WM_APP + 2, 1, 0)", "set": "SendMessageW({h}, WM_APP + 1, 1, (LPARAM)({v}))" }
+        },
+        {
+          "name": "主色模式", "englishName": "primary", "type": 1003, "typeName": "逻辑型",
+          "messageIndex": 2, "defaultValue": false, "description": "设为真时使用蓝底白字，默认为浅灰色。",
+          "access": { "get": "(BOOL)SendMessageW({h}, WM_APP + 2, 2, 0)", "set": "SendMessageW({h}, WM_APP + 1, 2, (LPARAM)({v}))" }
+        }
+      ],
+      "events": [
+        { "name": "被单击", "description": "用户单击按钮时触发。", "channel": "WM_COMMAND", "code": "BN_CLICKED", "args": [] }
+      ]
+    }
+  ]
+}

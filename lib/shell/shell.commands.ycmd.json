@@ -1,0 +1,248 @@
+{
+  "contractVersion": "1.0",
+  "library": "shell",
+  "libraryDisplayName": "操作系统界面功能支持库（仅接口）",
+  "libraryVersion": "3.2.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "shell.CreateLink",
+      "commandIndex": 0,
+      "displayName": "创建快捷方式",
+      "summary": "建立指定的快捷方式文件,返回是否成功.",
+      "category": "快捷方式操作",
+      "params": [
+        {
+          "name": "快捷方式文件名",
+          "type": "文本型",
+          "description": "如果文件名不包含后缀,将自动加上\".lnk\"后缀名.",
+          "optional": false
+        },
+        {
+          "name": "指向文件路径",
+          "type": "文本型",
+          "description": "提供快捷方式所指向文件的全路径名",
+          "optional": true
+        },
+        {
+          "name": "备注信息",
+          "type": "文本型",
+          "description": "提供对应此快捷方式的描述文本信息",
+          "optional": true
+        },
+        {
+          "name": "命令行文本",
+          "type": "文本型",
+          "description": "提供启动快捷方式指向文件时附加的命令行文本",
+          "optional": true
+        },
+        {
+          "name": "工作目录",
+          "type": "文本型",
+          "description": "提供启动快捷方式指向文件时所需预置的工作目录",
+          "optional": true
+        },
+        {
+          "name": "热键",
+          "type": "整数型",
+          "description": "热键键值，具体参照微软接口",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shell.GetShortCut",
+      "commandIndex": 1,
+      "displayName": "查询快捷方式",
+      "summary": "如果文件名不包含后缀，将自动加上“.lnk”后缀名",
+      "category": "快捷方式操作",
+      "params": [
+        {
+          "name": "快捷方式文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "shell.BrowseForFolder",
+      "commandIndex": 2,
+      "displayName": "浏览文件夹",
+      "summary": "打开一个对话框，浏览系统中存在的所有文件夹，返回被选定文件夹的路径名，如果未选中任何文件夹，则返回空文本。",
+      "category": "文件操作",
+      "params": [
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数提供显示在对话框上部的标题文本",
+          "optional": false
+        },
+        {
+          "name": "是否包含文件",
+          "type": "逻辑型",
+          "description": "本参数指定是否在浏览框中同时列出文件名。如果被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "窗口句柄",
+          "type": "文本型",
+          "description": "默认为当前进程活动句柄，也就是焦点所在句柄",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "shell.DeleteIntoRecycleBin",
+      "commandIndex": 3,
+      "displayName": "删除到回收站",
+      "summary": "本命令可以将一个或一批文件删除到Windows系统回收站中，成功返回真，失败或被用户中止删除操作返回假。",
+      "category": "文件操作",
+      "params": [
+        {
+          "name": "删除选项",
+          "type": "整数型",
+          "description": "本参数提供删除操作选项，可以为以下常量值之一或之和： 1: #不询问删除; 2: #不提示错误; 4: #不显示进度。如果被省略，默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "欲删除文件",
+          "type": "文本型",
+          "description": "本参数提供显示在对话框上部的标题文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shell.ShellCopyFile",
+      "commandIndex": 4,
+      "displayName": "进度复制文件",
+      "summary": "本命令可以将一个或一批文件复制到另一个目录中，并同时显示一个复制进度对话框，成功返回真，失败或被用户中止复制操作返回假。",
+      "category": "文件操作",
+      "params": [
+        {
+          "name": "目的目录",
+          "type": "文本型",
+          "description": "本参数提供目的目录路径，如果该目录不存在，系统将自动询问是否创建",
+          "optional": false
+        },
+        {
+          "name": "源文件",
+          "type": "文本型",
+          "description": "可以以数组方式同时提供多个文件或文件夹名，注意必须是全路径，支持通配符“*”和“?”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shell.ShellMoveFile",
+      "commandIndex": 5,
+      "displayName": "进度移动文件",
+      "summary": "本命令可以将一个或一批文件移动到另一个目录中，并同时显示一个移动进度对话框，成功返回真，失败或被用户中止移动操作返回假。",
+      "category": "文件操作",
+      "params": [
+        {
+          "name": "目的目录",
+          "type": "文本型",
+          "description": "本参数提供目的目录路径，如果该目录不存在，系统将自动询问是否创建",
+          "optional": false
+        },
+        {
+          "name": "源文件",
+          "type": "文本型",
+          "description": "可以以数组方式同时提供多个文件或文件夹名，注意必须是全路径，支持通配符“*”和“?”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shell.ShellExecuteW",
+      "commandIndex": 6,
+      "displayName": "执行",
+      "summary": "使用Windows的用户界面系统执行指定命令。",
+      "category": "杂类",
+      "params": [
+        {
+          "name": "命令类型",
+          "type": "整数型",
+          "description": "本参数提供欲执行命令的类型，可以为以下常量值之一： ， 1: #编辑文档; 启动编辑软件打开“欲操作文件名”参数所指定的文档文件进行编辑。 ， 2: #浏览文件夹; 打开“欲操作文件名”参数所指定的文件夹进行浏览。 ， 3: #寻找文件; 打开“欲操作文件名”参数所指定的文件夹进行文件寻找操作。 ， 4: #打开文件; 打开“欲操作文件名”参数所指定的文件，该文件可以是可执行文件、文档文件或文件夹。 ， 5: #打印文档; 打印“欲操作文件名”参数所指定的文档文件，注意该文档的编辑软件可能不支持本命令，故使用前需要先测试是否可用。 ， 如果本参数被省略或者为0，系统将首先搜寻注册表以获取对应于欲操作文件的一个合适命令类型，如果未找到，将使用“#打开文件”命令",
+          "optional": true
+        },
+        {
+          "name": "欲操作文件名",
+          "type": "文本型",
+          "description": "本参数提供欲操作文件或文件夹的名称",
+          "optional": false
+        },
+        {
+          "name": "命令行",
+          "type": "文本型",
+          "description": "如果欲进行操作的类型为“打开文件”且被打开文件为可执行文件，本参数提供启动该可执行文件时欲附加的命令行文本，其它情况下本参数将被忽略。如果本参数被省略，默认为空文本",
+          "optional": true
+        },
+        {
+          "name": "默认当前目录",
+          "type": "文本型",
+          "description": "本参数提供命令执行时的默认当前目录，如果被省略，默认为空文本",
+          "optional": true
+        },
+        {
+          "name": "窗口显示方式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量之一：1、#隐藏窗口； 2、#普通激活； 3、#最小化激活； 4、#最大化激活； 5、#普通不激活； 6、#最小化不激活。如果省略本参数，默认为“普通激活”方式。如果参数“欲操作文件名”不是可执行文件，窗口显示方式将转交给与其相关联的可执行程序处理，至于是否能正确处理此显示方式，取决于该程序自身。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "shell.GetSpecialFolderPath",
+      "commandIndex": 7,
+      "displayName": "取特定目录",
+      "summary": "本命令返回指定的Windows系统特定目录，所返回目录名以“\\”符号结束，如失败返回空文本。",
+      "category": "杂类",
+      "params": [
+        {
+          "name": "欲获取目录类型",
+          "type": "整数型",
+          "description": "本参数指定欲获取目录的类型，可以为以下常量值之一： 1: #我的文档; 2: #我的收藏夹; 3: #系统桌面; 4: #系统字体; 5: #开始菜单组; 6: #程序菜单组; 7: #启动菜单组; 8: #程序数据目录; 9: #Windows安装目录; 10: #Windows系统目录; 11: #临时文件目录",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "shell.ExitWindows",
+      "commandIndex": 8,
+      "displayName": "关闭系统",
+      "summary": "本命令可以执行关机、重启、注销等Windows系统操作。成功返回真，失败返回假。",
+      "category": "杂类",
+      "params": [
+        {
+          "name": "关闭方式",
+          "type": "整数型",
+          "description": "本参数可以为以下常量值之一： 1: #关机; 2: #重启; 3: #注销; 4: #休眠 5: #冬眠。 注意在Windows95/98/ME下冬眠等同于休眠",
+          "optional": false
+        },
+        {
+          "name": "是否强制执行",
+          "type": "逻辑型",
+          "description": "本参数指定是否不等待当前正在运行的所有软件正常结束而立即执行指定的操作。如果本参数被省略，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

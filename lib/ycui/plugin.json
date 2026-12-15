@@ -1,0 +1,12 @@
+{
+  "id": "ycide.ycui",
+  "displayName": "ycUI控件库",
+  "version": "1.0.1",
+  "publisher": "ycide",
+  "description": "基于 Direct2D 和 DirectWrite 的 Windows 自绘控件。",
+  "builtin": true,
+  "engines": { "ycide": ">=0.0.5" },
+  "runtime": { "type": "none" },
+  "targets": ["windows"],
+  "contributes": { "libraries": [{ "name": "ycui" }] }
+}

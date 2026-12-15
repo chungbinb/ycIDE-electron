@@ -1,0 +1,66 @@
+{
+  "guid": "5F99C1642A2F4e03850721B4F5D7C3F8",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供对多线程的支持，并通过实现进入许可证机制以避免多线程冲突\r\n本支持库编译于2022-12-26",
+  "author": "福仔",
+  "email": "121007124@qq.com",
+  "homePage": "http://bbs.125.la",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "线程池",
+      "englishName": "ThreadPool",
+      "description": "线程池, 设计理念是: 你有一次使用到了这么多条线程, 那就会使用到第二次, 所以不会自动释放空闲的线程",
+      "isWindowUnit": false
+    },
+    {
+      "name": "线程池信息",
+      "englishName": "ThreadPoolInfo",
+      "description": "获取线程池信息的结构",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "空闲线程数",
+          "englishName": "Vacant",
+          "description": "空闲线程数",
+          "type": "整数型"
+        },
+        {
+          "name": "执行线程数",
+          "englishName": "ExecuteCount",
+          "description": "执行线程数",
+          "type": "整数型"
+        },
+        {
+          "name": "队列任务数",
+          "englishName": "QueueCount",
+          "description": "队列任务数",
+          "type": "整数型"
+        },
+        {
+          "name": "线程池容量",
+          "englishName": "size",
+          "description": "线程池容量",
+          "type": "整数型"
+        },
+        {
+          "name": "线程池最大容量",
+          "englishName": "MaxSize",
+          "description": "线程池最大容量",
+          "type": "整数型"
+        },
+        {
+          "name": "是否空闲",
+          "englishName": "IsVacant",
+          "description": "是否空闲",
+          "type": "整数型"
+        },
+        {
+          "name": "状态",
+          "englishName": "State",
+          "description": "状态",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
+}

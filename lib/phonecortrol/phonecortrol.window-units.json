@@ -1,0 +1,232 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "电话控制",
+      "englishName": "PhoneControl",
+      "description": "本支持库实现了对电话的控制",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "线路总数",
+          "englishName": "LineCount",
+          "description": "返回系统中可用的线路的总数。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "线路名称",
+          "englishName": "LineName",
+          "description": "返回当前线路名称。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "线路号",
+          "englishName": "LineNo",
+          "description": "设置或返回当前线路号。范围从1----线路总数",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "线路类型",
+          "englishName": "LineKind",
+          "description": "设置或返回当前线路类型。可以为“线路类型”数据类型中的常量值。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "错误信息",
+          "englishName": "ErrorText",
+          "description": "返回最后一条错误信息。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "接通",
+          "description": "当线路接通时触发此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "振铃",
+          "description": "当有电话呼入的时候每次振铃都将产生此事件，出现振铃事件后就可以调用“应答”方法应答呼叫",
+          "returnType": "",
+          "args": [
+            {
+              "name": "次数",
+              "description": "参数值表示振铃的次数",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "来电显示",
+          "description": "当来电号码被捕获的时候，将产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "来电号码",
+              "description": "参数值指示来电的号码",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "断开",
+          "description": "当呼叫被断开时,将产生此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "检测按键",
+          "description": "当通话一方按下话机上的按键时产生此事件。可以用“检测按键”方法来启动或关闭检测按键事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键值",
+              "description": "参数值指示被检测到的按键",
+              "isByRef": false,
+              "dataType": "字节型"
+            }
+          ]
+        },
+        {
+          "name": "收集按键完毕",
+          "description": "收集按键完毕后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "按键串",
+              "description": "参数值指示收集到的按键",
+              "isByRef": false,
+              "dataType": "文本型"
+            },
+            {
+              "name": "事件触发原因",
+              "description": "1: 收集的按键已达到了指定的个数;2: 指定的用于结束收集的按键被检测到了;3: 在等待第一个按键时超时;4: 在等待第一个以后的按键时超时。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "播放完毕",
+          "description": "当播放语音完毕后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文件名",
+              "description": "本参数用来表示播放完的那个文件的文件名",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "录音完毕",
+          "description": "当录音完毕后产生此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "保持",
+          "description": "当前呼叫的状态变为保持时触发此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "振铃之前",
+          "description": "当振铃之前触发此事件，可以在此事件用“开启接收传真”方法接收传真",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2816 @@
+{
+  "contractVersion": "1.0",
+  "library": "iext2",
+  "libraryDisplayName": "扩展界面支持库二（仅接口）",
+  "libraryVersion": "2.0.2",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "iext2.GetTextLength",
+      "commandIndex": 0,
+      "displayName": "取文本长度",
+      "summary": "返回编辑框中现行所有文本内容的长度",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetLineCount",
+      "commandIndex": 1,
+      "displayName": "取行数",
+      "summary": "返回编辑框中当前内容的行数",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetLine",
+      "commandIndex": 2,
+      "displayName": "取行文本",
+      "summary": "返回编辑框中指定行的文本内容",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从 0 开始，用作指定编辑框中的某一行。即：0 指定第一行，1 指定第二行，依此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.GetFirstVisibleLine",
+      "commandIndex": 3,
+      "displayName": "取首可视行",
+      "summary": "返回编辑框中当前顶部可见第一行的行号，行号值从 0 开始",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.LineIndex",
+      "commandIndex": 4,
+      "displayName": "取行首位置",
+      "summary": "返回编辑框中指定行的首字符在编辑框全部内容中的索引位置，该索引位置从 0 开始",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从 0 开始，用作指定编辑框中的某一行。即：0 指定第一行，1 指定第二行，依此类推。如果为 -1 ，则自动取当前光标所在行行号。如果本参数被省略，则默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.LineFromChar",
+      "commandIndex": 5,
+      "displayName": "取字符所在行",
+      "summary": "返回编辑框中指定位置字符所在行的行号，行号值从 0 开始",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "字符位置",
+          "type": "整数型",
+          "description": "字符位置为指定字符在编辑框全部内容中的索引位置，该索引位置从 0 开始。如果为 -1 ，则自动取当前光标所在字符位置。如果本参数被省略，则默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.LineScroll",
+      "commandIndex": 6,
+      "displayName": "滚动",
+      "summary": "垂直滚动多行编辑框中的内容显示区域",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "行数",
+          "type": "整数型",
+          "description": "本参数指定欲滚动行数，可以为负数",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetDefaultCharFormat",
+      "commandIndex": 7,
+      "displayName": "取默认字符格式",
+      "summary": "返回当前默认字符格式，默认字符格式影响编辑框中所有未曾明确设置其字符格式的文本",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "字符格式"
+    },
+    {
+      "commandId": "iext2.SetDefaultCharFormat",
+      "commandIndex": 8,
+      "displayName": "置默认字符格式",
+      "summary": "设置当前默认字符格式，默认字符格式影响编辑框中所有未曾明确设置其字符格式的文本",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "字符格式",
+          "type": "字符格式",
+          "description": "本参数提供欲设置的字符格式",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetSelCharFormat",
+      "commandIndex": 9,
+      "displayName": "取选择区字符格式",
+      "summary": "返回当前选择区内首字符文本的字符格式",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "字符格式"
+    },
+    {
+      "commandId": "iext2.SetSelCharFormat",
+      "commandIndex": 10,
+      "displayName": "置选择区字符格式",
+      "summary": "设置当前选择区内所有文本的字符格式",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "字符格式",
+          "type": "字符格式",
+          "description": "本参数提供欲设置的字符格式",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetSelParaFormat",
+      "commandIndex": 11,
+      "displayName": "取选择区段落格式",
+      "summary": "返回当前选择区内首段落的段落格式",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "段落格式"
+    },
+    {
+      "commandId": "iext2.SetSelParaFormat",
+      "commandIndex": 12,
+      "displayName": "置选择区段落格式",
+      "summary": "设置当前选择区内所有段落的段落格式",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "段落格式",
+          "type": "段落格式",
+          "description": "本参数提供欲设置的段落格式",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.Undo",
+      "commandIndex": 13,
+      "displayName": "撤消",
+      "summary": "撤消编辑框中最后一次的更改操作",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.CanUndo",
+      "commandIndex": 14,
+      "displayName": "可否撤消",
+      "summary": "如果当前编辑框中存在可以被撤消的更改操作，返回真，否则返回假",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.EmptyUndoBuffer",
+      "commandIndex": 15,
+      "displayName": "清空撤消数据",
+      "summary": "清除编辑框中为支持撤消上次更改操作所保存的所有数据，本命令执行后无法再撤消上次所更改的操作",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.Find",
+      "commandIndex": 16,
+      "displayName": "寻找",
+      "summary": "在编辑框中寻找指定的文本，如找到则返回该文本首字符所处的位置索引（从0开始），未找到则返回-1",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [
+        {
+          "name": "起始寻找位置",
+          "type": "整数型",
+          "description": "参数值为以 0 开始的字符位置索引，如果被省略，则默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "指定寻找时是否区分大小写英文字母，如果被省略，则默认值为真",
+          "optional": true
+        },
+        {
+          "name": "是否匹配单词",
+          "type": "逻辑型",
+          "description": "指定寻找时是否只允许单词才能匹配，如果被省略，则默认值为假",
+          "optional": true
+        },
+        {
+          "name": "欲寻找文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.Copy",
+      "commandIndex": 17,
+      "displayName": "复制",
+      "summary": "将现行被选择文本复制到剪辑板",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.Cut",
+      "commandIndex": 18,
+      "displayName": "剪切",
+      "summary": "将现行被选择文本剪切到剪辑板",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.Clear",
+      "commandIndex": 19,
+      "displayName": "删除",
+      "summary": "删除现行被选择文本",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.Paste",
+      "commandIndex": 20,
+      "displayName": "粘贴",
+      "summary": "将剪辑板中的现行内容粘贴到光标位置",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.CanPaste",
+      "commandIndex": 21,
+      "displayName": "可否粘贴",
+      "summary": "如果当前剪辑板中具有可以粘贴到编辑框中的数据，返回真，否则返回假",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.OpenDoc",
+      "commandIndex": 22,
+      "displayName": "读入文档",
+      "summary": "显示对话框打开指定文档并读入到编辑框中，成功返回所读入文档的文件名，失败或被用户中止返回空文本。本命令可以自动调用当前Windows系统中已登记的所有文档转换器以读入各种其它类型文档，譬如Word文档、Excel表格等等",
+      "category": "超级编辑框",
+      "ownerTypeName": "超级编辑框",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.ConvertDoc",
+      "commandIndex": 23,
+      "displayName": "转换文档",
+      "summary": "显示对话框打开指定文档并将其转换到RTF格式(RTF是国际标准丰富文本格式)，成功返回被转换文档的文件名且将转换结果存放到指定变量，失败或被用户中止返回空文本。本命令可以自动调用当前Windows系统中已登记的所有文档转换器以读入各种其它类型文档，譬如Word文档、Excel表格等等",
+      "category": "文档格式转换",
+      "params": [
+        {
+          "name": "转换结果存放变量",
+          "type": "文本型",
+          "description": "本参数提供用作存放转换后的RTF结果文本的变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.AddPicToImageList",
+      "commandIndex": 24,
+      "displayName": "加入图片",
+      "summary": "将图片加入到指定图片组数据中，成功返回所加入图片在被加入图片组中的位置索引，该索引值从 0 开始。如果失败，返回 -1 。注意如果欲加入图片的尺寸与图片组的单一图片尺寸参数不一致，该图片会被自动分解或缩放后加入",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据变量",
+          "type": "字节集",
+          "description": "本参数提供即将被处理的图片组数据，处理后的图片组数据也被存放回此变量中",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "欲加入图片",
+          "type": "字节集",
+          "description": "本参数提供即将被加入的图片数据，可以是JPG、BMP、GIF、ICO、CUR等各种格式",
+          "optional": false
+        },
+        {
+          "name": "图片透明色",
+          "type": "整数型",
+          "description": "本参数指定图片的背景透明色，如果为常量值“#默认色”，则系统自动取该图片最左上角一点的颜色值为透明色。如果本参数被省略，默认值为常量值“#默认色”",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.ComboImageList",
+      "commandIndex": 25,
+      "displayName": "合并图片组",
+      "summary": "将两份图片组数据合并到一起形成新的图片组数据，成功返回合并后的图片组数据，失败返回空字节集",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据1",
+          "type": "字节集",
+          "description": "本参数提供即将被合并的图片组数据",
+          "optional": false
+        },
+        {
+          "name": "图片组数据2",
+          "type": "字节集",
+          "description": "本参数提供即将被合并的图片组数据",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iext2.ExtractAddPic",
+      "commandIndex": 26,
+      "displayName": "提取加入图片",
+      "summary": "从指定文件中提取其中的某一图标，并将其加入到图片组中。成功返回所加入图标在被加入图片组中的位置索引，该索引值从 0 开始。如果失败，返回 -1 ",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据变量",
+          "type": "字节集",
+          "description": "本参数提供即将被处理的图片组数据，处理后的图片组数据也被存放回此变量中",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "图标所在文件",
+          "type": "文本型",
+          "description": "本参数提供图标资源所在的文件名(譬如EXE、DLL或ICO等文件)",
+          "optional": false
+        },
+        {
+          "name": "图标索引",
+          "type": "整数型",
+          "description": "本参数提供被提取图标在指定文件内所有图标中的索引位置，从 0 开始。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "提取小图标",
+          "type": "逻辑型",
+          "description": "如果本参数为真，将从图标所在文件中提取小图标（通常为16*16大小）；如果为假，则提供大图标（通常为32*32大小）。如果本参数为真但没有相应小图标，自动提取相同索引处的大图标。如果本参数被省略，默认为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetNumberOfIcons",
+      "commandIndex": 27,
+      "displayName": "取文件内图标数",
+      "summary": "返回指定文件中所包含的图标数目",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图标所在文件",
+          "type": "文本型",
+          "description": "本参数提供图标资源所在的文件名(譬如EXE、DLL或ICO等文件)",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.RemoveFromImageList",
+      "commandIndex": 28,
+      "displayName": "删除图片组图片",
+      "summary": "删除图片组数据中指定位置处的图片，成功返回真，失败返回假",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据变量",
+          "type": "字节集",
+          "description": "本参数提供即将被处理的图片组数据，处理后的图片组数据也被存放回此变量中",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "欲删除图片位置",
+          "type": "整数型",
+          "description": "本参数提供即将被删除图片所处的索引位置，位置值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "欲删除图片数目",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为 1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.GetNumberOfPic",
+      "commandIndex": 29,
+      "displayName": "取图片组图片数",
+      "summary": "返回指定图片组数据中所包含图片的数目",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据",
+          "type": "字节集",
+          "description": "本参数提供希望获得其中图片数目的图片组数据",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.CreateNewImageList",
+      "commandIndex": 30,
+      "displayName": "建空图片组",
+      "summary": "根据指定参数创建一份空白的图片组数据，成功返回所创建图片组的数据，失败返回空字节集",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "单一图片宽度",
+          "type": "整数型",
+          "description": "本参数指定图片组中单一图片的宽度，单位为像素",
+          "optional": false
+        },
+        {
+          "name": "单一图片高度",
+          "type": "整数型",
+          "description": "本参数指定图片组中单一图片的高度，单位为像素",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iext2.GetPicOfImageList",
+      "commandIndex": 31,
+      "displayName": "取图片组图片",
+      "summary": "返回图片组数据中所包含的指定图片，成功返回所获取图片的数据，失败返回空字节集",
+      "category": "图片组处理",
+      "params": [
+        {
+          "name": "图片组数据",
+          "type": "字节集",
+          "description": "本参数提供希望获得其中图片的图片组数据",
+          "optional": false
+        },
+        {
+          "name": "欲获取图片位置",
+          "type": "整数型",
+          "description": "本参数提供希望被获取图片在图片组中所处的索引位置，位置值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "透明填充色",
+          "type": "整数型",
+          "description": "本参数指定用作填充图片透明背景部分的颜色。如果被省略，默认值为常量值“#白色”",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iext2.RTFToText",
+      "commandIndex": 32,
+      "displayName": "RTF到纯文本",
+      "summary": "取出并返回指定RTF丰富格式文本数据中的纯文本内容",
+      "category": "文档格式转换",
+      "params": [
+        {
+          "name": "RTF文本",
+          "type": "文本型",
+          "description": "本参数提供欲转换的RTF文本数据",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.GetContextWidth",
+      "commandIndex": 33,
+      "displayName": "取内容宽度",
+      "summary": "返回当前文字或图片内容的显示宽度，单位为像素点",
+      "category": "动画物体",
+      "ownerTypeName": "动画物体",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetContextHeight",
+      "commandIndex": 34,
+      "displayName": "取内容高度",
+      "summary": "返回当前文字或图片内容的显示高度，单位为像素点",
+      "category": "动画物体",
+      "ownerTypeName": "动画物体",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.CreateObject",
+      "commandIndex": 35,
+      "displayName": "创建物体",
+      "summary": "在动画框中创建指定动画物体，成功返回必定大于零的此新建物体标识值，失败返回-1",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "初始化数据",
+          "type": "动画物体",
+          "description": "本参数提供欲创建物体的初始化数据，注意物体一旦创建完毕，即与此初始化数据脱离关系，以后对此初始化数据的任何更改均不会影响到已经创建的物体。本参数如果被省略，使用默认初始化数据",
+          "optional": true
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "本参数提供所创建物体左边的横坐标位置",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "本参数提供所创建物体顶边的纵坐标位置",
+          "optional": false
+        },
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "本参数指定是否立即显示所创建物体，如果被省略，默认值为真",
+          "optional": true
+        },
+        {
+          "name": "附加数据",
+          "type": "文本型",
+          "description": "本参数提供随同所创建物体的附加文本数据，如果被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.DestroyObject",
+      "commandIndex": 36,
+      "displayName": "销毁物体",
+      "summary": "销毁动画框中已经被创建的指定标识值物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.DestroyAll",
+      "commandIndex": 37,
+      "displayName": "销毁所有物体",
+      "summary": "销毁动画框中所有已经被创建的物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetObjectCount",
+      "commandIndex": 38,
+      "displayName": "取物体数",
+      "summary": "返回动画框中所有现存物体的数目",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetObjectID",
+      "commandIndex": 39,
+      "displayName": "取标识值",
+      "summary": "返回动画框中指定索引位置处物体的标识值，如果索引位置超出范围，将返回-1。注意动画框中物体的保存顺序是按照其层次的从小到大顺序排列的",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "索引值",
+          "type": "整数型",
+          "description": "参数值从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.IsExist",
+      "commandIndex": 40,
+      "displayName": "是否存在",
+      "summary": "如果动画框中存在指定标识值的物体，返回真，否则返回假",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.SetText",
+      "commandIndex": 41,
+      "displayName": "置文本",
+      "summary": "设置动画框中指定物体上将显示的文本内容",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "欲设置文本",
+          "type": "文本型",
+          "description": "本参数提供欲设置到物体上的文本内容，支持以换行符分隔的多行文本",
+          "optional": false
+        },
+        {
+          "name": "文本字体",
+          "type": "字体",
+          "description": "本参数提供物体上文本的字体，如果被省略，表示不改变原有值",
+          "optional": true
+        },
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "本参数提供物体上文本的颜色，如果被省略，表示不改变原有值",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetText",
+      "commandIndex": 42,
+      "displayName": "取文本",
+      "summary": "返回与指定物体的文本内容",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.GetTextColor",
+      "commandIndex": 43,
+      "displayName": "取文本颜色",
+      "summary": "返回与指定物体相关文本的颜色",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.SetPicture",
+      "commandIndex": 44,
+      "displayName": "置图片",
+      "summary": "设置动画框中指定物体上将显示的的图片内容，可以提供空图片，此时将清除物体上的图片",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "欲设置图片",
+          "type": "字节集",
+          "description": "本参数提供欲设置到物体上的图片内容，如果该图片是GIF动画格式，其动画效果将默认关闭，可以使用播放动画命令进行播放。如果本参数被省略，默认值为空图片",
+          "optional": true
+        },
+        {
+          "name": "透明色",
+          "type": "整数型",
+          "description": "本参数提供欲设置到物体上图片的透明色，如果提供值为-2，则自动取该图片最左上角点的颜色作为透明色。如果提供值为-1或被省略，则为无透明色",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetLight",
+      "commandIndex": 45,
+      "displayName": "置亮度",
+      "summary": "设置动画框中指定物体的亮度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "亮度",
+          "type": "整数型",
+          "description": "指定图片的亮度，值越小越暗，越大越亮，可以为负数，为0表示保持图片当前的亮度不变",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetLight",
+      "commandIndex": 46,
+      "displayName": "取亮度",
+      "summary": "返回指定物体的当前亮度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.trend",
+      "commandIndex": 47,
+      "displayName": "趋向色变换",
+      "summary": "将动画框中指定物体的图片向某一颜色进行趋向变换",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "趋向色",
+          "type": "整数型",
+          "description": "指定图片中所有颜色所共同趋向的一个颜色。如果本参数被省略，则使用原有趋向色",
+          "optional": true
+        },
+        {
+          "name": "趋向程度",
+          "type": "整数型",
+          "description": "指定图片中所有颜色向趋向色转变的百分比程度，值范围应该在0到100之间。如果为0，表明不作任何趋向颜色转换。如果本参数被省略，默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetAlpha",
+      "commandIndex": 48,
+      "displayName": "置透明度",
+      "summary": "设置动画框中指定物体的透明度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "透明度",
+          "type": "整数型",
+          "description": "参数值范围从0到100。0表示完全不透明，此时其下层物体将被完全遮盖，为100表示完全透明，此时下层物体将被完全显示。如果本参数被省略，默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetAlpha",
+      "commandIndex": 49,
+      "displayName": "取透明度",
+      "summary": "返回指定物体的当前透明度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.SetLayer",
+      "commandIndex": 50,
+      "displayName": "置层次",
+      "summary": "设置动画框中指定物体所处的层次",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "层次",
+          "type": "整数型",
+          "description": "本参数指定欲设置物体的层次",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetLayer",
+      "commandIndex": 51,
+      "displayName": "取层次",
+      "summary": "返回指定物体的当前层次",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.show",
+      "commandIndex": 52,
+      "displayName": "显示",
+      "summary": "显示或隐藏指定物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "本参数指定是否显示指定物体，为真显示，为假则隐藏。如果参数被省略，默认值为真",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.IsVisible",
+      "commandIndex": 53,
+      "displayName": "是否已显示",
+      "summary": "如果指定物体已经被显示，返回真，否则返回假",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.SetExtraText",
+      "commandIndex": 54,
+      "displayName": "置附加文本",
+      "summary": "设置动画框中与指定物体相关的附加文本数据",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "附加文本数据",
+          "type": "文本型",
+          "description": "本参数提供与指定物体相关的附加文本数据。如果被省略，默认为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetExtraText",
+      "commandIndex": 55,
+      "displayName": "取附加文本",
+      "summary": "返回与指定物体相关的附加文本数据",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext2.SetObjectPos",
+      "commandIndex": 56,
+      "displayName": "置物体位置",
+      "summary": "设置动画框中指定物体的当前位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "本参数指定物体左边的新横坐标位置",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "本参数指定物体顶边的新纵坐标位置",
+          "optional": false
+        },
+        {
+          "name": "是否进行碰撞检测",
+          "type": "逻辑型",
+          "description": "默认情况下，当物体不是进行前进动作时，动画框将不进行碰撞检测，此检测包括越出边界、边界碰撞、物体碰撞，设置本参数为真可以强制在位置改变后进行此检测并发送相应事件。如果本参数被省略，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetObjectLeft",
+      "commandIndex": 57,
+      "displayName": "取物体左边",
+      "summary": "返回指定物体左边在动画框中的当前位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetObjectTop",
+      "commandIndex": 58,
+      "displayName": "取物体顶边",
+      "summary": "返回指定物体顶边在动画框中的当前位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetObjectWidth",
+      "commandIndex": 59,
+      "displayName": "取物体宽度",
+      "summary": "返回指定物体的当前宽度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetObjectHeight",
+      "commandIndex": 60,
+      "displayName": "取物体高度",
+      "summary": "返回指定物体的当前高度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.SetCollideMode",
+      "commandIndex": 61,
+      "displayName": "置碰撞管理",
+      "summary": "设置指定物体的前进碰撞管理机制",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "是否允许碰撞",
+          "type": "逻辑型",
+          "description": "指定当物体向前移动后与同层另外一个不同类型值物体相互交叠时是否启动碰撞处理机制，注意：1.物体是否被显示并不影响到碰撞处理，也就是说如果允许碰撞，即使物体被隐藏也会启动碰撞处理; 2.被碰撞到的物体必须也同时允许碰撞才会触发碰撞机制; 3.只有当物体进行前进动作时(“前进”或“自动前进”命令引发)才会进行碰撞检测，其它情况下不会去检测碰撞",
+          "optional": false
+        },
+        {
+          "name": "碰撞声音",
+          "type": "字节集",
+          "description": "如果允许碰撞，指定当物体向前移动碰撞到其它物体时播放的声音。如果参数值被省略，则不改变原设置声音",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetDestroySound",
+      "commandIndex": 62,
+      "displayName": "置销毁声音",
+      "summary": "设置当指定物体被销毁前所发出的声音",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "销毁声音",
+          "type": "字节集",
+          "description": "如果参数值被省略，默认值为空字节集",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetAngle",
+      "commandIndex": 63,
+      "displayName": "置角度",
+      "summary": "设置指定物体向前移动时的角度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "角度",
+          "type": "整数型",
+          "description": "本参数指定物体向前移动时的角度，单位为度，值在-360到360之间",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetAngle",
+      "commandIndex": 64,
+      "displayName": "取角度",
+      "summary": "返回指定物体向前移动时的角度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.TurnAngle",
+      "commandIndex": 65,
+      "displayName": "转向",
+      "summary": "相对改变动画框中指定物体向前移动时的角度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "转向角度",
+          "type": "整数型",
+          "description": "本参数指定物体向前移动方向顺时针转向的相对角度，为负数则表示为逆时针转向",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetRotateFollow",
+      "commandIndex": 66,
+      "displayName": "置旋转跟随",
+      "summary": "设置当物体向前移动角度被调整时，是否自动将物体本身图片同时旋转到该角度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "是否旋转跟随",
+          "type": "逻辑型",
+          "description": "本参数指定当物体向前移动角度被调整时，是否自动将物体本身图片同时旋转到该角度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetRotateFollow",
+      "commandIndex": 67,
+      "displayName": "取旋转跟随",
+      "summary": "返回指定物体的当前旋转跟随状态",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.forward",
+      "commandIndex": 68,
+      "displayName": "前进",
+      "summary": "向前移动动画框中的指定物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "移动距离",
+          "type": "整数型",
+          "description": "本参数指定物体向前移动的距离，为负数则表示向后移动，移动方向为该物体的当前角度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.zoom",
+      "commandIndex": 69,
+      "displayName": "缩放",
+      "summary": "缩放动画框中指定物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "横向缩放比例",
+          "type": "整数型",
+          "description": "本参数指定对物体横向进行缩放的千分比",
+          "optional": false
+        },
+        {
+          "name": "纵向缩放比例",
+          "type": "整数型",
+          "description": "本参数指定对物体纵向进行缩放的千分比。如果本参数被省略，默认等同于横向缩放比",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetXZoom",
+      "commandIndex": 70,
+      "displayName": "取横向缩放比",
+      "summary": "返回动画框中指定物体当前的横向缩放千分比",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetYZoom",
+      "commandIndex": 71,
+      "displayName": "取纵向缩放比",
+      "summary": "返回动画框中指定物体当前的纵向缩放千分比",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.AutoForward",
+      "commandIndex": 72,
+      "displayName": "自动前进",
+      "summary": "以当前角度或指定路线自动向前移动动画框中指定物体",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "每次前进距离",
+          "type": "整数型",
+          "description": "本参数指定每次将物体向前移动的距离，单位为像素点。参数值必须大于0",
+          "optional": false
+        },
+        {
+          "name": "每次前进间隔时间",
+          "type": "整数型",
+          "description": "本参数指定物体每前进一次后等待的间隔时间，单位为毫秒",
+          "optional": false
+        },
+        {
+          "name": "最大前进距离",
+          "type": "整数型",
+          "description": "本参数指定物体自动向前移动的最大距离，单位为像素点。如果值为0，表示不限制距离。如果设置了路线，则将在本参数设置值和路线的总长度之间取最小值作为最大移动距离。如果本参数被省略，默认值为0",
+          "optional": true
+        },
+        {
+          "name": "最大前进时间",
+          "type": "整数型",
+          "description": "本参数指定物体自动向前移动的最大时间，单位为毫秒。如果值为0，表示不限制时间。如果本参数被省略，默认值为0",
+          "optional": true
+        },
+        {
+          "name": "碰撞停止",
+          "type": "逻辑型",
+          "description": "指定当物体碰撞到其它物体时是否停止向前移动。如果本参数被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "边界停止",
+          "type": "整数型",
+          "description": "指定当物体到达或越过动画框边界时是否停止向前移动。参数值为1表示当物体碰撞到边界时停止移动，为2表示当物体完全越过边界后停止移动。如果本参数被省略，默认值为0，即不处理。注意无论本参数如何设置，一旦物体在没有限制最大前进距离和最大前进时间且没有设置路线的情况下越过动画框边框外，将自动停止移动",
+          "optional": true
+        },
+        {
+          "name": "自动销毁",
+          "type": "逻辑型",
+          "description": "本参数指定物体自动向前移动停止后，是否自动销毁。如果本参数被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "路线",
+          "type": "整数型",
+          "description": "本参数描述物体具体的自动向前移动路线，路线可以是直线或曲线或两者的组合体。如果设置了路线，物体的当前角度将在前进过程中被自动调整。参数数组中的数据描述整个前进路线，其每一部分的数据格式如下： 1、第1个整数描述此部分路线的类型，0表示为直线，1表示为曲线(二次方贝塞尔曲线); 2、如果类型为直线，则后续2个整数记录该直线终点坐标位置(相对于路线起点); 3、如果类型为曲线，则后续4个整数分别记录该曲线的控制点和终点坐标位置(相对于路线起点)。 如果本参数被省略，默认值为空数组，此时将按当前角度直线向前移动",
+          "optional": true,
+          "isArray": true
+        },
+        {
+          "name": "路线重复次数",
+          "type": "整数型",
+          "description": "如果上一参数指定了路线，则本参数指定将此路线重复执行的次数，0表示无限次重复执行。如果本参数被省略，默认值为1",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.StopAutoForward",
+      "commandIndex": 73,
+      "displayName": "停止自动前进",
+      "summary": "停止动画框中指定物体的自动向前移动",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.AutoRotate",
+      "commandIndex": 74,
+      "displayName": "自动旋转",
+      "summary": "自动旋转动画框中指定物体，注意：该物体的旋转跟随状态会被自动设置为真",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "每次旋转距离",
+          "type": "整数型",
+          "description": "本参数指定每次将物体旋转的角度数，单位为度，为负值表示逆时针旋转，绝对值越大物体将被旋转得越快",
+          "optional": false
+        },
+        {
+          "name": "每次旋转间隔时间",
+          "type": "整数型",
+          "description": "本参数指定每将物体旋转一次等待的间隔时间，单位为毫秒",
+          "optional": false
+        },
+        {
+          "name": "总旋转距离",
+          "type": "整数型",
+          "description": "本参数指定欲将物体旋转的总角度数，单位为度。如果被省略或值为0，默认为无限距离旋转",
+          "optional": true
+        },
+        {
+          "name": "总旋转时间",
+          "type": "整数型",
+          "description": "本参数指定欲将物体旋转的最大时间，单位为毫秒。如果被省略或值为0，默认为无限时旋转",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.StopAutoRotate",
+      "commandIndex": 75,
+      "displayName": "停止自动旋转",
+      "summary": "停止动画框中指定物体的自动旋转",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.AutoControlMove",
+      "commandIndex": 76,
+      "displayName": "自动方向键移动",
+      "summary": "设置指定物体将获得方向键控制移动的自动支持，同一时间只有一个物体能够获得此支持。注意：1、方向键控制下的移动动作属于前进动作，将进行碰撞检测；2、任何情况下，物体将不会被移出动画框边界外",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值，为0表示取消对当前已被自动方向键控制移动物体的支持。如果参数被省略，默认值为0",
+          "optional": true
+        },
+        {
+          "name": "一次移动距离",
+          "type": "整数型",
+          "description": "本参数指定当方向键被按下一次后物体移动的距离，单位为像素点。如果参数被省略，默认值为10",
+          "optional": true
+        },
+        {
+          "name": "每次移动间隔时间",
+          "type": "整数型",
+          "description": "本参数指定每将物体移动一次等待的间隔时间，单位为毫秒，如果被省略，默认值为10",
+          "optional": true
+        },
+        {
+          "name": "避免碰撞",
+          "type": "逻辑型",
+          "description": "本参数指定是否避免被控制物体与其它允许碰撞状态为真的同层不同类型值物体之间产生碰撞事件。如果本参数被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "移动时外形变换",
+          "type": "整数型",
+          "description": "本参数可以为以下值之一：0.不作任何变换; 1.如果物体的当前图片为动画图片，则每移动一下将其播放1次; 2.如果物体的当前图片为动画图片，则每移动一下播放其下1帧，如果已经在动画最后一帧上，将自动回到首帧。 如果本参数被省略，默认值为0",
+          "optional": true
+        },
+        {
+          "name": "上移键",
+          "type": "整数型",
+          "description": "本参数提供上移键的键代码，如果被省略或者为0，则不支持上移。可用键代码值请查阅核心库中的键代码定义常量，下同",
+          "optional": true
+        },
+        {
+          "name": "下移键",
+          "type": "整数型",
+          "description": "本参数提供下移键的键代码，如果被省略或者为0，则不支持下移",
+          "optional": true
+        },
+        {
+          "name": "左移键",
+          "type": "整数型",
+          "description": "本参数提供左移键的键代码，如果被省略或者为0，则不支持左移",
+          "optional": true
+        },
+        {
+          "name": "右移键",
+          "type": "整数型",
+          "description": "本参数提供右移键的键代码，如果被省略或者为0，则不支持右移",
+          "optional": true
+        },
+        {
+          "name": "左转键",
+          "type": "整数型",
+          "description": "本参数提供向左转向键的键代码，如果被省略或者为0，则不支持向左转向。注意如果本参数设置了有效键值，那么物体的旋转跟随状态将被自动设置为真",
+          "optional": true
+        },
+        {
+          "name": "右转键",
+          "type": "整数型",
+          "description": "本参数提供向右转向键的键代码，如果被省略或者为0，则不支持向右转向。注意如果本参数设置了有效键值，那么物体的旋转跟随状态将被自动设置为真",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.PlayGIF",
+      "commandIndex": 77,
+      "displayName": "播放动画",
+      "summary": "如果指定物体内的图片为GIF格式，则开始或停止播放其GIF动画",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "播放次数",
+          "type": "整数型",
+          "description": "本参数指定欲播放动画的次数，-1:暂停播放；0:无限次播放；>0:播放指定次数",
+          "optional": false
+        },
+        {
+          "name": "自动销毁",
+          "type": "逻辑型",
+          "description": "本参数当指定次数播放完毕后，是否自动销毁。如果本参数被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "每帧附加间隔时间",
+          "type": "整数型",
+          "description": "本参数指定播放动画每帧时除了每帧本身设置的间隔时间外的附加间隔时间，单位为毫秒。如果本参数被省略，默认值为0，即无附加间隔时间",
+          "optional": true
+        },
+        {
+          "name": "每次播放间隔时间",
+          "type": "整数型",
+          "description": "当播放次数参数不为-1时，本参数指定动画每次播放之间的间隔时间，单位为毫秒。如果本参数被省略，默认值为0，即无间隔时间",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.FindObject",
+      "commandIndex": 78,
+      "displayName": "定位物体",
+      "summary": "返回包含指定动画框位置的最顶层物体的标识值，如果没有任何一个物体包含指定位置，返回-1",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "本参数指定欲检测动画框位置的横坐标值",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "本参数指定欲检测动画框位置的纵坐标值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.IsOverlapped",
+      "commandIndex": 79,
+      "displayName": "是否重叠",
+      "summary": "如果指定两个物体非透明部分之间存在重叠，返回真，否则返回假",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体一标识值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "物体二标识值",
+          "type": "整数型",
+          "description": "指定欲检测是否与物体一重叠的物体",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.FindOverlappedObject",
+      "commandIndex": 80,
+      "displayName": "寻找重叠物体",
+      "summary": "如果有满足条件的物体与指定物体的非透明部分之间存在重叠，返回该物体的标识值，否则返回-1",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "假想横坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的横坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前横坐标位置",
+          "optional": true
+        },
+        {
+          "name": "假想纵坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的纵坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前纵坐标位置",
+          "optional": true
+        },
+        {
+          "name": "所需附加文本",
+          "type": "文本型",
+          "description": "指定满足条件的物体所必须具有的附加文本，如果附加文本不等同于本参数值，即使另一物体与本物体存在事实重叠，也会认为不重叠。如果本参数被省略，默认不要求附加文本匹配",
+          "optional": true
+        },
+        {
+          "name": "仅检查可能碰撞物体",
+          "type": "逻辑型",
+          "description": "本参数指定是否仅仅检查允许碰撞状态为真且类型值不一样的同层次物体，如果被省略，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.BorderCheck",
+      "commandIndex": 81,
+      "displayName": "边界检查",
+      "summary": "如果指定物体所有非透明部分都完全位于动画框边框外，返回-1; 如果指定物体非透明部分碰撞到动画框的边框，返回碰撞到边界的类型：1:左边界; 2:上边界; 4:右边界; 8:下边界。注意有可能同时碰撞到几个边界，所以应该通过检测相应位来查看具体碰撞到了哪些边界; 如果物体既没有越出也没有碰撞到边界，返回0",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "假想横坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的横坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前横坐标位置",
+          "optional": true
+        },
+        {
+          "name": "假想纵坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的纵坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前纵坐标位置",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.IsInsideRect",
+      "commandIndex": 82,
+      "displayName": "是否在区域内",
+      "summary": "如果指定物体有非透明部分在指定矩形区域内，返回真，否则返回假",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "假想横坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的横坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前横坐标位置",
+          "optional": true
+        },
+        {
+          "name": "假想纵坐标位置",
+          "type": "整数型",
+          "description": "物体将被假想已经移动到本参数所指定的纵坐标位置，将依据此位置进行检查而忽略物体的当前实际位置。如果本参数被省略，默认等同于物体的当前纵坐标位置",
+          "optional": true
+        },
+        {
+          "name": "矩形左边",
+          "type": "整数型",
+          "description": "本参数指定矩形区域左边的横坐标位置",
+          "optional": false
+        },
+        {
+          "name": "矩形顶边",
+          "type": "整数型",
+          "description": "本参数指定矩形区域顶边的纵坐标位置",
+          "optional": false
+        },
+        {
+          "name": "矩形宽度",
+          "type": "整数型",
+          "description": "本参数指定矩形区域的宽度，如果被省略，默认值为1",
+          "optional": true
+        },
+        {
+          "name": "矩形高度",
+          "type": "整数型",
+          "description": "本参数指定矩形区域的高度，如果被省略，默认值为1",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.GetRegionBitmap",
+      "commandIndex": 83,
+      "displayName": "取区域图片",
+      "summary": "返回动画框中指定区域的图片内容，如果指定区域为空，将返回空字节集",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "本参数指定矩形区域左边的横坐标位置",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "本参数指定矩形区域顶边的纵坐标位置",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "本参数指定矩形区域的宽度",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "本参数指定矩形区域的高度",
+          "optional": false
+        },
+        {
+          "name": "背景替代色",
+          "type": "整数型",
+          "description": "本参数指定如何将动画框背景加入到输出图像中去。如果参数值为“#默认色”，则背景部分被原样加入到输出图像中，否则背景部分将被指定颜色所替换。如果本参数被省略，默认值为“#默认色”",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iext2.CmbObject",
+      "commandIndex": 84,
+      "displayName": "合并物体",
+      "summary": "将一个物体的外形合并到另一个物体里面去，如果欲合并物体为动画外形，将仅使用其第一帧",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "被合并到物体标识值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "合并物体标识值",
+          "type": "整数型",
+          "description": "本参数提供合并物体的标识值，此物体的当前外形(包括角度、缩放比等等)将被合并到前一参数所指定的被合并物体中去",
+          "optional": false
+        },
+        {
+          "name": "横向偏移位置",
+          "type": "整数型",
+          "description": "本参数指定合并物体欲合并到被合并物体中的横向偏移位置，此位置相对于被合并物体的左边。如果参数值为负值，此时被合并物体的左边将被自动扩展，如果参数值超出被合并物体的宽度，被合并物体的右边将被自动扩展",
+          "optional": false
+        },
+        {
+          "name": "纵向偏移位置",
+          "type": "整数型",
+          "description": "本参数指定合并物体欲合并到被合并物体中的纵向偏移位置，此位置相对于被合并物体的顶边。如果参数值为负值，此时被合并物体的顶边将被自动扩展，如果参数值超出被合并物体的高度，被合并物体的底边将被自动扩展",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.CloneObject",
+      "commandIndex": 85,
+      "displayName": "复制物体",
+      "summary": "创建指定物体的完全复制品，返回该复制物体的标识值",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "被复制物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲复制物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "本参数提供所复制出来物体的左边横坐标位置，如果被省略，则默认等同于被复制物体的当前左边横坐标位置",
+          "optional": true
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "本参数提供所复制出来物体的顶边纵坐标位置，如果被省略，则默认等同于被复制物体的当前顶边纵坐标位置",
+          "optional": true
+        },
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "本参数指定是否立即显示所复制出来的物体，如果被省略，则默认等同于被复制物体的当前显示状态",
+          "optional": true
+        },
+        {
+          "name": "附加数据",
+          "type": "文本型",
+          "description": "本参数提供随同复制出来物体的附加文本数据，如果被省略，则默认等同于被复制物体的当前附加数据",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.SetExistTime",
+      "commandIndex": 86,
+      "displayName": "置生存时间",
+      "summary": "指定物体的生存时间，时间到达后该物体将被自动销毁",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "生存时间",
+          "type": "整数型",
+          "description": "指定物体从现在开始的生存时间，单位为毫秒，0表示无限制。如果被省略，默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.FindObjectWithSpecExtraText",
+      "commandIndex": 87,
+      "displayName": "寻找物体",
+      "summary": "寻找具有指定附加文本数据的第一个物体，找到后返回该物体的标识值，未找到返回-1",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲寻找的附加文本数据",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetLayout",
+      "commandIndex": 88,
+      "displayName": "取布局",
+      "summary": "返回保存有当前动画框绘画设置和其中所有物体及其内容（包括物体标识值）的数据，注意不包含物体的以下部分数据：自动旋转状态、自动前进状态、动画播放当前帧位置、动画播放剩余次数、动画播放完毕是否自动销毁、剩余生存时间",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iext2.SetLayout",
+      "commandIndex": 89,
+      "displayName": "置布局",
+      "summary": "清除当前动画框内的所有内容，然后使用指定布局数据填充当前动画框，布局数据中未保存的部分将自动使用默认初始值",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "布局数据",
+          "type": "字节集",
+          "description": "本参数提供欲置入动画框的布局数据，该数据由\"取布局\"命令所返回",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetType",
+      "commandIndex": 90,
+      "displayName": "置类型",
+      "summary": "设置动画框中指定物体的类型值，该值可以是任意整数，物体之间的碰撞仅在具有不同类型值的同层物体之间产生",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "类型值",
+          "type": "整数型",
+          "description": "本参数指定欲设置物体的类型值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetType",
+      "commandIndex": 91,
+      "displayName": "取类型",
+      "summary": "返回指定物体的当前类型值",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.AddListenKey",
+      "commandIndex": 92,
+      "displayName": "添加监视键",
+      "summary": "添加需要被监视的按键，添加后这些键如果被按下，将一直发送监视键被按下事件。监视键被按下事件与普通的按下某键事件相比有以下不同：假设你在按下A键后再同时按下B键，然后放开B键但仍然保持A键的按下状态，那么普通的按下某键事件将不会再发送A键被按下事件，但如果此时A键已被设置为监视键，那么将继续定时重复发送A监视键被按下事件",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "检测间隔时间",
+          "type": "整数型",
+          "description": "本参数提供检测后面参数中所列出的所有监视按键时的间隔延迟时间，单位为毫秒，时间越长，所对应键的监视按键事件发送周期就越长。如果本参数被省略，默认值为10毫秒",
+          "optional": true
+        },
+        {
+          "name": "欲监视的按键",
+          "type": "整数型",
+          "description": "本参数提供欲监视按键的代码值，可用键代码值请查阅核心库中的键代码定义常量",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.ClearListenKey",
+      "commandIndex": 93,
+      "displayName": "清除监视键",
+      "summary": "清除当前已经设置的所有监视按键",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.ShowNextPic",
+      "commandIndex": 94,
+      "displayName": "显示下一帧",
+      "summary": "如果物体的当前图片为动画图片，那么不管其是否已经开始播放，都会把该物体当前图片帧切换到其下一帧，如果已经在动画最后一帧上，将自动回到首帧",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.TurnObject",
+      "commandIndex": 95,
+      "displayName": "图像翻转",
+      "summary": "翻转动画框中指定物体的图像",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "翻转类型",
+          "type": "整数型",
+          "description": "可以为以下值之一：0:撤销翻转; 1:左右翻转; 2:上下翻转; 3:上下左右翻转。如果本参数被省略，默认值为0",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetTurnType",
+      "commandIndex": 96,
+      "displayName": "取翻转状态",
+      "summary": "返回动画框中指定物体的当前图像翻转状态：0:未翻转; 1:左右翻转; 2:上下翻转; 3:上下左右翻转",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.ClearBack",
+      "commandIndex": 97,
+      "displayName": "清除背景",
+      "summary": "清除动画框背景上指定区域的内容并将当前文本写出位置移动到被清除区左上角",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "清除区左上角横坐标",
+          "type": "整数型",
+          "description": "如果被省略，默认为 0 ",
+          "optional": true
+        },
+        {
+          "name": "清除区左上角纵坐标",
+          "type": "整数型",
+          "description": "如果被省略，默认为 0 ",
+          "optional": true
+        },
+        {
+          "name": "清除区宽度",
+          "type": "整数型",
+          "description": "如果被省略，默认为清除区左边到动画框右边之间的宽度",
+          "optional": true
+        },
+        {
+          "name": "清除区高度",
+          "type": "整数型",
+          "description": "如果被省略，默认为清除区顶边到动画框底边之间的高度",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetPixel",
+      "commandIndex": 98,
+      "displayName": "画点",
+      "summary": "在动画框背景上画一个点",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲画入点的颜色值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.LineTo",
+      "commandIndex": 99,
+      "displayName": "画直线",
+      "summary": "在动画框背景上画一条直线",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "起始点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "结束点横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "结束点纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.ellipse",
+      "commandIndex": 100,
+      "displayName": "画椭圆",
+      "summary": "在动画框背景上画一个椭圆",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "椭圆左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.ArcTo",
+      "commandIndex": 101,
+      "displayName": "画弧线",
+      "summary": "在动画框背景上画一条弧线",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "椭圆左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点横坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点纵坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点横坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点纵坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.chord",
+      "commandIndex": 102,
+      "displayName": "画弦",
+      "summary": "在动画框背景上画一个弦",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "椭圆左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点横坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点纵坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点横坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点纵坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.pie",
+      "commandIndex": 103,
+      "displayName": "画饼",
+      "summary": "在动画框背景上画一个饼",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "椭圆左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "椭圆右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点横坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线起始点纵坐标",
+          "type": "整数型",
+          "description": "弧线从椭圆中心点至此起始点的直线与椭圆圆弧相交处开始绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点横坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        },
+        {
+          "name": "弧线终止点纵坐标",
+          "type": "整数型",
+          "description": "弧线在椭圆中心点至此终止点的直线与椭圆圆弧相交处结束绘制",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.DrawRect",
+      "commandIndex": 104,
+      "displayName": "画矩形",
+      "summary": "在动画框背景上画出一个矩形，矩形的内部使用刷子填充",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "矩形左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.FillRect",
+      "commandIndex": 105,
+      "displayName": "填充矩形",
+      "summary": "将动画框背景上指定的矩形区域用当前刷子填充",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "矩形左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.RoundRect",
+      "commandIndex": 106,
+      "displayName": "画圆角矩形",
+      "summary": "在动画框背景上画一个圆角矩形，圆角矩形的内部使用刷子填充",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "矩形左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆角宽度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆角高度",
+          "type": "整数型",
+          "description": "如果省略本参数，默认与圆角宽度相等",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.InvertRect",
+      "commandIndex": 107,
+      "displayName": "颜色翻转",
+      "summary": "将动画框背景上指定矩形区域的颜色翻转过来",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "矩形左上角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形左上角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角横坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "矩形右下角纵坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.polygon",
+      "commandIndex": 108,
+      "displayName": "画多边形",
+      "summary": "在动画框背景上画一个多边形，如果所画的多边形没有闭合，将自动闭合",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "多边形顶点",
+          "type": "整数型",
+          "description": "本参数数组顺序记录多边形各顶点的横向及纵向坐标值",
+          "optional": false,
+          "isArray": true
+        },
+        {
+          "name": "顶点数目",
+          "type": "整数型",
+          "description": "本参数指定多边形顶点的总数目。如果被省略，默认为数组中所记录的顶点数目",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.SetWritePos",
+      "commandIndex": 109,
+      "displayName": "置写出位置",
+      "summary": "设置下次使用“写文本行”或“写出”命令输出数据时的位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "横向写出位置",
+          "type": "整数型",
+          "description": "如果本参数被省略，则使用现行横向写出位置",
+          "optional": true
+        },
+        {
+          "name": "纵向写出位置",
+          "type": "整数型",
+          "description": "如果本参数被省略，则使用现行纵向写出位置",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.print",
+      "commandIndex": 110,
+      "displayName": "写文本行",
+      "summary": "在动画框背景上当前写出位置写出指定的文本、数值、逻辑值或日期时间，并将现行写出位置调整到下行行首",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲写出数据",
+          "type": "通用型",
+          "description": "参数值只能为文本、数值、逻辑值或日期时间。如果本参数被省略，则写出一个空行",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.write",
+      "commandIndex": 111,
+      "displayName": "写出",
+      "summary": "在动画框背景上当前写出位置处写出指定的文本、数值、逻辑值或日期时间。自动调整现行写出位置到所写出数据的末位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲写出数据",
+          "type": "通用型",
+          "description": "参数值只能为文本、数值、逻辑值或日期时间。如果本参数被省略，则写出一个空行",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.say",
+      "commandIndex": 112,
+      "displayName": "定位写出",
+      "summary": "在动画框背景上指定写出位置处写出指定的文本、数值、逻辑值或日期时间，不改变现行写出位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "横向写出位置",
+          "type": "整数型",
+          "description": "如果本参数被省略，则使用现行横向写出位置",
+          "optional": true
+        },
+        {
+          "name": "纵向写出位置",
+          "type": "整数型",
+          "description": "如果本参数被省略，则使用现行纵向写出位置",
+          "optional": true
+        },
+        {
+          "name": "欲写出数据",
+          "type": "通用型",
+          "description": "参数值只能为文本、数值、逻辑值或日期时间",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.GetTextWidth",
+      "commandIndex": 113,
+      "displayName": "取写出宽度",
+      "summary": "返回指定数据的文本显示宽度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲取其宽度或高度的数据",
+          "type": "通用型",
+          "description": "参数值只能为文本、数值、逻辑值或日期时间",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.GetTextHeight",
+      "commandIndex": 114,
+      "displayName": "取写出高度",
+      "summary": "返回指定数据的文本显示高度",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲取其宽度或高度的数据",
+          "type": "通用型",
+          "description": "参数值只能为文本、数值、逻辑值或日期时间",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext2.CopyBack",
+      "commandIndex": 115,
+      "displayName": "复制背景",
+      "summary": "将动画框背景中指定区域的内容复制到背景图上另一位置",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲复制区域的左边",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为 0",
+          "optional": true
+        },
+        {
+          "name": "欲复制区域的顶边",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为 0",
+          "optional": true
+        },
+        {
+          "name": "欲复制区域的宽度",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认等同于动画框的宽度",
+          "optional": true
+        },
+        {
+          "name": "欲复制区域的高度",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认等同于动画框的高度",
+          "optional": true
+        },
+        {
+          "name": "欲复制到位置左边",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为 0",
+          "optional": true
+        },
+        {
+          "name": "欲复制到位置顶边",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为 0",
+          "optional": true
+        },
+        {
+          "name": "复制方法",
+          "type": "整数型",
+          "description": "本参数定义复制时对图像执行的位操作。可以为以下常量值之一或者其它自定义操作码：\r\n   1、#拷贝； 2、#翻转拷贝； 3、#位异或； 4、#位或； 5、#位与。 \r\n如果省略本参数，默认为“#拷贝”",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext2.IsKeyPressed",
+      "commandIndex": 116,
+      "displayName": "键是否被按下",
+      "summary": "如果指定键已经被按下，返回真，否则返回假",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "欲检查的按键",
+          "type": "整数型",
+          "description": "本参数提供欲检查其是否被按下的按键的代码值，可用键代码值请查阅核心库中的键代码定义常量",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext2.AddPicture",
+      "commandIndex": 117,
+      "displayName": "添加图片",
+      "summary": "在动画框中指定物体上添加一张图片，从而使其与已有图片共同形成动画效果",
+      "category": "动画框",
+      "ownerTypeName": "动画框",
+      "params": [
+        {
+          "name": "物体标识值",
+          "type": "整数型",
+          "description": "本参数提供欲操作物体的标识值，该标识值为创建或复制物体时所返回的数值",
+          "optional": false
+        },
+        {
+          "name": "欲添加图片",
+          "type": "字节集",
+          "description": "本参数提供欲添加到物体上的图片内容，如果该图片是GIF动画格式，则其中的所有帧都将被添加上去",
+          "optional": false
+        },
+        {
+          "name": "透明色",
+          "type": "整数型",
+          "description": "本参数提供该图片的透明色，如果提供值为-2，则自动取该图片最左上角点的颜色作为透明色。如果提供值为-1或被省略，则为无透明色",
+          "optional": true
+        },
+        {
+          "name": "间隔时间",
+          "type": "整数型",
+          "description": "本参数指定显示本张图片后到显示下张图片之间需要等待的间隔时间，单位为毫秒，如果被省略，默认值为10",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

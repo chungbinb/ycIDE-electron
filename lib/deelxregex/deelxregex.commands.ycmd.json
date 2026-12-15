@@ -1,0 +1,792 @@
+{
+  "contractVersion": "1.0",
+  "library": "deelxregex",
+  "libraryDisplayName": "正则表达式支持库(Deelx版)",
+  "libraryVersion": "2.3.0",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "deelxregex.Create",
+      "commandIndex": 0,
+      "displayName": "构造",
+      "summary": "创建正则对象",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "deelxregex.Release",
+      "commandIndex": 1,
+      "displayName": "析构",
+      "summary": "释放正则对象",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "deelxregex.Create_2",
+      "commandIndex": 2,
+      "displayName": "创建",
+      "summary": "根据正则表达式语法，对正则表达式文本进行编译。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "正则表达式文本",
+          "type": "文本型",
+          "description": "比如“易语言5\\.0(模块|支持库)?”",
+          "optional": false
+        },
+        {
+          "name": "匹配模式",
+          "type": "整数型",
+          "description": "支持的匹配模式有：单行模式、多行模式、全局模式、忽略大小写、从右向左、扩展模式 这 6 种模式以及它们的组合。\r\n可以用如下常量（#正则常量.单行模式；#正则常量.多行模式；#正则常量.全局模式；#正则常量.忽略大小写；#正则常量.从右向左；#正则常量.扩展模式）可以查看支持库常量说明",
+          "optional": true
+        },
+        {
+          "name": "支持转义符",
+          "type": "逻辑型",
+          "description": "默认为假，为真时支持易语言的部分常量/转义符：#换行符、#引号、#左引号、#右引号",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.Create_3",
+      "commandIndex": 3,
+      "displayName": "构造",
+      "summary": "创建正则表达式对象",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "deelxregex.Release_4",
+      "commandIndex": 4,
+      "displayName": "析构",
+      "summary": "释放正则表达式对象",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "deelxregex.Match",
+      "commandIndex": 5,
+      "displayName": "查找匹配",
+      "summary": "通过 “搜索结果” 对象，可以得知是否匹配成功。如果成功，通过 “搜索结果” 对象可以获取捕获信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.IsEmpty",
+      "commandIndex": 6,
+      "displayName": "是否为空",
+      "summary": "如果本对象的内容为空，返回真；否则返回假。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.GetStart",
+      "commandIndex": 7,
+      "displayName": "获取开始位置",
+      "summary": "匹配成功后，获取所匹配到的子字符串的开始位置。如果匹配失败，则返回负值。注意：本支持库内部采用Unicode编码，返回的位置也是相对于Unicode字符串的。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.GetEnd",
+      "commandIndex": 8,
+      "displayName": "获取结束位置",
+      "summary": "匹配成功后，获取所匹配到的子字符串的结束位置。如果匹配失败，则返回负值。注意：本支持库内部采用Unicode编码，返回的位置也是相对于Unicode字符串的。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.GetGroupStart",
+      "commandIndex": 9,
+      "displayName": "获取分组开始位置",
+      "summary": "返回指定分组捕获的字符串的开始位置。如果指定分组未捕获，则返回负值。注意：本支持库内部采用Unicode编码，返回的位置也是相对于Unicode字符串的。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [
+        {
+          "name": "分组编号",
+          "type": "整数型",
+          "description": "分组编号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.GetGroupEnd",
+      "commandIndex": 10,
+      "displayName": "获取分组结束位置",
+      "summary": "返回指定分组捕获的字符串的结束位置。如果指定分组未捕获，则返回负值。注意：本支持库内部采用Unicode编码，返回的位置也是相对于Unicode字符串的。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [
+        {
+          "name": "分组编号",
+          "type": "整数型",
+          "description": "分组编号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.MaxGroupNumber",
+      "commandIndex": 11,
+      "displayName": "取最大分组编号",
+      "summary": "获取正则表达式最大捕获组编号。返回最大分组编号。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.MatchExact",
+      "commandIndex": 12,
+      "displayName": "绝对匹配",
+      "summary": "通过 “搜索结果” 对象，可以得知是否匹配成功。如果成功，通过 “搜索结果” 对象可以获取捕获信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.GetNamedGroupNumber",
+      "commandIndex": 13,
+      "displayName": "获取命名分组编号",
+      "summary": "通过命名分组名，返回命名分组编号。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "命名分组名",
+          "type": "文本型",
+          "description": "命名分组名",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.PrepareMatch",
+      "commandIndex": 14,
+      "displayName": "对象匹配",
+      "summary": "经过初始化的查找匹配上下文对象，用来在 “对象匹配” 中使用。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.Replace",
+      "commandIndex": 15,
+      "displayName": "替换",
+      "summary": "进行文本替换操作。返回替换后的文本。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "欲被替换的文本",
+          "type": "文本型",
+          "description": "被进行替换的初始文本。",
+          "optional": false
+        },
+        {
+          "name": "用作替换的文本",
+          "type": "文本型",
+          "description": "“替换为”字符串，将匹配到的子字符串替换成 此变量的 字符串。",
+          "optional": true
+        },
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "进行查找替换的开始位置。留空默认(-1)表示根据是否“从右向左(RIGHTTOLEFT)”自动决定开始位置。",
+          "optional": true
+        },
+        {
+          "name": "替换进行的次数",
+          "type": "整数型",
+          "description": "指定进行替换的次数。留空默认(-1)表示替换所有匹配。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "deelxregex.ReleaseString",
+      "commandIndex": 16,
+      "displayName": "释放字符串",
+      "summary": "释放字符串",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "由(替换)返回的字符串",
+          "type": "文本型",
+          "description": "释放由 \"替换\" 返回的字符串。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.GetRegExText",
+      "commandIndex": 17,
+      "displayName": "取表达式文本",
+      "summary": "返回以文本形式表示的正则表达式。如果该对象尚未创建，则返回空文本。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "deelxregex.GetResultText",
+      "commandIndex": 18,
+      "displayName": "取结果文本",
+      "summary": "取搜索结果的文本",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "搜索结果起始位置",
+          "type": "整数型",
+          "description": "搜索结果起始位置",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "搜索结果结束位置",
+          "type": "整数型",
+          "description": "搜索结果结束位置",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "deelxregex.GetSubExpCount",
+      "commandIndex": 19,
+      "displayName": "取子表达式个数",
+      "summary": "返回该表达式中子表达式（用圆括号标记）的个数。（本结果和取最大分组编号相同,只不过是为了更兼容原支持库增加的）",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.GetMatchText",
+      "commandIndex": 20,
+      "displayName": "取匹配文本",
+      "summary": "取得与整个正则表达式匹配的子文本。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "deelxregex.GetSubMatchText",
+      "commandIndex": 21,
+      "displayName": "取子匹配文本",
+      "summary": "取得与正则表达式中某个子表达式匹配的子文本。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [
+        {
+          "name": "子表达式索引或名称",
+          "type": "通用型",
+          "description": "欲取其值的子表达式。该参数对应与正则表达式中的一个子表达式（以圆括号标记）。子匹配索引从1开始，0表示匹配文本。\r\n\t或者传递文本型的子表达式分组名称，比如“(?<数字>\\d+)(?<小写字母>[a-z]+)(?<大写字母>[A-Z]+)”这样的表达式，可以传递“数字”、“小写字母”等名称。\r\n\t也可以传递字节集形式的参数，当成Unicode格式的名称对待。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "deelxregex.IsMatched",
+      "commandIndex": 22,
+      "displayName": "是否匹配",
+      "summary": "是否匹配成功。返回非零值表示匹配成功，返回 0 表示匹配失败。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "deelxregex.Search",
+      "commandIndex": 23,
+      "displayName": "搜索",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的子文本。本命令和“查找匹配”一样，为兼容原支持库增加。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.SearchNext",
+      "commandIndex": 24,
+      "displayName": "搜索下一个",
+      "summary": "本命令和“搜索”相似，只是自动偏移开始查找匹配的位置。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.SearchAll",
+      "commandIndex": 25,
+      "displayName": "搜索全部",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的所有子文本。返回值包含所有的搜索结果的一维数组，数组原有内容将被销毁，维数也将根据需要做相应调整。本命令的内部是通过循环多次调用“搜索”，每次指定适当的参数，来实现搜索整个文本的。返回值数组的各个成员分别对应每次调用“搜索”的返回值。本命令可高效地一次性取得目标文本中所有的匹配子文本信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX数组"
+    },
+    {
+      "commandId": "deelxregex.CreateW",
+      "commandIndex": 26,
+      "displayName": "创建W",
+      "summary": "根据正则表达式语法，对正则表达式文本进行编译。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "正则表达式文本",
+          "type": "字节集",
+          "description": "Unicode格式的正则表达式文本，比如“易语言5\\.0(模块|支持库)?”",
+          "optional": false
+        },
+        {
+          "name": "匹配模式",
+          "type": "整数型",
+          "description": "支持的匹配模式有：单行模式、多行模式、全局模式、忽略大小写、从右向左、扩展模式 这 6 种模式以及它们的组合。\r\n可以用如下常量（#正则常量.单行模式；#正则常量.多行模式；#正则常量.全局模式；#正则常量.忽略大小写；#正则常量.从右向左；#正则常量.扩展模式）可以查看支持库常量说明",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.MatchW",
+      "commandIndex": 27,
+      "displayName": "查找匹配W",
+      "summary": "通过 “搜索结果” 对象，可以得知是否匹配成功。如果成功，通过 “搜索结果” 对象可以获取捕获信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式，进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.SearchW",
+      "commandIndex": 28,
+      "displayName": "搜索W",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的子文本。本命令和“查找匹配”一样，为兼容原支持库增加。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式，进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.SearchAllW",
+      "commandIndex": 29,
+      "displayName": "搜索全部W",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的所有子文本。返回值包含所有的搜索结果的一维数组，数组原有内容将被销毁，维数也将根据需要做相应调整。本命令的内部是通过循环多次调用“搜索”，每次指定适当的参数，来实现搜索整个文本的。返回值数组的各个成员分别对应每次调用“搜索”的返回值。本命令可高效地一次性取得目标文本中所有的匹配子文本信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式，进行匹配的字符串",
+          "optional": true
+        },
+        {
+          "name": "开始查找匹配的位置",
+          "type": "整数型",
+          "description": "开始查找匹配的位置.",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX数组"
+    },
+    {
+      "commandId": "deelxregex.ReplaceW",
+      "commandIndex": 30,
+      "displayName": "替换W",
+      "summary": "进行文本替换操作。返回替换后的文本(Unicode格式文本，字节集类型)。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "欲被替换的文本",
+          "type": "字节集",
+          "description": "Unicode格式，被进行替换的初始文本。",
+          "optional": false
+        },
+        {
+          "name": "用作替换的文本",
+          "type": "字节集",
+          "description": "Unicode格式，“替换为”字符串，将匹配到的子字符串替换成 此变量的 字符串。",
+          "optional": true
+        },
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "进行查找替换的开始位置。留空默认(-1)表示根据是否“从右向左(RIGHTTOLEFT)”自动决定开始位置。",
+          "optional": true
+        },
+        {
+          "name": "替换进行的次数",
+          "type": "整数型",
+          "description": "指定进行替换的次数。留空默认(-1)表示替换所有匹配。",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "deelxregex.GetRegExTextW",
+      "commandIndex": 31,
+      "displayName": "取表达式文本W",
+      "summary": "返回以文本形式表示的正则表达式(Unicode格式文本，字节集类型)。如果该对象尚未创建，则返回空文本。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "deelxregex.GetResultTextW",
+      "commandIndex": 32,
+      "displayName": "取结果文本W",
+      "summary": "取搜索结果的文本(Unicode格式文本，字节集类型)。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "搜索结果起始位置",
+          "type": "整数型",
+          "description": "搜索结果起始位置",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "搜索结果结束位置",
+          "type": "整数型",
+          "description": "搜索结果结束位置",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "deelxregex.GetMatchTextW",
+      "commandIndex": 33,
+      "displayName": "取匹配文本W",
+      "summary": "取得与整个正则表达式匹配的子文本(Unicode格式文本，字节集类型)。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "deelxregex.GetSubMatchTextW",
+      "commandIndex": 34,
+      "displayName": "取子匹配文本W",
+      "summary": "取得与正则表达式中某个子表达式匹配的子文本(Unicode格式文本，字节集类型)。",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "params": [
+        {
+          "name": "子表达式索引或名称",
+          "type": "通用型",
+          "description": "欲取其值的子表达式。该参数对应与正则表达式中的一个子表达式（以圆括号标记）。子匹配索引从1开始，0表示匹配文本。\r\n\t或者传递文本型的子表达式分组名称，比如“(?<数字>\\d+)(?<小写字母>[a-z]+)(?<大写字母>[A-Z]+)”这样的表达式，可以传递“数字”、“小写字母”等名称。\r\n\t也可以传递字节集形式的参数，当成Unicode格式的名称对待。",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "deelxregex.MatchExactW",
+      "commandIndex": 35,
+      "displayName": "绝对匹配W",
+      "summary": "通过 “搜索结果” 对象，可以得知是否匹配成功。如果成功，通过 “搜索结果” 对象可以获取捕获信息。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式，进行匹配的字符串",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果DEELX"
+    },
+    {
+      "commandId": "deelxregex.Test",
+      "commandIndex": 36,
+      "displayName": "测试匹配",
+      "summary": "测试表达式与匹配文本是否完全匹配，成功返回真，失败返回假。该方法常用于判断用户输入数据的合法性，比如检验Email的合法性。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "进行匹配的字符串",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.TestW",
+      "commandIndex": 37,
+      "displayName": "测试匹配W",
+      "summary": "测试表达式与匹配文本是否完全匹配，成功返回真，失败返回假。该方法常用于判断用户输入数据的合法性，比如检验Email的合法性。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式，进行匹配的字符串",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "deelxregex.Split",
+      "commandIndex": 38,
+      "displayName": "分割",
+      "summary": "使用指定的正则表达式将指定文本进行分割。返回分割后的一维文本数组。如果失败则返回一个空数组，即没有任何成员的数组。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "待分割文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "要返回的子文本数目",
+          "type": "整数型",
+          "description": "如果被省略或等于0，则默认返回所有的子文本",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "deelxregex.SplitW",
+      "commandIndex": 39,
+      "displayName": "分割W",
+      "summary": "使用指定的正则表达式将指定文本进行分割。返回分割后的一维字节集数组。如果失败则返回一个空数组，即没有任何成员的数组。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "待分割文本",
+          "type": "字节集",
+          "description": "Unicode格式文本",
+          "optional": false
+        },
+        {
+          "name": "要返回的子文本数目",
+          "type": "整数型",
+          "description": "如果被省略或等于0，则默认返回所有的子文本",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集数组"
+    },
+    {
+      "commandId": "deelxregex.GetAllMatchText",
+      "commandIndex": 40,
+      "displayName": "取所有匹配文本",
+      "summary": "取得与整个正则表达式匹配的文本。返回匹配到的一维文本数组，本命令不处理正则表达式中括号里的子文本，和“分割”命令相似，但结果不同。如果失败则返回一个空数组，即没有任何成员的数组。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "要返回的匹配文本数目",
+          "type": "整数型",
+          "description": "如果被省略或等于0，则默认返回所有的匹配文本",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "deelxregex.GetAllMatchTextW",
+      "commandIndex": 41,
+      "displayName": "取所有匹配文本W",
+      "summary": "取得与整个正则表达式匹配的文本。返回匹配到的一维字节集数组，本命令不处理正则表达式中括号里的子文本，和“分割”命令相似，但结果不同。如果失败则返回一个空数组，即没有任何成员的数组。",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "字节集",
+          "description": "Unicode格式文本",
+          "optional": false
+        },
+        {
+          "name": "要返回的匹配文本数目",
+          "type": "整数型",
+          "description": "如果被省略或等于0，则默认返回所有的匹配文本",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集数组"
+    },
+    {
+      "commandId": "deelxregex.Copy",
+      "commandIndex": 42,
+      "displayName": "复制构造",
+      "summary": "复制构造正则表达式对象",
+      "category": "正则表达式DEELX",
+      "ownerTypeName": "正则表达式DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "deelxregex.Copy_43",
+      "commandIndex": 43,
+      "displayName": "复制构造",
+      "summary": "复制构造搜索结果对象",
+      "category": "搜索结果DEELX",
+      "ownerTypeName": "搜索结果DEELX",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

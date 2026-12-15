@@ -1,0 +1,118 @@
+{
+  "version": "1.0",
+  "library": "figures",
+  "constants": [
+    {
+      "name": "顶边对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "底边对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "左边对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "右边对齐",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "等宽",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "等高",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "上移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "下移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "左移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "右移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "底边上移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "底边下移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "右边左移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "右边右移",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "水平翻转",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "垂直翻转",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    }
+  ]
+}

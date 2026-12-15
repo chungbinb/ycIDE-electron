@@ -1,0 +1,24 @@
+{
+  "id": "ycide.iext5",
+  "displayName": "扩展界面支持库五（仅接口）",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供“气球提示框”组件，可制作出气球形式的信息提示框(ToolTip)；提供“简单超文本框”组件，可用于显示简化的HTML文本。\r\n    本库中的“气球提示框”和“简单超文本框”使用了网友Eugene Pustovoyt的CPPTooltip2.0及相关代码，特此感谢！",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "iext5"
+      }
+    ]
+  }
+}

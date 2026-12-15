@@ -1,0 +1,22 @@
+{
+  "guid": "{A068799B-7551-46b9-8CA8-EEF8357AFEA4}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。目前提供“快速文本对象”“快速字节集对象”等通用对象数据类型，分别实现对“文本”“字节集”等易语言基本数据类型的包装。除了易用性，本库还特别注重大批量数据添加删除时的操作效率。",
+  "author": "大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "快速文本对象",
+      "englishName": "RapidString",
+      "description": "提供对文本数据的相关操作。在大批量数据操作时，相对于“文本型”有较高的执行效率。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "快速字节集对象",
+      "englishName": "RapidBinary",
+      "description": "提供对字节集数据的相关操作。在大批量数据操作时，相对于“字节集”有较高的执行效率。",
+      "isWindowUnit": false
+    }
+  ]
+}

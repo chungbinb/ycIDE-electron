@@ -1,0 +1,3146 @@
+{
+  "contractVersion": "1.0",
+  "library": "codestyleedit",
+  "libraryDisplayName": "代码编辑框支持库（仅接口）",
+  "libraryVersion": "2.2.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "codestyleedit.GetText",
+      "commandIndex": 0,
+      "displayName": "取文本",
+      "summary": "从代码风格编辑框中的第一个字符开始，取回指定长度的文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "长度",
+          "type": "整数型",
+          "description": "待取回文本的长度",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.SetText",
+      "commandIndex": 1,
+      "displayName": "置文本",
+      "summary": "向代码风格编辑框中加入文本，用来替换原有的文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "置到代码风格编辑框中文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetGetLine",
+      "commandIndex": 2,
+      "displayName": "取行文本",
+      "summary": "取代码风格编辑框中的指定行的文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "待取行行号",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.ReplaceSel",
+      "commandIndex": 3,
+      "displayName": "替换文本",
+      "summary": "替换当前选择的文本，如果没有选择文本则插入到当前光标所在位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "用来替换的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetTextRange",
+      "commandIndex": 4,
+      "displayName": "取指定范围文本",
+      "summary": "取代码风格编辑框中的从指定开始位置到指定结束位置之间的文本，位置从0开始",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "获得文本的开始位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "获得文本的结束位置",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.GetStyledText",
+      "commandIndex": 5,
+      "displayName": "取指定范围风格文本",
+      "summary": "取代码风格编辑框中的指定开始及结束范围的风格文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "获得文本的开始位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "获得文本的结束位置",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "codestyleedit.SetSavePoint",
+      "commandIndex": 6,
+      "displayName": "保存点",
+      "summary": "设置文档的保存点，“撤消”或“重做”时以二次保存点之间的操作为单位进行恢复",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AddText",
+      "commandIndex": 7,
+      "displayName": "加入文本",
+      "summary": "在当前光标位置插入文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "待插入的文本",
+          "optional": false
+        },
+        {
+          "name": "插入长度",
+          "type": "整数型",
+          "description": "插入到当前光标位置的文本长度，为-1时插入完整文本",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AddStyledText",
+      "commandIndex": 8,
+      "displayName": "加入风格文本",
+      "summary": "在当前光标位置插入风格文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "字节集",
+          "type": "字节集",
+          "description": "待插入的风格文本",
+          "optional": false
+        },
+        {
+          "name": "插入长度",
+          "type": "整数型",
+          "description": "插入到当前光标位置的文本长度，为-1时插入完整风格文本",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AppendText",
+      "commandIndex": 9,
+      "displayName": "追加文本",
+      "summary": "在文档结尾追加文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "待追加的文本",
+          "optional": false
+        },
+        {
+          "name": "追加长度",
+          "type": "整数型",
+          "description": "追加到结尾的文本长度，为-1时追加完整文本",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.InsertText",
+      "commandIndex": 10,
+      "displayName": "插入文本",
+      "summary": "在指定位置插入文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "插入文本的位置，如果为-1则插入到当前位置",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "待插入文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.ClearAll",
+      "commandIndex": 11,
+      "displayName": "清空编辑框",
+      "summary": "如果不是只读模式，则清空编辑框中所有文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.ClearDocumentStyle",
+      "commandIndex": 12,
+      "displayName": "清除文档风格",
+      "summary": "清除编辑框中文档的风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetCharAt",
+      "commandIndex": 13,
+      "displayName": "取字符",
+      "summary": "返回指定位置上的字符，出错返回空文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "指定获取字符的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.GetStyleAt",
+      "commandIndex": 14,
+      "displayName": "取风格字符",
+      "summary": "返回指定位置上的风格字符，出错返回0",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "指定获取风格字符的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "codestyleedit.SetStyleBits",
+      "commandIndex": 15,
+      "displayName": "置风格位",
+      "summary": "设置风格位的位长度，最大可以使用7位作为风格位，剩下的作为指示器位。默认使用5位作为风格位",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位长度",
+          "type": "整数型",
+          "description": "指定风格位位长度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetStyleBits",
+      "commandIndex": 16,
+      "displayName": "取风格位",
+      "summary": "取风格位的位长度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.FindTextW",
+      "commandIndex": 17,
+      "displayName": "查找文本",
+      "summary": "在文档中根据指定的查找方式查找文本，查找结果保存在“符合文本开始位置”及“符合文本结束位置”中，查找失败返回假，上述2个变量无意义",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "查找方式",
+          "type": "整数型",
+          "description": "查找文本的方式，可以为“#代码编辑框常量.全字匹配”或“#代码编辑框常量.区分大小写”或“#代码编辑框常量.正则表达式”",
+          "optional": false
+        },
+        {
+          "name": "开始查找位置",
+          "type": "整数型",
+          "description": "开始查找的字符位置",
+          "optional": false
+        },
+        {
+          "name": "结束查找位置",
+          "type": "整数型",
+          "description": "结束查找的字符位置",
+          "optional": false
+        },
+        {
+          "name": "待查找文本",
+          "type": "文本型",
+          "description": "待查找的文本",
+          "optional": false
+        },
+        {
+          "name": "符合文本开始位置",
+          "type": "整数型",
+          "description": "匹配到的符合要求的文本在文档中的开始位置",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "符合文本结束位置",
+          "type": "整数型",
+          "description": "匹配到的符合要求的文本在文档中的结束位置",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SearchAnchor",
+      "commandIndex": 18,
+      "displayName": "搜索标记",
+      "summary": "以当前光标位置作为“搜索下一个”与“搜索上一个”命令开始搜索的位置标记",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SearchNexy",
+      "commandIndex": 19,
+      "displayName": "搜索下一个",
+      "summary": "以指定查找方式查找已被找到文本的下一个指定文本，返回符合的文本的开始位置，失败返回-1",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "查找方式",
+          "type": "整数型",
+          "description": "查找文本的方式，可以为“#代码编辑框常量.全字匹配”或“#代码编辑框常量.区分大小写”或“#代码编辑框常量.正则表达式”",
+          "optional": false
+        },
+        {
+          "name": "待查找文本",
+          "type": "文本型",
+          "description": "待查找的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SearchPrev",
+      "commandIndex": 20,
+      "displayName": "搜索上一个",
+      "summary": "以指定查找方式查找已被找到文本的上一个指定文本，返回符合的文本的开始位置，失败返回-1",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "查找方式",
+          "type": "整数型",
+          "description": "查找文本的方式，可以为“#代码编辑框常量.全字匹配”或“#代码编辑框常量.区分大小写”或“#代码编辑框常量.正则表达式”",
+          "optional": false
+        },
+        {
+          "name": "待查找文本",
+          "type": "文本型",
+          "description": "待查找的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.Cut",
+      "commandIndex": 21,
+      "displayName": "剪切",
+      "summary": "对选定文本进行剪切",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Copy",
+      "commandIndex": 22,
+      "displayName": "拷贝",
+      "summary": "把选中的数据拷贝到剪切板中",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Paste",
+      "commandIndex": 23,
+      "displayName": "粘贴",
+      "summary": "把剪切板中的数据粘贴到当前位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Delete",
+      "commandIndex": 24,
+      "displayName": "删除",
+      "summary": "删除选中数据",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CanPaste",
+      "commandIndex": 25,
+      "displayName": "是否能粘贴",
+      "summary": "是否允许粘贴",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.CopyRange",
+      "commandIndex": 26,
+      "displayName": "拷贝指定范围",
+      "summary": "拷贝指定范围内的数据到剪切板",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "开始拷贝位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "结束拷贝位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CopyText",
+      "commandIndex": 27,
+      "displayName": "拷贝指定文本",
+      "summary": "拷贝指定文本到剪切板",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "拷贝到剪切板中的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Undo",
+      "commandIndex": 28,
+      "displayName": "撤消",
+      "summary": "撤消操作，撤消上一个保存点",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Redo",
+      "commandIndex": 29,
+      "displayName": "重复",
+      "summary": "重复操作，重复到下一个保存点",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CanUndo",
+      "commandIndex": 30,
+      "displayName": "是否撤消",
+      "summary": "是否允许撤消操作，允许返回真，不允许返回假",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.CanRedo",
+      "commandIndex": 31,
+      "displayName": "是否重复",
+      "summary": "是否允许重复操作，允许返回真，不允许返回假",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.EmptyUndoBuffer",
+      "commandIndex": 32,
+      "displayName": "清空撤消重复缓冲",
+      "summary": "清空撤消重复缓冲",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetUndoCollection",
+      "commandIndex": 33,
+      "displayName": "置撤消重复操作",
+      "summary": "设置撤消重复操作。真为记录撤消重复操作，假为不记录撤消重复操作",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "是否记录",
+          "type": "逻辑型",
+          "description": "是否记录撤消重复操作",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetUndoCollection",
+      "commandIndex": 34,
+      "displayName": "取撤消重复操作",
+      "summary": "取撤消重复操作。返回真为记录撤消重复操作，返回假为不记录撤消重复操作",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.GetLength",
+      "commandIndex": 35,
+      "displayName": "取长度",
+      "summary": "取所有文本长度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetLineCount",
+      "commandIndex": 36,
+      "displayName": "取行数",
+      "summary": "取总行数，代码风格编辑框为空时行数为1",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetFirstVisibleLine",
+      "commandIndex": 37,
+      "displayName": "取首个可视行行号",
+      "summary": "取得代码风格编辑框可视区内的首个可视行行号，行号从0开始",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.LineOnScreen",
+      "commandIndex": 38,
+      "displayName": "取可视行行数",
+      "summary": "取得代码风格编辑框可视区内的行数",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetModify",
+      "commandIndex": 39,
+      "displayName": "取更改模式",
+      "summary": "取文档更改模式，根据“保存点”后是否进行更改来判断。如果文档更改过返回真，否则返回假",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetSel",
+      "commandIndex": 40,
+      "displayName": "选择文本",
+      "summary": "选取文本，如果“结束位置”为负数则选择到文本结束",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "开始选取的位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "结束选取的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GotoPos",
+      "commandIndex": 41,
+      "displayName": "到指定位置",
+      "summary": "移动到指定位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "目标位置",
+          "type": "整数型",
+          "description": "移动到的目标位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GotoLine",
+      "commandIndex": 42,
+      "displayName": "到指定行",
+      "summary": "移动到指定行",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "目标行",
+          "type": "整数型",
+          "description": "移动到的目标行",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetCurrentPos",
+      "commandIndex": 43,
+      "displayName": "取当前位置",
+      "summary": "取当前位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetSelectionPos",
+      "commandIndex": 44,
+      "displayName": "取选择位置",
+      "summary": "取选择位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "开始选择位置",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "结束选择位置",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SelectAll",
+      "commandIndex": 45,
+      "displayName": "选择所有文本",
+      "summary": "选择所有文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.LineFromPosition",
+      "commandIndex": 46,
+      "displayName": "取位置所在行",
+      "summary": "取指定位置所在的行，如果位置超出文档长，则返回文档最后所在行",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "指定待转换到行的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.PositionFromLine",
+      "commandIndex": 47,
+      "displayName": "取行开始位置",
+      "summary": "取行开始位置，如果行号为负数则取当前所在行的开始位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "待取行行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetLineEndPosition",
+      "commandIndex": 48,
+      "displayName": "取行结束位置",
+      "summary": "取指定行结束位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "待取行行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.LineLength",
+      "commandIndex": 49,
+      "displayName": "取行长度",
+      "summary": "取指定行长度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.LineScroll",
+      "commandIndex": 50,
+      "displayName": "移动滚动条",
+      "summary": "移动滚动条，向右或向下移动指定的行与列，如果为负数则向相反的方向移动",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "指定列号",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.ConvertEols",
+      "commandIndex": 51,
+      "displayName": "转换行结束符",
+      "summary": "转换当前文档的行结束符，“0”为CRLF模式，“1”为CR模式，“2”为LF模式",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行结束模式",
+          "type": "整数型",
+          "description": "指定行结束模式",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginTypen",
+      "commandIndex": 52,
+      "displayName": "置旁注栏类型",
+      "summary": "设置旁注栏类型，旁注栏：从0到2；类型：0 为符号，1为数字",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        },
+        {
+          "name": "类型号",
+          "type": "整数型",
+          "description": "0为符号，1为数字",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginTypen",
+      "commandIndex": 53,
+      "displayName": "取旁注栏类型",
+      "summary": "取置旁注栏类型，旁注栏：从0到2；类型：0 为符号，1为数字",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginWidthn",
+      "commandIndex": 54,
+      "displayName": "置旁注栏宽度",
+      "summary": "设置旁注栏宽度，单位为像素",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "单位为像素",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginWidthn",
+      "commandIndex": 55,
+      "displayName": "取旁注栏宽度",
+      "summary": "取得旁注栏宽度，单位为像素",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginMaskn",
+      "commandIndex": 56,
+      "displayName": "置旁注栏掩码",
+      "summary": "设置指定旁注栏掩码",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        },
+        {
+          "name": "掩码",
+          "type": "整数型",
+          "description": "掩码",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginMaskn",
+      "commandIndex": 57,
+      "displayName": "取旁注栏掩码",
+      "summary": "取得指定旁注栏掩码",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginSensitiven",
+      "commandIndex": 58,
+      "displayName": "置旁注栏响应鼠标",
+      "summary": "设置旁注栏可以响应鼠标单击，并出发“旁注栏被单击”事件",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        },
+        {
+          "name": "是否响应",
+          "type": "逻辑型",
+          "description": "是否响应鼠标单击",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginSensitiven",
+      "commandIndex": 59,
+      "displayName": "取旁注栏响应鼠标",
+      "summary": "取得指定旁注栏是否支持鼠标响应，支持返回真，不支持返回假",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "旁注号",
+          "type": "整数型",
+          "description": "旁注号从0到2",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginLeft",
+      "commandIndex": 60,
+      "displayName": "置旁注栏左像素长",
+      "summary": "设置旁注栏左边到文档的象素距离",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "像素长",
+          "type": "整数型",
+          "description": "像素长度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginLeft",
+      "commandIndex": 61,
+      "displayName": "取旁注栏左像素长",
+      "summary": "取旁注栏左边到文档的象素距离",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetMarginRight",
+      "commandIndex": 62,
+      "displayName": "置旁注栏右像素长",
+      "summary": "设置旁注栏右边到文档的象素距离",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "像素长",
+          "type": "整数型",
+          "description": "像素长度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetMarginRight",
+      "commandIndex": 63,
+      "displayName": "取旁注栏右像素长",
+      "summary": "取得旁注栏右边到文档的象素距离",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetFoldMarginColour",
+      "commandIndex": 64,
+      "displayName": "置折叠旁注栏主颜色",
+      "summary": "设置折叠旁注栏主颜色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "是否设置",
+          "type": "逻辑型",
+          "description": "是否设置折叠旁注栏主颜色",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetFoldMarginHiColour",
+      "commandIndex": 65,
+      "displayName": "置折叠旁注栏加亮区颜色",
+      "summary": "设置折叠旁注栏加亮区颜色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "是否设置",
+          "type": "逻辑型",
+          "description": "是否设置折叠旁注栏加亮区颜色",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StylereSetDefault",
+      "commandIndex": 66,
+      "displayName": "置默认风格",
+      "summary": "使用默认风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleClearAll",
+      "commandIndex": 67,
+      "displayName": "清除所有风格",
+      "summary": "清除所有风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetFont",
+      "commandIndex": 68,
+      "displayName": "置风格字体",
+      "summary": "设置指定风格的字体",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": "字体的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetSize",
+      "commandIndex": 69,
+      "displayName": "置风格字体大小",
+      "summary": "设置指定风格的字体大小",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型",
+          "description": "字体的大小",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetBold",
+      "commandIndex": 70,
+      "displayName": "置风格粗体",
+      "summary": "设置指定风格的文本是否为粗体",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "是否粗体",
+          "type": "逻辑型",
+          "description": "是否为粗体",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetItalic",
+      "commandIndex": 71,
+      "displayName": "置风格斜体",
+      "summary": "设置指定风格的文本是否为斜体",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "是否斜体",
+          "type": "逻辑型",
+          "description": "是否为斜体",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetUnderLine",
+      "commandIndex": 72,
+      "displayName": "置风格下划线",
+      "summary": "设置指定风格的文本是否带下划线",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "是否下划线",
+          "type": "逻辑型",
+          "description": "是否为下划线",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetFore",
+      "commandIndex": 73,
+      "displayName": "置风格前景色",
+      "summary": "设置指定风格的前景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetBack",
+      "commandIndex": 74,
+      "displayName": "置风格背景色",
+      "summary": "设置指定风格的背景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetEolFilled",
+      "commandIndex": 75,
+      "displayName": "置风格结束符填充",
+      "summary": "设置风格结束符填充",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "是否填充",
+          "type": "逻辑型",
+          "description": "是否在结尾处填充",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.StyleSetCharacterSet",
+      "commandIndex": 76,
+      "displayName": "置风格字符集",
+      "summary": "设置风格字符集",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "字节集编号",
+          "type": "整数型",
+          "description": "字节的集编号",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetColumn",
+      "commandIndex": 77,
+      "displayName": "取位置所在列",
+      "summary": "取得指定位置所在的列，如果位置超出文档长，则返回文档最后所在列",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "指定位置",
+          "type": "整数型",
+          "description": "指定的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.textwidth",
+      "commandIndex": 78,
+      "displayName": "取文本宽度",
+      "summary": "取得取文本宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "风格号",
+          "type": "整数型",
+          "description": "指定风格号，风格号范围从0-127，其中32-39系统保留为“风格_*”常量使用",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "任意文本",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.textheight",
+      "commandIndex": 79,
+      "displayName": "取文本高度",
+      "summary": "取得取文本高度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetLexer",
+      "commandIndex": 80,
+      "displayName": "置词法分析器",
+      "summary": "设置词法分析器，词法分析器为“词法分析器_*”常量，设置词法分析器后系统会对输入的文本进行语法加亮的处理",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "分析器编号",
+          "type": "整数型",
+          "description": "分析器的编号",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetLexer",
+      "commandIndex": 81,
+      "displayName": "取词法分析器",
+      "summary": "取得当前使用的词法分析器",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetKeyWords",
+      "commandIndex": 82,
+      "displayName": "置关键字",
+      "summary": "设置指定的关键字用于词法处理，经过系统处理后这些关键字会使用指定的风格加亮",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "关键字序号",
+          "type": "整数型",
+          "description": "关键字的序号",
+          "optional": false
+        },
+        {
+          "name": "关键字列表",
+          "type": "文本型",
+          "description": "关键字的列表",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetEndStyled",
+      "commandIndex": 83,
+      "displayName": "取结束风格位置",
+      "summary": "取得结束风格处理的位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.StartStyling",
+      "commandIndex": 84,
+      "displayName": "开始风格",
+      "summary": "开始进行风格处理",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "指定位置",
+          "optional": false
+        },
+        {
+          "name": "掩码",
+          "type": "整数型",
+          "description": "掩码。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetStyling",
+      "commandIndex": 85,
+      "displayName": "置文本风格",
+      "summary": "设置文本风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "长度",
+          "type": "整数型",
+          "description": "文本长度",
+          "optional": false
+        },
+        {
+          "name": "风格",
+          "type": "字节型",
+          "description": "风格。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetStylingEx",
+      "commandIndex": 86,
+      "displayName": "置扩展风格文本",
+      "summary": "设置扩展风格文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "长度",
+          "type": "整数型",
+          "description": "指定长度",
+          "optional": false
+        },
+        {
+          "name": "风格数组",
+          "type": "字节型",
+          "description": "风格数组。",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetLineState",
+      "commandIndex": 87,
+      "displayName": "置行状态",
+      "summary": "设置行状态",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "整数型",
+          "description": "行上所附加的值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetLineState",
+      "commandIndex": 88,
+      "displayName": "取行状态",
+      "summary": "取得行状态",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetMaxLineState",
+      "commandIndex": 89,
+      "displayName": "取行状态总数",
+      "summary": "取得行状态总数",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetTabWidth",
+      "commandIndex": 90,
+      "displayName": "置TAB宽度",
+      "summary": "设置TAB键的宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "TAB宽度",
+          "type": "整数型",
+          "description": "指定TAB宽度。宽度必须大于0。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetTabWidth",
+      "commandIndex": 91,
+      "displayName": "取TAB宽度",
+      "summary": "取得TAB键的宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetUseTabs",
+      "commandIndex": 92,
+      "displayName": "置TAB类型",
+      "summary": "设置TAB键的类型，为假时所有的TAB与缩进使用空格填充，默认为真",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "使用TAB",
+          "type": "逻辑型",
+          "description": "使用TAB键",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetUseTabs",
+      "commandIndex": 93,
+      "displayName": "取TAB类型",
+      "summary": "取得TAB键的类型",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetIndent",
+      "commandIndex": 94,
+      "displayName": "置缩进",
+      "summary": "设置缩进宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "缩进宽度",
+          "type": "整数型",
+          "description": "缩进的宽度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetIndent",
+      "commandIndex": 95,
+      "displayName": "取缩进",
+      "summary": "取得缩进宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetTabIndents",
+      "commandIndex": 96,
+      "displayName": "置TAB缩进",
+      "summary": "设置是否使用TAB缩进",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "是否使用TAB缩进",
+          "type": "逻辑型",
+          "description": "是否使用TAB缩进。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetTabIndents",
+      "commandIndex": 97,
+      "displayName": "取TAB缩进",
+      "summary": "取得是否使用TAB缩进",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetBackSpaceUnIndents",
+      "commandIndex": 98,
+      "displayName": "置退格去缩进",
+      "summary": "设置是否按退格键时去掉完整缩进，为真是设置，为假则按TAB键处理",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "使用缩进",
+          "type": "逻辑型",
+          "description": "使用缩进。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetBackSpaceUnIndents",
+      "commandIndex": 99,
+      "displayName": "取退格去缩进",
+      "summary": "取得是否按退格键时去掉完整缩进",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetLineIndentation",
+      "commandIndex": 100,
+      "displayName": "置行缩进",
+      "summary": "设置指定行缩进",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "缩进",
+          "type": "整数型",
+          "description": "缩进。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetLineIndentation",
+      "commandIndex": 101,
+      "displayName": "取行缩进",
+      "summary": "取得指定行缩进",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetLineIndentPosition",
+      "commandIndex": 102,
+      "displayName": "取行缩进位置",
+      "summary": "取得指定行缩进的结束位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.BraceHighlight",
+      "commandIndex": 103,
+      "displayName": "匹配括号加亮",
+      "summary": "对一对匹配的括号进行加亮处理，使用“#代码编辑框常量.风格_匹配括号”风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "开始的位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "结束的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.BraceBadlight",
+      "commandIndex": 104,
+      "displayName": "不匹配括号加亮",
+      "summary": "对不匹配的括号进行加亮处理，使用“#代码编辑框常量.风格_不匹配括号”风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "指定位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.BraceMatch",
+      "commandIndex": 105,
+      "displayName": "查找匹配括号",
+      "summary": "根据给定的括号开始位置查找它所对应的括号的结束的位置，支持括号类型为“(, [, {, <”",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "开始的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetHighlightGuide",
+      "commandIndex": 106,
+      "displayName": "置高亮向导",
+      "summary": "当选种匹配括号时，使用本命令可以使括号之间的缩进向导高亮显示，使用“#代码编辑框常量.风格_匹配括号”风格。设置0为取消高亮",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetHighlightGuide",
+      "commandIndex": 107,
+      "displayName": "取高亮向导",
+      "summary": "取高亮向导",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerDefine",
+      "commandIndex": 108,
+      "displayName": "定义标志",
+      "summary": "系统内部设有32个标记槽，标志号范围0-31，其中25-31保留给了“折叠状态_*”常量用做折叠标志。其他的可以自行定不同的标志，范围为“标志样式_*”常量",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "标志号。",
+          "optional": false
+        },
+        {
+          "name": "标志类型",
+          "type": "整数型",
+          "description": "标志类型。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerDefinePixmap",
+      "commandIndex": 109,
+      "displayName": "定义Pixmap标志",
+      "summary": "定义Pixmap标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "标志号。",
+          "optional": false
+        },
+        {
+          "name": "XPM",
+          "type": "字节集",
+          "description": "XPM。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerSetFore",
+      "commandIndex": 110,
+      "displayName": "置标志前景色",
+      "summary": "设置指定标志号的前景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "指定标志号",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerSetBack",
+      "commandIndex": 111,
+      "displayName": "置标志背景色",
+      "summary": "设置指定标志号的背景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "指定标志号",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerAdd",
+      "commandIndex": 112,
+      "displayName": "增加标志",
+      "summary": "在指定位置增加指定标志号的标志。成功返回增加的标志，失败返回-1。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "指定标志号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerDelete",
+      "commandIndex": 113,
+      "displayName": "删除标志",
+      "summary": "删除指定行的指定标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "指定标志号",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerDeleteAll",
+      "commandIndex": 114,
+      "displayName": "删除所有标志",
+      "summary": "删除所有指定标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "标志号",
+          "type": "整数型",
+          "description": "指定标志号",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.MarkerGet",
+      "commandIndex": 115,
+      "displayName": "取标志",
+      "summary": "取得指定行的标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerNext",
+      "commandIndex": 116,
+      "displayName": "下一个标志",
+      "summary": "取得下一个标志的行号",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "标志掩码",
+          "type": "整数型",
+          "description": "标志掩码。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerPrevious",
+      "commandIndex": 117,
+      "displayName": "上一个标志",
+      "summary": "取得上一个标志的行号",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定行号",
+          "optional": false
+        },
+        {
+          "name": "标志掩码",
+          "type": "整数型",
+          "description": "标志掩码。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerLineFromHandle",
+      "commandIndex": 118,
+      "displayName": "取指定标志行",
+      "summary": "根据句柄取得指定标志行，句柄为“增加标志”命令的返回值",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "句柄",
+          "type": "整数型",
+          "description": "句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.MarkerDeleteHandle",
+      "commandIndex": 119,
+      "displayName": "删除标志句柄",
+      "summary": "删除指定句柄的标志，句柄为“增加标志”命令的返回值",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "句柄",
+          "type": "整数型",
+          "description": "句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.IndicSetStyle",
+      "commandIndex": 120,
+      "displayName": "置指示器风格",
+      "summary": "风格数据中有3位用来表示指示器风格，即指示器有7个槽，指示器号范围0-6。本命令可以指定指示器号所对应的指示器风格类型。指示器风格类型为“指示器风格_*”",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "指示器号",
+          "type": "整数型",
+          "description": "指示器号。",
+          "optional": false
+        },
+        {
+          "name": "指示器风格",
+          "type": "整数型",
+          "description": "指示器的风格",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.IndicGetStyle",
+      "commandIndex": 121,
+      "displayName": "取指示器风格",
+      "summary": "取得指示器的风格",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "指示器号",
+          "type": "整数型",
+          "description": "指示器号。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.IndicSetFore",
+      "commandIndex": 122,
+      "displayName": "置指示器前景色",
+      "summary": "设置指定指示器的前景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "指示器号",
+          "type": "整数型",
+          "description": "指示器号。",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.IndicGetFore",
+      "commandIndex": 123,
+      "displayName": "取指示器前景色",
+      "summary": "取得指定指示器的前景色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "指示器号",
+          "type": "整数型",
+          "description": "指示器号。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.UsePopup",
+      "commandIndex": 124,
+      "displayName": "右键菜单",
+      "summary": "是否允许弹出右键菜单",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "右键菜单",
+          "type": "逻辑型",
+          "description": "是否使用右键菜单",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetDocPointer",
+      "commandIndex": 125,
+      "displayName": "取文档指针",
+      "summary": "取当前文档的文档指针",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetDocPointer",
+      "commandIndex": 126,
+      "displayName": "置文档指针",
+      "summary": "设置当前文档的文档指针，原有文档的引用记数会被减1，新置入的文档的引用记数会被加1，注意：当文档的引用记数为0时文档资源会被释放，如果文档指针设置错误容易导致内存访问异常",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文档指针",
+          "type": "整数型",
+          "description": "文档指针。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CreateDocument",
+      "commandIndex": 127,
+      "displayName": "创建文档",
+      "summary": "创建一个新文档，返回文档指针，并且文档的引用记数加1",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.AddrefDocument",
+      "commandIndex": 128,
+      "displayName": "增加文档引用",
+      "summary": "增加文档的引用记数，返回增加后的引用记数",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文档指针",
+          "type": "整数型",
+          "description": "文档指针。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.ReleaseDocument",
+      "commandIndex": 129,
+      "displayName": "释放文档引用",
+      "summary": "释放文档的引用记数，返回释放后的引用记数，注意：当文档的引用记数为0时文档资源会被释放",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文档指针",
+          "type": "整数型",
+          "description": "文档指针。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.AutocShow",
+      "commandIndex": 130,
+      "displayName": "显示自动完成",
+      "summary": "显示自动完成列表框",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "已输长度",
+          "type": "整数型",
+          "description": "本参数用来作为已经输入的关键字长度。这个关键字可以用来进行自动选择。如果为0则不自动选择符合文本",
+          "optional": false
+        },
+        {
+          "name": "列表",
+          "type": "文本型",
+          "description": "列表。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocCancel",
+      "commandIndex": 131,
+      "displayName": "取消自动完成",
+      "summary": "取消自动完成列",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocActive",
+      "commandIndex": 132,
+      "displayName": "自动完成活动",
+      "summary": "检验自动完成是否活动，活动返回真，不活动返回假",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.AutocPosstart",
+      "commandIndex": 133,
+      "displayName": "自动完成起点",
+      "summary": "返回列表显示时文档光标当时的位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.AutocComplete",
+      "commandIndex": 134,
+      "displayName": "自动完成",
+      "summary": "将文本自动添入文档中，与按下TAB键的效果相同",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocStops",
+      "commandIndex": 135,
+      "displayName": "自动完成停止",
+      "summary": "设置停止字符列表，当遇到这些字符时，自动完成将被取消，开始编辑时这个列表是空的",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "列表",
+          "type": "文本型",
+          "description": "列表。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetSeparator",
+      "commandIndex": 136,
+      "displayName": "置自动完成分隔符",
+      "summary": "设置自动完成分隔符，用来分割“显示自动完成”命令中设置的字符列表",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "分隔字符",
+          "type": "文本型",
+          "description": "指定分隔字符",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetSeparator",
+      "commandIndex": 137,
+      "displayName": "取自动完成分隔符",
+      "summary": "取得自动完成分隔符",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSelect",
+      "commandIndex": 138,
+      "displayName": "自动完成选择",
+      "summary": "在自动完成列表中匹配指定的文本，默认情况区分大小写的，可以使用“取自动完成当前项”命令取回选择的项",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "选择文本",
+          "type": "文本型",
+          "description": "指定选择文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetCurrent",
+      "commandIndex": 139,
+      "displayName": "取自动完成当前项",
+      "summary": "取得自动完成当前项",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetCancelAtStart",
+      "commandIndex": 140,
+      "displayName": "置在开始时取消自动完成",
+      "summary": "设置在文档光标等于自动完成列表显示时的位置相等时，是否取消自动完成列表，为真则取消，为假则不取消，默认为真",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "是否删除",
+          "type": "逻辑型",
+          "description": "是否删除。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetCancelAtStart",
+      "commandIndex": 141,
+      "displayName": "取在开始时取消自动完成",
+      "summary": "取得是否在开始时取消自动完成",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetFillups",
+      "commandIndex": 142,
+      "displayName": "置自动完成填充字符",
+      "summary": "如果在自动完成列表显示时输入了填充字符，当前被选择的文本将被增加到文档中，并且填充字符也被增加进文档中。一些通用的填充字符是“(”，“[”，“.”。根据语言的不同还有一些其它的字符可以作为填充字符。默认情况下不设置填充字符",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "列表",
+          "type": "文本型",
+          "description": "指定列表",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetChooseSingle",
+      "commandIndex": 143,
+      "displayName": "置自动完成单选",
+      "summary": "如果本命令设置为真时，自动完成列表框中只有一个选项，系统将自动把这个选项中的文本增加到文档中，同时列表框被隐藏。默认情况下即使只有一条选项也不隐藏自动完成列表框",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "单一选定",
+          "type": "逻辑型",
+          "description": "是否单一选定",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetChooseSingle",
+      "commandIndex": 144,
+      "displayName": "取自动完成单选",
+      "summary": "取得自动完成单选",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetIgnoreCase",
+      "commandIndex": 145,
+      "displayName": "置自动完成区分大小写",
+      "summary": "本命令用来设置是否区分大小写。默认情况下，输入文本与自动完成列表框中的文本成员匹配时是区分大小写的",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "忽略大小写",
+          "type": "逻辑型",
+          "description": "是否忽略大小写",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetIgnoreCase",
+      "commandIndex": 146,
+      "displayName": "取自动完成区分大小写",
+      "summary": "取得自动完成是否区分大小写",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetAutoHide",
+      "commandIndex": 147,
+      "displayName": "置自动完成隐藏",
+      "summary": "设置是否隐藏，默认情况下，如果用户输入的文本不能与列表中的文本匹配，列表会被隐藏。如果不想隐藏而是继续显示，可以通过使用本命令并把参数设为假来实现",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "自动隐藏",
+          "type": "逻辑型",
+          "description": "是否自动隐藏",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetAutoHide",
+      "commandIndex": 148,
+      "displayName": "取自动完成隐藏",
+      "summary": "取得自动完成隐藏",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetMaxHeight",
+      "commandIndex": 149,
+      "displayName": "置自动完成最大行数",
+      "summary": "本命令用来设置自动完成列表框中最多显示的行数，如果多出最大行数则显示一个滚动条，默认为5",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "最大高度",
+          "type": "整数型",
+          "description": "最大高度。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetMaxHeight",
+      "commandIndex": 150,
+      "displayName": "取自动完成最大行数",
+      "summary": "取得自动完成最大行数",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.AutocSetMaxWidth",
+      "commandIndex": 151,
+      "displayName": "置自动完成最大宽度",
+      "summary": "设置自动完成列表中每行显示的最大宽度，为0时系统将计算一个合适的宽度，默认为0",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "最大宽度",
+          "type": "整数型",
+          "description": "最大宽度。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.AutocGetMaxWidth",
+      "commandIndex": 152,
+      "displayName": "取自动完成最大宽度",
+      "summary": "取得自动完成最大宽度",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.UserListShow",
+      "commandIndex": 153,
+      "displayName": "显示用户列表",
+      "summary": "本命令用来显示用户自定义列表，“列表类型”参数会在“用户列表被选择”事件中通过“列表类型”参数传回给用户。用户可以根据此类型区分不同的列表，从而实现不同的列表。用户定义列表与自动完成列表的内部结构是一样的，所以你可以使用自动完成列表相关的命令来控制用户列表。不同在于：1 “置自动完成单选”命令无效。2 用户选择某项后将触发“用户列表被选择”消息。注意：如果设置了“填充字符”或“停止字符”，那么它们还是有效的",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "列表类型",
+          "type": "整数型",
+          "description": "列表类型。",
+          "optional": false
+        },
+        {
+          "name": "列表",
+          "type": "文本型",
+          "description": "列表。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipShow",
+      "commandIndex": 154,
+      "displayName": "显示提示块",
+      "summary": "显示提示块，如果已经有一个显示的提示块则本次调用无效果。开始位置指定了在文档中指定字符位置显示提示块。提示块是一个在用户输入函数名后用来提示函数参数的小窗口，它与自动完成列表是有冲突的，它们之间只有一个可视活动状态即只能有一个是可见的。如果提示块被显示出来自动完成列表将隐藏，如果显示一个自动完成列表框，显示的提示块同样将隐藏",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "指定开始位置，即在第几个字符的下面显示提示块。",
+          "optional": false
+        },
+        {
+          "name": "提示文本",
+          "type": "文本型",
+          "description": "指定提示文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipCancel",
+      "commandIndex": 155,
+      "displayName": "取消提示块",
+      "summary": "隐藏显示的提示块",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipActive",
+      "commandIndex": 156,
+      "displayName": "提示块活动",
+      "summary": "返回提示块是否为活动状态，返回真表示获得，返回假表示不活动",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.CallTipPosStart",
+      "commandIndex": 157,
+      "displayName": "提示块开始位置",
+      "summary": "返回提示块窗口的开始位置。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.CallTipSetHlt",
+      "commandIndex": 158,
+      "displayName": "提示块高亮",
+      "summary": "在提示块中指定区域内的文本被高亮显示，指定的区域从0开始",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "指定开始位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "指定结束位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipSetBack",
+      "commandIndex": 159,
+      "displayName": "提示块背景色",
+      "summary": "设置提示块背景色，默认为白色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipSetFore",
+      "commandIndex": 160,
+      "displayName": "提示块前景色",
+      "summary": "设置提示块前景色，即文本颜色，默认为灰色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.CallTipSetForeHlt",
+      "commandIndex": 161,
+      "displayName": "提示块高亮色",
+      "summary": "设置提示块高亮文本色，即被选择文本的颜色，默认为深蓝色",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.VisibleFromDocLine",
+      "commandIndex": 162,
+      "displayName": "取可视线",
+      "summary": "如果没有折叠线，返回“文档线”，否则返回可视线，（可视线从0开始）如果“文档线”超出文档范围，则返回-1",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "文档行",
+          "type": "整数型",
+          "description": "文档行。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.DocLineFromVisible",
+      "commandIndex": 163,
+      "displayName": "取文档线",
+      "summary": "返回可视线所对应的文档线，如果可视线小于等于0，返回0。否则返回文档线",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "显示行",
+          "type": "整数型",
+          "description": "显示行。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.ShowLines",
+      "commandIndex": 164,
+      "displayName": "显示线",
+      "summary": "显示指定范围的线，本命令引起重画，本消息不影响折叠行层次及标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始行",
+          "type": "整数型",
+          "description": "开始行。",
+          "optional": false
+        },
+        {
+          "name": "结束行",
+          "type": "整数型",
+          "description": "结束行。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.HideLines",
+      "commandIndex": 165,
+      "displayName": "隐藏线",
+      "summary": "隐藏指定范围的线，本命令引起重画，本消息不影响折叠行层次及标志，第一行不能隐藏",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始行",
+          "type": "整数型",
+          "description": "开始行。",
+          "optional": false
+        },
+        {
+          "name": "结束行",
+          "type": "整数型",
+          "description": "结束行。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetLineVisible",
+      "commandIndex": 166,
+      "displayName": "行是否可视",
+      "summary": "如果指定行可视返回真，隐藏返回假，本消息不影响折叠行层次及标志",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.SetFoldLevel",
+      "commandIndex": 167,
+      "displayName": "置折叠层",
+      "summary": "置折叠层。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        },
+        {
+          "name": "层号",
+          "type": "整数型",
+          "description": "层号。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetFoldLevel",
+      "commandIndex": 168,
+      "displayName": "取折叠层",
+      "summary": "取折叠层。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetFoldFlags",
+      "commandIndex": 169,
+      "displayName": "置折叠标志",
+      "summary": "置折叠标志。折叠标志控制了当设置折叠属性为1，并且当前词法分析器支持折叠时正文中折叠线的显示类型。1 当折叠展开时，画出折叠框架。2 当折叠展开时，在折叠处上方画折叠线。4 当折叠收缩时，在折叠处上方画折叠线。8 当折叠展开时，在折叠处下方画折叠线。16 当折叠收缩时，在折叠处下方画折叠线。64 在旁注栏显示16进制的折叠层号。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "标志",
+          "type": "整数型",
+          "description": "标志。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetLastChild",
+      "commandIndex": 170,
+      "displayName": "取最后子行",
+      "summary": "取最后子行。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        },
+        {
+          "name": "层号",
+          "type": "整数型",
+          "description": "层号。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetFoldParent",
+      "commandIndex": 171,
+      "displayName": "取父行",
+      "summary": "取父行。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetFoldExpanded",
+      "commandIndex": 172,
+      "displayName": "置折叠扩展",
+      "summary": "置折叠扩展。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        },
+        {
+          "name": "是否展开",
+          "type": "逻辑型",
+          "description": "是否展开。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetFoldExpanded",
+      "commandIndex": 173,
+      "displayName": "取折叠扩展",
+      "summary": "取折叠扩展。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "codestyleedit.EnsureVisible",
+      "commandIndex": 174,
+      "displayName": "确保可见",
+      "summary": "确保可见。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.Colourise",
+      "commandIndex": 175,
+      "displayName": "着色",
+      "summary": "对“开始位置”到“结束位置”内的文本调用当前设置的词法分析器进行着色，如果结束位置为-1则从“开始位置”到全文结束位置。如果设置了缩进属性，即：使用“置属性”把“fold”设置为1，并且缩进层次也已经设置，则会使用缩进功能，本命令将引发重画",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "开始位置",
+          "type": "整数型",
+          "description": "指定开始位置",
+          "optional": false
+        },
+        {
+          "name": "结束位置",
+          "type": "整数型",
+          "description": "指定结束位置",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.SetProperty",
+      "commandIndex": 176,
+      "displayName": "置属性",
+      "summary": "本命令可以用于和“词法分析器”通信，它本质上是一个散列，即一个键名对应一个键值。比如：使用“fold”键名来控制缩进，当键值为1时，开启缩进功能",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "键名",
+          "type": "文本型",
+          "description": "散列的键名",
+          "optional": false
+        },
+        {
+          "name": "键值",
+          "type": "文本型",
+          "description": "散列的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "codestyleedit.GetProperty",
+      "commandIndex": 177,
+      "displayName": "取属性",
+      "summary": "取指定键名的键值，如果不存在返回空文本",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "键名",
+          "type": "文本型",
+          "description": "散列的键名",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.ToggLeFold",
+      "commandIndex": 178,
+      "displayName": "行折叠",
+      "summary": "对指定行进行折叠操作，如果为折叠状态则转换到展开状态，如果为展开状态则转换到折叠状态",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "指定的行号",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "codestyleedit.GetSCWindowHwnd",
+      "commandIndex": 179,
+      "displayName": "取SC窗口句柄",
+      "summary": "因为Scintilla窗口有一个与它大小完全一样的父窗口，使用“取窗口句柄”命令取出来的是SC窗口的父窗口的句柄，而本命令可以取出SC窗口的句柄",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.UTF8PosToBytePos",
+      "commandIndex": 180,
+      "displayName": "UTF8位置到字节位置",
+      "summary": "Scintilla内部对数据的存储采用了UTF8编码格式英文字母数字占用1个字节，中文占用3个字节。并且它本身提供的涉及位置的API所使用的位置单位都是字节，所以这就对处理中文（以及其它亚洲国家的语言，比如日文，韩文等）造成了很多不便。本命令的功能就是处理UTF8位置转换到字节位置。当需要对多语言混合的数据进行定位时，可以把它们的位置单位看成UFT8，然后使用本命令转换为字节单位，接下来就可以使用其它命令进行处理了。位置从0开始，如果位置超出数据长度返回0",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "UTF8位置",
+          "type": "整数型",
+          "description": "以UTF8作为单位长度的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.BytePosToUTF8Pos",
+      "commandIndex": 181,
+      "displayName": "字节位置到UTF8位置",
+      "summary": "把字节位置转换为UTF8位置既无论是中文还是英文位置单位都是1，详细信息见上",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "字节位置",
+          "type": "整数型",
+          "description": "以字节作为单位长度的位置",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.GetUTF8Len",
+      "commandIndex": 182,
+      "displayName": "取UTF8字符串字节长度",
+      "summary": "把SBCS及DBCS转换到UTF8编码格式并返回它的字节长度，本命令一般用在“处理新字符”事件中确定输入字符的开始位置",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "字符串",
+          "type": "文本型",
+          "description": "SBCS及DBCS字符串",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "codestyleedit.SetLineUnderline",
+      "commandIndex": 183,
+      "displayName": "置行底线",
+      "summary": "设置行底线的线型和颜色。所谓“行底线”，即每行文本最底部的那条水平线。",
+      "category": "代码编辑框",
+      "ownerTypeName": "代码编辑框",
+      "params": [
+        {
+          "name": "线型",
+          "type": "整数型",
+          "description": "0：无；1：实线；",
+          "optional": false
+        },
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

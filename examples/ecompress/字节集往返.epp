@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=字节集往返
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|字节集往返.eyc|0

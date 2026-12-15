@@ -1,0 +1,804 @@
+{
+  "contractVersion": "1.0",
+  "library": "eword2000",
+  "libraryDisplayName": "WORD2000支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "eword2000.Create",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "创建Word程序对象，本对象原有内容将被释放。成功返回真，否则返回假。注意：在本支持库的任何操作前，必须要先使用本方法创建",
+      "category": "Word程序",
+      "ownerTypeName": "Word程序",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.Release",
+      "commandIndex": 1,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"创建\"方法。",
+      "category": "Word程序",
+      "ownerTypeName": "Word程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.GetApp",
+      "commandIndex": 2,
+      "displayName": "取程序对象",
+      "summary": "获取Word提供的Application对象，与3.7版的\"对象\"兼容",
+      "category": "Word程序",
+      "ownerTypeName": "Word程序",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eword2000.Quit",
+      "commandIndex": 3,
+      "displayName": "退出",
+      "summary": "退出 Word",
+      "category": "Word程序",
+      "ownerTypeName": "Word程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.ActivateWindow",
+      "commandIndex": 4,
+      "displayName": "激活窗口",
+      "summary": "激活Word程序的窗口",
+      "category": "Word程序",
+      "ownerTypeName": "Word程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.SetWordApp",
+      "commandIndex": 5,
+      "displayName": "置程序",
+      "summary": "设置Word程序，成功返回真，失败返回假，注意：在使用本对象的任何方法及属性前必须先使用本方法",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "对象名",
+          "type": "Word程序",
+          "description": "本参数提供要设置的Word程序对象",
+          "optional": false
+        },
+        {
+          "name": "是否添加文档",
+          "type": "逻辑型",
+          "description": "是否自动添加新的文档",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.Release_6",
+      "commandIndex": 6,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"置程序\"方法。",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.RunMacro",
+      "commandIndex": 7,
+      "displayName": "运行宏",
+      "summary": "运行Word中的宏(Macro),注意：你所提供的参数的数据类型必须与宏中的一致，且该宏必须在Word文档中存在",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "宏名",
+          "type": "文本型",
+          "description": "宏的名称，必须是文本型，且该宏必须在Word文档中存在",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.GetDocuments",
+      "commandIndex": 8,
+      "displayName": "取文档集对象",
+      "summary": "获取Word提供的Documents对象，与3.7版的\"对象\"兼容",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eword2000.GetDocument",
+      "commandIndex": 9,
+      "displayName": "取文档对象",
+      "summary": "获取Word提供的Document对象，与3.7版的\"对象\"兼容",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eword2000.GetSelection",
+      "commandIndex": 10,
+      "displayName": "取选择区对象",
+      "summary": "获取Word提供的Selection对象，与3.7版的\"对象\"兼容",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eword2000.Add",
+      "commandIndex": 11,
+      "displayName": "添加文档",
+      "summary": "向已打开文档的集合中添加一篇新的空白文档，成功返回真，失败返回假",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.Open",
+      "commandIndex": 12,
+      "displayName": "打开",
+      "summary": "打开指定的Word文档，成功返回真，失败返回假",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要打开的Word文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.SaveAs",
+      "commandIndex": 13,
+      "displayName": "保存",
+      "summary": "用一个新的文件名及默认格式来保存指定文档",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要保存的Word文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.PrintPreview",
+      "commandIndex": 14,
+      "displayName": "打印预览",
+      "summary": "在打印预览和视图方式之间进行切换",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.ClosePrintPreview",
+      "commandIndex": 15,
+      "displayName": "关闭打印预览",
+      "summary": "将指定文档从打印预览状态切换回在此之前的视图方式。如果指定文档未处于打印预览状态，将导致一个错误",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.PrintOut",
+      "commandIndex": 16,
+      "displayName": "打印",
+      "summary": "可用此方法打印全部或部分指定文档。此方法的参数与“文件”菜单中“打印”对话框中的选项相对应",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "运行宏",
+          "type": "逻辑型",
+          "description": "如果此参数为真，则 Microsoft Word 在打印文档的同时继续运行宏",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "文件追加",
+          "type": "逻辑型",
+          "description": "如果该参数为真，则将指定文档添至由输出文件参数所指定的文件中。如果为假，则覆盖输出文件所指定文件的内容",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "页面范围",
+          "type": "整数型",
+          "description": "页面范围。可为下列WdPrintOutRange常量之一：0、#打印全部文档；1、#打印选择区域；2、#打印当前页；3、#指定范围打印；4、#打印多页行列；",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "输出文件名",
+          "type": "文本型",
+          "description": "如果打印到文件的值为真，则用此参数指定输出文件的路径及文件名",
+          "optional": true
+        },
+        {
+          "name": "起始页",
+          "type": "文本型",
+          "description": "当页面范围参数被设置为3、#指定范围打印时，用此参数指定起始页码",
+          "optional": true
+        },
+        {
+          "name": "结束页",
+          "type": "文本型",
+          "description": "当页面范围参数被设置为3、#指定范围打印时，用此参数指定结束页码",
+          "optional": true
+        },
+        {
+          "name": "打印项目",
+          "type": "整数型",
+          "description": "指定要打印的项目。可为下列WdPrintOutItem常量之一：0、#文档内容；1、#文档属性；2、#批注；3、#样式；4、#自动图文集词条；5、#按键指定方案；6、#包裹；",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "打印份数",
+          "type": "整数型",
+          "description": "要打印的份数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "打印页码",
+          "type": "文本型",
+          "description": "要打印的页码和页码范围，以逗号分隔各项。例如，“2, 6-10”表示打印第 2 页和第 6 至 10 页。",
+          "optional": false
+        },
+        {
+          "name": "页面类型",
+          "type": "整数型",
+          "description": "要打印的页面类型。可为下列WdPrintOutPages常量之一：0、#所有页；1、#只有奇数页；2、#只有偶数页；",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "打印到文件",
+          "type": "逻辑型",
+          "description": "如该参数值为真，则将打印指令发送到文件。请确保由输出文件参数指定了文件名",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "副本",
+          "type": "逻辑型",
+          "description": "在打印文档的多份副本时，若此参数为真，则打印完一份副本之后再打印下一份副本",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "水平页数",
+          "type": "整数型",
+          "description": "在一页纸中水平放置的页数。可以是 1、2、3 或 4。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "垂直页数",
+          "type": "整数型",
+          "description": "Word 在一页纸中垂直放置的页数。可以是 1、2、3 或 4。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "缩放宽度",
+          "type": "整数型",
+          "description": "指定 Word 将待打印页面缩放到的宽度，以缇为单位（20 缇 = 1 磅；72 磅 = 1 英寸）",
+          "optional": false
+        },
+        {
+          "name": "缩放高度",
+          "type": "整数型",
+          "description": "指定 Word 将待打印页面缩放到的高度，以缇为单位（20 缇 = 1 磅；72 磅 = 1 英寸）",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.ActivateDoc",
+      "commandIndex": 17,
+      "displayName": "激活文档",
+      "summary": "激活文档对象",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.KeyboardInput",
+      "commandIndex": 18,
+      "displayName": "输入文本",
+      "summary": "插入指定的文本，或者输入键盘命令",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "输入类型",
+          "type": "整数型",
+          "description": "输入的类型，为以下常量值之一：0、输入字符(后面的文本参数起作用)；1、输入回车；2、输入BackSpace",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "输入内容",
+          "type": "文本型",
+          "description": "如果输入类型等于0，那本参数为实际输入的文本内容",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.SelectAll",
+      "commandIndex": 19,
+      "displayName": "全选",
+      "summary": "选定文档里全部内容",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.GoTo",
+      "commandIndex": 20,
+      "displayName": "转到",
+      "summary": "转到文档中的某一位置",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "项目类型",
+          "type": "整数型",
+          "description": "区域或所选内容将移至的项的类型。可以取下列 WdGoToItem(参阅Word开发文档) 常量之一：-1、#标签；0、#段落；1、#页面；2、#表格；3、#线；4、#脚注；5、#尾注；6、#注解；7、#域；8、#图形；9、#对象；10、#等式；11、#标题；12、#百分比；13、#拼写错误；14、#语法错误；15、#阅读错误；",
+          "optional": false
+        },
+        {
+          "name": "项目位置",
+          "type": "整数型",
+          "description": "区域或所选内容要移至的项。可以取下列 WdGoToDirection(参阅Word开发文档) 常量之一：1、#首；-1、#尾；2、#下一个；2、#关联；3、#上一个；1、#绝对位置；",
+          "optional": false
+        },
+        {
+          "name": "项数",
+          "type": "整数型",
+          "description": "文档中的项数",
+          "optional": false
+        },
+        {
+          "name": "项名称",
+          "type": "文本型",
+          "description": "如果 \"项目类型\" 参数是 标签、注解、域 或 对象，则本参数指定名称",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.MoveLeft",
+      "commandIndex": 21,
+      "displayName": "左移",
+      "summary": "将所选内容向左移动",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "度量单位",
+          "type": "整数型",
+          "description": "移动所选内容的距离的度量单位，使用枚举常量\"度量单位\"，注意：只有以下常量可用于此参数,\"单元\",\"字符\",\"词\",\"句子\"",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "单位数",
+          "type": "整数型",
+          "description": "所选内容移动距离的单位数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "延伸",
+          "type": "整数型",
+          "description": "可以是 0、#移动 或 1、#延伸。如果是 0，则所选内容折叠到结束位置，并向左移动。如果是 1，则所选内容向左扩展",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.MoveRight",
+      "commandIndex": 22,
+      "displayName": "右移",
+      "summary": "将所选内容向右移动",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "度量单位",
+          "type": "整数型",
+          "description": "移动所选内容的距离的度量单位,使用枚举常量\"度量单位\"，注意：只有以下常量可用于此参数,\"单元\",\"字符\",\"词\",\"句子\"",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "单位数",
+          "type": "整数型",
+          "description": "所选内容移动距离的单位数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "延伸",
+          "type": "整数型",
+          "description": "可以是 0、#移动 或 1、#延伸。如果是 0，则所选内容折叠到结束位置，并向右移动。如果是 1，则所选内容向右扩展",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.MoveUp",
+      "commandIndex": 23,
+      "displayName": "上移",
+      "summary": "将所选内容向上移动",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "度量单位",
+          "type": "整数型",
+          "description": "移动所选内容的距离的度量单位，使用枚举常量\"度量单位\"，注意：只有以下常量可用于此参数,\"线\",\"段落\",\"屏幕窗口\",\"屏幕\"",
+          "optional": true,
+          "defaultValue": "5"
+        },
+        {
+          "name": "单位数",
+          "type": "整数型",
+          "description": "所选内容移动距离的单位数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "延伸",
+          "type": "整数型",
+          "description": "可以是 0、#移动 或 1、#延伸。如果是 0，则所选内容折叠到结束位置，并向上移动。如果是 1，则所选内容向上扩展",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.MoveDown",
+      "commandIndex": 24,
+      "displayName": "下移",
+      "summary": "将所选内容向下移动",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [
+        {
+          "name": "度量单位",
+          "type": "整数型",
+          "description": "移动所选内容的距离的度量单位，使用枚举常量\"度量单位\"，注意：只有以下常量可用于此参数,\"线\",\"段落\",\"屏幕窗口\",\"屏幕\"",
+          "optional": true,
+          "defaultValue": "5"
+        },
+        {
+          "name": "单位数",
+          "type": "整数型",
+          "description": "所选内容移动距离的单位数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "延伸",
+          "type": "整数型",
+          "description": "可以是 0、#移动 或 1、#延伸。如果是 0，则所选内容折叠到结束位置，并向下移动。如果是 1，则所选内容向下扩展",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.SetWordDocument",
+      "commandIndex": 25,
+      "displayName": "置文档",
+      "summary": "设置Word文档，成功返回真，失败返回假，注意：在使用本对象的任何方法及属性前必须先使用本方法",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [
+        {
+          "name": "Word文档集对象",
+          "type": "Word文档集",
+          "description": "本参数提供要设置的Word文档集对象",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.Release_26",
+      "commandIndex": 26,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"置文档\"方法",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eword2000.GetShapes",
+      "commandIndex": 27,
+      "displayName": "取图形对象",
+      "summary": "获取Word提供的Shapes对象，与3.7版的\"对象\"兼容",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eword2000.AddPicture",
+      "commandIndex": 28,
+      "displayName": "添加图片",
+      "summary": "向文档中的指定位置添加一张图片",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [
+        {
+          "name": "图片文件名",
+          "type": "文本型",
+          "description": "指定要添加图片的文件名",
+          "optional": false
+        },
+        {
+          "name": "链接到文件",
+          "type": "逻辑型",
+          "description": "如果此属性设置为真，则将 OLE 对象与创建该对象的文件链接。如果设置为假，则令该 OLE 对象成为该文件的独立副本。默认值为假",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "文档中存储",
+          "type": "逻辑型",
+          "description": "如果此属性为真，则将链接的图片与文档全部保存。默认值为假",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "左",
+          "type": "小数型",
+          "description": "左坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "顶",
+          "type": "小数型",
+          "description": "顶坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "宽度",
+          "type": "小数型",
+          "description": "宽度",
+          "optional": true,
+          "defaultValue": "100"
+        },
+        {
+          "name": "高度",
+          "type": "小数型",
+          "description": "高度",
+          "optional": true,
+          "defaultValue": "100"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.AddShapes",
+      "commandIndex": 29,
+      "displayName": "添加图形",
+      "summary": "向文档中的指定位置添加一个图形",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [
+        {
+          "name": "图形类型",
+          "type": "整数型",
+          "description": "指定要创建的自选图形的类型。其值可取任意的 MsoAutoShapeType 常量(请参阅Word开发文档),可以是-2以及1~138共139个图形。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "左",
+          "type": "小数型",
+          "description": "左坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "顶",
+          "type": "小数型",
+          "description": "顶坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "宽",
+          "type": "小数型",
+          "description": "宽度",
+          "optional": true,
+          "defaultValue": "100"
+        },
+        {
+          "name": "高",
+          "type": "小数型",
+          "description": "高度",
+          "optional": true,
+          "defaultValue": "100"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.AddTextbox",
+      "commandIndex": 30,
+      "displayName": "添加文本框",
+      "summary": "向文档中的指定位置添加一个文本框",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [
+        {
+          "name": "内容",
+          "type": "文本型",
+          "description": "文本框中的文本",
+          "optional": false
+        },
+        {
+          "name": "方向",
+          "type": "整数型",
+          "description": "指定文本的方向。其值可取下列 MsoTextOrientation(参阅Word开发文档)常量之一：-2、#混合方向；1、#水平；2、#向上；3、#向下；4、#远东垂直；5、#垂直；6、#远东水平旋转；",
+          "optional": true,
+          "defaultValue": "3"
+        },
+        {
+          "name": "左",
+          "type": "小数型",
+          "description": "左坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "顶",
+          "type": "小数型",
+          "description": "顶坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "宽",
+          "type": "小数型",
+          "description": "宽度",
+          "optional": true,
+          "defaultValue": "100"
+        },
+        {
+          "name": "高",
+          "type": "小数型",
+          "description": "高度",
+          "optional": true,
+          "defaultValue": "100"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.AddTextEffect",
+      "commandIndex": 31,
+      "displayName": "添加艺术字",
+      "summary": "向文档中的指定位置添加一个Word艺术字",
+      "category": "Word图形",
+      "ownerTypeName": "Word图形",
+      "params": [
+        {
+          "name": "内容",
+          "type": "文本型",
+          "description": "艺术字的内容",
+          "optional": false
+        },
+        {
+          "name": "PresetTextEffect",
+          "type": "整数型",
+          "description": "预设的文本效果。其值可取MsoPresetTextEffect(参阅Word开发文档) 常量,为-2及0~29共31个文本效果",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "字体名",
+          "type": "文本型",
+          "description": "字体的名称，默认为宋体",
+          "optional": true
+        },
+        {
+          "name": "字体大小",
+          "type": "小数型",
+          "description": "字体的大小，默认为36号",
+          "optional": true,
+          "defaultValue": "36"
+        },
+        {
+          "name": "粗细",
+          "type": "逻辑型",
+          "description": "字体的粗细,默认为细",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "倾斜",
+          "type": "逻辑型",
+          "description": "字体的倾斜，默认为不倾斜",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "左",
+          "type": "小数型",
+          "description": "左坐标",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "顶",
+          "type": "小数型",
+          "description": "顶坐标",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eword2000.Close",
+      "commandIndex": 32,
+      "displayName": "关闭",
+      "summary": "关闭当前文档",
+      "category": "Word文档集",
+      "ownerTypeName": "Word文档集",
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

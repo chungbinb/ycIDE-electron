@@ -1,0 +1,24 @@
+{
+  "id": "ycide.eppt2000",
+  "displayName": "PowerPoint2000支持库（仅接口）",
+  "version": "2.0.28",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作MS PowerPoint 2000/XP/2003或以上版本,您的机器中必须装有PowerPoint2000或以上版本 ",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "eppt2000"
+      }
+    ]
+  }
+}

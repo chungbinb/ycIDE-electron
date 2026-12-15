@@ -1,0 +1,1341 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "树型框",
+      "englishName": "TreeBox",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ]
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示加减框",
+          "englishName": "button",
+          "description": "本属性指定是否显示加减框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示连线",
+          "englishName": "line",
+          "description": "本属性指定是否显示连接线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示根部线",
+          "englishName": "RootLine",
+          "description": "本属性指定是否从根部显示连接线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许编辑",
+          "englishName": "Editable",
+          "description": "本属性指定是否允许编辑标签内容",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "始终显示选择项",
+          "englishName": "ShowSelAlways",
+          "description": "本属性指定是否始终显示当前被选择项目，即使树型框失去焦点",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行选中项",
+          "englishName": "CurSel",
+          "description": "本属性指定树型框中现行被选中项目的位置，位置值从 0 开始， -1 表示现行没有被选中的项目",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行高",
+          "englishName": "ItemHeight",
+          "description": "本属性指定树型框中项目行的显示高度，单位为像素， -1 表示使用系统默认值",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片组",
+          "englishName": "ImageList",
+          "description": "为树型框提供标志图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目",
+          "englishName": "",
+          "description": "本属性指定各树型框项目",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "结束编辑文本",
+          "englishName": "",
+          "description": "本属性仅在运行时有效，用作为“结束编辑”事件的处理子程序提供标题被编辑后的内容",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "是否有检查框",
+          "englishName": "",
+          "description": "本属性指定是否在各树型框项目标题前添加检查框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "检查框图片组",
+          "englishName": "StateImageList",
+          "description": "为检查框提供标志图片，仅在“是否有检查框”属性为真时有效。图片个数不能多于15，通常前三幅图片分别表示检查框的未选中、选中、半选中状态。默认情况下有三幅图片，在本属性为空时生效。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "检查框状态数",
+          "englishName": "",
+          "description": "指定检查框有几个状态。检查框将在各状态之间循环切换，每个状态分别使用“检查框图片组”中相应位置的图片。此属性值应大于零并小于等于“检查框图片组”中的图片个数，否则以图片个数为准。仅在“是否有检查框”属性为真时有效。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "项目被选择",
+          "description": "如果当前选择项目被改变即产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "选择方式",
+              "description": "指示是如何操作导致当前选择项目被改变的： 0：键盘； 1：鼠标； 2：未知",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "双击项目",
+          "description": "当使用鼠标左键在某项目上双击时产生此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "开始编辑",
+          "description": "当项目进入标题编辑状态前产生此事件，要产生本事件“允许编辑”属性必须为真。事件处理子程序返回假则不允许进入编辑状态，返回真或不返回值允许进入",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "项目索引",
+              "description": "指示即将进入或结束编辑状态的项目的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "结束编辑",
+          "description": "当项目结束标题编辑状态前产生此事件，要产生本事件“允许编辑”属性必须为真。在事件处理子程序中读取“结束编辑文本”属性可以得知标题被编辑后的内容，事件处理子程序返回假不允许使用编辑后的内容替换原有标题，返回真或不返回值则允许替换",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "项目索引",
+              "description": "指示即将进入或结束编辑状态的项目的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "即将扩展",
+          "description": "当某项目即将被扩展以显示出下属子项目时产生本事件，返回真或不返回值允许扩展，否则将中止扩展",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "项目索引",
+              "description": "指示即将扩展或收缩显示下属子项目的项目索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "即将收缩",
+          "description": "当某项目即将被收缩以隐藏下属子项目时产生本事件，返回真或不返回值允许收缩，否则将中止收缩",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "项目索引",
+              "description": "指示即将扩展或收缩显示下属子项目的项目索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "右键单击项目",
+          "description": "当使用鼠标右键在某项目上单击时产生此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "检查框状态被改变",
+          "description": "当用户操作（如被鼠标单击或按下键盘空格键）导致检查框选中状态被改变时产生此事件。仅在属性“是否有检查框”值为真的情况下才可能产生此事件。通过代码设置检查框状态不会触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "表项索引",
+              "description": "指示其检查框状态发生变化的表项索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "检查框状态",
+              "description": "默认情况下，0：未选中，1：选中，2：半选中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "状态条",
+      "englishName": "StatusBar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "位置",
+          "englishName": "position",
+          "description": "本属性指定状态条的显示位置",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "底边",
+            "顶边",
+            "自由"
+          ]
+        },
+        {
+          "name": "尺寸调节器",
+          "englishName": "SizeGrip",
+          "description": "本属性指定是否在状态条右边提供用于调节窗口尺寸的调节器，注意尺寸调节器仅当窗口的边框可调（即为非固定边框）并且状态条位置在底边时才有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片组",
+          "englishName": "ImageList",
+          "description": "为状态条各栏目提供标志图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "项目",
+          "englishName": "",
+          "description": "本属性设置状态条各栏目的信息",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "工具条",
+      "englishName": "ToolBar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "位置",
+          "englishName": "position",
+          "description": "本属性指定工具条的显示位置",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "顶边",
+            "底边",
+            "自由"
+          ]
+        },
+        {
+          "name": "平面",
+          "englishName": "Flat",
+          "description": "本属性指定按钮是否为平面方式",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "上边线",
+          "englishName": "Divider",
+          "description": "本属性指定是否在工具条的顶部显示上边分隔线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列表方式",
+          "englishName": "List",
+          "description": "本属性指定在显示按钮时是否将标题文本显示在图片的右边",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许多行",
+          "englishName": "Wrapable",
+          "description": "本属性指定是否允许多行显示按钮",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "起始空白",
+          "englishName": "Indent",
+          "description": "本属性指定在工具条首部所预留空白的尺寸，单位为像素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片组",
+          "englishName": "ImageList",
+          "description": "为工具条各按钮提供标志图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "热点图片组",
+          "englishName": "HotImageList",
+          "description": "为工具条各按钮提供当鼠标移动到此按钮上时所显示的标志图片，仅当“平面”属性为真时才有效",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止图片组",
+          "englishName": "DisabledImageList",
+          "description": "为工具条各按钮提供当此按钮被禁止时所显示的标志图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "工具条按钮",
+          "englishName": "",
+          "description": "本属性设置工具条各按钮的信息",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "被单击",
+          "description": "当工具条按钮被单击时即产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "按钮索引",
+              "description": "提供被单击或被下拉按钮的索引。0 为按钮一，1 为按钮二，如此类推",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "被下拉",
+          "description": "当下拉型按钮右侧向下箭头被单击时即产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "按钮索引",
+              "description": "提供被单击或被下拉按钮的索引。0 为按钮一，1 为按钮二，如此类推",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "下拉横座标",
+              "description": "提供按钮被下拉的屏幕座标位置，如果在事件处理子程序中需要弹出菜单或弹出子窗口，可以直接使用此座标。具体请见本支持库附带的工具条相关例程",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "下拉纵座标",
+              "description": "提供按钮被下拉的屏幕座标位置，如果在事件处理子程序中需要弹出菜单或弹出子窗口，可以直接使用此座标。具体请见本支持库附带的工具条相关例程",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "超级列表框",
+      "englishName": "ListView",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ]
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本背景色",
+          "englishName": "TextBackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "指定窗口组件的背景色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "类型",
+          "englishName": "type",
+          "description": "本属性指定列表框的类型",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "大图标列表框",
+            "小图标列表框",
+            "普通列表框",
+            "报表列表框"
+          ]
+        },
+        {
+          "name": "图标对齐方式",
+          "englishName": "AlignType",
+          "description": "本属性指定大图标和小图标列表框中的图标对齐方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "顶部对齐",
+            "左边对齐"
+          ]
+        },
+        {
+          "name": "自动排列图标",
+          "englishName": "AutoArrange",
+          "description": "本属性指定在大图标和小图标列表框中是否自动排列图标",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题自动换行",
+          "englishName": "WrapText",
+          "description": "本属性指定在大图标和小图标列表框中如果标题过长是否自动换行",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "报表列",
+          "englishName": "Col",
+          "description": "本属性设置报表列表框中各列的信息。注意：报表列表框只有在设置了列后才能显示出其中的内容",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "无表头",
+          "englishName": "NoColHeader",
+          "description": "本属性指定报表列表框中是否没有表头",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头图片组",
+          "englishName": "HeaderImageList",
+          "description": "本属性为报表列表框表头提供图标图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头可单击",
+          "englishName": "ColClick",
+          "description": "如果报表列表框中有表头，本属性指定表头列是否可以被作为按钮单击",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "整行选择",
+          "englishName": "FullRowSel",
+          "description": "本属性指定当在报表列表框中选中一行时是否高亮度显示整行",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示表格线",
+          "englishName": "GridLine",
+          "description": "本属性指定在报表列表框中是否显示表格线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表列可拖动",
+          "englishName": "DragCol",
+          "description": "本属性指定在报表列表框中是否允许用户拖动表头列以改变列位置",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片组",
+          "englishName": "ImageList",
+          "description": "本属性为各列表框项目提供图标图片",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "状态图片组",
+          "englishName": "StateImageList",
+          "description": "本属性为列表框中的表项提供状态图片。状态图片通常显示在表项图标的左侧。本图片组中的图片最多只能有前 15 幅（索引为 0 到 14）可用于表项状态图标。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "热点跟踪",
+          "englishName": "HotTrack",
+          "description": "本属性指定在列表框中是否跟踪并高亮度显示当前鼠标所处表项，此表项称为“热点表项”",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "手形指针",
+          "englishName": "HandPoint",
+          "description": "本属性指定在列表框中当鼠标移动到热点表项时是否将鼠标指针改为手形",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标注非热点",
+          "englishName": "UnderLineCold",
+          "description": "本属性指定在列表框中当鼠标移动到热点表项时是否将所有非此表项的标题加上下划线显示",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标注热点",
+          "englishName": "UnderLineHot",
+          "description": "本属性指定在列表框中当鼠标移动到热点表项时是否将此表项的标题加上下划线显示",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许编辑",
+          "englishName": "Editable",
+          "description": "本属性指定是否允许编辑表项标题，仅在“热点跟踪”属性为假时才有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "排序方式",
+          "englishName": "SortType",
+          "description": "本属性指定列表框表项的标题排序方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "不排序",
+            "正向排序",
+            "逆向排序"
+          ]
+        },
+        {
+          "name": "是否有检查框",
+          "englishName": "CheckBox",
+          "description": "本属性指定是否在表项前加上检查框，注意如果“状态图片组”属性被设置，则默认的检查框图片将被“状态图片组”中的图片代替，并且当用户单击表项中的状态图片时，将自动遍历显示“状态图片组”中的所有图片",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "平面滚动条",
+          "englishName": "FlatScrollBar",
+          "description": "本属性指定是否以平面方式显示列表框滚动条",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单一选择",
+          "englishName": "SingleSel",
+          "description": "本属性指定列表框中是否同时只允许选择一个表项",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行选中项",
+          "englishName": "CurSel",
+          "description": "本属性指定列表框中现行被选中项目的位置，位置值从 0 开始， -1 表示现行没有被选中的项目。注意如果“单一选择”属性为假，则本属性只可读",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "始终显示选择项",
+          "englishName": "ShowSelAlways",
+          "description": "本属性指定是否始终显示当前被选择项目，即使列表框失去焦点",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表项",
+          "englishName": "",
+          "description": "本属性指定列表框中的各表项",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "结束编辑文本",
+          "englishName": "",
+          "description": "本属性仅在运行时有效，用作为“结束编辑”事件的处理子程序提供标题被编辑后的内容",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "当前表项被改变",
+          "description": "如果当前焦点所处表项被改变即产生此事件，接收到此事件后读取“现行选中项”属性即可获得当前表项的索引",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "表项被激活",
+          "description": "在下列情况下会产生本事件： 1、双击某表项； 2、选中某表项后按回车； 3、当“热点跟踪”属性为真时单击某表项。 接收到此事件后读取“现行选中项”属性即可获得当前被激活表项的索引",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "表头被单击",
+          "description": "当使用鼠标左键在报表型列表框的某表头列上单击时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "被单击列索引",
+              "description": "指示被单击表头列的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "表项跟踪",
+          "description": "当“热点跟踪”属性为真时移动鼠标到某表项上后即产生本事件，注意如果鼠标不处于任何表项上，“表项索引”参数将传递值 -1 ",
+          "returnType": "",
+          "args": [
+            {
+              "name": "表项索引",
+              "description": "指示当前鼠标位置所处表项的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "左键单击表项",
+          "description": "当用鼠标左键单击某表项时即产生此事件，接收到此事件后读取“现行选中项”属性即可获得被单击表项的索引",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "右键单击表项",
+          "description": "当用鼠标右键在某表项上单击时产生此事件，接收到此事件后读取“现行选中项”属性即可获取被单击表项的索引，调用系统核心支持库中的“取鼠标水平位置”、“取鼠标垂直位置”命令可获取当前鼠标单击位置",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "开始编辑",
+          "description": "当表项进入标题编辑状态前产生此事件，要产生本事件“允许编辑”属性必须为真。事件处理子程序返回假则不允许进入编辑状态，返回真或不返回值允许进入",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "表项索引",
+              "description": "指示即将进入或结束编辑状态的表项的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "结束编辑",
+          "description": "当表项结束标题编辑状态前产生此事件，要产生本事件“允许编辑”属性必须为真。在事件处理子程序中读取“结束编辑文本”属性可以得知标题被编辑后的内容，事件处理子程序返回假不允许使用编辑后的内容替换原有标题，返回真或不返回值则允许替换",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "表项索引",
+              "description": "指示即将进入或结束编辑状态的表项的索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "检查框状态被改变",
+          "description": "当用户操作（如被鼠标单击、双击、右击，或按下键盘空格键）导致检查框选中状态被改变时产生此事件。仅在属性“是否有检查框”值为真的情况下才可能产生此事件。通过代码设置检查框状态不会触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "表项索引",
+              "description": "指示其检查框状态发生变化的表项索引，从 0 开始",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "检查框状态",
+              "description": "默认情况下，0：未选中，1：选中。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "透明标签",
+      "englishName": "TransLabel",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "caption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "效果",
+          "englishName": "effect",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "通常",
+            "凹入",
+            "凸出",
+            "阴影"
+          ]
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "横向对齐方式",
+          "englishName": "HorzAlignMode",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "左对齐",
+            "居中",
+            "右对齐"
+          ]
+        },
+        {
+          "name": "是否自动折行",
+          "englishName": "",
+          "description": "本属性设定当文本内容超出右界后是否自动转到下一行显示",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "纵向对齐方式",
+          "englishName": "VertAlignMode",
+          "description": "如果选用自动折行则本属性无效",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "顶对齐",
+            "居中",
+            "底对齐"
+          ]
+        }
+      ],
+      "events": []
+    }
+  ]
+}

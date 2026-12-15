@@ -1,0 +1,1168 @@
+{
+  "version": "1.0",
+  "library": "opengl",
+  "constants": [
+    {
+      "name": "GL_画入窗口的像素格式",
+      "englishName": "PFD_DRAW_TO_WINDOW",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "GL_支持GDI像素格式",
+      "englishName": "PFD_SUPPORT_GDI",
+      "description": "与#双缓存像素格式互斥",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "GL_支持OPENGL像素格式",
+      "englishName": "PFD_SUPPORT_OPENGL",
+      "description": "",
+      "type": "number",
+      "value": "32"
+    },
+    {
+      "name": "GL_双缓存像素格式",
+      "englishName": "PFD_DOUBLEBUFFER",
+      "description": "与#支持GDI像素格式互斥",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "GL_观察矩阵",
+      "englishName": "GL_MODELVIEW",
+      "description": "",
+      "type": "number",
+      "value": "5888"
+    },
+    {
+      "name": "GL_投影矩阵",
+      "englishName": "GL_PROJECTION",
+      "description": "",
+      "type": "number",
+      "value": "5889"
+    },
+    {
+      "name": "GL_纹理矩阵",
+      "englishName": "GL_TEXTURE",
+      "description": "",
+      "type": "number",
+      "value": "5890"
+    },
+    {
+      "name": "GL_点集",
+      "englishName": "GL_POINTS",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "GL_线段",
+      "englishName": "GL_LINES",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "GL_闭合线段",
+      "englishName": "GL_LINE_LOOP",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "GL_连续线段",
+      "englishName": "GL_LINE_STRIP",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "GL_三角形",
+      "englishName": "GL_TRIANGLES",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "GL_连续三角形",
+      "englishName": "GL_TRIANGLE_STRIP",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "GL_扇形三角形",
+      "englishName": "GL_TRIANGLE_FAN",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "GL_四边形",
+      "englishName": "GL_QUADS",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "GL_连续四边形",
+      "englishName": "GL_QUAD_STRIP",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "GL_凸多边形",
+      "englishName": "GL_POLYGON",
+      "description": "",
+      "type": "number",
+      "value": "9"
+    },
+    {
+      "name": "GL_顺时针",
+      "englishName": "GL_CW",
+      "description": "",
+      "type": "number",
+      "value": "2304"
+    },
+    {
+      "name": "GL_逆时针",
+      "englishName": "GL_CCW",
+      "description": "",
+      "type": "number",
+      "value": "2305"
+    },
+    {
+      "name": "GL_零号裁剪面",
+      "englishName": "GL_CLIP_PLANE0",
+      "description": "",
+      "type": "number",
+      "value": "12288"
+    },
+    {
+      "name": "GL_一号裁剪面",
+      "englishName": "GL_CLIP_PLANE1",
+      "description": "",
+      "type": "number",
+      "value": "12289"
+    },
+    {
+      "name": "GL_二号裁剪面",
+      "englishName": "GL_CLIP_PLANE2",
+      "description": "",
+      "type": "number",
+      "value": "12290"
+    },
+    {
+      "name": "GL_三号裁剪面",
+      "englishName": "GL_CLIP_PLANE3",
+      "description": "",
+      "type": "number",
+      "value": "12291"
+    },
+    {
+      "name": "GL_四号裁剪面",
+      "englishName": "GL_CLIP_PLANE4",
+      "description": "",
+      "type": "number",
+      "value": "12292"
+    },
+    {
+      "name": "GL_五号裁剪面",
+      "englishName": "GL_CLIP_PLANE5",
+      "description": "",
+      "type": "number",
+      "value": "12293"
+    },
+    {
+      "name": "GL_正面",
+      "englishName": "GL_FRONT",
+      "description": "",
+      "type": "number",
+      "value": "1028"
+    },
+    {
+      "name": "GL_背面",
+      "englishName": "GL_BACK",
+      "description": "",
+      "type": "number",
+      "value": "1029"
+    },
+    {
+      "name": "GL_正面和背面",
+      "englishName": "GL_FRONT_AND_BACK",
+      "description": "",
+      "type": "number",
+      "value": "1032"
+    },
+    {
+      "name": "GL_点",
+      "englishName": "GL_POINT",
+      "description": "",
+      "type": "number",
+      "value": "6912"
+    },
+    {
+      "name": "GL_线",
+      "englishName": "GL_LINE",
+      "description": "",
+      "type": "number",
+      "value": "6913"
+    },
+    {
+      "name": "GL_面",
+      "englishName": "GL_FILL",
+      "description": "",
+      "type": "number",
+      "value": "6914"
+    },
+    {
+      "name": "GL_透视修正质量",
+      "englishName": "GL_PERSPECTIVE_CORRECTION_HINT",
+      "description": "",
+      "type": "number",
+      "value": "3152"
+    },
+    {
+      "name": "GL_点质量",
+      "englishName": "GL_POINT_SMOOTH_HINT",
+      "description": "",
+      "type": "number",
+      "value": "3153"
+    },
+    {
+      "name": "GL_线质量",
+      "englishName": "GL_LINE_SMOOTH_HINT",
+      "description": "",
+      "type": "number",
+      "value": "3154"
+    },
+    {
+      "name": "GL_多边形质量",
+      "englishName": "GL_POLYGON_SMOOTH_HINT",
+      "description": "",
+      "type": "number",
+      "value": "3155"
+    },
+    {
+      "name": "GL_雾质量",
+      "englishName": "GL_FOG_HINT",
+      "description": "",
+      "type": "number",
+      "value": "3156"
+    },
+    {
+      "name": "GL_不考虑",
+      "englishName": "GL_DONT_CARE",
+      "description": "",
+      "type": "number",
+      "value": "4352"
+    },
+    {
+      "name": "GL_快速",
+      "englishName": "GL_FASTEST",
+      "description": "",
+      "type": "number",
+      "value": "4353"
+    },
+    {
+      "name": "GL_最佳",
+      "englishName": "GL_NICEST",
+      "description": "",
+      "type": "number",
+      "value": "4354"
+    },
+    {
+      "name": "GL_失效",
+      "englishName": "GL_NEVER",
+      "description": "",
+      "type": "number",
+      "value": "512"
+    },
+    {
+      "name": "GL_小于",
+      "englishName": "GL_LESS",
+      "description": "",
+      "type": "number",
+      "value": "513"
+    },
+    {
+      "name": "GL_等于",
+      "englishName": "GL_EQUAL",
+      "description": "",
+      "type": "number",
+      "value": "514"
+    },
+    {
+      "name": "GL_小于等于",
+      "englishName": "GL_LEQUAL",
+      "description": "",
+      "type": "number",
+      "value": "515"
+    },
+    {
+      "name": "GL_大于",
+      "englishName": "GL_GREATER",
+      "description": "",
+      "type": "number",
+      "value": "516"
+    },
+    {
+      "name": "GL_不等于",
+      "englishName": "GL_NOTEQUAL",
+      "description": "",
+      "type": "number",
+      "value": "517"
+    },
+    {
+      "name": "GL_大于等于",
+      "englishName": "GL_GEQUAL",
+      "description": "",
+      "type": "number",
+      "value": "518"
+    },
+    {
+      "name": "GL_有效",
+      "englishName": "GL_ALWAYS",
+      "description": "",
+      "type": "number",
+      "value": "519"
+    },
+    {
+      "name": "GL_保持当前值",
+      "englishName": "GL_KEEP",
+      "description": "",
+      "type": "number",
+      "value": "7680"
+    },
+    {
+      "name": "GL_替换当前值",
+      "englishName": "GL_REPLACE",
+      "description": "",
+      "type": "number",
+      "value": "7681"
+    },
+    {
+      "name": "GL_增加当前值",
+      "englishName": "GL_INCR",
+      "description": "",
+      "type": "number",
+      "value": "7682"
+    },
+    {
+      "name": "GL_减去当前值",
+      "englishName": "GL_DECR",
+      "description": "",
+      "type": "number",
+      "value": "7683"
+    },
+    {
+      "name": "GL_倒置当前值",
+      "englishName": "GL_INVERT",
+      "description": "",
+      "type": "number",
+      "value": "5386"
+    },
+    {
+      "name": "GL_源值颜色比例",
+      "englishName": "GL_SRC_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "768"
+    },
+    {
+      "name": "GL_源值颜色比例反",
+      "englishName": "GL_ONE_MINUS_SRC_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "769"
+    },
+    {
+      "name": "GL_源值通道比例",
+      "englishName": "GL_SRC_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "770"
+    },
+    {
+      "name": "GL_源值通道比例反",
+      "englishName": "GL_ONE_MINUS_SRC_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "771"
+    },
+    {
+      "name": "GL_目标值通道比例",
+      "englishName": "GL_DST_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "772"
+    },
+    {
+      "name": "GL_目标值通道比例反",
+      "englishName": "GL_ONE_MINUS_DST_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "773"
+    },
+    {
+      "name": "GL_目标值颜色比例",
+      "englishName": "GL_DST_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "774"
+    },
+    {
+      "name": "GL_目标值颜色比例反",
+      "englishName": "GL_ONE_MINUS_DST_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "775"
+    },
+    {
+      "name": "GL_源值饱和通道",
+      "englishName": "GL_SRC_ALPHA_SATURATE",
+      "description": "",
+      "type": "number",
+      "value": "776"
+    },
+    {
+      "name": "GL_获取缓存",
+      "englishName": "GL_ACCUM",
+      "description": "",
+      "type": "number",
+      "value": "256"
+    },
+    {
+      "name": "GL_载入缓存",
+      "englishName": "GL_LOAD",
+      "description": "",
+      "type": "number",
+      "value": "257"
+    },
+    {
+      "name": "GL_返回缓存",
+      "englishName": "GL_RETURN",
+      "description": "",
+      "type": "number",
+      "value": "258"
+    },
+    {
+      "name": "GL_缩放缓存",
+      "englishName": "GL_MULT",
+      "description": "",
+      "type": "number",
+      "value": "259"
+    },
+    {
+      "name": "GL_加入缓存",
+      "englishName": "GL_ADD",
+      "description": "",
+      "type": "number",
+      "value": "260"
+    },
+    {
+      "name": "GL_深度缓存位",
+      "englishName": "GL_DEPTH_BUFFER_BIT",
+      "description": "",
+      "type": "number",
+      "value": "256"
+    },
+    {
+      "name": "GL_累积缓存位",
+      "englishName": "GL_ACCUM_BUFFER_BIT",
+      "description": "",
+      "type": "number",
+      "value": "512"
+    },
+    {
+      "name": "GL_模板缓存位",
+      "englishName": "GL_STENCIL_BUFFER_BIT",
+      "description": "",
+      "type": "number",
+      "value": "1024"
+    },
+    {
+      "name": "GL_颜色缓存位",
+      "englishName": "GL_COLOR_BUFFER_BIT",
+      "description": "",
+      "type": "number",
+      "value": "16384"
+    },
+    {
+      "name": "GL_通道测试",
+      "englishName": "GL_ALPHA_TEST",
+      "description": "",
+      "type": "number",
+      "value": "3008"
+    },
+    {
+      "name": "GL_混合测试",
+      "englishName": "GL_BLEND",
+      "description": "",
+      "type": "number",
+      "value": "3042"
+    },
+    {
+      "name": "GL_材质颜色",
+      "englishName": "GL_COLOR_MATERIAL",
+      "description": "",
+      "type": "number",
+      "value": "2903"
+    },
+    {
+      "name": "GL_深度测试",
+      "englishName": "GL_DEPTH_TEST",
+      "description": "",
+      "type": "number",
+      "value": "2929"
+    },
+    {
+      "name": "GL_雾",
+      "englishName": "GL_FOG",
+      "description": "",
+      "type": "number",
+      "value": "2912"
+    },
+    {
+      "name": "GL_光照",
+      "englishName": "GL_LIGHTING",
+      "description": "",
+      "type": "number",
+      "value": "2896"
+    },
+    {
+      "name": "GL_线型",
+      "englishName": "GL_LINE_STIPPLE",
+      "description": "",
+      "type": "number",
+      "value": "2852"
+    },
+    {
+      "name": "GL_单位法向量",
+      "englishName": "GL_NORMALIZE",
+      "description": "",
+      "type": "number",
+      "value": "2977"
+    },
+    {
+      "name": "GL_精选面",
+      "englishName": "GL_CULL_FACE",
+      "description": "",
+      "type": "number",
+      "value": "2884"
+    },
+    {
+      "name": "GL_图案填充",
+      "englishName": "GL_POLYGON_STIPPLE",
+      "description": "",
+      "type": "number",
+      "value": "2882"
+    },
+    {
+      "name": "GL_裁剪测试",
+      "englishName": "GL_SCISSOR_TEST",
+      "description": "",
+      "type": "number",
+      "value": "3089"
+    },
+    {
+      "name": "GL_模板测试",
+      "englishName": "GL_STENCIL_TEST",
+      "description": "",
+      "type": "number",
+      "value": "2960"
+    },
+    {
+      "name": "GL_一维纹理",
+      "englishName": "GL_TEXTURE_1D",
+      "description": "",
+      "type": "number",
+      "value": "3552"
+    },
+    {
+      "name": "GL_二维纹理",
+      "englishName": "GL_TEXTURE_2D",
+      "description": "",
+      "type": "number",
+      "value": "3553"
+    },
+    {
+      "name": "GL_生成S向纹理",
+      "englishName": "GL_TEXTURE_GEN_S",
+      "description": "",
+      "type": "number",
+      "value": "3168"
+    },
+    {
+      "name": "GL_生成T向纹理",
+      "englishName": "GL_TEXTURE_GEN_T",
+      "description": "",
+      "type": "number",
+      "value": "3169"
+    },
+    {
+      "name": "GL_零号光源",
+      "englishName": "GL_LIGHT0",
+      "description": "",
+      "type": "number",
+      "value": "16384"
+    },
+    {
+      "name": "GL_一号光源",
+      "englishName": "GL_LIGHT1",
+      "description": "",
+      "type": "number",
+      "value": "16385"
+    },
+    {
+      "name": "GL_二号光源",
+      "englishName": "GL_LIGHT2",
+      "description": "",
+      "type": "number",
+      "value": "16386"
+    },
+    {
+      "name": "GL_三号光源",
+      "englishName": "GL_LIGHT3",
+      "description": "",
+      "type": "number",
+      "value": "16387"
+    },
+    {
+      "name": "GL_四号光源",
+      "englishName": "GL_LIGHT4",
+      "description": "",
+      "type": "number",
+      "value": "16388"
+    },
+    {
+      "name": "GL_五号光源",
+      "englishName": "GL_LIGHT5",
+      "description": "",
+      "type": "number",
+      "value": "16389"
+    },
+    {
+      "name": "GL_六号光源",
+      "englishName": "GL_LIGHT6",
+      "description": "",
+      "type": "number",
+      "value": "16390"
+    },
+    {
+      "name": "GL_七号光源",
+      "englishName": "GL_LIGHT7",
+      "description": "",
+      "type": "number",
+      "value": "16391"
+    },
+    {
+      "name": "GL_环境光",
+      "englishName": "GL_AMBIENT",
+      "description": "",
+      "type": "number",
+      "value": "4608"
+    },
+    {
+      "name": "GL_漫反射光",
+      "englishName": "GL_DIFFUSE",
+      "description": "",
+      "type": "number",
+      "value": "4609"
+    },
+    {
+      "name": "GL_镜面光",
+      "englishName": "GL_SPECULAR",
+      "description": "",
+      "type": "number",
+      "value": "4610"
+    },
+    {
+      "name": "GL_光源位置",
+      "englishName": "GL_POSITION",
+      "description": "",
+      "type": "number",
+      "value": "4611"
+    },
+    {
+      "name": "GL_光源聚光方向",
+      "englishName": "GL_SPOT_DIRECTION",
+      "description": "",
+      "type": "number",
+      "value": "4612"
+    },
+    {
+      "name": "GL_光源聚光指数",
+      "englishName": "GL_SPOT_EXPONENT",
+      "description": "",
+      "type": "number",
+      "value": "4613"
+    },
+    {
+      "name": "GL_点光源聚光截止角",
+      "englishName": "GL_SPOT_CUTOFF",
+      "description": "",
+      "type": "number",
+      "value": "4614"
+    },
+    {
+      "name": "GL_常量衰减",
+      "englishName": "GL_CONSTANT_ATTENUATION",
+      "description": "",
+      "type": "number",
+      "value": "4615"
+    },
+    {
+      "name": "GL_线形衰减",
+      "englishName": "GL_LINEAR_ATTENUATION",
+      "description": "",
+      "type": "number",
+      "value": "4616"
+    },
+    {
+      "name": "GL_二次方衰减",
+      "englishName": "GL_QUADRATIC_ATTENUATION",
+      "description": "",
+      "type": "number",
+      "value": "4617"
+    },
+    {
+      "name": "GL_光源观察点模式",
+      "englishName": "GL_LIGHT_MODEL_LOCAL_VIEWER",
+      "description": "",
+      "type": "number",
+      "value": "2897"
+    },
+    {
+      "name": "GL_双面光模式",
+      "englishName": "GL_LIGHT_MODEL_TWO_SIDE",
+      "description": "",
+      "type": "number",
+      "value": "2898"
+    },
+    {
+      "name": "GL_全局光模式",
+      "englishName": "GL_LIGHT_MODEL_AMBIENT",
+      "description": "",
+      "type": "number",
+      "value": "2899"
+    },
+    {
+      "name": "GL_散射光",
+      "englishName": "GL_EMISSION",
+      "description": "",
+      "type": "number",
+      "value": "5632"
+    },
+    {
+      "name": "GL_亮光",
+      "englishName": "GL_SHININESS",
+      "description": "",
+      "type": "number",
+      "value": "5633"
+    },
+    {
+      "name": "GL_环境光和漫反射光",
+      "englishName": "GL_AMBIENT_AND_DIFFUSE",
+      "description": "",
+      "type": "number",
+      "value": "5634"
+    },
+    {
+      "name": "GL_颜色索引",
+      "englishName": "GL_COLOR_INDEXES",
+      "description": "",
+      "type": "number",
+      "value": "5635"
+    },
+    {
+      "name": "GL_雾索引",
+      "englishName": "GL_FOG_INDEX",
+      "description": "",
+      "type": "number",
+      "value": "2913"
+    },
+    {
+      "name": "GL_雾密度",
+      "englishName": "GL_FOG_DENSITY",
+      "description": "",
+      "type": "number",
+      "value": "2914"
+    },
+    {
+      "name": "GL_雾起点",
+      "englishName": "GL_FOG_START",
+      "description": "",
+      "type": "number",
+      "value": "2915"
+    },
+    {
+      "name": "GL_雾终点",
+      "englishName": "GL_FOG_END",
+      "description": "",
+      "type": "number",
+      "value": "2916"
+    },
+    {
+      "name": "GL_雾模式",
+      "englishName": "GL_FOG_MODE",
+      "description": "",
+      "type": "number",
+      "value": "2917"
+    },
+    {
+      "name": "GL_线性",
+      "englishName": "GL_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9729"
+    },
+    {
+      "name": "GL_雾颜色",
+      "englishName": "GL_FOG_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "2918"
+    },
+    {
+      "name": "GL_雾模式1",
+      "englishName": "GL_EXP",
+      "description": "",
+      "type": "number",
+      "value": "2048"
+    },
+    {
+      "name": "GL_雾模式2",
+      "englishName": "GL_EXP2",
+      "description": "",
+      "type": "number",
+      "value": "2049"
+    },
+    {
+      "name": "GL_平坦",
+      "englishName": "GL_FLAT",
+      "description": "",
+      "type": "number",
+      "value": "7424"
+    },
+    {
+      "name": "GL_光滑",
+      "englishName": "GL_SMOOTH",
+      "description": "",
+      "type": "number",
+      "value": "7425"
+    },
+    {
+      "name": "GL_纹理插值约束",
+      "englishName": "GL_CLAMP",
+      "description": "",
+      "type": "number",
+      "value": "10496"
+    },
+    {
+      "name": "GL_纹理重复约束",
+      "englishName": "GL_REPEAT",
+      "description": "",
+      "type": "number",
+      "value": "10497"
+    },
+    {
+      "name": "GL_放大纹理滤波",
+      "englishName": "GL_TEXTURE_MAG_FILTER",
+      "description": "",
+      "type": "number",
+      "value": "10240"
+    },
+    {
+      "name": "GL_缩小纹理滤波",
+      "englishName": "GL_TEXTURE_MIN_FILTER",
+      "description": "",
+      "type": "number",
+      "value": "10241"
+    },
+    {
+      "name": "GL_S向纹理约束",
+      "englishName": "GL_TEXTURE_WRAP_S",
+      "description": "",
+      "type": "number",
+      "value": "10242"
+    },
+    {
+      "name": "GL_T向纹理约束",
+      "englishName": "GL_TEXTURE_WRAP_T",
+      "description": "",
+      "type": "number",
+      "value": "10243"
+    },
+    {
+      "name": "GL_最近滤镜",
+      "englishName": "GL_NEAREST",
+      "description": "",
+      "type": "number",
+      "value": "9728"
+    },
+    {
+      "name": "GL_线性滤镜",
+      "englishName": "GL_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9729"
+    },
+    {
+      "name": "GL_最近多贴图滤镜",
+      "englishName": "GL_NEAREST_MIPMAP_NEAREST",
+      "description": "",
+      "type": "number",
+      "value": "9984"
+    },
+    {
+      "name": "GL_多贴图线性内插滤镜",
+      "englishName": "GL_LINEAR_MIPMAP_NEAREST",
+      "description": "",
+      "type": "number",
+      "value": "9985"
+    },
+    {
+      "name": "GL_线性内插多贴图滤镜",
+      "englishName": "GL_NEAREST_MIPMAP_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9986"
+    },
+    {
+      "name": "GL_内插多贴图的线性内插滤镜",
+      "englishName": "GL_LINEAR_MIPMAP_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9987"
+    },
+    {
+      "name": "GL_单个颜色索引",
+      "englishName": "GL_COLOR_INDEX",
+      "description": "",
+      "type": "number",
+      "value": "6400"
+    },
+    {
+      "name": "GL_模板索引",
+      "englishName": "GL_STENCIL_INDEX",
+      "description": "",
+      "type": "number",
+      "value": "6401"
+    },
+    {
+      "name": "GL_红色分量",
+      "englishName": "GL_RED",
+      "description": "",
+      "type": "number",
+      "value": "6403"
+    },
+    {
+      "name": "GL_绿色分量",
+      "englishName": "GL_GREEN ",
+      "description": "",
+      "type": "number",
+      "value": "6404"
+    },
+    {
+      "name": "GL_蓝色分量",
+      "englishName": "GL_BLUE",
+      "description": "",
+      "type": "number",
+      "value": "6405"
+    },
+    {
+      "name": "GL_混合通道分量",
+      "englishName": "GL_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "6406"
+    },
+    {
+      "name": "GL_红绿蓝分量",
+      "englishName": "GL_RGB",
+      "description": "",
+      "type": "number",
+      "value": "6407"
+    },
+    {
+      "name": "GL_红绿蓝混合通道分量",
+      "englishName": "GL_RGBA",
+      "description": "",
+      "type": "number",
+      "value": "6408"
+    },
+    {
+      "name": "GL_亮度",
+      "englishName": "GL_LUMINANCE",
+      "description": "",
+      "type": "number",
+      "value": "6409"
+    },
+    {
+      "name": "GL_亮度和混合通道分量",
+      "englishName": "GL_LUMINANCE_ALPHA",
+      "description": "",
+      "type": "number",
+      "value": "6410"
+    },
+    {
+      "name": "GL_纹理映射模式",
+      "englishName": "GL_TEXTURE_ENV_MODE",
+      "description": "",
+      "type": "number",
+      "value": "8704"
+    },
+    {
+      "name": "GL_纹理映射颜色",
+      "englishName": "GL_TEXTURE_ENV_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "8705"
+    },
+    {
+      "name": "GL_调节处理",
+      "englishName": "GL_MODULATE",
+      "description": "",
+      "type": "number",
+      "value": "8448"
+    },
+    {
+      "name": "GL_粘贴处理",
+      "englishName": "GL_DECAL",
+      "description": "",
+      "type": "number",
+      "value": "8449"
+    },
+    {
+      "name": "GL_S分量",
+      "englishName": "GL_S",
+      "description": "",
+      "type": "number",
+      "value": "8192"
+    },
+    {
+      "name": "GL_T分量",
+      "englishName": "GL_T",
+      "description": "",
+      "type": "number",
+      "value": "8193"
+    },
+    {
+      "name": "GL_纹理生成模式",
+      "englishName": "GL_TEXTURE_GEN_MODE",
+      "description": "",
+      "type": "number",
+      "value": "9472"
+    },
+    {
+      "name": "GL_模型平面",
+      "englishName": "GL_OBJECT_PLANE",
+      "description": "",
+      "type": "number",
+      "value": "9473"
+    },
+    {
+      "name": "GL_观测平面",
+      "englishName": "GL_EYE_PLANE",
+      "description": "",
+      "type": "number",
+      "value": "9474"
+    },
+    {
+      "name": "GL_观测线性插值",
+      "englishName": "GL_EYE_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9216"
+    },
+    {
+      "name": "GL_模型线性插值",
+      "englishName": "GL_OBJECT_LINEAR",
+      "description": "",
+      "type": "number",
+      "value": "9217"
+    },
+    {
+      "name": "GL_纹理贴图形状",
+      "englishName": "GL_SPHERE_MAP",
+      "description": "",
+      "type": "number",
+      "value": "9218"
+    },
+    {
+      "name": "GL_编译列表",
+      "englishName": "GL_COMPILE",
+      "description": "",
+      "type": "number",
+      "value": "4864"
+    },
+    {
+      "name": "GL_编译并且执行列表",
+      "englishName": "GL_COMPILE_AND_EXECUTE",
+      "description": "",
+      "type": "number",
+      "value": "4865"
+    },
+    {
+      "name": "GL_颜色类型",
+      "englishName": "GL_COLOR",
+      "description": "",
+      "type": "number",
+      "value": "6144"
+    },
+    {
+      "name": "GL_深度类型",
+      "englishName": "GL_DEPTH",
+      "description": "",
+      "type": "number",
+      "value": "6145"
+    },
+    {
+      "name": "GL_模板类型",
+      "englishName": "GL_STENCIL",
+      "description": "",
+      "type": "number",
+      "value": "6146"
+    },
+    {
+      "name": "GL_光滑线",
+      "englishName": "GL_LINE_SMOOTH",
+      "description": "",
+      "type": "number",
+      "value": "2848"
+    },
+    {
+      "name": "GL_光滑点",
+      "englishName": "GL_POINT_SMOOTH",
+      "description": "",
+      "type": "number",
+      "value": "2832"
+    },
+    {
+      "name": "GL_曲线坐标",
+      "englishName": "GL_MAP1_VERTEX_3",
+      "description": "",
+      "type": "number",
+      "value": "3479"
+    },
+    {
+      "name": "GL_曲面坐标",
+      "englishName": "GL_MAP2_VERTEX_3",
+      "description": "",
+      "type": "number",
+      "value": "3511"
+    },
+    {
+      "name": "GL_自动法向量",
+      "englishName": "GL_AUTO_NORMAL",
+      "description": "",
+      "type": "number",
+      "value": "3456"
+    }
+  ]
+}

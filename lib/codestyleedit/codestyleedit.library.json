@@ -1,0 +1,2755 @@
+{
+  "guid": "{E5E6A8E356A843bd94609DDD678BD6D8}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供了一个可以对代码进行风格处理的编辑框",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "代码编辑框",
+      "englishName": "CodeStyleEdit",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "代码编辑框常量",
+      "englishName": "CodeEditConst",
+      "description": "本数据类型包括了代码编辑框用到的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "全字匹配",
+          "englishName": "WHOLEWORD",
+          "description": "匹配使用空格分割的字符串，只有字符串全部字符匹配成功时才认为匹配成功",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "区分大小写",
+          "englishName": "MATCHCASE",
+          "description": "匹配时区分大小写",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "正则表达式",
+          "englishName": "REGEXP",
+          "description": "使用正则表达式进行匹配",
+          "type": "整数型",
+          "value": "0x00200000"
+        },
+        {
+          "name": "词法分析器_CONTAINER",
+          "englishName": "SCLEX_CONTAINER",
+          "description": "CONTAINER的词法分析器",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "词法分析器_NULL",
+          "englishName": "SCLEX_NULL",
+          "description": "NULL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "词法分析器_PYTHON",
+          "englishName": "SCLEX_PYTHON",
+          "description": "PYTHON的词法分析器",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "词法分析器_CPP",
+          "englishName": "SCLEX_CPP",
+          "description": "CPP的词法分析器",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "词法分析器_HTML",
+          "englishName": "SCLEX_HTML",
+          "description": "HTML的词法分析器",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "词法分析器_XML",
+          "englishName": "SCLEX_XML",
+          "description": "XML的词法分析器",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "词法分析器_PERL",
+          "englishName": "SCLEX_PERL",
+          "description": "PERL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "词法分析器_SQL",
+          "englishName": "SCLEX_SQL",
+          "description": "SQL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "词法分析器_VB",
+          "englishName": "SCLEX_VB",
+          "description": "VB的词法分析器",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "词法分析器_MAKEFILE",
+          "englishName": "SCLEX_MAKEFILE",
+          "description": "MAKEFILE的词法分析器",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "词法分析器_BATCH",
+          "englishName": "SCLEX_BATCH",
+          "description": "BATCH的词法分析器",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "词法分析器_LUA",
+          "englishName": "SCLEX_LUA",
+          "description": "LUA的词法分析器",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "词法分析器_DIFF",
+          "englishName": "SCLEX_DIFF",
+          "description": "DIFF的词法分析器",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "词法分析器_CONF",
+          "englishName": "SCLEX_CONF",
+          "description": "CONF的词法分析器",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "词法分析器_PASCAL",
+          "englishName": "SCLEX_PASCAL",
+          "description": "PASCAL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "词法分析器_ADA",
+          "englishName": "SCLEX_ADA",
+          "description": "ADA的词法分析器",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "词法分析器_LISP",
+          "englishName": "SCLEX_LISP",
+          "description": "LISP的词法分析器",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "词法分析器_RUBY",
+          "englishName": "SCLEX_RUBY",
+          "description": "RUBY的词法分析器",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "词法分析器_EIFFEL",
+          "englishName": "SCLEX_EIFFEL",
+          "description": "EIFFEL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "词法分析器_TCL",
+          "englishName": "SCLEX_TCL",
+          "description": "TCL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "词法分析器_VBSCRIPT",
+          "englishName": "SCLEX_VBSCRIPT",
+          "description": "VBSCRIPT的词法分析器",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "词法分析器_MATLAB",
+          "englishName": "SCLEX_MATLAB",
+          "description": "MATLAB的词法分析器",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "词法分析器_SCRIPTOL",
+          "englishName": "SCLEX_SCRIPTOL",
+          "description": "SCRIPTOL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "词法分析器_ASM",
+          "englishName": "SCLEX_ASM",
+          "description": "ASM的词法分析器",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "词法分析器_FORTRAN",
+          "englishName": "SCLEX_FORTRAN",
+          "description": "FORTRAN的词法分析器",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "词法分析器_CSS",
+          "englishName": "SCLEX_CSS",
+          "description": "CSS的词法分析器",
+          "type": "整数型",
+          "value": "0x00000026"
+        },
+        {
+          "name": "词法分析器_ESCRIPT",
+          "englishName": "SCLEX_ESCRIPT",
+          "description": "ESCRIPT的词法分析器",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "词法分析器_PS",
+          "englishName": "SCLEX_PS",
+          "description": "PS的词法分析器",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "词法分析器_NSIS",
+          "englishName": "SCLEX_NSIS",
+          "description": "NSIS的词法分析器",
+          "type": "整数型",
+          "value": "0x0000002B"
+        },
+        {
+          "name": "词法分析器_YAML",
+          "englishName": "SCLEX_YAML",
+          "description": "YAML的词法分析器",
+          "type": "整数型",
+          "value": "0x00000030"
+        },
+        {
+          "name": "词法分析器_TEX",
+          "englishName": "SCLEX_TEX",
+          "description": "TEX的词法分析器",
+          "type": "整数型",
+          "value": "0x00000031"
+        },
+        {
+          "name": "词法分析器_METAPOST",
+          "englishName": "SCLEX_METAPOST",
+          "description": "METAPOST的词法分析器",
+          "type": "整数型",
+          "value": "0x00000032"
+        },
+        {
+          "name": "词法分析器_BASIC",
+          "englishName": "SCLEX_BASIC",
+          "description": "BASIC的词法分析器",
+          "type": "整数型",
+          "value": "0x00000033"
+        },
+        {
+          "name": "词法分析器_FORTH",
+          "englishName": "SCLEX_FORTH",
+          "description": "FORTH的词法分析器",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "词法分析器_ERLANG",
+          "englishName": "SCLEX_ERLANG",
+          "description": "ERLANG的词法分析器",
+          "type": "整数型",
+          "value": "0x00000035"
+        },
+        {
+          "name": "词法分析器_MSSQL",
+          "englishName": "SCLEX_MSSQL",
+          "description": "MSSQL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000037"
+        },
+        {
+          "name": "词法分析器_VERILOG",
+          "englishName": "SCLEX_VERILOG",
+          "description": "VERILOG的词法分析器",
+          "type": "整数型",
+          "value": "0x00000038"
+        },
+        {
+          "name": "词法分析器_APDL",
+          "englishName": "SCLEX_APDL",
+          "description": "APDL的词法分析器",
+          "type": "整数型",
+          "value": "0x0000003D"
+        },
+        {
+          "name": "词法分析器_BASH",
+          "englishName": "SCLEX_BASH",
+          "description": "BASH的词法分析器",
+          "type": "整数型",
+          "value": "0x0000003E"
+        },
+        {
+          "name": "词法分析器_ASN1",
+          "englishName": "SCLEX_ASN1",
+          "description": "ASN1的词法分析器",
+          "type": "整数型",
+          "value": "0x0000003F"
+        },
+        {
+          "name": "词法分析器_VHDL",
+          "englishName": "SCLEX_VHDL",
+          "description": "VHDL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "词法分析器_CAML",
+          "englishName": "SCLEX_CAML",
+          "description": "CAML的词法分析器",
+          "type": "整数型",
+          "value": "0x00000041"
+        },
+        {
+          "name": "词法分析器_HASKELL",
+          "englishName": "SCLEX_HASKELL",
+          "description": "HASKELL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000044"
+        },
+        {
+          "name": "词法分析器_PHPSCRIPT",
+          "englishName": "SCLEX_PHPSCRIPT",
+          "description": "PHPSCRIPT的词法分析器",
+          "type": "整数型",
+          "value": "0x00000045"
+        },
+        {
+          "name": "词法分析器_TADS3",
+          "englishName": "SCLEX_TADS3",
+          "description": "TADS3的词法分析器",
+          "type": "整数型",
+          "value": "0x00000046"
+        },
+        {
+          "name": "词法分析器_REBOL",
+          "englishName": "SCLEX_REBOL",
+          "description": "REBOL的词法分析器",
+          "type": "整数型",
+          "value": "0x00000047"
+        },
+        {
+          "name": "词法分析器_SMALLTALK",
+          "englishName": "SCLEX_SMALLTALK",
+          "description": "SMALLTALK的词法分析器",
+          "type": "整数型",
+          "value": "0x00000048"
+        },
+        {
+          "name": "词法分析器_FLAGSHIP",
+          "englishName": "SCLEX_FLAGSHIP",
+          "description": "FLAGSHIP的词法分析器",
+          "type": "整数型",
+          "value": "0x00000049"
+        },
+        {
+          "name": "词法分析器_CSOUND",
+          "englishName": "SCLEX_CSOUND",
+          "description": "CSOUND的词法分析器",
+          "type": "整数型",
+          "value": "0x0000004A"
+        },
+        {
+          "name": "词法分析器_ASP",
+          "englishName": "SCLEX_ASP",
+          "description": "ASP的词法分析器",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "词法分析器_PHP",
+          "englishName": "SCLEX_PHP",
+          "description": "PHP的词法分析器",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "风格_PYTHON_默认",
+          "englishName": "SCE_P_DEFAULT",
+          "description": "PYTHON的默认关键字风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_PYTHON_注释行",
+          "englishName": "SCE_P_COMMENTLINE",
+          "description": "PYTHON的注释行风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_PYTHON_数字",
+          "englishName": "SCE_P_NUMBER",
+          "description": "PYTHON的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_PYTHON_字符串",
+          "englishName": "SCE_P_STRING",
+          "description": "PYTHON的字符串风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_PYTHON_字符",
+          "englishName": "SCE_P_CHARACTER",
+          "description": "PYTHON的字符风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_PYTHON_关键字",
+          "englishName": "SCE_P_WORD",
+          "description": "PYTHON的关键字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_PYTHON_三单引号",
+          "englishName": "SCE_P_TRIPLE",
+          "description": "PYTHON的三单引号风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_PYTHON_三双引号",
+          "englishName": "SCE_P_TRIPLEDOUBLE",
+          "description": "PYTHON的三双引号风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_PYTHON_类名",
+          "englishName": "SCE_P_CLASSNAME",
+          "description": "PYTHON的类名风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_PYTHON_函数名",
+          "englishName": "SCE_P_DEFNAME",
+          "description": "PYTHON的函数名风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_PYTHON_操作符",
+          "englishName": "SCE_P_OPERATOR",
+          "description": "PYTHON的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_PYTHON_标识符",
+          "englishName": "SCE_P_IDENTIFIER",
+          "description": "PYTHON的标识符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_PYTHON_注释块",
+          "englishName": "SCE_P_COMMENTBLOCK",
+          "description": "PYTHON的注释块风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_PYTHON_串结束符",
+          "englishName": "SCE_P_STRINGEOL",
+          "description": "PYTHON的串结束符风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_CPP_默认",
+          "englishName": "SCE_C_DEFAULT",
+          "description": "CPP的默认风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_CPP_注释",
+          "englishName": "SCE_C_COMMENT",
+          "description": "CPP的注释风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_CPP_注释行",
+          "englishName": "SCE_C_COMMENTLINE",
+          "description": "CPP的注释行风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_CPP_注释文档",
+          "englishName": "SCE_C_COMMENTDOC",
+          "description": "CPP的注释文档风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_CPP_数字",
+          "englishName": "SCE_C_NUMBER",
+          "description": "CPP的数字风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_CPP_关键字",
+          "englishName": "SCE_C_WORD",
+          "description": "CPP的关键字风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_CPP_字符串",
+          "englishName": "SCE_C_STRING",
+          "description": "CPP的字符串风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_CPP_字符",
+          "englishName": "SCE_C_CHARACTER",
+          "description": "CPP的字符风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_CPP_UUID",
+          "englishName": "SCE_C_UUID",
+          "description": "CPP的UUID风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_CPP_预处理程序",
+          "englishName": "SCE_C_PREPROCESSOR",
+          "description": "CPP的预处理程序风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_CPP_操作符",
+          "englishName": "SCE_C_OPERATOR",
+          "description": "CPP的操作符风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_CPP_标识符",
+          "englishName": "SCE_C_IDENTIFIER",
+          "description": "CPP的标识符风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_CPP_字符结束",
+          "englishName": "SCE_C_STRINGEOL",
+          "description": "CPP的字符结束风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_CPP_VERBATIM",
+          "englishName": "SCE_C_VERBATIM",
+          "description": "CPP的VERBATIM风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_CPP_正则表达式",
+          "englishName": "SCE_C_REGEX",
+          "description": "CPP的正则表达式风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_CPP_注释行文档",
+          "englishName": "SCE_C_COMMENTLINEDOC",
+          "description": "CPP的注释行文档风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_CPP_关键字二",
+          "englishName": "SCE_C_WORD2",
+          "description": "CPP的关键字二风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "风格_CPP_注释关键字文档",
+          "englishName": "SCE_C_COMMENTDOCKEYWORD",
+          "description": "CPP的注释文档关键字风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "风格_CPP_注释错误关键字文档",
+          "englishName": "SCE_C_COMMENTDOCKEYWORDERROR",
+          "description": "CPP的注释错误关键字文档风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "风格_CPP_全局类",
+          "englishName": "SCE_C_GLOBALCLASS",
+          "description": "CPP的全局类风格，与CPP语法风格相近的语言也可以使用本风格，如C语言",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "风格_HTML_默认",
+          "englishName": "SCE_H_DEFAULT",
+          "description": "HTML的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_HTML_标志",
+          "englishName": "SCE_H_TAG",
+          "description": "HTML的标志风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_HTML_未知标志",
+          "englishName": "SCE_H_TAGUNKNOWN",
+          "description": "HTML的未知标志风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_HTML_属性",
+          "englishName": "SCE_H_ATTRIBUTE",
+          "description": "HTML的属性风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_HTML_未知属性",
+          "englishName": "SCE_H_ATTRIBUTEUNKNOWN",
+          "description": "HTML的未知属性风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_HTML_数字",
+          "englishName": "SCE_H_NUMBER",
+          "description": "HTML的数字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_HTML_双引号字符串",
+          "englishName": "SCE_H_DOUBLESTRING",
+          "description": "HTML的双引号字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_HTML_单引号字符串",
+          "englishName": "SCE_H_SINGLESTRING",
+          "description": "HTML的单引号字符串风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_HTML_其它",
+          "englishName": "SCE_H_OTHER",
+          "description": "HTML的其它风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_HTML_注释",
+          "englishName": "SCE_H_COMMENT",
+          "description": "HTML的注释风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_HTML_实体",
+          "englishName": "SCE_H_ENTITY",
+          "description": "HTML的实体风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_HTML_标志结束",
+          "englishName": "SCE_H_TAGEND",
+          "description": "HTML的标志结束风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_HTML_XML开始",
+          "englishName": "SCE_H_XMLSTART",
+          "description": "HTML的XML开始风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_HTML_XML结束",
+          "englishName": "SCE_H_XMLEND",
+          "description": "HTML的XML结束风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_HTML_脚本",
+          "englishName": "SCE_H_SCRIPT",
+          "description": "HTML的脚本风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_HTML_ASP",
+          "englishName": "SCE_H_ASP",
+          "description": "HTML的ASP风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_HTML_询问",
+          "englishName": "SCE_H_QUESTION",
+          "description": "HTML的询问风格",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "风格_HTML_值",
+          "englishName": "SCE_H_VALUE",
+          "description": "HTML的值风格",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "风格_JS_开始标志",
+          "englishName": "SCE_HJ_START",
+          "description": "JS的开始标志风格",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "风格_JS_默认",
+          "englishName": "SCE_HJ_DEFAULT",
+          "description": "JS的默认风格",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "风格_JS_注释",
+          "englishName": "SCE_HJ_COMMENT",
+          "description": "JS的注释风格",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "风格_JS_注释行",
+          "englishName": "SCE_HJ_COMMENTLINE",
+          "description": "JS的注释行风格",
+          "type": "整数型",
+          "value": "0x0000002B"
+        },
+        {
+          "name": "风格_JS_注释文档",
+          "englishName": "SCE_HJ_COMMENTDOC",
+          "description": "JS的注释文档风格",
+          "type": "整数型",
+          "value": "0x0000002C"
+        },
+        {
+          "name": "风格_JS_数字",
+          "englishName": "SCE_HJ_NUMBER",
+          "description": "JS的数字风格",
+          "type": "整数型",
+          "value": "0x0000002D"
+        },
+        {
+          "name": "风格_JS_其它字符",
+          "englishName": "SCE_HJ_WORD",
+          "description": "JS的变量风格",
+          "type": "整数型",
+          "value": "0x0000002E"
+        },
+        {
+          "name": "风格_JS_关键字",
+          "englishName": "SCE_HJ_KEYWORD",
+          "description": "JS的关键字风格",
+          "type": "整数型",
+          "value": "0x0000002F"
+        },
+        {
+          "name": "风格_JS_双引号字符串",
+          "englishName": "SCE_HJ_DOUBLESTRING",
+          "description": "JS的双引号字符串风格风格",
+          "type": "整数型",
+          "value": "0x00000030"
+        },
+        {
+          "name": "风格_JS_单引号字符串",
+          "englishName": "SCE_HJ_SINGLESTRING",
+          "description": "JS的单引号字符串风格",
+          "type": "整数型",
+          "value": "0x00000031"
+        },
+        {
+          "name": "风格_JS_操作符",
+          "englishName": "SCE_HJ_SYMBOLS",
+          "description": "JS的操作符风格",
+          "type": "整数型",
+          "value": "0x00000032"
+        },
+        {
+          "name": "风格_JS_串结束符",
+          "englishName": "SCE_HJ_STRINGEOL",
+          "description": "JS的串结束符风格",
+          "type": "整数型",
+          "value": "0x00000033"
+        },
+        {
+          "name": "风格_JS_正则表达式",
+          "englishName": "SCE_HJ_REGEX",
+          "description": "JS的正则表达式风格",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "风格_VBS_开始标志",
+          "englishName": "SCE_HB_START",
+          "description": "VBS的开始标志风格",
+          "type": "整数型",
+          "value": "0x00000046"
+        },
+        {
+          "name": "风格_VBS_默认",
+          "englishName": "SCE_HB_DEFAULT",
+          "description": "VBS的默认风格",
+          "type": "整数型",
+          "value": "0x00000047"
+        },
+        {
+          "name": "风格_VBS_注释行",
+          "englishName": "SCE_HB_COMMENTLINE",
+          "description": "VBS的注释行风格",
+          "type": "整数型",
+          "value": "0x00000048"
+        },
+        {
+          "name": "风格_VBS_数字",
+          "englishName": "SCE_HB_NUMBER",
+          "description": "VBS的数字风格",
+          "type": "整数型",
+          "value": "0x00000049"
+        },
+        {
+          "name": "风格_VBS_关键字",
+          "englishName": "SCE_HB_WORD",
+          "description": "VBS的关键字风格",
+          "type": "整数型",
+          "value": "0x0000004A"
+        },
+        {
+          "name": "风格_VBS_字符串",
+          "englishName": "SCE_HB_STRING",
+          "description": "VBS的字符串风格",
+          "type": "整数型",
+          "value": "0x0000004B"
+        },
+        {
+          "name": "风格_VBS_标识符",
+          "englishName": "SCE_HB_IDENTIFIER",
+          "description": "VBS的标识符风格",
+          "type": "整数型",
+          "value": "0x0000004C"
+        },
+        {
+          "name": "风格_VBS_串结束符",
+          "englishName": "SCE_HB_STRINGEOL",
+          "description": "VBS的串结束符风格",
+          "type": "整数型",
+          "value": "0x0000004D"
+        },
+        {
+          "name": "风格_PHP_联合变量",
+          "englishName": "SCE_HPHP_COMPLEX_VARIABLE",
+          "description": "PHP的联合变量风格",
+          "type": "整数型",
+          "value": "0x00000068"
+        },
+        {
+          "name": "风格_PHP_默认",
+          "englishName": "SCE_HPHP_DEFAULT",
+          "description": "PHP的默认风格",
+          "type": "整数型",
+          "value": "0x00000076"
+        },
+        {
+          "name": "风格_PHP_字符串",
+          "englishName": "SCE_HPHP_HSTRING",
+          "description": "PHP的字符串风格",
+          "type": "整数型",
+          "value": "0x00000077"
+        },
+        {
+          "name": "风格_PHP_单引号字符串",
+          "englishName": "SCE_HPHP_SIMPLESTRING",
+          "description": "PHP的单引号字符串风格",
+          "type": "整数型",
+          "value": "0x00000078"
+        },
+        {
+          "name": "风格_PHP_关键字",
+          "englishName": "SCE_HPHP_WORD",
+          "description": "PHP的关键字风格",
+          "type": "整数型",
+          "value": "0x00000079"
+        },
+        {
+          "name": "风格_PHP_数字",
+          "englishName": "SCE_HPHP_NUMBER",
+          "description": "PHP的数字风格",
+          "type": "整数型",
+          "value": "0x0000007A"
+        },
+        {
+          "name": "风格_PHP_变量",
+          "englishName": "SCE_HPHP_VARIABLE",
+          "description": "PHP的变量风格",
+          "type": "整数型",
+          "value": "0x0000007B"
+        },
+        {
+          "name": "风格_PHP_注释",
+          "englishName": "SCE_HPHP_COMMENT",
+          "description": "PHP的注释风格",
+          "type": "整数型",
+          "value": "0x0000007C"
+        },
+        {
+          "name": "风格_PHP_注释行",
+          "englishName": "SCE_HPHP_COMMENTLINE",
+          "description": "PHP的注释行风格",
+          "type": "整数型",
+          "value": "0x0000007D"
+        },
+        {
+          "name": "风格_PHP_串变量",
+          "englishName": "SCE_HPHP_HSTRING_VARIABLE",
+          "description": "PHP的串变量风格",
+          "type": "整数型",
+          "value": "0x0000007E"
+        },
+        {
+          "name": "风格_PHP_操作符",
+          "englishName": "SCE_HPHP_OPERATOR",
+          "description": "PHP的操作符风格",
+          "type": "整数型",
+          "value": "0x0000007F"
+        },
+        {
+          "name": "风格_PERL_默认",
+          "englishName": "SCE_PL_DEFAULT",
+          "description": "PERL的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_PERL_错误",
+          "englishName": "SCE_PL_ERROR",
+          "description": "PERL的错误风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_PERL_注解行",
+          "englishName": "SCE_PL_COMMENTLINE",
+          "description": "PERL的注解行风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_PERL_POD",
+          "englishName": "SCE_PL_POD",
+          "description": "PERL的POD风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_PERL_数字",
+          "englishName": "SCE_PL_NUMBER",
+          "description": "PERL的数字风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_PERL_关键字",
+          "englishName": "SCE_PL_WORD",
+          "description": "PERL的关键字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_PERL_字符串",
+          "englishName": "SCE_PL_STRING",
+          "description": "PERL的字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_PERL_字符",
+          "englishName": "SCE_PL_CHARACTER",
+          "description": "PERL的字符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_PERL_预处理程序",
+          "englishName": "SCE_PL_PREPROCESSOR",
+          "description": "PERL的预处理程序风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_PERL_操作符",
+          "englishName": "SCE_PL_OPERATOR",
+          "description": "PERL的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_PERL_标识符",
+          "englishName": "SCE_PL_IDENTIFIER",
+          "description": "PERL的标识符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_PERL_标量",
+          "englishName": "SCE_PL_SCALAR",
+          "description": "PERL的标量风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_PERL_数组",
+          "englishName": "SCE_PL_ARRAY",
+          "description": "PERL的数组风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_PERL_散列",
+          "englishName": "SCE_PL_HASH",
+          "description": "PERL的散列风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_PERL_符号表",
+          "englishName": "SCE_PL_SYMBOLTABLE",
+          "description": "PERL的符号表风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_PERL_变量索引",
+          "englishName": "SCE_PL_VARIABLE_INDEXER",
+          "description": "PERL的变量索引风格",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "风格_PERL_正则匹配",
+          "englishName": "SCE_PL_REGEX",
+          "description": "PERL的正则匹配风格",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "风格_PERL_正则替换",
+          "englishName": "SCE_PL_REGSUBST",
+          "description": "PERL的正则替换风格",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "风格_PERL_外部调用",
+          "englishName": "SCE_PL_BACKTICKS",
+          "description": "PERL的外部调用风格",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "风格_PERL_数据节",
+          "englishName": "SCE_PL_DATASECTION",
+          "description": "PERL的数据节风格",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "风格_SQL_默认",
+          "englishName": "SCE_SQL_DEFAULT",
+          "description": "SQL的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_SQL_注释",
+          "englishName": "SCE_SQL_COMMENT",
+          "description": "SQL的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_SQL_注释行",
+          "englishName": "SCE_SQL_COMMENTLINE",
+          "description": "SQL的注释行风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_SQL_注释文档",
+          "englishName": "SCE_SQL_COMMENTDOC",
+          "description": "SQL的注释文档风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_SQL_数字",
+          "englishName": "SCE_SQL_NUMBER",
+          "description": "SQL的数字风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_SQL_关键字",
+          "englishName": "SCE_SQL_WORD",
+          "description": "SQL的关键字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_SQL_字符串",
+          "englishName": "SCE_SQL_STRING",
+          "description": "SQL的字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_SQL_字符",
+          "englishName": "SCE_SQL_CHARACTER",
+          "description": "SQL的字符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_SQL_操作符",
+          "englishName": "SCE_SQL_OPERATOR",
+          "description": "SQL的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_SQL_标识符",
+          "englishName": "SCE_SQL_IDENTIFIER",
+          "description": "SQL的标识符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_Basic_默认",
+          "englishName": "SCE_B_DEFAULT",
+          "description": "Basic的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_Basic_注解",
+          "englishName": "SCE_B_COMMENT",
+          "description": "Basic的注解风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_Basic_数字",
+          "englishName": "SCE_B_NUMBER",
+          "description": "Basic的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_Basic_关键字",
+          "englishName": "SCE_B_KEYWORD",
+          "description": "Basic的关键字风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_Basic_字符串",
+          "englishName": "SCE_B_STRING",
+          "description": "Basic的字符串风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_Basic_预处理",
+          "englishName": "SCE_B_PREPROCESSOR",
+          "description": "Basic的预处理风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_Basic_操作符",
+          "englishName": "SCE_B_OPERATOR",
+          "description": "Basic的操作符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_Basic_标识符",
+          "englishName": "SCE_B_IDENTIFIER",
+          "description": "Basic的标识符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_Basic_日期",
+          "englishName": "SCE_B_DATE",
+          "description": "Basic的日期风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_MakeFile_默认",
+          "englishName": "SCE_MAKE_DEFAULT",
+          "description": "MakeFile的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_MakeFile_注释",
+          "englishName": "SCE_MAKE_COMMENT",
+          "description": "MakeFile的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_MakeFile_预处理",
+          "englishName": "SCE_MAKE_PREPROCESSOR",
+          "description": "MakeFile的预处理风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_MakeFile_标识符",
+          "englishName": "SCE_MAKE_PREPROCESSOR",
+          "description": "MakeFile的标识符风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_MakeFile_操作符",
+          "englishName": "SCE_MAKE_OPERATOR",
+          "description": "MakeFile的操作符风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_MakeFile_目标",
+          "englishName": "SCE_MAKE_TARGET",
+          "description": "MakeFile的目标风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_Batch_默认",
+          "englishName": "SCE_BAT_DEFAULT",
+          "description": "Batch的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_Batch_注释",
+          "englishName": "SCE_BAT_COMMENT",
+          "description": "Batch的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_Batch_关键字",
+          "englishName": "SCE_BAT_WORD",
+          "description": "Batch的关键字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_Batch_标志",
+          "englishName": "SCE_BAT_LABEL",
+          "description": "Batch的标志风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_Batch_隐藏",
+          "englishName": "SCE_BAT_HIDE",
+          "description": "Batch的隐藏风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_Batch_命令",
+          "englishName": "SCE_BAT_COMMAND",
+          "description": "Batch的命令风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_Batch_标识符",
+          "englishName": "SCE_BAT_IDENTIFIER",
+          "description": "Batch的标识符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_Batch_操作符",
+          "englishName": "SCE_BAT_OPERATOR",
+          "description": "Batch的操作符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_LUA_默认",
+          "englishName": "SCE_LUA_DEFAULT",
+          "description": "LUA的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_LUA_注释",
+          "englishName": "SCE_LUA_COMMENT",
+          "description": "LUA的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_LUA_注释行",
+          "englishName": "SCE_LUA_COMMENTLINE",
+          "description": "LUA的注释行风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_LUA_注释文档",
+          "englishName": "SCE_LUA_COMMENTDOC",
+          "description": "LUA的注释文档风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_LUA_数字",
+          "englishName": "SCE_LUA_NUMBER",
+          "description": "LUA的数字风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_LUA_关键字",
+          "englishName": "SCE_LUA_WORD",
+          "description": "LUA的关键字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_LUA_字符串",
+          "englishName": "SCE_LUA_STRING",
+          "description": "LUA的字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_LUA_字符",
+          "englishName": "SCE_LUA_CHARACTER",
+          "description": "LUA的字符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_LUA_文本串",
+          "englishName": "SCE_LUA_LITERALSTRING",
+          "description": "LUA的文本串风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_LUA_预处理",
+          "englishName": "SCE_LUA_PREPROCESSOR",
+          "description": "LUA的预处理风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_LUA_操作符",
+          "englishName": "SCE_LUA_OPERATOR",
+          "description": "LUA的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_LUA_标识符",
+          "englishName": "SCE_LUA_IDENTIFIER",
+          "description": "LUA的标识符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_LUA_关键字2",
+          "englishName": "SCE_LUA_WORD2",
+          "description": "LUA的关键字2风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_LUA_关键字3",
+          "englishName": "SCE_LUA_WORD3",
+          "description": "LUA的关键字3风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_LUA_关键字4",
+          "englishName": "SCE_LUA_WORD4",
+          "description": "LUA的关键字4风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_DIFF_默认",
+          "englishName": "SCE_DIFF_DEFAULT",
+          "description": "DIFF的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_DIFF_注释",
+          "englishName": "SCE_DIFF_COMMENT",
+          "description": "DIFF的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_DIFF_命令",
+          "englishName": "SCE_DIFF_COMMAND",
+          "description": "DIFF的命令风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_DIFF_头",
+          "englishName": "SCE_DIFF_HEADER",
+          "description": "DIFF的头风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_DIFF_位置",
+          "englishName": "SCE_DIFF_POSITION",
+          "description": "DIFF的位置风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_DIFF_删除",
+          "englishName": "SCE_DIFF_DELETED",
+          "description": "DIFF的删除风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_DIFF_增加",
+          "englishName": "SCE_DIFF_ADDED",
+          "description": "DIFF的增加风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_LIST_默认",
+          "englishName": "SCE_LISP_DEFAULT",
+          "description": "LIST的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_LIST_注释",
+          "englishName": "SCE_LISP_COMMENT",
+          "description": "LIST的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_LIST_数字",
+          "englishName": "SCE_LISP_NUMBER",
+          "description": "LIST的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_LIST_关键字",
+          "englishName": "SCE_LISP_KEYWORD",
+          "description": "LIST的关键字风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_LIST_关键字2",
+          "englishName": "SCE_LISP_KEYWORD_KW",
+          "description": "LIST的关键字2风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_LIST_符号",
+          "englishName": "SCE_LISP_SYMBOL",
+          "description": "LIST的符号风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_LIST_字符串",
+          "englishName": "SCE_LISP_STRING",
+          "description": "LIST的字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_LIST_标识符",
+          "englishName": "SCE_LISP_IDENTIFIER",
+          "description": "LIST的标识符风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_LIST_操作符",
+          "englishName": "SCE_LISP_OPERATOR",
+          "description": "LIST的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_LIST_专用符",
+          "englishName": "SCE_LISP_SPECIAL",
+          "description": "LIST的专用符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_LIST_多行注解",
+          "englishName": "SCE_LISP_MULTI_COMMENT",
+          "description": "LIST的多行注解风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_RUBY_默认",
+          "englishName": "SCE_RB_DEFAULT",
+          "description": "RUBY的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_RUBY_错误",
+          "englishName": "SCE_RB_ERROR",
+          "description": "RUBY的错误风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_RUBY_注释行",
+          "englishName": "SCE_RB_COMMENTLINE",
+          "description": "RUBY的注释行风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_RUBY_POD文档",
+          "englishName": "SCE_RB_POD",
+          "description": "RUBY的POD文档风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_RUBY_数字",
+          "englishName": "SCE_RB_NUMBER",
+          "description": "RUBY的数字风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_RUBY_关键字",
+          "englishName": "SCE_RB_WORD",
+          "description": "RUBY的关键字风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_RUBY_字符串",
+          "englishName": "SCE_RB_STRING",
+          "description": "RUBY的字符串风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_RUBY_字符",
+          "englishName": "SCE_RB_CHARACTER",
+          "description": "RUBY的字符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_RUBY_类名",
+          "englishName": "SCE_RB_CLASSNAME",
+          "description": "RUBY的类名风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_RUBY_定义名",
+          "englishName": "SCE_RB_DEFNAME",
+          "description": "RUBY的定义名风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_RUBY_操作符",
+          "englishName": "SCE_RB_OPERATOR",
+          "description": "RUBY的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_RUBY_标识符",
+          "englishName": "SCE_RB_IDENTIFIER",
+          "description": "RUBY的标识符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_RUBY_正则表达式",
+          "englishName": "SCE_RB_REGEX",
+          "description": "RUBY的正则表达式风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_RUBY_全局",
+          "englishName": "SCE_RB_GLOBAL",
+          "description": "RUBY的全局风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_RUBY_符号",
+          "englishName": "SCE_RB_SYMBOL",
+          "description": "RUBY的符号风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_RUBY_模块名",
+          "englishName": "SCE_RB_MODULE_NAME",
+          "description": "RUBY的模块名风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_RUBY_实例变量",
+          "englishName": "SCE_RB_INSTANCE_VAR",
+          "description": "RUBY的实例变量风格",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "风格_RUBY_类变量",
+          "englishName": "SCE_RB_CLASS_VAR",
+          "description": "RUBY的类变量风格",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "风格_RUBY_数据节",
+          "englishName": "SCE_RB_DATASECTION",
+          "description": "RUBY的数据节风格",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "风格_RUBY_标准输入",
+          "englishName": "SCE_RB_STDIN",
+          "description": "RUBY的标准输入风格",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "风格_RUBY_标准输出",
+          "englishName": "SCE_RB_STDOUT",
+          "description": "RUBY的标准输出风格",
+          "type": "整数型",
+          "value": "0x0000001F"
+        },
+        {
+          "name": "风格_RUBY_标准错误",
+          "englishName": "SCE_RB_STDERR",
+          "description": "RUBY的标准错误风格",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "风格_MATLAB_默认",
+          "englishName": "SCE_MATLAB_DEFAULT",
+          "description": "MATLAB的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_MATLAB_注释",
+          "englishName": "SCE_MATLAB_COMMENT",
+          "description": "MATLAB的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_MATLAB_命令",
+          "englishName": "SCE_MATLAB_COMMAND",
+          "description": "MATLAB的命令风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_MATLAB_数字",
+          "englishName": "SCE_MATLAB_NUMBER",
+          "description": "MATLAB的数字风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_MATLAB_关键字",
+          "englishName": "SCE_MATLAB_KEYWORD",
+          "description": "MATLAB的关键字风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_MATLAB_字符串",
+          "englishName": "SCE_MATLAB_STRING",
+          "description": "MATLAB的字符串风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_MATLAB_操作符",
+          "englishName": "SCE_MATLAB_OPERATOR",
+          "description": "MATLAB的操作符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_MATLAB_标识符",
+          "englishName": "SCE_MATLAB_OPERATOR",
+          "description": "MATLAB的标识符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_MATLAB_双引号字符串",
+          "englishName": "SCE_MATLAB_DOUBLEQUOTESTRING",
+          "description": "MATLAB的双引号字符串风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_ASM_默认",
+          "englishName": "SCE_ASM_DEFAULT",
+          "description": "ASM的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_ASM_注释",
+          "englishName": "SCE_ASM_COMMENT",
+          "description": "ASM的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_ASM_数字",
+          "englishName": "SCE_ASM_NUMBER",
+          "description": "ASM的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_ASM_字符串",
+          "englishName": "SCE_ASM_STRING",
+          "description": "ASM的字符串风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_ASM_操作符",
+          "englishName": "SCE_ASM_OPERATOR",
+          "description": "ASM的操作符风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_ASM_标识符",
+          "englishName": "SCE_ASM_IDENTIFIER",
+          "description": "ASM的标识符风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_ASM_指令",
+          "englishName": "SCE_ASM_CPUINSTRUCTION",
+          "description": "ASM的指令风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_ASM_CPU指令",
+          "englishName": "SCE_ASM_CPUINSTRUCTION",
+          "description": "ASM的CPU指令风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_ASM_数学指令",
+          "englishName": "SCE_ASM_MATHINSTRUCTION",
+          "description": "ASM的数学指令风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_ASM_寄存器",
+          "englishName": "SCE_ASM_REGISTER",
+          "description": "ASM的寄存器风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_ASM_指示",
+          "englishName": "SCE_ASM_DIRECTIVE",
+          "description": "ASM的指示风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_ASM_操作数",
+          "englishName": "SCE_ASM_DIRECTIVEOPERAND",
+          "description": "ASM的操作数风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_ASM_注释块",
+          "englishName": "SCE_ASM_COMMENTBLOCK",
+          "description": "ASM的注释块风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_ASM_字符",
+          "englishName": "SCE_ASM_COMMENTBLOCK",
+          "description": "ASM的字符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_ASM_扩展指令",
+          "englishName": "SCE_ASM_EXTINSTRUCTION",
+          "description": "ASM的扩展指令风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_FORTRAN_默认",
+          "englishName": "SCE_F_DEFAULT",
+          "description": "FORTRAN的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_FORTRAN_注释",
+          "englishName": "SCE_F_COMMENT",
+          "description": "FORTRAN的注释风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_FORTRAN_数字",
+          "englishName": "SCE_F_NUMBER",
+          "description": "FORTRAN的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_FORTRAN_字符串1",
+          "englishName": "SCE_F_STRING1",
+          "description": "FORTRAN的字符串1风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_FORTRAN_字符串2",
+          "englishName": "SCE_F_STRING2",
+          "description": "FORTRAN的字符串2风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_FORTRAN_操作符",
+          "englishName": "SCE_F_OPERATOR",
+          "description": "FORTRAN的操作符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_FORTRAN_标识符",
+          "englishName": "SCE_F_IDENTIFIER",
+          "description": "FORTRAN的标识符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_FORTRAN_关键字",
+          "englishName": "SCE_F_WORD",
+          "description": "FORTRAN的关键字风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_FORTRAN_关键字2",
+          "englishName": "SCE_F_WORD2",
+          "description": "FORTRAN的关键字2风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_FORTRAN_关键字3",
+          "englishName": "SCE_F_WORD3",
+          "description": "FORTRAN的关键字3风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_FORTRAN_预处理",
+          "englishName": "SCE_F_PREPROCESSOR",
+          "description": "FORTRAN的预处理风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_FORTRAN_操作符2",
+          "englishName": "SCE_F_OPERATOR2",
+          "description": "FORTRAN的预处理风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_FORTRAN_标志",
+          "englishName": "SCE_F_LABEL",
+          "description": "FORTRAN的标志风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_FORTRAN_扩展",
+          "englishName": "SCE_F_CONTINUATION",
+          "description": "FORTRAN的扩展风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_CSS_默认",
+          "englishName": "SCE_CSS_DEFAULT",
+          "description": "CSS的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_CSS_标记",
+          "englishName": "SCE_CSS_TAG",
+          "description": "CSS的标记风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_CSS_类",
+          "englishName": "SCE_CSS_CLASS",
+          "description": "CSS的类风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_CSS_假类",
+          "englishName": "SCE_CSS_PSEUDOCLASS",
+          "description": "CSS的假类风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_CSS_未知假类",
+          "englishName": "SCE_CSS_UNKNOWN_PSEUDOCLASS",
+          "description": "CSS的未知假类风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_CSS_操作符",
+          "englishName": "SCE_CSS_OPERATOR",
+          "description": "CSS的操作符风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_CSS_标识符",
+          "englishName": "SCE_CSS_IDENTIFIER",
+          "description": "CSS的标识符风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_CSS_未知标识符",
+          "englishName": "SCE_CSS_UNKNOWN_IDENTIFIER",
+          "description": "CSS的未知标识符风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_CSS_值",
+          "englishName": "SCE_CSS_VALUE",
+          "description": "CSS的值风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_CSS_注释",
+          "englishName": "SCE_CSS_COMMENT",
+          "description": "CSS的注释风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_CSS_ID",
+          "englishName": "SCE_CSS_ID",
+          "description": "CSS的ID风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_CSS_重要类型",
+          "englishName": "SCE_CSS_IMPORTANT",
+          "description": "CSS的重要类型风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_CSS_指示",
+          "englishName": "SCE_CSS_DIRECTIVE",
+          "description": "CSS的指示风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_CSS_双引号字符串",
+          "englishName": "SCE_CSS_DOUBLESTRING",
+          "description": "CSS的双引号字符串风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_CSS_单引号字符串",
+          "englishName": "SCE_CSS_SINGLESTRING",
+          "description": "CSS的单引号字符串风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_CSS_标识符2",
+          "englishName": "SCE_CSS_IDENTIFIER2",
+          "description": "CSS的标识符2风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_CSS_属性",
+          "englishName": "SCE_CSS_ATTRIBUTE",
+          "description": "CSS的属性风格",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "风格_HASKELL_默认",
+          "englishName": "SCE_HA_DEFAULT",
+          "description": "HASKELL的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_HASKELL_标识符",
+          "englishName": "SCE_HA_IDENTIFIER",
+          "description": "HASKELL的标识符风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_HASKELL_关键字",
+          "englishName": "SCE_HA_KEYWORD",
+          "description": "HASKELL的关键字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_HASKELL_数字",
+          "englishName": "SCE_HA_NUMBER",
+          "description": "HASKELL的数字风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_HASKELL_字符串",
+          "englishName": "SCE_HA_STRING",
+          "description": "HASKELL的字符串风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_HASKELL_字符",
+          "englishName": "SCE_HA_CHARACTER",
+          "description": "HASKELL的字符风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_HASKELL_类",
+          "englishName": "SCE_HA_CLASS",
+          "description": "HASKELL的类风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_HASKELL_模块",
+          "englishName": "SCE_HA_MODULE",
+          "description": "HASKELL的模块风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_HASKELL_大写",
+          "englishName": "SCE_HA_CAPITAL",
+          "description": "HASKELL的大写风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_HASKELL_数据",
+          "englishName": "SCE_HA_DATA",
+          "description": "HASKELL的数据风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_HASKELL_引入",
+          "englishName": "SCE_HA_IMPORT",
+          "description": "HASKELL的引入风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_HASKELL_操作符",
+          "englishName": "SCE_HA_OPERATOR",
+          "description": "HASKELL的操作符风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_HASKELL_实例",
+          "englishName": "SCE_HA_INSTANCE",
+          "description": "HASKELL的实例风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_HASKELL_注释行",
+          "englishName": "SCE_HA_COMMENTLINE",
+          "description": "HASKELL的注释行风格",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "风格_HASKELL_注释块",
+          "englishName": "SCE_HA_COMMENTBLOCK",
+          "description": "HASKELL的注释行块风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_SMALLTALK_默认",
+          "englishName": "SCE_ST_DEFAULT",
+          "description": "SMALLTALK的默认风格",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "风格_SMALLTALK_字符串",
+          "englishName": "SCE_ST_STRING",
+          "description": "SMALLTALK的字符串风格",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "风格_SMALLTALK_数字",
+          "englishName": "SCE_ST_NUMBER",
+          "description": "SMALLTALK的数字风格",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "风格_SMALLTALK_注释",
+          "englishName": "SCE_ST_COMMENT",
+          "description": "SMALLTALK的注释风格",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "风格_SMALLTALK_符号",
+          "englishName": "SCE_ST_SYMBOL",
+          "description": "SMALLTALK的符号风格",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "风格_SMALLTALK_二进制",
+          "englishName": "SCE_ST_BINARY",
+          "description": "SMALLTALK的二进制风格",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "风格_SMALLTALK_布尔",
+          "englishName": "SCE_ST_BOOL",
+          "description": "SMALLTALK的布尔风格",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "风格_SMALLTALK_自我",
+          "englishName": "SCE_ST_SELF",
+          "description": "SMALLTALK的自我风格",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "风格_SMALLTALK_大写",
+          "englishName": "SCE_ST_SUPER",
+          "description": "SMALLTALK的大写风格",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "风格_SMALLTALK_空",
+          "englishName": "SCE_ST_NIL",
+          "description": "SMALLTALK的空风格",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "风格_SMALLTALK_全局",
+          "englishName": "SCE_ST_GLOBAL",
+          "description": "SMALLTALK的全局风格",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "风格_SMALLTALK_返回",
+          "englishName": "SCE_ST_RETURN",
+          "description": "SMALLTALK的返回风格",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "风格_SMALLTALK_专用",
+          "englishName": "SCE_ST_SPECIAL",
+          "description": "SMALLTALK的专用风格",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "风格_SMALLTALK_分派",
+          "englishName": "SCE_ST_ASSIGN",
+          "description": "SMALLTALK的分派风格",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "风格_SMALLTALK_字符",
+          "englishName": "SCE_ST_CHARACTER",
+          "description": "SMALLTALK的字符风格",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "风格_ASP_开始",
+          "englishName": "SCE_HBA_START",
+          "description": "ASP的开始风格",
+          "type": "整数型",
+          "value": "0x00000050"
+        },
+        {
+          "name": "风格_ASP_默认",
+          "englishName": "SCE_HBA_DEFAULT",
+          "description": "ASP的默认风格",
+          "type": "整数型",
+          "value": "0x00000051"
+        },
+        {
+          "name": "风格_ASP_数字",
+          "englishName": "SCE_HBA_NUMBER",
+          "description": "ASP的数字风格",
+          "type": "整数型",
+          "value": "0x00000053"
+        },
+        {
+          "name": "风格_ASP_关键字",
+          "englishName": "SCE_HBA_WORD",
+          "description": "ASP的关键字风格",
+          "type": "整数型",
+          "value": "0x00000054"
+        },
+        {
+          "name": "风格_ASP_字符串",
+          "englishName": "SCE_HBA_STRING",
+          "description": "ASP的字符串风格",
+          "type": "整数型",
+          "value": "0x00000055"
+        },
+        {
+          "name": "风格_ASP_字符串",
+          "englishName": "SCE_HBA_STRING",
+          "description": "ASP的字符串风格",
+          "type": "整数型",
+          "value": "0x00000055"
+        },
+        {
+          "name": "风格_默认",
+          "englishName": "STYLE_DEFAULT",
+          "description": "默认的风格",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "风格_行号",
+          "englishName": "STYLE_LINENUMBER",
+          "description": "行号旁注中使用的风格",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "风格_匹配括号",
+          "englishName": "STYLE_BRACELIGHT",
+          "description": "匹配括号使用的风格",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "风格_不匹配括号",
+          "englishName": "STYLE_BRACEBAD",
+          "description": "不匹配括号使用的风格",
+          "type": "整数型",
+          "value": "0x00000023"
+        },
+        {
+          "name": "风格_缩进向导",
+          "englishName": "STYLE_INDENTGUIDE",
+          "description": "缩进向导使用的风格",
+          "type": "整数型",
+          "value": "0x00000025"
+        },
+        {
+          "name": "标志样式_圆形",
+          "englishName": "SC_MARK_CIRCLE",
+          "description": "标志样式为原形",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "标志样式_圆角矩形",
+          "englishName": "SC_MARK_ROUNDRECT",
+          "description": "标志样式为圆角矩形",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "标志样式_箭头",
+          "englishName": "SC_MARK_ARROW",
+          "description": "标志样式为箭头",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "标志样式_矩形",
+          "englishName": "SC_MARK_SMALLRECT",
+          "description": "标志样式为矩形",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "标志样式_省略箭头",
+          "englishName": "SC_MARK_SHORTARROW",
+          "description": "标志样式为省略箭头",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "标志样式_空",
+          "englishName": "SC_MARK_EMPTY",
+          "description": "标志样式为空",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "标志样式_下箭头",
+          "englishName": "SC_MARK_ARROWDOWN",
+          "description": "标志样式为下箭头",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "标志样式_减号",
+          "englishName": "SC_MARK_MINUS",
+          "description": "标志样式为减号",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "标志样式_加号",
+          "englishName": "SC_MARK_PLUS",
+          "description": "标志样式为加号",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "标志样式_竖线",
+          "englishName": "SC_MARK_VLINE",
+          "description": "标志样式为竖线",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "标志样式_左拐角线",
+          "englishName": "SC_MARK_LCORNER",
+          "description": "标志样式为左拐角线",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "标志样式_T型线",
+          "englishName": "SC_MARK_TCORNER",
+          "description": "标志样式为T型线",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "标志样式_加号框",
+          "englishName": "SC_MARK_BOXPLUS",
+          "description": "标志样式为加号框",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "标志样式_连接式加号框",
+          "englishName": "SC_MARK_BOXPLUSCONNECTED",
+          "description": "标志样式为连接式加号框",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "标志样式_减号框",
+          "englishName": "SC_MARK_BOXMINUS",
+          "description": "标志样式为减号框",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "标志样式_连接式减号框",
+          "englishName": "SC_MARK_BOXMINUSCONNECTED",
+          "description": "标志样式为连接式减号框",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "标志样式_左折角线",
+          "englishName": "SC_MARK_LCORNERCURVE",
+          "description": "标志样式为左折角线",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "标志样式_T型折角线",
+          "englishName": "SC_MARK_TCORNERCURVE",
+          "description": "标志样式为T型折角线",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "标志样式_加号圈",
+          "englishName": "SC_MARK_CIRCLEPLUS",
+          "description": "标志样式为加号圈",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "标志样式_连接式加号圈",
+          "englishName": "SC_MARK_CIRCLEPLUSCONNECTED",
+          "description": "标志样式为连接式加号圈",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "标志样式_减号圈",
+          "englishName": "SC_MARK_CIRCLEMINUS",
+          "description": "标志样式为减号圈",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "标志样式_连接型减号圈",
+          "englishName": "SC_MARK_CIRCLEMINUSCONNECTED",
+          "description": "标志样式为连接型减号圈",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "标志样式_背景",
+          "englishName": "SC_MARK_BACKGROUND",
+          "description": "标志样式为背景",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "标志样式_3点",
+          "englishName": "SC_MARK_DOTDOTDOT",
+          "description": "标志样式为3个点",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "标志样式_3箭头",
+          "englishName": "SC_MARK_DOTDOTDOT",
+          "description": "标志样式为3个箭头",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "折叠器",
+          "englishName": "SC_MASK_FOLDERS",
+          "description": "折叠器",
+          "type": "整数型",
+          "value": "0xFE000000"
+        },
+        {
+          "name": "折叠状态_中间折叠",
+          "englishName": "SC_MARKNUM_FOLDEREND",
+          "description": "程序中间可折叠语句折叠状态",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "折叠状态_中间展开",
+          "englishName": "SC_MARKNUM_FOLDEROPENMID",
+          "description": "程序中间可折叠语句展开状态",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "折叠状态_中间结束位置",
+          "englishName": "SC_MARKNUM_FOLDERMIDTAIL",
+          "description": "程序中间可折叠语句结束位置状态",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "折叠状态_结束位置",
+          "englishName": "SC_MARKNUM_FOLDERTAIL",
+          "description": "可折叠语句结束位置状态",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "折叠状态_子语句",
+          "englishName": "SC_MARKNUM_FOLDERSUB",
+          "description": "不可折叠的子语句状态",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "折叠状态_折叠状态",
+          "englishName": "SC_MARKNUM_FOLDER",
+          "description": "可折叠语句折叠状态",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "折叠状态_展开状态",
+          "englishName": "SC_MARKNUM_FOLDEROPEN",
+          "description": "可折叠语句展开状态",
+          "type": "整数型",
+          "value": "0x0000001F"
+        },
+        {
+          "name": "指示器风格_直线型下划线",
+          "englishName": "INDIC_PLAIN",
+          "description": "指示器的风格为直线型下划线",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "指示器风格_曲线型下划线",
+          "englishName": "INDIC_SQUIGGLE",
+          "description": "指示器的风格为曲线型下划线",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "指示器风格_T型线",
+          "englishName": "INDIC_TT",
+          "description": "指示器的风格为曲线型下划线",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "指示器风格_对角线",
+          "englishName": "INDIC_DIAGONAL",
+          "description": "指示器的风格为对角线",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "指示器风格_删除线",
+          "englishName": "INDIC_STRIKE",
+          "description": "指示器的风格为删除线",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "指示器风格_隐藏",
+          "englishName": "INDIC_HIDDEN",
+          "description": "指示器的风格为隐藏",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "指示器风格_方框",
+          "englishName": "INDIC_BOX",
+          "description": "指示器的风格为把文字包围起来的方框",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "指示器掩码",
+          "englishName": "INDICS_MASK ",
+          "description": "在“开始风格”命令中使用，从而使用指示器",
+          "type": "整数型",
+          "value": "0x000000E0"
+        },
+        {
+          "name": "指示器0",
+          "englishName": "INDIC0_MASK",
+          "description": "在“置文本风格”命令中使用，表示0型指示器",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "指示器1",
+          "englishName": "INDIC1_MASK",
+          "description": "在“置文本风格”命令中使用，表示1型指示器",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "指示器2",
+          "englishName": "INDIC2_MASK",
+          "description": "在“置文本风格”命令中使用，表示2型指示器",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "基础折叠层",
+          "englishName": "SC_FOLDLEVELBASE",
+          "description": "设置折叠时从本层开始",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "空行折叠标志",
+          "englishName": "SC_FOLDLEVELWHITEFLAG",
+          "description": "空白行使用本标志",
+          "type": "整数型",
+          "value": "0x00001000"
+        },
+        {
+          "name": "首层折叠标志",
+          "englishName": "SC_FOLDLEVELHEADERFLAG",
+          "description": "通过本标志判断是否为首层折叠",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "折叠层号掩码",
+          "englishName": "SC_FOLDLEVELNUMBERMASK",
+          "description": "折叠层号掩码。",
+          "type": "整数型",
+          "value": "0x00000FFF"
+        }
+      ]
+    }
+  ]
+}

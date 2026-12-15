@@ -53,7 +53,7 @@ export interface LibWindowUnit {
   events: LibUnitEvent[]
   /** 是否来自核心支持库；工具箱第一层「核心组件 / 第三方组件」判定（主进程注入，缺省按 libraryName 兜底） */
   isCore?: boolean
-  /** 组件箱分类·第二层「型」（Win32控件 / GDI控件 / WebView2控件 / 功能组件…），缺省 Win32控件 */
+  /** 组件箱分类·第二层「型」（系统原生控件 / GDI控件 / WebView2控件 / 功能组件…），缺省系统原生控件 */
   toolboxCategory?: string
 }
 
@@ -149,6 +149,7 @@ const DEFAULT_SIZES: Record<string, [number, number]> = {
   '列表框': [120, 100], '组合框': [120, 24], '选择框': [80, 20], '单选框': [80, 20],
   '分组框': [160, 120], '进度条': [150, 20], '时钟': [32, 32], '图片组': [32, 32], '通用对话框': [32, 32], '脚本组件': [32, 32],
   '选择夹': [220, 150], '月历': [200, 160], '滑块条': [150, 30], '画板': [200, 150],
+  '图形窗口': [360, 220], '柱状图控件': [320, 210], '曲线图控件': [320, 210], '饼形图控件': [280, 210], 'ZIP压缩': [32, 32],
 }
 const DEFAULT_SIZE: [number, number] = [100, 30]
 
@@ -190,16 +191,20 @@ const TOOLBOX_DOCK_MAX_WIDTH = 420
 const TOOLBOX_FLOAT_LIST_MIN_WIDTH = 130
 const TOOLBOX_FLOAT_MIN_HEIGHT = 220
 const TOOLBOX_STATE_STORAGE_KEY = 'ycide.visual-designer.toolbox-state.v1'
-// 工具箱两级分类：第一层「核心组件 / 第三方组件」，第二层「型」（Win32控件 / GDI控件 / WebView2控件 / 功能组件…）
+// 工具箱两级分类：第一层「核心组件 / 第三方组件」，第二层「型」（系统原生控件 / GDI控件 / WebView2控件 / 功能组件…）
 const TOOLBOX_TOP_CORE = '核心组件'
 const TOOLBOX_TOP_THIRD = '第三方组件'
-const TOOLBOX_TYPE_DEFAULT = 'Win32控件'
+const TOOLBOX_TYPE_DEFAULT = '系统原生控件'
 // 复合分类 key（第一层 + 第二层），用不可见分隔符避免与型名冲突
 const TOOLBOX_CATEGORY_SEP = '\u0001'
 const makeToolboxCategoryKey = (top: string, type: string): string => `${top}${TOOLBOX_CATEGORY_SEP}${type}`
 const TOOLBOX_DEFAULT_CATEGORY = makeToolboxCategoryKey(TOOLBOX_TOP_CORE, TOOLBOX_TYPE_DEFAULT)
 // 旧分类值 → 新「型」名归一化（兼容早期 manifest / 旧持久化）
-const TOOLBOX_TYPE_ALIASES: Record<string, string> = { '通用Win32': 'Win32控件', 'WebView2': 'WebView2控件' }
+const TOOLBOX_TYPE_ALIASES: Record<string, string> = {
+  '通用Win32': '系统原生控件',
+  'Win32控件': '系统原生控件',
+  'WebView2': 'WebView2控件',
+}
 const normalizeToolboxType = (value?: string): string => {
   const text = (value || '').trim()
   if (!text) return ''
@@ -2135,10 +2140,60 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '柱状图控件':
+      case '曲线图控件':
+      case '饼形图控件': {
+        const p = ctrl.properties || {}
+        const flag = (name: string, fallback: boolean) => p[name] == null ? fallback : p[name] === true || p[name] === '真'
+        const color = (name: string, fallback: string) => normalizeColor(p[name]) || fallback
+        const title = flag('显示标题', true) ? String(p['标题文字'] || '') : ''
+        const pie = ctrl.type === '饼形图控件'
+        const data = Math.max(0, Math.min(10000000, Number(p['当前数据值']) || 0))
+        const scale = Math.max(1, Number(p['Y轴最大值']) || (data ? data * 1.1 : 100))
+        const digits = Math.max(0, Math.min(10, Number(p['显示小数位']) || 0))
+        const y = 156 - Math.min(1, data / scale) * 108
+        const axis = color('标注颜色', '#4c6074')
+        const fill = color('当前图例颜色', '#2b7dc5')
+        const bg = sanitizeImageDisplaySrc(String(p['背景图片'] || ''))
+        const legend = String(p['当前图例文字'] || '图例' + (Number(p['当前图例索引'] || 0) + 1))
+        const caption = data.toFixed(digits) + String(p['单位'] || '')
+        return (
+          <svg className="vd-preview vd-preview-chart" viewBox="0 0 320 210" role="img"
+            aria-label={ctrl.name + '，当前数据预览'} preserveAspectRatio="none">
+            <rect width="320" height="210" fill={color('背景颜色', '#ffffff')} />
+            {bg && <image href={bg} width="320" height="210" preserveAspectRatio={flag('拉伸底图', true) ? 'none' : 'xMinYMin meet'} />}
+            {title && <text x="160" y="25" fontSize="16" fontWeight="bold" textAnchor="middle" fill={color('标题颜色', '#192738')}>{title}</text>}
+            {pie ? (
+              <g>
+                <ellipse cx="160" cy="101" rx="63" ry={flag('三维图形', false) ? 42 : 63}
+                  fill={data ? fill : 'none'} stroke={flag('显示饼图边界线', false) ? '#111111' : '#dde4eb'} />
+                <text x="160" y="106" textAnchor="middle" fill={data ? '#ffffff' : axis}>{caption}</text>
+              </g>
+            ) : (
+              <g fill={axis} fontSize="12">
+                <path d="M35 48 H304 M35 84 H304 M35 120 H304" stroke="#dce4eb" />
+                <path d="M35 46 V156 H304" stroke={axis} fill="none" />
+                <text x="10" y="40">{p['Y轴单位']}</text>
+                <text x="300" y="174" textAnchor="end">{p['X轴单位']}</text>
+                <text x="170" y="174" textAnchor="middle">{p['当前X轴标注文字'] || '1'}</text>
+                {ctrl.type === '柱状图控件' ? <rect x="121" y={y} width="98" height={156 - y} fill={fill} /> : <circle cx="170" cy={y} r="4" fill={fill} />}
+                {flag('显示标注', true) && <text x="170" y={y - 9} textAnchor="middle">{caption}</text>}
+              </g>
+            )}
+            {flag('显示图例', true) && <g>
+              <rect x="110" y="188" width="11" height="11" fill={fill} />
+              <text x="127" y="198" fontSize="12" fill={color('图例文字颜色', color('图例字体颜色', '#324359'))}>{legend}</text>
+            </g>}
+            {flag('有无边框', false) && <rect x="0.5" y="0.5" width="319" height="209" fill="none" stroke={color('边框颜色', '#acb4bc')} />}
+          </svg>
+        )
+      }
+      case '图形窗口':
       case '画板': {
         const props = ctrl.properties || {}
         const border = Number(props['边框'] ?? 0)
-        const bgNum = typeof props['画板背景色'] === 'number' ? (props['画板背景色'] as number) : 16777215
+        const background = ctrl.type === '图形窗口' ? props['背景颜色'] : props['画板背景色']
+        const bgNum = typeof background === 'number' ? background : 16777215
         const pic = typeof props['底图'] === 'string' && (props['底图'] as string).startsWith('data:image') ? sanitizeImageDisplaySrc(props['底图'] as string) : ''
         const picMode = Number(props['底图方式'] ?? 0) // 0居左上 1平铺 2居中 3缩放
         const borderCls = border === 1 || border === 3 ? ' vd-preview-label-sunken'
@@ -2244,11 +2299,11 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       case 'ycUI按钮': {
         const isPrimary = ctrl.properties['主色模式'] === true || ctrl.properties['主色模式'] === '真'
         const radius = typeof ctrl.properties['圆角半径'] === 'number'
-          ? ctrl.properties['圆角半径']
+          ? Math.max(0, ctrl.properties['圆角半径'])
           : 4
-        const primaryBg = readColorProperty(ctrl.properties, ['主色', '主色颜色']) || '#1677ff'
+        const primaryBg = readColorProperty(ctrl.properties, ['主色', '主色颜色']) || '#0f6cbd'
         const bg = isPrimary ? primaryBg : controlColors.bg
-        const textColor = controlColors.text
+        const textColor = isPrimary ? '#ffffff' : controlColors.text
         const borderColor = isPrimary ? primaryBg : controlColors.border
         return (
           <div
@@ -2279,6 +2334,8 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case 'ZIP压缩':
+        return <div className="vd-preview vd-preview-compact vd-preview-zip" title="ZIP压缩">ZIP</div>
       case '时钟':
       case '图片组':
       case '通用对话框':
@@ -2473,7 +2530,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     (unit.isCore ?? (unit.libraryName === 'krnln' || unit.libraryName === '系统核心支持库'))
       ? TOOLBOX_TOP_CORE
       : TOOLBOX_TOP_THIRD
-  // 第二层「型」：归一化 toolboxCategory，缺省 Win32控件
+  // 第二层「型」：归一化 toolboxCategory，缺省系统原生控件
   const resolveUnitType = (unit: LibWindowUnit): string => normalizeToolboxType(unit.toolboxCategory) || TOOLBOX_TYPE_DEFAULT
   const resolveUnitCategory = (unit: LibWindowUnit): string => makeToolboxCategoryKey(resolveUnitTop(unit), resolveUnitType(unit))
   // 两级分组：第一层固定顺序（核心组件在前、第三方在后），第二层型在各自组内按出现顺序；空组不显示

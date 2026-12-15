@@ -1,0 +1,94 @@
+{
+  "guid": "A18F3C2E9B7D4D11A2C9F4B8E63D7A5C",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对数码设备的支持。",
+  "author": "大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "数码设备",
+      "englishName": "TwainControl",
+      "description": "实现了对数码设备(静态图像)的控制",
+      "isWindowUnit": true
+    },
+    {
+      "name": "像素类型",
+      "englishName": "PelsType",
+      "description": "本数据类型包括了“像素类型”的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "黑白",
+          "englishName": "BW",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "GRAY",
+          "englishName": "GRAY",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "RGB",
+          "englishName": "RGB",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "PALETTE",
+          "englishName": "PALETTE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "CMY",
+          "englishName": "CMY",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "CMYK",
+          "englishName": "CMYK",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "YUV",
+          "englishName": "YUV",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "YUVK",
+          "englishName": "YUVK",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "CIEXYZ",
+          "englishName": "CIEXYZ",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        }
+      ]
+    },
+    {
+      "name": "视频设备",
+      "englishName": "capControl",
+      "description": "实现了对数码设备(动态图像)的控制",
+      "isWindowUnit": true
+    }
+  ]
+}

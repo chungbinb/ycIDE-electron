@@ -1,0 +1,221 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "正则表达式DEELX",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "{h}.Create(ycdeelx::Input({0|nullptr}), {1|0}, {2|false})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "查找匹配",
+      "memberEnglishName": "Match",
+      "call": "{h}.Match(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "是否为空",
+      "memberEnglishName": "IsEmpty",
+      "call": "{h}.IsEmpty()"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "获取开始位置",
+      "memberEnglishName": "GetStart",
+      "call": "{h}.GetStart()"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "获取结束位置",
+      "memberEnglishName": "GetEnd",
+      "call": "{h}.GetEnd()"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "获取分组开始位置",
+      "memberEnglishName": "GetGroupStart",
+      "call": "{h}.GetGroupStart({0})"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "获取分组结束位置",
+      "memberEnglishName": "GetGroupEnd",
+      "call": "{h}.GetGroupEnd({0})"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取最大分组编号",
+      "memberEnglishName": "MaxGroupNumber",
+      "call": "{h}.MaxGroupNumber()"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "绝对匹配",
+      "memberEnglishName": "MatchExact",
+      "call": "{h}.MatchExact(ycdeelx::Input({0|nullptr}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "获取命名分组编号",
+      "memberEnglishName": "GetNamedGroupNumber",
+      "call": "{h}.GetNamedGroupNumber({0})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "替换",
+      "memberEnglishName": "Replace",
+      "call": "YC_TEXT({h}.Replace(ycdeelx::Input({0|nullptr}), ycdeelx::Input({1|nullptr}), {2|-1}, {3|-1}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取表达式文本",
+      "memberEnglishName": "GetRegExText",
+      "call": "YC_TEXT({h}.GetRegExText())"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取结果文本",
+      "memberEnglishName": "GetResultText",
+      "call": "YC_TEXT({h}.GetResultText({0|0}, {1|0}))"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取子表达式个数",
+      "memberEnglishName": "GetSubExpCount",
+      "call": "{h}.MaxGroupNumber()"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取匹配文本",
+      "memberEnglishName": "GetMatchText",
+      "call": "YC_TEXT({h}.GetMatchText())"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取子匹配文本",
+      "memberEnglishName": "GetSubMatchText",
+      "call": "YC_TEXT({h}.GetSubMatchText(ycdeelx::group({0})))"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "是否匹配",
+      "memberEnglishName": "IsMatched",
+      "call": "{h}.IsMatched()"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "搜索",
+      "memberEnglishName": "Search",
+      "call": "{h}.Match(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "搜索下一个",
+      "memberEnglishName": "SearchNext",
+      "call": "{h}.SearchNext()"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "搜索全部",
+      "memberEnglishName": "SearchAll",
+      "call": "{h}.SearchAll(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "创建W",
+      "memberEnglishName": "CreateW",
+      "call": "{h}.Create(ycdeelx::Input({0|nullptr}), {1|0}, {2|false})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "查找匹配W",
+      "memberEnglishName": "MatchW",
+      "call": "{h}.Match(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "搜索W",
+      "memberEnglishName": "SearchW",
+      "call": "{h}.Match(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "搜索全部W",
+      "memberEnglishName": "SearchAllW",
+      "call": "{h}.SearchAll(ycdeelx::Input({0|nullptr}), {1|-1})"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "替换W",
+      "memberEnglishName": "ReplaceW",
+      "call": "ycdeelx::encode({h}.Replace(ycdeelx::Input({0|nullptr}), ycdeelx::Input({1|nullptr}), {2|-1}, {3|-1}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取表达式文本W",
+      "memberEnglishName": "GetRegExTextW",
+      "call": "ycdeelx::encode({h}.GetRegExText())"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取结果文本W",
+      "memberEnglishName": "GetResultTextW",
+      "call": "ycdeelx::encode({h}.GetResultText({0|0}, {1|0}))"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取匹配文本W",
+      "memberEnglishName": "GetMatchTextW",
+      "call": "ycdeelx::encode({h}.GetMatchText())"
+    },
+    {
+      "unit": "搜索结果DEELX",
+      "member": "取子匹配文本W",
+      "memberEnglishName": "GetSubMatchTextW",
+      "call": "ycdeelx::encode({h}.GetSubMatchText(ycdeelx::group({0})))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "绝对匹配W",
+      "memberEnglishName": "MatchExactW",
+      "call": "{h}.MatchExact(ycdeelx::Input({0|nullptr}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "测试匹配",
+      "memberEnglishName": "Test",
+      "call": "!{h}.MatchExact(ycdeelx::Input({0|nullptr})).IsEmpty()"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "测试匹配W",
+      "memberEnglishName": "TestW",
+      "call": "!{h}.MatchExact(ycdeelx::Input({0|nullptr})).IsEmpty()"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "分割",
+      "memberEnglishName": "Split",
+      "call": "yc_ary_from_text({h}.Split(ycdeelx::Input({0|nullptr}), {1|0}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "分割W",
+      "memberEnglishName": "SplitW",
+      "call": "yc_ary_from_bin(ycdeelx::encode({h}.Split(ycdeelx::Input({0|nullptr}), {1|0})))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取所有匹配文本",
+      "memberEnglishName": "GetAllMatchText",
+      "call": "yc_ary_from_text({h}.GetAllMatchText(ycdeelx::Input({0|nullptr}), {1|0}))"
+    },
+    {
+      "unit": "正则表达式DEELX",
+      "member": "取所有匹配文本W",
+      "memberEnglishName": "GetAllMatchTextW",
+      "call": "yc_ary_from_bin(ycdeelx::encode({h}.GetAllMatchText(ycdeelx::Input({0|nullptr}), {1|0})))"
+    }
+  ]
+}

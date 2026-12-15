@@ -1,0 +1,37 @@
+{
+  "guid": "A36CFD538657479eBD7C0D287BBB3D95",
+  "description": "在 ycIDE 服务端与客户端之间传输文本和字节集。使用 ycIDE 自有协议，默认监听本机地址。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "远程服务",
+      "englishName": "ERPCServer",
+      "description": "该数据类型提供对服务器端程序的支持",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "监听地址",
+          "type": "文本型",
+          "description": "启动前指定的 IPv4 地址，默认 127.0.0.1。"
+        },
+        {
+          "name": "实际端口",
+          "type": "整数型",
+          "description": "启动成功后可读取实际监听的端口。传入 0 由系统分配。"
+        }
+      ],
+      "nativeType": "ycrpc::Server"
+    },
+    {
+      "name": "请求客户端",
+      "englishName": "ERPCClient",
+      "description": "该数据类型提供对客户端程序的支持",
+      "isWindowUnit": false,
+      "members": [],
+      "nativeType": "ycrpc::Client"
+    }
+  ]
+}

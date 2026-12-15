@@ -1,0 +1,311 @@
+{
+  "guid": "2AF84E852855471aAFB52EB3CA85580D",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对电话的控制。需要Windows2000以上，DirectX9以上版本支持。如果使用传真功能，需安装Windows的“传真服务”附件。有些功能需要调制解调器的支持（如：语音、传真等），需要本地网络的支持（如：来电显示等）。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "电话控制",
+      "englishName": "PhoneControl",
+      "description": "本支持库实现了对电话的控制",
+      "isWindowUnit": true
+    },
+    {
+      "name": "按键中断",
+      "englishName": "KeyInterrupt",
+      "description": "本数据类型包括了按键中断的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "不可中断",
+          "englishName": "NoInterrupt",
+          "description": "在录音或放音时不可中断",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "任意键中断",
+          "englishName": "AnyKey",
+          "description": "在录音或放音时按任意键中断",
+          "type": "整数型",
+          "value": "0xFFFFFFFF"
+        },
+        {
+          "name": "按0键中断",
+          "englishName": "OneKey",
+          "description": "在录音或放音时按0键中断",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "按1键中断",
+          "englishName": "OneKey",
+          "description": "在录音或放音时按1键中断",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "按2键中断",
+          "englishName": "TwoKey",
+          "description": "在录音或放音时按2键中断",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "按3键中断",
+          "englishName": "ThreeKey",
+          "description": "在录音或放音时按3键中断",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "按4键中断",
+          "englishName": "FourKey",
+          "description": "在录音或放音时按4键中断",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "按5键中断",
+          "englishName": "FiveKey",
+          "description": "在录音或放音时按5键中断",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "按6键中断",
+          "englishName": "SixKey",
+          "description": "在录音或放音时按6键中断",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "按7键中断",
+          "englishName": "SevenKey",
+          "description": "在录音或放音时按7键中断",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "按8键中断",
+          "englishName": "EightKey",
+          "description": "在录音或放音时按8键中断",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "按9键中断",
+          "englishName": "NineKey",
+          "description": "在录音或放音时按9键中断",
+          "type": "整数型",
+          "value": "0x00000009"
+        }
+      ]
+    },
+    {
+      "name": "线路类型",
+      "englishName": "LineKind",
+      "description": "本数据类型包括了线路类型的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "电话",
+          "englishName": "Phone",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "主机",
+          "englishName": "machine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "IP",
+          "englishName": "IP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "声音文件",
+      "englishName": "SoundFile",
+      "description": "本数据类型包括了定义声音文件的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "零",
+          "englishName": "zero",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "一",
+          "englishName": "one",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "二",
+          "englishName": "two",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "三",
+          "englishName": "three",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "四",
+          "englishName": "four",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "五",
+          "englishName": "five",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "六",
+          "englishName": "six",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "七",
+          "englishName": "seven",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "八",
+          "englishName": "eight",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "九",
+          "englishName": "nine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "十",
+          "englishName": "ten",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "百",
+          "englishName": "hundred",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "千",
+          "englishName": "thousand",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "万",
+          "englishName": "tenThousand",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "亿",
+          "englishName": "hundredmillion",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "元",
+          "englishName": "yuan",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "角",
+          "englishName": "jiao",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "分",
+          "englishName": "fen",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "点",
+          "englishName": "point",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "负",
+          "englishName": "negative",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        }
+      ]
+    },
+    {
+      "name": "播放数字类型",
+      "englishName": "PlayNumberType",
+      "description": "本数据类型包括了“播放数字类型”的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "数字",
+          "englishName": "Number",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "金额",
+          "englishName": "money",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    }
+  ]
+}

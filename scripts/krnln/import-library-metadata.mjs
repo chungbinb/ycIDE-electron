@@ -6,7 +6,6 @@ const scriptFilePath = fileURLToPath(import.meta.url)
 const repoRoot = resolve(dirname(scriptFilePath), '..', '..')
 const coreHelpPath = join(repoRoot, 'lib', 'krnln', '系统核心支持库帮助说明文件.txt')
 const coreCommandsPath = join(repoRoot, 'lib', 'krnln', 'krnln.commands.ycmd.json')
-const coreLibraryPath = join(repoRoot, 'lib', 'krnln', 'krnln.library.json')
 
 const externalSpecTypedefPath = 'D:/chungbin/ycIDE-html/支持库源码/spec/spec_cmd_typedef.h'
 const specLibDir = join(repoRoot, 'lib', 'spec')
@@ -115,6 +114,7 @@ function parseHelpFile(content) {
     if (!current) return
     current.description = (current.description || '').trim()
     if (!current.description) current.description = '暂无说明。'
+    current.repeatable = /最后一个参数可以被重复添加/.test(current.description)
     entries.push(current)
     current = null
   }
@@ -127,6 +127,16 @@ function parseHelpFile(content) {
     if (categoryMatch) {
       flush()
       currentCategory = categoryMatch[1].trim()
+      continue
+    }
+
+    if (line === '--- 库定义数据类型列表 ---'
+      || line.startsWith('数据类型名称：')
+      || line.startsWith('成员属性<')
+      || line.startsWith('成员属性“')
+      || line.startsWith('事件 ')
+      || line.startsWith('事件名称：')) {
+      flush()
       continue
     }
 
@@ -180,11 +190,145 @@ function parseHelpFile(content) {
       continue
     }
 
-    current.description = current.description ? `${current.description}${line}` : line
+    current.description = current.description ? `${current.description}\n${line}` : line
   }
 
   flush()
   return entries
+}
+
+function normalizeHelpName(name) {
+  return String(name || '')
+    .normalize('NFKC')
+    .replace(/[。．]/g, '.')
+    .replace(/\s+/g, '')
+    .toLowerCase()
+}
+
+function areEquivalentHelpEntries(entries) {
+  if (entries.length < 2) return true
+  const first = entries[0]
+  const signature = JSON.stringify({
+    returnType: first.returnType,
+    description: first.description,
+    params: first.params,
+    supportedPlatforms: first.supportedPlatforms,
+    repeatable: first.repeatable,
+  })
+  return entries.every(entry => JSON.stringify({
+    returnType: entry.returnType,
+    description: entry.description,
+    params: entry.params,
+    supportedPlatforms: entry.supportedPlatforms,
+    repeatable: entry.repeatable,
+  }) === signature)
+}
+
+function createHelpIndexes(helpEntries) {
+  const byEnglish = new Map()
+  const byName = new Map()
+  for (const entry of helpEntries) {
+    const nameKey = normalizeHelpName(entry.displayName)
+    if (!byName.has(nameKey)) byName.set(nameKey, [])
+    byName.get(nameKey).push(entry)
+
+    const englishKey = String(entry.englishKey || '').trim().toLowerCase()
+    if (!englishKey) continue
+    if (!byEnglish.has(englishKey)) byEnglish.set(englishKey, [])
+    byEnglish.get(englishKey).push(entry)
+  }
+  return { byEnglish, byName }
+}
+
+function resolveHelpEntry(command, indexes) {
+  const english = commandIdSuffix(String(command.commandId || '')).toLowerCase()
+  const displayName = normalizeHelpName(command.displayName)
+  const englishCandidates = indexes.byEnglish.get(english) || []
+  const exactNameCandidates = indexes.byName.get(displayName) || []
+  const exactEnglishCandidates = exactNameCandidates.filter(entry =>
+    entry.englishKey && entry.englishKey.toLowerCase() === english,
+  )
+
+  if (exactEnglishCandidates.length === 1) return exactEnglishCandidates[0]
+  if (exactEnglishCandidates.length > 1 && areEquivalentHelpEntries(exactEnglishCandidates)) {
+    return exactEnglishCandidates[0]
+  }
+  if (englishCandidates.length === 0 && exactNameCandidates.length === 1) {
+    return exactNameCandidates[0]
+  }
+  if (englishCandidates.length === 0
+    && exactNameCandidates.length > 1
+    && areEquivalentHelpEntries(exactNameCandidates)) {
+    return exactNameCandidates[0]
+  }
+  if (englishCandidates.length === 1) return englishCandidates[0]
+
+  const ownerNameCandidates = englishCandidates.filter(entry =>
+    normalizeHelpName(entry.displayName).replace(/^对象\./, '') === displayName,
+  )
+  if (ownerNameCandidates.length === 1) return ownerNameCandidates[0]
+  if (ownerNameCandidates.length > 1 && areEquivalentHelpEntries(ownerNameCandidates)) {
+    return ownerNameCandidates[0]
+  }
+
+  const currentSummary = String(command.summary || '').replace(/\s+/g, ' ').trim()
+  const summaryCandidates = englishCandidates.filter(entry =>
+    entry.description.replace(/\s+/g, ' ').trim() === currentSummary,
+  )
+  if (summaryCandidates.length === 1) return summaryCandidates[0]
+  if (summaryCandidates.length > 1 && areEquivalentHelpEntries(summaryCandidates)) {
+    return summaryCandidates[0]
+  }
+
+  if (englishCandidates.length > 1 && areEquivalentHelpEntries(englishCandidates)) {
+    return englishCandidates[0]
+  }
+  return null
+}
+
+function updateCoreCommandManifest(manifest, helpEntries) {
+  const indexes = createHelpIndexes(helpEntries)
+  const commands = Array.isArray(manifest.commands) ? manifest.commands : []
+  const unresolvedCommandIds = []
+  let updatedCount = 0
+
+  for (const command of commands) {
+    if (!command || typeof command !== 'object' || !command.commandId) continue
+    const entry = resolveHelpEntry(command, indexes)
+    if (!entry) {
+      unresolvedCommandIds.push(String(command.commandId))
+      continue
+    }
+
+    const previousRepeatableParams = new Set(
+      (Array.isArray(command.params) ? command.params : [])
+        .filter(param => param && param.repeatable)
+        .map(param => normalizeHelpName(param.name)),
+    )
+    command.summary = entry.description || '暂无说明。'
+    command.returnType = entry.returnType || '无返回值'
+    command.category = entry.category || command.category || '其他'
+    command.params = entry.params.map((param, index) => {
+      const repeatable = param.repeatable
+        || (index === entry.params.length - 1
+          && entry.repeatable
+          && entry.params.length > 0)
+        || previousRepeatableParams.has(normalizeHelpName(param.name))
+      return {
+        name: param.name,
+        type: param.type,
+        optional: !!param.optional,
+        ...(repeatable ? { repeatable: true } : {}),
+        description: param.description || '',
+      }
+    })
+    if (entry.supportedPlatforms.length > 0) {
+      command.supportedPlatforms = entry.supportedPlatforms
+    }
+    updatedCount += 1
+  }
+
+  return { updatedCount, unresolvedCommandIds }
 }
 
 function parseSpecTypedef(content) {
@@ -270,43 +414,10 @@ function commandIdSuffix(commandId) {
 function updateCoreCommandsFromHelp() {
   const helpText = readTextWithFallback(coreHelpPath)
   const helpEntries = parseHelpFile(helpText)
-  const byEnglish = new Map(helpEntries.map(item => [item.englishKey.toLowerCase(), item]))
-  const byName = new Map(helpEntries.map(item => [item.displayName, item]))
-
   const manifest = JSON.parse(readFileSync(coreCommandsPath, 'utf8'))
-  const commands = Array.isArray(manifest.commands) ? manifest.commands : []
-
-  let updatedCount = 0
-  for (const cmd of commands) {
-    if (!cmd || typeof cmd !== 'object' || !cmd.commandId) continue
-    const english = commandIdSuffix(String(cmd.commandId)).toLowerCase()
-    const entry = byEnglish.get(english) || byName.get(String(cmd.displayName || ''))
-    if (!entry) continue
-
-    cmd.summary = entry.description || cmd.summary || '暂无说明。'
-    cmd.returnType = entry.returnType || cmd.returnType || '无返回值'
-    cmd.category = entry.category || cmd.category || '其他'
-    if (entry.params.length > 0) {
-      cmd.params = entry.params.map(param => ({
-        name: param.name,
-        type: param.type,
-        optional: !!param.optional,
-        description: param.description || '',
-      }))
-    }
-    if (entry.supportedPlatforms.length > 0) {
-      cmd.supportedPlatforms = entry.supportedPlatforms
-    }
-    updatedCount += 1
-  }
-
+  const { updatedCount, unresolvedCommandIds } = updateCoreCommandManifest(manifest, helpEntries)
   writeFileSync(coreCommandsPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-
-  const coreLib = JSON.parse(readFileSync(coreLibraryPath, 'utf8'))
-  coreLib.description = '系统核心支持库，命令说明与分类由帮助说明文件对齐生成。'
-  writeFileSync(coreLibraryPath, `${JSON.stringify(coreLib, null, 2)}\n`, 'utf8')
-
-  return { helpEntryCount: helpEntries.length, updatedCount }
+  return { helpEntryCount: helpEntries.length, updatedCount, unresolvedCommandIds }
 }
 
 function generateSpecLibraryFromSource() {
@@ -346,11 +457,25 @@ function generateSpecLibraryFromSource() {
   return { commandCount: commands.length }
 }
 
-function main() {
+function main(args = process.argv.slice(2)) {
+  const unknownArgs = args.filter(arg => arg !== '--core-only' && arg !== '--with-spec')
+  if (unknownArgs.length > 0) {
+    throw new Error(`Unknown arguments: ${unknownArgs.join(', ')}`)
+  }
+
   const core = updateCoreCommandsFromHelp()
-  const spec = generateSpecLibraryFromSource()
-  console.log(`[import-library-metadata] core help entries: ${core.helpEntryCount}, updated commands: ${core.updatedCount}`)
-  console.log(`[import-library-metadata] spec generated commands: ${spec.commandCount}`)
+  console.log(`[import-library-metadata] core help entries: ${core.helpEntryCount}, updated commands: ${core.updatedCount}, unresolved commands: ${core.unresolvedCommandIds.length}`)
+  if (core.unresolvedCommandIds.length > 0) {
+    console.warn(`[import-library-metadata] preserved unresolved commands: ${core.unresolvedCommandIds.join(', ')}`)
+  }
+  if (args.includes('--with-spec')) {
+    const spec = generateSpecLibraryFromSource()
+    console.log(`[import-library-metadata] spec generated commands: ${spec.commandCount}`)
+  }
 }
 
-main()
+export { parseHelpFile, updateCoreCommandManifest }
+
+if (process.argv[1] && resolve(process.argv[1]) === scriptFilePath) {
+  main()
+}

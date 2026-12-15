@@ -1,0 +1,24 @@
+{
+  "id": "ycide.iext2",
+  "displayName": "扩展界面支持库二（仅接口）",
+  "version": "2.0.2",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面组件的支持",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "iext2"
+      }
+    ]
+  }
+}

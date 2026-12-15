@@ -1,0 +1,75 @@
+{
+  "guid": "6CE139EAF3484af3AE10E402BB263AB8",
+  "description": "该支持库封装了DEELX正则表达式引擎（v1.2）,实现了支持 单行模式(SINGLELINE)、多行模式(MULTILINE)、全局模式(GLOBAL)、忽略大小写(IGNORECASE)、从右向左(RIGHTTOLEFT)、扩展模式(EXTENDED) 等常见匹配模式。支持与 Perl 兼容的正则表达式语法。注意，本支持库中的所有命令均为高级命令，要求使用者具有一定的正则表达式知识基础。",
+  "author": "邓学彬(泪闯天涯)\r\n　　　　　王家元(带眼镜de狼)",
+  "email": "",
+  "homePage": "",
+  "otherInfo": "免费授权给易语言公司发布",
+  "dataTypes": [
+    {
+      "name": "正则表达式DEELX",
+      "englishName": "DeelxRegex",
+      "description": "封装了DEELX，支持 单行模式(SINGLELINE)、多行模式(MULTILINE)、全局模式(GLOBAL)、忽略大小写(IGNORECASE)、从右向左(RIGHTTOLEFT)、扩展模式(EXTENDED) 等常见匹配模式。支持与 Perl 兼容的正则表达式语法。注意，本支持库中的所有命令均为高级命令，要求使用者具有一定的正则表达式知识基础。",
+      "isWindowUnit": false,
+      "nativeType": "ycdeelx::Regex"
+    },
+    {
+      "name": "搜索结果DEELX",
+      "englishName": "DeelxSearchResult",
+      "description": "本对象中记录了所匹配到的字符串在整个文本中的位置，以及各个捕获组的位置。",
+      "isWindowUnit": false,
+      "nativeType": "ycdeelx::Result"
+    },
+    {
+      "name": "正则常量",
+      "englishName": "DeelxConst",
+      "description": "DEELX正则表达式用到的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "单行模式",
+          "englishName": "SINGLELINE",
+          "description": "使小数点 \".\" 可以匹配包含换行符（\\n）在内的任意字符。默认情况下，小数点只匹配换行符以外的任意字符，不匹配换行符。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "多行模式",
+          "englishName": "MULTILINE",
+          "description": "使 ^ 符号除了能够匹配字符串开始位置外，还能匹配换行符（\\n）之后的位置；使 $ 符号除了能够匹配字符串结束位置外，还能匹配换行符之前的位置。\r\n    默认情况下， ^ 符号只能匹配字符串开始位置， $ 符号只能匹配字符串结束位置。\r\n    单行模式(SINGLELINE) 和 多行模式(MULTILINE) 虽然听起来相互矛盾，但却是作用在不同的地方。因此它们是可以组合使用的。\r\n    在指定了 多行模式(MULTILINE) 之后，如果需要仅匹配字符串开始和结束位置，可以使用 \\A 和 \\Z。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "全局模式",
+          "englishName": "GLOBAL",
+          "description": "使 \\G 可以用来匹配本次查找匹配的开始位置，对于连续的匹配来说，也就是上次匹配的结束位置。默认情况下， \\G 没有作用。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "忽略大小写",
+          "englishName": "IGNORECASE",
+          "description": "匹配时忽略大小写。默认情况下，正则表达式是要区分大小写的。不管是否指定忽略大小写模式，字符类，比如 [A-Z] 是要区分大小写的。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "从右向左",
+          "englishName": "RIGHTTOLEFT",
+          "description": "从右向左的进行匹配。从被匹配字符串的结束位置向前进行查找匹配，同时，在表达式中也是右侧的表达式先进行匹配。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "扩展模式",
+          "englishName": "EXTENDED",
+          "description": "使 本正则支持库忽略表达式中的空白字符，并且把从 # 开始到该行行末的内容视为注释。默认情况下，正则表达式中的空格，换行等字符将可以匹配相应的字符。指定了 扩展模式(EXTENDED) 模式后，如果要在正则表达式中表示空白字符比如空格符号（space）时，应该用 \\x20 表示，如果要在表达式中表示 # 符号，应该用 \\# 表示。",
+          "type": "整数型",
+          "value": "0x00000020"
+        }
+      ]
+    }
+  ]
+}

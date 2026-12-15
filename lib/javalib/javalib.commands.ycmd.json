@@ -1,0 +1,1545 @@
+{
+  "contractVersion": "1.0",
+  "library": "javalib",
+  "libraryDisplayName": "Java支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "javalib.TestFunction",
+      "commandIndex": 0,
+      "displayName": "测试函数",
+      "summary": "----",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "参数1",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "参数2",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "javalib.Create",
+      "commandIndex": 1,
+      "displayName": "创建",
+      "summary": "创建JAVA虚拟机，并同时设置“用户类路径(classpath)”和“本地库路径(librarypath)”。如果不需要特别指定“用户类路径”或“本地库路径”，不必显式调用本方法，“Java虚拟机”会在必要的时机（进入对象作用域时）自动创建。成功返回“真”，失败返回“假”。",
+      "category": "Java虚拟机",
+      "ownerTypeName": "Java虚拟机",
+      "params": [
+        {
+          "name": "用户类路径",
+          "type": "文本型",
+          "description": "指定java.class.path属性，各路径间以半角分号;分隔，如“c:\\myclasses;d:\\xx.jar”。",
+          "optional": true
+        },
+        {
+          "name": "本地库路径",
+          "type": "文本型",
+          "description": "指定java.library.path属性，各路径间以半角分号;分隔，如“c:\\myclasses”。此类目录下一般存放实现了JNI接口的dll或so文件。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.Destroy",
+      "commandIndex": 2,
+      "displayName": "销毁",
+      "summary": "销毁已创建的JAVA虚拟机。不必显式调用本方法，“Java虚拟机”会在必要的时机（退出对象作用域时）自动销毁。",
+      "category": "Java虚拟机",
+      "ownerTypeName": "Java虚拟机",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "javalib.AttachCurrentThread",
+      "commandIndex": 3,
+      "displayName": "连接",
+      "summary": "将当前线程连接到Java虚拟机。试图连接已经连接的线程将不执行任何操作。本地线程不能同时连接到两个Java虚拟机上。成功返回“真”，失败返回“假”。",
+      "category": "Java虚拟机",
+      "ownerTypeName": "Java虚拟机",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.DetachCurrentThread",
+      "commandIndex": 4,
+      "displayName": "断开",
+      "summary": "断开当前线程与Java虚拟机之间的连接，释放该线程占用的所有Java监视程序，通知所有等待该线程终止的Java线程。主线程（即创建Java虚拟机的线程）不能使用本方法断开与虚拟机之间的连接，而必须调用“销毁()”方法来卸载整个虚拟机。成功返回“真”，失败返回“假”。",
+      "category": "Java虚拟机",
+      "ownerTypeName": "Java虚拟机",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetVersionText",
+      "commandIndex": 5,
+      "displayName": "取版本",
+      "summary": "取Java本地接口环境的当前版本。返回的文本格式为“A.B”，A、B均为数字，分别表示主、次版本号。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "javalib.GetMinorVersion",
+      "commandIndex": 6,
+      "displayName": "取次版本",
+      "summary": "返回Java本地接口环境的次版本号。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.FindClass",
+      "commandIndex": 7,
+      "displayName": "加载类",
+      "summary": "根据类名称加载指定的Java类。它将搜索由classpath环境变量中指定的目录和jar文件，以及调用“Java虚拟机.创建()”方法时指定的“用户类路径”和“本地库路径”。返回加载后的Java类标志符。如果出错则返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "要加载的类名称",
+          "type": "文本型",
+          "description": "必须使用完整类名称，可用字符.或/分隔，如：“java.lang.String”“java/lang/String”等。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.DefineClass",
+      "commandIndex": 8,
+      "displayName": "字节集加载类",
+      "summary": "从包含原始类数据(.class文件内容)的字节集中加载类，返回加载后的Java类标志符。如果出错则返回0。JNI不允许重复加载同一个类。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类名称",
+          "type": "文本型",
+          "description": "使用带包名称的类时，可用字符.或/分隔，如：“java.lang.String”“java/lang/String”等。",
+          "optional": false
+        },
+        {
+          "name": "类加载器",
+          "type": "整数型",
+          "description": "分派给所定义的类的类加载器（的对象标志符）。注：如果本参数为0，默认使用系统类加载器java.lang.ClassLoader.getSystemClassLoader()。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "类文件数据",
+          "type": "字节集",
+          "description": "包含 .class 文件数据的字节集数据。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetSuperclass",
+      "commandIndex": 9,
+      "displayName": "取父类",
+      "summary": "取指定类的父类（或超类，SuperClass）。返回父类标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲取其超类的类。该标志符不应为0。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.AllocObject",
+      "commandIndex": 10,
+      "displayName": "分配对象",
+      "summary": "分配指定Java类的新对象而不调用该类的任何构造函数。返回分配后的对象标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定要分配的对象所属类型。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.NewObject",
+      "commandIndex": 11,
+      "displayName": "创建对象",
+      "summary": "创建Java对象。返回创建后的对象标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲创建其对象的Java类。该标志符可通过调用“加载类()”等方法获得。",
+          "optional": false
+        },
+        {
+          "name": "构造函数的方法标志符",
+          "type": "整数型",
+          "description": "指定应调用的构造函数方法。该标志符必须通过调用“取方法标志符()”方法获得，且调用时的方法名必须为<init>，而返回类型必须为void (V)。",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "整数型",
+          "description": "对应于被调用的Java类构造函数的参数值，注意传入的类型要与实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetObjectClass",
+      "commandIndex": 12,
+      "displayName": "取对象类",
+      "summary": "返回“对象所属类”的类标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其类的对象。该标志符不应为0。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.IsInstanceOf",
+      "commandIndex": 13,
+      "displayName": "是否为类实例",
+      "summary": "判断指定对象是否为指定类的实例。是则返回“真”，否则返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定一个对象。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定一个类。该标志符不应为0。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.IsSameObject",
+      "commandIndex": 14,
+      "displayName": "是否相同",
+      "summary": "判断两个变量是否引用同一Java对象。是则返回“真”，否则返回“假”。注意：如果两个参数标志符有其一为0，必将返回“假”（这一点与JNI不同）。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象一标志符",
+          "type": "整数型",
+          "description": "指定一个对象。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "对象二标志符",
+          "type": "整数型",
+          "description": "指定一个对象。该标志符不应为0。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.IsAssignableFrom",
+      "commandIndex": 15,
+      "displayName": "可否强制转换",
+      "summary": "判断参数一（“将被转换的类”）的对象是否可安全地强制转换为参数二（“将被转换到的类”）。以下情况下将返回“真”：第一及第二个类参数引用同一个 Java 类；第一个类是第二个类的子类；第二个类是第一个类的某个接口。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "将被转换的类标志符",
+          "type": "整数型",
+          "description": "指定将被转换的类",
+          "optional": false
+        },
+        {
+          "name": "将被转换到的类标志符",
+          "type": "整数型",
+          "description": "指定将被转换到的类",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.NewGlobalRef",
+      "commandIndex": 16,
+      "displayName": "创建全局引用",
+      "summary": "创建指定对象的新全局引用。返回创建后的全局引用对象标志符，失败返回0。全局引用需要通过调用“销毁全局引用()”方法来销毁。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "被引用的对象标志符",
+          "type": "整数型",
+          "description": "该参数所指定的对象既可以是全局引用，也可以是局部引用。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.DeleteGlobalRef",
+      "commandIndex": 17,
+      "displayName": "销毁全局引用",
+      "summary": "销毁由参数所指定的全局引用对象。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "欲销毁的全局引用对象标志符",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.DeleteLocalRef",
+      "commandIndex": 18,
+      "displayName": "销毁局部引用",
+      "summary": "销毁由参数所指定的局部引用对象。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "欲销毁的局部引用对象标志符",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetFieldID",
+      "commandIndex": 19,
+      "displayName": "取成员标志符",
+      "summary": "返回类的实例成员（非静态成员）的成员标志符，该成员由其名称及签名指定。失败返回0。本方法可自动将未初始化的类初始化。本方法不能用于获取数组的长度，应调用“取数组长度()”方法。调用“取成员()”“置成员()”系列方法时都将用到本方法返回的成员标志符。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)标志符的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员名称",
+          "type": "文本型",
+          "description": "欲取其标志符的成员名称。",
+          "optional": false
+        },
+        {
+          "name": "成员签名",
+          "type": "文本型",
+          "description": "欲取其标志符的成员签名。使用Java中的“类型签名(Type Signature)”协助前一参数“成员名称”唯一标识欲访问的成员。关于“类型签名”的更多信息，请点击易语言[工具]菜单“JavaLib: 查询Java类的类型签名”；或参考相关文档。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetField",
+      "commandIndex": 20,
+      "displayName": "取成员",
+      "summary": "取对象成员的值，结果存到第三个参数“结果”中。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "结果",
+          "type": "通用型",
+          "description": "存放取出的成员值。注意：要提供与成员的数据类型相一致的变量。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.SetField",
+      "commandIndex": 21,
+      "displayName": "置成员",
+      "summary": "设置对象成员的值。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "通用型",
+          "description": "欲赋于成员的值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetObjectField",
+      "commandIndex": 22,
+      "displayName": "取对象成员",
+      "summary": "取对象成员的值，取出的是一个对象标志符，结果存到第三个参数“结果”中。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "结果",
+          "type": "整数型",
+          "description": "存放取出的成员值——对象标志符。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.SetObjectField",
+      "commandIndex": 23,
+      "displayName": "置对象成员",
+      "summary": "设置对象成员的值。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲赋于该成员的对象。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetStaticFieldID",
+      "commandIndex": 24,
+      "displayName": "取静态成员标志符",
+      "summary": "返回类的静态成员(static Field)的成员标志符，该成员由其名称及签名指定。失败返回0。本方法可自动将未初始化的类初始化。调用“取静态成员()”“置静态成员()”系列方法时都将用到本方法返回的静态成员标志符。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)标志符的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员名称",
+          "type": "文本型",
+          "description": "欲取其标志符的成员名称。",
+          "optional": false
+        },
+        {
+          "name": "成员签名",
+          "type": "文本型",
+          "description": "欲取其标志符的成员签名。使用Java中的“类型签名(Type Signature)”协助前一参数“成员名称”唯一标识欲访问的成员。关于“类型签名”的更多信息，请点击易语言[工具]菜单“JavaLib: 查询Java类的类型签名”；或参考相关文档。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetStaticField",
+      "commandIndex": 25,
+      "displayName": "取静态成员",
+      "summary": "取对象静态成员的值，取出的是一个对象标志符，结果存到第三个参数“结果”中。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "结果",
+          "type": "通用型",
+          "description": "存放取出的成员值。注意：要提供与成员的数据类型相一致的变量。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.SetStaticField",
+      "commandIndex": 26,
+      "displayName": "置静态成员",
+      "summary": "设置对象静态成员的值。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "通用型",
+          "description": "欲赋于成员的值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetStaticObjectField",
+      "commandIndex": 27,
+      "displayName": "取静态对象成员",
+      "summary": "取对象静态成员的值，结果存到第三个参数“结果”中。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "结果",
+          "type": "整数型",
+          "description": "存放取出的成员值——对象标志符。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.SetStaticObjectField",
+      "commandIndex": 28,
+      "displayName": "置静态对象成员",
+      "summary": "设置对象静态成员的值。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员(Field)的类。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "成员标志符",
+          "type": "整数型",
+          "description": "欲取其值的成员。该标志符不应为0。",
+          "optional": false
+        },
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲赋于该成员的对象。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetMethodID",
+      "commandIndex": 29,
+      "displayName": "取方法标志符",
+      "summary": "返回类或接口实例方法（非静态方法）的方法标志符，该方法由其名称及签名指定。失败返回0。方法可在参数“类标志符”所指定的类的超类中定义。本方法可自动将未初始化的类初始化。要获得构造函数的方法标志符，应将<init>作为方法名，同时将void (V)作为返回类型。调用“[非虚拟][对象/空]方法()”系列方法时都将用到本方法返回的方法标志符。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲取其方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法名称",
+          "type": "文本型",
+          "description": "欲调用的方法名称",
+          "optional": false
+        },
+        {
+          "name": "方法签名",
+          "type": "文本型",
+          "description": "欲调用的方法签名。使用Java中的“类型签名(Type Signature)”协助前一参数“方法名称”唯一标识欲调用的类方法——Java类方法可能被重载，仅“方法名称”不能唯一标识之。关于“类型签名”的更多信息，请点击易语言[工具]菜单“JavaLib: 查询Java类的类型签名”；或参考相关文档。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.CallMethod",
+      "commandIndex": 30,
+      "displayName": "方法",
+      "summary": "调用对象的具有基本数据类型返回值方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "通用型",
+          "description": "存放方法调用后的返回值。注意，提供的变量的数据类型要与方法的实际返回值数据类型一致。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallObjectMethod",
+      "commandIndex": 31,
+      "displayName": "对象方法",
+      "summary": "调用对象的具有对象型返回值的方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "整数型",
+          "description": "存放方法调用后的返回值——对象标志符。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallVoidMethod",
+      "commandIndex": 32,
+      "displayName": "空方法",
+      "summary": "调用对象的没有返回值的方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallNonvirtualMethod",
+      "commandIndex": 33,
+      "displayName": "非虚拟方法",
+      "summary": "根据指定的类和方法标志符调用某对象的具有基本数据类型返回值的实例（非静态）方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "通用型",
+          "description": "存放方法调用后的返回值。注意，提供的变量的数据类型要与方法的实际返回值数据类型一致。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallNonvirtualObjectMethod",
+      "commandIndex": 34,
+      "displayName": "非虚拟对象方法",
+      "summary": "根据指定的类和方法标志符调用某对象的具有对象类型返回值的实例（非静态）方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "整数型",
+          "description": "存放方法调用后的返回值——对象标志符。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallNonvirtualVoidMethod",
+      "commandIndex": 35,
+      "displayName": "非虚拟空方法",
+      "summary": "根据指定的类和方法标志符调用某对象的没有返回值的实例（非静态）方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的对象。",
+          "optional": false
+        },
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲调用其方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的方法。应为“取方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetStaticMethodID",
+      "commandIndex": 36,
+      "displayName": "取静态方法标志符",
+      "summary": "取指定类的静态方法(static Method)的方法标志符，该方法由其名称和签名指定。失败返回0。本方法可自动将未初始化的类初始化。调用“静态[对象/空]方法()”系列方法时都将用到本方法返回的静态方法标志符。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "“欲取其静态方法的”类的标志符，可为“查询类()”的返回值。",
+          "optional": false
+        },
+        {
+          "name": "静态方法名称",
+          "type": "文本型",
+          "description": "欲调用的静态方法名称",
+          "optional": false
+        },
+        {
+          "name": "静态方法签名",
+          "type": "文本型",
+          "description": "欲调用的方法签名。使用Java中的“类型签名(Type Signature)”协助前一参数“静态方法名称”唯一标识欲调用的类方法——Java类方法可能被重载，仅“方法名称”不能唯一标识之。关于“类型签名”的更多信息，请点击易语言[工具]菜单“JavaLib: 查询Java类的类型签名”；或参考相关文档。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.CallStaticMethod",
+      "commandIndex": 37,
+      "displayName": "静态方法",
+      "summary": "调用类的具有基本数据类型返回值静态方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲调用其静态方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的静态方法。应为“取静态方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "通用型",
+          "description": "存放静态方法调用后的返回值。注意，提供的变量的数据类型要与方法的实际返回值数据类型一致。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallStaticObjectMethod",
+      "commandIndex": 38,
+      "displayName": "静态对象方法",
+      "summary": "调用类的具有对象型返回值的静态方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定欲调用其静态方法的类。可为“加载类()”等方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "指定欲调用的静态方法。应为“取静态方法标志符()”方法的返回值。",
+          "optional": false
+        },
+        {
+          "name": "返回结果",
+          "type": "整数型",
+          "description": "存放静态方法调用后的返回值——对象标志符。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用静态方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.CallStaticVoidMethod",
+      "commandIndex": 39,
+      "displayName": "静态空方法",
+      "summary": "调用类的静态无返回值方法，即static void方法。调用成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "“欲调用其静态方法的类”的类标志符，可为“加载类()”的返回值。",
+          "optional": false
+        },
+        {
+          "name": "方法标志符",
+          "type": "整数型",
+          "description": "“欲调用的静态方法”的方法标志符，应为“取静态方法标志符()”的返回值。",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "通用型",
+          "description": "对应于被调用方法的参数值，注意传入的类型要与该方法实际需要的类型一致。本参数可重复添加。",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.NewString",
+      "commandIndex": 40,
+      "displayName": "创建字符串",
+      "summary": "使用易语言文本构造新的java.lang.String对象。返回创建后的字符串对象标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "将被转换到Java字符串的易语言文本。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetStringLength",
+      "commandIndex": 41,
+      "displayName": "取字符串长度",
+      "summary": "返回Java字符串的长度（Unicode字符数），数字、字母、汉字等都被当作一个字符。失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲取其长度的Java字符串对象",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetStringChars",
+      "commandIndex": 42,
+      "displayName": "取字符串文本",
+      "summary": "返回与指定Java字符串相对应的易语言文本。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲取其文本的Java字符串对象",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，则在方法执行后存放执行结果：执行成功，其值为“真”；执行失败，其值为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "javalib.ReleaseStringChars",
+      "commandIndex": 43,
+      "displayName": "释放字符串",
+      "summary": "释放由“取字符串文本()”方法所返回的文本。成功返回“真”，失败返回“假”。注：内存释放由JAVA虚拟机负责，用户不必介入，故通常忽略本方法的返回值。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲释放其字符串文本的Java字符串对象",
+          "optional": false
+        },
+        {
+          "name": "欲释放的文本",
+          "type": "文本型",
+          "description": "该文本应是“取字符串文本()”方法的返回值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.NewStringUTF",
+      "commandIndex": 44,
+      "displayName": "创建UTF字符串",
+      "summary": "使用易语言文本(UTF-8格式)构造新的java.lang.String对象，返回创建后的字符串对象标志符。失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "将被转换到Java字符串的易语言文本(UTF-8格式)",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetStringUTFLength",
+      "commandIndex": 45,
+      "displayName": "取UTF字符串长度",
+      "summary": "返回指定UTF字符串的长度，以字节(byte)为单位。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲取其长度的Java字符串对象",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetStringUTFChars",
+      "commandIndex": 46,
+      "displayName": "取UTF字符串文本",
+      "summary": "返回与指定Java字符串相对应的易语言文本。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲取其文本的Java字符串对象",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，则在方法执行后存放执行结果：执行成功，其值为“真”；执行失败，其值为“假”。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "javalib.ReleaseStringUTFChars",
+      "commandIndex": 47,
+      "displayName": "释放UTF字符串",
+      "summary": "释放由“取UTF字符串文本()”方法所返回的文本。成功返回“真”，失败返回“假”。注：内存释放由JAVA虚拟机负责，用户不必介入，故通常忽略本方法的返回值。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "字符串标志符",
+          "type": "整数型",
+          "description": "指定欲释放其字符串文本的Java字符串对象",
+          "optional": false
+        },
+        {
+          "name": "欲释放的文本",
+          "type": "文本型",
+          "description": "该文本应是“取UTF字符串文本()”方法的返回值。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetArrayLength",
+      "commandIndex": 48,
+      "displayName": "取数组长度",
+      "summary": "返回指定Java数组的长度。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组标志符",
+          "type": "整数型",
+          "description": "指定欲取其长度的Java数组",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.NewArray",
+      "commandIndex": 49,
+      "displayName": "创建数组",
+      "summary": "返回创建后的数组标志符。失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "数组类型",
+          "type": "整数型",
+          "description": "指定该数组容纳的基本数据类型。请为本参数提供枚举类型“数组类型”中的常量值，如：“#数组类型.数据型”。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetArrayElement",
+      "commandIndex": 50,
+      "displayName": "取数组成员",
+      "summary": "取出指定数组中指定成员并存放到本方法的第三个参数中。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组标志符",
+          "type": "整数型",
+          "description": "指定要取其数据成员的Java数组。为“创建数组()”方法的返回值，注意不要混用不同数据类型的数组。",
+          "optional": false
+        },
+        {
+          "name": "成员索引",
+          "type": "整数型",
+          "description": "指定欲取其值的数组成员的索引。索引值从0开始。",
+          "optional": false
+        },
+        {
+          "name": "取出的值",
+          "type": "通用型",
+          "description": "存放从数组中取出的值。注意：要保证本参数的数据类型与数组所能容纳的数据类型一致。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.SetArrayElement",
+      "commandIndex": 51,
+      "displayName": "置数组成员",
+      "summary": "成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组标志符",
+          "type": "整数型",
+          "description": "指定要对其数据成员赋值的Java数组。可为“创建数组()”方法的返回值，注意不要混用不同基本数据类型的数组。",
+          "optional": false
+        },
+        {
+          "name": "成员索引",
+          "type": "整数型",
+          "description": "指定欲对其赋值的数组成员的索引。索引值从0开始。",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "通用型",
+          "description": "欲赋给指定数组成员的值。注意：要保证本参数的数据类型与数组所能容纳的数据类型一致。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.NewObjectArray",
+      "commandIndex": 52,
+      "displayName": "创建对象数组",
+      "summary": "创建一个可以容纳Java对象(object)的数组。返回创建后的数组标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组大小",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "类标志符",
+          "type": "整数型",
+          "description": "指定该数组用于存放何种“类(class)”。",
+          "optional": false
+        },
+        {
+          "name": "初始对象标志符",
+          "type": "整数型",
+          "description": "指定该数组所有成员的初始值。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.GetObjectArrayElement",
+      "commandIndex": 53,
+      "displayName": "取对象数组成员",
+      "summary": "取指定“对象数组”中的某一个成员，由参数“成员索引”指定取该数组的哪一个成员。返回该成员的对象标志符，失败返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组标志符",
+          "type": "整数型",
+          "description": "指定欲取其成员的Java对象数组",
+          "optional": false
+        },
+        {
+          "name": "成员索引",
+          "type": "整数型",
+          "description": "指定欲取数组的第几个成员。索引值从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.SetObjectArrayElement",
+      "commandIndex": 54,
+      "displayName": "置对象数组成员",
+      "summary": "为Java“对象数组”的指定成员赋值。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "数组标志符",
+          "type": "整数型",
+          "description": "指定欲赋值的Java对象数组",
+          "optional": false
+        },
+        {
+          "name": "成员索引",
+          "type": "整数型",
+          "description": "指定欲对其赋值的成员索引。索引值从0开始。",
+          "optional": false
+        },
+        {
+          "name": "欲赋值的对象标志符",
+          "type": "整数型",
+          "description": "指定欲赋值的对象",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.Throw",
+      "commandIndex": 55,
+      "displayName": "抛出异常",
+      "summary": "向Java虚拟机抛出一个已存在的异常对象。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "异常对象标志符",
+          "type": "整数型",
+          "description": "指定欲抛出的Java异常对象。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.ThrowNew",
+      "commandIndex": 56,
+      "displayName": "抛出新异常",
+      "summary": "创建一个异常对象，并向Java虚拟机抛出该异常对象。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "异常类标志符",
+          "type": "整数型",
+          "description": "指定欲创建的异常类，应为java.lang.Throwable或其子类。如果本参数为0，默认使用java.lang.Throwable。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "异常描述文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.IsExceptionOccurred",
+      "commandIndex": 57,
+      "displayName": "是否有异常",
+      "summary": "判断当前是否有正被抛出的异常对象。在调用“清除异常()”方法或Java代码处理该异常前，异常将始终保持抛出状态。如果有异常发生，返回“真”；否则返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.ExceptionOccurred",
+      "commandIndex": 58,
+      "displayName": "取异常对象",
+      "summary": "返回当前正被抛出的异常对象。在调用“清除异常()”方法或Java代码处理该异常前，异常将始终保持抛出状态。如果有异常发生，返回该异常对象标志符；如果没有异常发生，返回0。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "javalib.ExceptionDescribe",
+      "commandIndex": 59,
+      "displayName": "输出异常",
+      "summary": "将异常及堆栈的回溯信息文本输出到系统标准错误输出设备（例如stderr）。执行后将清除当前异常对象。成功返回“真”，失败返回“假”。本方法主要用于调试。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.GetExceptionMsg",
+      "commandIndex": 60,
+      "displayName": "取异常文本",
+      "summary": "返回当前异常对象的描述文本。执行后将清除当前异常对象。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "javalib.ExceptionClear",
+      "commandIndex": 61,
+      "displayName": "清除异常",
+      "summary": "清除当前抛出的所有异常。如果当前无异常，则不做任何操作。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.FatalError",
+      "commandIndex": 62,
+      "displayName": "致命错误",
+      "summary": "抛出致命错误并且不希望Java虚拟机进行修复。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "错误描述文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.MonitorEnter",
+      "commandIndex": 63,
+      "displayName": "进入监视",
+      "summary": "进入与指定对象所引用的基本Java对象相关联的监视程序。成功返回“真”，失败返回“假”。\r\n    每个Java对象都有一个相关联的监视程序。如果当前线程已经拥有与指定对象相关联的监视程序，它将使指示该线程进入监视程序次数的监视程序计数器增1。如果与指定对象相关联的监视程序并非由某个线程所拥有，则当前线程将变为该监视程序的所有者，同时将该监视程序的计数器设置为1。如果另一个线程已拥有与指定对象关联的监视程序，则在监视程序被释放前当前线程将处于等待状态。监视程序被释放后，当前线程将尝试重新获得所有权。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "可为常规Java对象或类对象。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.MonitorExit",
+      "commandIndex": 64,
+      "displayName": "退出监视",
+      "summary": "当前线程必须是与指定对象所引用的基本Java对象相关联的监视程序的所有者。线程将使指示进入监视程序次数的计数器减1。如果计数器的值变为0，当前线程释放监视程序。成功返回“真”，失败返回“假”。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "params": [
+        {
+          "name": "对象标志符",
+          "type": "整数型",
+          "description": "可为常规Java对象或类对象。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "javalib.DoDestroyJVM",
+      "commandIndex": 65,
+      "displayName": "确认销毁JVM",
+      "summary": "如果尚未销毁已创建的JAVA虚拟机，则销毁之。",
+      "category": "Java本地接口",
+      "ownerTypeName": "Java本地接口",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

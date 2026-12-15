@@ -1,0 +1,128 @@
+{
+  "guid": "AF6AD80AA4244A59AFB3D83ECF5173CC",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面组件的支持",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "超级按钮",
+      "englishName": "SuperBtn",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "高级影像框",
+      "englishName": "SuperAnimateBox",
+      "description": "相比起基本影像框，本组件可以播放更多格式的AVI文件",
+      "isWindowUnit": true
+    },
+    {
+      "name": "分隔条",
+      "englishName": "SplitterBar",
+      "description": "可以用作动态调整窗口布局",
+      "isWindowUnit": true
+    },
+    {
+      "name": "字符格式",
+      "englishName": "CharFormat",
+      "description": "本数据类型被超级编辑框的成员命令使用，用作指定字符文本的表现格式",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "字体名称",
+          "englishName": "FontName",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "字体大小",
+          "englishName": "FontSize",
+          "description": "单位为点（1 / 72 英寸）",
+          "type": "整数型"
+        },
+        {
+          "name": "纵向偏移",
+          "englishName": "yOffset",
+          "description": "指定字符相对于基线的纵向偏移值，单位为点（1 / 72 英寸）。如果为正值，则字符表现为上标，如果为负值，则字符表现为下标",
+          "type": "整数型"
+        },
+        {
+          "name": "效果",
+          "englishName": "Effects",
+          "description": "可以为以下常量值之一或之和： 1、#粗体；2、#斜体；4、#下划线；8、#删除线；16、#禁止更改",
+          "type": "整数型"
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "指定字符显示时使用的前景颜色，如果为“#默认色”常量值，则自动使用 Windows 系统默认文本颜色",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "段落格式",
+      "englishName": "ParaFormat",
+      "description": "本数据类型被超级编辑框的成员命令使用，用作指定文本段落的表现格式",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "项目符引导",
+          "englishName": "Bullet",
+          "description": "",
+          "type": "逻辑型"
+        },
+        {
+          "name": "首行缩进",
+          "englishName": "StartIndent",
+          "description": "指定段落首行相对于编辑框左边框的缩进量，单位为点（1 / 72 英寸）",
+          "type": "整数型"
+        },
+        {
+          "name": "非首行缩进",
+          "englishName": "Indent",
+          "description": "指定段落中所有非首行相对于首行的缩进量，单位为点（1 / 72 英寸），可为负数以达到首行缩进的效果",
+          "type": "整数型"
+        },
+        {
+          "name": "右边缩进",
+          "englishName": "RightIndent",
+          "description": "指定段落右边相对于编辑框右边框的缩进量，单位为点（1 / 72 英寸）",
+          "type": "整数型"
+        },
+        {
+          "name": "对齐方式",
+          "englishName": "Alignment",
+          "description": "指定段落的对齐方式，可以为以下常量值之一： 1、#段落居左；2、#段落居中；3、#段落居右",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "超级编辑框",
+      "englishName": "RichEdit",
+      "description": "具有对丰富格式文本的编排和处理支持",
+      "isWindowUnit": true
+    },
+    {
+      "name": "IP编辑框",
+      "englishName": "IPEditBox",
+      "description": "本编辑框支持对IP地址的输入和编辑",
+      "isWindowUnit": true
+    },
+    {
+      "name": "动画框",
+      "englishName": "CartoonBox",
+      "description": "提供对动画的支持，可以很方便地用作制作类似游戏或展示等软件",
+      "isWindowUnit": true
+    },
+    {
+      "name": "动画物体",
+      "englishName": "CartoonObject",
+      "description": "提供动画物体的初始设定资料",
+      "isWindowUnit": true
+    }
+  ]
+}

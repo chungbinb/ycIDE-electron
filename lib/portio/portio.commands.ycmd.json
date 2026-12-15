@@ -1,0 +1,83 @@
+{
+  "contractVersion": "1.0",
+  "library": "portio",
+  "libraryDisplayName": "端口访问支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "portio.PortIn",
+      "commandIndex": 0,
+      "displayName": "端口读入",
+      "summary": "从指定端口读入并返回一个字节数据，注意如果没有安装port95nt.exe，本命令将失败并始终返回0。请在运行本命令的目的机器上下载安装第三方免费软件 http://www.dywt.com.cn/port95nt.exe ",
+      "category": "端口访问",
+      "params": [
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "本参数提供欲进行读写端口的端口号",
+          "optional": false
+        }
+      ],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "portio.PortOut",
+      "commandIndex": 1,
+      "displayName": "端口写出",
+      "summary": "向指定端口写出一个字节数据，注意如果没有安装port95nt.exe，本命令将失败。请在运行本命令的目的机器上下载安装第三方免费软件 http://www.dywt.com.cn/port95nt.exe ",
+      "category": "端口访问",
+      "params": [
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "本参数提供欲进行读写端口的端口号",
+          "optional": false
+        },
+        {
+          "name": "欲写出字节",
+          "type": "字节型",
+          "description": "本参数提供欲写出到指定端口的字节数据",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "portio.CheckParallelPort",
+      "commandIndex": 2,
+      "displayName": "查询并口",
+      "summary": "返回当前计算机上所有并口的配置情况。返回数据是一个整数数组，其中每三个成员描述一个并口的信息。第一个成员记录此并口的端口访问地址，第二个记录该并口的类型，为以下整数值之一： 0: 未定义;  1: SPP;  2: PS2;  3: EPP;  4: ECP 。如果并口类型为ECP，第三个成员记录具体的ECP模式，为以下整数值之一： 0: 未定义;  1: SPP;  2: PS2;  3: FastCentronics;  4: ECP;  5: EPP;  6: Test;  7: Configuration 。如果并口类型不为ECP，则第三个成员始终为0。注意如果没有安装port95nt.exe，本命令将失败并返回空整数数组。请在运行本命令的目的机器上下载安装第三方免费软件 http://www.dywt.com.cn/port95nt.exe ",
+      "category": "并口设置",
+      "params": [],
+      "returnType": "整数型数组"
+    },
+    {
+      "commandId": "portio.SetECPMode",
+      "commandIndex": 3,
+      "displayName": "置ECP模式",
+      "summary": "如果指定并口类型为ECP，则可以使用本命令设置其具体的ECP模式。注意如果没有安装port95nt.exe，本命令将失败。请在运行本命令的目的机器上下载安装第三方免费软件 http://www.dywt.com.cn/port95nt.exe ",
+      "category": "并口设置",
+      "params": [
+        {
+          "name": "并口端口号",
+          "type": "整数型",
+          "description": "本参数提供ECP类型并口的端口号",
+          "optional": false
+        },
+        {
+          "name": "ECP模式",
+          "type": "整数型",
+          "description": "本参数可以为以下值之一:  1: SPP;  2: PS2;  3: FastCentronics;  4: ECP;  5: EPP;  6: Test;  7: Configuration",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

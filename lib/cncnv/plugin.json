@@ -1,0 +1,24 @@
+{
+  "id": "ycide.cncnv",
+  "displayName": "文字编码转换支持库",
+  "version": "2.0.50",
+  "publisher": "ycide",
+  "description": "本支持库实现了各种编码方式文字之间的转换。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "cncnv"
+      }
+    ]
+  }
+}

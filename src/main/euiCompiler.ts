@@ -354,7 +354,7 @@ eui_neo_configure_app(ycide_app)
       if (error) {
         log(lines.length ? `退出状态: ${error.code ?? error.signal ?? '未知'}` : error.message)
         const index = lines.findIndex(line => /^(?:CMake Error\b|ninja: error:)|\b(?:fatal )?error(?: [A-Z]+\d+)?:|undefined (?:reference|symbol)/i.test(line))
-        const detail = index >= 0 ? lines.slice(index, index + (lines[index].startsWith('CMake Error') ? 2 : 1)).join(' ') : ''
+        const detail = index >= 0 ? lines.slice(index, index + (lines[index].startsWith('CMake Error') ? 2 : 1)).join(' ').replace(/#error:\s+/g, '#error: ') : ''
         fail(new Error(`EUI ${stage}失败${detail ? `：${detail}` : `（退出状态 ${error.code ?? '未知'}）`}`))
         return
       }

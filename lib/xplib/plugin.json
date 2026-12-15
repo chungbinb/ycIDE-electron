@@ -1,0 +1,24 @@
+{
+  "id": "ycide.xplib",
+  "displayName": "XP风格界面库（仅接口）",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现XP风格界面，请注意本支持库不能在Windows 95系统下使用",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "xplib"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1910 @@
+{
+  "contractVersion": "1.0",
+  "library": "commobj",
+  "libraryDisplayName": "通用对象支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "commobj.command_0",
+      "commandIndex": 0,
+      "displayName": "无法识别的名字_0",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_1",
+      "commandIndex": 1,
+      "displayName": "无法识别的名字_1",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_2",
+      "commandIndex": 2,
+      "displayName": "无法识别的名字_2",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_3",
+      "commandIndex": 3,
+      "displayName": "无法识别的名字_3",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_4",
+      "commandIndex": 4,
+      "displayName": "无法识别的名字_4",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_5",
+      "commandIndex": 5,
+      "displayName": "无法识别的名字_5",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_6",
+      "commandIndex": 6,
+      "displayName": "无法识别的名字_6",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_7",
+      "commandIndex": 7,
+      "displayName": "无法识别的名字_7",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_8",
+      "commandIndex": 8,
+      "displayName": "无法识别的名字_8",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_9",
+      "commandIndex": 9,
+      "displayName": "无法识别的名字_9",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_10",
+      "commandIndex": 10,
+      "displayName": "无法识别的名字_10",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_11",
+      "commandIndex": 11,
+      "displayName": "无法识别的名字_11",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_12",
+      "commandIndex": 12,
+      "displayName": "无法识别的名字_12",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_13",
+      "commandIndex": 13,
+      "displayName": "无法识别的名字_13",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_14",
+      "commandIndex": 14,
+      "displayName": "无法识别的名字_14",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_15",
+      "commandIndex": 15,
+      "displayName": "无法识别的名字_15",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_16",
+      "commandIndex": 16,
+      "displayName": "无法识别的名字_16",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_17",
+      "commandIndex": 17,
+      "displayName": "无法识别的名字_17",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_18",
+      "commandIndex": 18,
+      "displayName": "无法识别的名字_18",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_19",
+      "commandIndex": 19,
+      "displayName": "无法识别的名字_19",
+      "summary": "",
+      "category": "命令分类",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Constructor",
+      "commandIndex": 20,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.CopyConstructor",
+      "commandIndex": 21,
+      "displayName": "复制构造函数",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Destructor",
+      "commandIndex": 22,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.GetLength",
+      "commandIndex": 23,
+      "displayName": "取长度",
+      "summary": "返回本对象文本中的字符个数（每个汉字视为两个字符）。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.GetText",
+      "commandIndex": 24,
+      "displayName": "取文本",
+      "summary": "取本对象中的全部或部分文本。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "起始位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "字符数",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认为从“起始位置”到文本结尾的字符个数。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "commobj.SetText",
+      "commandIndex": 25,
+      "displayName": "置文本",
+      "summary": "将参数数据转换为文本并设置为本对象文本。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.EmptyText",
+      "commandIndex": 26,
+      "displayName": "清除文本",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Append",
+      "commandIndex": 27,
+      "displayName": "添加",
+      "summary": "将参数转换成文本并添加到本对象文本的末尾。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "欲添加的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Insert",
+      "commandIndex": 28,
+      "displayName": "插入",
+      "summary": "将参数数据转换为文本后插入本对象文本中的指定位置之前。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "欲插入的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.DeleteChars",
+      "commandIndex": 29,
+      "displayName": "删除字符",
+      "summary": "删除文本中从指定字符开始的指定个数的字符（包括起始删除位置处的字符）",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "起始删除位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。",
+          "optional": false
+        },
+        {
+          "name": "欲删除的字符数",
+          "type": "整数型",
+          "description": "如果参数值为-1，表示删除从“起始删除位置”开始到文本结尾的所有字符。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_30",
+      "commandIndex": 30,
+      "displayName": "无法识别的名字_30",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_31",
+      "commandIndex": 31,
+      "displayName": "无法识别的名字_31",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_32",
+      "commandIndex": 32,
+      "displayName": "无法识别的名字_32",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_33",
+      "commandIndex": 33,
+      "displayName": "无法识别的名字_33",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Find",
+      "commandIndex": 34,
+      "displayName": "寻找文本",
+      "summary": "寻找指定文本在本对象文本中从“起始寻找位置”开始第一次出现时的位置索引（>0），未找到则返回-1。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "欲寻找的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始寻找位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.FindReverse",
+      "commandIndex": 35,
+      "displayName": "倒找文本",
+      "summary": "在本对象文本中从“起始寻找位置”开始向文本开头方向寻找指定文本第一次出现时的位置索引（相对于文本头），未找到则返回-1。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "欲寻找的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始寻找位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.ReplaceTextW",
+      "commandIndex": 36,
+      "displayName": "替换文本",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。",
+          "optional": false
+        },
+        {
+          "name": "替换长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "替换为文本",
+          "type": "文本型",
+          "description": "如果本参数被省略，则删除文本中的指定部分。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.ReplaceSubText",
+      "commandIndex": 37,
+      "displayName": "替换子文本",
+      "summary": "在本对象文本中查找指定文本，并将其替换为其它文本。返回替换成功次数。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "被替换文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "替换为文本",
+          "type": "文本型",
+          "description": "如果本参数被省略，则表示将删除被替换文本。",
+          "optional": true
+        },
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "最大替换次数",
+          "type": "整数型",
+          "description": "如果为-1，表示不限制替换次数。如果本参数被省略，默认为-1。",
+          "optional": true
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.SplitText",
+      "commandIndex": 38,
+      "displayName": "分割文本",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "用作分割的文本",
+          "type": "文本型",
+          "description": "如果被省略，则默认使用半角逗号“,”字符作为分隔符。如果是一个长度为零的文本，则返回的数组仅包含一个成员，其内容是本对象中的文本。",
+          "optional": true
+        },
+        {
+          "name": "要返回的子文本数目",
+          "type": "整数型",
+          "description": "如果为-1，表示不限制替换次数。如果本参数被省略，默认为-1。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "commobj.command_39",
+      "commandIndex": 39,
+      "displayName": "无法识别的名字_39",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_40",
+      "commandIndex": 40,
+      "displayName": "无法识别的名字_40",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_41",
+      "commandIndex": 41,
+      "displayName": "无法识别的名字_41",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_42",
+      "commandIndex": 42,
+      "displayName": "无法识别的名字_42",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_43",
+      "commandIndex": 43,
+      "displayName": "无法识别的名字_43",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_44",
+      "commandIndex": 44,
+      "displayName": "无法识别的名字_44",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.UpperCase",
+      "commandIndex": 45,
+      "displayName": "到大写",
+      "summary": "将本对象文本中的全部或部分英文字母变为大写字母。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "起始字符位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "字符个数",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认为从参数“起始字符位置”开始到文本结尾的字符个数。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.LowerCase",
+      "commandIndex": 46,
+      "displayName": "到小写",
+      "summary": "将本对象文本中的全部或部分英文字母变为小写字母。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "起始字符位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字符，2表示第二个字符，依次类推；位置索引也可以为负值，-1表示最后一个字符，-2表示倒数第二个字符，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "字符个数",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认为从参数“起始字符位置”开始到文本结尾的字符个数。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.QJCase",
+      "commandIndex": 47,
+      "displayName": "到全角",
+      "summary": "将本对象文本中的所有半角字符变为全角。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.QJCase_48",
+      "commandIndex": 48,
+      "displayName": "到半角",
+      "summary": "将本对象文本中的所有全角字符变为半角。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.TrimLeft",
+      "commandIndex": 49,
+      "displayName": "删首空",
+      "summary": "删除本对象文本中首部所有全角或半角空格。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.TrimRight",
+      "commandIndex": 50,
+      "displayName": "删尾空",
+      "summary": "删除本对象文本中尾部所有全角或半角空格。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Trim",
+      "commandIndex": 51,
+      "displayName": "删首尾空",
+      "summary": "删除本对象文本中首部和尾部所有全角或半角空格。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.TrimAll",
+      "commandIndex": 52,
+      "displayName": "删全部空",
+      "summary": "删除本对象文本中所有全角或半角空格（包括首部、尾部及中间）。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_53",
+      "commandIndex": 53,
+      "displayName": "无法识别的名字_53",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_54",
+      "commandIndex": 54,
+      "displayName": "无法识别的名字_54",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_55",
+      "commandIndex": 55,
+      "displayName": "无法识别的名字_55",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_56",
+      "commandIndex": 56,
+      "displayName": "无法识别的名字_56",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_57",
+      "commandIndex": 57,
+      "displayName": "无法识别的名字_57",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_58",
+      "commandIndex": 58,
+      "displayName": "无法识别的名字_58",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_59",
+      "commandIndex": 59,
+      "displayName": "无法识别的名字_59",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_60",
+      "commandIndex": 60,
+      "displayName": "无法识别的名字_60",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_61",
+      "commandIndex": 61,
+      "displayName": "无法识别的名字_61",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_62",
+      "commandIndex": 62,
+      "displayName": "无法识别的名字_62",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_63",
+      "commandIndex": 63,
+      "displayName": "无法识别的名字_63",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_64",
+      "commandIndex": 64,
+      "displayName": "无法识别的名字_64",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_65",
+      "commandIndex": 65,
+      "displayName": "无法识别的名字_65",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.ReadFromFile",
+      "commandIndex": 66,
+      "displayName": "从文件读",
+      "summary": "从指定的文本文件中读取其所有文本到本对象中。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "请提供包含完整路径的文本名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.WriteToFile",
+      "commandIndex": 67,
+      "displayName": "写到文件",
+      "summary": "将本对象中的所有数据写入指定的文件中。如果该文件不存在，则自动创建；如果该文件已经存在，其原有内容将被直接覆盖！",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "请提供包含完整路径的文本名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_68",
+      "commandIndex": 68,
+      "displayName": "无法识别的名字_68",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_69",
+      "commandIndex": 69,
+      "displayName": "无法识别的名字_69",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.GetBuffer",
+      "commandIndex": 70,
+      "displayName": "取缓冲区",
+      "summary": "返回指定大小的缓冲区内存首地址。如果不能获取足够大小的缓冲区，将返回0。可以向该缓冲区直接写入文本数据，但事后必须调用“释放缓冲区()”以调整本对象内部状态。向缓冲区写入数据时请注意不要写到缓冲区之外。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "缓冲区大小",
+          "type": "整数型",
+          "description": "应大于零并小于“最大可用内存”。如果本参数被省略，默认为当前文本长度。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.ReleaseBuffer",
+      "commandIndex": 71,
+      "displayName": "释放缓冲区",
+      "summary": "本方法只是调整内部状态，并不修改内部文本。另请参考“取缓冲区()”中的说明。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.SetMemLength",
+      "commandIndex": 72,
+      "displayName": "置可用内存",
+      "summary": "设置本对象内部使用的最小可用内存和最大可用内存。使用本方法可以优化内存使用，但因为内部已经有适当的初始值，普通用户不必调用本方法。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "最小可用内存",
+          "type": "整数型",
+          "description": "单位为字节。如果本参数被省略，则保持现有“最小可用内存”数值不变。其内部初始值为10240字节，约10K。",
+          "optional": true
+        },
+        {
+          "name": "最大可用内存",
+          "type": "整数型",
+          "description": "单位为字节。如果本参数被省略，则保持现有“最大可用内存”数值不变。其内部初始值为2147483647字节，约2G。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.SetMemGrowSize",
+      "commandIndex": 73,
+      "displayName": "置内存增量",
+      "summary": "设置本对象内部使用的内存增量值。所谓“内存增量”，即每次需要申请内存时在所需内存的基础上增加的内存数量（多申请出来的内存可供后续操作使用，从而减少了申请内存的次数，提高了执行效率）。正确使用本方法可以优化内存使用并提高执行效率，但因为内部已经有适当的初始值，普通用户不必调用本方法。",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "params": [
+        {
+          "name": "内存增量",
+          "type": "整数型",
+          "description": "单位为字节。如果此值过小，可能导致数据操作效率降低；如果此值过大，可能导致消耗较多内存。内部初始值为10240字节，约10K。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_74",
+      "commandIndex": 74,
+      "displayName": "无法识别的名字_74",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_75",
+      "commandIndex": 75,
+      "displayName": "无法识别的名字_75",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_76",
+      "commandIndex": 76,
+      "displayName": "无法识别的名字_76",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_77",
+      "commandIndex": 77,
+      "displayName": "无法识别的名字_77",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_78",
+      "commandIndex": 78,
+      "displayName": "无法识别的名字_78",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_79",
+      "commandIndex": 79,
+      "displayName": "无法识别的名字_79",
+      "summary": "",
+      "category": "快速文本对象",
+      "ownerTypeName": "快速文本对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Constructor_80",
+      "commandIndex": 80,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.CopyConstructor_81",
+      "commandIndex": 81,
+      "displayName": "复制构造函数",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Destructor_82",
+      "commandIndex": 82,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.GetLength_83",
+      "commandIndex": 83,
+      "displayName": "取长度",
+      "summary": "单位为字节(byte)",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.GetData",
+      "commandIndex": 84,
+      "displayName": "取字节集",
+      "summary": "取本对象中的全部或部分字节集。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "起始位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "字节数",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认为从“起始位置”到字节集结尾的字节数。",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "commobj.SetData",
+      "commandIndex": 85,
+      "displayName": "置字节集",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Empty",
+      "commandIndex": 86,
+      "displayName": "清除字节集",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Append_87",
+      "commandIndex": 87,
+      "displayName": "添加",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "欲添加的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.Insert_88",
+      "commandIndex": 88,
+      "displayName": "插入",
+      "summary": "在指定的插入位置之前插入指定的字节集数据",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。",
+          "optional": false
+        },
+        {
+          "name": "欲插入的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型及其数组数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.DeleteBytes",
+      "commandIndex": 89,
+      "displayName": "删除字节",
+      "summary": "删除字节集中从指定字节开始的指定个数的字节（包括起始删除位置处的字节）",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "起始删除位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。",
+          "optional": false
+        },
+        {
+          "name": "欲删除的字节数",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.GetByte",
+      "commandIndex": 90,
+      "displayName": "取字节",
+      "summary": "取指定位置处的字节值。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "位置索引",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。",
+          "optional": false
+        }
+      ],
+      "returnType": "字节型"
+    },
+    {
+      "commandId": "commobj.command_91",
+      "commandIndex": 91,
+      "displayName": "无法识别的名字_91",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_92",
+      "commandIndex": 92,
+      "displayName": "无法识别的名字_92",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_93",
+      "commandIndex": 93,
+      "displayName": "无法识别的名字_93",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.Find_94",
+      "commandIndex": 94,
+      "displayName": "寻找字节集",
+      "summary": "寻找指定数据在本对象数据中从“起始寻找位置”开始第一次出现时的位置索引，未找到则返回-1。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "欲寻找的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型。",
+          "optional": false
+        },
+        {
+          "name": "起始寻找位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.FindReverse_95",
+      "commandIndex": 95,
+      "displayName": "倒找字节集",
+      "summary": "在本对象数据中从“起始寻找位置”开始向数据开头方向寻找指定数据第一次出现时的位置索引（相对数据开头），未找到则返回-1。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "欲寻找的数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型。",
+          "optional": false
+        },
+        {
+          "name": "起始寻找位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。默认为-1，即从数据结尾开始向前寻找。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.ReplaceBin",
+      "commandIndex": 96,
+      "displayName": "替换字节集",
+      "summary": "将本对象数据中从指定位置开始指定长度的数据替换为新的数据。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。",
+          "optional": false
+        },
+        {
+          "name": "替换长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "替换为字节集",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型。如果本参数被省略，则删除字节集中的指定部分。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.ReplaceSubBin",
+      "commandIndex": 97,
+      "displayName": "替换子字节集",
+      "summary": "在本对象数据中查找“被替换数据”，并将其替换为“替换为数据”。返回实际替换次数。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "被替换数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型。",
+          "optional": false
+        },
+        {
+          "name": "替换为数据",
+          "type": "通用型",
+          "description": "参数类型支持各种基本数据类型。如果本参数被省略，则表示将删除被替换数据。",
+          "optional": true
+        },
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "位置索引可以为正值，1表示第一个字节，2表示第二个字节，依次类推；位置索引也可以为负值，-1表示最后一个字节，-2表示倒数第二个字节，依次类推。如果本参数被省略，默认为1。",
+          "optional": true
+        },
+        {
+          "name": "最大替换次数",
+          "type": "整数型",
+          "description": "如果本参数被省略，或值为-1，表示不限制替换次数。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.SplitBinary",
+      "commandIndex": 98,
+      "displayName": "分割字节集",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "用作分隔的字节集",
+          "type": "字节集",
+          "description": "如果被省略，则默认使用字节 0 作为分隔符。如果是一个长度为零的文本，则返回的数组仅包含一个成员，其内容是本对象中的文本。",
+          "optional": true
+        },
+        {
+          "name": "要返回的子文本数目",
+          "type": "整数型",
+          "description": "如果为-1，表示不限制替换次数。如果本参数被省略，默认为-1。",
+          "optional": true
+        }
+      ],
+      "returnType": "字节集数组"
+    },
+    {
+      "commandId": "commobj.command_99",
+      "commandIndex": 99,
+      "displayName": "无法识别的名字_99",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_100",
+      "commandIndex": 100,
+      "displayName": "无法识别的名字_100",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_101",
+      "commandIndex": 101,
+      "displayName": "无法识别的名字_101",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_102",
+      "commandIndex": 102,
+      "displayName": "无法识别的名字_102",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_103",
+      "commandIndex": 103,
+      "displayName": "无法识别的名字_103",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_104",
+      "commandIndex": 104,
+      "displayName": "无法识别的名字_104",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_105",
+      "commandIndex": 105,
+      "displayName": "无法识别的名字_105",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_106",
+      "commandIndex": 106,
+      "displayName": "无法识别的名字_106",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_107",
+      "commandIndex": 107,
+      "displayName": "无法识别的名字_107",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_108",
+      "commandIndex": 108,
+      "displayName": "无法识别的名字_108",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_109",
+      "commandIndex": 109,
+      "displayName": "无法识别的名字_109",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_110",
+      "commandIndex": 110,
+      "displayName": "无法识别的名字_110",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_111",
+      "commandIndex": 111,
+      "displayName": "无法识别的名字_111",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_112",
+      "commandIndex": 112,
+      "displayName": "无法识别的名字_112",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_113",
+      "commandIndex": 113,
+      "displayName": "无法识别的名字_113",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_114",
+      "commandIndex": 114,
+      "displayName": "无法识别的名字_114",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_115",
+      "commandIndex": 115,
+      "displayName": "无法识别的名字_115",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_116",
+      "commandIndex": 116,
+      "displayName": "无法识别的名字_116",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_117",
+      "commandIndex": 117,
+      "displayName": "无法识别的名字_117",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_118",
+      "commandIndex": 118,
+      "displayName": "无法识别的名字_118",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_119",
+      "commandIndex": 119,
+      "displayName": "无法识别的名字_119",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_120",
+      "commandIndex": 120,
+      "displayName": "无法识别的名字_120",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_121",
+      "commandIndex": 121,
+      "displayName": "无法识别的名字_121",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_122",
+      "commandIndex": 122,
+      "displayName": "无法识别的名字_122",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_123",
+      "commandIndex": 123,
+      "displayName": "无法识别的名字_123",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_124",
+      "commandIndex": 124,
+      "displayName": "无法识别的名字_124",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_125",
+      "commandIndex": 125,
+      "displayName": "无法识别的名字_125",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.ReadFromFile_126",
+      "commandIndex": 126,
+      "displayName": "从文件读",
+      "summary": "从指定的文件中读取其所有数据到本对象中。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "请提供包含完整路径的文本名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.WriteToFile_127",
+      "commandIndex": 127,
+      "displayName": "写到文件",
+      "summary": "将本对象中的数据写入指定的文件中。如果该文件不存在，则自动创建；如果该文件已经存在，其原有内容将被直接覆盖！",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "请提供包含完整路径的文本名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_128",
+      "commandIndex": 128,
+      "displayName": "无法识别的名字_128",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_129",
+      "commandIndex": 129,
+      "displayName": "无法识别的名字_129",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.GetBuffer_130",
+      "commandIndex": 130,
+      "displayName": "取缓冲区",
+      "summary": "返回指定大小的缓冲区内存首地址，该地址同时也是内部数据指针。如果不能获取足够大小的缓冲区，将返回0。可以向该缓冲区直接写入数据，注意写入数据时请不要写到缓冲区之外。如果改变了缓冲区中数据的长度，必须及时调用“释放缓冲区()”。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "缓冲区大小",
+          "type": "整数型",
+          "description": "应大于零并小于“最大可用内存”。如果本参数被省略，默认为当前数据长度。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "commobj.ReleaseBuffer_131",
+      "commandIndex": 131,
+      "displayName": "释放缓冲区",
+      "summary": "告知对象“最新的、经外界修改过的”数据长度。另请参考“取缓冲区()”中的说明。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "数据长度",
+          "type": "整数型",
+          "description": "经外界修改后的数据长度。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.SetMemLength_132",
+      "commandIndex": 132,
+      "displayName": "置可用内存",
+      "summary": "设置本对象内部使用的最小可用内存和最大可用内存。使用本方法可以优化内存使用，但因为内部已经有适当的初始值，普通用户不必调用本方法。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "最小可用内存",
+          "type": "整数型",
+          "description": "单位为字节。如果本参数被省略，则保持现有“最小可用内存”数值不变。其内部初始值为10240字节，约10K。",
+          "optional": true
+        },
+        {
+          "name": "最大可用内存",
+          "type": "整数型",
+          "description": "单位为字节。如果本参数被省略，则保持现有“最大可用内存”数值不变。其内部初始值为2147483647字节，约2G。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.SetMemGrowSize_133",
+      "commandIndex": 133,
+      "displayName": "置内存增量",
+      "summary": "设置本对象内部使用的内存增量值。所谓“内存增量”，即每次需要申请内存时在原来的基础上增加的内存数量（多申请出来的内存可供后续操作使用，从而减少了申请内存的次数，提高了执行效率）。正确使用本方法可以优化内存使用并提高执行效率，但因为内部已经有适当的初始值，普通用户不必调用本方法。",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "params": [
+        {
+          "name": "内存增量",
+          "type": "整数型",
+          "description": "单位为字节。如果此值过小，可能导致数据操作效率降低；如果此值过大，可能导致消耗较多内存。内部初始值为10240字节，约10K。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "commobj.command_134",
+      "commandIndex": 134,
+      "displayName": "无法识别的名字_134",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_135",
+      "commandIndex": 135,
+      "displayName": "无法识别的名字_135",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_136",
+      "commandIndex": 136,
+      "displayName": "无法识别的名字_136",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_137",
+      "commandIndex": 137,
+      "displayName": "无法识别的名字_137",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_138",
+      "commandIndex": 138,
+      "displayName": "无法识别的名字_138",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "commobj.command_139",
+      "commandIndex": 139,
+      "displayName": "无法识别的名字_139",
+      "summary": "",
+      "category": "快速字节集对象",
+      "ownerTypeName": "快速字节集对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=显示与单位
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|显示与单位.eyc|0

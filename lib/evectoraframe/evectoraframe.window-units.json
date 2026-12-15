@@ -1,0 +1,599 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "矢量动画框",
+      "englishName": "VectorAnimationFrame",
+      "description": "实现了对矢量动画的控制。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画文件名",
+          "englishName": "AnimationData",
+          "description": "指定动画数据文件名，可以为EVA或SWF文件。",
+          "type": 1016,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "时钟周期",
+          "englishName": "TimerCycle",
+          "description": "指定播放动画的时钟周期。-1表示系统自动设置。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "组件鼠标左键被按下",
+          "description": "当鼠标左键被按下时触发此事件。如果返回真，系统将继续产生左键被按下事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标左键被放开",
+          "description": "当鼠标左键被放开时触发此事件。如果返回真，系统将继续产生左键被放开事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标左键被双击",
+          "description": "当鼠标左键被双击时触发此事件。如果返回真，系统将继续产生左键被双击事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标右键被按下",
+          "description": "当鼠标右键被按下时触发此事件。如果返回真，系统将继续产生右键被按下事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标右键被放开",
+          "description": "当鼠标右键被放开时触发此事件。如果返回真，系统将继续产生右键被放开事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标滚轮被滚动",
+          "description": "当鼠标滚轮被滚动时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生滚轮被滚动事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "滚动距离",
+              "description": "表明鼠标滚轮所滚动的距离，大于零表示向前滚动，小于零表示向后滚动。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标被移动",
+          "description": "当鼠标移动时触发此事件。如果返回真，系统将继续产生被移动事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标进入",
+          "description": "当鼠标指针进入组件后触发此事件。本事件只对“矢量按钮”有效。如果返回真，系统将继续产生进入事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件鼠标离开",
+          "description": "当鼠标指针离开组件后触发此事件。本事件只对“矢量按钮”有效。如果返回真，系统将继续产生离开事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件获得焦点",
+          "description": "当获得焦点时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生获得焦点事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件失去焦点",
+          "description": "当失去焦点时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生失去焦点事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "矢量组件类型",
+              "description": "指示鼠标在当前所处矢量组件的类型。可以为“矢量组件类型”数据类型中的常量值。",
+              "isByRef": false,
+              "dataType": "矢量组件类型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示鼠标在当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示鼠标在当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件按下某键",
+          "description": "当按下某键时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生按下某键事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "键代码",
+              "description": "为键常量值，如：“#F1键”、“#回车键” 等等。具体所有的键常量见库常量表。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件放开某键",
+          "description": "当放开某键时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生放开某键事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "键代码",
+              "description": "为键常量值，如：“#F1键”、“#回车键” 等等。具体所有的键常量见库常量表。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "组件字符输入",
+          "description": "当在编辑框中输入字符时触发此事件。本事件只对“矢量编辑框”有效。如果返回真，系统将继续产生字符输入事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "字符代码",
+              "description": "输入的字符代码值。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件索引",
+              "description": "指示当前所处矢量组件的索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "矢量组件名称",
+              "description": "指示当前所处矢量组件的实例名称。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "一帧被加载后",
+          "description": "当一帧被加载后触发此事件。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "精灵索引",
+              "description": "指示当前被加载的精灵索引。-1表示根精灵。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "帧索引",
+              "description": "指示被加载的帧索引。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

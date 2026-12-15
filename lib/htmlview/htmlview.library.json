@@ -1,0 +1,16 @@
+{
+  "guid": "5014D8FA6DCA40b68FA626D8183666EB",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对超文本浏览框窗口组件的支持。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "超文本浏览框",
+      "englishName": "HtmlViewer",
+      "description": "提供对HTML页面的浏览支持",
+      "isWindowUnit": true
+    }
+  ]
+}

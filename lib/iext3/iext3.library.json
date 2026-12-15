@@ -1,0 +1,22 @@
+{
+  "guid": "{B6F7542F-B8FE-46a8-9605-98856A687097}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库提供“卷帘式菜单”和“高级选择夹”控件。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "卷帘式菜单",
+      "englishName": "OutlookBar",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "高级选择夹",
+      "englishName": "PageControl",
+      "description": "",
+      "isWindowUnit": true
+    }
+  ]
+}

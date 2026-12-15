@@ -1,0 +1,1803 @@
+{
+  "contractVersion": "1.0",
+  "library": "iext",
+  "libraryDisplayName": "扩展界面支持库一（仅接口）",
+  "libraryVersion": "2.0.3",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "iext.GetCount",
+      "commandIndex": 0,
+      "displayName": "取项目数",
+      "summary": "返回树型框中所有项目的数目",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetIndent",
+      "commandIndex": 1,
+      "displayName": "取缩进层次",
+      "summary": "返回指定项目所处缩进层次，层次值从1开始。如果未找到指定项目，返回 0 ",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetText",
+      "commandIndex": 2,
+      "displayName": "取项目文本",
+      "summary": "返回指定项目的文本。如果该项目不存在，将返回空文本",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetImage",
+      "commandIndex": 3,
+      "displayName": "取图片",
+      "summary": "返回指定项目的图片索引。如果该项目不存在，将返回 -1 ",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetSelImage",
+      "commandIndex": 4,
+      "displayName": "取选中图片",
+      "summary": "返回指定项目被选中后的图片索引。如果该项目不存在，将返回 -1 ",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetData",
+      "commandIndex": 5,
+      "displayName": "取项目数值",
+      "summary": "返回与指定项目相关联的数值。如果该项目不存在，将返回 0 ",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.SetText",
+      "commandIndex": 6,
+      "displayName": "置项目文本",
+      "summary": "设置指定项目的文本。成功返回真，失败返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "欲置入的项目文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.SetImage",
+      "commandIndex": 7,
+      "displayName": "置图片",
+      "summary": "设置在指定项目首部所显示图片的索引。成功返回真，失败返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.SetSelImage",
+      "commandIndex": 8,
+      "displayName": "置选中图片",
+      "summary": "设置指定项目被选中后所显示图片的索引。成功返回真，失败返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.SetData",
+      "commandIndex": 9,
+      "displayName": "置项目数值",
+      "summary": "设置与指定项目相关联的数值。成功返回真，失败返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "欲置入的项目数值",
+          "type": "整数型",
+          "description": "该数值与指定项目相关联。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.Bold",
+      "commandIndex": 10,
+      "displayName": "加粗",
+      "summary": "将指定项目的标题加粗显示",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Normal",
+      "commandIndex": 11,
+      "displayName": "取消加粗",
+      "summary": "将指定项目的标题取消加粗显示",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Expand",
+      "commandIndex": 12,
+      "displayName": "扩展",
+      "summary": "打开指定项目的下属分枝",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Collapse",
+      "commandIndex": 13,
+      "displayName": "收缩",
+      "summary": "缩回指定项目的下属分枝",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.EnsureVisible",
+      "commandIndex": 14,
+      "displayName": "保证显示",
+      "summary": "确保指定项目能够显示出来，如果不能显示，则自动滚动并显示该项目",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Edit",
+      "commandIndex": 15,
+      "displayName": "进入编辑",
+      "summary": "让指定项目进入编辑状态，执行本命令成功的前提是“允许编辑”属性为真",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Add",
+      "commandIndex": 16,
+      "displayName": "加入项目",
+      "summary": "将单个或一批项目加入到树型框中，如果仅加入一个项目，成功返回加入后该项目所处的位置，失败返回 -1 。如果成批加入项目，成功返回 0 ，失败返回 -1 。成批加入项目可以用作一次性快速加入大量项目到树型框中",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "父项目索引",
+          "type": "整数型",
+          "description": "指定欲加入项目所处的父项目，0 为项目一，1 为项目二，如此类推。如果没有父项目（即欲加入项目为顶层项目），请提供值 -1 。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "项目文本",
+          "type": "文本型",
+          "description": "如果欲加入一批项目，请提供单维数组数据",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，从 0 开始。如果欲加入一批项目，可以提供单维数组数据为每个被加入项目指定单独的图片索引值，也可以仅提供一个数值以应用于所有被加入项目。如果本参数被省略，所有被加入项目的图片索引都默认为 0 ",
+          "optional": true
+        },
+        {
+          "name": "选中图片索引",
+          "type": "整数型",
+          "description": "选中图片索引用于指定项目被选中后所显示的图片，-1 表示与图片索引一致。如果欲加入一批项目，可以提供单维数组数据为每个被加入项目指定单独的选中图片索引值，也可以仅提供一个数值以应用于所有被加入项目。如果本参数被省略，所有被加入项目的选中图片索引都默认为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "项目数值",
+          "type": "整数型",
+          "description": "指定与本项目相关联的数值。如果欲加入一批项目，可以提供单维数组数据为每个被加入项目指定单独的项目数值，也可以仅提供一个数值以应用于所有被加入项目。如果本参数被省略，所有被加入项目的项目数值都默认为 0 ",
+          "optional": true
+        },
+        {
+          "name": "是否加粗",
+          "type": "逻辑型",
+          "description": "指定本项目标题是否加粗显示。如果欲加入一批项目，可以提供单维数组数据为每个被加入项目单独指定是否加粗，也可以仅提供一个参数值以应用于所有被加入项目。如果本参数被省略，所有被加入项目的项目数值都默认为假。",
+          "optional": true
+        },
+        {
+          "name": "检查框状态",
+          "type": "整数型",
+          "description": "指定本项目的检查框状态，仅在属性“是否有检查框”为真时生效。如果欲加入一批项目，可以提供单维数组数据为每个被加入项目指定单独的检查框状态，也可以仅提供一个参数值以应用于所有被加入项目。如果本参数被省略，所有被加入项目的项目数值都默认为 0 。默认情况下，0：未选中，1：选中，2：半选中。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.Delete",
+      "commandIndex": 17,
+      "displayName": "删除项目",
+      "summary": "删除树型框中的指定项目。成功返回真，失败返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.Clear",
+      "commandIndex": 18,
+      "displayName": "清空",
+      "summary": "删除树型框中的所有项目",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Clear_19",
+      "commandIndex": 19,
+      "displayName": "清空",
+      "summary": "删除状态条中的所有栏目",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Add_20",
+      "commandIndex": 20,
+      "displayName": "加入栏目",
+      "summary": "将指定栏目加入到状态条中，返回加入后该项目所处的位置",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目文本",
+          "type": "文本型",
+          "description": "栏目文本指定栏目中的文本内容。如果本参数被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "单位为像素，如果为 -1 ，表示一直到窗口的最右边。如果被省略，默认值为 50 ",
+          "optional": true
+        },
+        {
+          "name": "动态提示文本",
+          "type": "文本型",
+          "description": "动态提示文本仅当栏目只有图片但没有内容文本或者内容文本不能被全部显示的情况下才有效。如果本参数被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，该图片将被显示在栏目的首部。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "外观类型",
+          "type": "整数型",
+          "description": "外观类型指定栏目的显示外观，可以为以下常量值之一： 0: #凹入； 1: #无边框； 2: #凸出。如果本参数被省略，默认值为“#凹入”",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.Remove",
+      "commandIndex": 21,
+      "displayName": "删除栏目",
+      "summary": "删除指定的栏目",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetCount_22",
+      "commandIndex": 22,
+      "displayName": "取栏目数",
+      "summary": "取回状态条中栏目的总数",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetText_23",
+      "commandIndex": 23,
+      "displayName": "取文本",
+      "summary": "取回指定栏目的内容文本",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetTipText",
+      "commandIndex": 24,
+      "displayName": "取提示文本",
+      "summary": "取回指定栏目的提示文本",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.Width",
+      "commandIndex": 25,
+      "displayName": "取宽度",
+      "summary": "取回指定栏目的宽度(单位为像素)",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetType",
+      "commandIndex": 26,
+      "displayName": "取类型",
+      "summary": "取回指定栏目的外观类型，返回值为以下常量值之一： 0: #凹入； 1: #无边框； 2: #凸出",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetPic",
+      "commandIndex": 27,
+      "displayName": "取图片",
+      "summary": "取回指定栏目的图片索引，图片索引指向图片组属性中的某一图片，从 0 开始，-1 表示本栏目无图片标志",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetLeft",
+      "commandIndex": 28,
+      "displayName": "取栏目左边",
+      "summary": "取回指定栏目在状态条中显示区域的左边位置，单位为像素",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetTop",
+      "commandIndex": 29,
+      "displayName": "取栏目顶边",
+      "summary": "取回指定栏目在状态条中显示区域的顶边位置，单位为像素",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetWidth",
+      "commandIndex": 30,
+      "displayName": "取栏目宽度",
+      "summary": "取回指定栏目在状态条中显示区域的宽度，单位为像素",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetHeight",
+      "commandIndex": 31,
+      "displayName": "取栏目高度",
+      "summary": "取回指定栏目在状态条中显示区域的高度，单位为像素",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.SetText_32",
+      "commandIndex": 32,
+      "displayName": "置文本",
+      "summary": "设置指定栏目的文本",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "栏目文本",
+          "type": "文本型",
+          "description": "栏目文本指定栏目中的文本内容。如果本参数被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetTipText",
+      "commandIndex": 33,
+      "displayName": "置提示文本",
+      "summary": "设置指定栏目的提示文本",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "动态提示文本",
+          "type": "文本型",
+          "description": "动态提示文本仅当栏目只有图片但没有内容文本或者内容文本不能被全部显示的情况下才有效。如果本参数被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetWidth",
+      "commandIndex": 34,
+      "displayName": "置宽度",
+      "summary": "设置指定栏目的宽度(单位像素)",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "单位为像素，如果为 -1 ，表示一直到窗口的最右边。如果被省略，默认值为 50 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetType",
+      "commandIndex": 35,
+      "displayName": "置类型",
+      "summary": "设置指定栏目的外观类型",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "外观类型",
+          "type": "整数型",
+          "description": "外观类型指定栏目的显示外观，可以为以下常量值之一： 0: #凹入； 1: #无边框； 2: #凸出。如果本参数被省略，默认值为“#凹入”",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetPic",
+      "commandIndex": 36,
+      "displayName": "置图片",
+      "summary": "设置指定栏目的图片索引，图片索引指向图片组属性中的某一图片，从 0 开始，-1 表示本栏目无图片标志",
+      "category": "状态条",
+      "ownerTypeName": "状态条",
+      "params": [
+        {
+          "name": "栏目索引",
+          "type": "整数型",
+          "description": "0 为栏目一，1 为栏目二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，该图片将被显示在栏目的首部。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Insert",
+      "commandIndex": 37,
+      "displayName": "插入按钮",
+      "summary": "将指定按钮插入到工具条中，返回插入后该按钮所处的位置",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "指定新按钮插入的位置索引，0 为栏目一，1 为栏目二，如此类推。如果提供 -1 ，则插入到工具条的尾部。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "按钮的类型可以为以下常量值之一： 0: #普通按钮； 1: #多选按钮； 2: #单选按钮； 3: #下拉按钮； 4: #分隔条。 如果本参数被省略，默认值为“#普通按钮”",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定图片组属性中的某张图片，该图片将被显示在按钮表面。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定显示在按钮下的标题文本。如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "动态提示文本",
+          "type": "文本型",
+          "description": "本参数指定当鼠标移动到按钮上并停留一段时间后所动态显示的提示文本。如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "按钮状态",
+          "type": "整数型",
+          "description": "本参数指定按钮的存在状态。状态值为 0 或者以下常量值任意组合(相加)： 1: #选中； 2: #按下； 4: #禁止； 8: #隐藏； 16: #变灰。 其中“选中”状态在类型为多选按钮或单选按钮时有效，“按下”状态在类型为普通按钮时有效。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.Remove_38",
+      "commandIndex": 38,
+      "displayName": "删除按钮",
+      "summary": "删除指定的按钮",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetCount_39",
+      "commandIndex": 39,
+      "displayName": "取按钮数",
+      "summary": "取回工具条中按钮的总数",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetCaption",
+      "commandIndex": 40,
+      "displayName": "取标题",
+      "summary": "取回指定按钮的标题文本",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetTipText_41",
+      "commandIndex": 41,
+      "displayName": "取提示文本",
+      "summary": "取回指定按钮的提示文本",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetType_42",
+      "commandIndex": 42,
+      "displayName": "取类型",
+      "summary": "取回指定按钮的类型，返回值为以下常量值之一： 0: #普通按钮； 1: #多选按钮； 2: #单选按钮； 3: #下拉按钮； 4: #分隔条",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetState",
+      "commandIndex": 43,
+      "displayName": "取状态",
+      "summary": "取回指定按钮的状态，状态值为 0 或者以下常量值任意组合(相加)： 1: #选中； 2: #按下； 4: #禁止； 8: #隐藏； 16: #变灰。 可以用“位与”命令来判断指定的状态值是否被置位，如：“如果真 (位与 (工具条1.取状态 (0)，#禁止) = #禁止)”语句即可判断工具条1的第一个按钮是否已被禁止",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetPic_44",
+      "commandIndex": 44,
+      "displayName": "取图片",
+      "summary": "取回指定按钮的图片索引，图片索引指向图片组属性中的某一图片，从 0 开始，-1 表示本按钮无图片标志",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.SetTipText_45",
+      "commandIndex": 45,
+      "displayName": "置提示文本",
+      "summary": "设置指定按钮的提示文本",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "动态提示文本",
+          "type": "文本型",
+          "description": "本参数指定当鼠标移动到按钮上并停留一段时间后所动态显示的提示文本。如果被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.AddState",
+      "commandIndex": 46,
+      "displayName": "加入状态",
+      "summary": "将指定状态值加入到按钮的存在状态中",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "按钮状态",
+          "type": "整数型",
+          "description": "本参数指定按钮的存在状态。状态值为 0 或者以下常量值任意组合(相加)： 1: #选中； 2: #按下； 4: #禁止； 8: #隐藏； 16: #变灰。 其中“选中”状态在类型为多选按钮或单选按钮时有效，“按下”状态在类型为普通按钮时有效。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.RemoveState",
+      "commandIndex": 47,
+      "displayName": "去除状态",
+      "summary": "从按钮的存在状态中去除指定状态值",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "按钮状态",
+          "type": "整数型",
+          "description": "本参数指定按钮的存在状态。状态值为 0 或者以下常量值任意组合(相加)： 1: #选中； 2: #按下； 4: #禁止； 8: #隐藏； 16: #变灰。 其中“选中”状态在类型为多选按钮或单选按钮时有效，“按下”状态在类型为普通按钮时有效。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetCaption_48",
+      "commandIndex": 48,
+      "displayName": "取标题",
+      "summary": "取指定表项或子项的标题",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始，如果当前列表框类型不是报表型列表框，提供 0 值即可。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetPic_49",
+      "commandIndex": 49,
+      "displayName": "取图片",
+      "summary": "取回指定表项或子项的图片索引，图片索引指向图片组属性中的某一图片，从 0 开始，-1 表示无图片",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始，如果当前列表框类型不是报表型列表框，提供 0 值即可。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetStatePic",
+      "commandIndex": 50,
+      "displayName": "取当前状态图片",
+      "summary": "取回指定表项的当前状态图片索引，图片索引指向状态图片组属性中的某一图片，从 0 开始，-1 表示无图片。如果“是否有检查框”属性为真，返回值是当前检查框的选中状态，1表示被选中，0表示未选中",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetIndent_51",
+      "commandIndex": 51,
+      "displayName": "取缩进数目",
+      "summary": "取回指定表项的缩进数目",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetData_52",
+      "commandIndex": 52,
+      "displayName": "取表项数值",
+      "summary": "返回与指定表项相关联的数值。如果该表项不存在，返回 0 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.SetCaption",
+      "commandIndex": 53,
+      "displayName": "置标题",
+      "summary": "设置指定表项或子项的标题",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始，如果当前列表框类型不是报表型列表框，提供 0 值即可。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定表项或子项的标题文本。如果被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetPic_54",
+      "commandIndex": 54,
+      "displayName": "置图片",
+      "summary": "设置指定表项或子项的图片",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始，如果当前列表框类型不是报表型列表框，提供 0 值即可。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定“图片组”属性中的某张图片。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetStatePic",
+      "commandIndex": 55,
+      "displayName": "置状态图片",
+      "summary": "设置指定表项的状态图片。如果“是否有检查框”属性为真，调用“置状态图片 (表项索引, 0)”或“置状态图片 (表项索引, 1)”可以设置表项检查框的选中状态（前者为不选中，后者为选中）",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "状态图片索引",
+          "type": "整数型",
+          "description": "状态图片索引用于指定“状态图片组”属性中的某张图片。索引值从 0 开始，最大为 14 ， -1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetIndent",
+      "commandIndex": 56,
+      "displayName": "置缩进数目",
+      "summary": "设置指定表项的缩进数目",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "缩进数目",
+          "type": "整数型",
+          "description": "“缩进数目”仅在报表型列表框才有效，用作指定显示时在表项首部增加的空白数。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetData_57",
+      "commandIndex": 57,
+      "displayName": "置表项数值",
+      "summary": "设置与指定表项相关联的数值",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "表项数值",
+          "type": "整数型",
+          "description": "该数值与指定表项相关联。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetSelItems",
+      "commandIndex": 58,
+      "displayName": "取被选择表项",
+      "summary": "返回一个整数数组，內含所有当前被选择表项的位置索引。如果当前没有被选择表项，返回空数组",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "整数型数组"
+    },
+    {
+      "commandId": "iext.GetSelCount",
+      "commandIndex": 59,
+      "displayName": "取已选择表项数",
+      "summary": "返回当前已被选择表项的数目",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.IsSelected",
+      "commandIndex": 60,
+      "displayName": "是否被选择",
+      "summary": "判断指定表项是否已经被选择，如已被选择，返回真，否则返回假",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.Select",
+      "commandIndex": 61,
+      "displayName": "选择表项",
+      "summary": "选择指定表项",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.UnSelect",
+      "commandIndex": 62,
+      "displayName": "取消表项选择",
+      "summary": "取消对指定表项的选择",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetCount_63",
+      "commandIndex": 63,
+      "displayName": "取表项数",
+      "summary": "返回列表框中所有表项的数目",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.Insert_64",
+      "commandIndex": 64,
+      "displayName": "插入表项",
+      "summary": "在指定的位置插入新表项，成功返回新表项的位置索引，失败返回 -1 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "指定新表项插入时的位置索引，索引值从 0 开始。如果提供 -1 ，则插入到列表框的尾部。如果本参数被省略，默认值为 -1。注意，“类型”属性为“大图标列表框”或“小图标列表框”的情况下，将始终在所有表项的最后插入新的表项。",
+          "optional": true
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定表项的标题文本。如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定“图片组”属性中的某张图片。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "状态图片索引",
+          "type": "整数型",
+          "description": "状态图片索引用于指定“状态图片组”属性中的某张图片。索引值从 0 开始，最大为 14 ， -1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "缩进数目",
+          "type": "整数型",
+          "description": "“缩进数目”仅在报表型列表框才有效，用作指定显示时在表项首部增加的空白数。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        },
+        {
+          "name": "表项数值",
+          "type": "整数型",
+          "description": "该数值与指定表项相关联。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.Remove_65",
+      "commandIndex": 65,
+      "displayName": "删除表项",
+      "summary": "删除指定位置的表项",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.RemoveAll",
+      "commandIndex": 66,
+      "displayName": "全部删除",
+      "summary": "删除所有的表项",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Find",
+      "commandIndex": 67,
+      "displayName": "查找表项",
+      "summary": "查找具有指定标题的表项，成功返回被找到表项的位置索引，失败返回 -1 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定欲查找表项的标题文本",
+          "optional": false
+        },
+        {
+          "name": "起始查找位置",
+          "type": "整数型",
+          "description": "本参数指定查找表项的起始位置。如果本参数被省略，默认值为 0 ，即从首项开始查找",
+          "optional": true
+        },
+        {
+          "name": "是否精确匹配",
+          "type": "逻辑型",
+          "description": "本参数指定匹配标题文本时是否为精确匹配，如果本参数为假，则只要表项标题首部包含指定文本即认为匹配成功。如果本参数被省略，默认值为真",
+          "optional": true
+        },
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "本参数仅在报表模式下有效，用于指定查找表项中的哪一列。如为 -1，表示查找所有列。如果本参数被省略，默认值为 0 ，即查找第一列",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.FindData",
+      "commandIndex": 68,
+      "displayName": "查找表项数值",
+      "summary": "查找具有指定关联数值的表项，成功返回被找到表项的位置索引，失败返回 -1 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "起始查找位置",
+          "type": "整数型",
+          "description": "本参数指定查找表项的起始位置。如果本参数被省略，默认值为 0  ，即从首项开始查找",
+          "optional": true
+        },
+        {
+          "name": "表项数值",
+          "type": "整数型",
+          "description": "该数值与指定表项相关联。如果本参数被省略，默认值为 0 ",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.EnsureVisible_69",
+      "commandIndex": 69,
+      "displayName": "保证显示",
+      "summary": "确保指定表项能够显示出来，如果不能显示，则自动滚动并显示该表项",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Arrange",
+      "commandIndex": 70,
+      "displayName": "排列图标",
+      "summary": "自动排列大图标或小图标列表框中的图标",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetColCaption",
+      "commandIndex": 71,
+      "displayName": "取列标题",
+      "summary": "返回报表型列表框中指定列的标题",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "iext.GetAlignType",
+      "commandIndex": 72,
+      "displayName": "取列对齐方式",
+      "summary": "取回报表型列表框中指定列的对齐方式。返回值为以下常量之一： 0：#左对齐； 1：#中间对齐； 2：#右对齐",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetColWidth",
+      "commandIndex": 73,
+      "displayName": "取列宽",
+      "summary": "返回报表型列表框中指定列的宽度，如指定列不存在，返回 0 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetColPic",
+      "commandIndex": 74,
+      "displayName": "取列图片",
+      "summary": "返回报表型列表框中指定列的图片索引",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.GetColPicPos",
+      "commandIndex": 75,
+      "displayName": "图片是否居右",
+      "summary": "如果报表型列表框中指定列的图片居右显示，返回真，否则返回假",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.SetColCaption",
+      "commandIndex": 76,
+      "displayName": "置列标题",
+      "summary": "设置报表型列表框中指定列的标题",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定报表列的标题文本。如果被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetColWdith",
+      "commandIndex": 77,
+      "displayName": "置列宽",
+      "summary": "设置报表型列表框中指定列的宽度",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "列宽",
+          "type": "整数型",
+          "description": "本参数指定报表列的宽度，单位为像素。如果参数值提供为 -1 ，则根据列数据最大宽度自动调整列尺寸，如果参数值提供为 -2 ，则根据列标题宽度自动调整列尺寸。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.SetColPic",
+      "commandIndex": 78,
+      "displayName": "置列图片",
+      "summary": "设置报表型列表框中指定列的标志图片",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定“表头图片组”属性中的某张图片。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetColCount",
+      "commandIndex": 79,
+      "displayName": "取列数",
+      "summary": "返回报表型列表框中列的总数",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.InsertCol",
+      "commandIndex": 80,
+      "displayName": "插入列",
+      "summary": "在报表型列表框中指定位置插入新的列，成功返回新列的位置索引，失败返回 -1 ",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "整数型",
+          "description": "指定新列插入时的位置索引，索引值从 0 开始。如果提供 -1 ，则插入到尾部。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "本参数指定报表列的标题文本。如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "列宽",
+          "type": "整数型",
+          "description": "本参数指定报表列的宽度，单位为像素。如果被省略，默认值为 50 ",
+          "optional": true
+        },
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "参数可以为以下常量之一： 0：#左对齐； 1：#中间对齐； 2：#右对齐。如果本参数被省略，默认值为“#左对齐”",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "图片索引用于指定“表头图片组”属性中的某张图片。索引值从 0 开始，-1 表示无图片。如果本参数被省略，默认值为 -1 ",
+          "optional": true
+        },
+        {
+          "name": "图片是否居右",
+          "type": "逻辑型",
+          "description": "指定图片是否显示在右边，如果本参数被省略，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.RemoveCol",
+      "commandIndex": 81,
+      "displayName": "删除列",
+      "summary": "删除报表型列表框中指定位置处的列",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "列索引",
+          "type": "整数型",
+          "description": "用作指定报表型列表框中项目所处的列，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.Edit_82",
+      "commandIndex": 82,
+      "displayName": "进入编辑",
+      "summary": "让指定表项进入编辑状态，执行本命令成功的前提是“允许编辑”属性为真",
+      "category": "超级列表框",
+      "ownerTypeName": "超级列表框",
+      "params": [
+        {
+          "name": "表项索引",
+          "type": "整数型",
+          "description": "用于指定列表框中的某一项目，索引值从 0 开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.GetParent",
+      "commandIndex": 83,
+      "displayName": "取父项目",
+      "summary": "返回指定项目的父项目索引。如果该项目为顶层项目，将返回 -1 ",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.IsHasChild",
+      "commandIndex": 84,
+      "displayName": "是否有子项目",
+      "summary": "如果指定项目存在子项目，返回真，否则返回假。如果本命令返回真，意味着指定项目的下一项即为此项目的第一个子项目",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.IsExpanded",
+      "commandIndex": 85,
+      "displayName": "是否已扩展",
+      "summary": "如果树型框中的指定项目具有子项目并已扩展显示，返回真，否则返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.SetCaption_86",
+      "commandIndex": 86,
+      "displayName": "置标题",
+      "summary": "设置指定按钮的标题",
+      "category": "工具条",
+      "ownerTypeName": "工具条",
+      "params": [
+        {
+          "name": "按钮索引",
+          "type": "整数型",
+          "description": "0 为按钮一，1 为按钮二，如此类推",
+          "optional": false
+        },
+        {
+          "name": "按钮标题",
+          "type": "文本型",
+          "description": "如果被省略，默认值为空文本",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext.IsBold",
+      "commandIndex": 87,
+      "displayName": "是否已加粗",
+      "summary": "如果树型框中的指定项目的标题被加粗显示，返回真，否则返回假",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext.GetStateImageIndex",
+      "commandIndex": 88,
+      "displayName": "取检查框状态",
+      "summary": "返回值表示检查框中选中状态。默认情况下，0：未选中，1：选中，2：半选中。",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iext.SetStateImageIndex",
+      "commandIndex": 89,
+      "displayName": "置检查框状态",
+      "summary": "设置项目的检查框状态",
+      "category": "树型框",
+      "ownerTypeName": "树型框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "0 为项目一，1 为项目二，如此类推。在参数“连同子项目”为真的情况下，此参数可为-1，表示设置所有项目的检查框状态。",
+          "optional": false
+        },
+        {
+          "name": "检查框状态",
+          "type": "整数型",
+          "description": "此参数对应“检查框图片组”中某个图片的索引，从0开始。默认情况下，0表示未选中，1表示已选中，2表示半选中。",
+          "optional": false
+        },
+        {
+          "name": "连同子项目",
+          "type": "逻辑型",
+          "description": "如果此参数为真，则参数“项目索引”所指定项目的所有子项目也被一并设置其检查框状态。默认为假。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

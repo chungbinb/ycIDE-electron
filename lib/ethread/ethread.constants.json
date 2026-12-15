@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "library": "ethread",
+  "constants": [
+    {
+      "name": "启动线程_默认",
+      "englishName": "",
+      "description": "默认方式, 创建线程后就返回",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "启动线程_启动后挂起",
+      "englishName": "",
+      "description": "有这个标志时, 创建线程后会挂起线程, 需要调用 唤醒线程() 才能让线程工作, 有这个标志时忽略其他标志, 创建后就返回",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "启动线程_等待执行",
+      "englishName": "",
+      "description": "有这个标志时, 创建线程后会等待线程开始工作后才返回",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "启动线程_等待执行完毕",
+      "englishName": "",
+      "description": "有这个标志时, 创建线程后会等待线程工作完毕后才返回",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "启动线程_处理事件",
+      "englishName": "",
+      "description": "有这个标志时, 等待线程执行完毕前会处理窗口消息, 如果没有这个标志",
+      "type": "number",
+      "value": "8"
+    }
+  ]
+}

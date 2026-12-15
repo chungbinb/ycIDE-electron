@@ -1,19 +1,34 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
 import { dirname, extname, join, relative, resolve } from 'path'
-import { getRuntimeEnv } from './runtimeEnv'
+import { getRuntimeEnv, hasRuntimeEnv } from './runtimeEnv'
 
 export interface YcmdPlatformImplementation {
   entry: string
   language?: string
 }
 
+export interface YcmdParameter {
+  name: string
+  type: string
+  optional?: boolean
+  repeatable?: boolean
+  description?: string
+  isVariable?: boolean
+  isArray?: boolean
+}
+
 export interface YcmdCommandEntry {
   commandId: string
+  interfaceOnly?: boolean
+  aliases?: string[]
+  commandIndex?: number
+  ownerTypeName?: string
+  isHidden?: boolean
   displayName?: string
   summary?: string
   category?: string
   supportedPlatforms?: string[]
-  params?: Array<{ name: string; type: string; optional?: boolean; repeatable?: boolean }>
+  params?: YcmdParameter[]
   returnType?: string
   implementations?: {
     windows?: YcmdPlatformImplementation
@@ -32,13 +47,19 @@ export interface YcmdCommandSectionMarker {
 
 export interface YcmdManifest {
   contractVersion: string
+  /** 仅用于浏览和补全，无可链接的运行时。 */
+  interfaceOnly?: boolean
+  /** 仅导出窗口组件，不提供命令。 */
+  windowUnitsOnly?: boolean
+  loadByDefault?: boolean
+  supportedPlatforms?: YcmdTargetPlatform[]
   commandId?: string
   libraryDisplayName?: string
   libraryVersion?: string
   displayName?: string
   summary?: string
   library?: string
-  params?: Array<{ name: string; type: string; optional?: boolean; repeatable?: boolean }>
+  params?: YcmdParameter[]
   returnType?: string
   commands?: Array<YcmdCommandEntry | YcmdCommandSectionMarker>
   implementations?: {
@@ -65,6 +86,8 @@ export interface YcmdManifestItem {
 }
 
 export interface YcmdResolvedCommand {
+  interfaceOnly?: boolean
+  aliases?: string[]
   name: string
   englishName: string
   description: string
@@ -252,6 +275,19 @@ function validateManifest(filePath: string, manifest: YcmdManifest): string[] {
     errors.push('缺少 contractVersion')
   }
 
+  if (manifest.windowUnitsOnly) {
+    if (!Array.isArray(manifest.commands) || manifest.commands.length || manifest.commandId) {
+      errors.push('纯窗口组件库的 commands 必须是空数组')
+    }
+    if (!manifest.library || !existsSync(join(dirname(filePath), manifest.library + '.window-units.json'))) {
+      errors.push('缺少窗口组件清单')
+    }
+    if (!Object.values(manifest.implementations ?? {}).some(impl => impl?.entry)) {
+      errors.push('缺少窗口组件实现')
+    }
+    validateImplementations(filePath, manifest.implementations, errors, '')
+    return errors
+  }
   const isCommandSet = Array.isArray(manifest.commands) && manifest.commands.length > 0
   if (isCommandSet) {
     for (let i = 0; i < manifest.commands!.length; i++) {
@@ -335,7 +371,8 @@ export function invalidateYcmdRegistryCache(): void {
 // 收集某根目录下所有 .ycmd.json 文件清单，并按库分组（只列文件，不读内容）。
 function collectLibraryYcmdFiles(rootPath: string, children: string[]): Array<{ name: string; folderPath: string; files: string[] }> {
   const libFolders: Array<{ name: string; folderPath: string; files: string[] }> = []
-  const bundled = resolve(rootPath) === resolve(getLibRootPath())
+  // 离线校验可显式指定清单根目录，此时没有 Electron 运行环境。
+  const bundled = hasRuntimeEnv() && resolve(rootPath) === resolve(getLibRootPath())
   for (const child of children) {
     const folderPath = join(rootPath, child)
     let isDir = false
@@ -431,8 +468,9 @@ export function detectYcmdImplementationLanguage(filePath: string): string {
   return 'unknown'
 }
 
-function manifestSupportsTargetPlatform(manifest: YcmdManifest, targetPlatform?: YcmdTargetPlatform): boolean {
+export function manifestSupportsTargetPlatform(manifest: YcmdManifest, targetPlatform?: YcmdTargetPlatform): boolean {
   if (!targetPlatform) return true
+  if (manifest.interfaceOnly) return manifest.supportedPlatforms?.includes(targetPlatform) === true
   return !!manifest.implementations?.[targetPlatform]?.entry
 }
 
@@ -442,6 +480,7 @@ function commandSupportsTargetPlatform(
   targetPlatform?: YcmdTargetPlatform,
 ): boolean {
   if (!targetPlatform) return true
+  if (manifest.interfaceOnly) return manifestSupportsTargetPlatform(manifest, targetPlatform)
   const implementations = command.implementations || manifest.implementations
   return !!implementations?.[targetPlatform]?.entry
 }
@@ -462,8 +501,9 @@ function extractSupportedPlatforms(
   command: YcmdCommandEntry,
   manifest: YcmdManifest,
 ): YcmdTargetPlatform[] {
-  const fromField = Array.isArray(command.supportedPlatforms)
-    ? command.supportedPlatforms
+  const platformsField = command.supportedPlatforms ?? manifest.supportedPlatforms
+  const fromField = Array.isArray(platformsField)
+    ? platformsField
         .map(normalizePlatformName)
         .filter((item): item is YcmdTargetPlatform => !!item)
     : []
@@ -480,15 +520,15 @@ function extractSupportedPlatforms(
   return platforms
 }
 
-function mapCommandParams(params?: Array<{ name: string; type: string; optional?: boolean; repeatable?: boolean }>): Array<{ name: string; type: string; optional: boolean; repeatable?: boolean; isVariable: boolean; isArray: boolean; description: string }> {
+function mapCommandParams(params?: YcmdParameter[]): YcmdResolvedCommand['params'] {
   return (params || []).map(p => ({
     name: (p.name || '').trim() || '参数',
     type: (p.type || '').trim() || '整数型',
     optional: !!p.optional,
     repeatable: !!p.repeatable,
-    isVariable: false,
-    isArray: false,
-    description: '',
+    isVariable: !!p.isVariable,
+    isArray: !!p.isArray,
+    description: (p.description || '').trim(),
   }))
 }
 
@@ -530,19 +570,22 @@ export function getYcmdCommands(customRootPath?: string, targetPlatform?: YcmdTa
             : '其他'
           const category = currentSection || (command.category || '').trim() || inferredCategory
 
+          const only = !!(manifest.interfaceOnly || command.interfaceOnly)
           commands.push({
             name: commandName,
             englishName: commandId,
-            description: (command.summary || '').trim(),
+            ...(Array.isArray(command.aliases) ? { aliases: command.aliases.filter(a => typeof a === 'string' && a.trim()) } : {}),
+            description: (command.interfaceOnly && !manifest.interfaceOnly ? '【仅接口】' : '') + (command.summary || '').trim(),
             returnType: (command.returnType || manifest.returnType || '').trim() || '整数型',
             category,
             supportedPlatforms: extractSupportedPlatforms(command, manifest),
             params: mapCommandParams(command.params),
-            isHidden: false,
-            isMember: false,
-            ownerTypeName: '',
-            commandIndex: -1,
-            nativeSymbol: ycmdCommandIdToNativeSymbol(commandId),
+            isHidden: !!command.isHidden,
+            isMember: !!command.ownerTypeName,
+            ownerTypeName: command.ownerTypeName || '',
+            commandIndex: command.commandIndex ?? -1,
+            interfaceOnly: only,
+            nativeSymbol: only ? '' : ycmdCommandIdToNativeSymbol(commandId),
             libraryName: (manifest.libraryDisplayName || manifest.library || '').trim() || lib.name,
             libraryFileName: lib.name,
             source: 'ycmd',
@@ -567,13 +610,14 @@ export function getYcmdCommands(customRootPath?: string, targetPlatform?: YcmdTa
         description: (manifest.summary || '').trim(),
         returnType: (manifest.returnType || '').trim() || '整数型',
         category: inferredCategory,
-        supportedPlatforms: [],
+        supportedPlatforms: manifest.supportedPlatforms || [],
+        interfaceOnly: !!manifest.interfaceOnly,
         params: mapCommandParams(manifest.params),
         isHidden: false,
         isMember: false,
         ownerTypeName: '',
         commandIndex: -1,
-        nativeSymbol: ycmdCommandIdToNativeSymbol(commandId),
+        nativeSymbol: manifest.interfaceOnly ? '' : ycmdCommandIdToNativeSymbol(commandId),
         libraryName: (manifest.libraryDisplayName || manifest.library || '').trim() || lib.name,
         libraryFileName: lib.name,
         source: 'ycmd',

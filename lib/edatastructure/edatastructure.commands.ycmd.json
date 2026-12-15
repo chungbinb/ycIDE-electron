@@ -1,0 +1,1441 @@
+{
+  "contractVersion": "1.0",
+  "library": "edatastructure",
+  "libraryDisplayName": "数据结构支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "edatastructure.CreateNode",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "在内存中创建一个节点的数据类型。该命令在进入变量的作用于后，系统会自动调用",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.FreeNode",
+      "commandIndex": 1,
+      "displayName": "释放",
+      "summary": "释放已经创建的节点。该命令在离开变量的作用域后，系统会自动调用该方法",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.NodeCopy",
+      "commandIndex": 2,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源节点",
+          "type": "节点",
+          "description": "“拷贝构造”方法中欲拷贝的源节点值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.AddAttr",
+      "commandIndex": 3,
+      "displayName": "加入属性",
+      "summary": "在节点中加入属性。成功加入返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“加入属性”方法中欲加入的新的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "通用型",
+          "description": "“加入属性”方法中欲加入的新的属性值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.DelAttr",
+      "commandIndex": 4,
+      "displayName": "删除属性",
+      "summary": "从节点中删除属性。成功删除返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“删除属性”方法中欲删除的属性名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ModifyAttr",
+      "commandIndex": 5,
+      "displayName": "修改属性",
+      "summary": "修改节点的属性值。成功修改返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“修改属性”方法中欲修改的属性名称",
+          "optional": false
+        },
+        {
+          "name": "新属性值",
+          "type": "通用型",
+          "description": "“修改属性”方法中欲修改的新的属性值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetAllAttrName",
+      "commandIndex": 6,
+      "displayName": "取全部属性名",
+      "summary": "取出节点的全部属性名称。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称数组",
+          "type": "文本型",
+          "description": "“取全部属性名”方法的填充参数。方法执行完毕后，该参数的内容为全部属性名称的数组。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetAttrKind",
+      "commandIndex": 7,
+      "displayName": "取属性类型",
+      "summary": "取出节点属性值的数据类型。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取属性类型”方法中欲取类型的属性名称",
+          "optional": false
+        },
+        {
+          "name": "类型值",
+          "type": "整数型",
+          "description": "“取属性类型”方法的填充参数。方法执行完毕后，该参数的内容为属性类型的代表数值。0代表数值型，1代表逻辑型，2代表日期型，3代表文本型，4代表字节集型。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetDoubleValue",
+      "commandIndex": 8,
+      "displayName": "取数值",
+      "summary": "取出节点的数值型属性值。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取数值”方法中欲取值的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "通用型",
+          "description": "“取数值”方法的填充参数。该参数必须为数值型，否则“取数值”方法返回假。方法执行完毕后，该参数的内容为属性的数值，如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetBoolValue",
+      "commandIndex": 9,
+      "displayName": "取逻辑值",
+      "summary": "取出节点的逻辑型属性值。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取逻辑值”方法中欲取值的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "逻辑型",
+          "description": "“取逻辑值”方法的填充参数。方法执行完毕后，该参数的内容为属性的逻辑值，如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetDateValue",
+      "commandIndex": 10,
+      "displayName": "取日期值",
+      "summary": "取出节点的日期型属性值。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取日期值”方法中欲取值的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "日期时间型",
+          "description": "“取日期值”方法的填充参数。方法执行完毕后，该参数的内容为属性的日期值，如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetTextValue",
+      "commandIndex": 11,
+      "displayName": "取文本值",
+      "summary": "取出节点的文本型属性值。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取文本值”方法中欲取值的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "文本型",
+          "description": "“取文本值”方法的填充参数。方法执行完毕后，该参数的内容为属性的文本值，如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetBinValue",
+      "commandIndex": 12,
+      "displayName": "取字节集值",
+      "summary": "取出节点的字节集型属性值。成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "节点",
+      "ownerTypeName": "节点",
+      "params": [
+        {
+          "name": "属性名称",
+          "type": "文本型",
+          "description": "“取字节集值”方法中欲取值的属性名称",
+          "optional": false
+        },
+        {
+          "name": "属性值",
+          "type": "字节集",
+          "description": "“取字节集值”方法的填充参数。方法执行完毕后，该参数的内容为属性的字节集值，如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListCreate",
+      "commandIndex": 13,
+      "displayName": "创建",
+      "summary": "链表的构造函数，默认调用",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.ListRelease",
+      "commandIndex": 14,
+      "displayName": "释放",
+      "summary": "链表的析构函数，默认调用",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.ListCopy",
+      "commandIndex": 15,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源链表",
+          "type": "链表",
+          "description": "“拷贝构造”方法中欲拷贝的源链表",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.ListIsEmpty",
+      "commandIndex": 16,
+      "displayName": "是否为空",
+      "summary": "判断链表中是否存有数据。如果链表为空返回真，如果链表非空返回假",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListGetCount",
+      "commandIndex": 17,
+      "displayName": "取大小",
+      "summary": "取出链表中节点的数量",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.ListAddNode",
+      "commandIndex": 18,
+      "displayName": "加入节点",
+      "summary": "在链表中加入新的节点。加入链表中自动根据键值参数进行从小到大的排序。键值参数可以省略，如果省略，默认键值为链表中最大的键值加一。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“加入节点”方法中欲加入到链表中的节点数据",
+          "optional": false
+        },
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“加入节点”方法中欲加入到链表中的节点数据的键值。这个值也是节点在链表中的唯一标识，节点在链表中存在的过程中键值是不允许改变的。该键值必须大于等于0",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListRemoveHead",
+      "commandIndex": 19,
+      "displayName": "删除首节点",
+      "summary": "删除链表的首节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListRemoveTail",
+      "commandIndex": 20,
+      "displayName": "删除尾节点",
+      "summary": "删除链表的尾节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListRemoveAll",
+      "commandIndex": 21,
+      "displayName": "全部删除",
+      "summary": "删除链表的全部节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListRemoveCurNode",
+      "commandIndex": 22,
+      "displayName": "删除当前节点",
+      "summary": "删除链表的当前节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListRemoveNodeFromKey",
+      "commandIndex": 23,
+      "displayName": "删除节点",
+      "summary": "删除链表中指定键值的节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“删除节点”方法中欲删除节点数据的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListUpdateNodeFromKey",
+      "commandIndex": 24,
+      "displayName": "修改节点",
+      "summary": "使用参数节点替换链表中指定键值的节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“修改节点”方法中链表节点被更改后的新节点数据",
+          "optional": false
+        },
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“修改节点”方法中欲更改的节点数据的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListUpdateCurNode",
+      "commandIndex": 25,
+      "displayName": "修改当前节点",
+      "summary": "修改链表中的当前节点为参数节点。该方法执行成功返回真，失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“修改当前节点”方法中链表节点被更改后的新节点数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListGoNext",
+      "commandIndex": 26,
+      "displayName": "向下移动",
+      "summary": "链表中的当前节点向下移动一个节点。该方法执行成功返回真，执行失败返回假。如果是链表尾节点执行“向下移动”，返回假",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListGoPrev",
+      "commandIndex": 27,
+      "displayName": "向上移动",
+      "summary": "链表中的当前节点向上移动一个节点。该方法执行成功返回真，执行失败返回假。如果是链表首节点执行“向上移动”，返回假",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListGoHead",
+      "commandIndex": 28,
+      "displayName": "到首节点",
+      "summary": "链表中的当前节点移动到首节点",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.ListGoTail",
+      "commandIndex": 29,
+      "displayName": "到尾节点",
+      "summary": "链表中的当前节点移动到尾节点",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.ListSearch",
+      "commandIndex": 30,
+      "displayName": "搜索节点",
+      "summary": "链表中的当前节点移动到参数键值指定的节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“搜索节点”方法中欲搜索节点数据的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.ListGetCurNodeKey",
+      "commandIndex": 31,
+      "displayName": "取当前节点键值",
+      "summary": "取链表中当前节点的键值。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“取当前节点键值”方法的填充参数。方法成功执行，该参数的内容为链表中当前节点的键值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.CListGetCurNode",
+      "commandIndex": 32,
+      "displayName": "取当前节点",
+      "summary": "取链表中的当前节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取当前节点”方法的填充参数。方法成功执行，该参数的内容为链表中当前节点。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.CListGetNode",
+      "commandIndex": 33,
+      "displayName": "取节点",
+      "summary": "根据参数键值取链表中的节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "链表",
+      "ownerTypeName": "链表",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取节点”方法的填充参数。方法成功执行，该参数的内容为链表中的节点数据。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“取节点”方法中欲取得节点数据的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.StackCreate",
+      "commandIndex": 34,
+      "displayName": "创建",
+      "summary": "栈的构造函数，默认调用",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.StackRelease",
+      "commandIndex": 35,
+      "displayName": "释放",
+      "summary": "栈的析构函数，默认调用",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.StackCopy",
+      "commandIndex": 36,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源栈",
+          "type": "栈",
+          "description": "“拷贝构造”方法中欲拷贝的源栈",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.StackIsEmpty",
+      "commandIndex": 37,
+      "displayName": "是否为空",
+      "summary": "判断栈中是否存有数据。如果栈为空返回真，如果栈非空返回假",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.StackGetCount",
+      "commandIndex": 38,
+      "displayName": "取大小",
+      "summary": "取出栈中节点的数量",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.StackClear",
+      "commandIndex": 39,
+      "displayName": "清空",
+      "summary": "删除栈中的所有节点",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.StackPeek",
+      "commandIndex": 40,
+      "displayName": "取栈顶节点",
+      "summary": "取栈顶端的节点值，与“弹出”方法不同的是栈顶的节点并不出栈。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取栈顶节点”方法的填充参数，该方法执行完毕，该参数的内容为从栈顶的节点值。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.StackPush",
+      "commandIndex": 41,
+      "displayName": "压入",
+      "summary": "向栈中压入一个节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“压入”方法中欲压到栈中节点",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.StackPop",
+      "commandIndex": 42,
+      "displayName": "弹出",
+      "summary": "从栈中弹出一个节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "栈",
+      "ownerTypeName": "栈",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“弹出”方法的填充参数，该方法执行完毕，该参数的内容为从栈顶弹出的节点值。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.QueueCreate",
+      "commandIndex": 43,
+      "displayName": "创建",
+      "summary": "队列的构造函数，默认调用",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.QueueRelease",
+      "commandIndex": 44,
+      "displayName": "释放",
+      "summary": "队列的析构函数，默认调用",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.QueueCopy",
+      "commandIndex": 45,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源队列",
+          "type": "队列",
+          "description": "“拷贝构造”方法中欲拷贝的源队列",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.QueueIsEmpty",
+      "commandIndex": 46,
+      "displayName": "是否为空",
+      "summary": "判断队列中是否存有数据。如果栈为空返回真，如果栈非空返回假",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.QueueGetCount",
+      "commandIndex": 47,
+      "displayName": "取大小",
+      "summary": "取出队列中节点的数量",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.QueueClear",
+      "commandIndex": 48,
+      "displayName": "清空",
+      "summary": "删除队列中的所有节点",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.QueuePeek",
+      "commandIndex": 49,
+      "displayName": "取队列首节点",
+      "summary": "取队列的首节点，与“弹出”方法不同的是对列的首节点并不弹出，仍保留在对列中。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取队列首节点”方法的填充参数，该方法执行完毕，该参数的内容为队列首节点值。如果方法执行失败，该参数内容无意义",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.QueuePush",
+      "commandIndex": 50,
+      "displayName": "压入",
+      "summary": "向队列的尾部压入一个节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“压入”方法中欲压到队列尾的节点",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.QueuePop",
+      "commandIndex": 51,
+      "displayName": "弹出",
+      "summary": "从队列的首部弹出一个节点。该方法执行成功返回真，执行失败返回假。如果失败，可以通过“取失败原因”方法得到出错信息",
+      "category": "队列",
+      "ownerTypeName": "队列",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“弹出”方法的填充参数，该方法执行完毕，该参数的内容为从队列首弹出的节点值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeCreate",
+      "commandIndex": 52,
+      "displayName": "创建",
+      "summary": "二叉树的构造函数，默认调用",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.BiTreeRelease",
+      "commandIndex": 53,
+      "displayName": "释放",
+      "summary": "二叉树的析构函数，默认调用",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.BiTreeCopy",
+      "commandIndex": 54,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源二叉树",
+          "type": "二叉树",
+          "description": "“拷贝构造”方法中欲拷贝的源二叉树",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.BiTreeIsEmpty",
+      "commandIndex": 55,
+      "displayName": "是否为空",
+      "summary": "判断二叉树中是否存有数据。如果二叉树为空返回真，如果二叉树非空返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGetCount",
+      "commandIndex": 56,
+      "displayName": "取大小",
+      "summary": "取出二叉树中节点的数量",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGetDeep",
+      "commandIndex": 57,
+      "displayName": "取二叉树深度",
+      "summary": "取出二叉树的深度",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeEmpty",
+      "commandIndex": 58,
+      "displayName": "清空",
+      "summary": "删除二叉树中的所有节点",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGoLeft",
+      "commandIndex": 59,
+      "displayName": "到左子树",
+      "summary": "移动二叉树的当前节点到它的左子树节点上。成功返回真，如果失败或者二叉树的左子树为空，返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGoRight",
+      "commandIndex": 60,
+      "displayName": "到右子树",
+      "summary": "移动二叉树的当前节点到它的右子树节点上。成功返回真，如果失败或者二叉树的右子树为空，返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeFind",
+      "commandIndex": 61,
+      "displayName": "搜索节点",
+      "summary": "移动二叉树的当前节点到指定键值的节点上。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "节点键值",
+          "type": "整数型",
+          "description": "欲搜索二叉树中节点的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGoRoot",
+      "commandIndex": 62,
+      "displayName": "到根节点",
+      "summary": "移动二叉树的当前节点到根节点上。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGoParent",
+      "commandIndex": 63,
+      "displayName": "到父节点",
+      "summary": "移动二叉树的当前节点到其父节点上。成功返回真，失败返回假。如果当前节点为根节点，执行该方法返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGetCurNode",
+      "commandIndex": 64,
+      "displayName": "取当前节点",
+      "summary": "取二叉树的当前节点。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取当前节点”方法的填充参数，该方法执行完毕，该参数的内容为二叉树的当前节点值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeGetCurNodeKey",
+      "commandIndex": 65,
+      "displayName": "取当前节点键值",
+      "summary": "取二叉树的当前节点的键值。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“取当前节点键值”方法的填充参数，该方法执行完毕，该参数的内容为二叉树的当前节点的键值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeInsert",
+      "commandIndex": 66,
+      "displayName": "插入节点",
+      "summary": "向二叉树中插入节点。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“插入节点”方法中欲插入到二叉树中的节点值",
+          "optional": false
+        },
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“插入节点”方法中欲插入到二叉树中的节点的键值。该键值不能为负数。该参数可以省略，如果省略，则新插入节点的键值为二叉树中的最大键值加一",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeUpdate",
+      "commandIndex": 67,
+      "displayName": "修改节点",
+      "summary": "修改二叉树中指定键值的节点。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“修改节点”方法中修改后的节点值",
+          "optional": false
+        },
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“修改节点”方法中欲修改节点的键值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeUpdateCurNode",
+      "commandIndex": 68,
+      "displayName": "修改当前节点",
+      "summary": "修改二叉树中当前节点。成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“修改当前节点”方法中修改后的节点值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeDelete",
+      "commandIndex": 69,
+      "displayName": "删除节点",
+      "summary": "删除二叉树中指定键值的节点。如果参数“删除标志”为假，仅删除一个节点的情况下分为以下几种不同的情形和执行结果：一，欲删除节点没有子节点，直接删除节点。二，欲删除节点仅有左子节点，删除节点后，把删除节点的左子节点连接到删除节点的双亲上。三，欲删除节点仅有右子节点，删除节点后，把删除节点的右子节点连接到删除节点的双亲上。四，欲删除节点有左子节点和右子节点，删除节点后，把删除节点的左子树上键值最大的节点（也是最右边的节点）连接到删除节点的双亲上，也就是提升到删除节点的位置，然后把它的左子树连接到它以前位置的双亲上。成功删除后，二叉树的当前节点值恢复为根节点值。该方法成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "键值",
+          "type": "整数型",
+          "description": "“删除节点”方法中欲删除节点的键值",
+          "optional": false
+        },
+        {
+          "name": "删除标记",
+          "type": "逻辑型",
+          "description": "该标记为真时表示删除节点及其所有的子节点，为假时表示仅删除单个节点。该参数可以省略，默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.BiTreeDeleteCurNode",
+      "commandIndex": 70,
+      "displayName": "删除当前节点",
+      "summary": "删除二叉树中当前节点。删除原则和“删除节点”方法相同。成功删除后，二叉树的当前节点值恢复为根节点值。该方法成功返回真，失败返回假",
+      "category": "二叉树",
+      "ownerTypeName": "二叉树",
+      "params": [
+        {
+          "name": "删除标记",
+          "type": "逻辑型",
+          "description": "该标记为真时表示删除节点及其所有的子节点，为假时表示仅删除单个节点。该参数可以省略，默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeCreate",
+      "commandIndex": 71,
+      "displayName": "创建",
+      "summary": "树的构造函数，默认调用",
+      "category": "树",
+      "ownerTypeName": "树",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.TreeRelease",
+      "commandIndex": 72,
+      "displayName": "释放",
+      "summary": "树的析构函数，默认调用",
+      "category": "树",
+      "ownerTypeName": "树",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.TreeCopy",
+      "commandIndex": 73,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "树",
+      "ownerTypeName": "树",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源树",
+          "type": "树",
+          "description": "“拷贝构造”方法中欲拷贝的源树",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.TreeIsEmpty",
+      "commandIndex": 74,
+      "displayName": "是否为空",
+      "summary": "判断树中是否存有数据。如果树为空返回真，如果树非空返回假",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGetCount",
+      "commandIndex": 75,
+      "displayName": "取大小",
+      "summary": "取出树中节点的数量",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.TreeEmpty",
+      "commandIndex": 76,
+      "displayName": "清空",
+      "summary": "删除树中的所有节点",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.TreeGoChild",
+      "commandIndex": 77,
+      "displayName": "到子节点",
+      "summary": "移动当前节点到它的第一个子节点。成功返回真，失败或者当前节点没有子节点返回假。树的一个节点可以有多个子节点，该方法仅能移动当前节点到它的第一个子节点，其他节点的遍历可以通过“到兄弟节点”方法实现",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGoSibling",
+      "commandIndex": 78,
+      "displayName": "到兄弟节点",
+      "summary": "移动当前节点到它的下一个兄弟节点。成功返回真，失败或者当前节点没有下一个兄弟节点返回假。父节点的所有子节点以链表的形态存在，该方法仅能向一个方向移动，在其中的一个子节点可以通过该方法移动到下一个兄弟节点，但是无法反向移动",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGoRoot",
+      "commandIndex": 79,
+      "displayName": "到根节点",
+      "summary": "移动当前节点到树的根节点。成功返回真，失败返回假。",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGoParent",
+      "commandIndex": 80,
+      "displayName": "到父节点",
+      "summary": "移动当前节点到其父节点。成功返回真，失败返回假。",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGetCurNode",
+      "commandIndex": 81,
+      "displayName": "取当前节点",
+      "summary": "取树的当前节点。成功返回真，失败返回假",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“取当前节点”方法的填充参数，该方法执行完毕，该参数的内容为树的当前节点值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGetChildCount",
+      "commandIndex": 82,
+      "displayName": "取子节点数",
+      "summary": "取当前节点的子节点数量",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.TreeInsert",
+      "commandIndex": 83,
+      "displayName": "插入节点",
+      "summary": "向树中插入节点，插入位置为当前节点的子节点链表的末端。成功返回真，失败返回假。如果树是一个空的树，则把插入的节点作为树的根节点",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“插入节点”方法中欲插入到树中的节点值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeUpdateCurNode",
+      "commandIndex": 84,
+      "displayName": "修改当前节点",
+      "summary": "修改树中当前节点的值为参数节点的值。成功返回真，失败返回假",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [
+        {
+          "name": "节点值",
+          "type": "节点",
+          "description": "“修改当前节点”方法中修改后的节点值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeDeleteCurNode",
+      "commandIndex": 85,
+      "displayName": "删除当前节点",
+      "summary": "删除树中当前节点。成功删除后，树的当前节点值恢复为根节点值。成功返回真，失败返回假",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [
+        {
+          "name": "删除标记",
+          "type": "逻辑型",
+          "description": "该标记为真时表示删除节点及其所有的子节点，为假时表示仅删除单个节点。如果该节点有子节点，该参数同时为假，该方法不执行删除操作，返回假。该参数可以省略，默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.TreeGetCurNodeIndex",
+      "commandIndex": 86,
+      "displayName": "取节点索引",
+      "summary": "取当前节点在其父节点的所有子节点数组中的索引。如果失败将返回-1",
+      "category": "树",
+      "ownerTypeName": "树",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.DSGetErrMsg",
+      "commandIndex": 87,
+      "displayName": "取失败原因",
+      "summary": "得到上次方法执行失败的原因信息。该方法必须在方法执行失败后马上执行，才能正确取出失败原因",
+      "category": "出错信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "edatastructure.CreateNode_88",
+      "commandIndex": 88,
+      "displayName": "创建",
+      "summary": "创建MAP。该命令在进入变量的作用于后，系统会自动调用",
+      "category": "表",
+      "ownerTypeName": "表",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.FreeNode_89",
+      "commandIndex": 89,
+      "displayName": "释放",
+      "summary": "释放已经创建的MAP。该命令在离开变量的作用域后，系统会自动调用该方法",
+      "category": "表",
+      "ownerTypeName": "表",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.MapCopy",
+      "commandIndex": 90,
+      "displayName": "拷贝构造函数",
+      "summary": "拷贝构造。该命令在系统调用“=”时，系统会自动调用该方法",
+      "category": "表",
+      "ownerTypeName": "表",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源MAP",
+          "type": "表",
+          "description": "“拷贝构造”方法中欲拷贝的源MAP",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "edatastructure.AddKeyValue",
+      "commandIndex": 91,
+      "displayName": "加入键值对",
+      "summary": "将“键”和“值”两者配对加入到对象中。如果已存在相同的“键”，则新“值”将覆盖旧“值”。执行成功返回真，失败返回假。",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [
+        {
+          "name": "键",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "节点",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetKeyValue",
+      "commandIndex": 92,
+      "displayName": "取键值",
+      "summary": "如果对象中没有指定的键，则返回假。",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [
+        {
+          "name": "键",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "节点",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.GetSize",
+      "commandIndex": 93,
+      "displayName": "取键值数",
+      "summary": "返回对象中“键-值”对的个数。",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "edatastructure.GetAllKeys",
+      "commandIndex": 94,
+      "displayName": "取所有键",
+      "summary": "返回由所有键组合的字节集数组。",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [],
+      "returnType": "字节集数组"
+    },
+    {
+      "commandId": "edatastructure.DelKeyValue",
+      "commandIndex": 95,
+      "displayName": "删除键值对",
+      "summary": "删除对象中指定的键及其值。成功返回真，失败返回假。",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [
+        {
+          "name": "键",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edatastructure.DelAllKeyValues",
+      "commandIndex": 96,
+      "displayName": "删除所有键值对",
+      "summary": "",
+      "category": "表",
+      "ownerTypeName": "表",
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

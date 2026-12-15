@@ -1,0 +1,32 @@
+{
+  "guid": "684944CB04624eb7BD5412A519421D34",
+  "description": "该支持库实现了对正则表达式（Regular Expression）的支持。注意，本支持库中的所有命令均为高级命令，要求使用者具有一定的正则表达式知识基础。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "正则表达式",
+      "englishName": "regex",
+      "description": "一个正则表达式（regular expression）描述了一种文本匹配的模式，可以被用来检查一段文本是否符合某种特定的格式（匹配模式）或在一段文本中寻找、提取特定格式的子文本等。比如校验一段文本是否为有效的URL地址、从文本文件中提取所包含的E-Mail地址（请参考本支持库附带的例程）。关于正则表达式的更多知识，请查阅相关的书籍、资料。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "多行模式",
+          "englishName": "MultiLine",
+          "description": "指定在搜索、替换时，是否使用多行模式。\r\n    如果本成员值为真，字符“^”不仅匹配目标文本的开头，而且匹配目标文本中换行符（字符(10)，字符(13)或 #换行符）的后面；字符“$”不仅匹配目标文本的结尾，而且匹配目标文本中换行符的前面。否则字符“^”仅仅匹配目标文本的开头，“$”也仅仅匹配目标文本的结尾",
+          "type": "逻辑型"
+        }
+      ],
+      "nativeType": "ycregex::Regex"
+    },
+    {
+      "name": "搜索结果",
+      "englishName": "SearchResult",
+      "description": "该类型的变量一般用来接收和分析“正则表达式.搜索（）”的返回值",
+      "isWindowUnit": false,
+      "nativeType": "ycregex::Result"
+    }
+  ]
+}

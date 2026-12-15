@@ -1,0 +1,24 @@
+{
+  "id": "ycide.eoalib",
+  "displayName": "办公组件支持库（仅接口）",
+  "version": "4.0.1",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对易语言办公组件的支持。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "eoalib"
+      }
+    ]
+  }
+}

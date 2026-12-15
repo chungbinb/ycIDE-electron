@@ -1,0 +1,1889 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "超级按钮",
+      "englishName": "SuperBtn",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "按钮风格",
+          "englishName": "BtnStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "平面风格",
+            "立体风格",
+            "XP风格"
+          ]
+        },
+        {
+          "name": "选择框方式",
+          "englishName": "CheckBox",
+          "description": "本属性指定按钮是否以选择框方式工作",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选中",
+          "englishName": "Checked",
+          "description": "当“选择框方式”属性为真时，本属性说明当前是否已被选中",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对齐方式",
+          "englishName": "AlignStyle",
+          "description": "本属性指定按钮中图片和文本的对齐方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "图左文右",
+            "图上文下",
+            "图右文左",
+            "图文混排"
+          ]
+        },
+        {
+          "name": "压入方式",
+          "englishName": "PressStyle",
+          "description": "本属性指定按钮压入后的显示方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "从左到右",
+            "从上到下"
+          ]
+        },
+        {
+          "name": "绘制边框",
+          "englishName": "DrawBorder",
+          "description": "本属性指定非立体风格按钮是否绘制边框线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "绘制焦点",
+          "englishName": "DrawFocus",
+          "description": "本属性指定非立体风格按钮获得焦点后是否绘制焦点边框线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "通常图片",
+          "englishName": "PicOut",
+          "description": "本属性指定当鼠标位于按钮外时显示的图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "通常图片透明色",
+          "englishName": "TransColorOut",
+          "description": "本属性指定通常图片中透明部分的颜色，如果属性值为默认背景色则自动以图片左上角第一点的颜色值作为透明色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃图片",
+          "englishName": "PicIn",
+          "description": "本属性指定当鼠标位于按钮上时显示的图片，如果不提供，系统将会自动使用通常图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃图片透明色",
+          "englishName": "TransColorIn",
+          "description": "本属性指定点燃图片中透明部分的颜色，如果属性值为默认背景色则自动以图片左上角第一点的颜色值作为透明色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止图片",
+          "englishName": "PicDisabled",
+          "description": "本属性指定当按钮被禁止时显示的图片，如果不提供，系统将会自动生成",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止图片透明色",
+          "englishName": "TransColorDisabled",
+          "description": "本属性指定禁止图片中透明部分的颜色，如果属性值为默认背景色则自动以图片左上角第一点的颜色值作为透明色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "本属性指定按钮文本使用的显示字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "caption",
+          "description": "本属性指定按钮标题文本的内容",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "使用默认色",
+          "englishName": "DefaultColor",
+          "description": "本属性指定是否使用操作系统默认配色方案来对按钮进行配色",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "通常前景色",
+          "englishName": "FgColorOut",
+          "description": "本属性指定当鼠标位于按钮外时文本标题所使用的显示颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "通常背景色",
+          "englishName": "BkColorOut",
+          "description": "本属性指定当鼠标位于按钮外时显示的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃前景色",
+          "englishName": "FgColorIn",
+          "description": "本属性指定当鼠标位于按钮上时文本标题所使用的显示颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃背景色",
+          "englishName": "BkColorIn",
+          "description": "本属性指定当鼠标位于按钮上时显示的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "焦点前景色",
+          "englishName": "FgColorFocus",
+          "description": "本属性指定当按钮获得输入焦点时文本标题所使用的显示颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "焦点背景色",
+          "englishName": "BkColorFocus",
+          "description": "本属性指定当按钮获得输入焦点时显示的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标准音提示",
+          "englishName": "StandardSound",
+          "description": "本属性指定当鼠标单击按钮或移动到非立体风格按钮上时是否同时发出标准的“哒哒”音",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "经过提示音",
+          "englishName": "OverSound",
+          "description": "本属性指定当鼠标移动到非立体风格按钮上时所发出的声音，注意仅支持WAV格式",
+          "type": 1012,
+          "typeName": "声音",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单击提示音",
+          "englishName": "ClickSound",
+          "description": "本属性指定当鼠标单击按钮时所发出的声音，注意仅支持WAV格式",
+          "type": 1012,
+          "typeName": "声音",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示文本",
+          "englishName": "ToolTip",
+          "description": "本属性指定当鼠标停留在按钮上时动态显示的提示文本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认类型",
+          "englishName": "DefaultStyle",
+          "description": "当在窗口上按下Enter键时，如果没有将窗口的“回车下移输入点”属性设置为真，则等同于按下了具有“默认”类型的按钮。因此具有“默认”类型的按钮在同一窗口上应当只有一个。“通常”类型的按钮无对应的操作默认键",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "通常",
+            "默认"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "被单击",
+          "description": "当单击按钮后即产生此事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "高级影像框",
+      "englishName": "SuperAnimateBox",
+      "description": "相比起基本影像框，本组件可以播放更多格式的AVI文件",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "播放位置",
+          "englishName": "PlayPositon",
+          "description": "本属性指定影像在窗口中的播放位置。仅在播放前设置有效",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "窗口内居中",
+            "扩展到窗口",
+            "自动调整窗口"
+          ]
+        },
+        {
+          "name": "影像文件名",
+          "englishName": "AVIFileName",
+          "description": "本属性指定欲播放影像文件的名称",
+          "type": 1016,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "播放速度",
+          "englishName": "Speed",
+          "description": "本属性值可以设置为大于 0 的小数，数值越小播放速度越快，数值为 1 则保持原定播放速度。具体计算公式为：实际播放速度 = 此属性值 X 影像文件内原定速度。仅在播放前设置有效",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "本属性指定播放窗口的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "透明颜色",
+          "englishName": "TransColor",
+          "description": "本属性指定影像中透明部分的颜色，如果属性值为默认背景色则自动以影像内第一帧左上角第一点的颜色值作为透明色。仅在播放前设置有效",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "播放",
+          "englishName": "play",
+          "description": "在设计阶段，指定本属性值为“播放”可使运行时影像文件在影像框被创建后自动开始播放。在运行阶段，通过改变此属性值可控制影像的播放、停止、暂停或继续。在运行阶段读取本属性值将始终得到0（播放）或1（停止），用作提供当前的播放状态",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "播放",
+            "停止",
+            "暂停",
+            "继续"
+          ]
+        },
+        {
+          "name": "仅播放一次",
+          "englishName": "PlayOnce",
+          "description": "如果本属性值为真，则仅播放一次，否则无限次地循环播放。仅在播放前设置有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前帧",
+          "englishName": "CurrentFrame",
+          "description": "本属性返回或设置当前播放帧的帧号，属性值范围为从 1 到当前影像文件全部帧数，支持在播放前设置",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "全部帧数",
+          "englishName": "Frames",
+          "description": "本属性返回当前影像文件所包含的全部帧数",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "分隔条",
+      "englishName": "SplitterBar",
+      "description": "可以用作动态调整窗口布局",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "方向",
+          "englishName": "Orientation",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "横向",
+            "纵向"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "被拖动",
+          "description": "当分隔条被拖动到一个新的位置后即产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "原位置",
+              "description": "本参数值提供分隔条被拖动前的原位置坐标，单位为像素。该坐标值相对于其所在窗口用户区的左上角。如果分隔条的方向为横向，则本参数提供分隔条顶边纵坐标值，否则为分隔条左边横坐标值",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "目的位置",
+              "description": "本参数值提供分隔条被拖动到的目的位置坐标，单位为像素。该坐标值相对于其所在窗口用户区的左上角。如果分隔条的方向为横向，则本参数提供分隔条顶边纵坐标值，否则为分隔条左边横坐标值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "超级编辑框",
+      "englishName": "RichEdit",
+      "description": "具有对丰富格式文本的编排和处理支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容格式",
+          "englishName": "ContextType",
+          "description": "本属性指定对编辑框的内容进行读写时所使用的文本格式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "纯文本",
+            "RTF丰富文本"
+          ]
+        },
+        {
+          "name": "内容",
+          "englishName": "context",
+          "description": "本属性所使用的文本格式由“内容格式”属性决定",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ]
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否允许多行",
+          "englishName": "AllowMultiLines",
+          "description": "本属性设置编辑框是否允许输入多行文本",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动换行",
+          "englishName": "AutoNextLine",
+          "description": "本属性设置编辑框是否支持自动换行",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "本属性设置编辑框是否只能读取而不能写入",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏选择",
+          "englishName": "HideSel",
+          "description": "本属性指定失去输入焦点后是否还显示当前被选择的区域",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最大允许长度",
+          "englishName": "MaxAllowLength",
+          "description": "本属性设置最大允许输入到编辑框中的字符数目，如为0则输入字符数目不受限制。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "起始选择位置",
+          "englishName": "SelStart",
+          "description": "返回或设置所选择文本的起始点；0 为位置 1 ，1 为位置 2，如此类推。如果没有文本被选中，则提供当前光标位置",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "被选择字符数",
+          "englishName": "SelLength",
+          "description": "返回或设置所选择的字符数。如果设置字符数时使用值 -1，则选择编辑框内的所有字符",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "被选择文本",
+          "englishName": "SelText",
+          "description": "返回或替换当前所选择的文本，文本格式由“内容格式”属性决定",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否已更改",
+          "englishName": "Modified",
+          "description": "读取本属性可获知编辑框的内容是否已被用户手工更改，运行时写入本属性可以设置其值",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "内容被改变",
+          "description": "当编辑框的内容被修改后即产生此事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "选择区被改变",
+          "description": "当编辑框的当前选择区被改变后即产生此事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "IP编辑框",
+      "englishName": "IPEditBox",
+      "description": "本编辑框支持对IP地址的输入和编辑",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "指定IP编辑框所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "地址",
+          "englishName": "IPAddress",
+          "description": "指定IP编辑框中的IP地址值",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "地址被改变",
+          "description": "当IP编辑框内的地址被修改后即产生此事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "动画框",
+      "englishName": "CartoonBox",
+      "description": "提供对动画的支持，可以很方便地用作制作类似游戏或展示等软件",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ]
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景图片",
+          "englishName": "pic",
+          "description": "本属性指定显示在动画框上的背景图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示方式",
+          "englishName": "PicDrawMode",
+          "description": "如果设定了背景图片，本属性指定其起始显示方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "图片居左上",
+            "缩放图片",
+            "图片居中",
+            "图片平铺"
+          ]
+        },
+        {
+          "name": "画笔类型",
+          "englishName": "PenStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "空笔",
+            "直线",
+            "划线",
+            "点线",
+            "点划线",
+            "双点划线",
+            "内直线"
+          ]
+        },
+        {
+          "name": "画出方式",
+          "englishName": "DrawRop2",
+          "description": "有关各种画出方式的说明为： 0、黑色：始终画出黑色；1、非或笔：或笔的相反；2、与非笔：背景色以及画笔反相二者共有颜色的组合；3、非复制笔：复制笔的相反；4、与笔非：画笔以及已有颜色反相二者共有颜色的组合；5、反转：已有颜色的反相；6、异或笔：画笔的颜色以及已有颜色的组合，只取其一；7、非与笔：与笔的相反；8、与笔：画笔和已有二者共有颜色的组合；9、非异或笔：异或笔的相反；10、无操作：原有保持不变。该设置实际上关闭画笔；11、或非笔：已有颜色与画笔颜色反相的组合；12、复制笔（缺省值）：画笔颜色；13、或笔非：画笔颜色与已有颜色的反相的组合；14、或笔：画笔颜色与已有颜色的组合；15、白色：始终画出白色",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "黑色",
+            "非或笔",
+            "与非笔",
+            "非复制笔",
+            "与笔非",
+            "反转",
+            "异或笔",
+            "非与笔",
+            "与笔",
+            "非异或笔",
+            "无操作",
+            "或非笔",
+            "复制笔",
+            "或笔非",
+            "或笔",
+            "白色"
+          ]
+        },
+        {
+          "name": "画笔粗细",
+          "englishName": "PenWidth",
+          "description": "单位为像素，如果为0，表示画笔的粗细为一个像素点。注意：当画笔类型为划线、点线、点划线、双点划线时，本属性无效，画笔宽度始终为一个像素点",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "画笔颜色",
+          "englishName": "PenColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "刷子类型",
+          "englishName": "BrushStyle",
+          "description": "各种格式刷子将使用当前文本背景颜色作为刷子背景颜色",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "空刷子",
+            "颜色刷子",
+            "右斜线",
+            "直交叉线",
+            "斜交叉线",
+            "左斜线",
+            "横线",
+            "竖线",
+            " 5%色点",
+            " 10%色点",
+            " 20%色点",
+            " 25%色点",
+            " 30%色点",
+            " 40%色点",
+            " 50%色点",
+            " 60%色点",
+            " 70%色点",
+            " 75%色点",
+            " 80%色点",
+            " 90%色点",
+            "浅色上对角线",
+            "浅色下对角线",
+            "深色上对角线",
+            "深色下对角线",
+            "宽上对角线",
+            "宽下对角线",
+            "浅色竖线",
+            "浅色横线",
+            "窄竖线",
+            "窄横线",
+            "深色竖线",
+            "深色横线",
+            "上对角虚线",
+            "下对角虚线",
+            "横虚线",
+            "竖虚线",
+            "小纸屑",
+            "大纸屑",
+            "之字形",
+            "波浪线",
+            "对角砖形",
+            "横向砖形",
+            "纺织物",
+            "方格呢",
+            "草皮",
+            "虚格线",
+            "点式菱形",
+            "瓦形",
+            "棚架",
+            "球体",
+            "小网格",
+            "大网格",
+            "小棋盘",
+            "大棋盘",
+            "空心菱形",
+            "实心菱形"
+          ]
+        },
+        {
+          "name": "刷子颜色",
+          "englishName": "BrushColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本背景颜色",
+          "englishName": "TextBackColor",
+          "description": "",
+          "type": 1015,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "物体左键被按下",
+          "description": "当在物体上按下鼠标左键后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体右键被按下",
+          "description": "当在物体上按下鼠标右键后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体左键被放开",
+          "description": "当在物体上放开鼠标左键后产生此事件。如果事件的两个参数值大于0且相同，则可以确认在该物体上发生了左键单击事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "已被按下物体",
+              "description": "如果当前鼠标左键已经被按下，且鼠标左键按下时位置处于某物体上，则本参数提供该物体的标识值; 如果当前鼠标左键已经被按下，且鼠标左键按下时位置不处于任何物体上，则本参数值为-1; 如果当前鼠标左键未被按下，则本参数值为0",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体右键被放开",
+          "description": "当在物体上放开鼠标右键后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "双击物体",
+          "description": "物体被鼠标左键双击后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "进入物体",
+          "description": "当鼠标位置移动进入到某物体内时产生此事件。如果该事件的“已被按下物体”参数值大于0且不等于“物体标识值”参数值，则可以确认有另外物体被鼠标拖曳进了当前物体",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "已被按下物体",
+              "description": "如果当前鼠标左键已经被按下，且鼠标左键按下时位置处于某物体上，则本参数提供该物体的标识值; 如果当前鼠标左键已经被按下，且鼠标左键按下时位置不处于任何物体上，则本参数值为-1; 如果当前鼠标左键未被按下，则本参数值为0",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "离开物体",
+          "description": "当鼠标位置离开某物体时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供鼠标事件发生位置所在相关物体的标识值，小于等于0表示无相关物体",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "已被按下物体",
+              "description": "如果当前鼠标左键已经被按下，且鼠标左键按下时位置处于某物体上，则本参数提供该物体的标识值; 如果当前鼠标左键已经被按下，且鼠标左键按下时位置不处于任何物体上，则本参数值为-1; 如果当前鼠标左键未被按下，则本参数值为0",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "动画框鼠标位置改变",
+          "description": "当在动画框上移动鼠标位置时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "横坐标",
+              "description": "本参数提供当前鼠标的横坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵坐标",
+              "description": "本参数提供当前鼠标的纵坐标位置，相对于所处动画框上边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "已被按下物体",
+              "description": "如果当前鼠标左键已经被按下，且鼠标左键按下时位置处于某物体上，则本参数提供该物体的标识值; 如果当前鼠标左键已经被按下，且鼠标左键按下时位置不处于任何物体上，则本参数值为-1; 如果当前鼠标左键未被按下，则本参数值为0",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体位置将改变",
+          "description": "当物体位置即将被改变时产生此事件，返回真允许此改变，返回假不允许",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "横坐标",
+              "description": "本参数提供相关物体左边移动到的横坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵坐标",
+              "description": "本参数提供相关物体顶边移动到的纵坐标位置，相对于所处动画框上边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体位置已改变",
+          "description": "当物体位置已经被改变后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "横坐标",
+              "description": "本参数提供相关物体左边移动到的横坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵坐标",
+              "description": "本参数提供相关物体顶边移动到的纵坐标位置，相对于所处动画框上边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "物体将销毁",
+          "description": "某物体将被销毁前产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "碰撞到物体",
+          "description": "某物体前进第一次碰撞到另一同层不同类型值物体时产生此事件。注意只有当物体进行前进动作时(“前进”或“自动前进”命令引发)才会进行碰撞检测，其它情况下不会去检测碰撞",
+          "returnType": "",
+          "args": [
+            {
+              "name": "碰撞物体标识值",
+              "description": "本参数提供主动碰撞方物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "碰撞前横坐标",
+              "description": "本参数提供碰撞前主动碰撞方物体的横坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "碰撞前纵坐标",
+              "description": "本参数提供碰撞前主动碰撞方物体的纵坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "被碰撞物体标识值",
+              "description": "本参数提供被碰撞物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "碰撞到边界",
+          "description": "当某物体前进碰撞到动画框边框后产生此事件。注意只有当物体进行前进动作时(“前进”或“自动前进”命令引发)才会进行碰撞检测，其它情况下不会去检测碰撞",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "碰撞前横坐标",
+              "description": "本参数提供碰撞前该物体的横坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "碰撞前纵坐标",
+              "description": "本参数提供碰撞前该物体的纵坐标位置，相对于所处动画框左边框",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "边界类型",
+              "description": "本参数提供碰撞到边界的类型：1:左边界; 2:上边界; 4:右边界; 8:下边界。注意有可能同时碰撞到几个边界，所以应该通过检测相应位来查看具体碰撞到了哪些边界",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "越出边界",
+          "description": "当某物体前进越出动画框边框外后产生此事件。注意只有当物体进行前进动作时(“前进”或“自动前进”命令引发)才会进行此检测",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "自动前进停止",
+          "description": "当物体自动前进被停止后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "自动旋转停止",
+          "description": "当物体自动旋转被停止后产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "动画播放完毕",
+          "description": "当某物体上由“播放动画”命令所指定次数的动画被播放完毕后，产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "物体标识值",
+              "description": "本参数提供相关物体的标识值",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "监视键被按下",
+          "description": "此事件当用户按下一个监视键后发生。监视键被按下事件与普通的按下某键事件相比有以下不同：假设你在按下A键后再同时按下B键，然后放开B键但仍然保持A键的按下状态，那么普通的按下某键事件将不会再发送A键被按下事件，但此时如果A键已被设置为监视键，那么将继续发送A监视键被按下事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键代码",
+              "description": "为键常量值，如：“#F1键”、“#回车键” 等等。具体所有的键常量见核心库常量表",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "功能键状态",
+              "description": "用于查看在按下本键的同时各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "动画物体",
+      "englishName": "CartoonObject",
+      "description": "提供动画物体的初始设定资料",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文字",
+          "englishName": "text",
+          "description": "指定在物体上显示文字，支持以换行符分隔的多行文本。如果同时提供了文字和图片，将仅显示文字",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "font",
+          "description": "如果指定了文字，本属性提供其字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "如果指定了文字，本属性提供其前景颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片",
+          "englishName": "picture",
+          "description": "指定在物体上显示图片，如果该图片是GIF动画格式，其动画效果将得到体现",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动取透明色",
+          "englishName": "AutoGetTransColor",
+          "description": "如果指定了图片且设置本属性为真，则自动取该图片最左上角点的颜色作为透明色",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "透明色",
+          "englishName": "TransparentColor",
+          "description": "如果指定了图片且自动取透明色属性为假，本属性提供其中透明部分的具体颜色。如果此时设置本属性值为默认底色，则说明该图片无透明色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "播放动画",
+          "englishName": "PlayGIF",
+          "description": "如果所指定图片是GIF动画格式，则本属性指定是否自动播放它",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画间隔时间",
+          "englishName": "GIFDelay",
+          "description": "如果所指定图片是GIF动画格式，则本属性指定在每次播放之间插入的间隔延迟时间，单位为毫秒",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画自动销毁",
+          "englishName": "GIFAutoDestroy",
+          "description": "如果所指定图片是GIF动画格式，则本属性指定当该GIF动画播放几次后自动销毁该物体。如果为0，表示一直播放",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "趋向色",
+          "englishName": "TrendColor",
+          "description": "指定图片中所有颜色所共同趋向的一个颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "趋向程度",
+          "englishName": "TrendDepth",
+          "description": "指定图片中所有颜色向趋向色转变的百分比程度，值范围应该在0到100之间。如果为0，表明不作任何趋向颜色转换",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "亮度",
+          "englishName": "light",
+          "description": "指定图片的亮度，值越小越暗，越大越亮，可以为负数，为0表示保持图片当前的亮度不变",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "透明度",
+          "englishName": "alpha",
+          "description": "本属性提供物体透明度的百分比，值范围从0到100。0表示完全不透明，此时其下层物体将被完全遮盖，为100表示完全透明，此时下层物体将被完全显示",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "缩放比",
+          "englishName": "zoom",
+          "description": "本属性提供对物体进行缩放的千分比例",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "层次",
+          "englishName": "layer",
+          "description": "指定物体在动画框中所处的层次，值越小表示所处层次越低。注意碰撞只可能在同层物体之间产生",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "角度",
+          "englishName": "angle",
+          "description": "指定物体在动画框中基于纵轴顺时针的向前移动角度，值应该在-360到360之间",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "旋转跟随",
+          "englishName": "RotateFollow",
+          "description": "指定当物体向前移动角度被调整时，是否自动将物体本身图片同时旋转到该角度",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "翻转",
+          "englishName": "TurnType",
+          "description": "指定物体图片的翻转方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "不翻转",
+            "左右翻转",
+            "上下翻转",
+            "上下左右翻转"
+          ]
+        },
+        {
+          "name": "生存时间",
+          "englishName": "ExistTime",
+          "description": "指自物体被创建后在动画框中的生存时间，当此时间达到后该物体将被自动销毁，单位为毫秒。0表示无限制",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "创建声音",
+          "englishName": "CreateSound",
+          "description": "指定当物体在动画框中被创建时播放的声音",
+          "type": 1012,
+          "typeName": "声音",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "销毁声音",
+          "englishName": "DestroySound",
+          "description": "指定当物体在动画框中被销毁时播放的声音",
+          "type": 1012,
+          "typeName": "声音",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许碰撞",
+          "englishName": "CollideAllowed",
+          "description": "指定当物体向前移动后与同层另外一个不同类型值物体相互交叠时是否启动碰撞处理机制，注意：1.物体是否被显示并不影响到碰撞处理，也就是说如果允许碰撞，即使物体被隐藏也会启动碰撞处理; 2.被碰撞到的物体必须也同时允许碰撞才会触发碰撞机制; 3.只有当物体进行前进动作时(“前进”或“自动前进”命令引发)才会进行碰撞检测，其它情况下不会去检测碰撞",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "碰撞声音",
+          "englishName": "CollidedSound",
+          "description": "如果允许碰撞，指定当物体向前移动碰撞到其它物体时播放的声音",
+          "type": 1012,
+          "typeName": "声音",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "类型值",
+          "englishName": "type",
+          "description": "所有动画框中的物体均有类型值，该值可以是任意整数，物体之间的碰撞仅在具有不同类型值的同层物体之间产生",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

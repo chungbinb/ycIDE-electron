@@ -1,0 +1,951 @@
+{
+  "contractVersion": "1.0",
+  "library": "downlib",
+  "libraryDisplayName": "网络传送支持库（仅接口）",
+  "libraryVersion": "3.1.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "downlib.InitDownLib",
+      "commandIndex": 0,
+      "displayName": "网络通讯设置",
+      "summary": "初始化下载支持库，进行基本设置.",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "写入文件大小",
+          "type": "整数型",
+          "description": "本参数指定每次写入文件的指定大小，默认为20480, 注意:如果待下载文件的总长度小于此值，那么将不能使用多个线程下载",
+          "optional": true,
+          "defaultValue": "20480"
+        },
+        {
+          "name": "重连时间",
+          "type": "整数型",
+          "description": "出错时连接服务器间隔时间，默认为0",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "重连次数",
+          "type": "整数型",
+          "description": "出错时重复连接服务器次数，默认为0",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.SetTautologyTime",
+      "commandIndex": 1,
+      "displayName": "设重试时间",
+      "summary": "设置重新尝试连接的时间",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "重试时间",
+          "type": "整数型",
+          "description": "尝试重新连接的时间",
+          "optional": true,
+          "defaultValue": "5000"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "downlib.GetAllRate",
+      "commandIndex": 2,
+      "displayName": "取总下载速度",
+      "summary": "获得所有任务的下载速度",
+      "category": "全局命令",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun",
+      "commandIndex": 3,
+      "displayName": "备用命令2-1",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_4",
+      "commandIndex": 4,
+      "displayName": "备用命令2-2",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_5",
+      "commandIndex": 5,
+      "displayName": "备用命令4",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_6",
+      "commandIndex": 6,
+      "displayName": "备用命令5",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_7",
+      "commandIndex": 7,
+      "displayName": "备用命令6",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_8",
+      "commandIndex": 8,
+      "displayName": "备用命令7",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_9",
+      "commandIndex": 9,
+      "displayName": "备用命令8",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_10",
+      "commandIndex": 10,
+      "displayName": "备用命令9",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_11",
+      "commandIndex": 11,
+      "displayName": "备用命令10",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_12",
+      "commandIndex": 12,
+      "displayName": "备用命令11",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_13",
+      "commandIndex": 13,
+      "displayName": "备用命令12",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_14",
+      "commandIndex": 14,
+      "displayName": "备用命令13",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_15",
+      "commandIndex": 15,
+      "displayName": "备用命令14",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_16",
+      "commandIndex": 16,
+      "displayName": "备用命令15",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_17",
+      "commandIndex": 17,
+      "displayName": "备用命令16",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_18",
+      "commandIndex": 18,
+      "displayName": "备用命令17",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.AddDownFile",
+      "commandIndex": 19,
+      "displayName": "增加新任务",
+      "summary": "增加一个下载文件的任务,当前支持HTTP，FTP，MMS，RTSP协议。成功返回真，失败返回假。注意：默认线程原则上没有限制。但使用时应根据具体情况设置。否则不但起不到提高速度的作用还会影响系统的稳定",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "配置信息",
+          "type": "任务参数",
+          "description": "配置任务相关信息",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.StopDownFile",
+      "commandIndex": 20,
+      "displayName": "停止指定任务",
+      "summary": "停止一个下载文件的任务,当前支持HTTP，FTP协议。成功返回真，失败返回假",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "任务数据",
+          "type": "字节集",
+          "description": "本参数是用于保存下载任务的相关数据的",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "执行方式",
+          "type": "整数型",
+          "description": "本参数无意义",
+          "optional": true,
+          "defaultValue": "2"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.ContinueDownFile",
+      "commandIndex": 21,
+      "displayName": "继续下载任务",
+      "summary": "继续一个下载文件的任务,当前支持HTTP，FTP，MMS，RTSP协议。成功返回真，失败返回假。注意：继续下载时默认线程数不是根据任务参数中的默认线程数进行设置的，而是根据任务信息中的没有完成的断点信息的数量进行设置的。断点的数量则是根据任务自本次运行以前开启的线程的总数减去已经完成下载任务的线程数获得的",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "配置信息",
+          "type": "任务参数",
+          "description": "配置任务相关信息",
+          "optional": false
+        },
+        {
+          "name": "任务数据",
+          "type": "字节集",
+          "description": "本参数是通过“停止任务”命令所获得的任务数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.AddDownThread",
+      "commandIndex": 22,
+      "displayName": "增加线程",
+      "summary": "增加一个下载线程,当前支持HTTP，FTP，MMS协议。如果最大块的长度小于接收大小的2倍时将不能开启新线程注意：下载线程原则上可以无限增加，但是请您根据您的实际情况谨慎使用。不要过多或过与频繁的增加线程，否则不但不能提高效率，相反会影响系统的稳定",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.DecreaseDownThread",
+      "commandIndex": 23,
+      "displayName": "减少线程",
+      "summary": "减少一个下载线程, 当前支持HTTP，FTP，MMS协议。当只有一个下载线程工作时，将不能结束这个线程",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.SetDownRate",
+      "commandIndex": 24,
+      "displayName": "限制速度",
+      "summary": "限制下载速度。",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "速度",
+          "type": "整数型",
+          "description": "限制后的速度，单位为 字节/秒",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GetDownRate",
+      "commandIndex": 25,
+      "displayName": "取下载速度",
+      "summary": "获得下载速度，本命令获得的速度为即时速度。如，每间隔1秒调用一次本命令，那么获得的值表示1秒内收到的数据,间隔2秒则表示2秒内收到的数据",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetDownFileSize",
+      "commandIndex": 26,
+      "displayName": "取已下载长",
+      "summary": "获得任务已下载大小",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetThreadSize",
+      "commandIndex": 27,
+      "displayName": "取任务数据",
+      "summary": "获得任务数据，在指定的时间内执行本命令来取得任务数据。如果下载任务出现异常，可以通过“继续下载任务”来继续任务",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "任务数据",
+          "type": "字节集",
+          "description": "本参数是用于保存下载任务的相关数据的",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GetTautologyCount",
+      "commandIndex": 28,
+      "displayName": "取重试次数",
+      "summary": "获得重试次数",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetObjInfo",
+      "commandIndex": 29,
+      "displayName": "取对象信息",
+      "summary": "获得下载对象信息,通常用于多个对象使用相同的日志或交互回调函数时，在日志或交互回调函数中确定对象，如果失败返回-1",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetThreadInfo",
+      "commandIndex": 30,
+      "displayName": "取线程信息",
+      "summary": "获得线程信息，通常用于多个对象使用相同的日志或交互回调函数时，在日志或交互回调函数中确定线程",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "线程信息数组",
+          "type": "整数型",
+          "description": "本参数是用于保存线程信息数组",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GetStopDownObjInfo",
+      "commandIndex": 31,
+      "displayName": "取任务数据项",
+      "summary": "获得通过“停止指定任务”命令返回的任务信息中的各类数据。失败返回-1",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "任务数据",
+          "type": "字节集",
+          "description": "本参数是通过“停止任务”命令所获得的任务数据",
+          "optional": false
+        },
+        {
+          "name": "数据类型",
+          "type": "整数型",
+          "description": "需要获得的任务信息的类型。如果”类型参数“作为指定具体断点序号使用，那么它从1开始不大于断点个数,1 待下载文件总长度，2 已下载总长度,3 断点个数,4 指定断点开始下载位置,类型参数为序号,5 指定断点待下载长度,类型参数为序号,6 指定断点已下载长度,类型参数为序号",
+          "optional": false
+        },
+        {
+          "name": "类型参数",
+          "type": "整数型",
+          "description": "根据”数据类型“参数的不同而不同。当需要查询的信息类型没有指定本参数的意义时，本参数无意义",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetFilePath",
+      "commandIndex": 32,
+      "displayName": "取本地文件路径",
+      "summary": "获得待下载文件保存在本地的路径。本命令在收到”存在同名文件“消息时使用可以获得已经存在的同名文件的路径。本命令在收到“下载上传开始”消息后使用可以获得当前下载的文件保存在本地的准确路径",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "downlib.SetNewName",
+      "commandIndex": 33,
+      "displayName": "设新文件名",
+      "summary": "本命令用来设置新的本地文件名。本命令必须是在处理“存在同名文件”这个消息的过程中使用。并且返回 #设置新名",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "params": [
+        {
+          "name": "新文件名",
+          "type": "文本型",
+          "description": "新的本地文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_34",
+      "commandIndex": 34,
+      "displayName": "备用命令23",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_35",
+      "commandIndex": 35,
+      "displayName": "备用命令24",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_36",
+      "commandIndex": 36,
+      "displayName": "备用命令25",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_37",
+      "commandIndex": 37,
+      "displayName": "备用命令26",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_38",
+      "commandIndex": 38,
+      "displayName": "备用命令27",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.DownFreeCmd",
+      "commandIndex": 39,
+      "displayName": "下载对象析构函数",
+      "summary": "下载对象析构函数",
+      "category": "下载对象",
+      "ownerTypeName": "下载对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "downlib.UpDataFile",
+      "commandIndex": 40,
+      "displayName": "上传文件",
+      "summary": "增加一个上传文件的任务,当前支持FTP协议。成功返回真，失败返回假",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [
+        {
+          "name": "配置信息",
+          "type": "任务参数",
+          "description": "配置任务相关信息",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.StopUpData",
+      "commandIndex": 41,
+      "displayName": "停止上传",
+      "summary": "停止一个上传文件的任务,当前支持FTP协议。成功返回真，失败返回假",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.SetRate",
+      "commandIndex": 42,
+      "displayName": "限制速度",
+      "summary": "限制上传速度。",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [
+        {
+          "name": "速度",
+          "type": "整数型",
+          "description": "指定上传速度",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GetRate",
+      "commandIndex": 43,
+      "displayName": "取上传速度",
+      "summary": "获得上传速度,本命令获得的速度为即时速度。如，每间隔1秒调用一次本命令，那么获得的值表示1秒内收到的数据间隔2秒则表示2秒内收到的数据",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetUpDataSize",
+      "commandIndex": 44,
+      "displayName": "取已上传长",
+      "summary": "获得任务已上传大小",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GetUpDataTautologyCount",
+      "commandIndex": 45,
+      "displayName": "取重试数",
+      "summary": "获得重试次数",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.SetNewName_46",
+      "commandIndex": 46,
+      "displayName": "设新文件名",
+      "summary": "本命令用来设置新的上传文件名",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [
+        {
+          "name": "新文件名",
+          "type": "文本型",
+          "description": "上传到服务器的文件的新名",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GetFtpObjInfo",
+      "commandIndex": 47,
+      "displayName": "取对象信息",
+      "summary": "获得FTP上传对象信息,通常用于多个FTP上传对象使用相同的日志或交互回调函数时，在日志或交互回调函数中确定FTP上传对象, 如果失败返回-1",
+      "category": "FTP上传对象",
+      "ownerTypeName": "FTP上传对象",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_48",
+      "commandIndex": 48,
+      "displayName": "备用命令29",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_49",
+      "commandIndex": 49,
+      "displayName": "备用命令30",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_50",
+      "commandIndex": 50,
+      "displayName": "备用命令31",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_51",
+      "commandIndex": 51,
+      "displayName": "备用命令32",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_52",
+      "commandIndex": 52,
+      "displayName": "备用命令33",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.GDownLibStandbyFun_53",
+      "commandIndex": 53,
+      "displayName": "备用命令34",
+      "summary": "备用命令",
+      "category": "全局命令",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpLogin",
+      "commandIndex": 54,
+      "displayName": "连接FTP服务器",
+      "summary": "连接到互联网上指定地址处的FTP服务器。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "FTP服务器地址",
+          "type": "文本型",
+          "description": "本参数指定FTP服务器在互联网上的地址，格式为 ftp://域名或ip/",
+          "optional": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的用户名称，如果被省略，默认值为匿名用户名“anonymous”",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的密码，如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "本参数提供欲连接到FTP服务器上的端口号，如果被省略，默认值为标准端口 21",
+          "optional": true,
+          "defaultValue": "21"
+        },
+        {
+          "name": "日志回调函数",
+          "type": "子程序指针",
+          "description": "注册一个回调函数，系统产生日志时会调用此函数通知用户,如果为0则不能接收日志，默认为0。回调函数需要有5个参数，第一个参数（整数型），线程信息，第二个参数（文本型），消息产生的时间。第三个参数（文本型），消息的正文。第四个参数（整数型），消息类型，参见”传送常量“第五个参数（整数型），对象信息，可以通过“取对象信息”获得下载或上传对象的信息与本参数比较，从而确定本消息属于哪个对象",
+          "optional": true
+        },
+        {
+          "name": "超时",
+          "type": "整数型",
+          "description": "登录过程中数据交互的超时时间,单位为毫秒，如果忽略则默认为2000",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpQuit",
+      "commandIndex": 55,
+      "displayName": "断开FTP服务器",
+      "summary": "断开通过“连接FTP服务器”命令建立的到互联网上FTP服务器的连接",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpDelFile",
+      "commandIndex": 56,
+      "displayName": "删除文件",
+      "summary": "删除FTP服务器上的指定文件。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "欲删除的FTP文件",
+          "type": "文本型",
+          "description": "本参数指定在FTP服务器上欲删除文件的路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpReFileName",
+      "commandIndex": 57,
+      "displayName": "文件改名",
+      "summary": "更改FTP服务器上指定文件的名称。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "欲改名的FTP文件",
+          "type": "文本型",
+          "description": "本参数指定FTP服务器上欲改名文件的路径",
+          "optional": false
+        },
+        {
+          "name": "新文件名称",
+          "type": "文本型",
+          "description": "本参数指定欲改为的文件名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpCreateDir",
+      "commandIndex": 58,
+      "displayName": "创建目录",
+      "summary": "在FTP服务器上指定位置处创建新的目录。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "FTP目录路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpDelDir",
+      "commandIndex": 59,
+      "displayName": "删除目录",
+      "summary": "删除FTP服务器上的指定目录。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "FTP目录路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpSetCurrentDir",
+      "commandIndex": 60,
+      "displayName": "置现行目录",
+      "summary": "设置FTP服务器上的当前目录，设置后可以在其他FTP命令中使用相对路径来指定文件。成功返回真，失败返回假",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "FTP目录路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpGetCurrentDir",
+      "commandIndex": 61,
+      "displayName": "取现行目录",
+      "summary": "返回FTP服务器上的当前目录。成功返回目录路径，失败返回空文本",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "downlib.FtpGetDirList",
+      "commandIndex": 62,
+      "displayName": "取目录列表",
+      "summary": "返回FTP服务器上指定目录内的所有匹配文件和子目录信息。成功返回被找到的文件和子目录的数目，失败返回 -1失败的原因有可能是FTP服务器的目录结构暂时不被支持",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "欲列出的文件",
+          "type": "文本型",
+          "description": "可以包含路径，可以使用多字符 (*) 和单字符 (?) 通配符来指定多重文件及目录",
+          "optional": true
+        },
+        {
+          "name": "存放文件名的数组变量",
+          "type": "文本型",
+          "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件和子目录名称。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "存放文件属性的数组变量",
+          "type": "整数型",
+          "description": "当前不被支持,留做以后扩展",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "存放文件尺寸的数组变量",
+          "type": "长整数型",
+          "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的尺寸，并与文件名数组成员一一对应",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "存放文件时间的数组变量",
+          "type": "日期时间型",
+          "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的最后修改时间，并与文件名数组成员一一对应。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.FtpMoveFile",
+      "commandIndex": 63,
+      "displayName": "移动文件",
+      "summary": "移动文件或目录到新的位置",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "旧文件路径",
+          "type": "文本型",
+          "description": "旧文件路径",
+          "optional": false
+        },
+        {
+          "name": "新文件路径",
+          "type": "文本型",
+          "description": "新文件路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "downlib.FtpRunCmd",
+      "commandIndex": 64,
+      "displayName": "执行FTP命令",
+      "summary": "执行一条FTP命令, 返回服务器返回的信息代码。如果执行失败返回0。 本命令只有通过“连接FTP服务器”命令连接到FTP服务器以后才能使用。",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "params": [
+        {
+          "name": "FTP命令",
+          "type": "文本型",
+          "description": "欲执行的FTP命令",
+          "optional": false
+        },
+        {
+          "name": "返回命令数据",
+          "type": "文本型",
+          "description": "执行FTP命令后服务器返回的命令文本，最大支持返回51200字节。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "downlib.FtpGetConnectHandle",
+      "commandIndex": 65,
+      "displayName": "取连接句柄",
+      "summary": "返回与FTP服务器的连接句柄。返回的句柄可以作为参数传给FTP上传对象或采用FTP的下载对象。这样做可以是FTP上传或下载操作基于同一个连接完成，成功返回连接句柄，失败返回-1",
+      "category": "FTP辅助对象",
+      "ownerTypeName": "FTP辅助对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    }
+  ]
+}

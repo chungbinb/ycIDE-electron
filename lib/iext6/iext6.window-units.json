@@ -1,0 +1,421 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "多功能条",
+      "englishName": "SuperBar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "类型",
+          "englishName": "Kind",
+          "description": "本属性用于批量修改本组件的其它属性，以简化用户操作。注意如果相应的属性被用户修改，本属性值将重置为“0.自定义类型”。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "自定义类型",
+            "滚动条",
+            "进度条",
+            "滑块条",
+            "图形按钮"
+          ]
+        },
+        {
+          "name": "方向",
+          "englishName": "Direction",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "水平",
+            "垂直"
+          ]
+        },
+        {
+          "name": "风格",
+          "englishName": "Style",
+          "description": "本属性用于批量修改本组件的其它属性，以简化用户操作。注意如果相应的属性被用户修改，本属性值将重置为“0.自定义风格”。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "自定义风格",
+            "风格1",
+            "风格2",
+            "风格3"
+          ]
+        },
+        {
+          "name": "页改变值",
+          "englishName": "PageChange",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行改变值",
+          "englishName": "LineChange",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最小位置",
+          "englishName": "MinValue",
+          "description": "必须小于“最大位置”属性值。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最大位置",
+          "englishName": "MaxValue",
+          "description": "必须大于“最小位置”属性值。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "位置",
+          "englishName": "Value",
+          "description": "必须介于“最小位置”和“最大位置”之间。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许用户调节",
+          "englishName": "AllowUserAdjust",
+          "description": "指定是否允许用户通过鼠标或键盘调节“位置”属性。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动背景高度",
+          "englishName": "AutoBackHeight",
+          "description": "如果本属性为“真”，则根据两端按钮的大小和中台图片组图片的大小，自动确定背景图片显示区域的高度（水平方向时）或宽度（垂直方向时）。如果本属性为“假”，则背景图片显示区域为整个窗口大小。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "两端_",
+          "englishName": "Ends_",
+          "description": "本属性仅用作分组其它属性，并无实际意义。请勿读写其属性值。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示两端按钮",
+          "englishName": "ShowEnds",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "两端按钮图片组",
+          "englishName": "EndsImageList",
+          "description": "图片组中的图片被分为两部分，依次是“左(上)按钮图片”和“右(下)按钮图片”，其中每部分各有四张图片，依次为“正常”“点燃”“按下”“禁止”状态下所需显示的图片。共需8张图片，允许部分提供（比如只提供一张图片）。提供图片时，请总是使用水平方向上的图片样式；当组件变为纵向时，将自动旋转图片。如果本属性值为空，将自动使用内部默认的图片组。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "后台_",
+          "englishName": "BackGround_",
+          "description": "本属性仅用作分组其它属性，并无实际意义。请勿读写其属性值。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "后台图片组",
+          "englishName": "BgImageList",
+          "description": "图片组中的图片被分为四部分，依次是“背景图片”“左(上)端图片”“右(下)端图片”“中间图片”，其中每部分各有四张图片，依次为“正常”“点燃”“按下”“禁止”状态下所需显示的图片。共需图片16张，允许部分提供（比如只提供一张图片）。提供图片时，请总是使用水平方向上的图片样式；当组件变为纵向时，将自动旋转图片。如果本属性值为空，将自动使用内部默认的图片组。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "后台图片显示方式",
+          "englishName": "BgImageDrawingStyle",
+          "description": "指定后台背景图片的显示方式。“后台背景图片”即“后台图片组”属性中的前四张图片，索引为0到3。图片居中、居左上仅适用于特殊状态，一般情况下不推荐使用（因为可能导致整个组件显示不正常）。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "居左上",
+            "居中",
+            "拉伸",
+            "平铺"
+          ]
+        },
+        {
+          "name": "显示后台两端",
+          "englishName": "ShowBgEnds",
+          "description": "指定是否显示后台两端图片。“后台两端图片”对应“后台图片组”属性中索引为4到11的8张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示后台中间",
+          "englishName": "ShowBgCenter",
+          "description": "指定是否显示后台中间图片。“后台中间图片”对应“后台图片组”属性中索引为12到15的4张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "缩进后台两端",
+          "englishName": "IndentBgEnds",
+          "description": "指定是否缩进显示后台两端图片，缩进量将根据两端按钮的大小自动确定。如果本属性为“真”，则后台两端图片总是显示在两端按钮的内侧。“后台两端图片”对应“后台图片组”属性中索引为4到11的8张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "前台_",
+          "englishName": "ForeGround_",
+          "description": "本属性仅用作分组其它属性，并无实际意义。请勿读写其属性值。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示前台",
+          "englishName": "ShowForeGround",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "前台图片组",
+          "englishName": "FgImageList",
+          "description": "图片组中的图片被分为四部分，依次是“背景图片”“左(上)端图片”“右(下)端图片”“中间图片”，其中每部分各有四张图片，依次为“正常”“点燃”“按下”“禁止”状态下所需显示的图片。共需图片16张，允许部分提供（比如只提供一张图片）。提供图片时，请总是使用水平方向上的图片样式；当组件变为纵向时，将自动旋转图片。如果本属性值为空，将自动使用内部默认的图片组。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "前台图片显示方式",
+          "englishName": "FgImageDrawingStyle",
+          "description": "指定前台背景图片的显示方式。“前台背景图片”对应“前台图片组”属性中索引为0到3的4张图片。图片居中、居左上仅适用于特殊状态，一般情况下不推荐使用。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "居左上",
+            "居中",
+            "拉伸",
+            "平铺"
+          ]
+        },
+        {
+          "name": "显示前台两端",
+          "englishName": "ShowFgEnds",
+          "description": "指定是否显示前台两端图片。“前台两端图片”对应“前台图片组”属性中索引为4到11的8张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示前台中间",
+          "englishName": "ShowFgCenter",
+          "description": "指定是否显示前台中间图片。“前台中间图片”对应“前台图片组”属性中索引为12到15的4张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "中台_",
+          "englishName": "CenterGround_",
+          "description": "本属性仅用作分组其它属性，并无实际意义。请勿读写其属性值。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示中台",
+          "englishName": "ShowCenterGround",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "中台图片组",
+          "englishName": "CgImageList",
+          "description": "图片组中的图片被分为四部分，依次是“背景图片”“左(上)端图片”“右(下)端图片”“中间图片”，其中每部分各有四张图片，依次为“正常”“点燃”“按下”“禁止”状态下所需显示的图片。共需图片16张，允许部分提供（比如只提供一张图片）。提供图片时，请总是使用水平方向上的图片样式；当组件变为纵向时，将自动旋转图片。如果本属性值为空，将自动使用内部默认的图片组。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "中台图片显示方式",
+          "englishName": "CgImageDrawingStyle",
+          "description": "指定中台背景图片的显示方式。“中台背景图片”对应“中台图片组”属性中索引为0到3的4张图片。图片居中、居左上仅适用于特殊状态，一般情况下不推荐使用。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "居左上",
+            "居中",
+            "拉伸",
+            "平铺"
+          ]
+        },
+        {
+          "name": "显示中台两端",
+          "englishName": "ShowCgEnds",
+          "description": "指定是否显示中台两端图片。“中台两端图片”对应“中台图片组”属性中索引为4到11的8张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示中台中间",
+          "englishName": "ShowCgCenter",
+          "description": "指定是否显示中台中间图片。“中台中间图片”对应“中台图片组”属性中索引为12到15的4张图片。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动伸缩中台",
+          "englishName": "AutoStretchCg",
+          "description": "指定是否允许自动调整中台大小（根据“最小值”“最大值”及组件尺寸）。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "位置被改变",
+          "description": "当“位置”属性被改变时产生本事件。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "左按钮被单击",
+          "description": "当左按钮被单击时产生本事件。如果返回真或不返回值，“位置”属性会在原来的基础上自动减小“行改变值”；如果返回假，该单击动作将被忽略。",
+          "returnType": "逻辑型",
+          "args": []
+        },
+        {
+          "name": "右按钮被单击",
+          "description": "当右按钮被单击时产生本事件。如果返回真或不返回值，“位置”属性会在原来的基础上自动增加“行改变值”；如果返回假，该单击动作将被忽略。",
+          "returnType": "逻辑型",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

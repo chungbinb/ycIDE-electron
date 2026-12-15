@@ -1,0 +1,464 @@
+{
+  "guid": "{18C0788E-59AE-4112-B452-6BF0C1B727FB}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。目前所支持的日期范围为1902-2047年，以后会进一步扩充。自辛丑年正月初一[1901-2-19]至戊辰年冬月廿七[2048-12-31]期间的所有日期，均已与万年历逐一核对，可放心使用。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "农历日期框",
+      "englishName": "CnCalendar",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "天干",
+      "englishName": "TianGan",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "甲",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "乙",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "丙",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "丁",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "戊",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "己",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "庚",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "辛",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "壬",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "癸",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        }
+      ]
+    },
+    {
+      "name": "地支",
+      "englishName": "DiZhi",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "子",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "丑",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "寅",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "卯",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "辰",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "巳",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "午",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "未",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "申",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "酉",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "戌",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "亥",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        }
+      ]
+    },
+    {
+      "name": "属相",
+      "englishName": "ShuXiang",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "鼠",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "牛",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "虎",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "兔",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "龙",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "蛇",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "马",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "羊",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "猴",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "鸡",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "狗",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "猪",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        }
+      ]
+    },
+    {
+      "name": "节气",
+      "englishName": "JieQi",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "立春",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "雨水",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "惊蛰",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "春分",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "清明",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "谷雨",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "立夏",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "小满",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "芒种",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "夏至",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "小暑",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "大暑",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "立秋",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "处暑",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "白露",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "秋分",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "寒露",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "霜降",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "立冬",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "小雪",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "大雪",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "冬至",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "小寒",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "大寒",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000018"
+        }
+      ]
+    },
+    {
+      "name": "农历月历",
+      "englishName": "CnMonthCalendar",
+      "description": "",
+      "isWindowUnit": true
+    }
+  ]
+}

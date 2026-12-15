@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "library": "javalib",
+  "constants": [
+    {
+      "name": "本库开发代号",
+      "englishName": "LibAlias",
+      "description": "",
+      "type": "text",
+      "value": "JavaLib"
+    }
+  ]
+}

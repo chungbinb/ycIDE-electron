@@ -1,0 +1,405 @@
+{
+  "version": "1.0",
+  "library": "mysql",
+  "constants": [
+    {
+      "name": "字段基本类型",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "字段附加类型",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "增加字段",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "修改字段",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "删除字段",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "增加索引",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "删除索引",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "增加主键",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "删除主键",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "最大长度",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "无符号",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "以0填充",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "二进制",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "MYSQL未压缩浮点数型",
+      "englishName": "decimal",
+      "description": "未压缩浮点数，不能无符号。行为如同一个文本型：“未压缩”意味着数字作为一个字符串被存储，值的每一位使用一个字符。值的最大范围与DOUBLE相同",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "MYSQL字节型",
+      "englishName": "tinyint",
+      "description": "一个字节。有符号的范围是-128到127，无符号的范围是0到255",
+      "type": "number",
+      "value": "101"
+    },
+    {
+      "name": "MYSQL逻辑型",
+      "englishName": "bool",
+      "description": "逻辑型，一个字节",
+      "type": "number",
+      "value": "102"
+    },
+    {
+      "name": "MYSQL短整型",
+      "englishName": "smallint",
+      "description": "短整型，有符号的范围是-32768到32767，无符号的范围是0到65535",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "MYSQL整型",
+      "englishName": "int",
+      "description": "整型，有符号的范围是-2147483648到2147483647，无符号的范围是0到4294967295",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "MYSQL浮点型",
+      "englishName": "float",
+      "description": "浮点型，不能无符号。允许的值是-3.402823466E+38到-1.175494351E-38，0 和1.175494351E-38到3.402823466E+38",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "MYSQL双精度浮点型",
+      "englishName": "double",
+      "description": "双精度浮点型，不能无符号。允许的值是-1.7976931348623157E+308到-2.2250738585072014E-308、 0和2.2250738585072014E-308到1.7976931348623157E+308",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "MYSQL时间戳记型",
+      "englishName": "timestamp",
+      "description": "时间戳记，范围是'1970-01-01 00:00:00'到2037年的某时。MySQL以YYYYMMDDHHMMSS、YYMMDDHHMMSS、YYYYMMDD或YYMMDD格式来显示时间戳记的值",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "MYSQL长整型",
+      "englishName": "bigint",
+      "description": "长整型，有符号的范围是-9223372036854775808到9223372036854775807，无符号的范围是0到18446744073709551615",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "MYSQL24位整型",
+      "englishName": "mediumint",
+      "description": "24整型，有符号的范围是-8388608到8388607，无符号的范围是0到16777215",
+      "type": "number",
+      "value": "9"
+    },
+    {
+      "name": "MYSQL日期型",
+      "englishName": "date",
+      "description": "日期，支持的范围是'1000-01-01'到'9999-12-31'。MySQL以'YYYY-MM-DD'格式来显示日期值，但是允许你使用字符串或数字把值赋给类型为日期的列",
+      "type": "number",
+      "value": "10"
+    },
+    {
+      "name": "MYSQL时间型",
+      "englishName": "time",
+      "description": "时间，范围是'-838:59:59'到'838:59:59'。MySQL以'HH:MM:SS'格式来显示时间值，但是允许你使用字符串或数字把值赋给类型为时间的列",
+      "type": "number",
+      "value": "11"
+    },
+    {
+      "name": "MYSQL日期与时间型",
+      "englishName": "datetime",
+      "description": "日期与时间，支持的范围是'1000-01-01 00:00:00'到'9999-12-31 23:59:59'。MySQL以'YYYY-MM-DD HH:MM:SS'格式来显示日期与时间的值，但是允许你使用字符串或数字把值赋给属性是日期与时间的列",
+      "type": "number",
+      "value": "12"
+    },
+    {
+      "name": "MYSQL年份型",
+      "englishName": "year",
+      "description": "年，允许的值是1901到2155，和0000（4位年格式），如果你使用2位，1970-2069( 70-69)。MySQL以YYYY格式来显示年的值，但是允许你把使用字符串或数字值赋给属性是年的列",
+      "type": "number",
+      "value": "13"
+    },
+    {
+      "name": "MYSQL短字节集",
+      "englishName": "tinyblob",
+      "description": "短字节集，最大长度为255(2^8-1)个字符",
+      "type": "number",
+      "value": "25201"
+    },
+    {
+      "name": "MYSQL短备注型",
+      "englishName": "tinytext",
+      "description": "短备注，最大长度为255(2^8-1)个字符",
+      "type": "number",
+      "value": "25202"
+    },
+    {
+      "name": "MYSQL备注型",
+      "englishName": "text",
+      "description": "备注，最大长度为65535(2^16-1)个字符",
+      "type": "number",
+      "value": "25203"
+    },
+    {
+      "name": "MYSQL字节集型",
+      "englishName": "blob",
+      "description": "字节集，最大长度为65535(2^16-1)个字符",
+      "type": "number",
+      "value": "25204"
+    },
+    {
+      "name": "MYSQL长字节集型",
+      "englishName": "mediumblob",
+      "description": "长字节集，最大长度为16777215(2^24-1)个字符",
+      "type": "number",
+      "value": "25205"
+    },
+    {
+      "name": "MYSQL长备注型",
+      "englishName": "mediumtext",
+      "description": "长备注，最大长度为16777215(2^24-1)个字符",
+      "type": "number",
+      "value": "25206"
+    },
+    {
+      "name": "MYSQL巨字节集型",
+      "englishName": "longblob",
+      "description": "巨字节集，最大长度为4294967295(2^32-1)个字符",
+      "type": "number",
+      "value": "25207"
+    },
+    {
+      "name": "MYSQL巨备注型",
+      "englishName": "longtext",
+      "description": "巨备注，最大长度为4294967295(2^32-1)个字符",
+      "type": "number",
+      "value": "25208"
+    },
+    {
+      "name": "MYSQL变长文本型",
+      "englishName": "varchar",
+      "description": "变长文本型，一个变长字符串",
+      "type": "number",
+      "value": "253"
+    },
+    {
+      "name": "MYSQL枚举型",
+      "englishName": "enum",
+      "description": "枚举，一个仅有一个值的字符串对象，这个值式选自与值列表'value1'、'value2', ...,或NULL。一个枚举最多能有65535不同的值",
+      "type": "number",
+      "value": "25401"
+    },
+    {
+      "name": "MYSQL集合型",
+      "englishName": "set",
+      "description": "集合，能有零个或多个值的一个字符串对象，其中每一个必须从值列表'value1', 'value2', ...选出。一个集合最多能有64个成员",
+      "type": "number",
+      "value": "25402"
+    },
+    {
+      "name": "MYSQL文本型",
+      "englishName": "char",
+      "description": "文本型，一个定长字符串",
+      "type": "number",
+      "value": "25403"
+    },
+    {
+      "name": "字节与逻辑型",
+      "englishName": "TINYINT",
+      "description": "字节与逻辑型，不能用与定义字段，可以使用他来判断字段类型",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "备注与字节集型",
+      "englishName": "TINYINT",
+      "description": "备注与字节集型，不能用与定义字段，可以使用他来判断字段类型",
+      "type": "number",
+      "value": "252"
+    },
+    {
+      "name": "枚举与集合型",
+      "englishName": "TINYINT",
+      "description": "枚举与集合型，不能用与定义字段，可以使用他来判断字段类型",
+      "type": "number",
+      "value": "254"
+    },
+    {
+      "name": "无任何权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "查询权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "增加权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "更改权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "删除权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "索引权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "改变表权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "32"
+    },
+    {
+      "name": "创建表或库或索引权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "64"
+    },
+    {
+      "name": "删除表或库权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "128"
+    },
+    {
+      "name": "备注表或库权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "256"
+    },
+    {
+      "name": "重新装载服务器权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "512"
+    },
+    {
+      "name": "关闭服务器权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1024"
+    },
+    {
+      "name": "服务器进程管理权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2048"
+    },
+    {
+      "name": "服务器文件存取权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4096"
+    },
+    {
+      "name": "所有权限",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "8192"
+    }
+  ]
+}

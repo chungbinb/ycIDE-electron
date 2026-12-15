@@ -1,0 +1,853 @@
+{
+  "guid": "{A00037C3-C1F8-4ae7-A724-475B2314045E}",
+  "description": "在图形窗口中绘制、选择、编辑和组合图形。支持 Windows 系统原生窗口。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "图形窗口",
+      "englishName": "FigureWindow",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "图形操作接口",
+      "englishName": "FigureInterface",
+      "description": "本对象用于提供设置或读取图形属性值以及其它操作的接口。请通过“图形窗口.取操作接口()”获取本对象。本对象中可能包含一个或多个图形对象的引用，设置属性时针对所有图形，读取属性时只针对第一个图形。",
+      "isWindowUnit": false,
+      "nativeType": "ycfig::Ref"
+    },
+    {
+      "name": "图形类型",
+      "englishName": "FigureType",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "自定义",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "简单文本框",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "曲线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "矩形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "平形四边形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "梯形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "菱形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "圆角矩形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "八边形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "等腰三角形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "右三角",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "椭圆",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "六边形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "十字形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "正五边形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "圆柱形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "圆锥形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "立方体",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "棱台",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "折角形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "笑脸",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "同心圆",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "禁止符",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "闪电形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "缺角矩形",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "弧",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "饼",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "弦",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "尺寸线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "过程",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "可选过程",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "决策",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001F"
+        },
+        {
+          "name": "数据",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "预定义过程",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "内部存贮",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "文档",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000023"
+        },
+        {
+          "name": "多文档",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "终止",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000025"
+        },
+        {
+          "name": "准备",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000026"
+        },
+        {
+          "name": "人工输入",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000027"
+        },
+        {
+          "name": "人工操作",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "联系",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "离页连接符",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "卡片",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002B"
+        },
+        {
+          "name": "资料带",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002C"
+        },
+        {
+          "name": "汇总连接",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002D"
+        },
+        {
+          "name": "或者",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002E"
+        },
+        {
+          "name": "对照",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002F"
+        },
+        {
+          "name": "排序",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000030"
+        },
+        {
+          "name": "摘录",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000031"
+        },
+        {
+          "name": "合并",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000032"
+        },
+        {
+          "name": "库存数据",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000033"
+        },
+        {
+          "name": "延期",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "顺序访问存贮器",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000035"
+        },
+        {
+          "name": "磁盘",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000036"
+        },
+        {
+          "name": "直接访问存贮器",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000037"
+        },
+        {
+          "name": "显示",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000038"
+        },
+        {
+          "name": "矩形标注",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000039"
+        },
+        {
+          "name": "圆角矩形标注",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003A"
+        },
+        {
+          "name": "爆炸形1",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003B"
+        },
+        {
+          "name": "爆炸形2",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003C"
+        },
+        {
+          "name": "十字星",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003D"
+        },
+        {
+          "name": "五角星",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003E"
+        },
+        {
+          "name": "八角星",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000003F"
+        },
+        {
+          "name": "左箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "右箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000041"
+        },
+        {
+          "name": "上箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000042"
+        },
+        {
+          "name": "下箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000043"
+        },
+        {
+          "name": "左右箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000044"
+        },
+        {
+          "name": "上下箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000045"
+        },
+        {
+          "name": "十字箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000046"
+        },
+        {
+          "name": "丁字箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000047"
+        },
+        {
+          "name": "圆角右箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000048"
+        },
+        {
+          "name": "直角上箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000049"
+        },
+        {
+          "name": "虚尾箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004A"
+        },
+        {
+          "name": "燕尾箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004B"
+        },
+        {
+          "name": "五边形箭头",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004C"
+        },
+        {
+          "name": "燕尾",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004D"
+        },
+        {
+          "name": "斜线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004E"
+        },
+        {
+          "name": "横线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004F"
+        },
+        {
+          "name": "竖线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000050"
+        },
+        {
+          "name": "左箭头横线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000051"
+        },
+        {
+          "name": "右箭头横线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000052"
+        },
+        {
+          "name": "双向箭头横线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000053"
+        },
+        {
+          "name": "上箭头竖线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000054"
+        },
+        {
+          "name": "下箭头竖线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000055"
+        },
+        {
+          "name": "双向箭头竖线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000056"
+        },
+        {
+          "name": "左上直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000057"
+        },
+        {
+          "name": "左下直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000058"
+        },
+        {
+          "name": "右上直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000059"
+        },
+        {
+          "name": "右下直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005A"
+        },
+        {
+          "name": "左上箭头直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005B"
+        },
+        {
+          "name": "左下箭头直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005C"
+        },
+        {
+          "name": "右上箭头直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005D"
+        },
+        {
+          "name": "右下箭头直角线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005E"
+        },
+        {
+          "name": "左上箭头横环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000005F"
+        },
+        {
+          "name": "左下箭头横环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000060"
+        },
+        {
+          "name": "右上箭头横环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000061"
+        },
+        {
+          "name": "右下箭头横环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000062"
+        },
+        {
+          "name": "左上箭头竖环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000063"
+        },
+        {
+          "name": "左下箭头竖环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000064"
+        },
+        {
+          "name": "右上箭头竖环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000065"
+        },
+        {
+          "name": "右下箭头竖环线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000066"
+        },
+        {
+          "name": "左上箭头横折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000067"
+        },
+        {
+          "name": "左下箭头横折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000068"
+        },
+        {
+          "name": "右上箭头横折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000069"
+        },
+        {
+          "name": "右下箭头横折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000006A"
+        },
+        {
+          "name": "左上箭头竖折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000006B"
+        },
+        {
+          "name": "左下箭头竖折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000006C"
+        },
+        {
+          "name": "右上箭头竖折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000006D"
+        },
+        {
+          "name": "右下箭头竖折线",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000006E"
+        }
+      ]
+    },
+    {
+      "name": "字体",
+      "englishName": "font",
+      "description": "图形文字所用的字体属性。",
+      "isWindowUnit": false,
+      "nativeType": "ycfig::FontSpec",
+      "members": [
+        {
+          "name": "角度",
+          "type": "整数型",
+          "description": ""
+        },
+        {
+          "name": "加粗",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "倾斜",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "删除线",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "下划线",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型",
+          "description": ""
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": ""
+        }
+      ]
+    }
+  ]
+}

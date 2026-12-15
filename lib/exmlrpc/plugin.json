@@ -1,0 +1,24 @@
+{
+  "id": "ycide.exmlrpc",
+  "displayName": "远程服务支持库",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "在 ycIDE 服务端与客户端之间传输文本和字节集。使用 ycIDE 自有协议，默认监听本机地址。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "exmlrpc"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "guid": "9A3F84D7FDEB4a0486F2711D5104B7F7",
+  "description": "本支持库提供了柱状图、饼形图、曲线图等控件。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://dywt.com.cn",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "柱状图控件",
+      "englishName": "BarChart",
+      "description": "提供柱状图数据显示的支持",
+      "isWindowUnit": true
+    },
+    {
+      "name": "饼形图控件",
+      "englishName": "PieChart",
+      "description": "提供饼形图数据显示的支持",
+      "isWindowUnit": true
+    },
+    {
+      "name": "曲线图控件",
+      "englishName": "LineChart",
+      "description": "提供曲线图数据显示的支持",
+      "isWindowUnit": true
+    },
+    {
+      "name": "字体",
+      "englishName": "font",
+      "description": "标题、坐标轴标注和图例使用的字体。",
+      "isWindowUnit": false,
+      "nativeType": "ycchart::FontSpec",
+      "members": [
+        {
+          "name": "角度",
+          "type": "整数型",
+          "description": ""
+        },
+        {
+          "name": "加粗",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "倾斜",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "删除线",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "下划线",
+          "type": "逻辑型",
+          "description": ""
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型",
+          "description": ""
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "打印机",
+      "englishName": "printer",
+      "description": "图表打印作业。使用开始打印、换页、结束打印、取消打印和取设备句柄。",
+      "isWindowUnit": false,
+      "nativeType": "ycchart::Printer"
+    }
+  ]
+}

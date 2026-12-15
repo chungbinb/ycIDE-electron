@@ -1,0 +1,515 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "高级表格",
+      "englishName": "EGrid",
+      "description": "提供对表格操作的支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格线颜色",
+          "englishName": "LineColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BkColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文字颜色",
+          "englishName": "TextColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃色",
+          "englishName": "LightColor",
+          "description": "指定是焦点所在单元格文字颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示表格线",
+          "englishName": "LineType",
+          "description": "指定是否显示表格线",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "不显示",
+            "横线",
+            "纵线",
+            "表格线"
+          ]
+        },
+        {
+          "name": "允许调整行高",
+          "englishName": "IsResizeHeight",
+          "description": "指定是否禁止操作者调整表格行高。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许调整列宽",
+          "englishName": "IsResizeWidth",
+          "description": "指定是否禁止操作者调整表格列宽。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行高",
+          "englishName": "RowHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列宽",
+          "englishName": "ColWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行数",
+          "englishName": "RowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列数",
+          "englishName": "ColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头行数",
+          "englishName": "HeadRowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头列数",
+          "englishName": "HeadColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否可编辑",
+          "englishName": "IsEdit",
+          "description": "指定操作者是否可编辑表格内容。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示打印对话框",
+          "englishName": "IsShowDiglog",
+          "description": "指定打印前是否显示打印对话框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许选择块",
+          "englishName": "CanSelection",
+          "description": "指定是否可以选择多个单元格。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示打印按钮",
+          "englishName": "ShowPrintButton",
+          "description": "指定打印预览时是否禁止打印按钮。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表头背景颜色",
+          "englishName": "FixedBkColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "打印页码",
+          "englishName": "PrintPageNo",
+          "description": "指定是否打印页码及位置。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "不打印",
+            "左部",
+            "中部",
+            "右部"
+          ]
+        },
+        {
+          "name": "打印日期",
+          "englishName": "PrintDate",
+          "description": "指定是否打印日期及位置。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "不打印",
+            "左部",
+            "中部",
+            "右部"
+          ]
+        },
+        {
+          "name": "回车键功能",
+          "englishName": "EnterFunction",
+          "description": "指定回车键的用途。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "编辑切换",
+            "跳到下一列",
+            "跳到下一行",
+            "无"
+          ]
+        },
+        {
+          "name": "响应表头被单击",
+          "englishName": "ProcessClickFixed",
+          "description": "如果本属性为真，单击表头时，将自动进行一些处理，例如，把被单击行或列处首单元格置为光标所在单元格，选中被单击行或列等。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选择整行",
+          "englishName": "SelectRow",
+          "description": "指定单击单元格时是否选择整行。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选择区背景",
+          "englishName": "SelectBkColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "打印缩放至页宽",
+          "englishName": "SizeToWidth",
+          "description": "指定打印表格时是否压缩列到页宽。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格线宽度",
+          "englishName": "LineWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选择区文字颜色",
+          "englishName": "SelectColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单元格显示零",
+          "englishName": "ShowZeroInNumCell",
+          "description": "在数值型的单元格中是否显示零。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "客户区背景颜色",
+          "englishName": "ClientBackColor",
+          "description": "窗口边框以内所有单元格以外的区域背景颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "BorderStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "光标位置改变",
+          "description": "当操作者更改了当前被选择区域的行列数时会产生本事件。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "将被编辑",
+          "description": "当单元格将被编辑前产生本事件。请用“取光标行号()”“取光标列号()”方法获取将被编辑的单元格。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "结束编辑",
+          "description": "当单元格编辑结束之后产生此事件。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "行高被改变",
+          "description": "当操作者调整了表格行行高时即产生此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "行号",
+              "description": "行高被改变的表格行号。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "列宽被改变",
+          "description": "当操作者调整了表格列列宽时即产生此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "列号",
+              "description": "列宽被改变的表格列号。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "被单击",
+          "description": "当操作者单击表格时即产生此事件，关于表格的鼠标点击事件都应在此事件中处理。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "横向位置",
+              "description": "指示鼠标在当前所处窗口组件中的横向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置",
+              "description": "指示鼠标在当前所处窗口组件中的纵向位置。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "列表项被选择",
+          "description": "当操作者选择列表型单元格中的列表项时产生此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "行号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "被选择文本",
+              "description": "当前被选择文本。",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "可否被编辑",
+          "description": "在某单元格“将被编辑”事件之前产生本事件。如果本事件返回假，表示不允许该单元格进入编辑状态，这种情况下不会有后续的“将被编辑”事件。本事件并不能阻止“不进入编辑状态而修改单元格内容”的行为，如按下DEL或Ctrl+V键。",
+          "returnType": "逻辑型",
+          "args": []
+        },
+        {
+          "name": "表头被单击",
+          "description": "",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "行号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "表头被双击",
+          "description": "",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "行号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列号",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

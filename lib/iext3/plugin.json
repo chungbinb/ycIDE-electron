@@ -1,0 +1,24 @@
+{
+  "id": "ycide.iext3",
+  "displayName": "扩展界面支持库三（仅接口）",
+  "version": "3.1.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库提供“卷帘式菜单”和“高级选择夹”控件。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "iext3"
+      }
+    ]
+  }
+}

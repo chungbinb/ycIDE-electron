@@ -66,7 +66,7 @@ describe('window UI provider integration', () => {
     expect(eui.filter(unit => unit.libraryName === 'webview2').map(unit => unit.englishName)).toEqual(expect.arrayContaining([
       'WebView', 'WebButton', 'WebEdit',
     ]))
-    expect(filterWindowUnits(units).find(unit => unit.libraryName === 'krnln' && unit.englishName === 'CheckBox')?.toolboxCategory).toBe('Win32控件')
+    expect(filterWindowUnits(units).find(unit => unit.libraryName === 'krnln' && unit.englishName === 'CheckBox')?.toolboxCategory).toBe('系统原生控件')
     expect(filterWindowUnits(units).some(unit => unit.libraryName === 'eui')).toBe(false)
     const linuxUnits = filterWindowUnits(units, EUI_WINDOW_UI_PROVIDER, 'linux-x64')
     expect(linuxUnits.find(unit => unit.libraryName === 'krnln' && unit.englishName === 'CheckBox')).toMatchObject({

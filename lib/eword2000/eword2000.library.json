@@ -1,0 +1,149 @@
+{
+  "guid": "F30A56A231354a4a81AB13B54EF21665",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作Microsoft WORD 2000/XP/2003或以上版本,您的机器中必须装有WORD本支持库的设计目标是针对常用及简单的Word操作,如果您想使用更多的Word操作功能,请使用易语言3.7所提供的\"对象\"与本支持库交互操作,本支持库的各对象与核心支持库中的\"对象\"完全兼容",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "Word程序",
+      "englishName": "WordApp",
+      "description": "本对象用来创建并操作Word程序",
+      "isWindowUnit": true
+    },
+    {
+      "name": "Word文档集",
+      "englishName": "WordDocuments",
+      "description": "本对象用来操作Word文档集、Word文档及Word选定",
+      "isWindowUnit": true
+    },
+    {
+      "name": "Word图形",
+      "englishName": "WordShapes",
+      "description": "本对象提供了添加Word图形的相关功能",
+      "isWindowUnit": true
+    },
+    {
+      "name": "度量单位",
+      "englishName": "Units",
+      "description": "移动时候的度量单位",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "字符",
+          "englishName": "Character",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "词",
+          "englishName": "Word",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "句子",
+          "englishName": "Sentence",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "段落",
+          "englishName": "Paragraph",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "线",
+          "englishName": "Line",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "故事",
+          "englishName": "Story",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "屏幕",
+          "englishName": "Screen",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "片段",
+          "englishName": "Section",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "列",
+          "englishName": "Column",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "行",
+          "englishName": "Row",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "窗口",
+          "englishName": "Window",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "单元",
+          "englishName": "Cell",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "格式化字符",
+          "englishName": "CharacterFormatting",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "格式化段落",
+          "englishName": "ParagraphFormatting",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "表格",
+          "englishName": "Table",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "项目",
+          "englishName": "Item",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // 插件化阶段 2：编译器插件化（可卸载、可替换）、支持库数据插件。
 // 设计依据：docs/插件架构设计稿.md §6.5、§6.6、§11 阶段 2。
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { validatePluginManifest, type PluginManifest } from '../../src/shared/plugin/manifest'
@@ -156,9 +156,11 @@ describe('支持库数据插件', () => {
     await service.start()
     const libPlugins = service.getState().plugins.filter(p => service.getManifest(p.id)?.contributes?.libraries)
     // 宿主平台不限：Linux 上的 IDE 也加载只有 Windows 实现的支持库（目标平台另算，设计稿 §3.4）
-    expect(libPlugins.map(p => [p.id, p.status]).sort()).toEqual([
-      ['ycide.eui', 'enabled'], ['ycide.krnln', 'enabled'], ['ycide.script', 'enabled'], ['ycide.spec', 'enabled'], ['ycide.webview2', 'enabled'], ['ycide.ycplugin', 'enabled'],
-    ])
+    const libraryNames = readdirSync(join(repoRoot, 'lib'), { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && readdirSync(join(repoRoot, 'lib', entry.name)).some(file => file.endsWith('.ycmd.json')))
+      .map(entry => entry.name)
+    expect(libraryNames).toEqual(expect.arrayContaining(['eui', 'krnln', 'script', 'spec', 'webview2', 'ycplugin', 'iext', 'cncnv']))
+    expect(libPlugins.map(p => [p.id, p.status]).sort()).toEqual(libraryNames.map(name => ['ycide.' + name, 'enabled']).sort())
     expect(service.getManifest('ycide.krnln')?.contributes?.libraries).toEqual([{ name: 'krnln' }])
     expect(service.getState().plugins.find(p => p.id === 'ycide.krnln')?.canDisable).toBe(true)
     await service.setEnabled('ycide.krnln', false)

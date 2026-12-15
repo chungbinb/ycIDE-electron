@@ -1,0 +1,599 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "农历日期框",
+      "englishName": "CnCalendar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "公历日期",
+          "englishName": "Date",
+          "description": "仅年月日部分有效，时间部分将被自动重置为23:59:59。",
+          "type": 1004,
+          "typeName": "日期时间型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历年",
+          "englishName": "Year",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历月",
+          "englishName": "Month",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历日",
+          "englishName": "Day",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否闰月",
+          "englishName": "IsLeapMonth",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "主视图",
+          "englishName": "MainView",
+          "description": "如果以农历为主视图，则选择窗口中的日期显示（包括年月的划分）以农历思维为主，公历为辅；否则以公历为主，农历为辅。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "农历",
+            "公历"
+          ]
+        },
+        {
+          "name": "农历年份",
+          "englishName": "YearText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历月份",
+          "englishName": "MonthText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历日份",
+          "englishName": "DayText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "属相",
+          "englishName": "ShuxiangText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "节气",
+          "englishName": "JieqiText",
+          "description": "空文本表示当天不是节气。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "星期",
+          "englishName": "WeekDay",
+          "description": "1表示星期一，2表示星期二，……，7表示星期日。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历本月天数",
+          "englishName": "MonthDays",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历本年天数",
+          "englishName": "YearDays",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "格式化文本",
+          "englishName": "FormatText",
+          "description": "用于描述要显示的农历日期格式。\r\n其中可以包含以下格式化字符：%Y,%S,%M,%D,%y,%m,%d，其各自代表的意义如下：\r\n    %Y：以干支表示的农历年份，如“甲辰”；\r\n    %S：属相，如“龙”；\r\n    %M：农历月，如“正月”；\r\n    %D：农历日，如“初一”；\r\n    %y：阳历年份，如“2004”；\r\n    %m：阳历月份，如“10”；\r\n    %d：阳历日，如“1”；\r\n如果本属性为空，则默认显示格式为“%Y年(%S)%M%D %y-%m-%d”。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示文本",
+          "englishName": "Text",
+          "description": "显示于窗口组件中的文本。该文本为依据“格式化文本”属性格式化后的日期信息。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "日期被选择",
+          "description": "当用户单击了日期选择窗口中的某个日期时产生本事件。可在事件处理子程序中读取组件的相关属性（公历日期/农历年/农历月/农历日/是否闰月）以获取用户选择的日期。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "日期被悬停",
+          "description": "当用户用鼠标指向日期选择窗口中的某个日期时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "农历年",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历日",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "是否闰月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "选择窗口打开",
+          "description": "当选择窗口打开时产生本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "选择窗口关闭",
+          "description": "当选择窗口关闭时产生本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "日期被改变",
+          "description": "当日期改变时（用户选择了日期/通过属性设置日期/通过方法设置日期）产生本事件。可在事件处理子程序中读取组件的相关属性（公历日期/农历年/农历月/农历日/是否闰月）以获取被改变后的日期。",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "农历月历",
+      "englishName": "CnMonthCalendar",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "公历日期",
+          "englishName": "Date",
+          "description": "仅年月日部分有效，时间部分将被自动重置为23:59:59。",
+          "type": 1004,
+          "typeName": "日期时间型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历年",
+          "englishName": "Year",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历月",
+          "englishName": "Month",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "农历日",
+          "englishName": "Day",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否闰月",
+          "englishName": "IsLeapMonth",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "主视图",
+          "englishName": "MainView",
+          "description": "如果以农历为主视图，则选择窗口中的日期显示（包括年月的划分）以农历思维为主，公历为辅；否则以公历为主，农历为辅。",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "农历",
+            "公历"
+          ]
+        },
+        {
+          "name": "农历年份",
+          "englishName": "YearText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历月份",
+          "englishName": "MonthText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历日份",
+          "englishName": "DayText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "属相",
+          "englishName": "ShuxiangText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "节气",
+          "englishName": "JieqiText",
+          "description": "空文本表示当天不是节气。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "星期",
+          "englishName": "WeekDay",
+          "description": "1表示星期一，2表示星期二，……，7表示星期日。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历本月天数",
+          "englishName": "MonthDays",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "农历本年天数",
+          "englishName": "YearDays",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "格式化文本",
+          "englishName": "FormatText",
+          "description": "用于描述要“日期文本”属性的农历日期格式。\r\n其中可以包含以下格式化字符：%Y,%S,%M,%D,%y,%m,%d，其各自代表的意义如下：\r\n    %Y：以干支表示的农历年份，如“甲辰”；\r\n    %S：属相，如“龙”；\r\n    %M：农历月，如“正月”；\r\n    %D：农历日，如“初一”；\r\n    %y：阳历年份，如“2004”；\r\n    %m：阳历月份，如“10”；\r\n    %d：阳历日，如“1”；\r\n如果本属性为空，则默认显示格式为“%Y年(%S)%M%D %y-%m-%d”。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "日期文本",
+          "englishName": "Text",
+          "description": "该文本为依据“格式化文本”属性格式化后的日期信息。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "是否显示表头",
+          "englishName": "IsShowHeader",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "日期被选择",
+          "description": "当用户单击了日期选择窗口中的某个日期时产生本事件。可在事件处理子程序中读取组件的相关属性（公历日期/农历年/农历月/农历日/是否闰月）以获取用户选择的日期。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "日期被悬停",
+          "description": "当用户用鼠标指向日期选择窗口中的某个日期时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "农历年",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历日",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "是否闰月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "日期被改变",
+          "description": "当日期改变时（用户选择了日期/通过属性设置日期/通过方法设置日期）产生本事件。可在事件处理子程序中读取组件的相关属性（公历日期/农历年/农历月/农历日/是否闰月）以获取被改变后的日期。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "日期被右击",
+          "description": "当鼠标右键单击当月日期时产生本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "农历年",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "农历日",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "是否闰月",
+              "description": "",
+              "isByRef": false,
+              "dataType": "逻辑型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

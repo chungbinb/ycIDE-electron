@@ -1,0 +1,46 @@
+{
+  "guid": "1F356293DD5846469639B8145EBEC9FE",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了Windows局域网(Windows Networking)操作的支持",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "局域网操作",
+      "englishName": "WNet",
+      "description": "该组件实现对Windows局域网(Windows Netwroking)相关操作的封装",
+      "isWindowUnit": false
+    },
+    {
+      "name": "资源类型",
+      "englishName": "ResType",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "全部",
+          "englishName": "Any",
+          "description": "共享文件夹和共享打印机",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "共享文件夹",
+          "englishName": "SharedFolder",
+          "description": "共享文件夹类型",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "共享打印机",
+          "englishName": "SharedPrinter",
+          "description": "共享打印机类型",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    }
+  ]
+}

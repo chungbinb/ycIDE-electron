@@ -1,0 +1,537 @@
+{
+  "contractVersion": "1.0",
+  "library": "ethread",
+  "libraryDisplayName": "多线程支持库Ex（仅接口）",
+  "libraryVersion": "3.0.3",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "ethread.CreateThread",
+      "commandIndex": 0,
+      "displayName": "启动线程",
+      "summary": "创建并启动一条线程，可重复使用以创建多条线程，成功返回真，失败返回假",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "欲执行的子程序",
+          "type": "通用型",
+          "description": "本参数提供创建线程时欲启动的子程序，根据是否需要传递参数数据，该子程序必须没有或具有一个整数型参数，否则将出错",
+          "optional": false
+        },
+        {
+          "name": "参数数据",
+          "type": "整数型",
+          "description": "本参数提供线程被启动时传递到欲启动子程序的整数数据。如果本参数未被省略，此时被启动子程序必须接收一个整数型参数，否则将出错",
+          "optional": true
+        },
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "如果提供了本参数，将向参数变量写入线程句柄（Windows下为HANDLE，Linux下为pthread_t），请在适当的时机关闭该句柄。如果不提供本参数接收线程句柄，内部将自动处理线程句柄。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.CreateCriticalSection",
+      "commandIndex": 1,
+      "displayName": "创建进入许可证",
+      "summary": "创建并返回一个进入许可证数值，此许可证值用作进入程序中的指定许可代码区，以避免多线程冲突。成功返回非零整数值，失败返回0。所创建的许可证在不再使用后，必须使用“删除进入许可证”命令将其删除",
+      "category": "多线程控制",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.DeleteCriticalSection",
+      "commandIndex": 2,
+      "displayName": "删除进入许可证",
+      "summary": "删除由“创建进入许可证”命令所创建返回的进入许可证。成功返回真，失败返回假",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "进入许可证",
+          "type": "整数型",
+          "description": "本参数应提供由“创建进入许可证”命令所创建并返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.EnterCriticalSection",
+      "commandIndex": 3,
+      "displayName": "进入许可区",
+      "summary": "根据已经创建的许可证进入指定许可代码区，在此线程未退出之前，其它线程如要通过同一个进入许可证进入该许可代码区则必须先等待此线程退出许可代码区，从而保证了指定许可代码区在任何时候都只能有一条线程进入并执行",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "进入许可证",
+          "type": "整数型",
+          "description": "本参数应提供由“创建进入许可证”命令所创建并返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ethread.LeaveCriticalSection",
+      "commandIndex": 4,
+      "displayName": "退出许可区",
+      "summary": "指示当前线程将退出许可代码区，并允许其它使用同一进入许可证的线程进入此许可代码区",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "进入许可证",
+          "type": "整数型",
+          "description": "本参数应提供由“创建进入许可证”命令所创建并返回的数值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ethread.WaitThread",
+      "commandIndex": 5,
+      "displayName": "等待线程",
+      "summary": "等待，直到指定线程结束或等待超时才返回。返回真表示等待成功。注意，在Linux下暂不支持超时等待。",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过“启动线程”的第三个参数获取线程句柄。",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "指定等待时间，单位为毫秒。如果为0或负数，或被省略，表示不限定等待时间。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.TerminateThread",
+      "commandIndex": 6,
+      "displayName": "强制结束线程",
+      "summary": "返回真表示执行成功。",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过“启动线程”的第三个参数获取线程句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.CloseThreadHandle",
+      "commandIndex": 7,
+      "displayName": "关闭线程句柄",
+      "summary": "返回真表示已成功关闭线程句柄。在Linux下，如果线程已经结束，本命令可能返回假。",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过“启动线程”的第三个参数获取线程句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPoolConsturct",
+      "commandIndex": 8,
+      "displayName": "线程池构造函数",
+      "summary": "线程池构造函数",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ethread.ThreadPoolCopy",
+      "commandIndex": 9,
+      "displayName": "线程池复制构造函数",
+      "summary": "线程池复制构造函数",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ethread.ThreadPoolFree",
+      "commandIndex": 10,
+      "displayName": "线程池析构函数",
+      "summary": "线程池析构函数",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "ethread.ThreadPool_Init",
+      "commandIndex": 11,
+      "displayName": "初始化",
+      "summary": "初始化线程池, 返回是否初始化成功\r\n设计理念是: 你有一次使用到了这么多条线程, 那就会使用到第二次, 所以不会自动释放空闲的线程",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [
+        {
+          "name": "最小线程数",
+          "type": "整数型",
+          "description": "线程池最小线程数, 小于等于0则默认为5, 创建的时候就分配的线程数",
+          "optional": true
+        },
+        {
+          "name": "最大线程数",
+          "type": "整数型",
+          "description": "线程池最大线程数, 小于等于0则默认为10, 最大32767条线程, 一般用不到这么多线程, 如果用到这么多线程, 那应该考虑优化程序了",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_AddTask",
+      "commandIndex": 12,
+      "displayName": "添加任务",
+      "summary": "添加线程任务, 回调函数有多少个参数就填写多少个参数, 返回是否添加成功",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [
+        {
+          "name": "欲执行的子程序",
+          "type": "通用型",
+          "description": "本参数提供创建线程时欲启动的子程序, 只支持传递整数型的子程序地址或者子程序指针类型, 其他类型直接调用失败",
+          "optional": false
+        },
+        {
+          "name": "线程参数",
+          "type": "通用型",
+          "description": "传递到线程里的参数, 支持11个易语言的基础数据类型, 遇到空参数或者不是基础数据类型则视为结束传参",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_Destroy",
+      "commandIndex": 13,
+      "displayName": "销毁",
+      "summary": "销毁线程池, 根据传递的参数决定如何销毁, 默认是等待所有任务结束",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [
+        {
+          "name": "销毁模式",
+          "type": "整数型",
+          "description": "1=让任务线程自生自灭, 2=挂起所有任务, 永远不唤醒, 其他=等待任务结束",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_GetVacant",
+      "commandIndex": 14,
+      "displayName": "取空闲线程数",
+      "summary": "取当前空闲的线程数",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_GetExecuteCount",
+      "commandIndex": 15,
+      "displayName": "取执行线程数",
+      "summary": "取当前执行的线程数",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_GetQueueCount",
+      "commandIndex": 16,
+      "displayName": "取队列任务数",
+      "summary": "取等待执行的任务数量, 添加到队列里还没被执行的任务",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_size",
+      "commandIndex": 17,
+      "displayName": "取线程池容量",
+      "summary": "取当前线程池创建的线程数量",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_MaxSize",
+      "commandIndex": 18,
+      "displayName": "取线程池最大容量",
+      "summary": "取当前线程池创建时填写的最大线程数量",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_IsVacant",
+      "commandIndex": 19,
+      "displayName": "是否空闲",
+      "summary": "取当前线程池是否空闲",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_GetState",
+      "commandIndex": 20,
+      "displayName": "取状态",
+      "summary": "取当前线程池状态, 0=就绪, 1=正在工作, 2=正在创建, 3=正在销毁",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.CreateThreadEx",
+      "commandIndex": 21,
+      "displayName": "启动线程Ex",
+      "summary": "创建并启动一条线程, 可重复使用以创建多条线程, 成功返回线程ID, 失败返回0",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "欲执行的子程序",
+          "type": "通用型",
+          "description": "本参数提供创建线程时欲启动的子程序, 只支持传递整数型的子程序地址或者子程序指针类型, 其他类型直接调用失败",
+          "optional": false
+        },
+        {
+          "name": "创建标志",
+          "type": "整数型",
+          "description": "请参考 #启动线程_ 开头常量, 默认为 #启动线程_默认, 多个标志请使用 位或(值1, 值2, 值3, ...)",
+          "optional": true
+        },
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "如果提供了本参数，将向参数变量写入线程句柄（Windows下为HANDLE，Linux下为pthread_t），请在适当的时机关闭该句柄。如果不提供本参数接收线程句柄，内部将自动处理线程句柄。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "线程参数",
+          "type": "通用型",
+          "description": "传递到线程里的参数, 支持11个易语言的基础数据类型, 遇到空参数或者不是基础数据类型则视为结束传参",
+          "optional": true,
+          "repeatable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.WaitThreadEx",
+      "commandIndex": 22,
+      "displayName": "等待线程Ex",
+      "summary": "等待线程, 直到线程结束或者超时才返回, 返回等待的值\r\n        返回0表示线程执行完毕\r\n        返回258则表示等待超时, 线程还在运行中\r\n        返回-1表示调用失败",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过\"启动线程\" 或者 \"启动线程Ex\" 或者 \"打开线程\" 获得的线程句柄",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "指定等待时间, 单位为毫秒, 如果为负数, 表示不限定等待时间, 如果为0则立马返回, 默认为0",
+          "optional": true
+        },
+        {
+          "name": "处理事件",
+          "type": "逻辑型",
+          "description": "是否处理窗口的消息事件, 如果是窗口线程调用, 可以设置为真, 这样窗口就不会卡死, 默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.SuspendThread",
+      "commandIndex": 23,
+      "displayName": "挂起线程",
+      "summary": "将指定线程的执行挂起,注意，同一个线程可以被挂起多次，如果挂起多次，就要恢复多次",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过\"启动线程\" 或者 \"启动线程Ex\" 或者 \"打开线程\" 获得的线程句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.ResumeThread",
+      "commandIndex": 24,
+      "displayName": "唤醒线程",
+      "summary": "唤醒挂起线程",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程句柄",
+          "type": "整数型",
+          "description": "可通过\"启动线程\" 或者 \"启动线程Ex\" 或者 \"打开线程\" 获得的线程句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.OpenThread",
+      "commandIndex": 25,
+      "displayName": "打开线程",
+      "summary": "打开一个线程, 返回打开的线程句柄, 不使用这个句柄时需要调用\"关闭线程句柄\"释放这个句柄",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程ID",
+          "type": "整数型",
+          "description": "启动线程Ex/创建线程消息循环 返回的值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.CreateThreadMsgLoop",
+      "commandIndex": 26,
+      "displayName": "创建线程消息循环",
+      "summary": "创建一个线程消息循环, 返回线程ID, 可以通过线程ID向这个消息循环投递消息\r\n        本命令创建的消息循环遇到 WM_QUIT(18) 消息时就会退出消息循环",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "消息回调",
+          "type": "子程序指针",
+          "description": "接收线程消息回调的函数, 整数型 线程消息回调(整数型 消息值, 整数型 参数1, 整数型 参数2), 返回值保留给后续版本升级使用",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.QuitThreadMsgLoop",
+      "commandIndex": 27,
+      "displayName": "退出线程消息循环",
+      "summary": "退出线程消息循环, 只能退出由 \"创建线程消息循环\" 创建的消息循环\r\n        调用本命令是给消息循环的线程投递一条 WM_QUIT(18) 的消息\r\n        \"创建线程消息循环\" 创建的消息循环遇到 WM_QUIT(18) 消息时就会退出消息循环",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程ID",
+          "type": "整数型",
+          "description": "创建线程消息循环 返回的值",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ethread.PostThreadMsg",
+      "commandIndex": 28,
+      "displayName": "投递线程消息",
+      "summary": "向有消息循环的线程投递一条消息, 成功返回真, 失败返回假, 返回假时可以调用 GetLastError 获取错误码\r\n        如果投递 WM_QUIT(18) 消息, 则 \"创建线程消息循环\" 创建的消息循环会退出循环\r\n    【注意】如果向其他进程投递线程消息则会有权限的问题, 如果返回假, 并且 GetLastError() 返回5, 那就是当前进程的权限不支持投递消息到目标进程",
+      "category": "多线程控制",
+      "params": [
+        {
+          "name": "线程ID",
+          "type": "整数型",
+          "description": "创建线程消息循环 返回的值",
+          "optional": false
+        },
+        {
+          "name": "消息值",
+          "type": "整数型",
+          "description": "消息值的限制请查看MSDN, 大于65535的消息会投递失败",
+          "optional": false
+        },
+        {
+          "name": "参数1",
+          "type": "整数型",
+          "description": "投递到消息队列里的参数1",
+          "optional": true
+        },
+        {
+          "name": "参数2",
+          "type": "整数型",
+          "description": "投递到消息队列里的参数2",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_Suspend",
+      "commandIndex": 29,
+      "displayName": "挂起任务",
+      "summary": "挂起线程池所有任务线程",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_Resume",
+      "commandIndex": 30,
+      "displayName": "唤醒任务",
+      "summary": "唤醒线程池所有任务线程",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "ethread.ThreadPool_GetInfo",
+      "commandIndex": 31,
+      "displayName": "取信息",
+      "summary": "获取线程池基础信息",
+      "category": "线程池",
+      "ownerTypeName": "线程池",
+      "params": [
+        {
+          "name": "接收信息变量",
+          "type": "线程池信息",
+          "description": "接收线程池信息的结构变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

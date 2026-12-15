@@ -1,0 +1,299 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "网截",
+      "englishName": "NetIntercept",
+      "description": "该类型用来拦截WinSock2的socket/closesocket/bind/listen/accept/connect/send/send/recv/recvfrom函数",
+      "properties": [],
+      "events": [
+        {
+          "name": "调创建套接字",
+          "description": "当Windows系统中WinSock使用程序调用socket函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截；除此之外返回其他任何值，都按默认调用处理",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "地址族",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"socket\"函数 \"af\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "格式",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"socket\"函数 \"type\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "协议",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"socket\"函数 \"protocol\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "调关闭套接字",
+          "description": "当Windows系统中WinSock使用程序调用CloseSocket函数时触发此事件，您可以在本事件中读取此次被调用函数的参数。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "调绑定",
+          "description": "当Windows系统中WinSock使用程序调用bind函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网址",
+              "description": "要绑定的IP、端口等其他信息",
+              "isByRef": true,
+              "dataType": "网址信息"
+            }
+          ]
+        },
+        {
+          "name": "调侦听",
+          "description": "当Windows系统中WinSock使用程序调用listen函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "等待队列长度",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"listen\"函数 \"backlog\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "调连接",
+          "description": "当Windows系统中WinSock使用程序调用connect函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网址",
+              "description": "要连接的IP、端口等其他信息",
+              "isByRef": true,
+              "dataType": "网址信息"
+            }
+          ]
+        },
+        {
+          "name": "调许可连接",
+          "description": "当Windows系统中WinSock使用程序调用accept函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket，注意关闭的是默认调用此accept返回的SOCKET句柄)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网址",
+              "description": "要准许连接的IP、端口等其他信息",
+              "isByRef": true,
+              "dataType": "网址信息"
+            }
+          ]
+        },
+        {
+          "name": "调发送",
+          "description": "当Windows系统中WinSock使用程序调用send函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网络数据",
+              "description": "要发送的网络数据",
+              "isByRef": true,
+              "dataType": "网络数据"
+            },
+            {
+              "name": "调用方式",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"send\"函数 \"flags\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "调定向发送",
+          "description": "当Windows系统中WinSock使用程序调用sendto函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网络数据",
+              "description": "要发送的网络数据",
+              "isByRef": true,
+              "dataType": "网络数据"
+            },
+            {
+              "name": "调用方式",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"sendto\"函数 \"flags\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网址",
+              "description": "数据发送目的地IP、端口等其他信息",
+              "isByRef": true,
+              "dataType": "网址信息"
+            }
+          ]
+        },
+        {
+          "name": "调接收",
+          "description": "当Windows系统中WinSock使用程序调用recv函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网络数据",
+              "description": "接收的网络数据",
+              "isByRef": true,
+              "dataType": "网络数据"
+            },
+            {
+              "name": "调用方式",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"recv\"函数 \"flags\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "调定向接收",
+          "description": "当Windows系统中WinSock使用程序调用recvfrom函数时触发此事件，您可以在本事件中读取或更改此次被调用函数的参数。如不更改任何参数并保持处理默认调用，返回0、#拦截操作.默认调用；如要处理本次调用为无效，返回1、#拦截操作.无效调用；如要更改本次调用的任何参数，返回2、#拦截操作.更改调用；如要关闭连接(closesocket)，返回3、#拦截操作.关闭拦截",
+          "returnType": "整数型",
+          "args": [
+            {
+              "name": "调用者信息",
+              "description": "调用者的进程及当前使用线程的相关信息",
+              "isByRef": true,
+              "dataType": "调用者信息"
+            },
+            {
+              "name": "套接字句柄",
+              "description": "WinSock的SOCKET句柄",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网络数据",
+              "description": "接收的网络数据",
+              "isByRef": true,
+              "dataType": "网络数据"
+            },
+            {
+              "name": "调用方式",
+              "description": "该参数使用方法请参见WinSock2文档(建议参考MSDN)中关于\"recvfrom\"函数 \"flags\"参数的使用方法",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "网址",
+              "description": "数据来源的IP、端口等其他信息",
+              "isByRef": true,
+              "dataType": "网址信息"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

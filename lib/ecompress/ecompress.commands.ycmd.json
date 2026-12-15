@@ -1,0 +1,120 @@
+{
+  "contractVersion": "1.0",
+  "library": "ecompress",
+  "libraryDisplayName": "压缩解压支持库",
+  "libraryVersion": "2.1.0",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "ecompress.FolderToZip",
+      "commandIndex": 0,
+      "displayName": "压缩",
+      "summary": "将任意一个文件或者文件夹压缩到ZIP文件。返回1为成功，0为失败，-1为参数错误",
+      "category": "ZIP压缩",
+      "ownerTypeName": "ZIP压缩",
+      "params": [
+        {
+          "name": "源文件夹或文件名",
+          "type": "文本型",
+          "description": "本参数指定欲压缩文件夹或文件的名称，如果不存在将出错",
+          "optional": false
+        },
+        {
+          "name": "ZIP文件名",
+          "type": "文本型",
+          "description": "本参数指定要压缩到的ZIP文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecompress.BinToZip",
+      "commandIndex": 1,
+      "displayName": "字节集压缩",
+      "summary": "将字节集压缩到ZIP文件。返回1为成功，0为失败，-1为参数错误",
+      "category": "ZIP压缩",
+      "ownerTypeName": "ZIP压缩",
+      "params": [
+        {
+          "name": "字节集",
+          "type": "字节集",
+          "description": "本参数提供需要压缩的数据",
+          "optional": false
+        },
+        {
+          "name": "ZIP文件名",
+          "type": "文本型",
+          "description": "本参数指定要压缩到的ZIP文件名",
+          "optional": false
+        },
+        {
+          "name": "压缩包内文件名",
+          "type": "文本型",
+          "description": "本参数提供被压缩数据在 ZIP 压缩包文件内的记录文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecompress.ZipToFolder",
+      "commandIndex": 2,
+      "displayName": "解压",
+      "summary": "将ZIP文件解压缩到一个文件夹中。返回1为成功，0为失败，-1为参数错误",
+      "category": "ZIP压缩",
+      "ownerTypeName": "ZIP压缩",
+      "params": [
+        {
+          "name": "ZIP文件名",
+          "type": "文本型",
+          "description": "本参数提供欲解压缩的ZIP文件名，如果该文件不存在将出错",
+          "optional": false
+        },
+        {
+          "name": "文件夹名",
+          "type": "文本型",
+          "description": "本参数提供欲将ZIP压缩包内文件解压缩到的文件夹名称",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "ecompress.GetZipText",
+      "commandIndex": 3,
+      "displayName": "取进度提示",
+      "summary": "返回当前文件和进度。操作结束后返回完成、已取消或具体的错误信息。",
+      "category": "ZIP压缩",
+      "ownerTypeName": "ZIP压缩",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "ecompress.SetUTF8Zip",
+      "commandIndex": 4,
+      "displayName": "置压缩解压UTF8字符集",
+      "summary": "为后续 ZIP 操作设置文件名编码。默认使用 GBK。读取时优先尊重 ZIP 内的 UTF-8 标志。",
+      "category": "全局设置",
+      "params": [
+        {
+          "name": "是否采用UTF8格式",
+          "type": "逻辑型",
+          "description": "本参数指定在进行压缩解压操作时,所采用的文本字符集是否为UTF8格式.",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

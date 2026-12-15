@@ -1,0 +1,748 @@
+{
+  "contractVersion": "1.0",
+  "library": "iext5",
+  "libraryDisplayName": "扩展界面支持库五（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "iext5.QuanJuMingLingYi",
+      "commandIndex": 0,
+      "displayName": "全局命令一",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "参数一",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext5.command_1",
+      "commandIndex": 1,
+      "displayName": "无法识别的名字_1",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_2",
+      "commandIndex": 2,
+      "displayName": "无法识别的名字_2",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_3",
+      "commandIndex": 3,
+      "displayName": "无法识别的名字_3",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_4",
+      "commandIndex": 4,
+      "displayName": "无法识别的名字_4",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_5",
+      "commandIndex": 5,
+      "displayName": "无法识别的名字_5",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_6",
+      "commandIndex": 6,
+      "displayName": "无法识别的名字_6",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_7",
+      "commandIndex": 7,
+      "displayName": "无法识别的名字_7",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_8",
+      "commandIndex": 8,
+      "displayName": "无法识别的名字_8",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_9",
+      "commandIndex": 9,
+      "displayName": "无法识别的名字_9",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_10",
+      "commandIndex": 10,
+      "displayName": "无法识别的名字_10",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_11",
+      "commandIndex": 11,
+      "displayName": "无法识别的名字_11",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_12",
+      "commandIndex": 12,
+      "displayName": "无法识别的名字_12",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_13",
+      "commandIndex": 13,
+      "displayName": "无法识别的名字_13",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_14",
+      "commandIndex": 14,
+      "displayName": "无法识别的名字_14",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_15",
+      "commandIndex": 15,
+      "displayName": "无法识别的名字_15",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_16",
+      "commandIndex": 16,
+      "displayName": "无法识别的名字_16",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_17",
+      "commandIndex": 17,
+      "displayName": "无法识别的名字_17",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_18",
+      "commandIndex": 18,
+      "displayName": "无法识别的名字_18",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_19",
+      "commandIndex": 19,
+      "displayName": "无法识别的名字_19",
+      "summary": "",
+      "category": "其他",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.AssociateWindow",
+      "commandIndex": 20,
+      "displayName": "关联组件",
+      "summary": "为指定组件添加提示信息。调用本方法后，当鼠标移动到组件客户区域（或热点区域）时，提示框将自动弹出。本方法的后四个参数为可选参数，用于指定热点区域，如果提供这四个参数，则只有鼠标移动到该区域之上时，提示框才会弹出。\r\n    注意：按钮控件的“图片”属性变化后，会导致按钮的窗口句柄改变，从而导致气球提示框先前记录的按钮窗口句柄失效，进而导致提示框不能正确弹出。要解决此问题，必须在修改按钮“图片”属性后再次调用“关联组件()”方法。其它控件如有可能导致自身窗口句柄改变，也应类似处理。",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "params": [
+        {
+          "name": "窗口组件",
+          "type": "通用型",
+          "description": "目前已知不支持“分组框”组件。",
+          "optional": false
+        },
+        {
+          "name": "提示文本",
+          "type": "文本型",
+          "description": "可以使用经过简化后的HTML语言，如“简单HTML演示：<font color=red>红色</font><b>加粗</b><i>倾斜</i>，超链接：<a href=www.dywt.com.cn>易语言网站</a>。”更详细内容，请参考易语言“工具”菜单中的“扩展界面支持库五: 关于简单超文本(HTML)的说明文档。”",
+          "optional": false
+        },
+        {
+          "name": "图标索引",
+          "type": "整数型",
+          "description": "指定图标在“图标图片组”属性中的索引，-1表示不使用图标。如果指定了图标，该图标将显示于提示文本的左边。",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "热点区域横坐标",
+          "type": "整数型",
+          "description": "相对第一个参数“窗口组件”客户区左上角而言，单位为象素。",
+          "optional": true
+        },
+        {
+          "name": "热点区域纵坐标",
+          "type": "整数型",
+          "description": "相对第一个参数“窗口组件”客户区左上角而言，单位为象素。",
+          "optional": true
+        },
+        {
+          "name": "热点区域宽度",
+          "type": "整数型",
+          "description": "单位为象素",
+          "optional": true
+        },
+        {
+          "name": "热点区域高度",
+          "type": "整数型",
+          "description": "单位为象素",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext5.AssociateToolBar",
+      "commandIndex": 21,
+      "displayName": "关联工具条",
+      "summary": "将信息提示框关联到“工具条”控件上，当鼠标移动到工具条按钮方上时，信息框会自动弹出。信息框中的提示文本将自动使用在“工具条”控件的“工具条按钮”属性中设置的“动态提示”文本。",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "params": [
+        {
+          "name": "工具条",
+          "type": "通用型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext5.command_22",
+      "commandIndex": 22,
+      "displayName": "无法识别的名字_22",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_23",
+      "commandIndex": 23,
+      "displayName": "无法识别的名字_23",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.AssociateWindows",
+      "commandIndex": 24,
+      "displayName": "批量关联组件",
+      "summary": "将多个窗口组件关联到气球提示框控件上。当被关联的窗口组件需要弹出提示窗口之前，会触发“提示框即将弹出”事件，用户可在此事件中指定提示文本（如果不指定提示文本，提示框不会弹出）。本方法主要用于需要动态指定提示文本的情形。",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "params": [
+        {
+          "name": "窗口组件",
+          "type": "通用型",
+          "description": "目前已知不支持“分组框”组件。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext5.command_25",
+      "commandIndex": 25,
+      "displayName": "无法识别的名字_25",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.ShowTooltip",
+      "commandIndex": 26,
+      "displayName": "弹出提示框",
+      "summary": "在屏幕指定位置显示信息提示框。",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "params": [
+        {
+          "name": "横向坐标",
+          "type": "整数型",
+          "description": "相对屏幕左上角而言，单位为象素。",
+          "optional": false
+        },
+        {
+          "name": "纵向坐标",
+          "type": "整数型",
+          "description": "相对屏幕左上角而言，单位为象素。",
+          "optional": false
+        },
+        {
+          "name": "提示文本",
+          "type": "文本型",
+          "description": "可以使用经过简化后的HTML语言，如“简单HTML演示：<font color=red>红色</font><b>加粗</b><i>倾斜</i>，超链接：<a href=www.dywt.com.cn>易语言网站</a>。”更详细内容，请参考易语言“工具”菜单中的“扩展界面支持库五: 关于简单超文本(HTML)的说明文档。”",
+          "optional": false
+        },
+        {
+          "name": "图标索引",
+          "type": "整数型",
+          "description": "指定图标在“图标图片组”属性中的索引，-1表示不使用图标。如果指定了图标，该图标将显示于提示文本的左边。",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "自动关闭",
+          "type": "逻辑型",
+          "description": "如果为“真”，则提示框在一段时间（由“自动停留时间”属性决定）后自动关闭；如果为“假”，则只有用户点击鼠标或按下键盘任意键后才关闭。如果本参数被省略，默认为“假”。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "iext5.command_27",
+      "commandIndex": 27,
+      "displayName": "无法识别的名字_27",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_28",
+      "commandIndex": 28,
+      "displayName": "无法识别的名字_28",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_29",
+      "commandIndex": 29,
+      "displayName": "无法识别的名字_29",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_30",
+      "commandIndex": 30,
+      "displayName": "无法识别的名字_30",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_31",
+      "commandIndex": 31,
+      "displayName": "无法识别的名字_31",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_32",
+      "commandIndex": 32,
+      "displayName": "无法识别的名字_32",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_33",
+      "commandIndex": 33,
+      "displayName": "无法识别的名字_33",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_34",
+      "commandIndex": 34,
+      "displayName": "无法识别的名字_34",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_35",
+      "commandIndex": 35,
+      "displayName": "无法识别的名字_35",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_36",
+      "commandIndex": 36,
+      "displayName": "无法识别的名字_36",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_37",
+      "commandIndex": 37,
+      "displayName": "无法识别的名字_37",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_38",
+      "commandIndex": 38,
+      "displayName": "无法识别的名字_38",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_39",
+      "commandIndex": 39,
+      "displayName": "无法识别的名字_39",
+      "summary": "",
+      "category": "气球提示框",
+      "ownerTypeName": "气球提示框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_40",
+      "commandIndex": 40,
+      "displayName": "无法识别的名字_40",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_41",
+      "commandIndex": 41,
+      "displayName": "无法识别的名字_41",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_42",
+      "commandIndex": 42,
+      "displayName": "无法识别的名字_42",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_43",
+      "commandIndex": 43,
+      "displayName": "无法识别的名字_43",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_44",
+      "commandIndex": 44,
+      "displayName": "无法识别的名字_44",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_45",
+      "commandIndex": 45,
+      "displayName": "无法识别的名字_45",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_46",
+      "commandIndex": 46,
+      "displayName": "无法识别的名字_46",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_47",
+      "commandIndex": 47,
+      "displayName": "无法识别的名字_47",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_48",
+      "commandIndex": 48,
+      "displayName": "无法识别的名字_48",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_49",
+      "commandIndex": 49,
+      "displayName": "无法识别的名字_49",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_50",
+      "commandIndex": 50,
+      "displayName": "无法识别的名字_50",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_51",
+      "commandIndex": 51,
+      "displayName": "无法识别的名字_51",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_52",
+      "commandIndex": 52,
+      "displayName": "无法识别的名字_52",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_53",
+      "commandIndex": 53,
+      "displayName": "无法识别的名字_53",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_54",
+      "commandIndex": 54,
+      "displayName": "无法识别的名字_54",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_55",
+      "commandIndex": 55,
+      "displayName": "无法识别的名字_55",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_56",
+      "commandIndex": 56,
+      "displayName": "无法识别的名字_56",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_57",
+      "commandIndex": 57,
+      "displayName": "无法识别的名字_57",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_58",
+      "commandIndex": 58,
+      "displayName": "无法识别的名字_58",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "iext5.command_59",
+      "commandIndex": 59,
+      "displayName": "无法识别的名字_59",
+      "summary": "",
+      "category": "简单超文本框",
+      "ownerTypeName": "简单超文本框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

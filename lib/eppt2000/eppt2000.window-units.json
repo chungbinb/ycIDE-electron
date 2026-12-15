@@ -1,0 +1,1194 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "PPT程序",
+      "englishName": "PPTApp",
+      "description": "本对象用来创建并操作PowerPoint程序",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "左",
+          "englishName": "LeftPos",
+          "description": "PPT程序窗口的左坐标",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶",
+          "englishName": "TopPos",
+          "description": "PPT程序窗口的顶坐标",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽",
+          "englishName": "WidthSize",
+          "description": "PPT程序窗口的宽度",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高",
+          "englishName": "HeightSize",
+          "description": "PPT程序窗口的高度",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Title",
+          "description": "PPT程序窗口的标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "位置",
+          "englishName": "WindowState",
+          "description": "窗口的位置状态，为以下常量之一：1、#正常；2、#最小化；3、#最大化",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示",
+          "englishName": "Display",
+          "description": "PPT程序窗口是否可见",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "版本",
+          "englishName": "Version",
+          "description": "PPT程序的版本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示比例",
+          "englishName": "Zoom",
+          "description": "显示对象大小的变化范围，100表示100%,50表示50%",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否已创建",
+          "englishName": "IsCreated",
+          "description": "判断PPT程序是否已创建",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "新文稿",
+          "description": "在新建一个演示文稿后随即发生",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "文稿被关闭",
+          "description": "一旦关闭任意打开的演示文稿即发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "新建幻灯片",
+          "description": "当在任意打开的演示文稿中新建幻灯片时将发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "幻灯片对象",
+              "description": "PowerPoint提供的Slide对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "文稿被打开",
+          "description": "打开已有演示文稿时即发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "文稿被打印",
+          "description": "打印演示文稿前发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "文稿被保存",
+          "description": "保存任意打开的演示文稿前将发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "开始放映",
+          "description": "当启动一个幻灯片放映时将发生此事件。Microsoft PowerPoint 会创建幻灯片放映窗口并将其传递给此事件。如果从某个幻灯片放映切换到另一个幻灯片放映，那么此时第二个幻灯片放映再次显示时，该事件将不会发生",
+          "returnType": "",
+          "args": [
+            {
+              "name": "播放窗对象",
+              "description": "PowerPoint提供的SlideShowWindow对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "结束放映",
+          "description": "在幻灯片放映结束后发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "动画执行前",
+          "description": "一旦鼠标单击或定时动画启动即发生此事件，但此事件在动画对象可见前发生",
+          "returnType": "",
+          "args": [
+            {
+              "name": "播放窗对象",
+              "description": "PowerPoint提供的SlideShowWindow对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "下一幻灯片",
+          "description": "一旦切换到下一张幻灯片即发生此事件。对于第一张幻灯片，此事件会在 SlideShowBegin 事件之后发生",
+          "returnType": "",
+          "args": [
+            {
+              "name": "播放窗对象",
+              "description": "PowerPoint提供的SlideShowWindow对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "窗口被激活",
+          "description": "当激活某个应用程序窗口或任意文档窗口时发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "文档窗对象",
+              "description": "PowerPoint提供的DocumentWindow对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "双击前",
+          "description": "当双击下表列出的视图中的项目时发生此事件，形状/幻灯片/幻灯片图像",
+          "returnType": "",
+          "args": [
+            {
+              "name": "选择区对象",
+              "description": "PowerPoint提供的Selection对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "取消",
+              "description": "当此事件发生时，为\"假\"。如果事件过程将此参数设置为\"真\"，则当此过程完成后，默认的双击动作将不会执行",
+              "isByRef": true,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "右键单击前",
+          "description": "当用鼠标右键单击某个形状、幻灯片、备注页或某些文本时将发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "选择区对象",
+              "description": "PowerPoint提供的Selection对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "取消",
+              "description": "当此事件发生时，为\"假\"。如果事件过程将此参数设置为\"真\"，则当此过程完成后，默认的右键单击动作将不会执行",
+              "isByRef": true,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "窗口取消激活",
+          "description": "当应用程序窗口或任意文档窗口变为非激活状态时发生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "文稿对象",
+              "description": "PowerPoint提供的Presentation对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "文档窗对象",
+              "description": "PowerPoint提供的DocumentWindow对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "选择区被改变",
+          "description": "当活动文档窗口中选定的文本、形状或幻灯片发生变化时（无论通过用户界面或通过代码），此事件将发生",
+          "returnType": "",
+          "args": [
+            {
+              "name": "选择区对象",
+              "description": "PowerPoint提供的Selection对象，与3.7版的对象兼容，可组合操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PPT文稿",
+      "englishName": "PPTPresentations",
+      "description": "本对象用来操作PowerPoint常用对象：Presentations、Presentation、Slides、Slide、Shapes、Shape",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片数量",
+          "englishName": "SlideCount",
+          "description": "当前文稿(Presentation)中幻灯片的数量",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片索引",
+          "englishName": "SlideIndex",
+          "description": "当前指向的幻灯片的索引",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏幻灯片",
+          "englishName": "SlideHidden",
+          "description": "当前\"幻灯片索引\"所指向的幻灯片是否隐藏",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片版式",
+          "englishName": "Layout",
+          "description": "当前\"幻灯片索引\"所指向的幻灯片的幻灯片版式，使用枚举常量\"幻灯版式\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图形索引",
+          "englishName": "ShapeIndex",
+          "description": "当前指向的图形(Shape)的索引。该方法为运行时只写属性，读取的值无意义。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "黑白视图",
+          "englishName": "BWView",
+          "description": "文档窗口是否为为黑白显示模式",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "视图类型",
+          "englishName": "ViewType",
+          "description": "使用枚举常量\"视图类型\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对齐方式",
+          "englishName": "Alignment",
+          "description": "文字的对齐方式,使用枚举常量\"PPT对齐方式\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "基准线对齐方式",
+          "englishName": "BaseLineAlignment",
+          "description": "文字基准线对齐方式，使用枚举常量\"基准线对齐\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "侧面压缩",
+          "englishName": "AutoRotateNumbers",
+          "description": "字体是否侧面压缩",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "基准线偏移",
+          "englishName": "BaselineOffset",
+          "description": "指定的上标或下标字符的基准线偏移。可为 -1 到 1 之间的浮点数。-1 代表 - 100 % 的偏移，1 代表 100 %的偏移",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体加粗",
+          "englishName": "FontBold",
+          "description": "字体是否加粗",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体颜色",
+          "englishName": "FontColor",
+          "description": "字体的RGB颜色",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体可否嵌入",
+          "englishName": "Embeddable",
+          "description": "字体是否可以嵌入到演示文稿中",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "字体已嵌入",
+          "englishName": "Embedded",
+          "description": "字体是否已经嵌入到文稿中",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "阳文",
+          "englishName": "Emboss",
+          "description": "字体是否使用阳文",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体倾斜",
+          "englishName": "FontItalic",
+          "description": "字体是否倾斜。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体名",
+          "englishName": "FontName",
+          "description": "字体的名称，例如：\"宋体\"",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "远东字体名",
+          "englishName": "NameFarEast",
+          "description": "远东字体的名称",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体大小",
+          "englishName": "FontSize",
+          "description": "字体的大小",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "下标",
+          "englishName": "Subscript",
+          "description": "字体是否使用下标",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "上标",
+          "englishName": "Superscript",
+          "description": "字体是否使用上标",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "下划线",
+          "englishName": "Underline",
+          "description": "字体是否使用下划线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "页面设置",
+          "englishName": "PageSetup",
+          "description": "注意：该属性不可读写",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "首幻灯片索引",
+          "englishName": "FirstSlideNumber",
+          "description": "文稿中第一张幻灯片的编号",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "备注打印方向",
+          "englishName": "NotesOrientation",
+          "description": "备注的打印方向，使用枚举常量\"打印方向\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片打印方向",
+          "englishName": "SlideOrientation",
+          "description": "幻灯片的打印方向，使用枚举常量\"打印方向\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片宽度",
+          "englishName": "SlideWidth",
+          "description": "幻灯片的宽度，磅为单位",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片高度",
+          "englishName": "SlideHeight",
+          "description": "幻灯片的高度，磅为单位",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "幻灯片大小",
+          "englishName": "SlideSize",
+          "description": "幻灯片的大小，为以下常量之一：1、#屏幕大小；2、#Letter纸张(8.5 x 11)英寸；3、#A4纸张；4、#35毫米；5、#投影仪幻灯片；6、#横幅；7、#自定义；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换方式",
+          "englishName": "SlideShowTransition",
+          "description": "注意：该属性不可读写",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "单击切换",
+          "englishName": "AdvanceOnClick",
+          "description": "幻灯片是否被单击时换片",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "定时切换",
+          "englishName": "AdvanceOnTime",
+          "description": "幻灯片是否在指定时间后自动换片",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换间隔",
+          "englishName": "AdvanceTime",
+          "description": "指定的幻灯片切换在多长时间后发生，以秒计",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换效果",
+          "englishName": "EntryEffect",
+          "description": "幻灯片转换的特殊效果，PpEntryEffect常数之一(参见PowerPoint2000开发文档)，为以下常数之一：-2、#ppEffectMixed；0、#ppEffectNone；257、#ppEffectCut；258、#ppEffectCutThroughBlack；513、#ppEffectRandom；769、#ppEffectBlindsHorizontal；770、#ppEffectBlindsVertical；1025、#ppEffectCheckerboardAcross；1026、#ppEffectCheckerboardDown；1281、#ppEffectCoverLeft；1282、#ppEffectCoverUp；1283、#ppEffectCoverRight；1284、#ppEffectCoverDown；1285、#ppEffectCoverLeftUp；1286、#ppEffectCoverRightUp；1287、#ppEffectCoverLeftDown；1288、#ppEffectCoverRightDown；1537、#ppEffectDissolve；1793、#ppEffectFade；2049、#ppEffectUncoverLeft；2050、#ppEffectUncoverUp；2051、#ppEffectUncoverRight；2052、#ppEffectUncoverDown；2053、#ppEffectUncoverLeftUp；2054、#ppEffectUncoverRightUp；2055、#ppEffectUncoverLeftDown；2056、#ppEffectUncoverRightDown；2305、#ppEffectRandomBarsHorizontal；2306、#ppEffectRandomBarsVertical；2561、#ppEffectStripsUpLeft；2562、#ppEffectStripsUpRight；2563、#ppEffectStripsDownLeft；2564、#ppEffectStripsDownRight；2565、#ppEffectStripsLeftUp；2566、#ppEffectStripsRightUp；2567、#ppEffectStripsLeftDown；2568、#ppEffectStripsRightDown；2817、#ppEffectWipeLeft；2818、#ppEffectWipeUp；2819、#ppEffectWipeRight；2820、#ppEffectWipeDown；3073、#ppEffectBoxOut；3074、#ppEffectBoxIn；3329、#ppEffectFlyFromLeft；3330、#ppEffectFlyFromTop；3331、#ppEffectFlyFromRight；3332、#ppEffectFlyFromBottom；3333、#ppEffectFlyFromTopLeft；3334、#ppEffectFlyFromTopRight；3335、#ppEffectFlyFromBottomLeft；3336、#ppEffectFlyFromBottomRight；3337、#ppEffectPeekFromLeft；3338、#ppEffectPeekFromDown；3339、#ppEffectPeekFromRight；3340、#ppEffectPeekFromUp；3341、#ppEffectCrawlFromLeft；3342、#ppEffectCrawlFromUp；3343、#ppEffectCrawlFromRight；3344、#ppEffectCrawlFromDown；3345、#ppEffectZoomIn；3346、#ppEffectZoomInSlightly；3347、#ppEffectZoomOut；3348、#ppEffectZoomOutSlightly；3349、#ppEffectZoomCenter；3350、#ppEffectZoomBottom；3351、#ppEffectStretchAcross；3352、#ppEffectStretchLeft；3353、#ppEffectStretchUp；3354、#ppEffectStretchRight；3355、#ppEffectStretchDown；3356、#ppEffectSwivel；3357、#ppEffectSpiral；3585、#ppEffectSplitHorizontalOut；3586、#ppEffectSplitHorizontalIn；3587、#ppEffectSplitVerticalOut；3588、#ppEffectSplitVerticalIn；3841、#ppEffectFlashOnceFast；3842、#ppEffectFlashOnceMedium；3843、#ppEffectFlashOnceSlow；3844、#ppEffectAppear；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换隐藏",
+          "englishName": "Hidden",
+          "description": "幻灯片放映中\"幻灯片索引\"指向的幻灯片是否隐藏",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换速度",
+          "englishName": "Speed",
+          "description": "切换到指定幻灯片的速度，为以下常量之一：-2、#默认；1、#慢速；2、#中速；3、#快速；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "循环播放声音",
+          "englishName": "LoopSoundUntilNext",
+          "description": "指定的换片声音是否为循环播放直到下一声音开始",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换音效",
+          "englishName": "SoundEffectType",
+          "description": "切换的音效，使用枚举常量\"音效\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换音效名",
+          "englishName": "SoundEffectName",
+          "description": "出现在“幻灯片切换”对话框（位于“幻灯片放映”菜单）的“声音”框中的演示文稿的可用名称集",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "切换声音文件名",
+          "englishName": "SoundEffectFilename",
+          "description": "设置切换时声音文件名，*.wav格式",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画效果",
+          "englishName": "Animation",
+          "description": "注意：该属性不可读写",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "动画高级模式",
+          "englishName": "AniAdvanceMode",
+          "description": "指定的形状动画是仅当被单击时播放还是在一段指定时间后自动播放，使用枚举常量\"动画高级模式\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画延迟时间",
+          "englishName": "AniAdvanceTime",
+          "description": "指定形状自动播放动画的延迟时间，以秒计",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画播放后效果",
+          "englishName": "AniAfterEffect",
+          "description": "指定形状在创建后是显示为变暗、隐藏、还是保持不变，使用枚举常量\"播放后效果\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画是否放映",
+          "englishName": "AnimateAvailable",
+          "description": "指定形状在幻灯片放映中是否显示动画",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画影响背景",
+          "englishName": "AnimateBackground",
+          "description": "如果指定对象是自选图形，则图形与其所含的文本分别动画时该属性值为\"真\"；如果指定形状是图表对象，则指定图表对象的背景（坐标轴和网格线）动画时该属性值为\"真\"。仅应用于包含可多步创建的文本的自选图形或者图表对象",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画逆序创建",
+          "englishName": "AnimateTextInReverse",
+          "description": "指定形状是否按逆序创建",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画顺序",
+          "englishName": "AnimationOrder",
+          "description": "指定形状在设为动画的形状集合中的位置",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "形状组动画方式",
+          "englishName": "ChartUnitEffect",
+          "description": "该形状组动画是按序列、按类别、还是按元素激活，使用枚举常量\"动画方式\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "渐变目的颜色",
+          "englishName": "ColorFormat",
+          "description": "形状创建后的颜色，为RGB格式",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "形状动画效果",
+          "englishName": "EntryEffect",
+          "description": "形状播放动画时的效果，为以下常量之一：-2、#ppEffectMixed；0、#ppEffectNone；257、#ppEffectCut；258、#ppEffectCutThroughBlack；513、#ppEffectRandom；769、#ppEffectBlindsHorizontal；770、#ppEffectBlindsVertical；1025、#ppEffectCheckerboardAcross；1026、#ppEffectCheckerboardDown；1281、#ppEffectCoverLeft；1282、#ppEffectCoverUp；1283、#ppEffectCoverRight；1284、#ppEffectCoverDown；1285、#ppEffectCoverLeftUp；1286、#ppEffectCoverRightUp；1287、#ppEffectCoverLeftDown；1288、#ppEffectCoverRightDown；1537、#ppEffectDissolve；1793、#ppEffectFade；2049、#ppEffectUncoverLeft；2050、#ppEffectUncoverUp；2051、#ppEffectUncoverRight；2052、#ppEffectUncoverDown；2053、#ppEffectUncoverLeftUp；2054、#ppEffectUncoverRightUp；2055、#ppEffectUncoverLeftDown；2056、#ppEffectUncoverRightDown；2305、#ppEffectRandomBarsHorizontal；2306、#ppEffectRandomBarsVertical；2561、#ppEffectStripsUpLeft；2562、#ppEffectStripsUpRight；2563、#ppEffectStripsDownLeft；2564、#ppEffectStripsDownRight；2565、#ppEffectStripsLeftUp；2566、#ppEffectStripsRightUp；2567、#ppEffectStripsLeftDown；2568、#ppEffectStripsRightDown；2817、#ppEffectWipeLeft；2818、#ppEffectWipeUp；2819、#ppEffectWipeRight；2820、#ppEffectWipeDown；3073、#ppEffectBoxOut；3074、#ppEffectBoxIn；3329、#ppEffectFlyFromLeft；3330、#ppEffectFlyFromTop；3331、#ppEffectFlyFromRight；3332、#ppEffectFlyFromBottom；3333、#ppEffectFlyFromTopLeft；3334、#ppEffectFlyFromTopRight；3335、#ppEffectFlyFromBottomLeft；3336、#ppEffectFlyFromBottomRight；3337、#ppEffectPeekFromLeft；3338、#ppEffectPeekFromDown；3339、#ppEffectPeekFromRight；3340、#ppEffectPeekFromUp；3341、#ppEffectCrawlFromLeft；3342、#ppEffectCrawlFromUp；3343、#ppEffectCrawlFromRight；3344、#ppEffectCrawlFromDown；3345、#ppEffectZoomIn；3346、#ppEffectZoomInSlightly；3347、#ppEffectZoomOut；3348、#ppEffectZoomOutSlightly；3349、#ppEffectZoomCenter；3350、#ppEffectZoomBottom；3351、#ppEffectStretchAcross；3352、#ppEffectStretchLeft；3353、#ppEffectStretchUp；3354、#ppEffectStretchRight；3355、#ppEffectStretchDown；3356、#ppEffectSwivel；3357、#ppEffectSpiral；3585、#ppEffectSplitHorizontalOut；3586、#ppEffectSplitHorizontalIn；3587、#ppEffectSplitVerticalOut；3588、#ppEffectSplitVerticalIn；3841、#ppEffectFlashOnceFast；3842、#ppEffectFlashOnceMedium；3843、#ppEffectFlashOnceSlow；3844、#ppEffectAppear；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "剪辑隐藏",
+          "englishName": "HideWhileNotPlaying",
+          "description": "幻灯片放映中指定的媒体剪辑在不播放时是否隐藏",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "剪辑循环",
+          "englishName": "PlayLoopUntilStopped",
+          "description": "指定的影片或声音循环播放是否直到下一个影片或声音开始、用户单击鼠标，或发生幻灯片切换",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "剪辑暂停",
+          "englishName": "PauseAnimation",
+          "description": "如果幻灯片放映在指定媒体播放时暂停，则该属性值为\"真\"。如果媒体播放时幻灯片在背景上继续放映，则该属性值为\"假\"",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "激活播放",
+          "englishName": "PlayOnEntry",
+          "description": "指定的影片或声音是否在激活后自动播放",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "剪辑重新显示",
+          "englishName": "RewindMovie",
+          "description": "指定影片的第一帧在影片播放完毕后是否重新显示",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "剪辑幻灯片数",
+          "englishName": "StopAfterSlides",
+          "description": "媒体剪辑播放完毕前要放映的幻灯片数目",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画音效类型",
+          "englishName": "AniSoundEffectType",
+          "description": "动画播放的音效类型，使用枚举常量\"音效\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画音效名",
+          "englishName": "AniSoundEffectName",
+          "description": "出现在“幻灯片切换”对话框（位于“幻灯片放映”菜单）的“声音”框中的演示文稿的可用名称集",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "动画声音文件名",
+          "englishName": "AniSoundEffectFilename",
+          "description": "动画声音文件名，*wav格式",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文字动画级别",
+          "englishName": "TextLevelEffect",
+          "description": "该值指示指定形状中的文本动画是由第一级段落，第二级段落，还是其他级（最多到第五级）段落激活,使用枚举常量\"文字动画级别\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文字组效果",
+          "englishName": "TextUnitEffect",
+          "description": "该值指示指定形状中的文本是逐段、逐字、还是逐字符地显示动画，使用枚举常量\"文字组效果\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "PPT播放",
+      "englishName": "PPTPlay",
+      "description": "本对象用来操作PowerPoint播放相关对象：SlideShowSettings、SlideShowView、SlideShowWindow",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高级模式",
+          "englishName": "AdvanceMode",
+          "description": "指示幻灯片放映方式，使用枚举常量\"放映方式\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "起始幻灯片",
+          "englishName": "StartingSlide",
+          "description": "幻灯片放映中第一个显示的幻灯片的索引",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "结束幻灯片",
+          "englishName": "EndingSlide",
+          "description": "幻灯片放映中最后显示的幻灯片的索引",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "循环放映",
+          "englishName": "LoopUntilStopped",
+          "description": "指定的幻灯片放映循环是否直到用户按 ESC 键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "画笔颜色",
+          "englishName": "PointerColor",
+          "description": "画笔的颜色,RGB格式",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "放映类型",
+          "englishName": "ShowType",
+          "description": "幻灯片放映的放映类型，使用枚举常量\"放映类型\"",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示动画",
+          "englishName": "ShowWithAnimation",
+          "description": "幻灯片放映是否以预定的动画设置显示形状",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "旁白方式",
+          "englishName": "ShowWithNarration",
+          "description": "幻灯片放映是否以有旁白方式放映",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "guid": "730FA7B73AAB409a8554F9553CF2DD87",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对矢量动画的支持。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "矢量动画框",
+      "englishName": "VectorAnimationFrame",
+      "description": "实现了对矢量动画的控制。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "精灵",
+      "englishName": "Sprite",
+      "description": "实现了对精灵的控制。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "帧",
+      "englishName": "Frame",
+      "description": "实现了对动画帧的控制。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "层",
+      "englishName": "Layer",
+      "description": "实现了对动画帧的控制。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "矢量图形",
+      "englishName": "Shape",
+      "description": "实现了对矢量图形的控制。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "矢量编辑框",
+      "englishName": "EditText",
+      "description": "实现了对矢量编辑框的控制。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "矢量按钮",
+      "englishName": "Button",
+      "description": "实现了对矢量按钮的控制。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "矢量组件类型",
+      "englishName": "VectorElementType",
+      "description": "定义了矢量组件类型常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "矢量精灵",
+          "englishName": "VectorElementSprite",
+          "description": "矢量精灵类型。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "矢量按钮",
+          "englishName": "VectorElementButton",
+          "description": "矢量按钮类型。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "矢量图形",
+          "englishName": "VectorElementShape",
+          "description": "矢量图形类型。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "矢量编辑框",
+          "englishName": "VectorElementEditText",
+          "description": "矢量编辑框类型。",
+          "type": "整数型",
+          "value": "0x00000004"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ycide.cncalendar",
+  "displayName": "农历日期支持库（仅接口）",
+  "version": "2.0.1",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。目前所支持的日期范围为1902-2047年，以后会进一步扩充。自辛丑年正月初一[1901-2-19]至戊辰年冬月廿七[2048-12-31]期间的所有日期，均已与万年历逐一核对，可放心使用。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "cncalendar"
+      }
+    ]
+  }
+}

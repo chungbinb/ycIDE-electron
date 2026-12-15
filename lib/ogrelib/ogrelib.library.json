@@ -1,0 +1,4877 @@
+{
+  "guid": "2EAE87405D754ad780D8FE57432002EA",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对DirectX9 3D的支持。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "矩形",
+      "englishName": "Rect",
+      "description": "矩形的区域",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "矩形的左边X坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "矩形的顶边Y坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "右边",
+          "englishName": "right",
+          "description": "矩形的右边X坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "底边",
+          "englishName": "bottom",
+          "description": "矩形的底边Y坐标值",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "三维向量",
+      "englishName": "Vector3",
+      "description": "代表三维空间中一条有向的线段，该值的等于向量的终点坐标减去起点坐标。空间任意一点的坐标可以表示为该点到坐标原点的向量",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "X",
+          "englishName": "X",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "Y",
+          "englishName": "Y",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "Z",
+          "englishName": "Z",
+          "description": "",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "四维向量",
+      "englishName": "Vector4",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "X",
+          "englishName": "X",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "Y",
+          "englishName": "Y",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "Z",
+          "englishName": "Z",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "W",
+          "englishName": "W",
+          "description": "",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "变换矩阵",
+      "englishName": "Matrix",
+      "description": "4乘4矩阵，用在三维空间的坐标变换",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "_11",
+          "englishName": "_11",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_12",
+          "englishName": "_12",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_13",
+          "englishName": "_13",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_14",
+          "englishName": "_14",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_21",
+          "englishName": "_21",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_22",
+          "englishName": "_22",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_23",
+          "englishName": "_23",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_24",
+          "englishName": "_24",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_31",
+          "englishName": "_31",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_32",
+          "englishName": "_32",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_33",
+          "englishName": "_33",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_34",
+          "englishName": "_34",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_41",
+          "englishName": "_41",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_42",
+          "englishName": "_42",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_43",
+          "englishName": "_43",
+          "description": "",
+          "type": "小数型"
+        },
+        {
+          "name": "_44",
+          "englishName": "_44",
+          "description": "",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "平面",
+      "englishName": "Plane",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "a",
+          "englishName": "a",
+          "description": "平面方程ax + by + cz + dw = 0的x系数",
+          "type": "小数型"
+        },
+        {
+          "name": "b",
+          "englishName": "b",
+          "description": "平面方程ax + by + cz + dw = 0的y系数",
+          "type": "小数型"
+        },
+        {
+          "name": "c",
+          "englishName": "c",
+          "description": "平面方程ax + by + cz + dw = 0的z系数",
+          "type": "小数型"
+        },
+        {
+          "name": "d",
+          "englishName": "d",
+          "description": "平面方程ax + by + cz + dw = 0的w系数",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "视见区",
+      "englishName": "ViewPort",
+      "description": "描述了视线的平截面如何被映射到屏幕上的面积，同时提供X，Y轴上的极大，极小值",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "顶点横坐标",
+          "englishName": "Left",
+          "description": "视见区左上顶点横坐标",
+          "type": "整数型"
+        },
+        {
+          "name": "顶点纵坐标",
+          "englishName": "Top",
+          "description": "视见区左上顶点纵坐标",
+          "type": "整数型"
+        },
+        {
+          "name": "宽度",
+          "englishName": "Width",
+          "description": "视见区的宽度",
+          "type": "整数型"
+        },
+        {
+          "name": "高度",
+          "englishName": "Height",
+          "description": "视见区的高度",
+          "type": "整数型"
+        },
+        {
+          "name": "最小变换值",
+          "englishName": "MinZ",
+          "description": "剪切面Z轴的最小变换值，通常为0.0",
+          "type": "小数型"
+        },
+        {
+          "name": "最大变换值",
+          "englishName": "MaxZ",
+          "description": "剪切面Z轴的最大变换值，通常为1.0",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "三维页面",
+      "englishName": "Direct3DSurface",
+      "description": "查询和准备三维页面。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "设备",
+      "englishName": "Device",
+      "description": "管理设备。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "灯光",
+      "englishName": "Light",
+      "description": "管理灯光。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "灯光类型",
+          "englishName": "Type",
+          "description": "此成员值可以是“灯光类型”数据类型中的常量值。",
+          "type": "灯光类型"
+        },
+        {
+          "name": "漫射光颜色",
+          "englishName": "DiffuseColour",
+          "description": "光的漫反射颜色,漫射光是分散的，但仍然具有方向。",
+          "type": "颜色"
+        },
+        {
+          "name": "镜面光颜色",
+          "englishName": "SpecularColour",
+          "description": "光的镜面光颜色,它不会分散,可以用它在对象上创建高亮。",
+          "type": "颜色"
+        },
+        {
+          "name": "环境光颜色",
+          "englishName": "AmbientColour",
+          "description": "光的环境光颜色,它是通用的背景光，它是分散的且没有方向和位置，它充满整个场景。",
+          "type": "颜色"
+        },
+        {
+          "name": "位置",
+          "englishName": "Position",
+          "description": "光在世界坐标系的位置。本成员对直射光无意义。",
+          "type": "三维向量"
+        },
+        {
+          "name": "方向",
+          "englishName": "Direction",
+          "description": "光在世界坐标系的方向。本成员只对直射光和聚光灯有意义。",
+          "type": "三维向量"
+        },
+        {
+          "name": "距离",
+          "englishName": "Range",
+          "description": "光照射的距离，在多远它就没有效果了。本成员对直射光无意义。",
+          "type": "小数型"
+        },
+        {
+          "name": "衰减因子",
+          "englishName": "Falloff",
+          "description": "聚光灯内圈到外圈的衰减值，一般设定为1，否则会得到意料之外的效果，但是绝不会是好事。",
+          "type": "小数型"
+        },
+        {
+          "name": "衰减值0",
+          "englishName": "Attenuation0",
+          "description": "灯光的衰减值0，范围从0到无穷大。本成员通常设为0。",
+          "type": "小数型"
+        },
+        {
+          "name": "衰减值1",
+          "englishName": "Attenuation1",
+          "description": "灯光的衰减值1，范围从0到无穷大。本成员通常设为一个常量值。",
+          "type": "小数型"
+        },
+        {
+          "name": "衰减值2",
+          "englishName": "Attenuation2",
+          "description": "灯光的衰减值2，范围从0到无穷大。本成员通常设为0。",
+          "type": "小数型"
+        },
+        {
+          "name": "内径",
+          "englishName": "Theta",
+          "description": "聚光灯的内径，范围从0到外径的值。",
+          "type": "小数型"
+        },
+        {
+          "name": "外径",
+          "englishName": "Phi",
+          "description": "聚光灯的外径, 范围从0到pi(3.1415926...)。",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "材质",
+      "englishName": "Material",
+      "description": "管理材质。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "漫射光颜色",
+          "englishName": "DiffuseColour",
+          "description": "材质的漫反射颜色,漫射光是分散的，但仍然具有方。",
+          "type": "颜色"
+        },
+        {
+          "name": "镜面光颜色",
+          "englishName": "SpecularColour",
+          "description": "材质镜面光颜色,它不会分散,可以用它在对象上创建高亮。",
+          "type": "颜色"
+        },
+        {
+          "name": "环境光颜色",
+          "englishName": "AmbientColour",
+          "description": "材质环境光颜色,它是通用的背景光，它是分散的且没有方向和位置，它充满整个场景。",
+          "type": "颜色"
+        },
+        {
+          "name": "自发光颜色",
+          "englishName": "EmissiveColour",
+          "description": "材质自发光颜色。",
+          "type": "颜色"
+        },
+        {
+          "name": "强度",
+          "englishName": "Power",
+          "description": "材质的反射的镜面光强度。",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "全局唯一标识符",
+      "englishName": "GUID",
+      "description": "全局唯一标识符。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "数据1",
+          "englishName": "data1",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "数据2",
+          "englishName": "data2",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "数据3",
+          "englishName": "data3",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "数据4",
+          "englishName": "data4",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "资源",
+      "englishName": "IDirect3DResource9",
+      "description": "管理D3D中的资源。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "资源句柄",
+          "englishName": "IDirect3DResource9",
+          "description": "。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "纹理",
+      "englishName": "IDirect3DTexture9",
+      "description": "管理纹理。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "基础纹理",
+      "englishName": "IDirect3DBaseTexture9",
+      "description": "管理基础纹理。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "数据1",
+          "englishName": "data1",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "立体纹理",
+      "englishName": "IDirect3DVolumeTexture9",
+      "description": "管理立体纹理。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "立方体纹理",
+      "englishName": "IDirect3DCubeTexture9",
+      "description": "管理立方体纹理。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "顶点缓冲",
+      "englishName": "IDirect3DVertexBuffer9",
+      "description": "管理顶点缓冲。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "顶点缓冲描述",
+      "englishName": "D3DVERTEXBUFFER_DESC",
+      "description": "用来描述一个顶点缓冲。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "像素格式",
+          "englishName": "Format",
+          "description": "描述了顶点缓冲使用的像素格式。",
+          "type": "页面格式"
+        },
+        {
+          "name": "资源类型",
+          "englishName": "Type",
+          "description": "描述顶点缓冲的资源类型。",
+          "type": "资源类型"
+        },
+        {
+          "name": "使用",
+          "englishName": "Usage",
+          "description": "是一个或多个“资源用途”常量数据类型中的值。",
+          "type": "资源用途"
+        },
+        {
+          "name": "内存池",
+          "englishName": "Pool",
+          "description": "描述顶点缓冲要使用什么样的内存。",
+          "type": "内存池类型"
+        },
+        {
+          "name": "大小",
+          "englishName": "Size",
+          "description": "顶点缓冲的大小，单位为字节。",
+          "type": "整数型"
+        },
+        {
+          "name": "灵活顶点",
+          "englishName": "FVF",
+          "description": "这个顶点缓冲用的是什么灵活顶点格式。",
+          "type": "灵活顶点格式"
+        }
+      ]
+    },
+    {
+      "name": "顶点着色器",
+      "englishName": "IDirect3DVertexShader9",
+      "description": "顶点着色器可以控制顶点颜色和把纹理应用于顶点的方式。也可以通过使用顶点着色器指令加入光照。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "顶点成员",
+      "englishName": "D3DVERTEXELEMENT9",
+      "description": "关于顶点的信息。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "序号",
+          "englishName": "Stream",
+          "description": "数据流序号,当前域会从该编号的数据流中读取。",
+          "type": "字节型"
+        },
+        {
+          "name": "偏移",
+          "englishName": "Offset",
+          "description": "偏移量，表示当前域从哪里开始读取，以字节为单位。",
+          "type": "字节型"
+        },
+        {
+          "name": "类型",
+          "englishName": "Type",
+          "description": "输入数据的类型，以及数据在传入顶点着色器的寄存器时如何转换格式。输出的类型由方法决定，有些方法有隐式的输入类型。值可以为“顶点成员类型”常量数据类型中的值。",
+          "type": "字节型"
+        },
+        {
+          "name": "方法",
+          "englishName": "Method",
+          "description": "将由镶嵌者(tessellator)或任何程序化的几何函数对指定的输入执行的任何预定义操作。值可以为“顶点成员方法”常量数据类型中的值，定义了顶点的类型。",
+          "type": "字节型"
+        },
+        {
+          "name": "用途",
+          "englishName": "Useage",
+          "description": "定义的数据的用途。值可以为“顶点成员用途”常量数据类型中的值。",
+          "type": "字节型"
+        },
+        {
+          "name": "用途索引",
+          "englishName": "UseageIndex",
+          "description": "用途的索引，和以上成员连用指明一个数据的用途。",
+          "type": "字节型"
+        }
+      ]
+    },
+    {
+      "name": "顶点声明",
+      "englishName": "IDirect3DVertexDeclaration9",
+      "description": "顶点声明。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "索引缓冲",
+      "englishName": "IDirect3DIndexBuffer9",
+      "description": "管理索引缓冲。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "索引缓冲描述",
+      "englishName": "D3DINDEXBUFFER_DESC",
+      "description": "用来描述一个顶点缓冲。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "像素格式",
+          "englishName": "Format",
+          "description": "描述了顶点缓冲使用的像素格式。",
+          "type": "页面格式"
+        },
+        {
+          "name": "资源类型",
+          "englishName": "Type",
+          "description": "描述顶点缓冲的资源类型。",
+          "type": "资源类型"
+        },
+        {
+          "name": "使用",
+          "englishName": "Usage",
+          "description": "是一个或多个“资源用途”常量数据类型中的值。",
+          "type": "资源用途"
+        },
+        {
+          "name": "内存池",
+          "englishName": "Pool",
+          "description": "描述顶点缓冲要使用什么样的内存。",
+          "type": "内存池类型"
+        },
+        {
+          "name": "大小",
+          "englishName": "Size",
+          "description": "顶点缓冲的大小，单位为字节。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "模型",
+      "englishName": "ID3DXMesh",
+      "description": "管理模型。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "设备参数",
+      "englishName": "D3DPRESENT_PARAMETERS",
+      "description": "设备描述参数。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "后台缓冲页面宽度",
+          "englishName": "BackBufferWidth",
+          "description": "后台缓冲页面的宽度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "后台缓冲页面高度",
+          "englishName": "BackBufferHeight",
+          "description": "后台缓冲页面的高度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "后台缓冲页面像素格式",
+          "englishName": "BackBufferFormat",
+          "description": "后台缓冲页面的像素格式。",
+          "type": "整数型"
+        },
+        {
+          "name": "后台缓冲页面数量",
+          "englishName": "BackBufferCount",
+          "description": "后台缓冲页面的数量，通常设为“1”，即只有一个后台表面。",
+          "type": "整数型"
+        },
+        {
+          "name": "多重采样类型",
+          "englishName": "MultiSampleType",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "多重采样质量等级",
+          "englishName": "MultiSampleQuality",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "交换效果",
+          "englishName": "SwapEffect",
+          "description": "指定页面在交换链中是如何被交换的。可以为以下常量值之一：1、#设备常量.翻转缓冲区后清除缓存；2、#设备常量.翻转缓冲区后保留后台；3、#设备常量.翻转缓冲区后保留后台1。",
+          "type": "整数型"
+        },
+        {
+          "name": "设备窗口句柄",
+          "englishName": "hDeviceWindow",
+          "description": "与设备相关的窗口句柄，你想在哪个窗口绘制就写那个窗口的句柄。",
+          "type": "整数型"
+        },
+        {
+          "name": "窗口模式",
+          "englishName": "Windowed",
+          "description": "真为窗口模式，假为全屏模式。",
+          "type": "逻辑型"
+        },
+        {
+          "name": "自动创建深度缓冲",
+          "englishName": "EnableAutoDepthStencil",
+          "description": "为真，设备将自动创建深度缓冲。",
+          "type": "逻辑型"
+        },
+        {
+          "name": "深度缓冲的格式",
+          "englishName": "AutoDepthStencilFormat",
+          "description": "当“自动创建深度缓冲”成员值为假时将被忽略。",
+          "type": "整数型"
+        },
+        {
+          "name": "附加特性",
+          "englishName": "Flags",
+          "description": "为以下值之一：0、无特性；1、设定后台页面能被锁定，这会降低应用程序的性能；2、深度缓冲在调用交换页面方法后将被删除，这有利于提升程序性能。",
+          "type": "整数型"
+        },
+        {
+          "name": "屏幕刷新率",
+          "englishName": "FullScreen_RefreshRateInHz",
+          "description": "以全屏方式显示时的屏幕刷新率，窗口模式下为0。",
+          "type": "整数型"
+        },
+        {
+          "name": "交换间隔",
+          "englishName": "PresentationInterval",
+          "description": "指定后台缓冲与前台缓冲的交换频率。为以下常量值之一：2147483648、#设备常量.立即交换；1、#设备常量.一个屏幕刷新周期；2、#设备常量.二个屏幕刷新周期；4、#设备常量.三个屏幕刷新周期；8、#设备常量.四个屏幕刷新周期。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "颜色",
+      "englishName": "Colour",
+      "description": "颜色RGBA。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "红色",
+          "englishName": "Red",
+          "description": "0.0为最弱，1.0为最强。",
+          "type": "小数型"
+        },
+        {
+          "name": "绿色",
+          "englishName": "Green",
+          "description": "0.0为最弱，1.0为最强。",
+          "type": "小数型"
+        },
+        {
+          "name": "蓝色",
+          "englishName": "Blue",
+          "description": "0.0为最弱，1.0为最强。",
+          "type": "小数型"
+        },
+        {
+          "name": "透明",
+          "englishName": "Alpha",
+          "description": "0.0为最弱，1.0为最强。",
+          "type": "小数型"
+        }
+      ]
+    },
+    {
+      "name": "页面信息",
+      "englishName": "SurfaceDest",
+      "description": "描述页面信息。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "格式",
+          "englishName": "Format",
+          "description": "页面格式。",
+          "type": "页面格式"
+        },
+        {
+          "name": "资源类型",
+          "englishName": "Type",
+          "description": "",
+          "type": "资源类型"
+        },
+        {
+          "name": "用途",
+          "englishName": "Usage",
+          "description": "",
+          "type": "资源用途"
+        },
+        {
+          "name": "内存分配类型",
+          "englishName": "Pool",
+          "description": "内存分配类型",
+          "type": "内存池类型"
+        },
+        {
+          "name": "多重采样类型",
+          "englishName": "MultiSampleType",
+          "description": "",
+          "type": "多重采样类型"
+        },
+        {
+          "name": "多重采样质量等级",
+          "englishName": "MultiSampleQuality",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "宽度",
+          "englishName": "Width",
+          "description": "页面的宽度。",
+          "type": "整数型"
+        },
+        {
+          "name": "高度",
+          "englishName": "Height",
+          "description": "页面的高度。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "锁定矩形区域",
+      "englishName": "LockedRect",
+      "description": "锁定的矩形区域。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "页面行距",
+          "englishName": "Pitch",
+          "description": "页面行距（字节为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "锁定的数据",
+          "englishName": "pBits",
+          "description": "已锁定的数据。",
+          "type": "字节集"
+        }
+      ]
+    },
+    {
+      "name": "调色板单元",
+      "englishName": "PaletteEntry",
+      "description": "调色板中的一个单元。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "红色值",
+          "englishName": "red",
+          "description": "调色板单元颜色中红色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "绿色值",
+          "englishName": "green",
+          "description": "调色板单元颜色中绿色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "兰色值",
+          "englishName": "blue",
+          "description": "调色板单元颜色中兰色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "透明值",
+          "englishName": "alpha",
+          "description": "调色板单元颜色中透明值",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "状态块",
+      "englishName": "Direct3DStateBlock",
+      "description": "保存和恢复管道状态，也可用于捕获当前设备状态。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "交换链",
+      "englishName": "Direct3DSwapChain",
+      "description": "维护一个交换链表。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "显示模式",
+      "englishName": "DisplayMode",
+      "description": "描述显示模式。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "宽度",
+          "englishName": "Width",
+          "description": "屏幕宽度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "高度",
+          "englishName": "Height",
+          "description": "屏幕高度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "刷新率",
+          "englishName": "RefreshRate",
+          "description": "为0表示适配器默认值。",
+          "type": "整数型"
+        },
+        {
+          "name": "页面格式",
+          "englishName": "Format",
+          "description": "为“页面格式”常量类型中的任一值。",
+          "type": "页面格式"
+        }
+      ]
+    },
+    {
+      "name": "立体空间",
+      "englishName": "D3DBOX",
+      "description": "定义一个空间。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "左",
+          "englishName": "Left",
+          "description": "立体空间左边的值。",
+          "type": "整数型"
+        },
+        {
+          "name": "顶",
+          "englishName": "Top",
+          "description": "立体空间顶边的值。",
+          "type": "整数型"
+        },
+        {
+          "name": "右",
+          "englishName": "Right",
+          "description": "立体空间右边的值。",
+          "type": "整数型"
+        },
+        {
+          "name": "底",
+          "englishName": "Bottom",
+          "description": "立体空间底边的值。",
+          "type": "整数型"
+        },
+        {
+          "name": "前",
+          "englishName": "Front",
+          "description": "立体空间前边的值。",
+          "type": "整数型"
+        },
+        {
+          "name": "后",
+          "englishName": "Back",
+          "description": "立体空间后边的值。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "空间描述",
+      "englishName": "D3DVOLUME_DESC",
+      "description": "用来描述一个具体的空间。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "空间像素格式",
+          "englishName": "Format",
+          "description": "描述空间像素格式。",
+          "type": "页面格式"
+        },
+        {
+          "name": "资源类型",
+          "englishName": "Type",
+          "description": "描述空间的资源类型。",
+          "type": "资源类型"
+        },
+        {
+          "name": "使用",
+          "englishName": "Usage",
+          "description": "设为0。",
+          "type": "整数型"
+        },
+        {
+          "name": "内存池",
+          "englishName": "Pool",
+          "description": "描述本空间要使用什么样的内存。",
+          "type": "内存池类型"
+        },
+        {
+          "name": "宽",
+          "englishName": "Width",
+          "description": "描述空间的宽度。单位为像素。",
+          "type": "整数型"
+        },
+        {
+          "name": "高",
+          "englishName": "Height",
+          "description": "描述空间的高度。单位为像素。",
+          "type": "整数型"
+        },
+        {
+          "name": "深",
+          "englishName": "Deep",
+          "description": "描述空间的深度。单位为像素。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "立体",
+      "englishName": "IDirect3DVolume9",
+      "description": "管理立体。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "handle",
+          "englishName": "handle",
+          "description": "handle",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "设备技术特性",
+      "englishName": "D3DCAPS9",
+      "description": "描述设备的技术特性。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "设备类型",
+          "englishName": "DeviceType",
+          "description": "标识用于顶点处理的设备类型。为以下值之一：1、#设备常量.硬件加速；2、#设备常量.软件加速；3、#设备常量.第三方设备插件。",
+          "type": "整数型"
+        },
+        {
+          "name": "适配器序号",
+          "englishName": "AdapterOrdinal",
+          "description": "用于“创建设备”命令的适配器序号。",
+          "type": "整数型"
+        },
+        {
+          "name": "驱动特性",
+          "englishName": "Caps",
+          "description": "有以下值：131072、#设备常量.返回扫描线。",
+          "type": "整数型"
+        },
+        {
+          "name": "驱动特性2",
+          "englishName": "Caps2",
+          "description": "有以下值：131072、#设备常量.伽马斜面调节；1048576、#设备常量.自动伽马校正；268435456、#设备常量.管理资源；536870912、#设备常量.动态纹理；1073741824、#设备常量.自动生成MIP映射。",
+          "type": "整数型"
+        },
+        {
+          "name": "交换间隔",
+          "englishName": "PresentationIntervals",
+          "description": "前后台缓冲的交换间隔。为以下值之一：2147483648、#设备常量.立即交换；1、#设备常量.一个屏幕刷新周期；2、#设备常量.二个屏幕刷新周期；4、#设备常量.三个屏幕刷新周期；8、#设备常量.四个屏幕刷新周期。",
+          "type": "整数型"
+        },
+        {
+          "name": "设备特性",
+          "englishName": "DevCaps",
+          "description": "为以下值之一：16、#设备常量.内存执行缓冲区；32、#设备常量.显存执行缓冲区；64、#设备常量.变换过的内存缓冲区和发光顶点；128、#设备常量.变换过的显存缓冲区和发光顶点；256、#设备常量.从内存中取纹理；512、#设备常量.从显存中取纹理；1024、#设备常量.绘制变换过的和发光的顶点图元；2048、#设备常量.页面翻转之后等待渲染命令；4096、#设备常量.从非本地显存中取纹理；8192、#设备常量.设备支持DrawPrimitives2；16384、#设备常量.从单独的内存池纹理化；32768、#设备常量.设备支持扩展的DrawPrimitives2；65536、#设备常量.硬件支持变换和光照；131072、#设备常量.纹理块复制；524288、#设备常量.场景光栅化的硬件加速；1048576、#设备常量.纯设备；2097152、#设备常量.五次贝塞尔曲线和B样条；4194304、#设备常量.矩形和三角路径；16777216、#设备常量.曲面表面。",
+          "type": "整数型"
+        },
+        {
+          "name": "混杂驱动图元特性",
+          "englishName": "PrimitiveMiscCaps",
+          "description": "256、未渲染的设备引用。",
+          "type": "整数型"
+        },
+        {
+          "name": "光栅绘制特性",
+          "englishName": "RasterCaps",
+          "description": "为以下值之一：1、#设备常量.抖动；16、#设备常量.执行Z测试；128、#设备常量.计算雾值并插值；256、#设备常量.根据雾值表计算雾值；8192、#设备常量.LOD偏移调节；32768、#设备常量.执行面消隐；65536、#设备常量.基于范围的雾化；131072、#设备常量.各向异性过滤；262144、#设备常量.使用W深度缓冲；1048576、#设备常量.基于W的雾化；2097152、#设备常量.基于Z的雾化；4194304、#设备常量.迭代恰当的颜色透视；16777216、#设备常量.剪切测试；33554432、#设备常量.深度斜率偏移补偿；67108864、#设备常量.传统深度偏移；134217728、#设备常量.定位多重采样开关。",
+          "type": "整数型"
+        },
+        {
+          "name": "源混合特性",
+          "englishName": "SrcBlendCaps",
+          "description": "混合因子为以下值之一或之和：1、(0, 0, 0, 0)；2、(1, 1, 1, 1)；4、(Rs, Gs, Bs, As)；8、(1-Rs, 1-Gs, 1-Bs, 1-As)；16、(As, As, As, As)；32、(1-As, 1-As, 1-As, 1-As)；64、(Ad, Ad, Ad, Ad)；128、(1-Ad, 1-Ad, 1-Ad, 1-Ad)；256、(Rd, Gd, Bd, Ad)；512、(1-Rd, 1-Gd, 1-Bd, 1-Ad)；1024、(f, f, f, 1); f = min(As, 1-Ad)；4096、(1-As,1-As,1-As,1-As)。",
+          "type": "整数型"
+        },
+        {
+          "name": "目标混合特性",
+          "englishName": "DestBlendCaps",
+          "description": "混合因子为以下值之一或之和：1、(0, 0, 0, 0)；2、(1, 1, 1, 1)；4、(Rs, Gs, Bs, As)；8、(1-Rs, 1-Gs, 1-Bs, 1-As)；16、(As, As, As, As)；32、(1-As, 1-As, 1-As, 1-As)；64、(Ad, Ad, Ad, Ad)；128、(1-Ad, 1-Ad, 1-Ad, 1-Ad)；256、(Rd, Gd, Bd, Ad)；512、(1-Rd, 1-Gd, 1-Bd, 1-Ad)；1024、(f, f, f, 1); f = min(As, 1-Ad)；4096、(As,As,As,As)。",
+          "type": "整数型"
+        },
+        {
+          "name": "阿尔法测试比较特性",
+          "englishName": "AlphaCmpCaps",
+          "description": "值为1或128则表示设备不支持阿尔法测试。其它值表示支持阿尔法测试。",
+          "type": "整数型"
+        },
+        {
+          "name": "混杂纹理映射特性",
+          "englishName": "TextureCaps",
+          "description": "为以下值之一或之和：1、#设备常量.透视角修正纹理；2、#设备常量.二的幂纹理；4、#设备常量.阿尔法纹理像素；32、#设备常量.正方形纹理；64、#设备常量.纹理索引与尺寸不成比例；128、#设备常量.调色板阿尔法；256、#设备常量.使用非二的幂的2D纹理；1024、#设备常量.投影；2048、#设备常量.立方体纹理；8192、#设备常量.体积纹理；16384、#设备常量.Mipmap纹理；32768、#设备常量.Mipmap体积纹理；65536、#设备常量.Mipmap立方体纹理；131072、#设备常量.二的幂立体纹理；262144、#设备常量.二的幂体积纹理；2097152、#设备常量.不支持映射曲面环境。",
+          "type": "整数型"
+        },
+        {
+          "name": "纹理对象的寻址特性",
+          "englishName": "TextureAddressCaps",
+          "description": "为以下值之一或之和：1、#设备常量.环绕纹理寻址；2、#设备常量.镜像纹理寻址；4、#设备常量.截取纹理寻址；8、#设备常量.边框颜色模式；16、#设备常量.UV坐标分别寻址；32、#设备常量.一次镜像模式。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大纹理宽度",
+          "englishName": "MaxTextureWidth",
+          "description": "设备的最大纹理宽度。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大纹理高度",
+          "englishName": "MaxTextureHeight",
+          "description": "设备的最大纹理高度。",
+          "type": "整数型"
+        },
+        {
+          "name": "体积纹理三维的最大值",
+          "englishName": "MaxVolumeExtent",
+          "description": "体积纹理三维（宽度、高度、深度）的任意一个最大值。",
+          "type": "整数型"
+        },
+        {
+          "name": "模板缓冲特性",
+          "englishName": "StencilCaps",
+          "description": "支持模板缓冲操作。",
+          "type": "整数型"
+        },
+        {
+          "name": "纹理操作特性",
+          "englishName": "TextureOpCaps",
+          "description": "值为“纹理层操作”常量值之一或之和。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大纹理混合层数量",
+          "englishName": "MaxTextureBlendStages",
+          "description": "固定功能流水线支持的最大纹理混合层数量。",
+          "type": "整数型"
+        },
+        {
+          "name": "顶点处理特性",
+          "englishName": "VertexProcessingCaps",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "最大顶点混合矩阵个数",
+          "englishName": "MaxVertexBlendMatrices",
+          "description": "执行多矩阵顶点混合时设备应用的最大矩阵个数。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大顶点混合矩阵索引",
+          "englishName": "MaxVertexBlendMatrixIndex",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "最大图元数",
+          "englishName": "MaxPrimitiveCount",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "顶点着色器版本",
+          "englishName": "VertexShaderVersion",
+          "description": "表现顶点着色器的主版本和次版本号。",
+          "type": "整数型"
+        },
+        {
+          "name": "像素着色器版本",
+          "englishName": "PixelShaderVersion",
+          "description": "表现像素着色器的主版本和次版本号。",
+          "type": "整数型"
+        },
+        {
+          "name": "设备适配镶嵌特性",
+          "englishName": "DevCaps2",
+          "description": "设备驱动的适配镶嵌特性。可以为以下值之一：1、#设备常量.流偏移；2、#设备常量.曲面表面置换贴图；4、#设备常量.适配镶嵌RT纹理碎片；8、#设备常量.适配镶嵌曲面表面；16、#设备常量.拉伸块复制纹理源；32、#设备常量.预采样曲面表面置换贴图；64、#设备常量.多顶点共享相同偏移。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "像素着色器",
+      "englishName": "IDirect3DPixelShader9",
+      "description": "像素着色器是一些小程序，在对三角形进行光栅化操作时运行。这在渲染像素的方法上给了用户更高一级的灵活性。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "图像文件信息",
+      "englishName": "D3DXIMAGE_INFO",
+      "description": "描述图像文件信息。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "源图宽",
+          "englishName": "Width",
+          "description": "源图像宽度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "源图高",
+          "englishName": "Height",
+          "description": "源图像高度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "源图深",
+          "englishName": "Depth",
+          "description": "源图像深度（以像素为单位）。",
+          "type": "整数型"
+        },
+        {
+          "name": "源图渐进级数",
+          "englishName": "MipLevels",
+          "description": "源图的渐进级数。",
+          "type": "整数型"
+        },
+        {
+          "name": "格式",
+          "englishName": "Format",
+          "description": "最接近源图像数据的格式。",
+          "type": "整数型"
+        },
+        {
+          "name": "纹理类型",
+          "englishName": "ResourceType",
+          "description": "表示存储在文件中的纹理的类型。为以下值之一：3、#资源类型.纹理；4、#资源类型.立体纹理；5、#资源类型.立方体纹理。",
+          "type": "整数型"
+        },
+        {
+          "name": "图像格式",
+          "englishName": "ImageFileFormat",
+          "description": "指定图像文件格式。为“图像文件格式”常量值之一。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "灯光类型",
+      "englishName": "LightType",
+      "description": "灯光类型常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "点光源",
+          "englishName": "PointLight",
+          "description": "点光源具有颜色、范围和衰减，但没有方向。例如灯泡。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "直射光",
+          "englishName": "DirectionalLight",
+          "description": "直射光具有颜色，但没有位置、范围和衰减。例如太阳光。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "聚光灯",
+          "englishName": "Spotlight",
+          "description": "聚光灯具有位置、方向、范围、发光内径、发光外径和衰减。例如手电筒。",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "设备常量",
+      "englishName": "DeviceConst",
+      "description": "设备相关的常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "硬件加速",
+          "englishName": "D3DDEVTYPE_HAL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "软件加速",
+          "englishName": "D3DDEVTYPE_REF ",
+          "description": "提供的一种软件光栅化方式，用于显卡不支持D3D的情况。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "第三方设备插件",
+          "englishName": "D3DDEVTYPE_SW",
+          "description": "注册过的第三方设备插件。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "FPU保护",
+          "englishName": "D3DCREATE_FPU_PRESERVE",
+          "description": "指出程序需要双精度浮点单位(FPU)和浮点运算异常校验。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "采用多线程",
+          "englishName": "D3DCREATE_MULTITHREADED ",
+          "description": "指出程序要求Direct3D采用多线程，会使Direct3D频繁读取公共部分，降低性能。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "纯设备",
+          "englishName": "D3DCREATE_PUREDEVICE",
+          "description": "指定Direct3D不支持Get*函数获取状态，禁止Direct3D提供虚拟设备模拟顶点运算。如果设备不支持顶点运算，程序只能使用转换后顶点。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "软件顶点处理",
+          "englishName": "D3DCREATE_SOFTWARE_VERTEXPROCESSING",
+          "description": "软件顶点处理。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "硬件顶点处理",
+          "englishName": "D3DCREATE_HARDWARE_VERTEXPROCESSING",
+          "description": "硬件顶点处理。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "混合顶点处理",
+          "englishName": "D3DCREATE_MIXED_VERTEXPROCESSING ",
+          "description": "指定混合顶点处理（软硬件）。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "代替显卡驱动程序管理",
+          "englishName": "D3DCREATE_DISABLE_DRIVER_MANAGEMENT",
+          "description": "指定Direct3D代替显卡驱动程序管理资源。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "驱动所有主适配器",
+          "englishName": "D3DCREATE_ADAPTERGROUP_DEVICE",
+          "description": "程序要求设备驱动所有主适配器。此标志在非主适配器上非法。",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "渲染目标页面",
+          "englishName": "D3DCLEAR_TARGET ",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "深度缓冲区",
+          "englishName": "D3DCLEAR_ZBUFFER",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "复制缓冲页面",
+          "englishName": "D3DCLEAR_STENCIL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "点列",
+          "englishName": "D3DPT_POINTLIST ",
+          "description": "由顶点组成的集合。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "线列",
+          "englishName": "D3DPT_LINELIST",
+          "description": "由直线段组成的集合。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "线带",
+          "englishName": "D3DPT_LINESTRIP",
+          "description": "由互相连接的直线段组成的集合。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "三角形列",
+          "englishName": "D3DPT_TRIANGLELIST ",
+          "description": "由三角形组成的集合，每三个顶点构成一个三角形。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "三角形带",
+          "englishName": "D3DPT_TRIANGLESTRIP",
+          "description": "由相接的三角形组成的集合。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "三角扇形",
+          "englishName": "D3DPT_TRIANGLEFAN",
+          "description": "由相接且共点的三角形组成。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "顶点和像素状态",
+          "englishName": "D3DSBT_ALL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "像素状态",
+          "englishName": "D3DSBT_PIXELSTATE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "顶点状态",
+          "englishName": "D3DSBT_VERTEXSTATE ",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "返回扫描线",
+          "englishName": "D3DCAPS_READ_SCANLINE ",
+          "description": "显示硬件可以返回当前扫描线。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "伽马斜面调节",
+          "englishName": "D3DCAPS2_FULLSCREENGAMMA ",
+          "description": "支持全屏模式下动态伽马斜面调节。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "自动伽马校正",
+          "englishName": "D3DCAPS2_CANCALIBRATEGAMMA ",
+          "description": "支持自动伽马校正。",
+          "type": "整数型",
+          "value": "0x00100000"
+        },
+        {
+          "name": "管理资源",
+          "englishName": "D3DCAPS2_CANMANAGERESOURCE ",
+          "description": "支持资源的管理。",
+          "type": "整数型",
+          "value": "0x10000000"
+        },
+        {
+          "name": "动态纹理",
+          "englishName": "D3DCAPS2_DYNAMICTEXTURES ",
+          "description": "支持动态纹理。",
+          "type": "整数型",
+          "value": "0x20000000"
+        },
+        {
+          "name": "自动生成渐进映射",
+          "englishName": "D3DCAPS2_CANAUTOGENMIPMAP ",
+          "description": "支持自动生成渐进映射。",
+          "type": "整数型",
+          "value": "0x40000000"
+        },
+        {
+          "name": "立即交换",
+          "englishName": "D3DPRESENT_INTERVAL_IMMEDIATE ",
+          "description": "立即进行前后台缓冲内容的交换。",
+          "type": "整数型",
+          "value": "0x80000000"
+        },
+        {
+          "name": "一个屏幕刷新周期",
+          "englishName": "D3DPRESENT_INTERVAL_ONE ",
+          "description": "每一个屏幕刷新周期进行一次前后台缓冲内容的交换。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "二个屏幕刷新周期",
+          "englishName": "D3DPRESENT_INTERVAL_TWO ",
+          "description": "每二个屏幕刷新周期进行一次前后台缓冲内容的交换。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "三个屏幕刷新周期",
+          "englishName": "D3DPRESENT_INTERVAL_THREE ",
+          "description": "每三个屏幕刷新周期进行一次前后台缓冲内容的交换。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "四个屏幕刷新周期",
+          "englishName": "D3DPRESENT_INTERVAL_FOUR ",
+          "description": "每四个屏幕刷新周期进行一次前后台缓冲内容的交换。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "抖动",
+          "englishName": "D3DPRASTERCAPS_DITHER",
+          "description": "设备能抖动以改善颜色分辨率。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "执行Z测试",
+          "englishName": "D3DPRASTERCAPS_ZTEST",
+          "description": "设备能执行Z测试操作。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "计算雾值并插值",
+          "englishName": "D3DPRASTERCAPS_FOGVERTEX",
+          "description": "设备在光照操作的时候计算雾值并在光栅化的时候插值。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "根据雾值表计算雾值",
+          "englishName": "D3DPRASTERCAPS_FOGTABLE",
+          "description": "设备通过引用包含给定像素深度的雾值索引查找表计算雾值。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "LOD偏移调节",
+          "englishName": "D3DPRASTERCAPS_MIPMAPLODBIAS",
+          "description": "设备支持LOD偏移调节。",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "执行面消隐",
+          "englishName": "D3DPRASTERCAPS_ZBUFFERLESSHSR",
+          "description": "设备支持面消隐（不需要应用程序排序多边形和分配深度缓存）。",
+          "type": "整数型",
+          "value": "0x00008000"
+        },
+        {
+          "name": "基于范围的雾化",
+          "englishName": "D3DPRASTERCAPS_FOGRANGE",
+          "description": "设备支持基于范围的雾化。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "各向异性过滤",
+          "englishName": "D3DPRASTERCAPS_ANISOTROPY",
+          "description": "设备支持各向异性过滤。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "使用W深度缓冲",
+          "englishName": "D3DPRASTERCAPS_WBUFFER",
+          "description": "设备支持使用W深度缓冲。",
+          "type": "整数型",
+          "value": "0x00040000"
+        },
+        {
+          "name": "基于W的雾化",
+          "englishName": "D3DPRASTERCAPS_WFOG",
+          "description": "设备支持基于W的雾化。",
+          "type": "整数型",
+          "value": "0x00100000"
+        },
+        {
+          "name": "基于Z的雾化",
+          "englishName": "D3DPRASTERCAPS_ZFOG",
+          "description": "设备支持基于Z的雾化。",
+          "type": "整数型",
+          "value": "0x00200000"
+        },
+        {
+          "name": "迭代恰当的颜色透视",
+          "englishName": "D3DPRASTERCAPS_COLORPERSPECTIVE",
+          "description": "设备恰当的颜色透视。",
+          "type": "整数型",
+          "value": "0x00400000"
+        },
+        {
+          "name": "剪切测试",
+          "englishName": "D3DPRASTERCAPS_SCISSORTEST",
+          "description": "设备支持剪切测试。",
+          "type": "整数型",
+          "value": "0x01000000"
+        },
+        {
+          "name": "深度斜率偏移补偿",
+          "englishName": "D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS",
+          "description": "设备执行正确的深度斜率偏移补偿。",
+          "type": "整数型",
+          "value": "0x02000000"
+        },
+        {
+          "name": "传统深度偏移",
+          "englishName": "D3DPRASTERCAPS_DEPTHBIAS",
+          "description": "设备支持传统深度偏移。",
+          "type": "整数型",
+          "value": "0x04000000"
+        },
+        {
+          "name": "定位多重采样开关",
+          "englishName": "D3DPRASTERCAPS_MULTISAMPLE_TOGGLE",
+          "description": "设备支持在开始场景和结束场景之间的定位多重采样开关。",
+          "type": "整数型",
+          "value": "0x08000000"
+        },
+        {
+          "name": "透视角修正纹理",
+          "englishName": "D3DPTEXTURECAPS_PERSPECTIVE",
+          "description": "设备支持透视角修正纹理。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "二的幂纹理",
+          "englishName": "D3DPTEXTURECAPS_POW2",
+          "description": "所有纹理的宽度和高度必须为2的幂。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "阿尔法纹理像素",
+          "englishName": "D3DPTEXTURECAPS_ALPHA",
+          "description": "支持阿尔法纹理像素。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "正方形纹理",
+          "englishName": "D3DPTEXTURECAPS_SQUAREONLY",
+          "description": "所有的纹理必须为正方形。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "纹理索引与尺寸不成比例",
+          "englishName": "D3DPTEXTURECAPS_TEXREPEATNOTSCALEDBYSIZE",
+          "description": "纹理索引与先前插入的纹理尺寸不成比例。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "调色板阿尔法",
+          "englishName": "D3DPTEXTURECAPS_ALPHAPALETTE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "使用非二的幂的2D纹理",
+          "englishName": "D3DPTEXTURECAPS_NONPOW2CONDITIONAL",
+          "description": "支持使用非2的幂的2D纹理。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "投影",
+          "englishName": "D3DPTEXTURECAPS_PROJECTED",
+          "description": "告诉系统在光栅化操作前把所有元素除以最后一个元素。例如，当显式使用三元素纹理坐标，或纹理变换产生三元素纹理坐标时，应用程序可以同时使用“三个”和“投影”标志，这会使光栅化器把前两个元素除以最后一个元素，并得到寻址二维纹理所需的二维纹理坐标。",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "立方体纹理",
+          "englishName": "D3DPTEXTURECAPS_CUBEMAP",
+          "description": "支持立方体纹理。",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "体积纹理",
+          "englishName": "D3DPTEXTURECAPS_VOLUMEMAP",
+          "description": "支持体积纹理。",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "渐进映射纹理",
+          "englishName": "D3DPTEXTURECAPS_MIPMAP",
+          "description": "支持渐进映射纹理。",
+          "type": "整数型",
+          "value": "0x00004000"
+        },
+        {
+          "name": "渐进映射体积纹理",
+          "englishName": "D3DPTEXTURECAPS_MIPVOLUMEMAP",
+          "description": "支持渐进映射体积纹理。",
+          "type": "整数型",
+          "value": "0x00008000"
+        },
+        {
+          "name": "渐进映射立方体纹理",
+          "englishName": "D3DPTEXTURECAPS_MIPCUBEMAP",
+          "description": "支持渐进映射立方体纹理。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "二的幂立体纹理",
+          "englishName": "D3DPTEXTURECAPS_CUBEMAP_POW2",
+          "description": "立体纹理贴图的维数为2的幂。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "二的幂体积纹理",
+          "englishName": "D3DPTEXTURECAPS_VOLUMEMAP_POW2",
+          "description": "体积纹理贴图的维数为2的幂。",
+          "type": "整数型",
+          "value": "0x00040000"
+        },
+        {
+          "name": "不支持映射曲面环境",
+          "englishName": "D3DPTEXTURECAPS_NOPROJECTEDBUMPENV",
+          "description": "不支持可编程查找操作和固定功能着色器中的映射曲面环境。",
+          "type": "整数型",
+          "value": "0x00200000"
+        },
+        {
+          "name": "环绕纹理寻址",
+          "englishName": "D3DPTADDRESSCAPS_WRAP",
+          "description": "设备能进行环绕纹理寻址。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "镜像纹理寻址",
+          "englishName": "D3DPTADDRESSCAPS_MIRROR",
+          "description": "设备能进行镜像纹理寻址。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "截取纹理寻址",
+          "englishName": "D3DPTADDRESSCAPS_CLAMP",
+          "description": "设备能进行截取纹理寻址。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "边框颜色模式",
+          "englishName": "D3DPTADDRESSCAPS_BORDER",
+          "description": "设备支持对于位于[0.0, 1.0]范围之外的纹理坐标使用一个被称为边框颜色的指定颜色。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "UV坐标分别寻址",
+          "englishName": "D3DPTADDRESSCAPS_INDEPENDENTUV",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "一次镜像模式",
+          "englishName": "D3DPTADDRESSCAPS_MIRRORONCE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "流偏移",
+          "englishName": "D3DDEVCAPS2_STREAMOFFSET",
+          "description": "设备支持流偏移。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "曲面表面置换贴图",
+          "englishName": "D3DDEVCAPS2_DMAPNPATCH",
+          "description": "设备支持曲面表面置换贴图。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "适配镶嵌RT纹理碎片",
+          "englishName": "D3DDEVCAPS2_ADAPTIVETESSRTPATCH",
+          "description": "设备支持适配镶嵌RT纹理碎片。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "适配镶嵌曲面表面",
+          "englishName": "D3DDEVCAPS2_ADAPTIVETESSNPATCH",
+          "description": "设备支持适配镶嵌曲面表面。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "拉伸块复制纹理源",
+          "englishName": "D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES",
+          "description": "设备支持在“拉伸块复制”命令中使用纹理作为源。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "预采样曲面表面置换贴图",
+          "englishName": "D3DDEVCAPS2_PRESAMPLEDDMAPNPATCH",
+          "description": "设备支持预采样曲面表面置换贴图。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "多顶点共享相同偏移",
+          "englishName": "D3DDEVCAPS2_VERTEXELEMENTSCANSHARESTREAMOFFSET",
+          "description": "设备支持多个顶点在流中共享相同的偏移。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "内存执行缓冲区",
+          "englishName": "D3DDEVCAPS_EXECUTESYSTEMMEMORY",
+          "description": "设备能使用系统内存执行缓冲区。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "显存执行缓冲区",
+          "englishName": "D3DDEVCAPS_EXECUTEVIDEOMEMORY",
+          "description": "设备能使用显存执行缓冲区。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "变换过的内存缓冲区和发光顶点",
+          "englishName": "D3DDEVCAPS_TLVERTEXSYSTEMMEMORY",
+          "description": "设备能使用变换过的内存缓冲区和发光顶点。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "变换过的显存缓冲区和发光顶点",
+          "englishName": "D3DDEVCAPS_TLVERTEXVIDEOMEMORY",
+          "description": "设备能使用变换过的显存缓冲区和发光顶点。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "从内存中取纹理",
+          "englishName": "D3DDEVCAPS_TEXTURESYSTEMMEMORY",
+          "description": "设备能从内存中取纹理。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "从显存中取纹理",
+          "englishName": "D3DDEVCAPS_TEXTUREVIDEOMEMORY",
+          "description": "设备能从显存中取纹理。",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "绘制变换过的和发光的顶点图元",
+          "englishName": "D3DDEVCAPS_DRAWPRIMTLVERTEX",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "页面翻转之后等待渲染命令",
+          "englishName": "D3DDEVCAPS_CANRENDERAFTERFLIP",
+          "description": "设备能在页面翻转之后等待渲染命令。",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "从非本地显存中取纹理",
+          "englishName": "D3DDEVCAPS_TEXTURENONLOCALVIDMEM",
+          "description": "设备能从非本地显存中取纹理。",
+          "type": "整数型",
+          "value": "0x00001000"
+        },
+        {
+          "name": "设备支持DrawPrimitives2",
+          "englishName": "D3DDEVCAPS_DRAWPRIMITIVES2",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "从单独的内存池纹理化",
+          "englishName": "D3DDEVCAPS_SEPARATETEXTUREMEMORIES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00004000"
+        },
+        {
+          "name": "设备支持扩展的DrawPrimitives2",
+          "englishName": "D3DDEVCAPS_DRAWPRIMITIVES2EX",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00008000"
+        },
+        {
+          "name": "硬件支持变换和光照",
+          "englishName": "D3DDEVCAPS_HWTRANSFORMANDLIGHT",
+          "description": "设备硬件支持变换和光照。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "纹理块复制",
+          "englishName": "D3DDEVCAPS_CANBLTSYSTONONLOCAL",
+          "description": "设备能进行从内存到非本地显存的纹理块复制。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "场景光栅化的硬件加速",
+          "englishName": "D3DDEVCAPS_HWRASTERIZATION",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00080000"
+        },
+        {
+          "name": "纯设备",
+          "englishName": "D3DDEVCAPS_PUREDEVICE",
+          "description": "硬件支持光栅化、变换、光照、着色。",
+          "type": "整数型",
+          "value": "0x00100000"
+        },
+        {
+          "name": "五次贝塞尔曲线和B样条",
+          "englishName": "D3DDEVCAPS_QUINTICRTPATCHES",
+          "description": "设备支持五次贝塞尔曲线和B样条。",
+          "type": "整数型",
+          "value": "0x00200000"
+        },
+        {
+          "name": "矩形和三角路径",
+          "englishName": "D3DDEVCAPS_RTPATCHES",
+          "description": "设备支持矩形和三角路径。",
+          "type": "整数型",
+          "value": "0x00400000"
+        },
+        {
+          "name": "曲面表面",
+          "englishName": "D3DDEVCAPS_NPATCHES",
+          "description": "设备支持曲面表面。",
+          "type": "整数型",
+          "value": "0x01000000"
+        },
+        {
+          "name": "翻转缓冲区后清除后台",
+          "englishName": "D3DSWAPEFFECT_DISCARD",
+          "description": "后台缓冲复制到前台后，清除后台缓冲内容。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "翻转缓冲区后保留后台",
+          "englishName": "D3DSWAPEFFECT_FLIP",
+          "description": "后台缓冲复制到前台后，保留后台缓冲内容，后台缓冲数 > 1。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "翻转缓冲区后保留后台1",
+          "englishName": "D3DSWAPEFFECT_COPY",
+          "description": "后台缓冲复制到前台后，保留后台缓冲内容，后台缓冲数 = 1。",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "渲染状态",
+      "englishName": "RenderState",
+      "description": "设备的渲染状态。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "Z缓冲",
+          "englishName": "D3DRS_ZENABLE",
+          "description": "设置深度缓冲状态。为以下常量值之一：0、#渲染状态值.关闭Z缓冲；1、#渲染状态值.打开Z缓冲；2、#渲染状态值.打开W缓冲。默认值为1。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "填充模式",
+          "englishName": "D3DRS_FILLMODE",
+          "description": "设置填充模式。为以下常量值之一：1、#渲染状态值.填充点；2、#渲染状态值.填充边；3、#渲染状态值.填充面；默认值为3。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "着色模式",
+          "englishName": "D3DRS_SHADEMODE",
+          "description": "支持两种着色模式。为以下常量值之一：1、#渲染状态值.平面着色；2、#渲染状态值.高洛德着色。默认值为2。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "深度缓存写权限",
+          "englishName": "D3DRS_ZWRITEENABLE",
+          "description": "改变深度缓存的写权限。0、禁止写入，1、允许写入。默认值为1。",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "深度缓存比较深度值",
+          "englishName": "D3DRS_ZFUNC",
+          "description": "改变深度缓存比较深度值。为以下常量值之一：1、#渲染状态值.永远不覆盖；2、#渲染状态值.小于时覆盖；3、#渲染状态值.相等时覆盖；4、#渲染状态值.小于等于时覆盖；5、#渲染状态值.大于时覆盖；6、#渲染状态值.不等于时覆盖；7、#渲染状态值.大于等于时覆盖；8、#渲染状态值.总是覆盖；默认值为4。",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "阿尔法测试",
+          "englishName": "D3DRS_ALPHATESTENABLE",
+          "description": "0、禁止阿尔法测试，1、允许对每个像素进行阿尔法测试。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "阿尔法参考值",
+          "englishName": "D3DRS_ALPHAREF",
+          "description": "在阿尔法测试状态为1时设置阿尔法测试参考值。可以通过更改阿尔法测试参考值来控制轮廓边的粗细。取值范围为0-255。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "阿尔法比较参数",
+          "englishName": "D3DRS_ALPHAFUNC",
+          "description": "设置阿尔法比较参数。为以下常量值之一：1、#渲染状态值.永远不覆盖；2、#渲染状态值.小于时覆盖；3、#渲染状态值.相等时覆盖；4、#渲染状态值.小于等于时覆盖；5、#渲染状态值.大于时覆盖；6、#渲染状态值.不等于时覆盖；7、#渲染状态值.大于等于时覆盖；8、#渲染状态值.总是覆盖；默认值为8。",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "背面剔除模式",
+          "englishName": "D3DRS_CULLMODE",
+          "description": "指定三角形背面剔除模式，为以下常量值之一：1、#渲染状态值.不剔除背面；2、#渲染状态值.顺时针剔除背面；3、#渲染状态值.逆时针剔除背面；默认值为3。",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "允许抖动",
+          "englishName": "D3DRS_DITHERENABLE",
+          "description": "设置抖动状态。0、禁止抖动；1、允许抖动。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "源混合模式",
+          "englishName": "D3DRS_SRCBLEND",
+          "description": "设置源混合状态。混合因子为以下值之一：1、(0, 0, 0, 0)；2、(1, 1, 1, 1)；3、(Rs,Gs,Bs,As)；4、(1-Rs, 1-Gs, 1-Bs, 1-As)；5、(As, As, As, As)；6、( 1-As, 1-As, 1-As, 1-As)；7、(Ad, Ad, Ad, Ad)；8、(1-Ad, 1-Ad, 1-Ad, 1-Ad)；9、(Rd, Gd, Bd, Ad)；10、(1-Rd, 1-Gd, 1-Bd, 1-Ad)；11、(f, f, f, 1); f = min(A, 1-Ad)；默认值为2。",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "目标混合模式",
+          "englishName": "D3DRS_DESTBLEND",
+          "description": "设置目标混合状态。混合因子为以下值之一：1、(0, 0, 0, 0)；2、(1, 1, 1, 1)；3、(Rs,Gs,Bs,As)；4、(1-Rs, 1-Gs, 1-Bs, 1-As)；5、(As, As, As, As)；6、( 1-As, 1-As, 1-As, 1-As)；7、(Ad, Ad, Ad, Ad)；8、(1-Ad, 1-Ad, 1-Ad, 1-Ad)；9、(Rd, Gd, Bd, Ad)；10、(1-Rd, 1-Gd, 1-Bd, 1-Ad)；11、(f, f, f, 1); f = min(A, 1-Ad)；默认值为1。",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "阿尔法透明度混合",
+          "englishName": "D3DRS_ALPHABLENDENABLE",
+          "description": "设置阿尔法透明度混合状态。0、禁用；1、启用。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "镜面反射效果",
+          "englishName": "D3DRS_SPECULARENABLE",
+          "description": "设置镜面反射效果。0、禁用；1、启用。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "烟雾效果",
+          "englishName": "D3DRS_FOGENABLE",
+          "description": "设置烟雾效果。0、禁用；1、启用。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "烟雾颜色",
+          "englishName": "D3DRS_FOGCOLOR",
+          "description": "设置烟雾颜色。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "烟雾模式",
+          "englishName": "D3DRS_FOGTABLEMODE",
+          "description": "设置烟雾模式。为以下常量值之一：0、#设备渲染状态值.无烟雾效果；1、#设备渲染状态值.烟雾效果公式；2、#设备渲染状态值.烟雾效果公式2；3、#设备渲染状态值.线性烟雾效果。",
+          "type": "整数型",
+          "value": "0x00000023"
+        },
+        {
+          "name": "烟雾开始范围",
+          "englishName": "D3DRS_FOGSTART",
+          "description": "设置烟雾的开始范围。默认值为0.0。",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "烟雾结束范围",
+          "englishName": "D3DRS_FOGEND",
+          "description": "设置烟雾的结束范围。默认值为1.0。",
+          "type": "整数型",
+          "value": "0x00000025"
+        },
+        {
+          "name": "烟雾浓度",
+          "englishName": "D3DRS_FOGDENSITY",
+          "description": "设置烟雾浓度。范围为0.0-1.0。默认值为1.0。",
+          "type": "整数型",
+          "value": "0x00000026"
+        },
+        {
+          "name": "顶点烟雾模式",
+          "englishName": "D3DRS_FOGVERTEXMODE",
+          "description": "设置顶点烟雾模式。",
+          "type": "整数型",
+          "value": "0x0000008C"
+        },
+        {
+          "name": "模板缓冲",
+          "englishName": "D3DRS_STENCILENABLE",
+          "description": "设置模板缓冲。0、禁用；1、启用。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "图元裁剪",
+          "englishName": "D3DRS_CLIPPING",
+          "description": "设置图元裁剪。0、禁用；1、启用。默认值为1。",
+          "type": "整数型",
+          "value": "0x00000088"
+        },
+        {
+          "name": "光照效果",
+          "englishName": "D3DRS_LIGHTING",
+          "description": "设置光照效果。0、禁用；1、启用。默认值为1。",
+          "type": "整数型",
+          "value": "0x00000089"
+        },
+        {
+          "name": "环境光颜色",
+          "englishName": "D3DRS_AMBIENT",
+          "description": "设置环境光颜色。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000008B"
+        },
+        {
+          "name": "顶点色",
+          "englishName": "D3DRS_COLORVERTEX",
+          "description": "设置顶点色状态。0、禁用；1、启用。默认值为1。",
+          "type": "整数型",
+          "value": "0x0000008D"
+        },
+        {
+          "name": "标准顶点法线",
+          "englishName": "D3DRS_NORMALIZENORMALS",
+          "description": "设置标准顶点法线。0、禁用；1、启用。默认值为0。",
+          "type": "整数型",
+          "value": "0x0000008F"
+        },
+        {
+          "name": "漫反射材质源",
+          "englishName": "D3DRS_DIFFUSEMATERIALSOURCE",
+          "description": "指定从何处得到漫反射材质的颜色。为以下常量值之一：0、#渲染状态值.当前材质颜色；1、#渲染状态值.顶点漫反射颜色；2、#渲染状态值.顶点镜面反射颜色；只有在顶点色状态为1时有效。默认值为1。",
+          "type": "整数型",
+          "value": "0x00000091"
+        },
+        {
+          "name": "镜面反射材质源",
+          "englishName": "D3DRS_SPECULARMATERIALSOURCE",
+          "description": "指定从何处得到镜面反射材质的颜色。为以下常量值之一：0、#渲染状态值.当前材质颜色；1、#渲染状态值.顶点漫反射颜色；2、#渲染状态值.顶点镜面反射颜色；只有在顶点色状态为1时有效。默认值为2。",
+          "type": "整数型",
+          "value": "0x00000092"
+        },
+        {
+          "name": "环境光材质源",
+          "englishName": "D3DRS_AMBIENTMATERIALSOURCE",
+          "description": "指定从何处得到环境光材质的颜色。为以下常量值之一：0、#渲染状态值.当前材质颜色；1、#渲染状态值.顶点漫反射颜色；2、#渲染状态值.顶点镜面反射颜色；只有在顶点色状态为1时有效。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000093"
+        },
+        {
+          "name": "放射材质源",
+          "englishName": "D3DRS_EMISSIVEMATERIALSOURCE",
+          "description": "指定从何处得到放射材质的颜色。为以下常量值之一：0、#渲染状态值.当前材质颜色；1、#渲染状态值.顶点漫反射颜色；2、#渲染状态值.顶点镜面反射颜色；只有在顶点色状态为1时有效。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000094"
+        },
+        {
+          "name": "纹理因子",
+          "englishName": "D3DRS_TEXTUREFACTOR",
+          "description": "相关值为颜色值。默认值为不透明白色（4294967295）。",
+          "type": "整数型",
+          "value": "0x0000003C"
+        }
+      ]
+    },
+    {
+      "name": "渲染状态值",
+      "englishName": "RenderStateValue",
+      "description": "设备的渲染状态值。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "关闭Z缓冲",
+          "englishName": "D3DZB_FALSE",
+          "description": "Z缓冲状态值。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "打开Z缓冲",
+          "englishName": "D3DZB_TRUE",
+          "description": "Z缓冲状态值。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "打开W缓冲",
+          "englishName": "D3DZB_USEW",
+          "description": "Z缓冲状态值。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "填充点",
+          "englishName": "D3DFILL_POINT",
+          "description": "填充模式状态值。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "填充边",
+          "englishName": "D3DFILL_WIREFRAME",
+          "description": "填充模式状态值。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "填充面",
+          "englishName": "D3DFILL_SOLID",
+          "description": "填充模式状态值。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "平面着色",
+          "englishName": "D3DSHADE_FLAT",
+          "description": "着色模式状态值。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "高洛德着色",
+          "englishName": "D3DSHADE_GOURAUD",
+          "description": "着色模式状态值。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "不剔除背面",
+          "englishName": "D3DCULL_NONE",
+          "description": "背面剔除模式状态值。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "顺时针剔除背面",
+          "englishName": "D3DCULL_CW",
+          "description": "背面剔除模式状态值。按照顺时针的方向的顶点剔除背面。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "逆时针剔除背面",
+          "englishName": "D3DCULL_CCW",
+          "description": "背面剔除模式状态值。按照逆时针方向剔除背面。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "永远不覆盖",
+          "englishName": "D3DCMP_NEVER",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "小于时覆盖",
+          "englishName": "D3DCMP_LESS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "相等时覆盖",
+          "englishName": "D3DCMP_EQUAL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "小于等于时覆盖",
+          "englishName": "D3DCMP_LESSEQUAL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "大于时覆盖",
+          "englishName": "D3DCMP_GREATER",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "不等于时覆盖",
+          "englishName": "D3DCMP_NOTEQUAL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "大于等于时覆盖",
+          "englishName": "D3DCMP_GREATEREQUAL",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "总是覆盖",
+          "englishName": "D3DCMP_ALWAYS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "无烟雾效果",
+          "englishName": "D3DFOG_NONE",
+          "description": "烟雾模式状态值。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "烟雾效果公式",
+          "englishName": "D3DFOG_EXP",
+          "description": "烟雾模式状态值。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "烟雾效果公式2",
+          "englishName": "D3DFOG_EXP2",
+          "description": "烟雾模式状态值。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "线性烟雾效果",
+          "englishName": "D3DFOG_LINEAR",
+          "description": "烟雾模式状态值。公式为：f = (end - d)/(end - start)。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "当前材质颜色",
+          "englishName": "D3DMCS_MATERIAL",
+          "description": "漫反射材质源状态值。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "顶点漫反射颜色",
+          "englishName": "D3DMCS_COLOR1",
+          "description": "漫反射材质源状态值。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "顶点镜面反射颜色",
+          "englishName": "D3DMCS_COLOR2",
+          "description": "漫反射材质源状态值。",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "取样器状态类型",
+      "englishName": "D3DSAMPLERSTATETYPE",
+      "description": "取样器状态类型值。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "寻址模式U",
+          "englishName": "D3DSAMP_ADDRESSU",
+          "description": "纹理坐标U轴的寻址模式。值可以为“纹理寻址”常量数据类型中的值，默认值为“环绕模式”。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "寻址模式V",
+          "englishName": "D3DSAMP_ADDRESSV",
+          "description": "纹理坐标V轴的寻址模式。值可以为“纹理寻址”常量数据类型中的值，默认值为“环绕模式”。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "寻址模式W",
+          "englishName": "D3DSAMP_ADDRESSW",
+          "description": "纹理坐标W轴的寻址模式。值可以为“纹理寻址”常量数据类型中的值，默认值为“环绕模式”。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "置边框颜色",
+          "englishName": "D3DSAMP_BORDERCOLOR",
+          "description": "置边框颜色。值可以为颜色值。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "放大过滤",
+          "englishName": "D3DSAMP_MAGFILTER",
+          "description": "当图像被放大时用到的过滤方法。值可以为“纹理过滤类型”常量数据类型中的值,默认值为“最近点取样”。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "缩小过滤",
+          "englishName": "D3DSAMP_MINFILTER",
+          "description": "当图像被缩小时用到的过滤方法。值可以为“纹理过滤类型”常量数据类型中的值,默认值为“最近点取样”。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "多纹理过滤",
+          "englishName": "D3DSAMP_MIPFILTER",
+          "description": "多纹理渐进过滤(Mipmap)是一系列纹理，每一张纹理都表示同一幅图像，但是分辨率逐渐变低。多纹理过滤(Mipmap)中的每张图像，或每一级，都比前一级小一半。值可以为“纹理过滤类型”常量数据类型中的值。默认值为“禁止”。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "多纹理层次细节指数",
+          "englishName": "D3DSAMP_MIPMAPLODBIAS",
+          "description": "多纹理层次细节指数。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "最大多纹理层次",
+          "englishName": "D3DSAMP_MAXMIPLEVEL",
+          "description": "最大多纹理层次。默认值为0。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "最大各向异性指数",
+          "englishName": "D3DSAMP_MAXANISOTROPY",
+          "description": "最大各向异性指数。默认值为1。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "伽玛校正系数",
+          "englishName": "D3DSAMP_SRGBTEXTURE",
+          "description": "伽玛校正系数,默认值为0。",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "多元素纹理元素索引",
+          "englishName": "D3DSAMP_ELEMENTINDEX",
+          "description": "多元素纹理元素索引,默认值为0。",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "位移贴图偏移",
+          "englishName": "D3DSAMP_DMAPOFFSET",
+          "description": "位移贴图偏移。",
+          "type": "整数型",
+          "value": "0x0000000D"
+        }
+      ]
+    },
+    {
+      "name": "纹理寻址模式",
+      "englishName": "D3DTEXTUREADDRESS",
+      "description": "纹理寻址模式值。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "环绕模式",
+          "englishName": "D3DTADDRESS_WRAP",
+          "description": "本模式会使D3D在纹理坐标的整数边界重复使用该纹理。例如U值从0到3，那么纹理将重复贴3次。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "镜像模式",
+          "englishName": "D3DTADDRESS_MIRROR",
+          "description": "本模式会使D3D在纹理坐标的整数边界先对纹理进行镜像然后再重复使用。例如U值从0到3，那么纹理将重复贴3次，第一个纹理是正常的，第二个是第一个的镜像，第三个又是正常的。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "截取模式",
+          "englishName": "D3DTADDRESS_CLAMP",
+          "description": "本模式会使D3D在纹理坐标截取到[0.0, 1.0]范围内，也就是说，这种模式只应用纹理一次，然后就重复使用纹理边缘处像素的颜色。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "边框颜色模式",
+          "englishName": "D3DTADDRESS_BORDER",
+          "description": "本模式会使D3D对于位于[0.0, 1.0]范围之外的纹理坐标使用一个被称为边框颜色的指定颜色。注：颜色值须再次调用“设置取样器状态”方法第二个参数传“置边框颜色”设置。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "一次镜像模式",
+          "englishName": "D3DTADDRESS_MIRRORONCE",
+          "description": "本模式表示仅在位置为[-1,1]作一次镜像,其它的像素重复使用纹理边缘处像素的颜色。",
+          "type": "整数型",
+          "value": "0x00000005"
+        }
+      ]
+    },
+    {
+      "name": "纹理过滤类型",
+      "englishName": "D3DTEXTUREFILTERTYPE",
+      "description": "纹理过滤类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "禁止",
+          "englishName": "D3DTEXF_NONE",
+          "description": "此类型可以用来禁用多纹理渐进(Mipmap)过滤类型。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "最近点取样",
+          "englishName": "D3DTEXF_POINT",
+          "description": "此类型表示D3D将先计算纹理地址（通常都不是整数），然后使用离该值最近的整数地址处的颜色。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "线性纹理过滤",
+          "englishName": "D3DTEXF_LINEAR",
+          "description": "此类型表示D3D将用双线性过滤算法来取颜色，此方法比“最近点取样”要好，不过也要消耗更多的资源。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "各向异性纹理过滤",
+          "englishName": "D3DTEXF_ANISOTROPIC",
+          "description": "此类型表示D3D将用根据像素被反向映射到纹理空间中的伸长率（也就是长度除以宽度）来取颜色。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "锥体四次过滤",
+          "englishName": "D3DTEXF_PYRAMIDALQUAD",
+          "description": "此类型表示D3D将用锥体四次过滤(4-sample tent)算法来取颜色。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "高斯四次过滤",
+          "englishName": "D3DTEXF_GAUSSIANQUAD",
+          "description": "此类型表示D3D将用高斯四次过滤(4-sample Gaussian)算法来取颜色。",
+          "type": "整数型",
+          "value": "0x00000007"
+        }
+      ]
+    },
+    {
+      "name": "纹理层状态类型",
+      "englishName": "D3DTEXTURESTAGESTATETYPE",
+      "description": "纹理层状态类型",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "颜色通道操作",
+          "englishName": "D3DTSS_COLOROP",
+          "description": "指定的层将进行什么样的操作，如加，减... 值可以为“纹理层操作”常量数据类型的值。注：第一层默认为“乘”，其它层默认为“禁止”",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "颜色操作参数一",
+          "englishName": "D3DTSS_COLORARG1",
+          "description": "指定参数一用哪种颜色。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“纹理颜色”。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "颜色操作参数二",
+          "englishName": "D3DTSS_COLORARG2",
+          "description": "指定参数二用哪种颜色。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“当前颜色”。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "透明通道操作",
+          "englishName": "D3DTSS_ALPHAOP",
+          "description": "指定的层将进行什么样的操作，如加，减... 值可以为“纹理层操作”常量数据类型的值。注：第一层默认为“参数一”，其它层默认为“禁止”",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "透明操作参数一",
+          "englishName": "D3DTSS_ALPHAARG1",
+          "description": "指定参数一用哪种透明值。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“纹理颜色”。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "透明操作参数二",
+          "englishName": "D3DTSS_ALPHAARG2",
+          "description": "指定参数二用哪种透明值。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“当前颜色”。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "凹凸映射00",
+          "englishName": "D3DTSS_BUMPENVMAT00",
+          "description": "本状态是一个凹凸映射距阵[0][0]的浮点值，默认值为0.0。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "凹凸映射01",
+          "englishName": "D3DTSS_BUMPENVMAT01",
+          "description": "本状态是一个凹凸映射距阵[0][1]的浮点值，默认值为0.0。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "凹凸映射10",
+          "englishName": "D3DTSS_BUMPENVMAT10",
+          "description": "本状态是一个凹凸映射距阵[1][0]的浮点值，默认值为0.0。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "凹凸映射11",
+          "englishName": "D3DTSS_BUMPENVMAT11",
+          "description": "本状态是一个凹凸映射距阵[1][1]的浮点值，默认值为0.0。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "纹理坐标",
+          "englishName": "D3DTSS_TEXCOORDINDEX",
+          "description": "可以使在顶点格式中定义的一组纹理和某层纹理联系起来,或让系统自动生成纹理坐标。值可以为“纹理层坐标”常量数据类型中的值。",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "凹凸贴图因子",
+          "englishName": "D3DTSS_BUMPENVLSCALE",
+          "description": "凹凸贴图亮度因子，是浮点值。默认为0.0。",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "凹凸贴图位移",
+          "englishName": "D3DTSS_BUMPENVLOFFSET",
+          "description": "凹凸贴图亮度位移，是浮点值。默认为0.0。",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "坐标变换",
+          "englishName": "D3DTSS_TEXTURETRANSFORMFLAGS",
+          "description": "设定系统传送至光栅化器的输出坐标的数量。值可以为“纹理层坐标变换”常量数据类型中的值。默认值为“禁止”。",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "颜色操作参数三",
+          "englishName": "D3DTSS_COLORARG0",
+          "description": "指定参数三用哪种颜色。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“当前颜色”。注：此参数只有在操作是三个参数时有效。如：“乖加”和“线性插值”。",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "透明操作参数三",
+          "englishName": "D3DTSS_ALPHAARG0",
+          "description": "指定参数三用哪种透明值。值可为“纹理层颜色常量”常量数据类型中的值。默认值为“当前颜色”。注：此参数只有在操作是三个参数时有效。如：“乖加”和“线性插值”。",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "D3DTSS_RESULTARG",
+          "englishName": "D3DTSS_RESULTARG",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "D3DTSS_CONSTANT",
+          "englishName": "D3DTSS_CONSTANT",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000020"
+        }
+      ]
+    },
+    {
+      "name": "纹理层操作",
+      "englishName": "D3DTEXTUREOP",
+      "description": "纹理层操作",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "禁止",
+          "englishName": "D3DTOP_DISABLE",
+          "description": "禁止该纹理层及纹理混合级联中所有的后续层。禁用颜色操作会同时禁用透明操作。当颜色操作被启用时，透明操作无法被禁用。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "参数一",
+          "englishName": "D3DTOP_SELECTARG1",
+          "description": "将参数一的颜色或透明值做为输出。S=参数一。注：S为输出值,下同。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "参数二",
+          "englishName": "D3DTOP_SELECTARG2",
+          "description": "将参数二的颜色或透明值做为输出。S=参数二。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "乘",
+          "englishName": "D3DTOP_MODULATE",
+          "description": "参数一和参数二相乘。S=参数一 * 参数二。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "乘除2",
+          "englishName": "D3DTOP_MODULATE2X",
+          "description": "参数一和参数二相乘再除2。S=参数一 * 参数二 / 2。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "乘除4",
+          "englishName": "D3DTOP_MODULATE4X",
+          "description": "参数一和参数二相乘再除4。S=参数一 * 参数二 / 4。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "加",
+          "englishName": "D3DTOP_ADD",
+          "description": "参数一和参数二相加。S=参数一 + 参数二。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "有符号加",
+          "englishName": "D3DTOP_ADDSIGNED",
+          "description": "参数一和参数二相加再减0.5。S=参数一 + 参数二 - 0.5。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "有符号加除2",
+          "englishName": "D3DTOP_ADDSIGNED2X",
+          "description": "参数一和参数二相加再减0.5再除2。S=(参数一 + 参数二 - 0.5) / 2。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "减",
+          "englishName": "D3DTOP_SUBTRACT",
+          "description": "参数一和参数二相减。S=参数一 - 参数二。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "增加光滑",
+          "englishName": "D3DTOP_ADDSMOOTH",
+          "description": "S= 参数一 + 参数二 - 参数一 * 参数二",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "颜色透明混合",
+          "englishName": "D3DTOP_BLENDDIFFUSEALPHA",
+          "description": "将参数一与参数二使用透明(Alpha)值进行线性插值。S = 参数一 * (透明值) + 参数二 * (1 - 透明值)。透明(Alpha)值是从每个顶点得来的。",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "纹理透明混合",
+          "englishName": "D3DTOP_BLENDTEXTUREALPHA",
+          "description": "将参数一与参数二使用透明(Alpha)值进行线性插值。S = 参数一 * (透明值) + 参数二 * (1 - 透明值)。透明(Alpha)值是从纹理层得来的。",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "因子透明混合",
+          "englishName": "D3DTOP_BLENDFACTORALPHA",
+          "description": "将参数一与参数二使用透明(Alpha)值进行线性插值。S = 参数一 * (透明值) + 参数二 * (1 - 透明值)。透明(Alpha)值是从“渲染状态”常量数据类型的“纹理因子”中取的。",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "预乘纹理透明混合",
+          "englishName": "D3DTOP_BLENDTEXTUREALPHAPM",
+          "description": "用预乘(premultiplied)透明值混合纹理层。S = 参数一 + 参数二 * (1 - 透明值)。",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "当前纹理透明混合",
+          "englishName": "D3DTOP_BLENDCURRENTALPHA",
+          "description": "将参数一与参数二使用透明(Alpha)值进行线性插值。S = 参数一 * (透明值) + 参数二 * (1 - 透明值)。透明(Alpha)值是从前一个纹理层取的。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "预乘",
+          "englishName": "D3DTOP_PREMODULATE",
+          "description": "当纹理层n设为“预乘”时，输出S为参数一。如果n+1层存在并且n+1层的参数为“当前颜色”时，那么“当前颜色” 等于“当前颜色” * “纹理颜色”。",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "调整透明加颜色",
+          "englishName": "D3DTOP_MODULATEALPHA_ADDCOLOR",
+          "description": "用参数一的透明值(Alpha)调整参数二的颜色值后再加上参数一的颜色值。S(RGBA) = 参数一(RGB) + 参数一(A) * 参数二(RGB),注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "调整颜色加透明",
+          "englishName": "D3DTOP_MODULATECOLOR_ADDALPHA",
+          "description": "调整颜色后再相加。S(RGBA) = 参数一(RGB) * 参数二(RGB) + 参数一(A),注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "调整反透明加颜色",
+          "englishName": "D3DTOP_MODULATEINVALPHA_ADDCOLOR",
+          "description": "用参数一的反透明值(Alpha)调整参数二的颜色值后再加上参数一的颜色值。S(RGBA) = 参数一(RGB) + (1 - 参数一(A)) * 参数二(RGB),注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "调整反颜色加透明",
+          "englishName": "D3DTOP_MODULATEINVCOLOR_ADDALPHA",
+          "description": "调整反颜色后再相加。S(RGBA) = (1 - 参数一(RGB)) * 参数二(RGB) + 参数一(A),注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "凹凸环境贴图",
+          "englishName": "D3DTOP_BUMPENVMAP",
+          "description": "对每一个像素用凹凸映射，在下一下纹理层中使用无亮度的环境贴图。注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "凹凸加亮环境贴图",
+          "englishName": "D3DTOP_BUMPENVMAPLUMINANCE",
+          "description": "对每一个像素用凹凸映射，在下一下纹理层中使用加亮度的环境贴图。注：只有“颜色通道操作”支持本类型。",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "点积",
+          "englishName": "D3DTOP_DOTPRODUCT3",
+          "description": "对参数颜色进行点积。S(RGBA) = 参数一(R) * 参数二(R) + 参数一(G) * 参数二(G) + 参数一(B) * 参数二(B)。",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "乖加",
+          "englishName": "D3DTOP_MULTIPLYADD",
+          "description": "用三个参数进行操作，前两个先乘再加上后一个。S = 参数一 * 参数二 + 参数三。",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "线性插值",
+          "englishName": "D3DTOP_LERP",
+          "description": "用一个均衡值(参数一)对参数二和参数三进行线性插值。S = 参数一 * 参数二 + (1 - 参数一) * 参数三",
+          "type": "整数型",
+          "value": "0x0000001A"
+        }
+      ]
+    },
+    {
+      "name": "纹理层颜色常量",
+      "englishName": "D3DTA",
+      "description": "纹理层颜色常量。标识为修改标志的值可以与其它值一起使用。用“与”将两种标志连在一起。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "当前颜色",
+          "englishName": "D3DTA_CURRENT",
+          "description": "用上一个纹理层混合后的颜色，如果当前层是第0层，本常量和下面的“漫射颜色”一样。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "漫射颜色",
+          "englishName": "D3DTA_DIFFUSE",
+          "description": "顶点漫射颜色的插值。如果顶点不包括漫射颜色，默认为0xFFFFFFFF。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "选择掩码",
+          "englishName": "D3DTA_SELECTMASK",
+          "description": "所有参数的掩码值。设置纹理参数时没用。",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "镜面颜色",
+          "englishName": "D3DTA_SPECULAR",
+          "description": "顶点镜面颜色的插值。如果顶点不包括镜面颜色，默认为0xFFFFFFFF。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "纹理颜色",
+          "englishName": "D3DTA_TEXTURE",
+          "description": "使用当前纹理层的颜色。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "纹理因子",
+          "englishName": "D3DTA_TFACTOR",
+          "description": "使用“渲染状态”常量数据类型的“纹理因子”的值。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "透明值复制",
+          "englishName": "D3DTA_ALPHAREPLICATE",
+          "description": "此标志为修改标志。在操作完成之前将透明值复制到所有的颜色通道中。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "反转颜色",
+          "englishName": "D3DTA_COMPLEMENT",
+          "description": "此标志为修改标志。反转所有参数，例如参数是X，那么最后值为1 - X。",
+          "type": "整数型",
+          "value": "0x00000010"
+        }
+      ]
+    },
+    {
+      "name": "纹理层坐标",
+      "englishName": "D3DTSS_TCI",
+      "description": "纹理层坐标",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "顶点纹理坐标",
+          "englishName": "D3DTSS_TCI_PASSTHRU",
+          "description": "使用顶点格式中定义的纹理坐标。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "摄像机顶点法线",
+          "englishName": "D3DTSS_TCI_CAMERASPACENORMAL",
+          "description": "使用变换到摄像机空间的顶点法线作为输入纹理坐标。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "摄像机顶点位置",
+          "englishName": "D3DTSS_TCI_CAMERASPACEPOSITION",
+          "description": "使用变换到摄像机空间的顶点位置作为输入纹理坐标。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "摄像机反射向量",
+          "englishName": "D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR",
+          "description": "使用变换到摄像机空间的反射向量作为输入纹理坐标。反射向量根据输入顶点位置和法向量计算得到。",
+          "type": "整数型",
+          "value": "0x00030000"
+        },
+        {
+          "name": "球面映射",
+          "englishName": "D3DTSS_TCI_SPHEREMAP",
+          "description": "使用指定的纹理坐标作为球面映射。",
+          "type": "整数型",
+          "value": "0x00040000"
+        }
+      ]
+    },
+    {
+      "name": "纹理层坐标变换",
+      "englishName": "D3DTEXTURETRANSFORMFLAGS",
+      "description": "纹理层坐标变换",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "禁止",
+          "englishName": "D3DTTFF_DISABLE",
+          "description": "纹理坐标将直接送到光栅化器。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "一个",
+          "englishName": "D3DTTFF_COUNT1",
+          "description": "把纹理坐标中的一个元素传送至光栅化器。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "二个",
+          "englishName": "D3DTTFF_COUNT2",
+          "description": "把纹理坐标中的二个元素传送至光栅化器。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "三个",
+          "englishName": "D3DTTFF_COUNT3",
+          "description": "把纹理坐标中的三个元素传送至光栅化器。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "四个",
+          "englishName": "D3DTTFF_COUNT4",
+          "description": "把纹理坐标中的四个元素传送至光栅化器。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "投影",
+          "englishName": "D3DTTFF_PROJECTED",
+          "description": "把“投影”标志与本数据类型的其它成员一起使用可以告诉系统在光栅化操作前把所有元素除以最后一个元素。例如，当显式使用三元素纹理坐标，或纹理变换产生三元素纹理坐标时，应用程序可以同时使用“三个”和“投影”标志，这会使光栅化器把前两个元素除以最后一个元素，并得到寻址二维纹理所需的二维纹理坐标。",
+          "type": "整数型",
+          "value": "0x00000100"
+        }
+      ]
+    },
+    {
+      "name": "页面格式",
+      "englishName": "D3DFORMAT",
+      "description": "页面格式类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "未知格式",
+          "englishName": "D3DFMT_UNKNOWN",
+          "description": "未知的页面格式。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "红8绿8蓝8",
+          "englishName": "D3DFMT_R8G8B8",
+          "description": "24位RGB像素格式。红色8位、绿色8位、蓝色8位。",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "透8红8绿8蓝8",
+          "englishName": "D3DFMT_A8R8G8B8",
+          "description": "32位ARGB像素格式（包含透明色）。透明色8位、红色8位、绿色8位、蓝色8位。",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "保8红8绿8蓝8",
+          "englishName": "D3DFMT_X8R8G8B8",
+          "description": "32位RGB像素格式。保留8位、红色8位、绿色8位、蓝色8位。",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "红5绿6蓝5",
+          "englishName": "D3DFMT_R5G6B5",
+          "description": "16位RGB像素格式。红色5位、绿色6位、蓝色5位。",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "保1红5绿5蓝5",
+          "englishName": "D3DFMT_X1R5G5B5",
+          "description": "16位RGB像素格式。保留1位、红色5位、绿色5位、蓝色5位。",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "透1红5绿5蓝5",
+          "englishName": "D3DFMT_A1R5G5B5",
+          "description": "16位ARGB像素格式。透明色1位、红色5位、绿色5位、蓝色5位。",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "透4红4绿4蓝4",
+          "englishName": "D3DFMT_A4R4G4B4",
+          "description": "16位ARGB像素格式。透明色4位、红色4位、绿色4位、蓝色4位。",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "红3绿3蓝2",
+          "englishName": "D3DFMT_R3G3B2",
+          "description": "8位RGB纹理格式。红色3位、绿色3位、蓝色2位。",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "透明色8",
+          "englishName": "D3DFMT_A8",
+          "description": "8位透明色。",
+          "type": "整数型",
+          "value": "0x0000001C"
+        },
+        {
+          "name": "透8红3绿3蓝2",
+          "englishName": "D3DFMT_A8R3G3B2",
+          "description": "16位ARGB纹理格式。透明色8位、红色3位、绿色3位、蓝色2位。",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "保4红4绿4蓝4",
+          "englishName": "D3DFMT_X4R4G4B4",
+          "description": "16位RGB像素格式。保留4位、红色4位、绿色4位、蓝色4位。",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "透2蓝10绿10红10",
+          "englishName": "D3DFMT_A2B10G10R10",
+          "description": "32位像素格式。透明色2位、红色10位、绿色10位、蓝色10位。",
+          "type": "整数型",
+          "value": "0x0000001F"
+        },
+        {
+          "name": "透8蓝8绿8红8",
+          "englishName": "D3DFMT_A8B8G8R8",
+          "description": "32位ARGB像素格式。透明色8位、红色8位、绿色8位、蓝色8位。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "保8蓝8绿8红8",
+          "englishName": "D3DFMT_X8B8G8R8",
+          "description": "32位RGB像素格式。保留8位、红色8位、绿色8位、蓝色8位。",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "绿16红16",
+          "englishName": "D3DFMT_G16R16",
+          "description": "32位像素格式。红色16位、绿色16位。",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "透2红10绿10蓝10",
+          "englishName": "D3DFMT_A2R10G10B10",
+          "description": "32位像素格式。透明色2位、红色10位、绿色10位、蓝色10位。",
+          "type": "整数型",
+          "value": "0x00000023"
+        },
+        {
+          "name": "透16蓝16绿16红16",
+          "englishName": "D3DFMT_A16B16G16R16",
+          "description": "64位像素格式。透明色16位、红色16位、绿色16位、蓝色16位。",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "透8索8",
+          "englishName": "D3DFMT_A8P8",
+          "description": "透明色8位、8位颜色索引。",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "索引8",
+          "englishName": "D3DFMT_P8",
+          "description": "8位颜色索引。",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "亮度8",
+          "englishName": "D3DFMT_L8",
+          "description": "8位亮度。",
+          "type": "整数型",
+          "value": "0x00000032"
+        },
+        {
+          "name": "亮度16",
+          "englishName": "D3DFMT_L16",
+          "description": "16位亮度。",
+          "type": "整数型",
+          "value": "0x00000051"
+        },
+        {
+          "name": "透8亮8",
+          "englishName": "D3DFMT_A8L8",
+          "description": "透明色8位，亮度8位。",
+          "type": "整数型",
+          "value": "0x00000033"
+        },
+        {
+          "name": "透4亮4",
+          "englishName": "D3DFMT_A4L4",
+          "description": "透明色4位，亮度4位。",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "V8U8",
+          "englishName": "D3DFMT_V8U8",
+          "description": "16位凹凸贴图格式(V、U各8位)。",
+          "type": "整数型",
+          "value": "0x0000003C"
+        },
+        {
+          "name": "Q8W8V8U8",
+          "englishName": "D3DFMT_Q8W8V8U8",
+          "description": "32位凹凸贴图格式(Q、W、V、U各8位)。",
+          "type": "整数型",
+          "value": "0x0000003F"
+        },
+        {
+          "name": "V16U16",
+          "englishName": "D3DFMT_V16U16",
+          "description": "32位凹凸贴图格式(V、U各16位)。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "Q16W16V16U16",
+          "englishName": "D3DFMT_Q16W16V16U16",
+          "description": "64位凹凸贴图格式(Q、W、V、U各16位)。",
+          "type": "整数型",
+          "value": "0x0000006E"
+        },
+        {
+          "name": "正常压缩V8U8",
+          "englishName": "D3DFMT_CxV8U8",
+          "description": "16位正常压缩格式。纹理采样器通过以下公式计算C：C = sqrt(1 - U*U - V*V)。",
+          "type": "整数型",
+          "value": "0x00000075"
+        },
+        {
+          "name": "亮6V5U5",
+          "englishName": "D3DFMT_L6V5U5",
+          "description": "16位凹凸贴图格式(亮度6位、V5位、U5位)。",
+          "type": "整数型",
+          "value": "0x0000003D"
+        },
+        {
+          "name": "保8亮8V8U8",
+          "englishName": "D3DFMT_X8L8V8U8",
+          "description": "32位凹凸贴图格式(亮度8位、V8位、U8位、保留8位)。",
+          "type": "整数型",
+          "value": "0x0000003E"
+        },
+        {
+          "name": "透2W10V10U10",
+          "englishName": "D3DFMT_A2W10V10U10",
+          "description": "32位凹凸贴图格式(透明色2位、W、V、U各10位)。",
+          "type": "整数型",
+          "value": "0x00000043"
+        },
+        {
+          "name": "可锁定16位Z缓冲区",
+          "englishName": "D3DFMT_D16_LOCKABLE",
+          "description": "可锁定的16位Z缓冲位深度。",
+          "type": "整数型",
+          "value": "0x00000046"
+        },
+        {
+          "name": "Z缓冲区32位",
+          "englishName": "D3DFMT_D32",
+          "description": "32位Z缓冲位深度。",
+          "type": "整数型",
+          "value": "0x00000047"
+        },
+        {
+          "name": "深15模1",
+          "englishName": "D3DFMT_D15S1",
+          "description": "16位Z缓冲位深度。深度缓冲15位，模板缓冲1位。",
+          "type": "整数型",
+          "value": "0x00000049"
+        },
+        {
+          "name": "深24模8",
+          "englishName": "D3DFMT_D24S8",
+          "description": "32位Z缓冲位深度。深度缓冲24位，模板缓冲8位。",
+          "type": "整数型",
+          "value": "0x0000004B"
+        },
+        {
+          "name": "深24保8",
+          "englishName": "D3DFMT_D24X8",
+          "description": "32位Z缓冲位深度。深度缓冲24位，保留8位。",
+          "type": "整数型",
+          "value": "0x0000004D"
+        },
+        {
+          "name": "深24保4模4",
+          "englishName": "D3DFMT_D24X4S4",
+          "description": "32位Z缓冲位深度。深度缓冲24位，保留4位，模板缓冲4位。",
+          "type": "整数型",
+          "value": "0x0000004F"
+        },
+        {
+          "name": "可锁定格式",
+          "englishName": "D3DFMT_D32F_LOCKABLE",
+          "description": "深度值由IEEE组织的32位标准浮点数表示。",
+          "type": "整数型",
+          "value": "0x00000052"
+        },
+        {
+          "name": "不可锁定格式",
+          "englishName": "D3DFMT_D24FS8",
+          "description": "24位深度(24位浮点格式 - 20e4)和8位模版",
+          "type": "整数型",
+          "value": "0x00000053"
+        },
+        {
+          "name": "Z缓冲区16位",
+          "englishName": "D3DFMT_D16",
+          "description": "16位Z缓冲位深度。",
+          "type": "整数型",
+          "value": "0x00000050"
+        },
+        {
+          "name": "顶点缓冲",
+          "englishName": "D3DFMT_VERTEXDATA",
+          "description": "描述一个顶点缓冲页面。",
+          "type": "整数型",
+          "value": "0x00000064"
+        },
+        {
+          "name": "索引缓冲深度16位",
+          "englishName": "D3DFMT_INDEX16",
+          "description": "16位索引缓冲区深度。",
+          "type": "整数型",
+          "value": "0x00000065"
+        },
+        {
+          "name": "索引缓冲深度32位",
+          "englishName": "D3DFMT_INDEX32",
+          "description": "32位索引缓冲区深度。",
+          "type": "整数型",
+          "value": "0x00000066"
+        },
+        {
+          "name": "红16浮点",
+          "englishName": "D3DFMT_R16F",
+          "description": "16位浮点格式(16位红色)。",
+          "type": "整数型",
+          "value": "0x0000006F"
+        },
+        {
+          "name": "绿16红16浮点",
+          "englishName": "D3DFMT_G16R16F",
+          "description": "32位浮点格式(16位绿色，16位红色)。",
+          "type": "整数型",
+          "value": "0x00000070"
+        },
+        {
+          "name": "透16蓝16绿16红16浮点",
+          "englishName": "D3DFMT_A16B16G16R16F",
+          "description": "64位浮点格式(透明色、蓝色、绿色、红色各16位)。",
+          "type": "整数型",
+          "value": "0x00000071"
+        },
+        {
+          "name": "红32浮点",
+          "englishName": "D3DFMT_R32F",
+          "description": "32位浮点格式(32位红色)。",
+          "type": "整数型",
+          "value": "0x00000072"
+        },
+        {
+          "name": "绿32红32浮点",
+          "englishName": "D3DFMT_G32R32F",
+          "description": "64位浮点格式(绿色、红色各32位)。",
+          "type": "整数型",
+          "value": "0x00000073"
+        },
+        {
+          "name": "透32蓝32绿32红32浮点",
+          "englishName": "D3DFMT_A32B32G32R32F",
+          "description": "128位浮点格式(透明色、蓝色、绿色、红色各32位)。",
+          "type": "整数型",
+          "value": "0x00000074"
+        }
+      ]
+    },
+    {
+      "name": "资源类型",
+      "englishName": "D3DRESOURCETYPE",
+      "description": "资源类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "页面",
+          "englishName": "D3DRTYPE_SURFACE",
+          "description": "页面资源",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "立体",
+          "englishName": "D3DRTYPE_VOLUME",
+          "description": "立体资源",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "纹理",
+          "englishName": "D3DRTYPE_TEXTURE",
+          "description": "纹理资源",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "立体纹理",
+          "englishName": "D3DRTYPE_VOLUMETEXTURE",
+          "description": "立体纹理资源",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "立方体纹理",
+          "englishName": "D3DRTYPE_CUBETEXTURE",
+          "description": "立方体纹理资源",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "顶点缓冲",
+          "englishName": "D3DRTYPE_VERTEXBUFFER",
+          "description": "顶点缓冲资源",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "索引缓冲",
+          "englishName": "D3DRTYPE_INDEXBUFFER",
+          "description": "索引缓冲资源",
+          "type": "整数型",
+          "value": "0x00000007"
+        }
+      ]
+    },
+    {
+      "name": "资源用途",
+      "englishName": "D3DUSAGE",
+      "description": "为资源定义的用途常量表。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "自动生成渐进映射",
+          "englishName": "D3DUSAGE_AUTOGENMIPMAP",
+          "description": "资源自动生成渐进映射。",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "深度模板缓冲区",
+          "englishName": "D3DUSAGE_DEPTHSTENCIL",
+          "description": "资源是一个深度模板缓冲区。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "置换贴图",
+          "englishName": "D3DUSAGE_DMAP",
+          "description": "资源是一个置换贴图。",
+          "type": "整数型",
+          "value": "0x00004000"
+        },
+        {
+          "name": "不会被裁减",
+          "englishName": "D3DUSAGE_DONOTCLIP",
+          "description": "设置顶点缓冲区内容不会被裁减。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "需要动态内存",
+          "englishName": "D3DUSAGE_DYNAMIC",
+          "description": "设置顶点缓冲区需要分配动态内存。",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "绘制曲面表面",
+          "englishName": "D3DUSAGE_NPATCHES",
+          "description": "使用顶点缓冲区绘制曲面表面（N-patches）。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "绘制点",
+          "englishName": "D3DUSAGE_POINTS",
+          "description": "使用顶点缓冲区绘制点。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "渲染目标",
+          "englishName": "D3DUSAGE_RENDERTARGET",
+          "description": "资源是渲染目标。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "绘制高顺序图元",
+          "englishName": "D3DUSAGE_RTPATCHES",
+          "description": "设置顶点缓冲区绘制高顺序图元（high-order primitives）。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "软件顶点处理",
+          "englishName": "D3DUSAGE_SOFTWAREPROCESSING",
+          "description": "设置此值，顶点运算将由软件来完成。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "只写缓冲区",
+          "englishName": "D3DUSAGE_WRITEONLY",
+          "description": "只写缓冲区。使用此值能使系统选择最佳内存地点以有效执行写操作和渲染。想要读利用此标志创建的缓冲区将失败。",
+          "type": "整数型",
+          "value": "0x00000008"
+        }
+      ]
+    },
+    {
+      "name": "多重采样类型",
+      "englishName": "D3DMULTISAMPLE_TYPE",
+      "description": "设备适用的全景多重采样等级。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "禁用任何全景采样",
+          "englishName": "D3DMULTISAMPLE_NONE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "启用多重采样质量值",
+          "englishName": "D3DMULTISAMPLE_NONMASKABLE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "二点采样",
+          "englishName": "D3DMULTISAMPLE_2_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "三点采样",
+          "englishName": "D3DMULTISAMPLE_3_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "四点采样",
+          "englishName": "D3DMULTISAMPLE_4_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "五点采样",
+          "englishName": "D3DMULTISAMPLE_5_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "六点采样",
+          "englishName": "D3DMULTISAMPLE_6_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "七点采样",
+          "englishName": "D3DMULTISAMPLE_7_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "八点采样",
+          "englishName": "D3DMULTISAMPLE_8_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "九点采样",
+          "englishName": "D3DMULTISAMPLE_9_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "十点采样",
+          "englishName": "D3DMULTISAMPLE_10_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "十一点采样",
+          "englishName": "D3DMULTISAMPLE_11_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "十二点采样",
+          "englishName": "D3DMULTISAMPLE_12_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "十三点采样",
+          "englishName": "D3DMULTISAMPLE_13_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "十四点采样",
+          "englishName": "D3DMULTISAMPLE_14_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "十五点采样",
+          "englishName": "D3DMULTISAMPLE_15_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "十六点采样",
+          "englishName": "D3DMULTISAMPLE_16_SAMPLES",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        }
+      ]
+    },
+    {
+      "name": "内存池类型",
+      "englishName": "D3DPOOL",
+      "description": "保存资源缓冲区的内存池类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "最合适地方",
+          "englishName": "D3DPOOL_DEFAULT",
+          "description": "表示设备将根据资源的类型和用途把它们放在最合适的地方。这有可能是显存、AGP内存或者系统内存中。值得注意的是，这种内存池中的资源必须要在“重置”命令被调用之前消毁掉，然后必须重新初始化。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "系统管理资源",
+          "englishName": "D3DPOOL_MANAGED",
+          "description": "资源将由设备管理并且按设备的需要来指定放在显存还是放在AGP内存中，同时备份这些资源到系统内存中。当应用程序访问和改变资源，也会对系统内存造成影响。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "系统内存",
+          "englishName": "D3DPOOL_SYSTEMMEM",
+          "description": "指定资源放在系统内存中。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "系统内存1",
+          "englishName": "D3DPOOL_SCRATCH",
+          "description": "规定资源放在系统内存中，它与“系统内存”常量值不同之处在于使用这个参数使图形设备不能访问本内存池的资源，但资源可以被复制出去。",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "变换状态",
+      "englishName": "D3DTRANSFORMSTATETYPE",
+      "description": "描述变换状态类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "视图变换矩阵",
+          "englishName": "D3DTS_VIEW",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "投影变换矩阵",
+          "englishName": "D3DTS_PROJECTION",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵0",
+          "englishName": "D3DTS_TEXTURE0",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵1",
+          "englishName": "D3DTS_TEXTURE1",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵2",
+          "englishName": "D3DTS_TEXTURE2",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵3",
+          "englishName": "D3DTS_TEXTURE3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵4",
+          "englishName": "D3DTS_TEXTURE4",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵5",
+          "englishName": "D3DTS_TEXTURE5",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵6",
+          "englishName": "D3DTS_TEXTURE6",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "纹理层的坐标变换矩阵7",
+          "englishName": "D3DTS_TEXTURE7",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "世界变换矩阵",
+          "englishName": "D3DTS_WORLD",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000100"
+        }
+      ]
+    },
+    {
+      "name": "立方体面",
+      "englishName": "D3DCUBEMAP_FACES",
+      "description": "立方体面常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "X轴正面",
+          "englishName": "D3DCUBEMAP_FACE_POSITIVE_X",
+          "description": "X轴正面",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "X轴负面",
+          "englishName": "D3DCUBEMAP_FACE_NEGATIVE_X",
+          "description": "X轴负面",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "Y轴正面",
+          "englishName": "D3DCUBEMAP_FACE_POSITIVE_Y",
+          "description": "Y轴正面",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "Y轴负面",
+          "englishName": "D3DCUBEMAP_FACE_NEGATIVE_Y",
+          "description": "Y轴负面",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "Z轴正面",
+          "englishName": "D3DCUBEMAP_FACE_POSITIVE_Z",
+          "description": "Z轴正面",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "Z轴负面",
+          "englishName": "D3DCUBEMAP_FACE_NEGATIVE_Z",
+          "description": "Z轴负面",
+          "type": "整数型",
+          "value": "0x00000005"
+        }
+      ]
+    },
+    {
+      "name": "灵活顶点格式",
+      "englishName": "D3DFVF",
+      "description": "灵活顶点格式常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "漫射颜色",
+          "englishName": "D3DFVF_DIFFUSE",
+          "description": "顶点格式中包含了漫射颜色。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "法线",
+          "englishName": "D3DFVF_NORMAL",
+          "description": "顶点格式中包含了顶点法线向量。注：此标志不能与“变换后位置”连用。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "点大小",
+          "englishName": "D3DFVF_PSIZE",
+          "description": "点大小的格式，对非TL顶点而言，这个大小表示的是摄像机空间中的单位，对TL顶点而言，则是设备空间中的单位。关于TL，如果指定了“变换后位置”标志，那么就是TL顶点，反之则不是。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "镜面颜色",
+          "englishName": "D3DFVF_SPECULAR",
+          "description": "顶点格式包含了镜面颜色。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "位置",
+          "englishName": "D3DFVF_XYZ",
+          "description": "顶点格式包含了未变换的顶点位置。注：此标志不能与“变换后位置”连用。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "变换后位置",
+          "englishName": "D3DFVF_XYZRHW",
+          "description": "顶点格式包含了变换后位置。注：此标志不能与“位置”和“法线”连用。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "零个纹理",
+          "englishName": "D3DFVF_TEX0",
+          "description": "顶点包含0个纹理。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "一个纹理",
+          "englishName": "D3DFVF_TEX1",
+          "description": "顶点包含1个纹理。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "二个纹理",
+          "englishName": "D3DFVF_TEX2",
+          "description": "顶点包含2个纹理。",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "三个纹理",
+          "englishName": "D3DFVF_TEX3",
+          "description": "顶点包含3个纹理。",
+          "type": "整数型",
+          "value": "0x00000300"
+        },
+        {
+          "name": "四个纹理",
+          "englishName": "D3DFVF_TEX4",
+          "description": "顶点包含4个纹理。",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "五个纹理",
+          "englishName": "D3DFVF_TEX5",
+          "description": "顶点包含5个纹理。",
+          "type": "整数型",
+          "value": "0x00000500"
+        },
+        {
+          "name": "六个纹理",
+          "englishName": "D3DFVF_TEX6",
+          "description": "顶点包含6个纹理。",
+          "type": "整数型",
+          "value": "0x00000600"
+        },
+        {
+          "name": "七个纹理",
+          "englishName": "D3DFVF_TEX7",
+          "description": "顶点包含7个纹理。",
+          "type": "整数型",
+          "value": "0x00000700"
+        },
+        {
+          "name": "八个纹理",
+          "englishName": "D3DFVF_TEX8",
+          "description": "顶点包含7个纹理。",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "一维纹理",
+          "englishName": "D3DFVF_TEXTUREFORMAT1",
+          "description": "一维纹理。注：此标志不能与本数据类型其它标志一起用。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "二维纹理",
+          "englishName": "D3DFVF_TEXTUREFORMAT2",
+          "description": "二维纹理。注：此标志不能与本数据类型其它标志一起用。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "三维纹理",
+          "englishName": "D3DFVF_TEXTUREFORMAT3",
+          "description": "三维纹理。注：此标志不能与本数据类型其它标志一起用。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "四维纹理",
+          "englishName": "D3DFVF_TEXTUREFORMAT4",
+          "description": "四维纹理。注：此标志不能与本数据类型其它标志一起用。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "坐标掩码",
+          "englishName": "D3DFVF_POSITION_MASK",
+          "description": "坐标位掩码。",
+          "type": "整数型",
+          "value": "0x0000400E"
+        },
+        {
+          "name": "纹理标志掩码",
+          "englishName": "D3DFVF_TEXCOUNT_MASK",
+          "description": "纹理标志掩码。",
+          "type": "整数型",
+          "value": "0x00000F00"
+        }
+      ]
+    },
+    {
+      "name": "顶点成员类型",
+      "englishName": "D3DDECLTYPE",
+      "description": "顶点成员类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "一维浮点型",
+          "englishName": "D3DDECLTYPE_FLOAT1",
+          "description": "一维浮点型",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "二维浮点型",
+          "englishName": "D3DDECLTYPE_FLOAT2",
+          "description": "二维浮点型",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "三维浮点型",
+          "englishName": "D3DDECLTYPE_FLOAT3",
+          "description": "三维浮点型",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "四维浮点型",
+          "englishName": "D3DDECLTYPE_FLOAT4",
+          "description": "四维浮点型",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "颜色",
+          "englishName": "D3DDECLTYPE_D3DCOLOR",
+          "description": "颜色值，整数型。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "四维字节型",
+          "englishName": "D3DDECLTYPE_UBYTE4",
+          "description": "四维字节型",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "二维短整型",
+          "englishName": "D3DDECLTYPE_SHORT2",
+          "description": "二维短整型",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "四维短整型",
+          "englishName": "D3DDECLTYPE_SHORT4",
+          "description": "四维短整型",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "四维字节型正",
+          "englishName": "D3DDECLTYPE_UBYTE4N",
+          "description": "第一个字节都被正规化(除以255)。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "二维短整型正",
+          "englishName": "D3DDECLTYPE_SHORT2N",
+          "description": "二维短整型正规化。每一个都除以32767。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "四维短整型正",
+          "englishName": "D3DDECLTYPE_SHORT4N",
+          "description": "四维短整型正规化。第一个都除以32767。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "D3DDECLTYPE_USHORT2N",
+          "englishName": "D3DDECLTYPE_USHORT2N",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "D3DDECLTYPE_USHORT4N",
+          "englishName": "D3DDECLTYPE_USHORT4N",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "D3DDECLTYPE_UDEC3",
+          "englishName": "D3DDECLTYPE_UDEC3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "D3DDECLTYPE_DEC3N",
+          "englishName": "D3DDECLTYPE_DEC3N",
+          "description": "D3DDECLTYPE_DEC3N",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "D3DDECLTYPE_FLOAT16_2",
+          "englishName": "D3DDECLTYPE_FLOAT16_2",
+          "description": "D3DDECLTYPE_FLOAT16_2",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "D3DDECLTYPE_FLOAT16_4",
+          "englishName": "D3DDECLTYPE_FLOAT16_4",
+          "description": "D3DDECLTYPE_FLOAT16_4",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "未使用",
+          "englishName": "D3DDECLTYPE_UNUSED",
+          "description": "定义为未使用。",
+          "type": "整数型",
+          "value": "0x00000011"
+        }
+      ]
+    },
+    {
+      "name": "顶点成员方法",
+      "englishName": "D3DDECLMETHOD",
+      "description": "顶点成员方法。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "默认",
+          "englishName": "D3DDECLMETHOD_DEFAULT",
+          "description": "当使用tessellator时，这个元素被插值或复制到顶点处理器的输入寄存器中。这个操作的输入可以是任何类型。这个操作的输出类型与输入相同。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "横向正切",
+          "englishName": "D3DDECLMETHOD_PARTIALU",
+          "description": "计算方形或三角形上某一点在横(U)向上的正切值。这个操作的输入类型可以是三维浮点型、四维浮点型、颜色，四维字节型或四维短整型。这个操作的输出类型总是三维浮点型。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "纵向正切",
+          "englishName": "D3DDECLMETHOD_PARTIALV",
+          "description": "计算方形或三角形上某一点在纵(U)向上的正切值。这个操作的输入类型可以是三维浮点型、四维浮点型、颜色，四维字节型或四维短整型。这个操作的输出类型总是三维浮点型。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "叉积正切",
+          "englishName": "D3DDECLMETHOD_CROSSUV",
+          "description": "通过求两个正切值的叉积计算方形或三角形上某一点的法向。这个操作的输入类型可以是三维浮点型、四维浮点型、颜色，四维字节型或四维短整型。这个操作的输出类型总是三维浮点型。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "横向纵向",
+          "englishName": "D3DDECLMETHOD_UV",
+          "description": "复制方形或三角形上某一点的横向,纵向(U,V)值，产生一个二维浮点数。这个操作的输入类型必须被设为未使用。这个操作的输出类型总是二维浮点型。输入数据流和偏移量也没有用到（但必须被设为0）。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "查找",
+          "englishName": "D3DDECLMETHOD_LOOKUP",
+          "description": "查找一个位移贴图。输入类型可以是二维、三维、四维类型。只有.x和.y成员被用于纹理贴图查找。这个操作的输出类型总是四维浮点型。只有设备支持位移贴图时才能使用这个方法。这个方法只能和采样(D3DDECLUSAGE_SAMPLE)一起使用。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "查找采样",
+          "englishName": "D3DDECLMETHOD_LOOKUPPRESAMPLED",
+          "description": "查找一个预取样的位移贴图。输入类型、流索引值和流偏移量都没有用到（类型必须被设为未使用(D3DDECLTYPE_UNUSED)，数据流和偏移量必须被设为 0）。这个操作的输出类型总是四维浮点型。只有设备支持位移贴图时才能使用这个方法。这个方法只能和采样(D3DDECLUSAGE_SAMPLE)一起使用。",
+          "type": "整数型",
+          "value": "0x00000006"
+        }
+      ]
+    },
+    {
+      "name": "顶点成员用途",
+      "englishName": "D3DDECLUSAGE",
+      "description": "顶点成员用途。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "位置",
+          "englishName": "D3DDECLUSAGE_POSITION",
+          "description": "和用途索引为0连用表示在固定功能着色器中使用未经变换的位置。和用途索引为1连用表示在固定功能着色器蒙皮过程中使用未经变换的位置。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "混合加权",
+          "englishName": "D3DDECLUSAGE_BLENDWEIGHT",
+          "description": "混合加权数据。和用途索引为0连用表示在固定功能顶点着色器中使用混合加权。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "混合索引",
+          "englishName": "D3DDECLUSAGE_BLENDINDICES",
+          "description": "混合索引数据。和用途索引为0连用表示在固定功能顶点着色器中使用距阵索引。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "法线",
+          "englishName": "D3DDECLUSAGE_NORMAL",
+          "description": "顶点法线数据。和用途索引为0连用表示在固定功能顶点着色器中使用顶点法线。和用途索引为1连用表示在固定功能着色器蒙皮过程中使用顶点法线。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "点大小",
+          "englishName": "D3DDECLUSAGE_PSIZE",
+          "description": "点大小的格式，和用途索引为0连用表示对非TL顶点而言，这个大小表示的是摄像机空间中的单位，对TL顶点而言，则是设备空间中的单位。关于TL，如果指定了“变换后位置”标志，那么就是TL顶点，反之则不是。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "纹理坐标",
+          "englishName": "D3DDECLUSAGE_TEXCOORD",
+          "description": "和用途索引N连用，表示N维纹理坐标。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "正切值",
+          "englishName": "D3DDECLUSAGE_TANGENT",
+          "description": "正切值。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "副法线",
+          "englishName": "D3DDECLUSAGE_BINORMAL",
+          "description": "副法线。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "镶嵌因子",
+          "englishName": "D3DDECLUSAGE_TESSFACTOR",
+          "description": "镶嵌因子。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "变换后位置",
+          "englishName": "D3DDECLUSAGE_POSITIONT",
+          "description": "表示变换后位置。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "颜色",
+          "englishName": "D3DDECLUSAGE_COLOR",
+          "description": "和用途索引0连用表示漫射颜色，和用途索引1连用表示镜面反射颜色。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "雾",
+          "englishName": "D3DDECLUSAGE_FOG",
+          "description": "和用途索引0连用表示使用雾混合值。",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "深度",
+          "englishName": "D3DDECLUSAGE_DEPTH",
+          "description": "深度",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "采样",
+          "englishName": "D3DDECLUSAGE_SAMPLE",
+          "description": "顶点数据包含采样。",
+          "type": "整数型",
+          "value": "0x0000000D"
+        }
+      ]
+    },
+    {
+      "name": "纹理通道过滤",
+      "englishName": "D3DX_FILTER",
+      "description": "指定操作哪个纹理通道。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "不支持放缩或过滤",
+          "englishName": "D3DX_FILTER_NONE",
+          "description": "不支持放缩或过滤。边界外的点填充为透明的黑色。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "最近点采样过滤",
+          "englishName": "D3DX_FILTER_POINT",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "线性纹理过滤",
+          "englishName": "D3DX_FILTER_LINEAR",
+          "description": "线性纹理过滤方式，放缩比例小于2时，效果最好。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "由点生成目标点",
+          "englishName": "D3DX_FILTER_TRIANGLE",
+          "description": "目标纹理中的每个点都由原图中的每个点计算生成，速度最慢。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "由区域生成目标点",
+          "englishName": "D3DX_FILTER_BOX",
+          "description": "目标纹理中的每个点都由原图中的一个2×2的区域计算生成。只有在目标纹理是一半原图大小时工作，比如多级渐进纹理。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "U轴镜像",
+          "englishName": "D3DX_FILTER_MIRROR_U",
+          "description": "纹理边缘外的点在U轴上是原图的镜像。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "V轴镜像",
+          "englishName": "D3DX_FILTER_MIRROR_V",
+          "description": "纹理边缘外的点在V轴上是原图的镜像。",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "W轴镜像",
+          "englishName": "D3DX_FILTER_MIRROR_W",
+          "description": "纹理边缘外的点在W轴上是原图的镜像。",
+          "type": "整数型",
+          "value": "0x00040000"
+        },
+        {
+          "name": "镜像",
+          "englishName": "D3DX_FILTER_MIRROR",
+          "description": "相当于：U轴镜像 + V轴镜像 + W轴镜像。",
+          "type": "整数型",
+          "value": "0x00070000"
+        },
+        {
+          "name": "用抖动运算产生",
+          "englishName": "D3DX_FILTER_DITHER",
+          "description": "目标纹理的像素由一个4 x 4区域用抖动运算产生。",
+          "type": "整数型",
+          "value": "0x00080000"
+        },
+        {
+          "name": "输入数据在sRGB颜色空间",
+          "englishName": "D3DX_FILTER_SRGB_IN",
+          "description": "输入数据在sRGB（gamma 2.2）颜色空间。",
+          "type": "整数型",
+          "value": "0x00100000"
+        },
+        {
+          "name": "输出数据在sRGB颜色空间",
+          "englishName": "D3DX_FILTER_SRGB_OUT",
+          "description": "输出数据在sRGB（gamma 2.2）颜色空间。",
+          "type": "整数型",
+          "value": "0x00200000"
+        },
+        {
+          "name": "sRGB颜色空间",
+          "englishName": "D3DX_FILTER_SRGB",
+          "description": "相当于：输入数据在sRGB颜色空间 + 输出数据在sRGB颜色空间。",
+          "type": "整数型",
+          "value": "0x00300000"
+        }
+      ]
+    },
+    {
+      "name": "图像文件格式",
+      "englishName": "D3DXIMAGE_FILEFORMAT",
+      "description": "图像文件的格式。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "BMP",
+          "englishName": "D3DXIFF_BMP",
+          "description": "BMP格式的图像。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "DDS",
+          "englishName": "D3DXIFF_DDS",
+          "description": "DDS(DirectDraw surface)格式的图像。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "DIB",
+          "englishName": "D3DXIFF_DIB",
+          "description": "DIB格式的图像。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "JPG",
+          "englishName": "D3DXIFF_JPG",
+          "description": "JPG格式的图像。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "PNG",
+          "englishName": "D3DXIFF_PNG",
+          "description": "PNG格式的图像。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "PPM",
+          "englishName": "D3DXIFF_PPM",
+          "description": "PPM格式的图像。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "TGA",
+          "englishName": "D3DXIFF_TGA",
+          "description": "TGA格式的图像。",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "模型创建标志",
+      "englishName": "D3DXMESH",
+      "description": "模型创建标志。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "32位",
+          "englishName": "D3DXMESH_32BIT",
+          "description": "使用32位的顶点索引，默认为16位。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "不会被裁减",
+          "englishName": "D3DXMESH_DONOTCLIP",
+          "description": "设置顶点缓冲和索引缓冲内容不会被裁减。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "绘制点",
+          "englishName": "D3DXMESH_POINTS",
+          "description": "使用顶点缓冲和索引缓冲绘制点。。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "绘制高顺序图元",
+          "englishName": "D3DXMESH_RTPATCHES",
+          "description": "设置顶点缓冲和索引缓冲绘制高顺序图元（high-order primitives）。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "绘制曲面表面",
+          "englishName": "D3DXMESH_NPATCHES",
+          "description": "使用顶点缓冲和索引缓冲绘制曲面表面（N-patches）。",
+          "type": "整数型",
+          "value": "0x00004000"
+        },
+        {
+          "name": "顶点系统内存",
+          "englishName": "D3DXMESH_VB_SYSTEMMEM",
+          "description": "指顶点缓冲放在系统内存中。",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "顶点系统管理资源",
+          "englishName": "D3DXMESH_VB_MANAGED",
+          "description": "顶点缓冲将由设备管理并且按设备的需要来指定放在显存还是放在AGP内存中，同时备份这些资源到系统内存中。当应用程序访问和改变资源，也会对系统内存造成影响。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "顶点只写",
+          "englishName": "D3DXMESH_VB_WRITEONLY",
+          "description": "表示对顶点缓冲只写不读。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "顶点动态内存",
+          "englishName": "D3DXMESH_VB_DYNAMIC",
+          "description": "设置顶点缓冲区需要分配动态内存。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "顶点软件处理",
+          "englishName": "D3DXMESH_VB_SOFTWAREPROCESSING",
+          "description": "设置此值，顶点缓冲的顶点运算将由软件来完成。",
+          "type": "整数型",
+          "value": "0x00008000"
+        },
+        {
+          "name": "索引系统内存",
+          "englishName": "D3DXMESH_IB_SYSTEMMEM",
+          "description": "指索引缓冲放在系统内存中。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "索引系统管理资源",
+          "englishName": "D3DXMESH_IB_MANAGED",
+          "description": "索引缓冲将由设备管理并且按设备的需要来指定放在显存还是放在AGP内存中，同时备份这些资源到系统内存中。当应用程序访问和改变资源，也会对系统内存造成影响。",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "索引只写",
+          "englishName": "D3DXMESH_IB_WRITEONLY",
+          "description": "表示对索引缓冲只写不读。",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "索引动态内存",
+          "englishName": "D3DXMESH_IB_DYNAMIC",
+          "description": "设置索引缓冲区需要分配动态内存。",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "索引软件处理",
+          "englishName": "D3DXMESH_IB_SOFTWAREPROCESSING",
+          "description": "设置此值，索引缓冲的顶点运算将由软件来完成。",
+          "type": "整数型",
+          "value": "0x00010000"
+        },
+        {
+          "name": "顶点共享",
+          "englishName": "D3DXMESH_VB_SHARE",
+          "description": "表示克隆模型到共享顶点缓冲中。",
+          "type": "整数型",
+          "value": "0x00001000"
+        },
+        {
+          "name": "硬件处理",
+          "englishName": "D3DXMESH_USEHWONLY",
+          "description": "只用硬件处理。",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "缓冲系统内存",
+          "englishName": "D3DXMESH_SYSTEMMEM",
+          "description": "指索引和顶点缓冲放在系统内存中。",
+          "type": "整数型",
+          "value": "0x00000110"
+        },
+        {
+          "name": "缓冲系统管理资源",
+          "englishName": "D3DXMESH_MANAGED",
+          "description": "索引和顶点缓冲将由设备管理并且按设备的需要来指定放在显存还是放在AGP内存中，同时备份这些资源到系统内存中。当应用程序访问和改变资源，也会对系统内存造成影响。",
+          "type": "整数型",
+          "value": "0x00000220"
+        },
+        {
+          "name": "缓冲只写",
+          "englishName": "D3DXMESH_WRITEONLY",
+          "description": "表示对索引和顶点缓冲只写不读。",
+          "type": "整数型",
+          "value": "0x00000440"
+        },
+        {
+          "name": "缓冲动态内存",
+          "englishName": "D3DXMESH_DYNAMIC",
+          "description": "设置索引和顶点缓冲区需要分配动态内存。",
+          "type": "整数型",
+          "value": "0x00000880"
+        },
+        {
+          "name": "缓冲软件处理",
+          "englishName": "D3DXMESH_SOFTWAREPROCESSING",
+          "description": "设置此值，索引和顶点缓冲的顶点运算将由软件来完成。",
+          "type": "整数型",
+          "value": "0x00018000"
+        }
+      ]
+    },
+    {
+      "name": "模型优化标志",
+      "englishName": "D3DXMESHOPT",
+      "description": "模型优化标志。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "紧缩",
+          "englishName": "D3DXMESHOPT_COMPACT",
+          "description": "删除没有用的顶点和索引项。",
+          "type": "整数型",
+          "value": "0x01000000"
+        },
+        {
+          "name": "调整属性",
+          "englishName": "D3DXMESHOPT_ATTRSORT",
+          "description": "根据属性给三角形排序并调整属性表，这将使“画子模型”方法更有效的执行。",
+          "type": "整数型",
+          "value": "0x02000000"
+        },
+        {
+          "name": "顶点缓冲",
+          "englishName": "D3DXMESHOPT_VERTEXCACHE",
+          "description": "增加顶点缓冲的命中率。",
+          "type": "整数型",
+          "value": "0x04000000"
+        },
+        {
+          "name": "三角形带长",
+          "englishName": "D3DXMESHOPT_STRIPREORDER",
+          "description": "重组顶点索引使三角形条带（Triangle Strip）尽量长。",
+          "type": "整数型",
+          "value": "0x08000000"
+        },
+        {
+          "name": "忽略顶点",
+          "englishName": "D3DXMESHOPT_IGNOREVERTS",
+          "description": "只优化索引，忽略顶点。",
+          "type": "整数型",
+          "value": "0x10000000"
+        },
+        {
+          "name": "不分割共享顶点",
+          "englishName": "D3DXMESHOPT_DONOTSPLIT",
+          "description": "当属性排序时，不分割在两个属性组中共享的顶点。",
+          "type": "整数型",
+          "value": "0x20000000"
+        },
+        {
+          "name": "设备依赖",
+          "englishName": "D3DXMESHOPT_DEVICEINDEPENDENT",
+          "description": "表标志影响顶点缓冲的大小。",
+          "type": "整数型",
+          "value": "0x00400000"
+        }
+      ]
+    },
+    {
+      "name": "模型属性表",
+      "englishName": "D3DXATTRIBUTERANGE",
+      "description": "模型属性表。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "标识符",
+          "englishName": "AttribId",
+          "description": "属性表的标识符。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "开始面",
+          "englishName": "FaceStart",
+          "description": "开始面。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "面数量",
+          "englishName": "FaceCount",
+          "description": "面数量。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "开始顶点",
+          "englishName": "VertexStart",
+          "description": "开始顶点。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "顶点数量",
+          "englishName": "VertexCount",
+          "description": "顶点数量。",
+          "type": "整数型",
+          "value": "0x00000000"
+        }
+      ]
+    },
+    {
+      "name": "相交信息",
+      "englishName": "D3DXINTERSECTINFO",
+      "description": "描述射线和三角形相交信息。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "三角形索引",
+          "englishName": "FaceIndex",
+          "description": "与射线相交的三角形索引。",
+          "type": "整数型"
+        },
+        {
+          "name": "重心坐标U分量",
+          "englishName": "U",
+          "description": "与射线相交的三角形中的重心坐标U分量。",
+          "type": "小数型"
+        },
+        {
+          "name": "重心坐标V分量",
+          "englishName": "V",
+          "description": "与射线相交的三角形中的重心坐标V分量。",
+          "type": "小数型"
+        },
+        {
+          "name": "距离",
+          "englishName": "Dist",
+          "description": "从射线发出点到相交点的距离。",
+          "type": "小数型"
+        }
+      ]
+    }
+  ]
+}

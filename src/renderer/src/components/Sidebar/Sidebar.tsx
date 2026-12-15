@@ -358,6 +358,7 @@ interface LibDetail {
   description: string
   commands: Array<{
     name: string
+    ownerTypeName?: string
     englishName?: string
     category: string
     description: string
@@ -373,7 +374,11 @@ interface LibDetail {
     }>
     isHidden: boolean
   }>
-  dataTypes: Array<{ name: string; description: string }>
+  dataTypes: Array<{
+    name: string
+    description: string
+    members?: Array<{ name: string; type: string; description: string; value?: string }>
+  }>
   windowUnits: LibWindowUnit[]
 }
 
@@ -433,6 +438,7 @@ function getOperatingSystemSupportText(platforms: string[] | undefined): string 
 function buildCommandHint(
   command: {
     name: string
+    ownerTypeName?: string
     englishName?: string
     category: string
     description: string
@@ -480,7 +486,7 @@ function buildCommandHint(
   lines.push(`操作系统支持： ${getOperatingSystemSupportText(command.supportedPlatforms)}`)
 
   return {
-    title: `调用格式： ${retLabel} ${command.name} （${paramSig}） - ${source}`,
+    title: `调用格式： ${retLabel} ${command.ownerTypeName ? command.ownerTypeName + '.' : ''}${command.name} （${paramSig}） - ${source}`,
     lines,
   }
 }
@@ -1086,6 +1092,10 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                     lines: [
                                       dt.description || '暂无说明。',
                                       `所属支持库：${lib.libName || lib.name}`,
+                                      ...(dt.members || []).map(member => {
+                                        const value = member.value === undefined ? '' : ' = ' + member.value
+                                        return `${member.name}（${member.type}）${value}  ${member.description}`.trim()
+                                      }),
                                     ],
                                   })}
                                   onKeyDown={(event) => handleLibraryItemKeyDown(event, { hasChildren: false })}
@@ -1240,7 +1250,7 @@ function getDefaultPropValue(prop: LibUnitProperty): string | number | boolean {
   if (prop.defaultValue !== undefined) return prop.defaultValue
   if (prop.typeName === '逻辑型') return false
   if (prop.pickOptions.length > 0) return 0
-  if (prop.typeName === '整数型' || prop.typeName === '小数型' || prop.typeName === '选择整数' || prop.typeName === '选择特定整数') return 0
+  if (prop.typeName === '整数型' || prop.typeName === '小数型' || prop.typeName === '双精度小数型' || prop.typeName === '选择整数' || prop.typeName === '选择特定整数') return 0
   if (prop.typeName === '颜色' || prop.typeName === '颜色(透明)' || prop.typeName === '背景颜色') return 0
   return ''
 }
@@ -1343,8 +1353,8 @@ function EditableNameCell({ value, existingNames, onChange, ariaLabel = '名称'
   )
 }
 
-/** 可编辑整数属性单元格 */
-function EditableIntCell({ value, onChange, ariaLabel = '数值', disabled = false }: { value: number; onChange: (v: number) => void; ariaLabel?: string; disabled?: boolean }): React.JSX.Element {
+/** 整数和浮点数属性单元格 */
+function EditableIntCell({ value, onChange, ariaLabel = '数值', disabled = false, decimal = false }: { decimal?: boolean; value: number; onChange: (v: number) => void; ariaLabel?: string; disabled?: boolean }): React.JSX.Element {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(String(value))
   const [liveMessage, setLiveMessage] = useState('')
@@ -1356,10 +1366,10 @@ function EditableIntCell({ value, onChange, ariaLabel = '数值', disabled = fal
   const commitEdit = useCallback(() => {
     setEditing(false)
     setLiveMessage(buildEditLiveMessage('exit', '数值'))
-    const n = parseInt(draft, 10)
-    if (!isNaN(n) && n !== value) onChange(n)
+    const n = decimal ? (draft.trim() ? Number(draft) : NaN) : parseInt(draft, 10)
+    if (Number.isFinite(n) && n !== value) onChange(n)
     else setDraft(String(value))
-  }, [draft, value, onChange])
+  }, [draft, value, onChange, decimal])
 
   // 禁用（如非圆角矩形时的圆角半径）：灰显只读；须置于所有 Hook 之后，避免 Hook 数量随 disabled 变化
   if (disabled) {
@@ -1812,8 +1822,8 @@ function renderEditableCell(prop: LibUnitProperty, val: string | number | boolea
     return <EditableTabListCell value={typeof val === 'string' ? val : ''} onChange={v => onChange(v)} />
   }
   // 整数型 / 小数型等数值类型
-  if (prop.typeName === '整数型' || prop.typeName === '小数型' || prop.typeName === '选择整数' || prop.typeName === '选择特定整数') {
-    return <EditableIntCell value={typeof val === 'number' ? val : 0} ariaLabel={prop.name} disabled={disabled} onChange={v => onChange(v)} />
+  if (prop.typeName === '整数型' || prop.typeName === '小数型' || prop.typeName === '双精度小数型' || prop.typeName === '选择整数' || prop.typeName === '选择特定整数') {
+    return <EditableIntCell decimal={prop.typeName === '双精度小数型' || prop.typeName === '小数型'} value={typeof val === 'number' ? val : 0} ariaLabel={prop.name} disabled={disabled} onChange={v => onChange(v)} />
   }
   // 文本型及其他 → 文本输入
   return <EditableTextCell value={String(val ?? '')} ariaLabel={prop.name} onChange={v => onChange(v)} />

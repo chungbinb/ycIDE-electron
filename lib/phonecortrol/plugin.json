@@ -1,0 +1,24 @@
+{
+  "id": "ycide.phonecortrol",
+  "displayName": "电话语音支持库（仅接口）",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对电话的控制。需要Windows2000以上，DirectX9以上版本支持。如果使用传真功能，需安装Windows的“传真服务”附件。有些功能需要调制解调器的支持（如：语音、传真等），需要本地网络的支持（如：来电显示等）。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "phonecortrol"
+      }
+    ]
+  }
+}

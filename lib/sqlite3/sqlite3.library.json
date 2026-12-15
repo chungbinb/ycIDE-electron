@@ -1,0 +1,54 @@
+{
+  "guid": "{E5D631FE-E3C9-4eb3-A687-C89598FE6691}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。Sqlite数据库是一个小型关系型文件数据库；跨平台；支持SQL语句、事务、触发器、视图；速度相当快；小巧且不依赖任何额外的驱动程序。Sqlite数据库是本地数据库，不是网络数据库。\r\n    相对于易语言数据库，Sqlite数据库的优势是支持SQL语句、事务、触发器、视图；\r\n    相对于Microsoft Access，Sqlite数据库的优势是跨平台、无需额外驱动；\r\n    相对于其它非本地数据库，如Oracle、DB2、MS SQL Server、MySQL、PostgreSQL，Sqlite数据库具有小巧、速度快的优势。\r\n    目前使用的Sqlite版本是3.7.11，只要有可能，将随时跟踪并升级至Sqlite最新版本。\r\n    数据库内部文本编码为UTF-8。",
+  "author": "大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "Sqlite数据库",
+      "englishName": "SqliteDB",
+      "description": "对应于一个Sqlite数据库，用于数据库的打开/关闭，执行SQL语句，查询，及其它基本操作。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "Sqlite表",
+      "englishName": "SqliteTable",
+      "description": "对应于Sqlite数据库中的一个表，用于读写表内容。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "Sqlite记录集",
+      "englishName": "SqliteDataset",
+      "description": "主要用于处理查询，对应于一个查询结果记录集；同时也可用于执行“非查询类”SQL语句（可含“SQL参数”）",
+      "isWindowUnit": false
+    },
+    {
+      "name": "Sqlite字段信息",
+      "englishName": "SqliteFieldInfo",
+      "description": "描述Sqlite字段定义信息，供“Sqlite数据库.创建表()”时使用。因为Sqlite数据库本质上是无类型的数据库，因而您完全可以忽略“类型”“最大文本长度”两个成员，而仅使用“名称”成员。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "名称",
+          "englishName": "Name",
+          "description": "字段名称长度不限。",
+          "type": "文本型"
+        },
+        {
+          "name": "类型",
+          "englishName": "Datatype",
+          "description": "可以为以下值或常量值之一：-1、(主键，整数型自增字段)； 0、(无类型)； 1、#字节型； 2、#短整数型； 3、#整数型； 4、#长整数型； 5、#小数型； 6、#双精度小数型； 7、#逻辑型； 8、#日期时间型； 10、#文本型； 11、#字节集型； 12、#备注型。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大文本长度",
+          "englishName": "MaxTextLength",
+          "description": "本成员仅当字段类型为“文本型”时才有效，用作指定文本的“最大可能长度”（数据库不对此长度不作任何限制）；如果本成员值为0，表示该字段可存储任意长度的文本。如果字段类型不为“文本型”，本成员将被忽略。",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1706 @@
+{
+  "contractVersion": "1.0",
+  "library": "egrid",
+  "libraryDisplayName": "高级表格支持库（仅接口）",
+  "libraryVersion": "2.11.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "egrid.SetCaret",
+      "commandIndex": 0,
+      "displayName": "置光标",
+      "summary": "将光标移动到指定的单元格上。如果参数指定的行号或列号无效，则隐藏光标，同时把当前光标行号和列号置为-1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.Select",
+      "commandIndex": 1,
+      "displayName": "选择区域",
+      "summary": "选择指定区域的单元格。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.SelectAll",
+      "commandIndex": 2,
+      "displayName": "全部选择",
+      "summary": "选择所有单元格。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.CaretRow",
+      "commandIndex": 3,
+      "displayName": "取光标行号",
+      "summary": "返回当前光标所在单元格的行号，失败返回-1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.CaretCol",
+      "commandIndex": 4,
+      "displayName": "取光标列号",
+      "summary": "返回当前光标所在单元格的列号，失败返回-1",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SelMinRow",
+      "commandIndex": 5,
+      "displayName": "取选择起始行",
+      "summary": "被选择的区域起始于光标所在行。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SelMinCol",
+      "commandIndex": 6,
+      "displayName": "取选择起始列",
+      "summary": "被选择的区域起始于光标所在列。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SelMaxRow",
+      "commandIndex": 7,
+      "displayName": "取选择终止行",
+      "summary": "被选择的区域终止于光标所在行。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SelMaxCol",
+      "commandIndex": 8,
+      "displayName": "取选择终止列",
+      "summary": "被选择的区域终止于光标所在列。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetData",
+      "commandIndex": 9,
+      "displayName": "置数据",
+      "summary": "设置指定单元格的值。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        },
+        {
+          "name": "数据类型",
+          "type": "整数型",
+          "description": "指定要置入的数据类型，为以下常量值之一： 1: #表格常量.文本型； 5: #表格常量.选择型； 6: #表格常量.图片型；",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "要置入单元格的数据：如类型为图片型，则为字节集数据或图片文件名；如类型为选择型，则真为选中，假为取消选中。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetData",
+      "commandIndex": 10,
+      "displayName": "取数据",
+      "summary": "取得指定单元格的数据。单元格类型为图片型，返回字节集；单元格类型为选择型，选中返回真、未选中返回假；其它类型返回文本型。若是表头，返回文本型。行列超出范围，返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "通用型"
+    },
+    {
+      "commandId": "egrid.CutSelectText",
+      "commandIndex": 11,
+      "displayName": "剪切选定文本",
+      "summary": "将当前选中（单选或块选）单元格的文本内容剪切到剪切板。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.CopySelectText",
+      "commandIndex": 12,
+      "displayName": "复制选定文本",
+      "summary": "将当前选中（单选或块选）单元格的文本内容复制到剪切板。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.PasteText",
+      "commandIndex": 13,
+      "displayName": "粘贴",
+      "summary": "将剪切板的内容粘贴到指定单元格。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.ShowZebraLine",
+      "commandIndex": 14,
+      "displayName": "显示斑马线",
+      "summary": "用不同的颜色显示奇偶行或列。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行列",
+          "type": "整数型",
+          "description": "指定斑马线的类型，为以下常量值之一： 1: #表格常量.行斑马线； 2: #表格常量.列斑马线； ",
+          "optional": false
+        },
+        {
+          "name": "奇数行列颜色",
+          "type": "整数型",
+          "description": "奇数行或列的背景颜色",
+          "optional": false
+        },
+        {
+          "name": "偶数行列颜色",
+          "type": "整数型",
+          "description": "偶数行或列的背景颜色",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.GetFontName",
+      "commandIndex": 15,
+      "displayName": "取字体名",
+      "summary": "返回表格中指定单元格在显示时所使用字体的名称。失败返回空。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "egrid.SetFontName",
+      "commandIndex": 16,
+      "displayName": "置字体名",
+      "summary": "设置表格中指定区域在显示时所使用字体的名称。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "字体名",
+          "type": "文本型",
+          "description": "表格文字的显示字体",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetFontSize",
+      "commandIndex": 17,
+      "displayName": "取字体尺寸",
+      "summary": "返回表格中指定单元格在显示时所使用字体的尺寸。失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetFontSize",
+      "commandIndex": 18,
+      "displayName": "置字体尺寸",
+      "summary": "设置表格中指定区域在显示时所使用字体的尺寸。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "字体尺寸",
+          "type": "整数型",
+          "description": "表格文字的显示尺寸。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetFontAttr",
+      "commandIndex": 19,
+      "displayName": "取字体属性",
+      "summary": "返回表格中指定单元格在显示时所使用字体的属性。返回值为以下常量值之一或之和：1、#粗体； 2、#斜体； 4、#下划线； 8、#删除线。失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetFontAttr",
+      "commandIndex": 20,
+      "displayName": "置字体属性",
+      "summary": "设置表格中指定区域在显示时所使用字体的属性。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "字体属性",
+          "type": "整数型",
+          "description": "可以为以下常量值之一或之和： 1、#粗体； 2、#斜体； 4、#下划线； 8、#删除线。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetTextColor",
+      "commandIndex": 21,
+      "displayName": "取单元格文字颜色",
+      "summary": "返回表格中指定单元格在显示时所使用文字的颜色。失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetTextColor",
+      "commandIndex": 22,
+      "displayName": "置单元格文字颜色",
+      "summary": "设置表格中指定区域在显示时所使用文字的颜色。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "文字颜色",
+          "type": "整数型",
+          "description": "表格文字的显示颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetBk",
+      "commandIndex": 23,
+      "displayName": "取单元格背景颜色",
+      "summary": "返回表格中指定单元格在显示时所使用的背景颜色。失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetBk",
+      "commandIndex": 24,
+      "displayName": "置单元格背景颜色",
+      "summary": "设置表格中指定区域在显示时所使用的背景颜色。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "背景颜色",
+          "type": "整数型",
+          "description": "单元格的背景颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetAlign",
+      "commandIndex": 25,
+      "displayName": "置对齐方式",
+      "summary": "设置表格中指定区域在显示时所使用的对齐方式。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "表格文字的对齐方式，可以为以下常量值之一: 1、#表格常量.左对齐； 2、#表格常量.居中对齐； 3、#表格常量.右对齐。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.Print",
+      "commandIndex": 26,
+      "displayName": "打印",
+      "summary": "打印表格单元的数据。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.PrintPreview",
+      "commandIndex": 27,
+      "displayName": "打印预览",
+      "summary": "",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "egrid.RemoveAll",
+      "commandIndex": 28,
+      "displayName": "清空下拉列表",
+      "summary": "删除所有的下拉列表项。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.AddItem",
+      "commandIndex": 29,
+      "displayName": "添加下拉列表内容",
+      "summary": "设置列类型为列表型之前应先添加下拉列表内容。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列表内容",
+          "type": "文本型",
+          "description": "表格所包含的下拉列表框的列表内容。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.SetColType",
+      "commandIndex": 30,
+      "displayName": "置列类型",
+      "summary": "设置单元列所包含的数据类型。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        },
+        {
+          "name": "单元格类型",
+          "type": "整数型",
+          "description": "单元格的数据输入类型，值为以下常量值之一: 1、#表格常量.文本型； 2、#表格常量.数值型； 3、#表格常量.日期型；4、#表格常量.列表型； 5、#表格常量.选择型； 6、#表格常量.图片型；7、#表格常量.货币型；8、#表格常量.不可编辑列表型。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetRowHeight",
+      "commandIndex": 31,
+      "displayName": "置行高",
+      "summary": "设置指定行的高度。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "表格行的高度",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetColWidth",
+      "commandIndex": 32,
+      "displayName": "置列宽",
+      "summary": "设置指定列的宽度。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列宽",
+          "type": "整数型",
+          "description": "表格列的宽度",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetDateFormat",
+      "commandIndex": 33,
+      "displayName": "置日期格式",
+      "summary": "设置日期显示格式。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "需要置日期格式的列号。",
+          "optional": false
+        },
+        {
+          "name": "日期格式",
+          "type": "整数型",
+          "description": "日期格式的类型，值为以下常量值之一: 1、#表格常量.长日期格式； 2、#表格常量.短日期格式1； 3、#表格常量.短日期格式2； 4、#表格常量.短日期格式3、5、#表格常量.美式格式1；  6、#表格常量.美式格式2；   7、#表格常量.美式格式3；   8、#表格常量.美式格式4。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetMoneyPrefix",
+      "commandIndex": 34,
+      "displayName": "置货币前缀",
+      "summary": "设置货币型单元格的显示前缀。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "需要置货币前缀的列号。",
+          "optional": false
+        },
+        {
+          "name": "货币类型",
+          "type": "整数型",
+          "description": "货币型单元格的货币类型，值为以下常量值之一: 1、#人民币； 2、#美元； 3、#欧元；4、#英镑；5、#自定义货币。",
+          "optional": false
+        },
+        {
+          "name": "自定义前缀",
+          "type": "文本型",
+          "description": "货币型单元格的显示前缀，仅当货币类型为自定义货币时有效。如果本参数被省略，默认值为空。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetShowType",
+      "commandIndex": 35,
+      "displayName": "置图片显示方式",
+      "summary": "设置图片型单元格的显示方式。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "需要置图片显示方式的列号。",
+          "optional": false
+        },
+        {
+          "name": "显示方式",
+          "type": "整数型",
+          "description": "图片型单元格的显示方式，值为以下常量值之一: 1、#表格常量.平铺； 2、#表格常量.拉伸； 3、#表格常量.居中；4、#表格常量.左上角；5、#表格常量.适合大小。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.DeleteRow",
+      "commandIndex": 36,
+      "displayName": "删除行",
+      "summary": "删除指定的表格行。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.DeleteCol",
+      "commandIndex": 37,
+      "displayName": "删除列",
+      "summary": "删除指定的表格列。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.InsertRow",
+      "commandIndex": 38,
+      "displayName": "插入行",
+      "summary": "在指定的位置插入空行，如果未指定位置，则在表格尾部插入空行。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行标题名",
+          "type": "文本型",
+          "description": "指定插入空行的行标题名。",
+          "optional": true
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "插入空行的位置。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.InsertCol",
+      "commandIndex": 39,
+      "displayName": "插入列",
+      "summary": "在指定的位置插入空列，如果未指定位置，则在表格右部插入空列。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列标题名",
+          "type": "文本型",
+          "description": "指定插入空列的列标题名。",
+          "optional": true
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "插入空列的位置。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetAutoCala",
+      "commandIndex": 40,
+      "displayName": "置计算公式",
+      "summary": "指定表格中任意两个数字列可以进行简单的数学计算后将结果赋予表格中的另一列。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号1",
+          "type": "整数型",
+          "description": "指定自动计算的第一列，该列必须为数值型或货币型。",
+          "optional": false
+        },
+        {
+          "name": "列号2",
+          "type": "整数型",
+          "description": "指定自动计算的第二列，该列必须为数值型或货币型。",
+          "optional": false
+        },
+        {
+          "name": "计算操作符",
+          "type": "整数型",
+          "description": "指定自动计算的操作符，值为以下常量值之一：1、#表格常量.加；2、#表格常量.减；3、#表格常量.乘；4、#表格常量.除。",
+          "optional": false
+        },
+        {
+          "name": "结果列",
+          "type": "整数型",
+          "description": "指定自动计算的结果列，该列必须为数值型或货币型。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetBitCount",
+      "commandIndex": 41,
+      "displayName": "置单元格小数位数",
+      "summary": "指定单元格数字的小数位数，只对数值型和货币型单元格有效。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "需要置小数位数的列号。",
+          "optional": false
+        },
+        {
+          "name": "小数位数",
+          "type": "整数型",
+          "description": "指定数值或货币类型数据的小数位数。为0 - 9之间的数。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetWordBreak",
+      "commandIndex": 42,
+      "displayName": "置自动换行",
+      "summary": "指定单元格数据的换行方式。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "是否自动换行",
+          "type": "逻辑型",
+          "description": "单元格内容自动换行标记。真为自动换行、假为单行显示。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetRowHeight",
+      "commandIndex": 43,
+      "displayName": "取行高",
+      "summary": "取得指定行的高度。成功返回行高、失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.GetColWidth",
+      "commandIndex": 44,
+      "displayName": "取列宽",
+      "summary": "取得指定列的宽度。成功返回列宽，失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.InsertItem",
+      "commandIndex": 45,
+      "displayName": "插入下拉列表项",
+      "summary": "插入指定列的下拉列表项；该列必须为列表型。成功返回真、失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "需要插入下拉列表项的列号。",
+          "optional": false
+        },
+        {
+          "name": "列表项",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetPrintHeader",
+      "commandIndex": 46,
+      "displayName": "置打印表头",
+      "summary": "指定表格打印时的表头名称及字体。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "表头名称",
+          "type": "文本型",
+          "description": "表格打印时的表头名称。",
+          "optional": false
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": "表格打印时的表头字体名称。",
+          "optional": false
+        },
+        {
+          "name": "字体尺寸",
+          "type": "整数型",
+          "description": "表格打印时的表头字体尺寸。字体尺寸为0-100之间的整数。如果本参数被省略，默认值为20。",
+          "optional": true
+        },
+        {
+          "name": "是否为粗体",
+          "type": "逻辑型",
+          "description": "如果本参数被省略，默认值为真。",
+          "optional": true
+        },
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "表格打印时表头的对齐方式，可以为以下常量值之一: 1、#表格常量.左对齐； 2、#表格常量.居中对齐； 3、#表格常量.右对齐。如果本参数被省略，默认值为2。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.AddLine",
+      "commandIndex": 47,
+      "displayName": "加线条",
+      "summary": "为指定的单元格添加线条。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        },
+        {
+          "name": "斜线种类",
+          "type": "整数型",
+          "description": "需要添加的斜线类型。可以为以下常量值之一：1、#单斜线； 2、#双斜线； 3、#交叉线。如果本参数被省略，默认值为1。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.RemoveLine",
+      "commandIndex": 48,
+      "displayName": "删线条",
+      "summary": "将指定单元格中的线条去除。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.SetExtra",
+      "commandIndex": 49,
+      "displayName": "置边距",
+      "summary": "设置指定单元格在表现其中数据时至其单元格边框之间的空白距离，单位为0.1毫米。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "边距",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为9。",
+          "optional": true,
+          "defaultValue": "9"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.GetExtra",
+      "commandIndex": 50,
+      "displayName": "取边距",
+      "summary": "返回指定单元格在表现其中数据时至其单元格边框之间的空白距离，单位为0.1毫米。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetPwdMode",
+      "commandIndex": 51,
+      "displayName": "置密码方式",
+      "summary": "如设置值为真，则指定单元格在表现时以密码字符呈现。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "设置值",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.GetPwdMode",
+      "commandIndex": 52,
+      "displayName": "取密码方式",
+      "summary": "返回指定单元格在表现时是否使用密码方式。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SetReadOnly",
+      "commandIndex": 53,
+      "displayName": "置只读方式",
+      "summary": "如设置值为真，则指定单元格在表现时只能读取而不能写入。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        },
+        {
+          "name": "设置值",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.GetReadOnly",
+      "commandIndex": 54,
+      "displayName": "取只读方式",
+      "summary": "返回指定单元格在表现时是否只读。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.SaveToFile",
+      "commandIndex": 55,
+      "displayName": "存到文件",
+      "summary": "将表格中所有现有数据保存到指定文件中。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "表格文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.ReadFromFile",
+      "commandIndex": 56,
+      "displayName": "从文件读",
+      "summary": "将指定文件内的数据写入到表格中。成功返回真，失败返回假。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "表格文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.ClearData",
+      "commandIndex": 57,
+      "displayName": "清空数据",
+      "summary": "将所有单元格的内容清空。该操作将清除所有的表格数据及属性，请谨慎操作。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.MergeCell",
+      "commandIndex": 58,
+      "displayName": "合并",
+      "summary": "组合表格中指定范围内的单元格，使之以一个单元格的形式表现。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.BreakCell",
+      "commandIndex": 59,
+      "displayName": "分解",
+      "summary": "分解表格中指定的已经组合的单元格，行列参数指向被组合单元格内的任何一个单元格即可。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.PrintTo",
+      "commandIndex": 60,
+      "displayName": "打印到打印机",
+      "summary": "打印表格。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "打印机对象",
+          "type": "打印机",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.GetColType",
+      "commandIndex": 61,
+      "displayName": "取列类型",
+      "summary": "取得指定单元列的数据类型。返回值为以下常量值之一: 0、失败； 1、#表格常量.文本型； 2、#表格常量.数值型； 3、#表格常量.日期型； 4、#表格常量.列表型； 5、#表格常量.选择型； 6、#表格常量.图片型； 7、#表格常量.货币型；8、#表格常量.不可编辑列表型。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.ClearCellData",
+      "commandIndex": 62,
+      "displayName": "清空单元格数据",
+      "summary": "清除指定区域的单元格的内容。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始列",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始行。",
+          "optional": true
+        },
+        {
+          "name": "终止列",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为起始列。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetCellHeight",
+      "commandIndex": 63,
+      "displayName": "取单元格行高",
+      "summary": "取得指定单元格的高度。成功返回单元格高度、失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始。如省略，则为当前焦点所在单元格行号。",
+          "optional": true
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始。如省略，则为当前焦点所在单元格列号。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.GetCellWidth",
+      "commandIndex": 64,
+      "displayName": "取单元格列宽",
+      "summary": "取得指定单元格的宽度。成功返回单元格宽度，失败返回 -1。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始。如省略，则为当前焦点所在单元格行号。",
+          "optional": true
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始。如省略，则为当前焦点所在单元格列号。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetMargin",
+      "commandIndex": 65,
+      "displayName": "置打印页边距",
+      "summary": "设置打印页边距。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "页边距类型",
+          "type": "整数型",
+          "description": "需要设置的页边距类型。可以为以下常量值之一：1、#表格常量.左边距； 2、#表格常量.右边距； 3、#表格常量.上边距；4、#表格常量.下边距； 5、#表格常量.页眉； 6、#表格常量.页脚； 7、#表格常量.表头与表格间隔；。",
+          "optional": false
+        },
+        {
+          "name": "设置值",
+          "type": "整数型",
+          "description": "要设置的页边距值，单位为0.1毫米。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.SetAddCells",
+      "commandIndex": 66,
+      "displayName": "置累加公式",
+      "summary": "设置纵向单元格累加公式。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "要设置累加公式的列号。",
+          "optional": false
+        },
+        {
+          "name": "起始行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "终止行",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "结果行",
+          "type": "整数型",
+          "description": "如果本参数被省略，默认值为终止行的下一行。只能在起始行之前或终止行之后。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.GetAlign",
+      "commandIndex": 67,
+      "displayName": "取对齐方式",
+      "summary": "取表格中指定单元格在显示时所使用的对齐方式。返回以下值之一：1、左对齐； 2、居中对齐； 3、右对齐； -1、失败。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从0开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从0开始",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.RefreshCell",
+      "commandIndex": 68,
+      "displayName": "刷新单元格",
+      "summary": "刷新表格单元格。主要用于计算公式结果单元格的刷新。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "egrid.DeleteAddCol",
+      "commandIndex": 69,
+      "displayName": "删除累加公式",
+      "summary": "删除指定列的单元格累加公式。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "要删除累加公式的列号，列号从0开始。-1表示删除所有累加公式。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "egrid.ClientBackgroundColor",
+      "commandIndex": 70,
+      "displayName": "客户区背景颜色",
+      "summary": "设置并返回窗口边框以内所有单元格以外的区域背景颜色。如果省略参数，则直接返回当前客户区背景颜色。由于新增了同名属性，此方法已被隐藏。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "egrid.SetEditFontAndColor",
+      "commandIndex": 71,
+      "displayName": "置编辑状态字体和颜色",
+      "summary": "设置单元格编辑状态下的文本字体和颜色。默认情况下，编辑状态下的文本字体和颜色，与当前正在编辑的单元格的文本字体和颜色一致。用户可在“将被编辑”事件中作出修改。注意，此命令仅在“将被编辑”事件中使用才生效。",
+      "category": "高级表格",
+      "ownerTypeName": "高级表格",
+      "params": [
+        {
+          "name": "字体",
+          "type": "字体",
+          "description": "省略此参数表示不修改字体",
+          "optional": true
+        },
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "省略此参数表示不修改文本颜色",
+          "optional": true
+        },
+        {
+          "name": "背景颜色",
+          "type": "整数型",
+          "description": "省略此参数表示不修改背景颜色",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

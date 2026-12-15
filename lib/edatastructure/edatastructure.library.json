@@ -1,0 +1,60 @@
+{
+  "guid": "0AFF5F28B2CB42ce906AA27D6E485457",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供节点，链表，栈，队列，树，二叉树、表(Map)等数据类型",
+  "author": "大连大有吴涛易语言软件软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "节点",
+      "englishName": "ENode",
+      "description": "该数据类型是一种带有属性数据的节点数据类型，一个节点可以拥有零个或多个属性数据",
+      "isWindowUnit": false
+    },
+    {
+      "name": "链表",
+      "englishName": "EList",
+      "description": "该数据类型是一种数据容器，其中可以保存“节点”型数据，在内存中以数据链形式存在",
+      "isWindowUnit": false
+    },
+    {
+      "name": "栈",
+      "englishName": "EStack",
+      "description": "该数据类型是一种数据容器，其中可以保存“节点”型数据，该容器以“后进先出”的顺序存取数据",
+      "isWindowUnit": false
+    },
+    {
+      "name": "队列",
+      "englishName": "EQueue",
+      "description": "该数据类型是一种数据容器，其中可以保存“节点”型数据，该容器以“先进先出”的顺序存取数据",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "队列中节点的数量",
+          "englishName": "QueueNodeCount",
+          "description": "无",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "二叉树",
+      "englishName": "EBiTree",
+      "description": "该数据类型是一种数据容器，其中可以保存“节点”型数据，该容器以二叉树结构存取数据。该二叉树是根据每个节点的键值组织成为二叉排序树，该二叉树的上的任何一个节点的键值一定大于它的左子树节点的键值并且小于右子树节点的键值",
+      "isWindowUnit": false
+    },
+    {
+      "name": "树",
+      "englishName": "ETree",
+      "description": "该数据类型是一种数据容器，其中可以保存“节点”型数据，该容器以普通树结构存取数据",
+      "isWindowUnit": false
+    },
+    {
+      "name": "表",
+      "englishName": "Map",
+      "description": "该数据类型是一种数据容器，其数据为多个“键-值”对，其中“键”为字节集类型，“值”为“节点”数据。表（Map）的主要用途是在大批量数据中快速查找相应的数据（根据“键”查找“值”）。",
+      "isWindowUnit": false
+    }
+  ]
+}

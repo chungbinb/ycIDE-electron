@@ -1,0 +1,811 @@
+{
+  "contractVersion": "1.0",
+  "library": "vclbase",
+  "libraryDisplayName": "VCLBase（仅接口）",
+  "libraryVersion": "1.0.2",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "vclbase.SetHint",
+      "commandIndex": 0,
+      "displayName": "设置提示",
+      "summary": "",
+      "category": "VCL面板",
+      "ownerTypeName": "VCL面板",
+      "params": [
+        {
+          "name": "内容",
+          "type": "文本型",
+          "description": "提示的内容",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "vclbase.GetCellString",
+      "commandIndex": 1,
+      "displayName": "取单元格文本",
+      "summary": "",
+      "category": "VCL表格",
+      "ownerTypeName": "VCL表格",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetCellString",
+      "commandIndex": 2,
+      "displayName": "置单元格文本",
+      "summary": "",
+      "category": "VCL表格",
+      "ownerTypeName": "VCL表格",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "文本值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetCellData",
+      "commandIndex": 3,
+      "displayName": "取单元格附加数据",
+      "summary": "",
+      "category": "VCL表格",
+      "ownerTypeName": "VCL表格",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.SetCellData",
+      "commandIndex": 4,
+      "displayName": "置单元格附加数据",
+      "summary": "",
+      "category": "VCL表格",
+      "ownerTypeName": "VCL表格",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.AddItem",
+      "commandIndex": 5,
+      "displayName": "加入项目",
+      "summary": "",
+      "category": "VCL高级组合框",
+      "ownerTypeName": "VCL高级组合框",
+      "params": [
+        {
+          "name": "项目文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "从0开始。该参数省略或为-1表示不指定图片",
+          "optional": true
+        },
+        {
+          "name": "选中图片索引",
+          "type": "整数型",
+          "description": "从0开始。该参数省略或为-1表示不指定图片",
+          "optional": true
+        },
+        {
+          "name": "缩进",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "项目数值",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItem",
+      "commandIndex": 6,
+      "displayName": "取项目",
+      "summary": "",
+      "category": "VCL高级组合框",
+      "ownerTypeName": "VCL高级组合框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "欲取其内容的项目索引。从0开始",
+          "optional": false
+        },
+        {
+          "name": "项目文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "选中图片索引",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "缩进",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "项目数值",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.ModifyItem",
+      "commandIndex": 7,
+      "displayName": "修改项目",
+      "summary": "",
+      "category": "VCL高级组合框",
+      "ownerTypeName": "VCL高级组合框",
+      "params": [
+        {
+          "name": "项目索引",
+          "type": "整数型",
+          "description": "欲取其内容的项目索引。从0开始",
+          "optional": false
+        },
+        {
+          "name": "项目文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "选中图片索引",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "缩进",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "项目数值",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemCount",
+      "commandIndex": 8,
+      "displayName": "取项目数",
+      "summary": "",
+      "category": "VCL高级组合框",
+      "ownerTypeName": "VCL高级组合框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.Open",
+      "commandIndex": 9,
+      "displayName": "打开",
+      "summary": "",
+      "category": "选择颜色对话框",
+      "ownerTypeName": "选择颜色对话框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.Open_10",
+      "commandIndex": 10,
+      "displayName": "打开",
+      "summary": "",
+      "category": "寻找文本对话框",
+      "ownerTypeName": "寻找文本对话框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.Close",
+      "commandIndex": 11,
+      "displayName": "关闭",
+      "summary": "",
+      "category": "寻找文本对话框",
+      "ownerTypeName": "寻找文本对话框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "vclbase.SetCells",
+      "commandIndex": 12,
+      "displayName": "置文本",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引从0开始。",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引从0开始。",
+          "optional": false
+        },
+        {
+          "name": "内容",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetCells",
+      "commandIndex": 13,
+      "displayName": "取文本",
+      "summary": "失败返回空文本。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "行索引从0开始。",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "列索引从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetItemProps",
+      "commandIndex": 14,
+      "displayName": "置类型",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "0. 普通 1.编辑按钮 2.下拉列表。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemProps",
+      "commandIndex": 15,
+      "displayName": "取类型",
+      "summary": "失败返回-1。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.SetItemPickList",
+      "commandIndex": 16,
+      "displayName": "置下拉列表文本",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "列表项",
+          "type": "文本型",
+          "description": "多个列表文本，用“#换行符”分隔。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemPickList",
+      "commandIndex": 17,
+      "displayName": "取下拉列表文本",
+      "summary": "失败返回空文本。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetItemReadOnly",
+      "commandIndex": 18,
+      "displayName": "置只读",
+      "summary": "",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "只读",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemReadOnly",
+      "commandIndex": 19,
+      "displayName": "取只读",
+      "summary": "",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.SetItemEditMask",
+      "commandIndex": 20,
+      "displayName": "置掩码",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "掩码",
+          "type": "文本型",
+          "description": "输入掩码格式,如:\r\nl(L):l表示该位置只可能是一个字母,可用光标键跳过,但不能是其他类型的字符;L表示该位置必须有一个字母.\r\na(A):a表示该位置只可能是一个字母或数字;A表示该位置必须有一个字母或数字.\r\nc(C):c表示该位置只可能是一个字符;C表示该位置必须有一个字符.\r\n<(>):<表示随后的字母均以小写显示,直到遇到\">\"格式字符或者\"<>\"格式符;\">\"则与\"<\"正好相反.\r\n<>:表示不做大小写的转换,以输入时的形式为准.\r\n\\:该格式符之后的那个掩码格式符将被作为数据中的普通字符对待,即作为数据中的一部分.\r\n#:该位置可能是一个数字或正负号.\r\n!:表示输入数据前的空格部分将不被保存在数据中,无\"!\"表示数据后的空格不被保存期,\"!\"只能放在掩码格式的第一个字符处.\r\n;(/):标准的分隔符,可以作为数据的一部分保存起来,其中\"/\"号在显示的时候是\"-\"形式.",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemEditMask",
+      "commandIndex": 21,
+      "displayName": "取掩码",
+      "summary": "失败返回空文本。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetItemKeyDesc",
+      "commandIndex": 22,
+      "displayName": "置键名称",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemKeyDesc",
+      "commandIndex": 23,
+      "displayName": "取键名称",
+      "summary": "之前必须调用“置键名称”进行键名称设置。失败返回空文本。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetItemMaxLength",
+      "commandIndex": 24,
+      "displayName": "置最大输入长度",
+      "summary": "置用户可以输入最大的文本长度，单位为字节。成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        },
+        {
+          "name": "长度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemMaxLength",
+      "commandIndex": 25,
+      "displayName": "取最大输入长度",
+      "summary": "取用户可以输入最大的文本长度，单位为字节。失败返回-1。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.SetItemValue",
+      "commandIndex": 26,
+      "displayName": "置值",
+      "summary": "根据指定的键名称，置值。如果为指定的键名称不存在，则自动添加一个新单元。成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "键名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetItemValue",
+      "commandIndex": 27,
+      "displayName": "取值",
+      "summary": "根据指定的键名称，取值。失败返回空文本。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "键名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "vclbase.SetSelection",
+      "commandIndex": 28,
+      "displayName": "置选择区",
+      "summary": "",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "起始列，从1开始。",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "起始行，从1开始。",
+          "optional": false
+        },
+        {
+          "name": "右边",
+          "type": "整数型",
+          "description": "终止列。",
+          "optional": false
+        },
+        {
+          "name": "底边",
+          "type": "整数型",
+          "description": "终止行。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.GetSelection",
+      "commandIndex": 29,
+      "displayName": "取选择区",
+      "summary": "",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "起始列。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "起始行。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "右边",
+          "type": "整数型",
+          "description": "终止列。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "底边",
+          "type": "整数型",
+          "description": "终止行。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.HasPickList",
+      "commandIndex": 30,
+      "displayName": "有下拉列表",
+      "summary": "",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "从0开始。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.DeleteRow",
+      "commandIndex": 31,
+      "displayName": "删除行",
+      "summary": "成功返回真，失败返回假。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "行索引",
+          "type": "整数型",
+          "description": "从1开始，第0行为标题行不可以删除。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "vclbase.FindRow",
+      "commandIndex": 32,
+      "displayName": "查找行",
+      "summary": "成功返回行索引，失败返回-1。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "键名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.InsertRow",
+      "commandIndex": 33,
+      "displayName": "插入行",
+      "summary": "如果存在空键值，则自动填充到空键值处。成功返回新插入行的索引，失败返回-1。",
+      "category": "键值编辑器",
+      "ownerTypeName": "键值编辑器",
+      "params": [
+        {
+          "name": "键名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "添加",
+          "type": "逻辑型",
+          "description": "如果为真，则插入到最后。否则插入到当前行。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "vclbase.Open_34",
+      "commandIndex": 34,
+      "displayName": "打开",
+      "summary": "",
+      "category": "打开图片文件对话框",
+      "ownerTypeName": "打开图片文件对话框",
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

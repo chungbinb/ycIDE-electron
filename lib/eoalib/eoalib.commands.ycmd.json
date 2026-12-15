@@ -1,0 +1,4377 @@
+{
+  "contractVersion": "1.0",
+  "library": "eoalib",
+  "libraryDisplayName": "办公组件支持库（仅接口）",
+  "libraryVersion": "4.0.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "eoalib.OpenFile",
+      "commandIndex": 0,
+      "displayName": "打开文件",
+      "summary": "打开一个该组件可识别的文档。成功返回真，失败返回假。该组件可识别的文档格式包括：*.ewd（该组件的默认保存格式）、*.txt、*.doc（部分格式）、*.rtf。可打开远程文件,如“http:\\\\www.domainname.com\\文档.ewd”",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径",
+          "optional": false
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "如果没有密码请保持该参数为空",
+          "optional": true
+        },
+        {
+          "name": "是否显示打开文件对话框",
+          "type": "逻辑型",
+          "description": "如果没有提供文件名且该参数为真，则打开一个对话框以供选择文件名。默认值为真",
+          "optional": true
+        },
+        {
+          "name": "是否显示密码对话框",
+          "type": "逻辑型",
+          "description": "如果没有提供密码或密码错误且本本参数为真，则打开一个对话框以供输入密码。默认值为真",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SaveFile",
+      "commandIndex": 1,
+      "displayName": "保存文件",
+      "summary": "保存当前文档内容到指定的文件。注意：使用本命令保存文件时，可以根据需要指定任意扩展名，但保存后的文件数据格式全部为ewd格式（即本组件的文档格式），本格式目前只能被本组件识别读取。所以请不要指定其他文档处理程序的默认扩展名（比如.txt, .doc等），以免被其他程序意外打开而不能正确读取",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.NewFile",
+      "commandIndex": 2,
+      "displayName": "新建文件",
+      "summary": "新建一个空文件，此前已打开的文件将被自动关闭",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SaveAs",
+      "commandIndex": 3,
+      "displayName": "另存为",
+      "summary": "将当前文件另存到另一个文件。注意：使用本命令保存文件时，可以根据需要指定任意扩展名，但保存后的文件数据格式全部为ewd格式（即本组件的文档格式），本格式目前只能被本组件识别读取。所以请不要指定其他文档处理程序的默认扩展名（比如.txt, .doc等），以免被其他程序意外打开而不能正确读取",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SaveAsText",
+      "commandIndex": 4,
+      "displayName": "另存为文本文件",
+      "summary": "将当前文件另存为一个文本文件",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SaveToFtp",
+      "commandIndex": 5,
+      "displayName": "保存到FTP",
+      "summary": "将当前文件保存到指定的FTP服务器的指定目录",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "FTP服务器地址",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的用户名称，如果被省略，默认值为匿名用户名“anonymous”",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的密码，如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径。例如文件ABC.ewd，保存到根目录请指定参数：“ABC.wed”；保存到目录MyFiles下请指定参数：“/MyFiles/ABC.ewd”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SaveToTmpFile",
+      "commandIndex": 6,
+      "displayName": "保存到临时文件",
+      "summary": "根据参数提供的文件名称（如Abc.ewd）将文件保存到Windows临时目录下,并且返回文件全名（如:C:\\DOCUME~1\\ADMINI~1\\LOCALS~1\\Temp\\ABC.ewd）",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "包含全路径",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetFileBin",
+      "commandIndex": 7,
+      "displayName": "取文件内容",
+      "summary": "返回一个代表当前文件全部内容的字节集",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "eoalib.SetFileBin",
+      "commandIndex": 8,
+      "displayName": "置文件内容",
+      "summary": "将指定文件内容数据写到临时文件并打开，返回该临时文件名",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文件内容",
+          "type": "字节集",
+          "description": "该参数的值应该为该组件的“取文件内容”成员命令的返回值",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.ProtectDocument",
+      "commandIndex": 9,
+      "displayName": "保护文档",
+      "summary": "打开设置文档保护对话框",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetFilePassword",
+      "commandIndex": 10,
+      "displayName": "设置密码",
+      "summary": "打开设置文件密码对话",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetModifiedFlag",
+      "commandIndex": 11,
+      "displayName": "置修改状态",
+      "summary": "设置当前文档的修改状态",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "是否已修改",
+          "type": "逻辑型",
+          "description": "真，置当前文档为已修改状态；假，置当前文档为未修改状态",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.IsModified",
+      "commandIndex": 12,
+      "displayName": "是否已修改",
+      "summary": "返回当前文档的修改状态。如果文档已修改，返回真；否则返回假",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetPathName",
+      "commandIndex": 13,
+      "displayName": "取文件路径",
+      "summary": "返回当前编辑文件的全路径",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.Find",
+      "commandIndex": 14,
+      "displayName": "查找",
+      "summary": "打开“查找”对话框进行查找",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ReplaceTextW",
+      "commandIndex": 15,
+      "displayName": "替换文本",
+      "summary": "替换当前页面的指定文本",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "欲被替换的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "用作替换的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertDate",
+      "commandIndex": 16,
+      "displayName": "插入时间",
+      "summary": "打开“时间和日期”对话框来插入当前日期和时间到当前光标位置",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertPageNo",
+      "commandIndex": 17,
+      "displayName": "插入页码",
+      "summary": "打开“页号”对话框给当前文档添加页码",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertSymbol",
+      "commandIndex": 18,
+      "displayName": "插入符号",
+      "summary": "打开“符号”对话框插入特殊符号到当前光标处",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Copy",
+      "commandIndex": 19,
+      "displayName": "复制",
+      "summary": "复制当前选中内容到剪贴板",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Paste",
+      "commandIndex": 20,
+      "displayName": "粘贴",
+      "summary": "粘贴当前剪贴板的内容到当前光标位置",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Cut",
+      "commandIndex": 21,
+      "displayName": "剪切",
+      "summary": "剪切当前选中内容到剪贴板",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Undo",
+      "commandIndex": 22,
+      "displayName": "撤消",
+      "summary": "撤消所做的修改",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Clear",
+      "commandIndex": 23,
+      "displayName": "清除",
+      "summary": "清除所选内容中的全部文本",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertObject",
+      "commandIndex": 24,
+      "displayName": "插入",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象种类",
+          "type": "对象种类",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.IsEmpty",
+      "commandIndex": 25,
+      "displayName": "是否为空",
+      "summary": "如果该接口为空（没有被赋值），返回真；否则返回假。注意，如果调用一个空接口的其他成员命令将引发运行时错误",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetIPage",
+      "commandIndex": 26,
+      "displayName": "取页面接口",
+      "summary": "取得该组件的页面方法接口，通过该接口可以调用该组件的页面方法",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "页面接口"
+    },
+    {
+      "commandId": "eoalib.GetSize",
+      "commandIndex": 27,
+      "displayName": "取大小",
+      "summary": "取得当前文档的页面大小",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放当前文件的页面宽度，以0.1毫米为单位。变量内原有数据被覆盖。如果不需要取得页面宽度，请保持该参数为空",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放当前文件的页面高度，以0.1毫米为单位。变量内原有数据被覆盖。如果不需要取得页面高度，请保持该参数为空",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetSize",
+      "commandIndex": 28,
+      "displayName": "置大小",
+      "summary": "设置当前文档的页面大小。可以直接设置纸型（请参看该命令的参数说明信息）",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "指定当前文件的页面宽度，以0.1毫米为单位。如果不需要指定宽度，请保持该参数为空。如果该参数为-1，并且“高度”参数为核心支持库中的纸型常量（比如“#A3纸”），则可以直接设置纸型",
+          "optional": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "指定当前文件的页面高度，以0.1毫米为单位。如果不需要指定高度，请保持该参数为空。如果“宽度”参数为－1，可以在此参数中直接指定纸型",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetMargin",
+      "commandIndex": 29,
+      "displayName": "取边距",
+      "summary": "返回当前文档的页面边距",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "页面边距"
+    },
+    {
+      "commandId": "eoalib.SetMargin",
+      "commandIndex": 30,
+      "displayName": "置边距",
+      "summary": "设置当前文档的页面边距",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "边距",
+          "type": "页面边距",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetOrient",
+      "commandIndex": 31,
+      "displayName": "取方向",
+      "summary": "取得当前文档的页面方向。如果为纵向，返回真；否则返回假",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetOrient",
+      "commandIndex": 32,
+      "displayName": "置方向",
+      "summary": "设置当前文档的页面方向",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否置为纵向",
+          "type": "逻辑型",
+          "description": "真为纵向；假为横向",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ShowPageMargin",
+      "commandIndex": 33,
+      "displayName": "显示边距标志",
+      "summary": "显示或取消显示页面边距标志",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "真，显示页边距标志；假，不显示",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertPageHeader",
+      "commandIndex": 34,
+      "displayName": "插入页眉",
+      "summary": "插入或删除页眉。如果当前页面没有页面，可以调用本命令来添加页眉；如果当前页面已有页眉，可以调用本命令来删除页眉",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertPageFooter",
+      "commandIndex": 35,
+      "displayName": "插入页脚",
+      "summary": "插入或删除页脚。如果当前页面没有页面，可以调用本命令来添加页脚；如果当前页面已有页脚，可以调用本命令来删除页脚",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetPageHeader",
+      "commandIndex": 36,
+      "displayName": "取页眉",
+      "summary": "返回当前文档的页眉文本",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetPageHeader",
+      "commandIndex": 37,
+      "displayName": "置页眉",
+      "summary": "设置当前文档的页眉文本",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "页眉文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "页眉对齐方式",
+          "type": "整数型",
+          "description": "0、左对齐； 1、居中； 2，右对齐",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetPageFooter",
+      "commandIndex": 38,
+      "displayName": "取页脚",
+      "summary": "返回当前文档的页脚文本",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetPageFooter",
+      "commandIndex": 39,
+      "displayName": "置页脚",
+      "summary": "设置当前文档的页脚文本",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "页脚文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "页脚对齐方式",
+          "type": "整数型",
+          "description": "0、左对齐； 1、居中； 2、右对齐",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DelPageHeader",
+      "commandIndex": 40,
+      "displayName": "删除页眉",
+      "summary": "",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DelPageFooter",
+      "commandIndex": 41,
+      "displayName": "删除页脚",
+      "summary": "",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AddPage",
+      "commandIndex": 42,
+      "displayName": "添加页",
+      "summary": "在当前文档的结尾添加一个新页",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DeleteEmptyPage",
+      "commandIndex": 43,
+      "displayName": "删除尾空页",
+      "summary": "删除位于文档尾部的所有空白页",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CanDelCurPage",
+      "commandIndex": 44,
+      "displayName": "可否删除当前页",
+      "summary": "",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetPageCount",
+      "commandIndex": 45,
+      "displayName": "取页数",
+      "summary": "返回当前文档的总页数",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetCurPage",
+      "commandIndex": 46,
+      "displayName": "置当前页",
+      "summary": "设置当前页",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "页码",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetPageCaretPos",
+      "commandIndex": 47,
+      "displayName": "置光标位置",
+      "summary": "设置光标（输入点）的位置",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "页码",
+          "type": "整数型",
+          "description": "从1开始",
+          "optional": false
+        },
+        {
+          "name": "文本框索引",
+          "type": "整数型",
+          "description": "从1开始",
+          "optional": false
+        },
+        {
+          "name": "行",
+          "type": "整数型",
+          "description": "从1开始",
+          "optional": false
+        },
+        {
+          "name": "列",
+          "type": "整数型",
+          "description": "从1开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetPageBKColor",
+      "commandIndex": 48,
+      "displayName": "置背景色",
+      "summary": "设置页面背景色",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "背景色",
+          "type": "整数型",
+          "description": "背景颜色值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetBKImg",
+      "commandIndex": 49,
+      "displayName": "置底图",
+      "summary": "设置页面背景图",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "图片文件名",
+          "type": "文本型",
+          "description": "目前仅接受“*.bmp”和“*.jpeg(jpg)”文件。请包含全路径",
+          "optional": false
+        },
+        {
+          "name": "图片显示方式",
+          "type": "短整数型",
+          "description": "0、居中； 1、平铺； 2、拉伸",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.ExportPageImage",
+      "commandIndex": 50,
+      "displayName": "输出页面图像",
+      "summary": "把指定页面显示的内容输出到BMP文件",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "请包含全路径",
+          "optional": false
+        },
+        {
+          "name": "页号",
+          "type": "整数型",
+          "description": "从1开始",
+          "optional": false
+        },
+        {
+          "name": "输出比例",
+          "type": "整数型",
+          "description": "输入的图像大小与页面大小之间的比例。如“50”代表“50%”,即输出的图像是原页面图像的一半大小",
+          "optional": true,
+          "defaultValue": "100"
+        },
+        {
+          "name": "是否镜像",
+          "type": "逻辑型",
+          "description": "是否输出镜像图像",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.PageSetting",
+      "commandIndex": 51,
+      "displayName": "页面设置",
+      "summary": "打开“页面设置”对话框进行页面设置",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ZhiWenDangBaoHuLeiXing",
+      "commandIndex": 52,
+      "displayName": "置文档保护类型",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "保护类型",
+          "type": "整数型",
+          "description": "0:不保护； 1:只读保护； 2:填表保护",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetIWorkSheet",
+      "commandIndex": 53,
+      "displayName": "取工作表接口",
+      "summary": "取得该组件的工作表方法接口，通过该接口可以调用该组件的工作表方法",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "工作表接口"
+    },
+    {
+      "commandId": "eoalib.Insert",
+      "commandIndex": 54,
+      "displayName": "插入",
+      "summary": "新建一个工作表，插入到指定工作表之前",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "位置索引",
+          "type": "短整数型",
+          "description": "新工作表将插入到该工作表之前。位置索引从1开始，至左向右依次递增",
+          "optional": false
+        },
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "新工作表名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.New",
+      "commandIndex": 55,
+      "displayName": "新建",
+      "summary": "新建一个工作表，插入到指定位置",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "位置",
+          "type": "位置",
+          "description": "指定新工作表的位置。可以为枚举集合类型“位置”中的常量之一",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Delete",
+      "commandIndex": 56,
+      "displayName": "删除",
+      "summary": "根据名称删除一个工作表。成功返回真，失败返回假",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "工作表名称",
+          "type": "文本型",
+          "description": "欲删除的工作表的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.Rename",
+      "commandIndex": 57,
+      "displayName": "重命名",
+      "summary": "重命名一个工作表。成功返回真，失败返回假",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "原工作表名称",
+          "type": "文本型",
+          "description": "欲更名的原工作表的名称",
+          "optional": false
+        },
+        {
+          "name": "新工作表名称",
+          "type": "文本型",
+          "description": "欲更改为的新工作表的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetCur",
+      "commandIndex": 58,
+      "displayName": "取当前",
+      "summary": "返回当前工作表的名称",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetCur",
+      "commandIndex": 59,
+      "displayName": "置当前",
+      "summary": "成功返回真，失败返回假",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "工作表名称",
+          "type": "文本型",
+          "description": "欲置为当前的工作表的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.RenameCur",
+      "commandIndex": 60,
+      "displayName": "重命名当前",
+      "summary": "打开一个对话框重命名当前工作表",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCurWorkSheetText",
+      "commandIndex": 61,
+      "displayName": "取文本",
+      "summary": "返回当前工作表中所有的文本内容",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.EmptyCur",
+      "commandIndex": 62,
+      "displayName": "清空当前",
+      "summary": "清除当前工作表中的所有文本内容",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DeleteCur",
+      "commandIndex": 63,
+      "displayName": "删除当前",
+      "summary": "",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Copy_64",
+      "commandIndex": 64,
+      "displayName": "复制",
+      "summary": "把当前工作表复制到系统剪贴板上",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Paste_65",
+      "commandIndex": 65,
+      "displayName": "粘贴",
+      "summary": "把复制到系统剪贴板上的工作表粘贴到指定位置",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "欲粘贴到的位置",
+          "type": "位置",
+          "description": "可以为本支持库中“位置”枚举常量集合中的常量值之一",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetPassword",
+      "commandIndex": 66,
+      "displayName": "置密码",
+      "summary": "打开一个对话框设置工作表密码",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCount",
+      "commandIndex": 67,
+      "displayName": "取个数",
+      "summary": "返回当前文档中工作表的总个数",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetIndex",
+      "commandIndex": 68,
+      "displayName": "取索引",
+      "summary": "返回指定的工作表的索引。索引从1开始。失败返回0。",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "工作表名称",
+          "type": "文本型",
+          "description": "欲取其索引的工作表的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetName",
+      "commandIndex": 69,
+      "displayName": "取名称",
+      "summary": "返回指定的工作表的名称。失败返回空文本",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [
+        {
+          "name": "工作表索引",
+          "type": "整数型",
+          "description": "欲取其名称的工作表的索引。索引从1开始",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetIPagey",
+      "commandIndex": 70,
+      "displayName": "取对象接口",
+      "summary": "取得该组件的对象方法接口，通过该接口可以调用该组件的对象方法",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "对象接口"
+    },
+    {
+      "commandId": "eoalib.Rename_71",
+      "commandIndex": 71,
+      "displayName": "重命名",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "旧名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "新名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetCurType",
+      "commandIndex": 72,
+      "displayName": "取当前类型",
+      "summary": "返回当前选中的对象的类型。可以为以下值之一：1、文本框（或方形印章）； 2、表格； 3、图片； 4、圆形印章； 0、其他类型或没有选中对象",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetCurName",
+      "commandIndex": 73,
+      "displayName": "取当前名称",
+      "summary": "返回当前选中的对象的名称",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetSize_74",
+      "commandIndex": 74,
+      "displayName": "取大小",
+      "summary": "取得指定对象的宽度和高度",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "欲取其大小的对象的名称",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放指定对象的宽度，以0.1毫米为单位；变量内原有数据被覆盖。如果不需要取得对象宽度，请保持该参数为空。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放指定对象的高度，以0.1毫米为单位；变量内原有数据被覆盖。如果不需要取得对象高度，请保持该参数为空。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetSize_75",
+      "commandIndex": 75,
+      "displayName": "置大小",
+      "summary": "设置指定对象的宽度和高度",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "欲置其大小的对象的名称",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "以0.1毫米为单位。可以设置的最小值为10。如果不需要改变对象宽度，请保持该参数为空。",
+          "optional": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "以0.1毫米为单位。可以设置的最小值为10。如果不需要改变对象高度，请保持该参数为空。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetPos",
+      "commandIndex": 76,
+      "displayName": "取位置",
+      "summary": "取得指定对象的左边和顶边位置",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "欲取其位置的对象的名称",
+          "optional": false
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放指定对象的左边位置，以0.1毫米为单位；变量内原有数据被覆盖。如果不需要取得对象左边位置，请保持该参数为空。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "本成员命令调用结束后，该参数变量内存放指定对象的顶边位置，以0.1毫米为单位；变量内原有数据被覆盖。如果不需要取得对象顶边位置，请保持该参数为空。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetPos",
+      "commandIndex": 77,
+      "displayName": "置位置",
+      "summary": "设置指定对象的左边和顶边位置",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "欲置其位置的对象的名称",
+          "optional": false
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "以0.1毫米为单位。如果不需要改变对象左边位置，请保持该参数为空。",
+          "optional": true
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "以0.1毫米为单位。如果不需要改变对象顶边位置，请保持该参数为空。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.ShowAlias",
+      "commandIndex": 78,
+      "displayName": "显示别名",
+      "summary": "设置是否显示对象的别名（如果有）。对按钮类型的对象有效",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "真，显示； 假，不显示",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.IsShowAlias",
+      "commandIndex": 79,
+      "displayName": "别名是否显示",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanBelowText",
+      "commandIndex": 80,
+      "displayName": "可否衬于文字下方",
+      "summary": "如果当前选中对象可以衬于文字下方，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanLayoutTop",
+      "commandIndex": 81,
+      "displayName": "可否顶对齐",
+      "summary": "如果当前可以进行对象顶端对齐操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanLayoutBottom",
+      "commandIndex": 82,
+      "displayName": "可否底对齐",
+      "summary": "如果当前可以进行对象底端对齐操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanLayoutLeft",
+      "commandIndex": 83,
+      "displayName": "可否左对齐",
+      "summary": "如果当前可以进行对象左对齐操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanLayoutRight",
+      "commandIndex": 84,
+      "displayName": "可否右对齐",
+      "summary": "如果当前可以进行对象右对齐操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanHorCenter",
+      "commandIndex": 85,
+      "displayName": "可否水平居中",
+      "summary": "如果当前对象可以在页面上水平居中，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanVerCenter",
+      "commandIndex": 86,
+      "displayName": "可否垂直居中",
+      "summary": "如果当前对象可以在页面上垂直居中，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanMoveToTopLayer",
+      "commandIndex": 87,
+      "displayName": "可否置于顶层",
+      "summary": "如果可以将当前选中对象置于最顶层，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanMoveToBottomLayer",
+      "commandIndex": 88,
+      "displayName": "可否置于底层",
+      "summary": "如果可以将当前选中对象置于最底层，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanMoveToPrevLayer",
+      "commandIndex": 89,
+      "displayName": "可否上移一层",
+      "summary": "如果可以将当前选中对象上移一层，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanMoveToNextLayer",
+      "commandIndex": 90,
+      "displayName": "可否下移一层",
+      "summary": "如果可以将当前选中对象下移一层，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanSameWidth",
+      "commandIndex": 91,
+      "displayName": "可否等宽",
+      "summary": "如果当前可以进行对象等宽操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanSameHeight",
+      "commandIndex": 92,
+      "displayName": "可否等高",
+      "summary": "如果当前可以进行对象等高操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanSameSize",
+      "commandIndex": 93,
+      "displayName": "可否等大小",
+      "summary": "如果当前可以进行对象等大小（等宽高）操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanHorSameItv",
+      "commandIndex": 94,
+      "displayName": "可否水平等距",
+      "summary": "如果当前可以进行对象水平等距（平均分布）操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanVerSameItv",
+      "commandIndex": 95,
+      "displayName": "可否垂直等距",
+      "summary": "如果当前可以进行对象垂直等距（平均分布）操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.BelowText",
+      "commandIndex": 96,
+      "displayName": "衬于文字下方",
+      "summary": "将当前选中对象衬于文字下方",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LayoutTop",
+      "commandIndex": 97,
+      "displayName": "顶对齐",
+      "summary": "对象顶对齐",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LayoutBottom",
+      "commandIndex": 98,
+      "displayName": "底对齐",
+      "summary": "对象底对齐",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LayoutLeft",
+      "commandIndex": 99,
+      "displayName": "左对齐",
+      "summary": "对象左对齐",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LayoutRight",
+      "commandIndex": 100,
+      "displayName": "右对齐",
+      "summary": "对象右对齐",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.HorCenter",
+      "commandIndex": 101,
+      "displayName": "水平居中",
+      "summary": "对象在页面中水平居中",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.VerCenter",
+      "commandIndex": 102,
+      "displayName": "垂直居中",
+      "summary": "对象在页面中垂直居中",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.MoveToTopLayer",
+      "commandIndex": 103,
+      "displayName": "置于顶层",
+      "summary": "将当前选中对象置于最顶层",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.MoveToBottomLayer",
+      "commandIndex": 104,
+      "displayName": "置于底层",
+      "summary": "将当前选中对象置于最底层",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.MoveToPrevLayer",
+      "commandIndex": 105,
+      "displayName": "上移一层",
+      "summary": "将当前选中对象上移一层",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.MoveToNextLayer",
+      "commandIndex": 106,
+      "displayName": "下移一层",
+      "summary": "将当前选中对象下移一层",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SameWidth",
+      "commandIndex": 107,
+      "displayName": "等宽",
+      "summary": "对象等宽",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SameHeight",
+      "commandIndex": 108,
+      "displayName": "等高",
+      "summary": "对象等高",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SameSize",
+      "commandIndex": 109,
+      "displayName": "等大小",
+      "summary": "对象等大小",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.HorSameItv",
+      "commandIndex": 110,
+      "displayName": "水平等距",
+      "summary": "对象水平等距（平均分布）",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.VerSameItv",
+      "commandIndex": 111,
+      "displayName": "垂直等距",
+      "summary": "对象垂直等距（平均分布）",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Redo",
+      "commandIndex": 112,
+      "displayName": "重复",
+      "summary": "重新执行已撤消的操作",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CanGroup",
+      "commandIndex": 113,
+      "displayName": "可否组合",
+      "summary": "如果当前可以进行对象“组合”操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanCancelGroup",
+      "commandIndex": 114,
+      "displayName": "可否取消组合",
+      "summary": "如果当前可以进行对象“取消组合”操作，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanLockSelObj",
+      "commandIndex": 115,
+      "displayName": "可否锁定当前对象",
+      "summary": "如果可以锁定当前选定，则返回真，否则返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.Group",
+      "commandIndex": 116,
+      "displayName": "组合",
+      "summary": "组合对象",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CancelGroup",
+      "commandIndex": 117,
+      "displayName": "取消组合",
+      "summary": "取消组合对象",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LockObj",
+      "commandIndex": 118,
+      "displayName": "锁定对象",
+      "summary": "锁定对象",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "锁定类型",
+          "type": "整数型",
+          "description": "0、不锁定； 1、位置锁定； 2、不允许编辑",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.LockCurObj",
+      "commandIndex": 119,
+      "displayName": "锁定当前对象",
+      "summary": "锁定当前选中对象",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "是否锁定",
+          "type": "逻辑型",
+          "description": "真，锁定；假，取消锁定",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SelectAll",
+      "commandIndex": 120,
+      "displayName": "全选",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DelCurPage",
+      "commandIndex": 121,
+      "displayName": "删除当前页",
+      "summary": "",
+      "category": "页面接口",
+      "ownerTypeName": "页面接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SelectObj",
+      "commandIndex": 122,
+      "displayName": "选定对象",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.OpenObjProDlg",
+      "commandIndex": 123,
+      "displayName": "属性设置",
+      "summary": "打开“xx属性”对话框，设置当前选中对象的属性",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Replace",
+      "commandIndex": 124,
+      "displayName": "替换",
+      "summary": "打开“替换”对话框进行替换",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ClearSel",
+      "commandIndex": 125,
+      "displayName": "取消选中",
+      "summary": "执行该命令后，将没有任何多项被选中",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AbsLockSelObj",
+      "commandIndex": 126,
+      "displayName": "绝对锁定当前对象",
+      "summary": "★注意，绝对锁定的对象不能解锁",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetWatermarkColor",
+      "commandIndex": 127,
+      "displayName": "取水印颜色",
+      "summary": "返回当前文档中绘画水印时所使用的颜色值",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetWatermarkColor",
+      "commandIndex": 128,
+      "displayName": "置水印颜色",
+      "summary": "设置当前文档中绘画水印时所使用的颜色值。",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetWatermarkFont",
+      "commandIndex": 129,
+      "displayName": "取水印字体",
+      "summary": "返回当前文档中绘画水印时所使用的字体",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "字体"
+    },
+    {
+      "commandId": "eoalib.SetWatermarkFont",
+      "commandIndex": 130,
+      "displayName": "置水印字体",
+      "summary": "设置当前文档中绘画水印时所使用的字体",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "字体",
+          "type": "字体",
+          "description": "注意，本命令仅使用“字体”类型的最后两个成员。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetWatermarkOrient",
+      "commandIndex": 131,
+      "displayName": "取水印输出方向",
+      "summary": "返回当前文档中的水印的输出方向，水平返回真，倾斜返回假",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetWatermarkOrient",
+      "commandIndex": 132,
+      "displayName": "置水印输出方向",
+      "summary": "设置当前文档中的水印的输出方向",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "是否水平输出",
+          "type": "逻辑型",
+          "description": "真，水平； 假，倾斜",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetWatermarkText",
+      "commandIndex": 133,
+      "displayName": "取水印文本",
+      "summary": "返回当前文档中的水印的文本",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetWatermarkText",
+      "commandIndex": 134,
+      "displayName": "置水印文本",
+      "summary": "设置当前文档中的水印的文本",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetBelongPage",
+      "commandIndex": 135,
+      "displayName": "取所在页",
+      "summary": "返回指定对象所在的页。页号从1开始",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "对象名",
+          "type": "文本型",
+          "description": "页面中所插入的对象的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetTextBoxText",
+      "commandIndex": 136,
+      "displayName": "取文本框文本",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本框名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetTextBoxText",
+      "commandIndex": 137,
+      "displayName": "置文本框文本",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本框名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲置的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetIPagey_138",
+      "commandIndex": 138,
+      "displayName": "取表格接口",
+      "summary": "取得该组件的对象方法接口，通过该接口可以调用该组件的对象方法",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "表格接口"
+    },
+    {
+      "commandId": "eoalib.IsTable",
+      "commandIndex": 139,
+      "displayName": "是否为表格",
+      "summary": "如果当前选中对象为表格，返回真；否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetRowCount",
+      "commandIndex": 140,
+      "displayName": "取行数",
+      "summary": "取一个表格的行数",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetColCount",
+      "commandIndex": 141,
+      "displayName": "取列数",
+      "summary": "取一个表格的列数",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetOutlookStyle",
+      "commandIndex": 142,
+      "displayName": "取外观格式",
+      "summary": "返回指定表格的外观格式。成功返回0 ~ 35，失败返回-1",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetOutlookStyle",
+      "commandIndex": 143,
+      "displayName": "置外观格式",
+      "summary": "设置指定表格的外观格式",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲设置的格式",
+          "type": "整数型",
+          "description": "0 ~ 35",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetBelongTable",
+      "commandIndex": 144,
+      "displayName": "取所在表格",
+      "summary": "返回指定单元格所在的表格的名称",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表元名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.DelCurRow",
+      "commandIndex": 145,
+      "displayName": "删除当前行",
+      "summary": "删除当前表格的当前行",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.DelCurCol",
+      "commandIndex": 146,
+      "displayName": "删除当前列",
+      "summary": "删除当前表格的当前列",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.DrawTableLine",
+      "commandIndex": 147,
+      "displayName": "画表格线",
+      "summary": "调用该方法后，鼠标指针会变成笔的形状，可以在当前表格中画表格线",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.EraseTableLine",
+      "commandIndex": 148,
+      "displayName": "擦除表格线",
+      "summary": "调用该方法后，鼠标指针会变成橡皮擦的形状，可以在当前表格中擦除表格线",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.HorDivide",
+      "commandIndex": 149,
+      "displayName": "横向分割",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.VerDivide",
+      "commandIndex": 150,
+      "displayName": "纵向分割",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.HorMerge",
+      "commandIndex": 151,
+      "displayName": "横向合并",
+      "summary": "将当前选中的两个表格横行合并为一个表格。注：按Shift键来选定两个表格",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.VerMerge",
+      "commandIndex": 152,
+      "displayName": "纵向合并",
+      "summary": "将当前选中的两个表格纵行合并为一个表格。注：按Shift键来选定两个表格",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertRow",
+      "commandIndex": 153,
+      "displayName": "插入行",
+      "summary": "在当前表格中插入一行",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "位置",
+          "description": "可以为本支持库中“位置”枚举常量集合中的常量值之一。如果该参数省略，默认向后插入。*注意：常量“#位置.最后”在本命令中无效",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertCol",
+      "commandIndex": 154,
+      "displayName": "插入列",
+      "summary": "在当前表格中插入一列",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "插入位置",
+          "type": "位置",
+          "description": "可以为本支持库中“位置”枚举常量集合中的常量值之一。如果该参数省略，默认向后插入。*注意：常量“#位置.最后”在本命令中无效",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SameAllRowHeight",
+      "commandIndex": 155,
+      "displayName": "各行等高",
+      "summary": "使当前表格的各行等高",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SameAllColWidth",
+      "commandIndex": 156,
+      "displayName": "各列等宽",
+      "summary": "使当前表格的各列等宽",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Sort",
+      "commandIndex": 157,
+      "displayName": "排序",
+      "summary": "打开“排序”对话框对当前选中表格进行排序操作。该表格应该包含表头，否则无法正常进行排序操作",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SplitCell",
+      "commandIndex": 158,
+      "displayName": "拆分单元格",
+      "summary": "拆分选中的单元格",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.UniteCell",
+      "commandIndex": 159,
+      "displayName": "合并单元格",
+      "summary": "合并选中的单元格",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CanDelCurRow",
+      "commandIndex": 160,
+      "displayName": "可否删除当前行",
+      "summary": "如果可以删除当前表格的当前行,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanDelCurCol",
+      "commandIndex": 161,
+      "displayName": "可否删除当前列",
+      "summary": "如果可以删除当前表格的当前列,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanHorDiv",
+      "commandIndex": 162,
+      "displayName": "可否横向分割",
+      "summary": "如果可以对当前选定表格进行横行分割,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanVerDiv",
+      "commandIndex": 163,
+      "displayName": "可否纵向分割",
+      "summary": "如果可以对当前选定表格进行纵向分割,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanInsRowBefore",
+      "commandIndex": 164,
+      "displayName": "可否向前插入行",
+      "summary": "如果可以在当前选定表格中向前插入表格行,则返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanInsRowAfter",
+      "commandIndex": 165,
+      "displayName": "可否向后插入行",
+      "summary": "如果可以在当前选定表格中向后插入表格行,则返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanInsColBefore",
+      "commandIndex": 166,
+      "displayName": "可否向前插入列",
+      "summary": "如果可以在当前选定表格中向前插入表格列,则返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanInsColAfter",
+      "commandIndex": 167,
+      "displayName": "可否向后插入列",
+      "summary": "如果可以在当前选定表格中向后插入表格列,则返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanHorMerge",
+      "commandIndex": 168,
+      "displayName": "可否横向合并",
+      "summary": "如果当前可以进行两个表格的横向合并操作,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanVerMerge",
+      "commandIndex": 169,
+      "displayName": "可否纵向合并",
+      "summary": "如果当前可以进行两个表格的纵向合并操作,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanSplitCell",
+      "commandIndex": 170,
+      "displayName": "可否拆分单元格",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanUniteCell",
+      "commandIndex": 171,
+      "displayName": "可否合并单元格",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanAllRowSame",
+      "commandIndex": 172,
+      "displayName": "可否各行等高",
+      "summary": "如果当前可以进行表格各行等高操作,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanAllColSame",
+      "commandIndex": 173,
+      "displayName": "可否各列等宽",
+      "summary": "如果当前可以进行表格各列等宽操作,返回真,否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.OutlookStyle",
+      "commandIndex": 174,
+      "displayName": "外观格式设置",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AddCandAlias",
+      "commandIndex": 175,
+      "displayName": "添加候选别名",
+      "summary": "被添加的别名将会显示在单元格的“设置别名”对话框中的别名列表中",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "欲添加的别名",
+          "type": "文本型",
+          "description": "指定欲添加的别名，如“别名1”。可以一次添加多个别名，各个别名之间用“|”分割，比如“别名1|别名2|别名3”",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DelAllCellAlias",
+      "commandIndex": 176,
+      "displayName": "删除所有别名",
+      "summary": "删除所有单元格的别名",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetBelongRow",
+      "commandIndex": 177,
+      "displayName": "取所在行",
+      "summary": "返回指定单元格在表格中的行号。行号从1开始，失败返回0",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetBelongCol",
+      "commandIndex": 178,
+      "displayName": "取所在列",
+      "summary": "返回指定单元格在表格中的列号。列号从1开始，失败返回0",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetCellBkColor",
+      "commandIndex": 179,
+      "displayName": "取单元格背景色",
+      "summary": "返回指定单元格的背景色",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetCellValue",
+      "commandIndex": 180,
+      "displayName": "取单元格数值",
+      "summary": "返回指定单元格内的双精度数值",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "eoalib.GetCellText",
+      "commandIndex": 181,
+      "displayName": "取单元格文本",
+      "summary": "返回指定单元格的文本内容",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetCellNote",
+      "commandIndex": 182,
+      "displayName": "取单元格批注",
+      "summary": "返回指定单元格的批注",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetCellVerAlign",
+      "commandIndex": 183,
+      "displayName": "取单元格纵向对齐方式",
+      "summary": "返回指定单元格内文本的纵向对齐方式。0、顶对齐；1、居中；2、底对齐",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetSelCellCount",
+      "commandIndex": 184,
+      "displayName": "取已选择单元格数",
+      "summary": "返回当前选中的单元格数目",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetDropMenuText",
+      "commandIndex": 185,
+      "displayName": "取候选菜单文本",
+      "summary": "返回指定单元格的候选菜单文本。各个项目之间以“|”分割",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.GetCellAlias",
+      "commandIndex": 186,
+      "displayName": "取单元格别名",
+      "summary": "返回指定单元格的别名",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "单元格所在的表格名称",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "单元格所在的行。从1开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "单元格所在的列。从1开始",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.InsertNote",
+      "commandIndex": 187,
+      "displayName": "插入批注",
+      "summary": "打开“单元格批注”对话框插入批注",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCurCellLine",
+      "commandIndex": 188,
+      "displayName": "置当前单元格线形",
+      "summary": "设置当前单元格线条类型",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "线条类型",
+          "type": "整数型",
+          "description": "可以为0 ~ 14的任何一个整数",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellFont",
+      "commandIndex": 189,
+      "displayName": "置单元格字体",
+      "summary": "设置指定单元格的字体",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "字体",
+          "type": "字体",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellBkColor",
+      "commandIndex": 190,
+      "displayName": "置单元格背景色",
+      "summary": "设置指定单元格的背景色",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "颜色值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCellValue",
+      "commandIndex": 191,
+      "displayName": "置单元格数值",
+      "summary": "以数值的形式设置指定单元格的内容",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "数值",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellText",
+      "commandIndex": 192,
+      "displayName": "置单元格文本",
+      "summary": "以文本的形式设置指定单元格的内容",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellNote",
+      "commandIndex": 193,
+      "displayName": "置单元格批注",
+      "summary": "设置指定单元格的批注文本",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "批注文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCellTextColor",
+      "commandIndex": 194,
+      "displayName": "置单元格文本颜色",
+      "summary": "设置指定单元格的文本颜色",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCellPic",
+      "commandIndex": 195,
+      "displayName": "置单元格图片",
+      "summary": "设置指定单元格的图片",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "图片文件全路径",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellVerAlign",
+      "commandIndex": 196,
+      "displayName": "置单元格纵向对齐方式",
+      "summary": "设置指定单元格的纵向对齐方式",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "如果此参数省略，则设置当前单元格的纵向对齐方式",
+          "optional": true
+        },
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "可以为以下常数之一：0、顶对齐；1、居中；2、底对齐",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCurCellHorAlign",
+      "commandIndex": 197,
+      "displayName": "置当前单元格横向对齐方式",
+      "summary": "设置指定单元格的横向对齐方式",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "可以为以下常数之一：0、左对齐；1、居中对齐；2、右对齐；3、匀齐；4、全匀齐",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCandMenuText",
+      "commandIndex": 198,
+      "displayName": "置候选菜单文本",
+      "summary": "向单元格候选菜单添加文本项目",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "指定欲添加的文本，如“项目1”。可以一次添加多个别名，各个别名之间用“|”分割，比如“项目1|项目2|项目3”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.LockCurCell",
+      "commandIndex": 199,
+      "displayName": "锁定当前单元格",
+      "summary": "锁定或解锁当前单元格",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "是否锁定",
+          "type": "逻辑型",
+          "description": "真，锁定； 假，解锁",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCellType",
+      "commandIndex": 200,
+      "displayName": "取单元格类型",
+      "summary": "返回指定的单元格的类型。返回值可以为以下常数：0、文本：可输入和文本；2、选择框；3、单选框",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetCellType",
+      "commandIndex": 201,
+      "displayName": "置单元格类型",
+      "summary": "设置指定的单元格的类型",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "0、文本：可输入和文本；2、选择框；3、单选框",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetRowHeight",
+      "commandIndex": 202,
+      "displayName": "置行高",
+      "summary": "设置表格指定行的高度",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从1开始",
+          "optional": false
+        },
+        {
+          "name": "行高",
+          "type": "整数型",
+          "description": "以0.1毫米（mm）为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetColWidth",
+      "commandIndex": 203,
+      "displayName": "置列宽",
+      "summary": "设置表格指定列的宽度",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从1开始",
+          "optional": false
+        },
+        {
+          "name": "列宽",
+          "type": "整数型",
+          "description": "以0.1毫米（mm）为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetSelFont",
+      "commandIndex": 204,
+      "displayName": "取选择区字体",
+      "summary": "返回当前选中文本的字体。如果当前没有选中文字，则返回默认字体",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "字体"
+    },
+    {
+      "commandId": "eoalib.SetSelFont",
+      "commandIndex": 205,
+      "displayName": "置选择区字体",
+      "summary": "设置当前选中文本的字体",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "字体",
+          "type": "字体",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetSelFont_206",
+      "commandIndex": 206,
+      "displayName": "置默认字体",
+      "summary": "设置默认字体",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "字体",
+          "type": "字体",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetSelTextColor",
+      "commandIndex": 207,
+      "displayName": "取选择区文本颜色",
+      "summary": "返回当前选中文字的颜色",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetSelTextColor",
+      "commandIndex": 208,
+      "displayName": "置选择区文本颜色",
+      "summary": "设置当前选中文本的颜色",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetSelTextShading",
+      "commandIndex": 209,
+      "displayName": "取选择区文本底纹",
+      "summary": "如果当前选中文字已设置了底纹，则返回真；否则返回假",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetSelTextShading",
+      "commandIndex": 210,
+      "displayName": "置选择区文本底纹",
+      "summary": "设置当前选中文本的底纹",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "是否设置底纹",
+          "type": "逻辑型",
+          "description": "真，设置底纹；假，取消底纹",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CanEnlargeFont",
+      "commandIndex": 211,
+      "displayName": "可否增大字体",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.CanReduceFont",
+      "commandIndex": 212,
+      "displayName": "可否减小字体",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.EnlargeFont",
+      "commandIndex": 213,
+      "displayName": "增大字体",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ReduceFont",
+      "commandIndex": 214,
+      "displayName": "减小字体",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCharCount",
+      "commandIndex": 215,
+      "displayName": "取字符数",
+      "summary": "返回当前工作表中的字符总数",
+      "category": "工作表接口",
+      "ownerTypeName": "工作表接口",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.InsertText",
+      "commandIndex": 216,
+      "displayName": "插入文本",
+      "summary": "在指定的位置插入文本",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "对象名",
+          "type": "文本型",
+          "description": "指定文本插入的到的对象。可以指定文本框或单元格的名称（别名）。如果本参数为空，则默认插入到当前页面",
+          "optional": true
+        },
+        {
+          "name": "插入位置",
+          "type": "文本位置",
+          "description": "指定文本插入的位置，可以为“文本位置”枚举常量集合中的常量之一",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "欲插入的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCurParaAlign",
+      "commandIndex": 217,
+      "displayName": "取段落对齐",
+      "summary": "返回当前段落的横行对齐方式。返回值为“横行对齐”枚举常量集合中的常量之一",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetCurParaAlign",
+      "commandIndex": 218,
+      "displayName": "置段落对齐",
+      "summary": "设置当前段落的横行对齐方式",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "对齐方式",
+          "type": "横向对齐",
+          "description": "可以为“横行对齐”枚举常量集合中的常量之一",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CurParaHasIndent",
+      "commandIndex": 219,
+      "displayName": "是否首行缩进",
+      "summary": "如果当前段落有首行缩进，则返回真，否则返回假",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCurParaIndent",
+      "commandIndex": 220,
+      "displayName": "置首行缩进",
+      "summary": "设置当前段落是否首行缩进",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "是否首行缩进",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetSelTextType",
+      "commandIndex": 221,
+      "displayName": "取文字类型",
+      "summary": "返回当前选定文字的类型。返回值为“文字类型”枚举常量集合中的常量之一",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetSelTextType",
+      "commandIndex": 222,
+      "displayName": "置文字类型",
+      "summary": "设置当前选定文字的类型",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "文字类型",
+          "type": "文字类型",
+          "description": "可以为“文字类型”枚举常量集合中的常量之一",
+          "optional": false
+        }
+      ],
+      "returnType": "文字类型"
+    },
+    {
+      "commandId": "eoalib.SetRowAttr",
+      "commandIndex": 223,
+      "displayName": "置行属性",
+      "summary": "设置当前行的对齐方式和间距。《！！》暂时有问题",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "行间距",
+          "type": "整数型",
+          "description": "RowInterval",
+          "optional": false
+        },
+        {
+          "name": "横行对齐方式",
+          "type": "横向对齐",
+          "description": "HorAlign",
+          "optional": false
+        },
+        {
+          "name": "纵向对齐方式",
+          "type": "纵向对齐",
+          "description": "VerAlign",
+          "optional": false
+        },
+        {
+          "name": "左缩进",
+          "type": "整数型",
+          "description": "Indent",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AddUser",
+      "commandIndex": 224,
+      "displayName": "添加用户",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.DeleteUser",
+      "commandIndex": 225,
+      "displayName": "删除用户",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetCurUser",
+      "commandIndex": 226,
+      "displayName": "取当前用户",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetCurUser",
+      "commandIndex": 227,
+      "displayName": "置当前用户",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.DisableInvalidate",
+      "commandIndex": 228,
+      "displayName": "禁止刷新",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.EnableInvalidate",
+      "commandIndex": 229,
+      "displayName": "恢复刷新",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ImportData",
+      "commandIndex": 230,
+      "displayName": "导入数据",
+      "summary": "打开“导入数据”对话框",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.TextMenu",
+      "commandIndex": 231,
+      "displayName": "文本菜单",
+      "summary": "在当前光标处,将用一对花括号括起来的里面用“,”号分开的项目变成下拉菜单样式，或从下拉菜单恢复文本样式",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.URL",
+      "commandIndex": 232,
+      "displayName": "URL",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetSysFonts",
+      "commandIndex": 233,
+      "displayName": "取可用字体",
+      "summary": "取得系统中所有可用的字体名称。",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "eoalib.ParaSetting",
+      "commandIndex": 234,
+      "displayName": "段落设置",
+      "summary": "打开“段落”对话框，进行段落设置",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InputFormula",
+      "commandIndex": 235,
+      "displayName": "输入公式",
+      "summary": "打开“单元格公式输入”窗口输入单元格公式",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AddMenuItem",
+      "commandIndex": 236,
+      "displayName": "添加菜单项",
+      "summary": "向文本框或单元格的弹出菜单中添加一个菜单项",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本框或单元格的名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "菜单项文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.DelMenuItem",
+      "commandIndex": 237,
+      "displayName": "删除菜单项",
+      "summary": "删除文本框或单元格的弹出菜单中的一个菜单项",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本框或单元格的名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲删除的菜单项索引",
+          "type": "整数型",
+          "description": "索引从1开始，自上而下依次递增",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.GetMenuItemCount",
+      "commandIndex": 238,
+      "displayName": "取菜单项目数",
+      "summary": "取得某个文本框或单元格的弹出菜单的项目数",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "文本框或单元格的名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.GetTableCellText",
+      "commandIndex": 239,
+      "displayName": "取表格单元格文本",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.LockCell",
+      "commandIndex": 240,
+      "displayName": "锁定单元格",
+      "summary": "",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "单元格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否锁定",
+          "type": "逻辑型",
+          "description": "真，锁定；假，解锁",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetCaretPos",
+      "commandIndex": 241,
+      "displayName": "置光标位置",
+      "summary": "设置光标到指定表格的指定行、列",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "表格名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "行号从1开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "列号从1开始",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetDispScale",
+      "commandIndex": 242,
+      "displayName": "取显示比例",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SeDispScale",
+      "commandIndex": 243,
+      "displayName": "置显示比例",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "显示比例",
+          "type": "整数型",
+          "description": "百分比。10 ~ 400",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetRectSealText",
+      "commandIndex": 244,
+      "displayName": "取方形印章文本",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eoalib.SetRectSealText",
+      "commandIndex": 245,
+      "displayName": "置方形印章文本",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "印章文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetSealID",
+      "commandIndex": 246,
+      "displayName": "取圆形印章编号",
+      "summary": "取得印章的唯一编号，可用于防伪",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetRectSealID",
+      "commandIndex": 247,
+      "displayName": "取方形印章编号",
+      "summary": "取得印章的唯一编号，可用于防伪",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetSealPWD",
+      "commandIndex": 248,
+      "displayName": "取圆形印章密码",
+      "summary": "取得印章的密码，可用于保证该印章的唯一性和完整性",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetRectSealPWD",
+      "commandIndex": 249,
+      "displayName": "取方形印章防伪标识",
+      "summary": "取得印章的防伪标识，可用于防伪",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "印章名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.DrewCircleLine",
+      "commandIndex": 250,
+      "displayName": "画圆线",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "圆心横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "圆心纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "半径",
+          "type": "整数型",
+          "description": "以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "起始角度",
+          "type": "整数型",
+          "description": "以度（°）为单位",
+          "optional": false
+        },
+        {
+          "name": "结束角度",
+          "type": "整数型",
+          "description": "以度（°）为单位",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "0、画弧线；1、画扇形；2、画弧",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Ellipse",
+      "commandIndex": 251,
+      "displayName": "画椭圆",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "左上角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "左上角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.RoundRect",
+      "commandIndex": 252,
+      "displayName": "画圆角矩形",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "左上角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "左上角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "圆角宽度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "圆角高度",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Line",
+      "commandIndex": 253,
+      "displayName": "画直线",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "起始点横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "起始点纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "结束点横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "结束点纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertImage",
+      "commandIndex": 254,
+      "displayName": "插入图片",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "左上角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "左上角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "图片文件名",
+          "type": "文本型",
+          "description": "全路径",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.InsertChart",
+      "commandIndex": 255,
+      "displayName": "插入图表",
+      "summary": "使用该命令前，请先在表格中选中一个或多个包含数值数据的单元格，否则该命令将失败",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "左",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "顶",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "值",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "分组",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "标题",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "示例文字",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetChartType",
+      "commandIndex": 256,
+      "displayName": "置图表类型",
+      "summary": "设置指定图表的类型",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "图表名称",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "图表类型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Fill",
+      "commandIndex": 257,
+      "displayName": "填充",
+      "summary": "对当前选中单元格进行填充",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "填充类型",
+          "type": "填充类型",
+          "description": "可以为“填充类型”枚举常量集合中的常量之一",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.FillTable",
+      "commandIndex": 258,
+      "displayName": "填充表格",
+      "summary": "打开“填充序列”对话框对当前选中单元格进行填充",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetIEmend",
+      "commandIndex": 259,
+      "displayName": "取修订接口",
+      "summary": "取得该组件的修订方法接口，通过该接口可以调用该组件的修订方法，对文档进行修订",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "修订接口"
+    },
+    {
+      "commandId": "eoalib.GetState",
+      "commandIndex": 260,
+      "displayName": "取修订状态",
+      "summary": "如果当前处于修订状态，返回真，否则返回假",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetState",
+      "commandIndex": 261,
+      "displayName": "置修订状态",
+      "summary": "",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [
+        {
+          "name": "是否置为修订状态",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetInsertionColor",
+      "commandIndex": 262,
+      "displayName": "取插入修订色",
+      "summary": "返回指定用户修订状态下插入的文本的颜色",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetInsColor",
+      "commandIndex": 263,
+      "displayName": "置插入修订色",
+      "summary": "设置指定用户在修订状态下插入的文本的颜色",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文字颜色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.GetDeletionColor",
+      "commandIndex": 264,
+      "displayName": "取删除修订色",
+      "summary": "返回指定用户修订状态下标记为已删除的文本的颜色",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eoalib.SetDelColor",
+      "commandIndex": 265,
+      "displayName": "置删除修订色",
+      "summary": "设置指定用户在修订状态下标记为已删除的文本的颜色",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "文字颜色",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.FindNext",
+      "commandIndex": 266,
+      "displayName": "向后查找",
+      "summary": "向后查找下一处修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.FindPrev",
+      "commandIndex": 267,
+      "displayName": "向前查找",
+      "summary": "向前查找下一处修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Accept",
+      "commandIndex": 268,
+      "displayName": "接受",
+      "summary": "接受当前修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.AcceptAll",
+      "commandIndex": 269,
+      "displayName": "接受所有",
+      "summary": "接受所有修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Refuse",
+      "commandIndex": 270,
+      "displayName": "拒绝",
+      "summary": "拒绝当前修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.RefuseAll",
+      "commandIndex": 271,
+      "displayName": "拒绝所有",
+      "summary": "拒绝所有修订",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.ShowDialog",
+      "commandIndex": 272,
+      "displayName": "显示对话框",
+      "summary": "显示“接受或拒绝修订”对话框",
+      "category": "修订接口",
+      "ownerTypeName": "修订接口",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.Print",
+      "commandIndex": 273,
+      "displayName": "打印",
+      "summary": "打印当前文档",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "是否设置打印参数",
+          "type": "逻辑型",
+          "description": "如果该参数为真, 在打印前将弹出“打印参数设置”对话框；否则不弹出该对话框而直接打印。如果该参数为空，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.PrintPreview",
+      "commandIndex": 274,
+      "displayName": "打印预览",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.PrintSetup",
+      "commandIndex": 275,
+      "displayName": "打印设置",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetPrintOrient",
+      "commandIndex": 276,
+      "displayName": "置打印方向",
+      "summary": "",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否置为横向",
+          "type": "逻辑型",
+          "description": "真，横向；假，纵向",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.FontSetting",
+      "commandIndex": 277,
+      "displayName": "字体设置",
+      "summary": "打开“字体”对话框进行字体设置",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.CanFill",
+      "commandIndex": 278,
+      "displayName": "可否填充",
+      "summary": "如果当前可以进行单元格填充，则返回真，否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.IsLocked",
+      "commandIndex": 279,
+      "displayName": "是否已锁定",
+      "summary": "如果当前选定对象已经被锁定，返回真，否则返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.Rectangle",
+      "commandIndex": 280,
+      "displayName": "画矩形",
+      "summary": "",
+      "category": "对象接口",
+      "ownerTypeName": "对象接口",
+      "params": [
+        {
+          "name": "左上角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "左上角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角横坐标",
+          "type": "整数型",
+          "description": "相对于页面左边，以0.1毫米为单位",
+          "optional": false
+        },
+        {
+          "name": "右下角纵坐标",
+          "type": "整数型",
+          "description": "相对于页面顶边，以0.1毫米为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetFontPreview",
+      "commandIndex": 281,
+      "displayName": "置字体预览文本",
+      "summary": "设置“字体对话框”中的预览文本。该设置对以后在办公组件中打开的所有“字体”对话框均有效",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "预览文本",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetAppName",
+      "commandIndex": 282,
+      "displayName": "置程序名称",
+      "summary": "设置使用了办公组件的易语言程序的名称，该名称文本将作为办公组件所有提示信息框的标题。在调用本命令之前，默认的程序名称为“办公组件”",
+      "category": "办公组件",
+      "ownerTypeName": "办公组件",
+      "params": [
+        {
+          "name": "程序名称",
+          "type": "文本型",
+          "description": "该名称文本将作为办公组件所有提示信息框的标题",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eoalib.SetCellAlias",
+      "commandIndex": 283,
+      "displayName": "置单元格别名",
+      "summary": "设置指定表格中指定单元格的别名。成功返回真，失败返回假",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "所在表格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "单元格所在的行。从1开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "单元格所在的列。从1开始",
+          "optional": false
+        },
+        {
+          "name": "单元格别名",
+          "type": "文本型",
+          "description": "欲置的别名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eoalib.SetTableCellText",
+      "commandIndex": 284,
+      "displayName": "置表格单元格文本",
+      "summary": "设置指定表格中指定单元格的文本",
+      "category": "表格接口",
+      "ownerTypeName": "表格接口",
+      "params": [
+        {
+          "name": "所在表格别名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "行号",
+          "type": "整数型",
+          "description": "单元格所在的行。从1开始",
+          "optional": false
+        },
+        {
+          "name": "列号",
+          "type": "整数型",
+          "description": "单元格所在的列。从1开始",
+          "optional": false
+        },
+        {
+          "name": "单元格文本",
+          "type": "文本型",
+          "description": "欲置的文本",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

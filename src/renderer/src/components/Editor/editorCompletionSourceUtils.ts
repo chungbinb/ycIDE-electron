@@ -56,7 +56,18 @@ export function buildMemberCompletionSource(params: {
     projectWindowMemberMap,
   } = params
 
-  const objEnd = wordStart - 1
+  let objEnd = wordStart - 1
+  // 数组成员沿用元素类型的命令，如 “结果组 [序号].取匹配文本”。
+  if (val[objEnd - 1] === ']') {
+    let depth = 1
+    objEnd--
+    while (objEnd > 0 && depth) {
+      const ch = val[--objEnd]
+      if (ch === ']') depth++
+      if (ch === '[') depth--
+    }
+    while (objEnd > 0 && /\s/.test(val[objEnd - 1])) objEnd--
+  }
   let objStart = objEnd
   while (objStart > 0 && /[\u4e00-\u9fa5\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ffA-Za-z0-9_]/.test(val[objStart - 1])) objStart--
   const objName = val.slice(objStart, objEnd)

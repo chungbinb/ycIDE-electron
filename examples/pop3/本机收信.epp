@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=本机收信
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|本机收信.eyc|0

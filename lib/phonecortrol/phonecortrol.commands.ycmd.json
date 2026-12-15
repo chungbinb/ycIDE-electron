@@ -1,0 +1,437 @@
+{
+  "contractVersion": "1.0",
+  "library": "phonecortrol",
+  "libraryDisplayName": "电话语音支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "phonecortrol.Call",
+      "commandIndex": 0,
+      "displayName": "呼叫",
+      "summary": "用当前线路呼叫指定终端，终端类型包括电话号码，IP地址，主机名",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "终端号码",
+          "type": "文本型",
+          "description": "本参数为对方的电话号码或IP地址或主机名",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "本参数为要等待的时间(秒)，如果超出时间对方无应答则自动挂断。默认为60秒，最长等待时间为120秒",
+          "optional": true,
+          "defaultValue": "60"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Disconnect",
+      "commandIndex": 1,
+      "displayName": "断开",
+      "summary": "断开当前的呼叫",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "phonecortrol.Answer",
+      "commandIndex": 2,
+      "displayName": "应答",
+      "summary": "应答呼叫。本方法必须在“振铃”事件后调用。",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Play",
+      "commandIndex": 3,
+      "displayName": "播放",
+      "summary": "播放一个WAV语音文件（PCM, 8.000kHz, 16位, 单声道），放音完毕后会产生“放音完毕”事件",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要播放的文件名称。如果不指路径则为当前目录",
+          "optional": false
+        },
+        {
+          "name": "中断",
+          "type": "整数型",
+          "description": "是否可以按键中断播放,可以为“按键中断”数据类型中的常量",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Record",
+      "commandIndex": 4,
+      "displayName": "录音",
+      "summary": "录音完毕后会产生“录音完毕”事件",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "存放录音文件的名称。如果不指路径为当前目录",
+          "optional": false
+        },
+        {
+          "name": "中断",
+          "type": "整数型",
+          "description": "是否可以按键中断播放,可以为“按键中断”数据类型中的常量",
+          "optional": false
+        },
+        {
+          "name": "时间",
+          "type": "整数型",
+          "description": "录音的时间（秒）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Stop",
+      "commandIndex": 5,
+      "displayName": "停止",
+      "summary": "停止当前的播放或录音",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.DetectKey",
+      "commandIndex": 6,
+      "displayName": "检测按键",
+      "summary": "开启或关闭“检测按键”事件",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "是否检测按键",
+          "type": "逻辑型",
+          "description": "真为开启检测按键，假为关闭检测按键",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.GenerateKey",
+      "commandIndex": 7,
+      "displayName": "产生按键",
+      "summary": "在当前线路产生一串按键。等同于在话机上按键",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "按键文本",
+          "type": "文本型",
+          "description": "包括一系列按键的字符串。可用的字符包括1，2，3，4，5，6，7，8，9，0，*，# 以及英文的逗号“,” 。逗号的作用是延迟两个相临按键之间的间隔 。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Hold",
+      "commandIndex": 8,
+      "displayName": "保持",
+      "summary": "保持当前的呼叫状态",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "是否保持",
+          "type": "逻辑型",
+          "description": "真为保持状态假为解除保持",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Transfer",
+      "commandIndex": 9,
+      "displayName": "转接",
+      "summary": "把当前通话转接到指定终端",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "终端号码",
+          "type": "文本型",
+          "description": "本参数为对方的电话号码或IP地址或主机名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.GatherKey",
+      "commandIndex": 10,
+      "displayName": "收集按键",
+      "summary": "收集一串按键，收集按集完毕后会产生“收集按键完毕”事件",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "按键个数",
+          "type": "整数型",
+          "description": "表示要收集的按键的个数",
+          "optional": false
+        },
+        {
+          "name": "终止按键",
+          "type": "字节型",
+          "description": "表示终止收集的按键",
+          "optional": false
+        },
+        {
+          "name": "按键时间1",
+          "type": "整数型",
+          "description": "等待第一个按键所用的最长时间(秒)",
+          "optional": false
+        },
+        {
+          "name": "按键时间2",
+          "type": "整数型",
+          "description": "代表各按键之间的最大时间间隔(秒)",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Init",
+      "commandIndex": 11,
+      "displayName": "初始化",
+      "summary": "初始化本支持库,使用本支持库之前必须调用此方法",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.Clear",
+      "commandIndex": 12,
+      "displayName": "清除",
+      "summary": "与初始化对应，清除本支持库所有资源",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.SetSoundFile",
+      "commandIndex": 13,
+      "displayName": "设置声音文件",
+      "summary": "设置声音文件，为“播放数字”方法做准备",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "声音类型",
+          "type": "整数型",
+          "description": "可以为“声音文件”数据类型中的常量值，如 #声音文件.零、#声音文件.一、#声音文件.二、#声音文件.三 等",
+          "optional": false
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数用来表示某个“声音类型”对应的文件名，要求是WAV格式（PCM, 8.000kHz, 16位, 单声道）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.PlayNumber",
+      "commandIndex": 14,
+      "displayName": "播放数字",
+      "summary": "根据“设置声音文件”方法中设置的声音文件或以支持库默认的声音播放指定的数字",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "数字",
+          "type": "双精度小数型",
+          "description": "本参数用来表示要播放的数字",
+          "optional": false
+        },
+        {
+          "name": "播放类型",
+          "type": "整数型",
+          "description": "可为“播放数字类型”数据类型中的常量值",
+          "optional": false
+        },
+        {
+          "name": "声音类型",
+          "type": "整数型",
+          "description": "1 为 自定义; 2 为 默认女声; 3 为 默认男声; 如为1(自定义),要在调用此方法之前调用“设置声音文件”来设置自定义声音",
+          "optional": false
+        },
+        {
+          "name": "间隔时间",
+          "type": "整数型",
+          "description": "每播放一个数字中间间隔的时间(秒)",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.InitFax",
+      "commandIndex": 15,
+      "displayName": "初始化传真",
+      "summary": "初始化传真设备",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "设备号",
+          "type": "整数型",
+          "description": "系统传真的设备号，默认为1,是系统的第一个传真设备",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.SendFax",
+      "commandIndex": 16,
+      "displayName": "发送传真",
+      "summary": "发送传真",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "电话号码",
+          "type": "文本型",
+          "description": "本参数为对方的电话号码",
+          "optional": false
+        },
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "本参数为要发送的文件",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.SendFax_17",
+      "commandIndex": 17,
+      "displayName": "开启接收传真",
+      "summary": "开启接收传真,当接收传真开启后有电话打过来时会自动接受传真",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [
+        {
+          "name": "是否开启接收传真",
+          "type": "逻辑型",
+          "description": "真为开启接收传真,假为关闭接收传真",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.ClearFax",
+      "commandIndex": 18,
+      "displayName": "清除传真",
+      "summary": "与传真初始化对应，清除所有传真资源",
+      "category": "电话控制",
+      "ownerTypeName": "电话控制",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.ModemSendFile",
+      "commandIndex": 19,
+      "displayName": "发送文件",
+      "summary": "通过调制解调器发送文件",
+      "category": "文件传送与接收",
+      "ownerTypeName": "文件传送与接收",
+      "params": [
+        {
+          "name": "串口",
+          "type": "文本型",
+          "description": "本参数用来设置调制解调器所在的串口，如：COM3",
+          "optional": false
+        },
+        {
+          "name": "接收方电话号码",
+          "type": "整数型",
+          "description": "本参数用来设置接收方电话号码",
+          "optional": false
+        },
+        {
+          "name": "文件路径",
+          "type": "文本型",
+          "description": "本参数用来设置发送文件的路径，如：c:\\e\\e.exe",
+          "optional": false
+        },
+        {
+          "name": "延时时间",
+          "type": "整数型",
+          "description": "本参数为发送延时时间，发送数据时因为网络环境不同会有延时。0为不延时，其它为延时时间，时间单位为毫秒",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.ModemRecvFile",
+      "commandIndex": 20,
+      "displayName": "接收文件",
+      "summary": "通过调制解调器接收文件",
+      "category": "文件传送与接收",
+      "ownerTypeName": "文件传送与接收",
+      "params": [
+        {
+          "name": "串口",
+          "type": "文本型",
+          "description": "本参数用来设置调制解调器所在的串口，如：COM3",
+          "optional": false
+        },
+        {
+          "name": "文件路径",
+          "type": "文本型",
+          "description": "本参数用来设置接收文件的路径，如果没有设置文件名(如：c:\\e\\)则默认使用发送文件时设置的文件名。如果有文件名(如：c:\\e\\e.exe)则使用这个文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "phonecortrol.ModemFileError",
+      "commandIndex": 21,
+      "displayName": "获得错误",
+      "summary": "如果调制解调器收发文件时发生错误，可以通过本命令获得错误信息",
+      "category": "文件传送与接收",
+      "ownerTypeName": "文件传送与接收",
+      "params": [],
+      "returnType": "文本型"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-01T08:33:54.259Z",
+  "generatedAt": "2026-11-16T09:13:30.437Z",
   "abiSpecVersion": "v1",
   "abiContractRef": "docs/krnln-abi-contract.md",
   "summary": {
@@ -9,8 +9,8 @@
     "stubbed": 0,
     "undeclared": 1,
     "abiRisk": {
-      "high": 142,
-      "low": 240,
+      "high": 137,
+      "low": 245,
       "medium": 132
     },
     "returnType": {
@@ -258,6 +258,7 @@
           "name": "加数或文本或字节集",
           "type": "通用型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -284,6 +285,7 @@
           "name": "减数",
           "type": "双精度小数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -310,6 +312,7 @@
           "name": "乘数",
           "type": "双精度小数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -336,6 +339,7 @@
           "name": "除数",
           "type": "双精度小数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -362,6 +366,7 @@
           "name": "除数",
           "type": "双精度小数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -879,6 +884,7 @@
           "name": "逻辑值二",
           "type": "逻辑型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -905,6 +911,7 @@
           "name": "逻辑值二",
           "type": "逻辑型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -945,8 +952,8 @@
           "name": "准备输出的调试文本信息",
           "type": "通用型",
           "optional": false,
-          "description": "。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -1939,6 +1946,7 @@
           "name": "欲写入文件的数据",
           "type": "字节集",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -1965,6 +1973,7 @@
           "name": "除数",
           "type": "双精度小数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -2197,6 +2206,7 @@
           "name": "位运算数值二",
           "type": "整数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -2223,6 +2233,7 @@
           "name": "位运算数值二",
           "type": "整数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -2249,6 +2260,7 @@
           "name": "位运算数值二",
           "type": "整数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -2373,13 +2385,13 @@
           "name": "被赋值的变量或变量数组",
           "type": "通用型",
           "optional": false,
-          "description": "。提供参数数据时只能提供变量及变量数组。"
+          "description": "，提供参数数据时只能提供变量及变量数组。"
         },
         {
           "name": "用作赋于的值或资源",
           "type": "通用型",
           "optional": false,
-          "description": "。提供参数数据时可以同时提供数组或非数组数据。"
+          "description": "，提供参数数据时可以同时提供数组或非数组数据。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -2405,8 +2417,8 @@
           "name": "被赋值的变量或变量数组",
           "type": "通用型",
           "optional": false,
-          "description": "，提供参数数据时只能提供变量及变量数组。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "，提供参数数据时只能提供变量及变量数组。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -2438,8 +2450,8 @@
           "name": "数组对应维的上限值",
           "type": "整数型",
           "optional": false,
-          "description": "。本参数提供数组某维的成员上限值，多维数组按维顺序重复提供本参数（如 重定义数组 (数组, 假, 3, 4) 定义 3×4 二维数组）。本参数可以被重复添加。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -2881,7 +2893,7 @@
       "params": [
         {
           "name": "欲取其字符的字符代码",
-          "type": "整数型",
+          "type": "字节型",
           "optional": false,
           "description": "。"
         }
@@ -4302,13 +4314,13 @@
           "name": "打开方式",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。说明对文件的操作方式，省略时默认为「#读写」。可为：#读入(不存在则失败)、#写出(不存在则失败)、#读写(不存在则失败)、#重写(不存在则建、存在则清空)、#改写(不存在则建、存在则直接打开)、#改读(读写，不存在则建、存在则直接打开)。"
+          "description": "，可以被省略。参数值说明对文件的操作方式，如果省略本参数，默认为“#读写”。方式值可以为以下常量之一："
         },
         {
           "name": "共享方式",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。限制其它进程操作此文件的方式，省略时默认为「#无限制」。可为：#无限制、#禁止读、#禁止写、#禁止读写。"
+          "description": "，可以被省略。参数值指定限制其它进程操作此文件的方式。如果省略本参数，默认为“#无限制”。方式值可以为以下常量之一："
         }
       ],
       "abiSpecVersion": "v1",
@@ -4339,7 +4351,9 @@
       "params": [
         {
           "name": "欲关闭的文件号",
-          "type": "整数型"
+          "type": "整数型",
+          "optional": false,
+          "description": "。参数值指明欲关闭的文件号，该文件号由“打开文件”命令所返回。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4546,8 +4560,8 @@
           "name": "欲写出的字节集数据",
           "type": "字节集",
           "optional": false,
-          "description": "。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4599,8 +4613,8 @@
           "name": "欲写出的文本",
           "type": "通用型",
           "optional": false,
-          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4646,8 +4660,8 @@
           "name": "欲写出的文本",
           "type": "通用型",
           "optional": false,
-          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4673,6 +4687,7 @@
           "name": "存放所读入数据的变量",
           "type": "通用型",
           "optional": false,
+          "repeatable": true,
           "description": "，提供参数数据时只能提供变量及变量数组。如果变量的数据类型为用户自定义或库定义数据类型，命令将会失败。"
         }
       ],
@@ -4693,14 +4708,14 @@
           "name": "欲写出数据的文件号",
           "type": "整数型",
           "optional": false,
-          "description": "。"
+          "description": "。该文件号由“打开文件”命令所返回。"
         },
         {
           "name": "欲写出的数据",
           "type": "通用型",
           "optional": false,
           "repeatable": true,
-          "description": "。本命令应与「读入数据」配合使用，用作写出一系列变量或数组变量的格式数据到文件中当前读写位置处。"
+          "description": "，提供参数数据时可以同时提供数组或非数组数据。如果被写出数据的数据类型为用户自定义或库定义数据类型，命令将会失败。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4792,8 +4807,8 @@
           "name": "欲写出的字节集数据",
           "type": "字节集",
           "optional": false,
-          "description": "。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4819,8 +4834,8 @@
           "name": "欲写出的文本",
           "type": "通用型",
           "optional": false,
-          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -4846,8 +4861,8 @@
           "name": "欲写出的文本",
           "type": "通用型",
           "optional": false,
-          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。参数值如果不为文本类型数据，将自动进行转换，如果无法转换（即数据类型为字节集、子程序指针、库或用户自定义数据类型），则不写出此数据。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -6129,8 +6144,8 @@
           "name": "欲输出内容",
           "type": "通用型",
           "optional": false,
-          "description": "。本参数只能为文本、数值、逻辑值或日期时间。如果内容为文本且包含多行，可在各行之间用回车符 (即“字符 (13)”)、换行符 (即“字符 (10)”) 或回车换行符的组合 (即：“字符 (13) + 字符 (10)”) 来分隔。",
-          "repeatable": true
+          "repeatable": true,
+          "description": "。本参数只能为文本、数值、逻辑值或日期时间。如果内容为文本且包含多行，可在各行之间用回车符 (即“字符 (13)”)、换行符 (即“字符 (10)”) 或回车换行符的组合 (即：“字符 (13) + 字符 (10)”) 来分隔。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -6637,6 +6652,7 @@
           "name": "欲加入文本",
           "type": "文本型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -7312,6 +7328,7 @@
           "name": "相关常量参数",
           "type": "通用型",
           "optional": false,
+          "repeatable": true,
           "description": "，提供参数数据时可以同时提供数组或非数组数据。顺序提供被编译插件使用的所有常量参数数据。"
         }
       ],
@@ -7448,6 +7465,7 @@
           "name": "文本或字节集",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数仅用作为SQL语句中的备注或字节集型SQL参数（用问号标识其位置）提供相应数据，必须为文本或者字节集型（与SQL参数类型对应）。如果SQL语句中没有包含SQL参数，则应该省略本参数。"
         }
       ],
@@ -8131,6 +8149,7 @@
           "name": "其它渐变颜色",
           "type": "整数型",
           "optional": false,
+          "repeatable": true,
           "description": "。"
         }
       ],
@@ -8605,6 +8624,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8631,6 +8651,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8657,6 +8678,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8683,6 +8705,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8709,6 +8732,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8735,6 +8759,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -8761,6 +8786,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供调用方法所需要的所有数据。如果该方法不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -9350,6 +9376,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -9504,6 +9531,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -9519,16 +9547,10 @@
       "displayName": "取成员数",
       "nativeSymbol": "krnln_GetElementCount",
       "returnType": "整数型",
-      "params": [
-        {
-          "name": "对象",
-          "type": "通用型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
-      "abiContractRef": "docs/krnln-abi-contract.md",
-      "abiRisk": "high",
+      "abiContractRef": "",
+      "abiRisk": "low",
       "declared": true,
       "implemented": true,
       "stubbed": false
@@ -9804,6 +9826,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -9850,6 +9873,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -9896,13 +9920,13 @@
           "name": "输出宽度",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。小于0=相对原宽的百分比(最小10%)；等于0=按原宽输出；大于0=绝对宽度。省略默认0。"
+          "description": "，可以被省略。指定图片的输出宽度。如果小于0，参数值指定的是最终图片输出宽度相对于所取得图片宽度的百分比（最小为10%）；如果等于0，则按图片原宽度输出；如果大于0，指定输出图片的绝对宽度。如果本参数被省略，默认值为0。"
         },
         {
           "name": "输出高度",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。小于0=相对原高的百分比(最小10%)；等于0=按原高输出；大于0=绝对高度。省略默认0。"
+          "description": "，可以被省略。指定图片的输出高度。如果小于0，参数值指定的是最终图片输出高度相对于所取得图片高度的百分比（最小为10%）；如果等于0，则按图片原高度输出；如果大于0，指定输出图片的绝对高度。如果本参数被省略，默认值为0。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -9994,6 +10018,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -10157,6 +10182,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -10419,16 +10445,7 @@
       "displayName": "在窗口内",
       "nativeSymbol": "krnln_InWin",
       "returnType": "无返回值",
-      "params": [
-        {
-          "name": "x",
-          "type": "整数型"
-        },
-        {
-          "name": "y",
-          "type": "整数型"
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
       "abiContractRef": "",
       "abiRisk": "low",
@@ -10741,16 +10758,10 @@
       "displayName": "粘贴到光标",
       "nativeSymbol": "krnln_PasteToCaret",
       "returnType": "无返回值",
-      "params": [
-        {
-          "name": "内容",
-          "type": "通用型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
-      "abiContractRef": "docs/krnln-abi-contract.md",
-      "abiRisk": "high",
+      "abiContractRef": "",
+      "abiRisk": "low",
       "declared": true,
       "implemented": true,
       "stubbed": false
@@ -10825,13 +10836,7 @@
       "displayName": "接收",
       "nativeSymbol": "krnln_recv",
       "returnType": "字节集",
-      "params": [
-        {
-          "name": "长度",
-          "type": "整数型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
       "abiContractRef": "docs/krnln-abi-contract.md",
       "abiRisk": "high",
@@ -10999,12 +11004,7 @@
       "displayName": "保存数据源",
       "nativeSymbol": "krnln_SaveDS",
       "returnType": "字节集",
-      "params": [
-        {
-          "name": "数据",
-          "type": "通用型"
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
       "abiContractRef": "docs/krnln-abi-contract.md",
       "abiRisk": "high",
@@ -11136,6 +11136,7 @@
           "name": "欲写出数据",
           "type": "通用型",
           "optional": false,
+          "repeatable": true,
           "description": "。参数值只能为文本、数值、逻辑值或日期时间。"
         }
       ],
@@ -11164,17 +11165,7 @@
       "displayName": "选择列",
       "nativeSymbol": "krnln_SelectCols",
       "returnType": "整数型",
-      "params": [
-        {
-          "name": "起始列",
-          "type": "整数型"
-        },
-        {
-          "name": "结束列",
-          "type": "整数型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
       "abiContractRef": "",
       "abiRisk": "low",
@@ -11187,17 +11178,7 @@
       "displayName": "选择行",
       "nativeSymbol": "krnln_SelectRows",
       "returnType": "整数型",
-      "params": [
-        {
-          "name": "起始行",
-          "type": "整数型"
-        },
-        {
-          "name": "结束行",
-          "type": "整数型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
       "abiContractRef": "",
       "abiRisk": "low",
@@ -11503,25 +11484,25 @@
           "name": "上边距",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。单位为 0.1 毫米。省略默认0。"
+          "description": "，可以被省略。单位为 0.1 毫米。如果本参数被省略，默认为0。"
         },
         {
           "name": "下边距",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。单位为 0.1 毫米。省略默认0。"
+          "description": "，可以被省略。单位为 0.1 毫米。如果本参数被省略，默认为0。"
         },
         {
           "name": "左边距",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。单位为 0.1 毫米。省略默认0。"
+          "description": "，可以被省略。单位为 0.1 毫米。如果本参数被省略，默认为0。"
         },
         {
           "name": "右边距",
           "type": "整数型",
           "optional": true,
-          "description": "，可以被省略。单位为 0.1 毫米。省略默认0。"
+          "description": "，可以被省略。单位为 0.1 毫米。如果本参数被省略，默认为0。"
         }
       ],
       "abiSpecVersion": "v1",
@@ -11953,6 +11934,7 @@
           "name": "参数数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。本参数及本参数后的所有扩展参数提供读写属性所需要的所有数据。如果读写该属性不需要任何参数，请保持本参数为空。"
         }
       ],
@@ -12204,16 +12186,10 @@
       "displayName": "设置打印机",
       "nativeSymbol": "krnln_SetupPrinter",
       "returnType": "逻辑型",
-      "params": [
-        {
-          "name": "参数",
-          "type": "通用型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
-      "abiContractRef": "docs/krnln-abi-contract.md",
-      "abiRisk": "high",
+      "abiContractRef": "",
+      "abiRisk": "low",
       "declared": true,
       "implemented": true,
       "stubbed": false
@@ -12300,6 +12276,7 @@
           "name": "欲写出数据",
           "type": "通用型",
           "optional": true,
+          "repeatable": true,
           "description": "，可以被省略。参数值只能为文本、数值、逻辑值或日期时间。如果本参数被省略，则写出一个空行。"
         }
       ],
@@ -12315,16 +12292,10 @@
       "displayName": "开始",
       "nativeSymbol": "krnln_start",
       "returnType": "逻辑型",
-      "params": [
-        {
-          "name": "参数",
-          "type": "通用型",
-          "optional": true
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
-      "abiContractRef": "docs/krnln-abi-contract.md",
-      "abiRisk": "high",
+      "abiContractRef": "",
+      "abiRisk": "low",
       "declared": true,
       "implemented": true,
       "stubbed": false
@@ -12428,15 +12399,10 @@
       "displayName": "查看对象信息",
       "nativeSymbol": "krnln_ViewObjInf",
       "returnType": "无返回值",
-      "params": [
-        {
-          "name": "对象",
-          "type": "通用型"
-        }
-      ],
+      "params": [],
       "abiSpecVersion": "v1",
-      "abiContractRef": "docs/krnln-abi-contract.md",
-      "abiRisk": "high",
+      "abiContractRef": "",
+      "abiRisk": "low",
       "declared": true,
       "implemented": true,
       "stubbed": false

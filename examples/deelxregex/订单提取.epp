@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=订单提取
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|订单提取.eyc|0

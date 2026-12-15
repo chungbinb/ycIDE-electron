@@ -1,0 +1,9 @@
+{
+  "guid": "8FA3AA46276847db8F28E57E7FB97B7F",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用来转换图像格式，目前支持读取的源的格式有：标准JPEG（全部格式）、BMP（目前仅支持24位BMP）、TIFF（单页图像所有格式）、PNG（32位及32位以下）、PCX（8位和24位，RLE压缩）、PCD（取第三幅），目前支持写入的目标格式有：标准JPEG（全部格式）、BMP（24位）、TIFF（灰度和真彩）、PNG（24位）、PPM（文本和二进制模式）、PGM（文本和二进制模式）、PBM（文本和二进制模式）、PCX（24位）、PICS（24位）、SGI（24位）",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": []
+}

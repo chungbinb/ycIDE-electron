@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "library": "cncnv",
+  "constants": [
+    {
+      "name": "GBK到BIG5",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "BIG5到GBK",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "GBK繁体到简体",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "GBK简体到繁体",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "BIG5到GBK简体",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "GBK到SJIS",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "SJIS到GBK",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "7"
+    }
+  ]
+}

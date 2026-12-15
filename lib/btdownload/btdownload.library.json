@@ -1,0 +1,527 @@
+{
+  "guid": "32F502732D7A44809082F855618D6BD4",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供BT下载功能。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://dywt.com.cn",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "BT下载",
+      "englishName": "BT download",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "任务信息",
+      "englishName": "task info",
+      "description": "下载时要提供的信息",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "发布文件名",
+          "englishName": "TorrentFile",
+          "description": "本参数指定发布文件(torrent)的路径和文件名。",
+          "type": "文本型"
+        },
+        {
+          "name": "本地文件路径",
+          "englishName": "FilePath",
+          "description": "本参数指定被下载文件的本地保存路径。",
+          "type": "文本型"
+        },
+        {
+          "name": "本地文件名",
+          "englishName": "FileName",
+          "description": "本参数指定被下载文件的本地文件名，如本参数为空则用Torrent文件中默认的文件名。",
+          "type": "文本型"
+        },
+        {
+          "name": "服务器日志",
+          "englishName": "Tracker log",
+          "description": "本参数指定与Tracker服务器通讯时的回调函数。本函数有六个参数，第一个类型为“整数型”，是调用此回调函数对象的下载号;第二个类型为“整数型”，是“服务器日志”数据类型中的常量;第三个类型为“文本型”根据第二个参数的不同意义不同，详细看“服务器日志”数据类型中的说明;第四个类型为“整数型”根据第二个参数的不同意义不同，详细看“服务器日志”数据类型中的说明;第五个类型为“整数型”根据第二个参数的不同意义不同，详细看“服务器日志”数据类型中的说明;第六个类型为“日期时间型”表示记录日志的时间。返回值为“逻辑型”。",
+          "type": "子程序指针"
+        },
+        {
+          "name": "上传下载日志",
+          "englishName": "UdloadLog",
+          "description": "本参数指定用于上传下载日志的回调函数。本函数有五个参数，第一个类型为“整数型”，是调用此回调函数对象的下载号;第二个类型为“整数型”，是“上传下载日志”数据类型中的常量;第三个类型为“整数型”本参数表示连接序号，每一个连接都有唯一的序号。-1表示还没有选择序号;第四个类型为“整数型”根据第二个参数的不同意义不同，详细看“上传下载日志”数据类型中的说明;第五个类型为“文本型”根据第二个参数的不同意义不同，详细看“上传下载日志”数据类型中的说明;返回值为“逻辑型”。注：在使用本参数时，在易语言中对应的函数中如果要对本函数中作用域之外的变量改变,在函数入口和出口处分别加上“进入许可区”“退出许可区”命令，以确保不会发生多线程的竟争冲突。",
+          "type": "子程序指针"
+        },
+        {
+          "name": "其它日志",
+          "englishName": "OtherLog",
+          "description": "本参数指定用于其它日志的回调函数。本函数有六个参数，第一个类型为“整数型”，是调用此回调函数对象的下载号;第二个类型为“整数型”，是“其它日志”数据类型中的常量;第三个类型为“整数型”根据第二个参数的不同意义不同，详细看“其它日志”数据类型中的说明;第四个类型为“整数型”根据第二个参数的不同意义不同，详细看“其它日志”数据类型中的说明;第五个类型为“文本型”根据第二个参数的不同意义不同，详细看“其它日志”数据类型中的说明;第六个类型为“文本型”根据第二个参数的不同意义不同，详细看“其它日志”数据类型中的说明;返回值为“逻辑型”。",
+          "type": "子程序指针"
+        },
+        {
+          "name": "主动连接数",
+          "englishName": "InitiateConnect",
+          "description": "本参数指定默认的主动连接数。",
+          "type": "整数型"
+        },
+        {
+          "name": "最大连接数",
+          "englishName": "MaxConnect",
+          "description": "本参数指定的最大的连接数。",
+          "type": "整数型"
+        },
+        {
+          "name": "任务内容",
+          "englishName": "TaskContent",
+          "description": "本参数指定“取任务内容”方法返回的字节集,可以避免重新效验文件。如果为空字节集或传入字节集错误就会效验文件。",
+          "type": "字节集"
+        }
+      ]
+    },
+    {
+      "name": "服务器日志",
+      "englishName": "ServerLog",
+      "description": "本数据类型包括了与Tracker服务器通信过程中写入日志的类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "服务器地址",
+          "englishName": "ServerAddress",
+          "description": "得到一个服务器地址。参数三表示服务器地址，参数四表示此服务器的端口。参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "连接服务器",
+          "englishName": "ConnectServer",
+          "description": "准备连接服务器。参数三表示服务器地址，参数四表示此服务器的端口。参数五无意义。以后的服务器操作都是针对这个服务器的，必要时可记录参数三和参数四的值，以备后用。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "连接服务器失败",
+          "englishName": "ConnectServerFailed",
+          "description": "连接服务器失败。参数三表示服务器地址，参数四表示此服务器的端口。参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "发送请求",
+          "englishName": "SendGet",
+          "description": "发送请求。参数三为请求内容，参数四和参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "发送请求失败",
+          "englishName": "SendGetFailed",
+          "description": "发送请求失败。参数三为请求内容，参数四和参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "准备接收数据",
+          "englishName": "WillRecvData",
+          "description": "准备接收数据。参数三无意义，参数四无意义。参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "接收数据失败",
+          "englishName": "RecvDataFailed",
+          "description": "接收数据失败。参数三无意义，参数四无意义。参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "分析返回数据",
+          "englishName": "AnaReturnData",
+          "description": "分析返回数据。参数三是服务器返回数据的文本形式，参数四是服务器返回数据的内存地址，参数五是服务器返回数据的数据长度（单位是字节）。考虑到服务器所返回的数据不一定是纯文本，所以额外提供了参数四和参数五，可使用“指针到字节集”命令读取。此处约定的参数含义可能会在后续版本中进行改动。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "分析返回数据失败",
+          "englishName": "AnareturnDataFailed",
+          "description": "分析返回数据失败。参数三表示失败原因，参数四和参数五无意义。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "取到远程客户端",
+          "englishName": "GetRemoteClient",
+          "description": "取到远程的客户端。参数四表示取到的远程客户端个数。参数三和参数五无意义。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "设置重试时间",
+          "englishName": "SetTime",
+          "description": "设置下一次连接该服务器的时间。参数三表示要设置服务器的地址，参数四表示要设置服务器的端口，参数五表示重试时间（单位为毫秒）。",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "重定向",
+          "englishName": "HTTPRedirect",
+          "description": "在此服务器上发生重定向，后续操作将自动连接重定向后的服务器。参数三和参数四分别表示重定向后的服务器地址和端口。参数五无意义。",
+          "type": "整数型",
+          "value": "0x0000000C"
+        }
+      ]
+    },
+    {
+      "name": "上传下载日志",
+      "englishName": "UlLog",
+      "description": "本数据类型包括了上传下载过程中写入日志的类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "选择地址失败",
+          "englishName": "ChoiceIPFailed",
+          "description": "主动连接选择IP地址失败，准备重试。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "选择地址成功",
+          "englishName": "ChoiceIPSucceed",
+          "description": "主动连接选择IP地址成功。参数四表示端口号，参数五表示IP地址。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "拒绝连接",
+          "englishName": "RefuseConnect",
+          "description": "超过最大连接数，拒绝连接。参数四表示端口号，参数五表示IP地址。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "选择序号成功",
+          "englishName": "ChoiceNoSucceed",
+          "description": "选择序号成功。此操作之后序号就唯一的表示了本次连接。参数四表示端口号，参数五表示IP地址。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "连接失败",
+          "englishName": "ConnectFailed",
+          "description": "连接失败。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "握手成功",
+          "englishName": "HandshakeSucceed",
+          "description": "握手成功。BT通信前必须要经过握手。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "完成百分比",
+          "englishName": "DownloadPercent",
+          "description": "对方已经下载完成的百分比。参数四表示下载了百分之几。",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "准备上传",
+          "englishName": "ReadyUpload",
+          "description": "已经可以上传。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "准备下载",
+          "englishName": "ReadyDownload",
+          "description": "已经可以下载。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "下载",
+          "englishName": "Download",
+          "description": "本次下载的字节数。参数四表示本次下载的字节数。",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "上传",
+          "englishName": "Upload",
+          "description": "本次上传的字节数。参数四表示本次上传的字节数。",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "连接完成",
+          "englishName": "Disconnect",
+          "description": "本次连接完成。",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "写入磁盘",
+          "englishName": "WriteDisk",
+          "description": "写入磁盘的实际字节数。参数四表示本次写入磁盘的字节数。",
+          "type": "整数型",
+          "value": "0x0000000D"
+        }
+      ]
+    },
+    {
+      "name": "发布文件信息",
+      "englishName": "TorrentFileInfo",
+      "description": "本数据类型包括了发布文件(Torrent)中的信息。",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "服务器列表",
+          "englishName": "TrackServerList",
+          "description": "本参数表示服务器(Tracker)列表，多个服务器用“;”分隔开。",
+          "type": "文本型"
+        },
+        {
+          "name": "注释",
+          "englishName": "Comment",
+          "description": "本参数表示此文件的注释。",
+          "type": "文本型"
+        },
+        {
+          "name": "建立者",
+          "englishName": "CreateBy",
+          "description": "本参数表示此文件的建立者。",
+          "type": "文本型"
+        },
+        {
+          "name": "文件目录或名称",
+          "englishName": "FilesName",
+          "description": "本参数表示此Torrent包含的文件名称，如果是单文件则就是文件名，如果是多文件则为目录名。",
+          "type": "文本型"
+        },
+        {
+          "name": "文件总长度",
+          "englishName": "FilesLength",
+          "description": "本参数表示此Torrent包含的文件总长度。",
+          "type": "长整数型"
+        },
+        {
+          "name": "每块长度",
+          "englishName": "PieceLength",
+          "description": "本参数表示每一块的长度。",
+          "type": "整数型"
+        },
+        {
+          "name": "块数",
+          "englishName": "PieceSize",
+          "description": "本参数表示本文件一共有多少块。",
+          "type": "整数型"
+        },
+        {
+          "name": "文件长度",
+          "englishName": "FileSize",
+          "description": "本参数表示如果是多文件时每一个文件的长度，数组下标与“文件名称”相对应。",
+          "type": "长整数型"
+        },
+        {
+          "name": "文件名称",
+          "englishName": "FileName",
+          "description": "本参数表示如果是多文件时每一个文件的名称，数组下标与“文件长度”相对应。",
+          "type": "文本型"
+        },
+        {
+          "name": "效验码",
+          "englishName": "Sha1",
+          "description": "本参数表示此文件的效验码。",
+          "type": "文本型"
+        },
+        {
+          "name": "建立时间",
+          "englishName": "CreateDate",
+          "description": "本参数表示此文件建立的时间。",
+          "type": "日期时间型"
+        }
+      ]
+    },
+    {
+      "name": "其它日志",
+      "englishName": "OtherLog",
+      "description": "本数据类型包括了其它日志的类型。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "检查完整性后",
+          "englishName": "CheckWhole",
+          "description": "检查后传回已下载了多少。参数三表示下载了百分之几，参数四表示已写入硬盘的千字节数(KB)。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "远程客户端",
+          "englishName": "RemoteClient",
+          "description": "主动连接获得一个远程客户端。参数三表示端口，参数四无意义，参数五表示IP地址，参数六表示本客户端的唯一标识符（可能为空）。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "监听端口",
+          "englishName": "ListenPort",
+          "description": "监听端口成功。参数三表示监听的端口。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "检查完整性中",
+          "englishName": "CheckWholeIng",
+          "description": "检查完整性中,每检查完一片，就发送一次本日志。参数三表示检查完第几片，参数四表示一共有几片。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "下载已全部停止",
+          "englishName": "DownloadStop",
+          "description": "表示下载已全部停止。参数三表示退出原因。0:正常退出。-1:解码发布文件失败。-2:建立或打开本地文件失败。-3:对本地文件进行分片失败。-4:准备上传失败。-5:与Tracker服务器通讯失败。",
+          "type": "整数型",
+          "value": "0x00000005"
+        }
+      ]
+    },
+    {
+      "name": "下载设置信息",
+      "englishName": "GlobleInfo",
+      "description": "设置下载参数的信息",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "每地址连接数",
+          "englishName": "PerAddressConnects",
+          "description": "本参数表示一个IP地址最多允许同时有几个连接。",
+          "type": "整数型"
+        },
+        {
+          "name": "开始监听端口",
+          "englishName": "StartListenPort",
+          "description": "本参数表示监听的端口开始值。",
+          "type": "整数型"
+        },
+        {
+          "name": "结束监听端口",
+          "englishName": "EndListenPort",
+          "description": "本参数表示监听的端口结束值。",
+          "type": "整数型"
+        },
+        {
+          "name": "阻塞值",
+          "englishName": "ChokeValue",
+          "description": "本参数表示当上传比下载大多少时，就阻塞对方(不给对方上传)。单位为:千字节(KB)注：在下载完成后，本参数失效。",
+          "type": "整数型"
+        },
+        {
+          "name": "连接超时",
+          "englishName": "ConnectTimeOut",
+          "description": "本参数表示在一条连接上多长时间没有发生数据交换就断开此连接。单位为毫秒。",
+          "type": "整数型"
+        },
+        {
+          "name": "代理服务器类型",
+          "englishName": "ProxyType",
+          "description": "本参数表示代理服务器的类型0为不使用，1为HTTP1.1, 2为SOCKS5。",
+          "type": "整数型"
+        },
+        {
+          "name": "代理服务器地址",
+          "englishName": "ProxyAddress",
+          "description": "本参数表示代理服务器的IP地址。",
+          "type": "文本型"
+        },
+        {
+          "name": "代理服务器端口",
+          "englishName": "ProxyPort",
+          "description": "本参数表示代理服务器的端口。",
+          "type": "整数型"
+        },
+        {
+          "name": "用户名",
+          "englishName": "ProxyUser",
+          "description": "本参数表示代理服务器需要验证的用户名。",
+          "type": "文本型"
+        },
+        {
+          "name": "口令",
+          "englishName": "ProxyPassword",
+          "description": "本参数表示代理服务器需要验证的口令。",
+          "type": "文本型"
+        },
+        {
+          "name": "连接服务器超时",
+          "englishName": "ConnectServerTimeOut",
+          "description": "本参数表示连接Tracker服务器时的超时。单位为毫秒。注：本超时不能低于10秒。",
+          "type": "整数型"
+        },
+        {
+          "name": "连接下载者超时",
+          "englishName": "ConnectPeerTimeOut",
+          "description": "本参数表示连接其它下载者时的超时。单位为毫秒。注：本超时不能低于20秒。",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "块大小",
+      "englishName": "PieceSize",
+      "description": "本数据类型包括了关于块大小的常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "KB32",
+          "englishName": "",
+          "description": "表示每块大小为32KB。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "KB64",
+          "englishName": "",
+          "description": "表示每块大小为64KB。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "KB128",
+          "englishName": "",
+          "description": "表示每块大小为128KB。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "KB256",
+          "englishName": "",
+          "description": "表示每块大小为256KB。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "KB512",
+          "englishName": "",
+          "description": "表示每块大小为512KB。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "KB1024",
+          "englishName": "",
+          "description": "表示每块大小为1024KB。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "KB2048",
+          "englishName": "",
+          "description": "表示每块大小为2048KB。",
+          "type": "整数型",
+          "value": "0x00000007"
+        }
+      ]
+    }
+  ]
+}

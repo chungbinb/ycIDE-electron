@@ -1,0 +1,83 @@
+{
+  "contractVersion": "1.0",
+  "library": "extmenu",
+  "libraryDisplayName": "超级菜单支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "extmenu.SetPic",
+      "commandIndex": 0,
+      "displayName": "置菜单项图片",
+      "summary": "设置某个菜单项的标志图片",
+      "category": "超级菜单",
+      "ownerTypeName": "超级菜单",
+      "params": [
+        {
+          "name": "欲置图标的菜单项",
+          "type": "菜单",
+          "description": "注意，目前不支持顶级菜单图片",
+          "optional": false
+        },
+        {
+          "name": "图片索引",
+          "type": "整数型",
+          "description": "该参数对应于本组件的“图片组”属性中的一个图片。－1代表没有图片",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "extmenu.SetBandPic",
+      "commandIndex": 1,
+      "displayName": "置侧条图片",
+      "summary": "设置某个菜单或子菜单的侧条图片",
+      "category": "超级菜单",
+      "ownerTypeName": "超级菜单",
+      "params": [
+        {
+          "name": "父菜单项",
+          "type": "菜单",
+          "description": "如果该菜单项下有子菜单，则参数2指定的图片将作为其侧条图片；如果该菜单项下无子菜单，本命令无效。",
+          "optional": false
+        },
+        {
+          "name": "图片数据",
+          "type": "字节集",
+          "description": "参数值可以为 .JPG、.GIF、.BMP、.DIB、.ICO、.CUR 等等被支持格式的图片数据、图片资源。空字节集代表删除图片",
+          "optional": false
+        },
+        {
+          "name": "图片高度自适应",
+          "type": "逻辑型",
+          "description": "在显示时，是否自动缩放图片的高度以适应菜单的高度。如果为空则默认为“假”",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "extmenu.GetChildrenMenu",
+      "commandIndex": 2,
+      "displayName": "取子菜单",
+      "summary": "取得某个菜单的所有子菜单组件。如果参数指定的菜单没有子菜单，返回空数组（成员数为0）",
+      "category": "超级菜单",
+      "ownerTypeName": "超级菜单",
+      "params": [
+        {
+          "name": "父菜单",
+          "type": "菜单",
+          "description": "指定欲取其子菜单的菜单。如果此参数省略，代表取得所有顶级菜单",
+          "optional": true
+        }
+      ],
+      "returnType": "菜单数组"
+    }
+  ]
+}

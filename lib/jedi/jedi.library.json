@@ -1,0 +1,46 @@
+{
+  "guid": "{03085BE0-BB7A-4CAF-A49A-5A0D6BA8B3E2}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库封装了优秀的开源项目JEDI中的部分VCL组件，http://www.delphi-jedi.org",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "",
+  "homePage": "www.dywt.com.cn",
+  "otherInfo": "",
+  "dataTypes": [
+    {
+      "name": "鼠标手势框",
+      "englishName": "CaptionButton",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "文件名编辑框",
+      "englishName": "FilenameEdit",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "目录编辑框",
+      "englishName": "DirectoryEdit",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "每日一贴",
+      "englishName": "TTipOfDay",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "字体选择框",
+      "englishName": "FontComboBox",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "带按钮编辑框",
+      "englishName": "ComboEdit",
+      "description": "",
+      "isWindowUnit": true
+    }
+  ]
+}

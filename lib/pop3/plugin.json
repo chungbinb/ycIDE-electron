@@ -1,0 +1,24 @@
+{
+  "id": "ycide.pop3",
+  "displayName": "邮件接收支持库",
+  "version": "2.0.1",
+  "publisher": "ycide",
+  "description": " 本支持库实现了对邮件接收的支持。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "pop3"
+      }
+    ]
+  }
+}

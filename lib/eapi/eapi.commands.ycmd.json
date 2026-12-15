@@ -1,0 +1,1780 @@
+{
+  "contractVersion": "1.0",
+  "library": "eapi",
+  "libraryDisplayName": "应用接口支持库（部分实现）",
+  "libraryVersion": "3.2.0",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "eapi.GetKeyboardLockState",
+      "commandIndex": 0,
+      "displayName": "取键盘指示灯状态",
+      "summary": "取得三个键盘提示灯当前状态。开返回真；关返回假。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "指示灯类别",
+          "type": "整数型",
+          "description": "可以被省略。键盘指示灯类别，为以下常量值之一：0、#接口常量.数字锁定键盘灯； 1、#接口常量.大小写锁定键盘灯； 2、#接口常量.滚动锁定键盘灯",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.SimulateKey",
+      "commandIndex": 1,
+      "displayName": "模拟按键",
+      "summary": "模拟键盘的输入。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "虚拟键值1",
+          "type": "通用型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "虚拟键值2",
+          "type": "通用型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "虚拟键值3",
+          "type": "通用型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.SimulateMouse",
+      "commandIndex": 2,
+      "displayName": "模拟鼠标点击",
+      "summary": "模拟鼠标点击。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "X坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "Y坐标",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "点击类型",
+          "type": "整数型",
+          "description": "可以被省略。模拟鼠标点击的类型，可以为以下常量值之一：0、#接口常量.左键单击；1、#接口常量.左键双击；2、#接口常量.右键单击；3、#接口常量.右键双击。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetHDInfo",
+      "commandIndex": 3,
+      "displayName": "取硬盘信息",
+      "summary": "取硬件出厂信息。Win95/98/Me中可能无效。特殊情况下也许只能获取部分硬盘信息，其它未被成功获取的部分，将被设置为空文本或0。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "硬盘信息",
+          "type": "硬盘信息",
+          "description": "待取得的硬盘信息",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "硬盘序号",
+          "type": "整数型",
+          "description": "可以被省略。待取得的硬盘信息的硬盘序号。可以为以下常量之一：0、#接口常量.磁盘0；1、#接口常量.磁盘1；2、#接口常量.磁盘2；3、#接口常量.磁盘3。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetDrivesNum",
+      "commandIndex": 4,
+      "displayName": "取驱动器数量",
+      "summary": "取当前指定类型的驱动器数量",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "驱动器类型",
+          "type": "整数型",
+          "description": "可以被省略。驱动器的类型，可以为以下常量值之一：0、#接口常量.所有驱动器；1、#接口常量.硬盘驱动器；2、#接口常量.光盘驱动器；3、#接口常量.可移动驱动器；4、#接口常量.网络驱动器。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.GetDrivesList",
+      "commandIndex": 5,
+      "displayName": "取驱动器列表",
+      "summary": "取当前指定类型的驱动器列表。成功返回驱动器列表数组；失败返回空。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "驱动器类型",
+          "type": "整数型",
+          "description": "可以被省略。驱动器的类型，可以为以下常量值之一：0、#接口常量.所有驱动器；1、#接口常量.硬盘驱动器；2、#接口常量.光盘驱动器；3、#接口常量.可移动驱动器；4、#接口常量.网络驱动器。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "eapi.PopupCdrom",
+      "commandIndex": 6,
+      "displayName": "弹出光驱",
+      "summary": "弹出光驱门,成功仅代表命令执行成功。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.CloseCdrom",
+      "commandIndex": 7,
+      "displayName": "关闭光驱",
+      "summary": "关闭光驱门，成功仅代表命令执行成功。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetCdrom",
+      "commandIndex": 8,
+      "displayName": "取光驱盘符",
+      "summary": "取光驱盘符。失败返回空。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.IsDiskInside",
+      "commandIndex": 9,
+      "displayName": "光驱中是否有盘",
+      "summary": "光驱中是否有盘。有盘返回真；否则返回假。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.IsDiskInside_10",
+      "commandIndex": 10,
+      "displayName": "取系统进程列表",
+      "summary": "取所有正在运行的程序列表。成功返回程序列表数组；失败返回空。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "进程信息数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.SimulateKey_11",
+      "commandIndex": 11,
+      "displayName": "终止进程",
+      "summary": "模拟键盘的输入。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "进程标识",
+          "type": "通用型",
+          "description": "要终止进程的进程ID、进程名称或窗口标题。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetDllList",
+      "commandIndex": 12,
+      "displayName": "取正在使用DLL列表",
+      "summary": "取所有正在使用的DLL列表。成功返回DLL列表数组；失败返回空。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "进程标识符",
+          "type": "整数型",
+          "description": "要终止进程的进程ID、进程名称或窗口标题。置-1则取所有正在使用DLL列表。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetHungProgramList",
+      "commandIndex": 13,
+      "displayName": "取没有响应程序列表",
+      "summary": "取没有响应程序列表。成功返回程序标题数组，失败返回空。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetSystemInfo",
+      "commandIndex": 14,
+      "displayName": "取系统信息",
+      "summary": "取系统信息。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "系统信息",
+          "type": "系统信息",
+          "description": "待取得的系统信息。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetBiosInfo",
+      "commandIndex": 15,
+      "displayName": "取BIOS信息",
+      "summary": "取BIOS信息。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "BIOS信息",
+          "type": "BIOS信息",
+          "description": "待取得的系统信息。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetFileVersionInfoW",
+      "commandIndex": 16,
+      "displayName": "取文件版本信息",
+      "summary": "取文件信息版本。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要取得版本信息的文件名。",
+          "optional": false
+        },
+        {
+          "name": "文件版本信息",
+          "type": "文件版本信息",
+          "description": "待取得的文件版本信息。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.GetCpuInfo",
+      "commandIndex": 17,
+      "displayName": "取CPU信息",
+      "summary": "取CPU信息。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "CPU信息",
+          "type": "CPU信息",
+          "description": "待取得的CPU信息。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetCpuUsges",
+      "commandIndex": 18,
+      "displayName": "取CPU占用率",
+      "summary": "取当前CPU占用率。成功返回CPU占用率；失败返回-1。Win98系统下使用本方法取得的数值可能会有误。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "eapi.GetMemoryInfo",
+      "commandIndex": 19,
+      "displayName": "取内存容量信息",
+      "summary": "取内存容量信息，单位为M（兆）。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "内存类型",
+          "type": "整数型",
+          "description": "可以被省略。要取得的内存类型，可以为以下常量值之一：0、#接口常量.总物理内存；1、#接口常量.可用物理内存；2、#接口常量.总虚拟内存；3、#接口常量.可用虚拟内存；4、#接口常量.总页面文件；5、#接口常量.可用页面文件。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.GetAudioCard",
+      "commandIndex": 20,
+      "displayName": "取声卡名称",
+      "summary": "取系统声卡名称，失败返回空",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.OpenMonitor",
+      "commandIndex": 21,
+      "displayName": "打开屏幕",
+      "summary": "打开屏幕",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型",
+      "aliases": [
+        "打开监视器"
+      ]
+    },
+    {
+      "commandId": "eapi.CloseMonitor",
+      "commandIndex": 22,
+      "displayName": "关闭屏幕",
+      "summary": "关闭屏幕",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型",
+      "aliases": [
+        "关闭监视器"
+      ]
+    },
+    {
+      "commandId": "eapi.AddRightMenu",
+      "commandIndex": 23,
+      "displayName": "添加右键菜单",
+      "summary": "向指定作用区域文件右键后的菜单内添加选项",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "作用的区域或扩展名",
+          "type": "文本型",
+          "description": "右键菜单在什么位置出现，例如指定:.txt,那么右键.txt文件时才会出现添加的菜单，“ * ”：所有地方 ；“D”：桌面右键；“URL”：文件夹右键；“SAVER”：文件右键；“.*”：指定后缀名右键，按照.*的格式写，不存在则创建（如.txt）,默认所有地方生效",
+          "optional": true
+        },
+        {
+          "name": "右键菜单标题",
+          "type": "文本型",
+          "description": "右键后显示的标题，同时为类名，删除时指定此参数即可",
+          "optional": false
+        },
+        {
+          "name": "点击后执行的命令行",
+          "type": "文本型",
+          "description": "点击右键菜单触发的命令，如在.txt文件添加\"用易运行\"并绑定命令 run e.exe 文件名 点击后就会指定运行命令行",
+          "optional": true
+        },
+        {
+          "name": "快捷按键",
+          "type": "文本型",
+          "description": "指定右键后载弹种按下某键可以快捷调用此菜单，直接填A-Z中的一个就好",
+          "optional": true
+        },
+        {
+          "name": "图标路径",
+          "type": "文本型",
+          "description": "指定图标路径,.ico图标路径/.exe程序路径，会自动读取图标",
+          "optional": true
+        },
+        {
+          "name": "仅shift显示",
+          "type": "逻辑型",
+          "description": "是否在只按住SHIFT的情况下显示（只在一级菜单中有效），默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.DeleteRightMenu",
+      "commandIndex": 24,
+      "displayName": "删除右键菜单",
+      "summary": "删除指定标题或作用区域右键菜单",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "作用的区域或扩展名",
+          "type": "文本型",
+          "description": "右键菜单在什么位置出现，例如指定:.txt,那么右键.txt文件时才会出现添加的菜单，“ * ”：所有地方 ；“D”：桌面右键；“URL”：文件夹右键；“SAVER”：文件右键；“.*”：指定后缀名右键，按照.*的格式写，不存在则创建（如.txt）,默认所有地方生效",
+          "optional": true
+        },
+        {
+          "name": "右键菜单标题",
+          "type": "文本型",
+          "description": "右键后显示的标题，同时为类名，删除时指定此参数即可",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.SetAutoRun",
+      "commandIndex": 25,
+      "displayName": "设置自动运行",
+      "summary": "设置程序在开机时自动运行。本命令为初级命令",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "程序类名",
+          "type": "文本型",
+          "description": "程序类名、置于启动组或者注册表中的名称",
+          "optional": false
+        },
+        {
+          "name": "程序路径",
+          "type": "文本型",
+          "description": "要设置为自动运行的程序文件名（包含绝对路径）。",
+          "optional": false
+        },
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "可以被省略。为以下常量值之一：0、#接口常量.到注册表；1、#接口常量.到启动组。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.DeleteTempFile",
+      "commandIndex": 26,
+      "displayName": "删除临时文件",
+      "summary": "删除指定位置的临时文件。成功返回真；失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "临时文件类型",
+          "type": "整数型",
+          "description": "可以被省略。临时文件类型，可以为以下常量值之一：0、#接口常量.系统临时文件；1、#接口常量.IE临时文件；2、#接口常量.回收站；3、#接口常量.存根文件。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ClearHistory",
+      "commandIndex": 27,
+      "displayName": "清除历史记录",
+      "summary": "清除指定类型的历史记录。成功返回真；失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "历史记录类型",
+          "type": "整数型",
+          "description": "可以被省略。历史记录类型，可以为以下常量值之一：0、#接口常量.浏览器历史地址记录；1、#接口常量.表单自动完成历史记录；2、#接口常量.自动密码历史记录；3、#接口常量.收藏夹；4、#接口常量.自动拨号历史记录；5、#接口常量.运行中的自动匹配历史记录；6、#接口常量.打开文档历史记录；7、#接口常量.网络连接历史记录；8、#接口常量.远程登录历史记录；9、#接口常量.浏览网址历史记录。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetFontList",
+      "commandIndex": 28,
+      "displayName": "取系统字体列表",
+      "summary": "取系统所有字体的列表。成功返回字体数组；失败返回空。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "eapi.AddFont",
+      "commandIndex": 29,
+      "displayName": "安装字体",
+      "summary": "在Windows系统中添加一种字体资源。添加完毕后，该字体即可由任何Windows应用程序调用。成功返回1,失败返回0，如加载内存资源则返回安装临时字体的句柄，字体资源进程之间不可共享，可通过删除字体提前删除资源；",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "字体文件名或字体资源",
+          "type": "通用型",
+          "description": "字体资源文件的文件名。可以是.FON，.FNT，.TTF或.FOT文件。或者字体资源",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.RemoveFont",
+      "commandIndex": 30,
+      "displayName": "删除字体",
+      "summary": "在从Windows系统中删除一种字体资源。提供临时字体的句柄，则会立即卸载临时字体，如删除系统的字体目前正由其他应用程序使用，则并不将其立即删除。成功返回真；失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "字体名或字体句柄",
+          "type": "通用型",
+          "description": "字体资源文件的文件名。可以是.FON，.FNT，.TTF或.FOT文件。或者字体资源",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.GetImageWidth",
+      "commandIndex": 31,
+      "displayName": "取图片宽度",
+      "summary": "取得指定图片的宽度。成功返回图片宽度；失败返回0。本命令为初级命令。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "图片资源或图片路径",
+          "type": "通用型",
+          "description": "图片路径或资源",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.GetImageHeight",
+      "commandIndex": 32,
+      "displayName": "取图片高度",
+      "summary": "取得指定图片的高度。失败返回 0。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "图片资源或图片路径",
+          "type": "通用型",
+          "description": "图片路径或资源",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.GetIconFromResource",
+      "commandIndex": 33,
+      "displayName": "提取资源文件图标",
+      "summary": "从指定的资源文件中提取图标，并保存为ICO、BMP文件或复制到剪贴板。成功返回图标数量；失败返回0。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "资源文件名",
+          "type": "文本型",
+          "description": "要提取图标的资源文件名。扩展名为EXE、DLL、ICL、ICO。",
+          "optional": false
+        },
+        {
+          "name": "是否提取到剪辑板",
+          "type": "整数型",
+          "description": "0为假其余为真，兼容之前易库,默认为假",
+          "optional": true
+        },
+        {
+          "name": "保存文件名",
+          "type": "文本型",
+          "description": "如需要提取到文件则填写提取的图标要保存的文件名。扩展名为ICO、BMP。，默认为空",
+          "optional": true
+        },
+        {
+          "name": "图标序号",
+          "type": "整数型",
+          "description": "当资源文件中包含多个图标时，表示要提取图标的序号。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetIEVersion",
+      "commandIndex": 34,
+      "displayName": "取IE版本号",
+      "summary": "取得IE的版本号。成功返回版本号；",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.AddButtonToIE",
+      "commandIndex": 35,
+      "displayName": "添加IE工具条按钮",
+      "summary": "向IE工具栏添加自己的按钮。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "按钮文字",
+          "type": "文本型",
+          "description": "标题",
+          "optional": false
+        },
+        {
+          "name": "图标文件名",
+          "type": "文本型",
+          "description": "图标路径",
+          "optional": false
+        },
+        {
+          "name": "执行动作",
+          "type": "文本型",
+          "description": "在IE中按下按钮后执行一个可执行文件或打开网页，就是命令行。",
+          "optional": false
+        },
+        {
+          "name": "按钮热点图标",
+          "type": "文本型",
+          "description": "按钮处于热点状态显示的图标，默认不变更",
+          "optional": true
+        },
+        {
+          "name": "按钮是否被显示",
+          "type": "逻辑型",
+          "description": "是否在工具栏显示，默认为真",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.DeleteButtonFromIE",
+      "commandIndex": 36,
+      "displayName": "删除IE工具条按钮",
+      "summary": "向IE工具栏添加自己的按钮。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "按钮文字",
+          "type": "通用型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.CreateProgramGroup",
+      "commandIndex": 37,
+      "displayName": "创建程序组",
+      "summary": "在指定的位置的特殊位置创建特殊位置文件夹。成功返回真，失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "文件夹名称",
+          "type": "文本型",
+          "description": "要创建的程序组名称。",
+          "optional": false
+        },
+        {
+          "name": "特殊目录位置",
+          "type": "整数型",
+          "description": "程序组的起始位置。可以为以下常量值之一：0、#接口常量.开始菜单；1、#接口常量.开始菜单程序；2、#接口常量.桌面。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.DeleteProgramGroupGroup",
+      "commandIndex": 38,
+      "displayName": "删除程序组",
+      "summary": "删除指定的特殊位置建立过的程序组。成功返回真，失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "文件夹名称",
+          "type": "文本型",
+          "description": "要删除的程序组名称。",
+          "optional": false
+        },
+        {
+          "name": "特殊目录位置",
+          "type": "整数型",
+          "description": "程序组的起始位置。可以为以下常量值之一：0、#接口常量.开始菜单；1、#接口常量.开始菜单程序；2、#接口常量.桌面。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.CreateProgramItem",
+      "commandIndex": 39,
+      "displayName": "创建程序项",
+      "summary": "在指定的特殊位置位置程序组文件夹中创建快捷方式。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "程序组文件夹",
+          "type": "文本型",
+          "description": "要创建的快捷方式的程序组文件夹名称，非路径。",
+          "optional": false
+        },
+        {
+          "name": "程序项文件夹",
+          "type": "文本型",
+          "description": "要创建的快捷方式名称",
+          "optional": false
+        },
+        {
+          "name": "快捷方式链接的程序路径",
+          "type": "文本型",
+          "description": "绑定执行程序文件名的路径。",
+          "optional": false
+        },
+        {
+          "name": "特殊目录位置",
+          "type": "整数型",
+          "description": "程序组的起始位置。可以为以下常量值之一：0、#接口常量.开始菜单；1、#接口常量.开始菜单程序；2、#接口常量.桌面。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.DeleteProgramItem",
+      "commandIndex": 40,
+      "displayName": "删除程序项",
+      "summary": "删除指定的特殊位置程序组文件夹中的文件夹快捷方式。成功返回真，失败返回假。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "程序组文件夹",
+          "type": "文本型",
+          "description": "要创建的快捷方式的程序组文件夹名称，非路径。",
+          "optional": false
+        },
+        {
+          "name": "程序项文件夹",
+          "type": "文本型",
+          "description": "要创建的快捷方式名称",
+          "optional": false
+        },
+        {
+          "name": "特殊目录位置",
+          "type": "整数型",
+          "description": "程序组的起始位置。可以为以下常量值之一：0、#接口常量.开始菜单；1、#接口常量.开始菜单程序；2、#接口常量.桌面。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetShortCutTarget",
+      "commandIndex": 41,
+      "displayName": "取快捷方式目标",
+      "summary": "获取指定快捷方式（.lnk）的目标和参数。成功返回目标，失败返回空。只有第一个参数为输入参数，后面的其它参数均为输出参数（可省略）。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "快捷方式文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "目标",
+          "type": "文本型",
+          "description": "快捷方式文件名绑定的程序路径",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "参数",
+          "type": "文本型",
+          "description": "默认参数",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "启始位置",
+          "type": "文本型",
+          "description": "快捷方式的上级目录",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "图标",
+          "type": "文本型",
+          "description": "返回的文本格式为：图标所属文件 + , + 图标序号（0为第一个），例如：“c:\\x.exe,1”。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "运行方式",
+          "type": "整数型",
+          "description": "。1：常规窗口；2：最小化；3：最大化",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "快捷键",
+          "type": "通用型",
+          "description": "可以传入文本型或整数型型变量。如果为文本型，返回快捷键文本形式，如“Ctrl + Shift + Alt + A”。如果为整数型，返回一个表示该快捷键的数值（参见http://msdn.microsoft.com/en-us/library/bb774926",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "备注",
+          "type": "文本型",
+          "description": "快捷方式的描述",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.GetApapterList",
+      "commandIndex": 42,
+      "displayName": "取网卡信息列表",
+      "summary": "取得本地计算机的网卡信息列表。失败返回空",
+      "category": "网络通信",
+      "params": [],
+      "returnType": "网卡信息数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetLocalAdapterName",
+      "commandIndex": 43,
+      "displayName": "取本机网卡名",
+      "summary": "取得本地计算机的网卡信息列表。失败返回空",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "网卡序号",
+          "type": "整数型",
+          "description": "可以被省略。当本机有多块网卡时，指定要对其操作的网卡序号（从1开始）。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetLocalMac",
+      "commandIndex": 44,
+      "displayName": "取本机网卡物理地址",
+      "summary": "取得本地计算机指定序号的网卡物理地址。失败返回空。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "网卡序号",
+          "type": "整数型",
+          "description": "可以被省略。当本机有多块网卡时，指定要对其操作的网卡序号（从1开始）。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetRemoteMac",
+      "commandIndex": 45,
+      "displayName": "取远程网卡物理地址",
+      "summary": "根据指定的IP地址取远程机器网卡的物理地址。。失败返回空。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "IP地址",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetRemoteName",
+      "commandIndex": 46,
+      "displayName": "取远程机器名",
+      "summary": "根据指定的IP地址取远程机器名称。失败返回空",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "IP地址",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetRemoteName_47",
+      "commandIndex": 47,
+      "displayName": "取IP地址",
+      "summary": "",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "IP地址",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.RunEmailAddr",
+      "commandIndex": 48,
+      "displayName": "撰写邮件",
+      "summary": "调用系统默认邮箱工具并置目标邮箱为参数",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "Email地址",
+          "type": "文本型",
+          "description": "目标Email地址",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.GetNetList",
+      "commandIndex": 49,
+      "displayName": "取网络类型列表",
+      "summary": "取所有的网络类型。成功返回程序列表数组；失败返回空",
+      "category": "网络通信",
+      "params": [],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetGroupList",
+      "commandIndex": 50,
+      "displayName": "取网络工作组列表",
+      "summary": "取局域网中指定网络类型的工作组列表。成功返回列表数组；失败返回空。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "网络类型",
+          "type": "文本型",
+          "description": "网络类型名，为空则取所有工作组。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetComputerList",
+      "commandIndex": 51,
+      "displayName": "取网络计算机列表",
+      "summary": "取局域网中指定工作组的计算机列表。成功返回列表数组；失败返回空。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "工作组名称",
+          "type": "文本型",
+          "description": "工作组名称，为空则取所有计算机。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.IsConnectToInternet",
+      "commandIndex": 52,
+      "displayName": "是否联网",
+      "summary": "读取 Windows 的互联网连接状态。",
+      "category": "网络通信",
+      "params": [],
+      "returnType": "逻辑型",
+      "aliases": [
+        "是否与互联网连接"
+      ]
+    },
+    {
+      "commandId": "eapi.IsLoginNet",
+      "commandIndex": 53,
+      "displayName": "是否存在网络",
+      "summary": "如果取是否联网推荐使用命令\"是否联网()\"检测机器是否存在网络，\"if a network is present\"，参见MSDN中对GetSystemMetrics()参数SM_NETWORK的说明）。",
+      "category": "网络通信",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.CheckPort",
+      "commandIndex": 54,
+      "displayName": "端口检测",
+      "summary": "",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "端口",
+          "type": "短整数型",
+          "description": "检测的端口。",
+          "optional": false
+        },
+        {
+          "name": "ip地址",
+          "type": "文本型",
+          "description": "置空则检测本机端口。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.OpenSysWindow",
+      "commandIndex": 55,
+      "displayName": "打开特殊系统窗口",
+      "summary": "打开特殊的系统窗口，如控制面板。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口类型",
+          "type": "整数型",
+          "description": "系统窗口类型，为以下常量值之一：0、#接口常量.控制面板；1、#接口常量.系统属性；2、#接口常量.显示属性；3、#接口常量.辅助功能选项；4、#接口常量.添加打印机向导；5、#接口常量.添加或删除程序；6、#接口常量.日期和时间属性；7、#接口常量.字体文件夹；8、#接口常量.游戏控制器；9、#接口常量.鼠标属性；10、#接口常量.键盘属性；11、#接口常量.声音和音频属性；12、#接口常量.ODBC数据源管理器；13、#接口常量.电源选项属性；14、#接口常量.区域和语言选项；15、#接口常量.互联网属性；16、#接口常量.用户帐号；17、#接口常量.系统信息对话框。",
+          "optional": false
+        },
+        {
+          "name": "属性页序号",
+          "type": "文本型",
+          "description": "有多个属性页时，表示要打开属性页的序号（从0开始）。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.OpenURL",
+      "commandIndex": 56,
+      "displayName": "打开指定网址",
+      "summary": "用系统默认浏览器打开指定的网址。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "网址url或文件路径",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.HideDesktopIcon",
+      "commandIndex": 57,
+      "displayName": "隐藏桌面图标",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ShowDesktopIcon",
+      "commandIndex": 58,
+      "displayName": "显示桌面图标",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.HideTaskBar",
+      "commandIndex": 59,
+      "displayName": "隐藏任务栏",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ShowTaskBar",
+      "commandIndex": 60,
+      "displayName": "显示任务栏",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.HideClock",
+      "commandIndex": 61,
+      "displayName": "隐藏系统时钟",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ShowClock",
+      "commandIndex": 62,
+      "displayName": "显示系统时钟",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.HideStartButton",
+      "commandIndex": 63,
+      "displayName": "隐藏开始按钮",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ShowStartButton",
+      "commandIndex": 64,
+      "displayName": "显示开始按钮",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.SetDeskWallPaper",
+      "commandIndex": 65,
+      "displayName": "设置桌面墙纸",
+      "summary": "成功返回真；失败返回假。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "墙纸文件名（bmp格式）。将文件名置为空可以取消墙纸。",
+          "optional": false
+        },
+        {
+          "name": "样式",
+          "type": "整数型",
+          "description": "墙纸样式，可以为以下常量值之一：0、#接口常量.居中；1、#接口常量.平铺；2、#接口常量.拉伸。。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.SetDiaphaneity",
+      "commandIndex": 66,
+      "displayName": "设置窗口透明度",
+      "summary": "成功返回真；失败返回假。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要设置透明度的窗口句柄。",
+          "optional": false
+        },
+        {
+          "name": "透明度",
+          "type": "整数型",
+          "description": "0 表示透明，255 表示完全不透明。",
+          "optional": true
+        },
+        {
+          "name": "透明色",
+          "type": "整数型",
+          "description": "(#颜色)指定某颜色为完全透明(完全透明处不属于该窗口) 可空为不指定.",
+          "optional": true
+        },
+        {
+          "name": "鼠标穿透",
+          "type": "逻辑型",
+          "description": "设置鼠标穿透，默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.GetVideoList",
+      "commandIndex": 67,
+      "displayName": "取显示模式列表",
+      "summary": "取系统支持的显示模式列表(Win95/98/Me下无法取得刷新频率)。成功返回显示模式信息数组，失败返回空。",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "显示模式信息数组"
+    },
+    {
+      "commandId": "eapi.GetCurVideo",
+      "commandIndex": 68,
+      "displayName": "取当前显示模式",
+      "summary": "取系统当前的显示模式(Win95/98/Me下无法取得刷新频率)。",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "显示模式信息"
+    },
+    {
+      "commandId": "eapi.SetResolveRatio",
+      "commandIndex": 69,
+      "displayName": "设置屏幕分辨率",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "屏幕显示区域的宽度，单位为像素点。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "屏幕显示区域的高度，单位为像素点。",
+          "optional": false
+        },
+        {
+          "name": "位数",
+          "type": "整数型",
+          "description": "每像素的位数。",
+          "optional": true
+        },
+        {
+          "name": "刷新频率",
+          "type": "整数型",
+          "description": "屏幕的刷新频率。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.ChangeUnit",
+      "commandIndex": 70,
+      "displayName": "屏幕单位转换",
+      "summary": "",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "源单位值",
+          "type": "双精度小数型",
+          "description": "屏幕显示区域的宽度，单位为像素点。",
+          "optional": false
+        },
+        {
+          "name": "源单位",
+          "type": "整数型",
+          "description": "单位类型，为以下常量值之一：0、#接口常量.像素；1、#接口常量.英寸；2、#接口常量.毫米；3、#接口常量.厘米。",
+          "optional": true
+        },
+        {
+          "name": "目的单位",
+          "type": "整数型",
+          "description": "单位类型，为以下常量值之一：0、#接口常量.像素；1、#接口常量.英寸；2、#接口常量.毫米；3、#接口常量.厘米。",
+          "optional": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "eapi.GetPointRGB",
+      "commandIndex": 71,
+      "displayName": "取当前鼠标处颜色值",
+      "summary": "取当前鼠标所在位置的RGB值。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "R",
+          "type": "整数型",
+          "description": "要取得的R值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "G",
+          "type": "整数型",
+          "description": "要取得的G值",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "B",
+          "type": "整数型",
+          "description": "要取得的B值",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.SetCapture",
+      "commandIndex": 72,
+      "displayName": "捕获鼠标",
+      "summary": "将鼠标捕获设置到指定的窗口。在鼠标按钮按下的时候，这个窗口会为当前应用程序或整个系统接收所有鼠标输入。返回值为之前拥有鼠标捕获的窗口的句柄，如没有这样的窗口则返回空。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要接收所有鼠标输入的窗口的句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.ReleaseCapture",
+      "commandIndex": 73,
+      "displayName": "释放鼠标",
+      "summary": "为当前的应用程序释放鼠标捕获。成功返回真、失败返回假。",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.GetScreenBitma",
+      "commandIndex": 74,
+      "displayName": "截取屏幕区域",
+      "summary": "将选定的屏幕区域拷贝到位图文件、剪贴板或字节集中。如拷贝到位图文件或剪贴板，则成功返回真；失败返回假。如拷贝到字节集，则成功返回位图字节集；失败返回空。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "屏幕区域",
+          "type": "矩形数据",
+          "description": "要截取的屏幕区域，为空则截取整个屏幕。",
+          "optional": true
+        },
+        {
+          "name": "截取到",
+          "type": "整数型",
+          "description": "要截取屏幕区域到何处，可以为以下常量值之一：0、#接口常量.到文件； 1、#接口常量.到剪贴板； 2、#接口常量.到字节集。",
+          "optional": true
+        },
+        {
+          "name": "屏幕区域",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "通用型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetAllWindowsList",
+      "commandIndex": 75,
+      "displayName": "取所有窗口列表",
+      "summary": "取当前打开的所有窗口列表。成功返回窗口句柄数组，失败返回空。",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "整数型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetWindowTextW",
+      "commandIndex": 76,
+      "displayName": "取窗口标题",
+      "summary": "取指定窗口的标题。成功返回窗口标题，失败返回空。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要接收所有鼠标输入的窗口的句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.GetClassNameW",
+      "commandIndex": 77,
+      "displayName": "取窗口类名",
+      "summary": "取指定窗口的类名。成功返回窗口类名，失败返回空。",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要接收所有鼠标输入的窗口的句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.GetHwndFromPoint",
+      "commandIndex": 78,
+      "displayName": "取鼠标所在窗口句柄",
+      "summary": "取鼠标所在窗口句柄。",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.NetAddConnection",
+      "commandIndex": 79,
+      "displayName": "映射网络驱动器",
+      "summary": "将指定的网络资源映射到本地驱动器。成功返回真；失败返回假。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "网络资源路径",
+          "type": "文本型",
+          "description": "要映射到本地的网络资源路径。",
+          "optional": false
+        },
+        {
+          "name": "驱动器",
+          "type": "文本型",
+          "description": "映射到本地的驱动器名。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.NetSendMessage",
+      "commandIndex": 80,
+      "displayName": "发送局域网消息",
+      "summary": "发送消息到指定的机器（即Windows信使服务，只有启动了Messenger服务的机器才能收到该命令发送的消息）。成功返回真；失败返回假。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "发送目标",
+          "type": "文本型",
+          "description": "将要接收消息的目标机器，可以为机器名、IP地址、工作组名（具体由目标类型决定）",
+          "optional": true
+        },
+        {
+          "name": "消息",
+          "type": "文本型",
+          "description": "将要发送的消息文本",
+          "optional": false
+        },
+        {
+          "name": "保留参数",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.GetShareResourceList",
+      "commandIndex": 81,
+      "displayName": "取网络共享资源列表",
+      "summary": "取局域网中指定计算机的共享资源列表。成功返回列表数组；失败返回空。",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "计算机",
+          "type": "文本型",
+          "description": "计算机名称，为空则取所有计算机的共享资源。",
+          "optional": true
+        },
+        {
+          "name": "共享资源类型",
+          "type": "整数型",
+          "description": "共享资源类型，可以为以下常量值之一：0、#接口常量.所有共享资源；1、#接口常量.共享目录或文件；2、#接口常量.共享打印机。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型数组",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.CancelNetConnection",
+      "commandIndex": 82,
+      "displayName": "取消网络驱动器映射",
+      "summary": "取消指定的网络驱动器映射。成功返回真；",
+      "category": "网络通信",
+      "params": [
+        {
+          "name": "驱动器",
+          "type": "文本型",
+          "description": "映射到本地的驱动器名。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.CancelAutoRun",
+      "commandIndex": 83,
+      "displayName": "取消自动运行",
+      "summary": "取消程序的自动运行",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "程序名",
+          "type": "文本型",
+          "description": "设置自动运行时的程序名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.sprintf",
+      "commandIndex": 84,
+      "displayName": "格式化字符串",
+      "summary": "按 3.1 版格式化文本语法返回 Unicode 文本。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "格式",
+          "type": "文本型",
+          "description": "支持 %s、%c、%d、%f、%o、%x、%X、%% 及字段宽度、精度。",
+          "optional": false
+        },
+        {
+          "name": "参数",
+          "type": "通用型",
+          "description": "按格式中出现的顺序提供数据。",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "文本型",
+      "aliases": [
+        "格式化文本"
+      ]
+    },
+    {
+      "commandId": "eapi.GetPrinterList",
+      "commandIndex": 85,
+      "displayName": "取打印机列表",
+      "summary": "枚举系统打印机列表。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "eapi.GetDefaultPrinterW",
+      "commandIndex": 86,
+      "displayName": "取默认打印机",
+      "summary": "取系统默认打印机。成功返回默认打印机名称，失败返回空。",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.SetDefaultPrinterW",
+      "commandIndex": 87,
+      "displayName": "设置默认打印机",
+      "summary": "设置系统的默认打印机。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "打印机名称",
+          "type": "文本型",
+          "description": "要设置为默认打印机的名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.OpenPrintSetDlg",
+      "commandIndex": 88,
+      "displayName": "打开打印机对话框",
+      "summary": "打开打印机设置对话框。返回1：点击了确定按钮；2：点击了取消按钮。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "对话框类型",
+          "type": "整数型",
+          "description": "要打开的对话框类型。可以为以下两个常量值之一：0、#接口常量.标准打印设置对话框；1.打印机MFC对话框，废弃，对于MFC静态编译会出现问题 2、#接口常量.打印属性对话框。默认值为0",
+          "optional": true
+        },
+        {
+          "name": "打印信息",
+          "type": "打印信息",
+          "description": "待取得的硬盘信息",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "eapi.GetMoniterDPI",
+      "commandIndex": 89,
+      "displayName": "取屏幕DPI",
+      "summary": "返回指定窗口句柄所处显示器的当前DPI(缩放比例). hWnd: 提供所欲检查窗口句柄,为NULL表示使用桌面窗口(主显示器).",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "欲取所在窗口的软件窗口句柄，为空则取主屏幕。",
+          "optional": true
+        }
+      ],
+      "returnType": "双精度小数型"
+    },
+    {
+      "commandId": "eapi.HideCursor",
+      "commandIndex": 90,
+      "displayName": "隐藏鼠标",
+      "summary": "隐藏鼠标光标.注意: 每显示一次,内部计数会加一,每隐藏一次,内部计数会减一,只有当内部计数值大于等于0时,鼠标光标才会被显示.",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.ShowCursor",
+      "commandIndex": 91,
+      "displayName": "显示鼠标",
+      "summary": "显示鼠标光标.注意: 每显示一次,内部计数会加一,每隐藏一次,内部计数会减一,只有当内部计数值大于等于0时,鼠标光标才会被显示.",
+      "category": "窗口操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.GetPictureFormat",
+      "commandIndex": 92,
+      "displayName": "取图片格式",
+      "summary": "获取指定图片格式，失败返回空",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": "图片路径或数据",
+          "type": "通用型",
+          "description": "可以选择图片路径，或者内存图片字节集。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "eapi.GetDiskNumber",
+      "commandIndex": 93,
+      "displayName": "取硬盘编号",
+      "summary": "获取硬盘的编号（出场带的）",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "文本型",
+      "interfaceOnly": true
+    },
+    {
+      "commandId": "eapi.MessageBeep",
+      "commandIndex": 94,
+      "displayName": "蜂鸣",
+      "summary": "通过计算机媒体设备或者喇叭发出一个声音。",
+      "category": "系统处理",
+      "params": [
+        {
+          "name": " 默认类型",
+          "type": "整数型",
+          "description": " 默认: 0,标准: 1,拒绝 :2,询问 3,感叹 48,特别 64",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.RoundedWindow",
+      "commandIndex": 95,
+      "displayName": "圆角化窗口",
+      "summary": " 圆角化置顶窗口",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "欲修改的窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "圆角宽度",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "圆角高度",
+          "type": "整数型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eapi.SetForegroundWindow",
+      "commandIndex": 96,
+      "displayName": "窗口置顶",
+      "summary": " 置顶置顶窗口",
+      "category": "窗口操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "欲修改的窗口句柄",
+          "optional": false
+        },
+        {
+          "name": "是否总在最前",
+          "type": "逻辑型",
+          "description": "默认为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eapi.UpPrivilegeValue",
+      "commandIndex": 97,
+      "displayName": "程序提权",
+      "summary": "提升本程序的权限",
+      "category": "系统处理",
+      "params": [],
+      "returnType": "逻辑型",
+      "interfaceOnly": true
+    }
+  ]
+}

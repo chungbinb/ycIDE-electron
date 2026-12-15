@@ -8,7 +8,7 @@ import { createHash } from 'crypto'
 import AdmZip from 'adm-zip'
 import { dirname, join, resolve, sep } from 'path'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
-import { getYcmdCommands, scanYcmdRegistry, invalidateYcmdRegistryCache, type YcmdResolvedCommand, type YcmdTargetPlatform } from './ycmd-registry'
+import { getYcmdCommands, scanYcmdRegistry, invalidateYcmdRegistryCache, manifestSupportsTargetPlatform, type YcmdResolvedCommand, type YcmdTargetPlatform } from './ycmd-registry'
 import { languageOfImplementation } from './compilers/compilerService'
 import {
   STORE_PLATFORM_ORDER,
@@ -40,6 +40,8 @@ export interface LibraryParam {
 }
 
 export interface LibraryCommand {
+  interfaceOnly?: boolean
+  aliases?: string[]
   name: string
   englishName: string
   description: string
@@ -63,6 +65,9 @@ export interface LibraryDataType {
   englishName: string
   description: string
   isWindowUnit: boolean
+  isEnum?: boolean
+  nativeType?: string
+  members?: Array<{ name: string; type: string; description: string; value?: string }>
 }
 
 export interface LibraryConstant {
@@ -75,6 +80,8 @@ export interface LibraryConstant {
 
 export interface LibraryWindowUnitProperty {
   name: string
+  /** WCM_SETPROP 使用的原始索引，不受公共属性合并影响。 */
+  messageIndex?: number
   englishName: string
   description: string
   type: number
@@ -100,6 +107,8 @@ export interface LibraryWindowUnitEvent {
 }
 
 export interface LibraryWindowUnit {
+  /** 通过名称和直接回调使用，不创建 Win32 窗口。 */
+  nonVisual?: boolean
   runtimeType?: EuiControlType
   controlAdapters?: WindowControlAdapter[]
   supportedTargets?: string[]
@@ -120,12 +129,12 @@ export interface LibraryWindowUnit {
   libraryName: string
   /** 是否来自核心支持库（krnln）；工具箱第一层「核心组件 / 第三方组件」的判定依据 */
   isCore: boolean
-  /** 组件箱分类·第二层「型」（Win32控件 / GDI控件 / WebView2控件 / 功能组件…），设计器工具箱分组显示 */
+  /** 组件箱分类·第二层「型」（系统原生控件 / GDI控件 / WebView2控件 / 功能组件…），设计器工具箱分组显示 */
   toolboxCategory: string
 }
 
-/** 工具箱第二层「型」缺省值：有窗口类名的可视控件默认归 Win32控件 */
-export const DEFAULT_TOOLBOX_CATEGORY = 'Win32控件'
+/** 工具箱第二层「型」缺省值：有窗口类名的可视控件默认归系统原生控件 */
+export const DEFAULT_TOOLBOX_CATEGORY = '系统原生控件'
 /** GDI 自绘控件分类 */
 const TOOLBOX_CATEGORY_GDI = 'GDI控件'
 /** 非可视功能组件分类（无窗口类名，如时钟 / 通用对话框 / 菜单 / 字体等） */
@@ -134,7 +143,8 @@ const TOOLBOX_CATEGORY_FUNCTIONAL = '功能组件'
 const CORE_GDI_UNIT_ENGLISH_NAMES = new Set(['DrawPanel', 'ShapeBox'])
 /** 旧分类值 → 新「型」名的归一化映射（兼容早期 manifest 声明） */
 const TOOLBOX_CATEGORY_ALIASES: Record<string, string> = {
-  '通用Win32': 'Win32控件',
+  '通用Win32': '系统原生控件',
+  'Win32控件': '系统原生控件',
   'WebView2': 'WebView2控件',
 }
 
@@ -147,7 +157,7 @@ function normalizeToolboxCategory(value: unknown): string {
 
 /**
  * 定稿窗口组件的工具箱「型」（第二层分类）。
- * 优先级：单元显式声明 > 无窗口类名判「功能组件」 > 核心库 GDI 名单判「GDI控件」 > 缺省「Win32控件」。
+ * 优先级：单元显式声明 > 无窗口类名判「功能组件」 > 核心库 GDI 名单判「GDI控件」 > 缺省「系统原生控件」。
  * 第三方支持库通过在 windowUnits[].toolboxCategory 显式声明自己的型（如「WebView2控件」）即可自动归入对应子分类。
  */
 function resolveToolboxCategory(params: {
@@ -185,6 +195,7 @@ export interface LibraryInfo {
 
 export interface LibraryItem {
   name: string
+  interfaceOnly?: boolean
   filePath: string
   loaded: boolean
   isCore: boolean
@@ -607,7 +618,7 @@ class LibraryManager {
   }
 
   private getSavedLoadedNames(): string[] | null {
-    // 返回 null = 无有效配置，按默认（全部加载）处理；返回 [] = 用户确实全部卸载。
+    // 返回 null = 无有效配置，遵循清单的默认设置；返回 [] = 用户确实全部卸载。
     // 二者绝不能混淆：文件缺失/损坏/字段非数组一律 null，否则损坏的配置会静默卸载全部支持库、
     // 所有项目命令报"未知命令"，且无任何指向配置文件的提示。
     const cfgPath = this.getConfigPath()
@@ -618,12 +629,13 @@ class LibraryManager {
       return data.loadedLibs.filter((x): x is string => typeof x === 'string')
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      console.warn(`[libraryManager] 支持库加载状态文件损坏，已按默认全部加载：${cfgPath}（${message}）`)
+      console.warn(`[libraryManager] 支持库加载状态文件损坏，已按默认设置加载：${cfgPath}（${message}）`)
       return null
     }
   }
 
   private saveLoadedState(): void {
+    this.allCommandsCache.clear()
     try {
       const loadedLibs = this.libraries.filter(l => l.loaded).map(l => l.name)
       writeFileSync(this.getConfigPath(), JSON.stringify({ loadedLibs }, null, 2), 'utf-8')
@@ -644,7 +656,7 @@ class LibraryManager {
 
       for (const item of lib.manifests) {
         if (!item.valid || !item.manifest) continue
-        cmdCount++
+        cmdCount += item.manifest.commands?.filter(cmd => !('__section' in cmd) && !cmd.isHidden).length ?? 1
         const manifest = item.manifest as {
           library?: string
           libraryDisplayName?: string
@@ -715,6 +727,18 @@ class LibraryManager {
         englishName: typeof item.englishName === 'string' ? item.englishName.trim() : '',
         description: typeof item.description === 'string' ? item.description.trim() : '',
         isWindowUnit: item.isWindowUnit === true,
+        isEnum: item.isEnum === true,
+        nativeType: typeof item.nativeType === 'string' && /^[a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*$/.test(item.nativeType)
+          ? item.nativeType : undefined,
+        members: Array.isArray(item.members) ? item.members.flatMap(member => {
+          if (!member || typeof member.name !== 'string' || !member.name.trim()) return []
+          return [{
+            name: member.name.trim(),
+            type: typeof member.type === 'string' ? member.type : '',
+            description: typeof member.description === 'string' ? member.description : '',
+            value: typeof member.value === 'string' ? member.value : undefined,
+          }]
+        }) : undefined,
       }))
       .filter(item => item.name.length > 0)
   }
@@ -755,6 +779,8 @@ class LibraryManager {
         description: typeof item.description === 'string' ? item.description.trim() : '',
         type: typeof item.type === 'number' ? item.type : 0,
         typeName: typeof item.typeName === 'string' ? item.typeName.trim() : '文本型',
+        ...(typeof item.messageIndex === 'number' && Number.isSafeInteger(item.messageIndex) && item.messageIndex >= 0
+          ? { messageIndex: item.messageIndex } : {}),
         isReadOnly: item.isReadOnly === true,
         pickOptions: Array.isArray(item.pickOptions)
           ? item.pickOptions.filter((entry): entry is string => typeof entry === 'string')
@@ -813,6 +839,7 @@ class LibraryManager {
           supportedTargets,
           previewType: typeof item.previewType === 'string' ? item.previewType : undefined,
           runtimeType,
+          nonVisual: item.nonVisual === true,
           topLevel: item.topLevel === true,
           previewTheme: parseWindowUiPreviewTheme(item.previewTheme),
           name: typeof item.name === 'string' ? item.name.trim() : '',
@@ -823,7 +850,7 @@ class LibraryManager {
           iconFileName: typeof item.iconFileName === 'string'
             ? item.iconFileName.trim()
             : (typeof item.icon === 'string' ? item.icon.trim() : ''),
-          properties: Array.isArray(item.uiProviders) && !item.uiProviders.includes('ycide.krnln.win32')
+          properties: item.nonVisual === true || (Array.isArray(item.uiProviders) && !item.uiProviders.includes('ycide.krnln.win32'))
             ? this.parseWindowUnitProperties(item.properties)
             : mergeWithFixedCommonProperties(this.parseWindowUnitProperties(item.properties)),
           events: this.parseWindowUnitEvents(item.events),
@@ -1217,14 +1244,17 @@ class LibraryManager {
       for (const lib of result.libraries) {
         if (source === 'installed' && this.isCore(lib.name)) continue
         if (this.disabledLibraries.has(lib.name)) continue
+        const interfaceOnly = lib.manifests.every(item => item.manifest?.interfaceOnly === true)
+        const loadByDefault = !interfaceOnly && lib.manifests.some(item => item.manifest?.loadByDefault !== false)
         libraryMap.set(lib.name, {
           name: lib.name,
+          interfaceOnly,
           filePath: lib.folderPath,
           loaded: this.isCore(lib.name)
             ? true
             : (savedSet
                 ? savedSet.has(lib.name)
-                : (previousLoaded.get(lib.name) ?? true)),
+                : (previousLoaded.get(lib.name) ?? loadByDefault)),
           isCore: this.isCore(lib.name),
           source,
           libName: metaMap.get(lib.name)?.libName || lib.name,
@@ -1341,7 +1371,7 @@ class LibraryManager {
     const registry = scanYcmdRegistry(dirname(lib.filePath))
     const scanned = registry.libraries.find(item => item.name === lib.name)
     if (!scanned) return false
-    return scanned.manifests.some(item => item.valid && !!item.manifest?.implementations?.[platform]?.entry)
+    return scanned.manifests.some(item => item.valid && item.manifest && manifestSupportsTargetPlatform(item.manifest, platform))
   }
 
   private getLoadedLibrariesForTarget(targetPlatform?: string): LibraryItem[] {
@@ -1374,7 +1404,7 @@ class LibraryManager {
           const implementations = item.manifest.implementations
           if (!implementations || typeof implementations !== 'object') continue
           for (const platform of STORE_PLATFORM_ORDER) {
-            if (implementations[platform]?.entry) {
+            if (manifestSupportsTargetPlatform(item.manifest, platform)) {
               platforms.add(platform)
             }
           }
@@ -1460,7 +1490,15 @@ class LibraryManager {
 
     const deduped = new Map<string, LibraryCommand>()
     for (const command of commands) {
-      if (!deduped.has(command.name)) deduped.set(command.name, command)
+      if (command.isHidden) continue
+      const key = command.isMember ? command.ownerTypeName + '.' + command.name : command.name
+      const previous = deduped.get(key)
+      if (!previous || (previous.interfaceOnly && !command.interfaceOnly)
+          || (previous.libraryFileName === 'eapi' && command.libraryFileName === 'krnln' && ['取图片宽度', '取图片高度'].includes(key))) deduped.set(key, command)
+      for (const alias of command.aliases || []) {
+        const aliasKey = command.isMember ? command.ownerTypeName + '.' + alias : alias
+        if (!deduped.has(aliasKey)) deduped.set(aliasKey, { ...command, name: alias })
+      }
     }
     const result = Array.from(deduped.values())
     this.allCommandsCache.set(cacheKey, result)
@@ -1478,8 +1516,8 @@ class LibraryManager {
     const item = this.libraries.find(lib => lib.name === name || lib.libName === name)
     const libraryId = item?.name || name
     const commands = (item ? getYcmdCommands(dirname(item.filePath)) : [])
+      .filter(cmd => cmd.libraryFileName === libraryId)
       .map(cmd => this.mapYcmdCommand(cmd))
-      .filter(cmd => cmd.libraryFileName === libraryId || cmd.libraryName === name || cmd.libraryName === libraryId)
     const metadata = this.getLibraryMetadata(libraryId)
 
     if (commands.length === 0 && !metadata) return null
@@ -1508,6 +1546,7 @@ class LibraryManager {
 
   getAllWindowUnits(targetPlatform?: string): LibraryWindowUnit[] {
     return this.getLoadedLibrariesForTarget(targetPlatform)
+      .filter(lib => !lib.interfaceOnly)
       .flatMap(lib => this.getLibraryMetadata(lib.name)?.windowUnits || [])
   }
 
@@ -1521,6 +1560,7 @@ class LibraryManager {
     if (this.libraries.length === 0) this.scan()
     const result: Array<{ library: string; languages: string[] }> = []
     for (const lib of this.getLoadedLibrariesForTarget(platform)) {
+      if (lib.interfaceOnly) continue
       const registry = scanYcmdRegistry(dirname(lib.filePath))
       const scanned = registry.libraries.find(item => item.name === lib.name)
       if (!scanned) continue
@@ -1546,6 +1586,7 @@ class LibraryManager {
     const seen = new Set<string>()
 
     for (const lib of this.getLoadedLibrariesForTarget(platform)) {
+      if (lib.interfaceOnly) continue
       const registry = scanYcmdRegistry(dirname(lib.filePath))
       const scanned = registry.libraries.find(item => item.name === lib.name)
       if (!scanned) continue

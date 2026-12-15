@@ -1,0 +1,481 @@
+{
+  "contractVersion": "1.0",
+  "library": "btdownload",
+  "libraryDisplayName": "BT下载支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "btdownload.con",
+      "commandIndex": 0,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.des",
+      "commandIndex": 1,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.AddNewTask",
+      "commandIndex": 2,
+      "displayName": "增加新任务",
+      "summary": "增加一个下载任务。注：本函数返回真并不是已经真正开始下载了，要通过“其它日志”中的“下载已全部停止”的参数三来判断。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "任务信息",
+          "type": "任务信息",
+          "description": "本参数表示下载任务的相关信息。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.PauseTask",
+      "commandIndex": 3,
+      "displayName": "暂停本任务",
+      "summary": "暂停一个正在下载的任务，可以用“继续本任务”方法使本任务继续运行。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.ContinueTask",
+      "commandIndex": 4,
+      "displayName": "继续本任务",
+      "summary": "继续下载一个暂停的任务。如果发现下载的文件丢失或数据有误，可在“重新检查完整性”后指定新的任务内容。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "任务内容",
+          "type": "字节集",
+          "description": "如果提供本参数，则更新当前任务内容。如果被省略，保持当前任务内容不变。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.StopTask",
+      "commandIndex": 5,
+      "displayName": "停止本任务",
+      "summary": "停止一个运行中的任务。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.AddConnect",
+      "commandIndex": 6,
+      "displayName": "增加连接",
+      "summary": "增加一个连接。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "地址",
+          "type": "文本型",
+          "description": "本参数表示要连接的IP地址，如果本参数为空则自动选择。",
+          "optional": true
+        },
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "本参数表示端口号。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.DelConnect",
+      "commandIndex": 7,
+      "displayName": "减少连接",
+      "summary": "减少一个连接。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.GetDownloadRate",
+      "commandIndex": 8,
+      "displayName": "取下载速度",
+      "summary": "获得下载速度，本命令获得的速度为即时速度。如，每间隔1秒调用一次本命令，那么获得的值表示1秒内收到的数据，间隔2秒则表示2秒内收到的数据。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "btdownload.GetUploadRate",
+      "commandIndex": 9,
+      "displayName": "取上传速度",
+      "summary": "获得上传速度，本命令获得的速度为即时速度。如，每间隔1秒调用一次本命令，那么获得的值表示1秒内发送的数据，间隔2秒则表示2秒内发送的数据。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "btdownload.StopTask_10",
+      "commandIndex": 10,
+      "displayName": "info构造函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "发布文件信息",
+      "ownerTypeName": "发布文件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.StopTask_11",
+      "commandIndex": 11,
+      "displayName": "intfo拷贝构造函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "发布文件信息",
+      "ownerTypeName": "发布文件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.StopTask_12",
+      "commandIndex": 12,
+      "displayName": "info析构函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "发布文件信息",
+      "ownerTypeName": "发布文件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.AnalyseTorrentFile",
+      "commandIndex": 13,
+      "displayName": "分析发布文件",
+      "summary": "分析发布文件(Torrent文件)，取到其中的信息。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "发布文件名",
+          "type": "文本型",
+          "description": "本参数表示指定发布文件名(Torrent)。",
+          "optional": false
+        }
+      ],
+      "returnType": "发布文件信息"
+    },
+    {
+      "commandId": "btdownload.MakeTorrentFile",
+      "commandIndex": 14,
+      "displayName": "制做发布文件",
+      "summary": "制做发布文件(Torrent文件)。返回0表示成功，-1表示参数错误，-2表示编码出错，-3表示写文件失败, -4表示计算SHA1值失败。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "文件类型",
+          "type": "整数型",
+          "description": "本参数表示要发布文件的类型，1表示目录，2表示文件。",
+          "optional": true,
+          "defaultValue": "2"
+        },
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "本参数表示目录名或文件名。",
+          "optional": false
+        },
+        {
+          "name": "服务器地址",
+          "type": "文本型",
+          "description": "本参数表示Tracker服务器的地址。多个服务器之间用“;”分隔。",
+          "optional": false
+        },
+        {
+          "name": "发布路径",
+          "type": "文本型",
+          "description": "本参数表示生成的发布文件的路径。",
+          "optional": false
+        },
+        {
+          "name": "块大小",
+          "type": "整数型",
+          "description": "本参数表示每一块的大小。值可以为“块大小”数据类型中的常量值。",
+          "optional": false
+        },
+        {
+          "name": "注释",
+          "type": "文本型",
+          "description": "本参数表示关于此发布文件的注释。",
+          "optional": true
+        },
+        {
+          "name": "创建者",
+          "type": "文本型",
+          "description": "如果被省略，默认为“ebit”。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "btdownload.StopTask_15",
+      "commandIndex": 15,
+      "displayName": "task构造函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "任务信息",
+      "ownerTypeName": "任务信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.StopTask_16",
+      "commandIndex": 16,
+      "displayName": "task拷贝构造函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "任务信息",
+      "ownerTypeName": "任务信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.StopTask_17",
+      "commandIndex": 17,
+      "displayName": "task析构函数",
+      "summary": "停止一个运行中的任务。",
+      "category": "任务信息",
+      "ownerTypeName": "任务信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "btdownload.SetDownloadRate",
+      "commandIndex": 18,
+      "displayName": "限制下载速度",
+      "summary": "限制下载速度。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "下载速度",
+          "type": "整数型",
+          "description": "本参数表示要限制的速度，单位为字节数/每秒。如 1024/s,表示1k/s。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.SetUploadRate",
+      "commandIndex": 19,
+      "displayName": "限制上传速度",
+      "summary": "限制上传速度。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "上传速度",
+          "type": "整数型",
+          "description": "本参数表示要限制的速度，单位为字节数/每秒。如 1024/s,表示1k/s。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.DownloadSet",
+      "commandIndex": 20,
+      "displayName": "下载设置",
+      "summary": "进行一些基本的全局的参数设置。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "下载设置信息",
+          "type": "下载设置信息",
+          "description": "本参数表示下载的参数信息。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.GetTaskInfo",
+      "commandIndex": 21,
+      "displayName": "取任务内容",
+      "summary": "获得任务内容，在指定的时间(一般是停止任务之前)执行本命令来取得任务信息,在“增加新任务”方法的参数中传进去，可以避免每次都效验文件。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "任务内容",
+          "type": "字节集",
+          "description": "本参数表示要保存的任务内容。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.ReChcekWhole",
+      "commandIndex": 22,
+      "displayName": "重新检查完整性",
+      "summary": "重新检查下载后文件的完整性。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "发布文件名",
+          "type": "文本型",
+          "description": "本参数表示要检查的发布文件名(torrent)。",
+          "optional": false
+        },
+        {
+          "name": "本地文件路径",
+          "type": "文本型",
+          "description": "本参数表示被下载文件的本地保存路径。",
+          "optional": false
+        },
+        {
+          "name": "本地文件名",
+          "type": "文本型",
+          "description": "本参数表示被下载文件的本地文件名，如本参数为空则用发布文件中默认的文件名。",
+          "optional": true
+        },
+        {
+          "name": "百分比",
+          "type": "整数型",
+          "description": "本参数传回下载了百分之几。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "字节数",
+          "type": "长整数型",
+          "description": "本参数传回已写入硬盘的字节数。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "任务内容",
+          "type": "字节集",
+          "description": "本参数传回任务内容，可用作传入“增加新任务”方法的参数中，以避免效验文件。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "日志",
+          "type": "子程序指针",
+          "description": "本参数表示检查进度的日志回调函数，详见“其它日志”数据类型的“检查完整性中”成员。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.GetDownloadNumber",
+      "commandIndex": 23,
+      "displayName": "取下载号",
+      "summary": "取当前下载对象的下载号。主要用于各种日志的第一个参数。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "btdownload.IsStopTask",
+      "commandIndex": 24,
+      "displayName": "是否停止",
+      "summary": "返回当前任务是否收到停止消息，主要用在回调函数中，如果任务已收到停止消息，就要马上从回调函数中返回。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.TestProxyServer",
+      "commandIndex": 25,
+      "displayName": "测试代理服务器",
+      "summary": "测试代理服务器是否能成功连上。注：调用此方法要先调用“下载设置”命令设置代理服务器相关内容。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "地址",
+          "type": "文本型",
+          "description": "本参数表示要连接的IP地址，如www.dywt.com.cn。",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "本参数表示要连接的端口。",
+          "optional": true,
+          "defaultValue": "80"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.AddTreckerServer",
+      "commandIndex": 26,
+      "displayName": "添加服务器",
+      "summary": "手动添加服务器(Tracker)。注：有些BT的Tracker服务器有备用的，并不在发布文件中，所以要有此方法。",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "params": [
+        {
+          "name": "地址",
+          "type": "文本型",
+          "description": "本参数表示备用服务器(Tracker)的IP地址。",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "本参数表示要连接的端口。",
+          "optional": true,
+          "defaultValue": "6969"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "btdownload.copy",
+      "commandIndex": 27,
+      "displayName": "拷贝构造函数",
+      "summary": "",
+      "category": "BT下载",
+      "ownerTypeName": "BT下载",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

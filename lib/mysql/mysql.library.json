@@ -1,0 +1,110 @@
+{
+  "guid": "7F54B9CE8887428dBA9CEEB94CEF4C72",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对MySQL数据库的支持，在使用本支持库前请学习MySQL相关知识，如果出错可以通过“取错误文本()”查看出错信息。从易语言5.0开始本库有内部调整，请对照命令说明检查“断开Mysql”“释放记录集”相关代码，确认代码书法无误。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "字段信息类型",
+      "englishName": "field_info",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "类型",
+          "englishName": "type",
+          "description": "本结构的类型 #字段基本类型 或 #字段附加类型。为#字段基本类型时主键与索引将被忽略；为#字段附加类型时，除主键与索引外其它元素将被忽略。",
+          "type": "整数型"
+        },
+        {
+          "name": "字段名",
+          "englishName": "field_name",
+          "description": "如果为中文字段名请在字段名两边加“`”，如：`姓名`。",
+          "type": "文本型"
+        },
+        {
+          "name": "字段类型",
+          "englishName": "field_type",
+          "description": "详细类型说明，请参见本支持库定义的字段类型常量",
+          "type": "整数型"
+        },
+        {
+          "name": "列内容为空",
+          "englishName": "not_null",
+          "description": "如果为真则允许列内容为空，如果为假则列内容不能为空",
+          "type": "逻辑型"
+        },
+        {
+          "name": "列数据默认值",
+          "englishName": "field_default",
+          "description": "列内容的默认值，如果没有默认值为空字符串",
+          "type": "文本型"
+        },
+        {
+          "name": "自增量标记",
+          "englishName": "increment",
+          "description": "如果为真则当前字段具有自增量属性，即在插入新数据时该字段会在原有最大值的基础上自动增加1，设置次属性。详细介绍请参考MYSQL手册",
+          "type": "逻辑型"
+        },
+        {
+          "name": "附加类型信息",
+          "englishName": "type_append",
+          "description": "附加与字段的属性，其值为 #最大长度 #无符号 #以0填充 #二进制。可以把属性相加，如 #无符号 + #以0填充。属性具体含义请参见MYSQL手册",
+          "type": "整数型"
+        },
+        {
+          "name": "附加内容",
+          "englishName": "content_append",
+          "description": "如果附加类型信息具有 #最大长度 类型那么这个参数为最大长度，如果字段类型为 #枚举 或 #集合 那么这个参数为枚举或集合的取值范围，如果本结构类型为 #字段附加类型，并且为索引。那么本成员变量为索引名",
+          "type": "文本型"
+        },
+        {
+          "name": "主键",
+          "englishName": "primary_key",
+          "description": "设置为主键的字段名，如“fieldname”。为#附加类型时有效，每个表中只可以有一个主键，具体作用请参见MYSQL手册",
+          "type": "文本型"
+        },
+        {
+          "name": "索引",
+          "englishName": "index",
+          "description": "设置为索引的字段名可以有多个，通过“,”分割，如“fieldname1,fieldname2,fieldname3”。为#附加类型时有效，具体作用请参见MYSQL手册",
+          "type": "文本型"
+        }
+      ]
+    },
+    {
+      "name": "表更改信息类型",
+      "englishName": "table_alter",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "字段名",
+          "englishName": "field_name",
+          "description": "当修改类型为#修改字段时使用本成员作为旧字段名。当为#删除字段时本成员为准备删除的字段名",
+          "type": "文本型"
+        },
+        {
+          "name": "字段信息",
+          "englishName": "field_info",
+          "description": "当修改类型为#增加索引时本成员作为索引使用的字段。如果需要使用多个字段可以通过“,“分割。如”fieldname1,fieldname2,fieldname3“",
+          "type": "文本型"
+        },
+        {
+          "name": "索引名",
+          "englishName": "index",
+          "description": "当修改类型为#增加索引或#删除索引时本成员作为索引名使用",
+          "type": "文本型"
+        },
+        {
+          "name": "主键名",
+          "englishName": "primary",
+          "description": "当修改类型为#增加主键时本成员作为主键名使用",
+          "type": "文本型"
+        }
+      ]
+    }
+  ]
+}

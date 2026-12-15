@@ -1,0 +1,1137 @@
+{
+  "guid": "39A8BFA9AFF74dc9AC2C9ED581FB0510",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作MS PowerPoint 2000/XP/2003或以上版本,您的机器中必须装有PowerPoint2000或以上版本 ",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "PPT程序",
+      "englishName": "PPTApp",
+      "description": "本对象用来创建并操作PowerPoint程序",
+      "isWindowUnit": true
+    },
+    {
+      "name": "PPT文稿",
+      "englishName": "PPTPresentations",
+      "description": "本对象用来操作PowerPoint常用对象：Presentations、Presentation、Slides、Slide、Shapes、Shape",
+      "isWindowUnit": true
+    },
+    {
+      "name": "PPT播放",
+      "englishName": "PPTPlay",
+      "description": "本对象用来操作PowerPoint播放相关对象：SlideShowSettings、SlideShowView、SlideShowWindow",
+      "isWindowUnit": true
+    },
+    {
+      "name": "PPT格式",
+      "englishName": "PPTFileFormat",
+      "description": "PowerPoint文件的保存格式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "文稿格式",
+          "englishName": "SaveAsPresentation",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "PowerPoint7格式",
+          "englishName": "SaveAsPowerPoint7",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "PowerPoint4格式",
+          "englishName": "SaveAsPowerPoint4",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "PowerPoint3格式",
+          "englishName": "SaveAsPowerPoint3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "模板格式",
+          "englishName": "SaveAsTemplate",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "RTF格式",
+          "englishName": "SaveAsRTF",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "Show格式",
+          "englishName": "SaveAsShow",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "AddIn格式",
+          "englishName": "SaveAsAddIn",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "PowerPoint4远东格式",
+          "englishName": "SaveAsPowerPoint4FarEast",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "默认格式",
+          "englishName": "SaveAsDefault",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "HTML格式",
+          "englishName": "SaveAsHTML",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "HTMLv3格式",
+          "englishName": "SaveAsHTMLv3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "HTMLDual格式",
+          "englishName": "SaveAsHTMLDual",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "MetaFile格式",
+          "englishName": "SaveAsMetaFile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "Gif格式",
+          "englishName": "SaveAsGIF",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "JPEG格式",
+          "englishName": "SaveAsJPG",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "PNG格式",
+          "englishName": "SaveAsPNG",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "BMP格式",
+          "englishName": "SaveAsBMP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        }
+      ]
+    },
+    {
+      "name": "幻灯版式",
+      "englishName": "SlideLayout",
+      "description": "幻灯片的版式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "Mixed版式",
+          "englishName": "LayoutMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "Title版式",
+          "englishName": "LayoutTitle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "Text版式",
+          "englishName": "LayoutText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "TwoColumnText版式",
+          "englishName": "LayoutTwoColumnText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "Table版式",
+          "englishName": "LayoutTable",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "TextAndChart版式",
+          "englishName": "LayoutTextAndChart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "ChartAndText版式",
+          "englishName": "LayoutChartAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "OrgChart版式",
+          "englishName": "LayoutOrgchart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "Chart版式",
+          "englishName": "LayoutChart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "TextAndClipart版式",
+          "englishName": "LayoutTextAndClipart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "ClipartAndText版式",
+          "englishName": "LayoutClipartAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "TitleOnly版式",
+          "englishName": "LayoutTitleOnly",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "Blank版式",
+          "englishName": "LayoutBlank",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "TextAndObject版式",
+          "englishName": "LayoutTextAndObject",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "ObjectAndText版式",
+          "englishName": "LayoutObjectAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "LargeObject版式",
+          "englishName": "LayoutLargeObject",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "Object版式",
+          "englishName": "LayoutObject",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "TextAndMediaClip版式",
+          "englishName": "LayoutTextAndMediaClip",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "MediaClipAndText版式",
+          "englishName": "LayoutMediaClipAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "ObjectOverText版式",
+          "englishName": "LayoutObjectOverText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "TextOverObject版式",
+          "englishName": "LayoutTextOverObject",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "TextAndTwoObjects版式",
+          "englishName": "LayoutTextAndTwoObjects",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "TwoObjectsAndText版式",
+          "englishName": "LayoutTwoObjectsAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "TwoObjectsOverText版式",
+          "englishName": "LayoutTwoObjectsOverText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "FourObjects版式",
+          "englishName": "LayoutFourObjects",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "VerticalText版式",
+          "englishName": "LayoutVerticalText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "ClipArtAndVerticalText版式",
+          "englishName": "LayoutClipArtAndVerticalText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "VerticalTitleAndText版式",
+          "englishName": "LayoutVerticalTitleAndText",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "VerticalTitleAndTextOverChart版式",
+          "englishName": "LayoutVerticalTitleAndTextOverChart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001C"
+        }
+      ]
+    },
+    {
+      "name": "文本方向",
+      "englishName": "TextOrientation",
+      "description": "文本的方向",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "Mixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "水平",
+          "englishName": "Horizontal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "向上",
+          "englishName": "Upward",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "向下",
+          "englishName": "Downward",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "远东垂直",
+          "englishName": "VerticalFarEast",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "垂直",
+          "englishName": "Vertical",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "远东水平旋转",
+          "englishName": "HorizontalRotatedFarEast",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        }
+      ]
+    },
+    {
+      "name": "文本水平定位",
+      "englishName": "TextHorizontalAnchor",
+      "description": "文本的水平定位方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "居中",
+          "englishName": "AnchorCenter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "无",
+          "englishName": "AnchorNone",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "混合",
+          "englishName": "AnchorMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        }
+      ]
+    },
+    {
+      "name": "文本垂直定位",
+      "englishName": "TextVerticalAnchor",
+      "description": "文本的垂直定位方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "VerticalAnchorMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "顶部",
+          "englishName": "AnchorTop",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "顶部基线",
+          "englishName": "AnchorTopBaseline",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "中部",
+          "englishName": "AnchorMiddle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "底部",
+          "englishName": "AnchorBottom",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "底部基线",
+          "englishName": "AnchorBottomBaseline",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        }
+      ]
+    },
+    {
+      "name": "过渡样式",
+      "englishName": "GradientStyle",
+      "description": "颜色的过度样式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "GradientMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "水平",
+          "englishName": "GradientHorizontal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "垂直",
+          "englishName": "GradientVertical",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "斜上",
+          "englishName": "GradientDiagonalUp",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "斜下",
+          "englishName": "GradientDiagonalDown",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "角部辐射",
+          "englishName": "GradientFromCorner",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "从标题",
+          "englishName": "GradientFromTitle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "从中央",
+          "englishName": "GradientFromCenter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        }
+      ]
+    },
+    {
+      "name": "视图类型",
+      "englishName": "ViewType",
+      "description": "PPT程序界面的视图类型",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "幻灯片浏览",
+          "englishName": "ViewSlide",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "幻灯片大纲",
+          "englishName": "ViewSlideMaster",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "备注页",
+          "englishName": "ViewNotesPage",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "分发大纲",
+          "englishName": "ViewHandoutMaster",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "备注大纲",
+          "englishName": "ViewNotesMaster",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "大纲视图",
+          "englishName": "ViewOutline",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "幻灯片排列",
+          "englishName": "ViewSlideSorter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "标题大纲",
+          "englishName": "ViewTitleMaster",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "正常视图",
+          "englishName": "ViewNormal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        }
+      ]
+    },
+    {
+      "name": "PPT对齐方式",
+      "englishName": "Alignment",
+      "description": "文字对齐方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AlignmentMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "居左",
+          "englishName": "AlignmentLeft",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "居中",
+          "englishName": "AlignmentCenter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "居右",
+          "englishName": "AlignmentRight",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "自适应",
+          "englishName": "AlignmentJustify",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "分散",
+          "englishName": "AlignmentDistribute",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        }
+      ]
+    },
+    {
+      "name": "基准线对齐",
+      "englishName": "BaseLineAlignment",
+      "description": "文字的基准线对齐方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合对齐",
+          "englishName": "BaselineAlignMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "基准对齐",
+          "englishName": "BaselineAlignBaseline",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "居顶",
+          "englishName": "BaselineAlignTop",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "居中",
+          "englishName": "BaselineAlignCenter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "远东50度",
+          "englishName": "BaselineAlignFarEast50",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        }
+      ]
+    },
+    {
+      "name": "打印方向",
+      "englishName": "PrintOrientation",
+      "description": "打印方向",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "OrientationMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "水平",
+          "englishName": "OrientationHorizontal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "垂直",
+          "englishName": "OrientationVertical",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "音效",
+      "englishName": "SoundEffectType",
+      "description": "音效类型",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "SoundEffectMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "无声音",
+          "englishName": "SoundNone",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "停止前一声音",
+          "englishName": "SoundStopPrevious",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "外部声音文件",
+          "englishName": "SoundFile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "动画高级模式",
+      "englishName": "AdvanceMode",
+      "description": "动画高级模式。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AdvanceModeMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "单击",
+          "englishName": "AdvanceOnClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "时间间隔",
+          "englishName": "AdvanceOnTime",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "播放后效果",
+      "englishName": "AfterEffect",
+      "description": "动画播放后效果。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AfterEffectMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "不变暗",
+          "englishName": "AfterEffectNothing",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "隐藏",
+          "englishName": "AfterEffectHide",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "目的颜色",
+          "englishName": "AfterEffectDim",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "单击后隐藏",
+          "englishName": "AfterEffectHideOnClick",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "动画方式",
+      "englishName": "AnimateBy",
+      "description": "动画播放方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AnimateChartMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "按系列",
+          "englishName": "AnimateBySeries",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "按分类",
+          "englishName": "AnimateByCatagory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "按系列元素",
+          "englishName": "AnimateBySeriesElements",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "按分类元素",
+          "englishName": "AnimateByCategoryElements",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        }
+      ]
+    },
+    {
+      "name": "文字动画级别",
+      "englishName": "TextLevelEffect",
+      "description": "文字动画级别。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AnimateLevelMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "无级别",
+          "englishName": "AnimateLevelNone",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "第一级",
+          "englishName": "AnimateByFirstLevel",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "第二级",
+          "englishName": "AnimateBySecondLevel",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "第三级",
+          "englishName": "AnimateByThirdLevel",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "第四级",
+          "englishName": "AnimateByFourthLevel",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "第五级",
+          "englishName": "AnimateByFifthLevel",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "所有级别",
+          "englishName": "AnimateByAllLevels",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        }
+      ]
+    },
+    {
+      "name": "文字组效果",
+      "englishName": "TextUnitEffect",
+      "description": "文字组效果",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "混合",
+          "englishName": "AnimateUnitMixed",
+          "description": "",
+          "type": "整数型",
+          "value": "0xFFFFFFFE"
+        },
+        {
+          "name": "逐段",
+          "englishName": "AnimateByParagraph",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "逐字",
+          "englishName": "AnimateByWord",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "逐字符",
+          "englishName": "AnimateByCharacter",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "放映方式",
+      "englishName": "PlayMode",
+      "description": "幻灯片的放映方式",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "人工",
+          "englishName": "SlideShowManualAdvance",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "幻灯片时间",
+          "englishName": "SlideShowUseSlideTimings",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "排练时间",
+          "englishName": "SlideShowRehearseNewTimings",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "放映类型",
+      "englishName": "ShowType",
+      "description": "幻灯片的放映类型",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "演讲者放映",
+          "englishName": "ShowTypeSpeaker",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "自行浏览",
+          "englishName": "ShowTypeWindow",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "展览",
+          "englishName": "ShowTypeKiosk",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "指针类型",
+      "englishName": "PointerType",
+      "description": "幻灯片放映时的指针类型",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "无指针",
+          "englishName": "SlideShowPointerNone",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "箭头",
+          "englishName": "SlideShowPointerArrow",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "画笔",
+          "englishName": "SlideShowPointerPen",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "隐藏",
+          "englishName": "SlideShowPointerAlwaysHidden",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "自动箭头",
+          "englishName": "PointerAutoArrow",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        }
+      ]
+    }
+  ]
+}

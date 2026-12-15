@@ -1,0 +1,690 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "气球提示框",
+      "englishName": "Q_tip",
+      "description": "支持HTML的超强提示控件，提示窗口形似气球，提示内容可包含图标、图片、各种字体以及超链接，支持多种效果的背景色渐变。\r\n    可用以下两种方法之一使用本控件：\r\n        1、在程序初始化时调用“关联组件()”方法，将需要自动弹出提示信息的组件（比如按钮等）关联到提示框控件；\r\n        2、在需要手工弹出提示信息时，调用“弹出提示框()”方法。\r\n    一个程序中的多个窗口可共用一个“气球提示框”控件（节省系统资源，提示框风格统一），同一个窗口中也可同时使用多个“气球提示框”控件（可同时拥有不同风格的提示框）。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景_",
+          "englishName": "BackGround_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色一",
+          "englishName": "BackColor1",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色二",
+          "englishName": "BackColor2",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色三",
+          "englishName": "BackColor3",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景效果",
+          "englishName": "BgEffect",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "填充背景色",
+            "水平渐变",
+            "垂直渐变",
+            "双向水平渐变",
+            "双向垂直渐变",
+            "三色水平渐变",
+            "三色垂直渐变",
+            "杂乱",
+            "特殊阴影",
+            "水平阴影",
+            "垂直阴影",
+            "水平振荡",
+            "垂直振荡",
+            "轻微振荡",
+            "剧烈振荡",
+            "金属"
+          ]
+        },
+        {
+          "name": "粒度值",
+          "englishName": "Granularity",
+          "description": "此值最好介于5到20之间",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "手柄方位",
+          "englishName": "Direction",
+          "description": "指定手柄出现在提示框的哪个方位",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "上左",
+            "上中",
+            "上右",
+            "左上",
+            "左中",
+            "左下",
+            "右上",
+            "右中",
+            "右下",
+            "下左",
+            "下中",
+            "下右"
+          ]
+        },
+        {
+          "name": "透明度",
+          "englishName": "Transparency",
+          "description": "为0-100之间的数值，0表示不透明，100表示完全透明。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图标图片组",
+          "englishName": "IconImageList",
+          "description": "为“关联组件()”方法的第三个参数“图标索引”提供图片组数据。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片图片组",
+          "englishName": "PicImageList",
+          "description": "为在气球提示框中显示图片提供图片组数据，可以使用“<image index=n>”语法显示图片组中指定索引处的图片（其中n为整数，n>=0）。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "层叠样式表",
+          "englishName": "CSS",
+          "description": "指定提示文本HTML中使用的CSS(层叠样式表)。",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行为_",
+          "englishName": "Behaviour_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可多次显示",
+          "englishName": "AllowMutipleShow",
+          "description": "当鼠标指针在信息提示框所关联的组件客户区域（或热点区域）移动时，是否允许多次显示提示框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "跟随鼠标",
+          "englishName": "MouseTracking",
+          "description": "当鼠标指针在信息提示框所关联的组件客户区域（或热点区域）移动时，是否允许提示框随鼠标移动。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标离开时隐藏",
+          "englishName": "HideWhenMouseLeave",
+          "description": "当鼠标指针离开信息提示框所关联的组件客户区域（或热点区域）时，是否隐藏已显示的提示框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标悬停时隐藏",
+          "englishName": "HideWhenMouseHover",
+          "description": "当鼠标指针悬停于提示框上方时，是否隐藏提示框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止自动隐藏",
+          "englishName": "DisableAutoShow",
+          "description": "在提示框已显示且鼠标不动的情况下，如果本属性为“真”，提示框不会自动消失；否则提示框会在一段时间后（由属性“自动停留时间”指定）自动消失。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "尺寸_",
+          "englishName": "Sizes_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "圆角横向尺寸",
+          "englishName": "RoundCX",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "圆角纵向尺寸",
+          "englishName": "RoundCY",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "水平边距",
+          "englishName": "MarginCX",
+          "description": "提示内容与提示框边框的水平间距，单位为象素。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "垂直边距",
+          "englishName": "MarginCY",
+          "description": "提示内容与提示框边框的垂直间距，单位为象素。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "手柄宽度",
+          "englishName": "AnchorCX",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "手柄高度",
+          "englishName": "AnchorCX",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "手柄边距",
+          "englishName": "AnchorMargin",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "延时_",
+          "englishName": "TimeDelay_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示前延时",
+          "englishName": "BeforeShowDelay",
+          "description": "提示框显示前，鼠标指针静止在“与信息提示框所关联的组件客户区域（或热点区域）”所需的时间，单位为毫秒",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动停留时间",
+          "englishName": "AutoStayDelay",
+          "description": "在提示框已显示且鼠标指针静止的情况下，直至提示框自动消失所持续的时间，单位为毫秒。仅当“禁止自动隐藏”属性为“假”时有效。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "淡入时间",
+          "englishName": "FadeInDelay",
+          "description": "单位为毫秒",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "淡出时间",
+          "englishName": "FadeOutDelay",
+          "description": "单位为毫秒",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边线_",
+          "englishName": "BorderLine_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边线颜色",
+          "englishName": "BorderLineColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "水平边线宽度",
+          "englishName": "HBorderLineWidth",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "垂直边线宽度",
+          "englishName": "VBorderLineWidth",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影_",
+          "englishName": "Shadow_",
+          "description": "",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影是否渐变",
+          "englishName": "ShadowIsGradient",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影灰度",
+          "englishName": "ShadowDarkenPercent",
+          "description": "为0-100之间的数值，0表示没有灰度，100表示灰度最深。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影水平偏移量",
+          "englishName": "ShadowOffsetX",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影垂直偏移量",
+          "englishName": "ShadowOffsetY",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影水平深度",
+          "englishName": "ShadowDepthX",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阴影垂直深度",
+          "englishName": "ShadowDepthY",
+          "description": "单位为象素",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "自定义超链接被单击",
+          "description": "当用户单击了“<a event=\"标识文本\">显示文本</a>”超链接（详见“关联组件()”方法），将产生本事件。在本事件的处理子程序，需区分不同的“标识文本”参数，以做不同的处理。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "标识文本",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "提示框即将弹出",
+          "description": "返回“假”或设置“提示文本”参数为空，可以阻止提示框显示。",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "窗口组件句柄",
+              "description": "为将要在其上方显示提示框的窗口组件的句柄",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "手柄横向坐标",
+              "description": "坐标相对于事件参数一所指定的窗口组件客户区域左上角而言，单位为象素。可以被修改，可以为负值。注：扩展界面支持库五1.5版之前，本参数为屏幕坐标，1.5及以后版本改为目前的客户坐标！",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "手柄纵向坐标",
+              "description": "坐标相对于事件参数一所指定的窗口组件客户区域左上角而言，单位为象素。可以被修改，可以为负值。注：扩展界面支持库五1.5版之前，本参数为屏幕坐标，1.5及以后版本改为目前的客户坐标！",
+              "isByRef": true,
+              "dataType": "整数型"
+            },
+            {
+              "name": "提示文本",
+              "description": "将要弹出的提示文本。可以被修改。",
+              "isByRef": true,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "提示框即将隐藏",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "简单超文本框",
+      "englishName": "SimpleHtml",
+      "description": "超文本浏览框的简化版，可用于显示简化的HTML文本。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框"
+          ]
+        },
+        {
+          "name": "超文本",
+          "englishName": "HTML",
+          "description": "欲显示在窗口中的超文本，可以使用经过简化后的HTML语言来描述，如“简单HTML演示：<font color=red>红色</font><b>加粗</b><i>倾斜</i>，超链接：<a href=www.dywt.com.cn>易语言网站</a>。”更详细内容，请参考易语言“工具”菜单中的“扩展界面支持库五: 关于简单超文本(HTML)的说明文档。”",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "层叠样式表",
+          "englishName": "CSS",
+          "description": "指定提示文本HTML中使用的CSS(层叠样式表)。",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图标图片组",
+          "englishName": "IconImageList",
+          "description": "类似于“气球提示框”的同名属性，用于为显示“气球提示框.关联组件()”第三个参数“图标索引”所指定的图标提供图片组数据。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片图片组",
+          "englishName": "PicImageList",
+          "description": "为在简单超文本框中显示图片提供图片组数据，可以使用“<image index=n>”语法显示图片组中指定索引处的图片（其中n为整数，n>=0）。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "自定义超链接被单击",
+          "description": "当用户单击了“<a event=\"标识文本\">显示文本</a>”超链接，将产生本事件。在本事件的处理子程序中，需区分不同的“标识文本”参数，以做不同的处理。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "标识文本",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

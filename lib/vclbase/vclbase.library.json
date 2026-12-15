@@ -1,0 +1,118 @@
+{
+  "guid": "{6793B367-79D9-43F3-88B7-5EB6CF04B618}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。一个用Delphi开发的含VCL窗口控件的易语言支持库。其中用到了开源组件GIFImage，在此向作者Anders Melander和Finn Tolderlund表示感谢。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "",
+  "homePage": "www.dywt.com.cn",
+  "otherInfo": "",
+  "dataTypes": [
+    {
+      "name": "VCL窗体",
+      "englishName": "VCLForm",
+      "description": "用于在其中放置必须依赖于所属TForm的VCL控件",
+      "isWindowUnit": true
+    },
+    {
+      "name": "VCL面板",
+      "englishName": "VCLPanel",
+      "description": "在VCL的容器型窗口中放置非VCL控件，该控件可能无法接受部分事件，因此不要将易语言标准按钮等控件“直接”放置在VCL面板上。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "VCL表格",
+      "englishName": "VCLGrid",
+      "description": "VCL中的TStringGrid",
+      "isWindowUnit": true
+    },
+    {
+      "name": "VCL高级组合框",
+      "englishName": "VCLComboBoxEx",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "选择颜色对话框",
+      "englishName": "ColorDialog",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "寻找文本对话框",
+      "englishName": "FindDialog",
+      "description": "只提供对话框界面显示部分，不提供文本寻找功能。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "带标签编辑框",
+      "englishName": "LabeledEdit",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "掩码编辑框",
+      "englishName": "MaskEdit",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "位图按钮",
+      "englishName": "VCLTBitBtn",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "单选分组框",
+      "englishName": "VCLRadioGroup",
+      "description": "一次性创建一组单选框。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "键值编辑器",
+      "englishName": "ValueListEditor",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "热键框",
+      "englishName": "HotKey",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "打开图片文件对话框",
+      "englishName": "OpenPictureDialog",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "滚动框",
+      "englishName": "VCLScrollBox",
+      "description": "自动添加滚动条和自动调整尺寸，只支持部分VCL控件。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "高级分隔条",
+      "englishName": "VCLRbSplitter",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "VCL分割条",
+      "englishName": "VCLSplitter",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "单一实例",
+      "englishName": "SingleInstance",
+      "description": "本组件可判断指定标识文本的实例在当前机器上是否存在。通常可用于控制程序只能运行一个实例。使用方法：根据“实例已存在”属性值自行做相关处理。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "GIF动画按钮",
+      "englishName": "GIFButton",
+      "description": "",
+      "isWindowUnit": true
+    }
+  ]
+}

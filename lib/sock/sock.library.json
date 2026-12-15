@@ -1,0 +1,48 @@
+{
+  "guid": "A6B983789F624b2cBDFD7D671249C097",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对网络通讯的支持",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "网络服务器",
+      "englishName": "socket_server",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "网络客户端",
+      "englishName": "socket_client",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "网络数据报",
+      "englishName": "socket_udp",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "对方信息",
+      "englishName": "halve_info",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "对方IP",
+          "englishName": "halve_ip",
+          "description": "对方IP",
+          "type": "文本型"
+        },
+        {
+          "name": "对方端口",
+          "englishName": "halve_port",
+          "description": "对方端口",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
+}

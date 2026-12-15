@@ -1,0 +1,316 @@
+{
+  "contractVersion": "1.0",
+  "library": "console",
+  "libraryDisplayName": "控制台操作支持库（仅接口）",
+  "libraryVersion": "2.0.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "console.construct",
+      "commandIndex": 0,
+      "displayName": "构造",
+      "summary": "构造函数",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "console.free",
+      "commandIndex": 1,
+      "displayName": "析构",
+      "summary": "析构函数",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "console.Clear",
+      "commandIndex": 2,
+      "displayName": "清屏",
+      "summary": "清空屏幕",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "console.InPut",
+      "commandIndex": 3,
+      "displayName": "输入",
+      "summary": "从控制台接收输入的数据，如果“横坐标”或“纵坐标”为空，那么从当前光标位置开始输入，注意，输入时不过滤特殊字符，如退格键等",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "指定输入数据时光标的横坐标",
+          "optional": true
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "指定输入数据时光标的纵坐标",
+          "optional": true
+        },
+        {
+          "name": "保存当前光标",
+          "type": "逻辑型",
+          "description": "是否保存当前光标位置",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "是否回显",
+          "type": "逻辑型",
+          "description": "是否把输入的数据回显到控制台设备",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "回显数据",
+          "type": "文本型",
+          "description": "回显的数据，如果忽略，则使用输入的字符，在“是否回显”为真时有意义",
+          "optional": true
+        },
+        {
+          "name": "回车结束",
+          "type": "逻辑型",
+          "description": "是否以回车结束输入",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "最大接收长度",
+          "type": "整数型",
+          "description": "最大接收数据长度，“回车结束”为真时有意义",
+          "optional": true,
+          "defaultValue": "1024"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "console.OutPut",
+      "commandIndex": 4,
+      "displayName": "输出",
+      "summary": "向控制台输出数据，如果“横坐标”或“纵坐标”为空，那么从当前光标位置开始输出",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "指定输出数据时光标的横坐标",
+          "optional": true
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "指定输出数据时光标的纵坐标",
+          "optional": true
+        },
+        {
+          "name": "保存当前光标",
+          "type": "逻辑型",
+          "description": "是否保存当前光标位置",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "前景颜色",
+          "type": "整数型",
+          "description": "前景即字体的颜色，颜色值为“控制台颜色”数据类型中定义的值",
+          "optional": true,
+          "defaultValue": "8"
+        },
+        {
+          "name": "背景颜色",
+          "type": "整数型",
+          "description": "背景的颜色，颜色值为“控制台颜色”数据类型中定义的值",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "输出数据",
+          "type": "文本型",
+          "description": "待输出的数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "console.SetCursorPosition",
+      "commandIndex": 5,
+      "displayName": "置光标位置",
+      "summary": "设置光标位置",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "光标的新横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "光标的新纵坐标",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "console.GetCursorPosition",
+      "commandIndex": 6,
+      "displayName": "取光标位置",
+      "summary": "获得光标位置",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "光标的横坐标",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "光标的新纵坐标",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "console.GetScreenSize",
+      "commandIndex": 7,
+      "displayName": "取显示区大小",
+      "summary": "取显示区大小",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "显示区宽度，以字符为单位",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "显示区高度，以字符为单位",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "console.ShowCursor",
+      "commandIndex": 8,
+      "displayName": "显示光标",
+      "summary": "显示光标",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "console.HideCursor",
+      "commandIndex": 9,
+      "displayName": "隐藏光标",
+      "summary": "隐藏光标",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "console.FillBackColor",
+      "commandIndex": 10,
+      "displayName": "填充背景颜色",
+      "summary": "填充背景颜色，返回实际填充的长度，失败返回-1",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "开始填充的横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "开始填充的纵坐标",
+          "optional": false
+        },
+        {
+          "name": "背景颜色",
+          "type": "整数型",
+          "description": "背景颜色",
+          "optional": false
+        },
+        {
+          "name": "填充长度",
+          "type": "整数型",
+          "description": "填充区域的长度",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "console.FillChar",
+      "commandIndex": 11,
+      "displayName": "填充字符",
+      "summary": "填充字符",
+      "category": "控制台对象",
+      "ownerTypeName": "控制台对象",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "开始填充的横坐标",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "开始填充的纵坐标",
+          "optional": false
+        },
+        {
+          "name": "填充字符",
+          "type": "文本型",
+          "description": "本参数是一个文本，但只有第一个字符有效",
+          "optional": false
+        },
+        {
+          "name": "填充长度",
+          "type": "整数型",
+          "description": "填充区域的长度",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    }
+  ]
+}

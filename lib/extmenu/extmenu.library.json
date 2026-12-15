@@ -1,0 +1,16 @@
+{
+  "guid": "9909FBB013704cfa8FE7E739DB7172DE",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对超级菜单组件的支持",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成",
+  "dataTypes": [
+    {
+      "name": "超级菜单",
+      "englishName": "SupperMenu",
+      "description": "该组件实现了对菜单的美化和增强",
+      "isWindowUnit": true
+    }
+  ]
+}

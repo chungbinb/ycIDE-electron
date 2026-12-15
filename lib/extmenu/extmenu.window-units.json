@@ -1,0 +1,248 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "超级菜单",
+      "englishName": "SupperMenu",
+      "description": "该组件实现了对菜单的美化和增强",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "配色方案",
+          "englishName": "ColorScheme",
+          "description": "本属性指定超级菜单所使用的配色方案。选择“自定义”可以自行设置相关颜色",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "自定义",
+            "蓝色",
+            "灰色",
+            "雅绿",
+            "粉红",
+            "青春",
+            "古朴"
+          ]
+        },
+        {
+          "name": "底色",
+          "englishName": "MenuBkColor",
+          "description": "本属性指定菜单的背景颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "本属性指定菜单的文本颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止文本颜色",
+          "englishName": "DisableTextColor",
+          "description": "本属性指定菜单项为禁止状态时的文本颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃颜色",
+          "englishName": "FocusColor",
+          "description": "本属性指定当菜单项被选定（高亮显示）时所用的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "渐变条颜色1",
+          "englishName": "GradBarColor1",
+          "description": "本属性指定显示在每个菜单左边的渐变条最左边的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "渐变条颜色2",
+          "englishName": "GradBarColor2",
+          "description": "本属性指定显示在每个菜单左边的渐变条最右边的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单条点燃颜色1",
+          "englishName": "BarFocusColor1",
+          "description": "本属性指定当菜单条上的项目被点燃（高亮显示）时渐变区域最上边的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单条点燃颜色2",
+          "englishName": "BarFocusColor2",
+          "description": "本属性指定当菜单条上的项目被点燃（高亮显示）时渐变区域最下边的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "点燃区边框颜色",
+          "englishName": "FocusBorderColor",
+          "description": "本属性指定菜单项被点燃时，渐变区域的边框颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "分割条颜色",
+          "englishName": "SeparatorColor",
+          "description": "本属性指定菜单分割条的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单项图片组",
+          "englishName": "ImageList",
+          "description": "本属性为各个菜单项提供标志图片。\r\n    菜单在显示时会根据本图片组中的图片大小和“菜单项字体”属性所设置的字体自动调整高度和宽度。注意：菜单项的高度取决于两者中的较大值。",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单项图片索引",
+          "englishName": "ImgIndex",
+          "description": "本属性分别指定每个菜单项所使用的标志图片",
+          "type": 1024,
+          "typeName": "自定义",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单条背景色",
+          "englishName": "MenuBarBkColor",
+          "description": "本属性指定菜单条的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "菜单项字体",
+          "englishName": "MenuItemFont",
+          "description": "\r\n    注意:本属性在Windows ME及以前的系统中(Windows98等)不被支持!\r\n    本属性指定菜单项在显示时所用的字体。本属性的设置不影响菜单条上的文本，菜单条在显示时将使用系统默认字体。\r\n    菜单项在显示时会根据本参数所设置的字体和“图片组”属性中的图片大小自动调整高度和宽度。注意：菜单项的高度取决于两者中的较大值。",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "被点燃",
+          "description": "当一个菜单项被点燃时引发该事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "被点燃的菜单项",
+              "description": "",
+              "isByRef": false,
+              "dataType": "菜单"
+            }
+          ]
+        },
+        {
+          "name": "被关闭",
+          "description": "当所有弹出的菜单被关闭（从屏幕上消失）时引发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

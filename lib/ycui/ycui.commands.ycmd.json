@@ -1,0 +1,12 @@
+{
+  "contractVersion": "1.0",
+  "library": "ycui",
+  "libraryDisplayName": "ycUI控件库",
+  "libraryVersion": "1.0.1",
+  "loadByDefault": false,
+  "windowUnitsOnly": true,
+  "implementations": {
+    "windows": { "entry": "impl/windows.cpp", "language": "cpp" }
+  },
+  "commands": []
+}

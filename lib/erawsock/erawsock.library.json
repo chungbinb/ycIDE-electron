@@ -1,0 +1,420 @@
+{
+  "guid": "0166C2B421554aae940E6F74D9EEAE99",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对原始套接字和ARP协议的支持。通过原始套接字，我们可以更加自如地控制多种协议，而且能够对网络底层的传输机制进行控制；ARP（地址解析协议），就是将网络层（IP层，也就是相当于ISO OSI 的第三层）地址解析为数据连接层（MAC层，也就是相当于ISO OSI的第二层）的MAC地址。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "原始套接字",
+      "englishName": "RawSocket",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "ARP协议",
+      "englishName": "ARP",
+      "description": "为了正常使用ARP协议的命令，请先安装WinPcap 3.1驱动。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "IP报头",
+      "englishName": "IPHeader",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "首部长度及版本号",
+          "englishName": "h_lenver",
+          "description": "4位首部长度 + 4位IP版本号",
+          "type": "字节型"
+        },
+        {
+          "name": "服务类型",
+          "englishName": "tos",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "总长度",
+          "englishName": "total_len",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "标识",
+          "englishName": "ident",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "标志位",
+          "englishName": "frag_and_flags",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "生存时间",
+          "englishName": "ttl",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "协议",
+          "englishName": "proto",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "IP首部校验和",
+          "englishName": "checksum",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "源IP地址",
+          "englishName": "sourceIP",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "目的IP地址",
+          "englishName": "destIP",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "选项和填充",
+          "englishName": "options",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "TCP报头",
+      "englishName": "TCPHeader",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "源端口",
+          "englishName": "th_sport",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "目的端口",
+          "englishName": "th_dport",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "序列号",
+          "englishName": "th_seq",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "确认号",
+          "englishName": "th_ack",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "首部长度及保留字",
+          "englishName": "th_lenres",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "标志位",
+          "englishName": "th_flag",
+          "description": "实现不同的标志位探测，2是SYN，1是FIN，16是ACK探测 等等",
+          "type": "字节型"
+        },
+        {
+          "name": "窗口大小",
+          "englishName": "th_win",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "校验和",
+          "englishName": "th_sum",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "紧急数据偏移量",
+          "englishName": "th_urp",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "选项和填充",
+          "englishName": "th_options",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "ICMP报头",
+      "englishName": "ICMPHeader",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "ICMP类型",
+          "englishName": "type",
+          "description": "0->回送应答  8->回送请求",
+          "type": "字节型"
+        },
+        {
+          "name": "子类型码",
+          "englishName": "code",
+          "description": "保存与特定ICMP 报文类型相关的细节信息",
+          "type": "字节型"
+        },
+        {
+          "name": "ICMP校验和",
+          "englishName": "checksum",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "序号",
+          "englishName": "seq",
+          "description": "",
+          "type": "短整数型"
+        },
+        {
+          "name": "标识符",
+          "englishName": "id",
+          "description": "",
+          "type": "短整数型"
+        }
+      ]
+    },
+    {
+      "name": "以太网头",
+      "englishName": "ETHHeader",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "以太网目的地址",
+          "englishName": "eh_dst",
+          "description": "当目的地址为ffffffffffff时的地址是广播地址，即所有的以太网接口都要接收广播数据帧。",
+          "type": "文本型"
+        },
+        {
+          "name": "以太网源地址",
+          "englishName": "eh_src",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "帧类型",
+          "englishName": "eh_type",
+          "description": "帧类型表示后面数据的类型，对于ARP请求和应答来说，该字段的值是0x0806。",
+          "type": "短整数型"
+        }
+      ]
+    },
+    {
+      "name": "ARP头",
+      "englishName": "ARPHeader",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "硬件类型",
+          "englishName": "hw_type",
+          "description": "表示硬件地址类型，以太网地址的值为1。",
+          "type": "短整数型"
+        },
+        {
+          "name": "协议类型",
+          "englishName": "prot_type",
+          "description": "表示要映射的协议地址类型，它的值为0x0800表示IP地址。",
+          "type": "短整数型"
+        },
+        {
+          "name": "硬件地址长度",
+          "englishName": "hw_addr_size",
+          "description": "以太网为6字节的硬件地址。",
+          "type": "字节型"
+        },
+        {
+          "name": "协议地址长度",
+          "englishName": "prot_addr_size",
+          "description": "IP协议为4字节。",
+          "type": "字节型"
+        },
+        {
+          "name": "操作类型",
+          "englishName": "opt",
+          "description": "1表示ARP请求，2表示ARP应答",
+          "type": "短整数型"
+        },
+        {
+          "name": "发送端以太网地址",
+          "englishName": "src_hw_addr",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "发送端IP地址",
+          "englishName": "src_ip_addr",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "目的以太网地址",
+          "englishName": "des_hw_addr",
+          "description": "",
+          "type": "文本型"
+        },
+        {
+          "name": "目的IP地址",
+          "englishName": "des_ip_addr",
+          "description": "",
+          "type": "文本型"
+        }
+      ]
+    },
+    {
+      "name": "协议类型常量",
+      "englishName": "protocol",
+      "description": "本对象枚举了所有用于指定套接字时候的协议。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "IP协议",
+          "englishName": "IPPROTO_IP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "ICMP协议",
+          "englishName": "IPPROTO_ICMP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "IGMP协议",
+          "englishName": "IPPROTO_IGMP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "GGP协议",
+          "englishName": "IPPROTO_GGP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "TCP协议",
+          "englishName": "IPPROTO_TCP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "PUP协议",
+          "englishName": "IPPROTO_PUP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "UDP协议",
+          "englishName": "IPPROTO_UDP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "IDP协议",
+          "englishName": "IPPROTO_IDP",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "ND协议",
+          "englishName": "IPPROTO_ND",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000004D"
+        },
+        {
+          "name": "RAW协议",
+          "englishName": "IPPROTO_RAW",
+          "description": "",
+          "type": "整数型",
+          "value": "0x000000FF"
+        }
+      ]
+    },
+    {
+      "name": "ARP常量",
+      "englishName": "ArpConst",
+      "description": "本对象枚举了所有用于ARP操作的常量。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "IP协议",
+          "englishName": "IP_PROTO_TYPE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "ARP协议",
+          "englishName": "ARP_FRAME_TYPE",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000806"
+        },
+        {
+          "name": "ARP请求",
+          "englishName": "ARP_REQUEST",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "ARP应答",
+          "englishName": "ARP_REPLY",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "直接模式",
+          "englishName": "NDIS_PACKET_TYPE_DIRECTED",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "混杂模式",
+          "englishName": "NDIS_PACKET_TYPE_PROMISCUOUS",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "contractVersion": "1.0",
+  "library": "esslayer",
+  "libraryDisplayName": "保密通讯支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "esslayer.CreateServer",
+      "commandIndex": 0,
+      "displayName": "服务器的构造函数",
+      "summary": "",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.StartServer",
+      "commandIndex": 1,
+      "displayName": "启动",
+      "summary": "启动保密服务器，绑定到指定端口，成功真，失败返回假。在启动之前必须设置相应的参数，否则启动失败",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "服务器的端口号",
+          "optional": false
+        },
+        {
+          "name": "处理函数",
+          "type": "子程序指针",
+          "description": "本参数作为服务程序的事件触发方法，如果有默认事件产生，系统将自动调用的该函数。例如客户端发送数据到服务程序，或者是有客户端连接到服务程序，或者有客户端主动或意外断开与服务程序的连接，系统都会自动执行该方法。该函数没有参数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.StopServer",
+      "commandIndex": 2,
+      "displayName": "停止",
+      "summary": "停止服务器，释放已绑定端口",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.SetLinkPrivateKey",
+      "commandIndex": 3,
+      "displayName": "置连接私钥",
+      "summary": "设置服务器连接的过程中使用的私钥和公共模数，公钥和公共模数是公开的。服务程序一旦定下来私钥和公钥，并把公钥公开后，这项连接密钥将不再改变，否则客户使用服务程序公开给他的公钥将不能再连接到服务程序上。加解密采用非对称的RSA加解密方法。该项设置服务器端的私钥和公共模数，客户端掌握公钥和公共模数，这样客户端和服务器端在连接成功后立刻使用该密钥进行验证，以确认通讯的双方是否可以相互信任，如果验证不成功，立刻断开连接。客户端掌握的公钥和公共模数和服务器的私钥和公共模数是相匹配的。设置成功返回真，否则返回假",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "私钥文本",
+          "type": "文本型",
+          "description": "为十六进制数值文本，为了生成符合要求的随机密钥，可以下载使用 http://dywt.com.cn/RSATool2v14.rar 第三方工具软件（内有操作说明）",
+          "optional": false
+        },
+        {
+          "name": "公共模数",
+          "type": "文本型",
+          "description": "为十六进制数值文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.ServerSendData",
+      "commandIndex": 4,
+      "displayName": "发送数据",
+      "summary": "向指定客户端发送数据，该方法执行成功返回真，失败返回假",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "欲发送到客户端的句柄",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "准备发送的数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.ServerGetMsgCode",
+      "commandIndex": 5,
+      "displayName": "取消息代码",
+      "summary": "取得触发处理函数的消息代码。该方法必须在服务程序的“处理函数”中使用。返回1表示有客户连接到服务程序，返回2表示有客户主动或意外断开与服务程序的连接，返回3表示有客户发送数据到达服务程序，返回-1表示出错",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "esslayer.GetClientHandle",
+      "commandIndex": 6,
+      "displayName": "取客户句柄",
+      "summary": "取得触发处理函数的客户端句柄。该方法必须在服务程序的“处理函数”中使用。正确执行返回客户的句柄，出错返回-1",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "esslayer.GetClientIPAddr",
+      "commandIndex": 7,
+      "displayName": "取客户IP",
+      "summary": "取客户端IP地址，成功返回客户端IP和端口的文本形式（形如“192.168.0.8:1234”），失败返回空字符串。注意：在连接已经断开的情况下，只有在服务程序的“处理函数”中第一时间（即收到断开通知时）调用本方法，才能获取用户IP；而且，由于连接已经断开，该IP已没有实际意义，仅用于标识。",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "客户句柄",
+          "type": "整数型",
+          "description": "客户的句柄值",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "esslayer.ServerGetMsgData",
+      "commandIndex": 8,
+      "displayName": "取回数据",
+      "summary": "取得到达服务程序的数据。该方法必须在服务程序的“处理函数”中使用。使用本方法之前首先应该通过“取消息代码”方法得到消息的代码，如果消息代码等于3再调用本方法得到客户端发送到服务器的数据。如果成功取回数据返回真，否则返回假",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "客户端发送到服务器的数据",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.CloseClient",
+      "commandIndex": 9,
+      "displayName": "断开连接",
+      "summary": "断开指定客户端连接",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "params": [
+        {
+          "name": "客户句柄",
+          "type": "整数型",
+          "description": "客户的句柄值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.ServerRelease",
+      "commandIndex": 10,
+      "displayName": "服务析构函数",
+      "summary": "",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.BeiYong",
+      "commandIndex": 11,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.BeiYong_12",
+      "commandIndex": 12,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.BeiYong_13",
+      "commandIndex": 13,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密服务器",
+      "ownerTypeName": "保密服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.CreateClient",
+      "commandIndex": 14,
+      "displayName": "客户端的构造函数",
+      "summary": "",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.SetLinkPublicKey",
+      "commandIndex": 15,
+      "displayName": "置连接公钥",
+      "summary": "设置客户端连接的过程中使用的公钥和公共模数，公钥和公共模数是公开的。加解密采用非对称的RSA加解密方法。服务程序掌握私钥和公共模数，这样客户端和服务器端在连接成功后立刻使用该密钥进行验证，以确认通讯的双方是否可以相互信任，如果验证不成功，立刻断开连接。客户端掌握的公钥和公共模数和服务器的私钥和公共模数是相匹配的。设置成功返回真，否则返回假",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [
+        {
+          "name": "公钥文本",
+          "type": "文本型",
+          "description": "为十六进制数值文本",
+          "optional": false
+        },
+        {
+          "name": "公共模数",
+          "type": "文本型",
+          "description": "为十六进制数值文本",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.SetEncryptStyle",
+      "commandIndex": 16,
+      "displayName": "置加密方式",
+      "summary": "设置数据网络传输过程中的加密方式，如果没有经过该项设置默认的加密方式为des方法",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [
+        {
+          "name": "加密方式",
+          "type": "整数型",
+          "description": "该值为0代表采用rc4方法加密，该值为1代表采用des方法加密",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.ClientConnect",
+      "commandIndex": 17,
+      "displayName": "连接",
+      "summary": "连接到保密服务器，成功真，失败返回假",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [
+        {
+          "name": "服务器地址",
+          "type": "文本型",
+          "description": "本参数是欲连接的服务器的IP地址，也可以是服务器的域名或者是内网的计算机名",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "待连接服务器的端口",
+          "optional": false
+        },
+        {
+          "name": "处理函数",
+          "type": "子程序指针",
+          "description": "本参数作为客户程序的事件触发方法，如果有默认事件产生，系统将自动调用的该函数。例如服务器发送数据到客户端，或者是服务器主动或意外断开与客户端的连接，系统都会自动执行该方法。此处理函数可以没有参数，或有一个整数型参数，见下一个参数的说明。",
+          "optional": false
+        },
+        {
+          "name": "处理函数参数",
+          "type": "整数型",
+          "description": "如果提供了本参数，则处理函数必须接收一个整数型参数，此参数值将被传递到处理函数中。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.DisconnectClient",
+      "commandIndex": 18,
+      "displayName": "断开",
+      "summary": "断开与服务器的连接",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.ClientGetMsgCode",
+      "commandIndex": 19,
+      "displayName": "取消息代码",
+      "summary": "取得触发“处理函数”的消息代码。该方法必须在客户程序的“处理函数”中使用。返回1表示有服务器主动或意外断开与客户程序的连接，返回2表示有数据到达客户程序，返回-1表示出错",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "esslayer.recv_client",
+      "commandIndex": 20,
+      "displayName": "取回数据",
+      "summary": "取回服务程序发送到客户端的数据。该方法必须在客户程序的“处理函数”中使用。使用本方法之前首先应该通过“取消息代码”方法得到消息的代码，如果消息代码等于2再调用本方法得到服务程序发送到客户端的数据。如果成功取回数据返回真，否则返回假",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [
+        {
+          "name": "数据",
+          "type": "字节集",
+          "description": "服务器发送到客户端的数据",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.send_client",
+      "commandIndex": 21,
+      "displayName": "发送数据",
+      "summary": "向指定服务器发送数据",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "params": [
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "准备发送的数据",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.ReleaseClient",
+      "commandIndex": 22,
+      "displayName": "客户端的析构函数",
+      "summary": "如果客户端没有关闭的话，自动关闭",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "esslayer.BeiYong_23",
+      "commandIndex": 23,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.BeiYong_24",
+      "commandIndex": 24,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "esslayer.BeiYong_25",
+      "commandIndex": 25,
+      "displayName": "备用",
+      "summary": "",
+      "category": "保密客户端",
+      "ownerTypeName": "保密客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

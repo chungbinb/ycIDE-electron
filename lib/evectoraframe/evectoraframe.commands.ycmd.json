@@ -1,0 +1,1811 @@
+{
+  "contractVersion": "1.0",
+  "library": "evectoraframe",
+  "libraryDisplayName": "矢量动画框（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "evectoraframe.SWF_To_EVA",
+      "commandIndex": 0,
+      "displayName": "转换为易动画",
+      "summary": "将SWF格式转换成EVA格式。如果成功返回值为空文本，否则返回出错信息。",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "源数据",
+          "type": "字节集",
+          "description": "本参数表示源数据，必须为SWF文件格式。",
+          "optional": false
+        },
+        {
+          "name": "目的数据",
+          "type": "字节集",
+          "description": "本参数表示目的数据，存放转换后的EVA文件数据。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "evectoraframe.GetID",
+      "commandIndex": 1,
+      "displayName": "取索引",
+      "summary": "取组件的索引。",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetName",
+      "commandIndex": 2,
+      "displayName": "取名称",
+      "summary": "取组件的名称。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "evectoraframe.SetName",
+      "commandIndex": 3,
+      "displayName": "置名称",
+      "summary": "设置组件的名称。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "名称",
+          "type": "文本型",
+          "description": "要设置的组件名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetX",
+      "commandIndex": 4,
+      "displayName": "取横向位置",
+      "summary": "取组件位于窗口的横向位置。成功返回横向位置，失败返回-1。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetX",
+      "commandIndex": 5,
+      "displayName": "置横向位置",
+      "summary": "设置组件位于窗口的横向位置。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "整数型",
+          "description": "要设置的组件横向位置。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetY",
+      "commandIndex": 6,
+      "displayName": "取纵向位置",
+      "summary": "取组件位于窗口的纵向位置。成功返回纵向位置，失败返回-1。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetY",
+      "commandIndex": 7,
+      "displayName": "置纵向位置",
+      "summary": "设置组件位于窗口的纵向位置。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "纵向位置",
+          "type": "整数型",
+          "description": "要设置的组件纵向位置。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetWidth",
+      "commandIndex": 8,
+      "displayName": "取宽度",
+      "summary": "取组件的宽度。成功返回宽度，失败返回-1。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetWidth",
+      "commandIndex": 9,
+      "displayName": "置宽度",
+      "summary": "设置组件的宽度。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "要设置的组件宽度。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetHeight",
+      "commandIndex": 10,
+      "displayName": "取高度",
+      "summary": "取组件的高度。成功返回高度，失败返回-1。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetHeight",
+      "commandIndex": 11,
+      "displayName": "置高度",
+      "summary": "设置组件的高度。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "要设置的组件高度。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetVisible",
+      "commandIndex": 12,
+      "displayName": "取是否可视",
+      "summary": "取组件是否可视。可视返回真，不可视返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetVisible",
+      "commandIndex": 13,
+      "displayName": "置可视",
+      "summary": "设置组件是否可视。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "是否可视",
+          "type": "逻辑型",
+          "description": "组件是否可视。真为可视，假为不可视。默认值为真。",
+          "optional": true
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetXScale",
+      "commandIndex": 14,
+      "displayName": "取横向缩放比例",
+      "summary": "取组件的横向缩放比例（单位为：%）。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetXScale",
+      "commandIndex": 15,
+      "displayName": "置横向缩放比例",
+      "summary": "设置组件的横向缩放比例。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "横向缩放比例",
+          "type": "整数型",
+          "description": "要设置的组件横向缩放比例（单位为：%）。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetYScale",
+      "commandIndex": 16,
+      "displayName": "取纵向缩放比例",
+      "summary": "取组件的纵向缩放比例（单位为：%）。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetYScale",
+      "commandIndex": 17,
+      "displayName": "置纵向缩放比例",
+      "summary": "设置组件的纵向缩放比例。失败返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "纵向缩放比例",
+          "type": "整数型",
+          "description": "要设置的组件纵向缩放比例（单位为：%）。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetRotate",
+      "commandIndex": 18,
+      "displayName": "取旋转角度",
+      "summary": "取组件的旋转角度。只对矢量图形有效。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "小数型"
+    },
+    {
+      "commandId": "evectoraframe.SetRotate",
+      "commandIndex": 19,
+      "displayName": "置旋转角度",
+      "summary": "置组件的旋转角度。只对矢量图形有效。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "旋转角度",
+          "type": "小数型",
+          "description": "要设置的组件旋转角度。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetAlpha",
+      "commandIndex": 20,
+      "displayName": "取透明度",
+      "summary": "取图形组件的透明度。对矢量编辑框无效。值为透明度的百分比(%)，取值范围为0 - 100。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetAlpha",
+      "commandIndex": 21,
+      "displayName": "置透明度",
+      "summary": "设置图形组件的透明度。对矢量编辑框无效。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "透明度",
+          "type": "整数型",
+          "description": "要设置的组件透明度百分比。取值范围为：0 - 100。",
+          "optional": false
+        },
+        {
+          "name": "是否重画",
+          "type": "逻辑型",
+          "description": "组件是否需要重画。真为重画，假为不重画。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetDepth",
+      "commandIndex": 22,
+      "displayName": "取深度",
+      "summary": "取组件的层内深度。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetDepth",
+      "commandIndex": 23,
+      "displayName": "置深度",
+      "summary": "设置组件的层内深度。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "深度",
+          "type": "整数型",
+          "description": "要设置的组件层内深度。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetCanDrag",
+      "commandIndex": 24,
+      "displayName": "取是否可拖拽",
+      "summary": "取组件是否可拖拽。可拖拽返回真，不可拖拽返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetCanDrag",
+      "commandIndex": 25,
+      "displayName": "置是否可拖拽",
+      "summary": "设置组件是否可拖拽。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否可拖拽",
+          "type": "逻辑型",
+          "description": "要设置的组件是否可拖拽。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetCanFocus",
+      "commandIndex": 26,
+      "displayName": "取是否可停留焦点",
+      "summary": "取组件是否可停留焦点。可停留返回真，不可停留返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetCanFocus",
+      "commandIndex": 27,
+      "displayName": "置是否可停留焦点",
+      "summary": "设置组件是否可停留焦点。成功返回真，失败返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "是否可停留焦点",
+          "type": "逻辑型",
+          "description": "要设置的组件是否可停留焦点。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid",
+      "commandIndex": 28,
+      "displayName": "是否有效",
+      "summary": "判断对象是否有效。有效返回真，无效返回假。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_29",
+      "commandIndex": 29,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_30",
+      "commandIndex": 30,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_31",
+      "commandIndex": 31,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_32",
+      "commandIndex": 32,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_33",
+      "commandIndex": 33,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetRootSprite",
+      "commandIndex": 34,
+      "displayName": "取根精灵",
+      "summary": "取当前动画的根精灵。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [],
+      "returnType": "精灵"
+    },
+    {
+      "commandId": "evectoraframe.GetSprite",
+      "commandIndex": 35,
+      "displayName": "取精灵",
+      "summary": "取指定标识的精灵。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识精灵的索引或实例名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "精灵"
+    },
+    {
+      "commandId": "evectoraframe.GetShape",
+      "commandIndex": 36,
+      "displayName": "取图形",
+      "summary": "取指定标识的图形。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识图形的索引或实例名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量图形"
+    },
+    {
+      "commandId": "evectoraframe.GetEditText",
+      "commandIndex": 37,
+      "displayName": "取编辑框",
+      "summary": "取指定标识的编辑框。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识编辑框的索引或实例名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量编辑框"
+    },
+    {
+      "commandId": "evectoraframe.GetButton",
+      "commandIndex": 38,
+      "displayName": "取按钮",
+      "summary": "取指定标识的按钮。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识按钮的索引或实例名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量按钮"
+    },
+    {
+      "commandId": "evectoraframe.GetSound",
+      "commandIndex": 39,
+      "displayName": "取声音",
+      "summary": "取声音。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "声音的索引。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量声音"
+    },
+    {
+      "commandId": "evectoraframe.SetAnimationData",
+      "commandIndex": 40,
+      "displayName": "置动画数据",
+      "summary": "设置当前要播放的EVA动画数据。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "动画数据",
+          "type": "字节集",
+          "description": "要播放的EVA动画数据。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.CopyElement",
+      "commandIndex": 41,
+      "displayName": "复制组件",
+      "summary": "复制组件到指定精灵的指定帧。返回复制后的新组件索引。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "矢量组件",
+          "type": "通用型",
+          "description": "要复制的矢量组件。",
+          "optional": false
+        },
+        {
+          "name": "精灵索引",
+          "type": "整数型",
+          "description": "要复制到的精灵索引。-1表示复制到根精灵。默认值为-1。",
+          "optional": true
+        },
+        {
+          "name": "帧索引",
+          "type": "整数型",
+          "description": "要复制到的帧索引。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "层索引",
+          "type": "整数型",
+          "description": "要复制到的层索引。默认值为0。",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.DeleteElement",
+      "commandIndex": 42,
+      "displayName": "删除组件",
+      "summary": "删除指定的组件。成功返回真，失败返回假。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识要删除组件的索引或实例名称。",
+          "optional": false
+        },
+        {
+          "name": "精灵索引",
+          "type": "整数型",
+          "description": "要删除的组件所在的精灵索引。0表示所有精灵，-1表示根精灵。默认值为0。",
+          "optional": true
+        },
+        {
+          "name": "帧索引",
+          "type": "整数型",
+          "description": "要删除的组件所在的帧索引。-1表示所有帧，默认值为-1。",
+          "optional": true
+        },
+        {
+          "name": "层索引",
+          "type": "整数型",
+          "description": "要删除的组件所在的层索引。-1表示所有层，默认值为-1。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.ZOrder",
+      "commandIndex": 43,
+      "displayName": "改变层次",
+      "summary": "改变指定元素的现行所处层次。",
+      "category": "矢量动画框",
+      "ownerTypeName": "矢量动画框",
+      "params": [
+        {
+          "name": "标识",
+          "type": "通用型",
+          "description": "标识要调整层次组件的索引或实例名称。",
+          "optional": false
+        },
+        {
+          "name": "精灵索引",
+          "type": "整数型",
+          "description": "要调整层次的组件所在的精灵索引。-1表示根精灵。默认值为-1。",
+          "optional": true
+        },
+        {
+          "name": "帧索引",
+          "type": "整数型",
+          "description": "要调整层次的组件所在的帧索引。默认值为1。",
+          "optional": true
+        },
+        {
+          "name": "欲调整到的层次",
+          "type": "整数型",
+          "description": "可以为以下常量之一： 1、移至顶层； 2、上移一层； 3、下移一层； 4、移至底层。如果被省略，默认为1。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor",
+      "commandIndex": 44,
+      "displayName": "精灵构造函数",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor",
+      "commandIndex": 45,
+      "displayName": "精灵析构函数",
+      "summary": "",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetFrameCount",
+      "commandIndex": 46,
+      "displayName": "取帧数",
+      "summary": "取本精灵所包含的帧数。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.IsRootSprite",
+      "commandIndex": 47,
+      "displayName": "是否根精灵",
+      "summary": "取本精灵是否根精灵。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.Play",
+      "commandIndex": 48,
+      "displayName": "播放",
+      "summary": "从当前帧开始播放本动画(精灵)。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.Stop",
+      "commandIndex": 49,
+      "displayName": "停止",
+      "summary": "停止本动画(精灵)的播放。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GotoOneFrame",
+      "commandIndex": 50,
+      "displayName": "跳到帧",
+      "summary": "跳到某一帧。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "帧的索引。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetCurrentFrame",
+      "commandIndex": 51,
+      "displayName": "取当前帧索引",
+      "summary": "取当前帧的索引。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetFrame",
+      "commandIndex": 52,
+      "displayName": "取帧",
+      "summary": "返回帧数据类型。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "帧的索引。",
+          "optional": false
+        }
+      ],
+      "returnType": "帧"
+    },
+    {
+      "commandId": "evectoraframe.GetReaptCount",
+      "commandIndex": 53,
+      "displayName": "取重复次数",
+      "summary": "取精灵播放的重复次数，-1一表示一直重复。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetReaptCount",
+      "commandIndex": 54,
+      "displayName": "置重复次数",
+      "summary": "置精灵播放的重复次数，-1一表示一直重复。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "次数",
+          "type": "整数型",
+          "description": "重复播放的次数，-1表示无限循环播放。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetPlayRate",
+      "commandIndex": 55,
+      "displayName": "取播放速率",
+      "summary": "获取当前精灵的播放速率。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetPlayRate",
+      "commandIndex": 56,
+      "displayName": "置播放速率",
+      "summary": "设置当前精灵的播放速率。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [
+        {
+          "name": "速率",
+          "type": "整数型",
+          "description": "播放的速率。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.IsPlaying",
+      "commandIndex": 57,
+      "displayName": "是否正在播放",
+      "summary": "取当前精灵是否正在播放。正在播放返回真，已停止返回假。",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_58",
+      "commandIndex": 58,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_59",
+      "commandIndex": 59,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "精灵",
+      "ownerTypeName": "精灵",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_60",
+      "commandIndex": 60,
+      "displayName": "帧构造函数",
+      "summary": "",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_61",
+      "commandIndex": 61,
+      "displayName": "帧析构函数",
+      "summary": "",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetLayerCount",
+      "commandIndex": 62,
+      "displayName": "取层数",
+      "summary": "取本帧所包含的层数。",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetLayer",
+      "commandIndex": 63,
+      "displayName": "取层",
+      "summary": "取指定的层。",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "层的索引。",
+          "optional": false
+        }
+      ],
+      "returnType": "层"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_64",
+      "commandIndex": 64,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_65",
+      "commandIndex": 65,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_66",
+      "commandIndex": 66,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "帧",
+      "ownerTypeName": "帧",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_67",
+      "commandIndex": 67,
+      "displayName": "层构造函数",
+      "summary": "",
+      "category": "层",
+      "ownerTypeName": "层",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_68",
+      "commandIndex": 68,
+      "displayName": "层析构函数",
+      "summary": "",
+      "category": "层",
+      "ownerTypeName": "层",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetVectorElementCount",
+      "commandIndex": 69,
+      "displayName": "取元素数",
+      "summary": "取本层所包含的矢量元素的个数。",
+      "category": "层",
+      "ownerTypeName": "层",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetDepth_70",
+      "commandIndex": 70,
+      "displayName": "取深度",
+      "summary": "取本层所在的深度。",
+      "category": "层",
+      "ownerTypeName": "层",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetDepth_71",
+      "commandIndex": 71,
+      "displayName": "置深度",
+      "summary": "设置本层的深度。",
+      "category": "层",
+      "ownerTypeName": "层",
+      "params": [
+        {
+          "name": "深度",
+          "type": "整数型",
+          "description": "要设置的深度。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_72",
+      "commandIndex": 72,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "层",
+      "ownerTypeName": "层",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_73",
+      "commandIndex": 73,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "矢量图形",
+      "ownerTypeName": "矢量图形",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_74",
+      "commandIndex": 74,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "矢量图形",
+      "ownerTypeName": "矢量图形",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_75",
+      "commandIndex": 75,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量图形",
+      "ownerTypeName": "矢量图形",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_76",
+      "commandIndex": 76,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量图形",
+      "ownerTypeName": "矢量图形",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_77",
+      "commandIndex": 77,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量图形",
+      "ownerTypeName": "矢量图形",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_78",
+      "commandIndex": 78,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_79",
+      "commandIndex": 79,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetText",
+      "commandIndex": 80,
+      "displayName": "取文本",
+      "summary": "取编辑框的文本。成功返回编辑框文本，失败返回空文本。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "evectoraframe.SetText",
+      "commandIndex": 81,
+      "displayName": "置文本",
+      "summary": "设置编辑框的显示文本。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "要设置的编辑框文本。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetTextColor",
+      "commandIndex": 82,
+      "displayName": "取文本颜色",
+      "summary": "取编辑框文本的显示颜色。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetTextColor",
+      "commandIndex": 83,
+      "displayName": "置文本颜色",
+      "summary": "设置编辑框文本的显示颜色。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "文本颜色",
+          "type": "整数型",
+          "description": "要设置的编辑框文本颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetBackColor",
+      "commandIndex": 84,
+      "displayName": "取背景颜色",
+      "summary": "取编辑框的背景颜色。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetBackColor",
+      "commandIndex": 85,
+      "displayName": "置背景颜色",
+      "summary": "设置编辑框的背景颜色。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "背景颜色",
+          "type": "整数型",
+          "description": "要设置的编辑框背景颜色。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.SetFont",
+      "commandIndex": 86,
+      "displayName": "置字体",
+      "summary": "设置编辑框文本的字体名称、字体尺寸、字体属性。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": "设置编辑框文本在显示时使用的字体名称。",
+          "optional": false
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型",
+          "description": "设置编辑框文本在显示时使用的字体大小。",
+          "optional": false
+        },
+        {
+          "name": "字体属性",
+          "type": "整数型",
+          "description": "设置编辑框文本在显示时使用的字体属性。可以为以下常量值之一或之和：1、#粗体； 2、#斜体； 4、#下划线； 8、#删除线。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetFontName",
+      "commandIndex": 87,
+      "displayName": "取字体名称",
+      "summary": "返回编辑框文本在显示时所使用的字体名称。成功返回字体名称，失败返回空文本。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "evectoraframe.GetFontSize",
+      "commandIndex": 88,
+      "displayName": "取字体尺寸",
+      "summary": "返回编辑框文本在显示是所使用的字体尺寸。成功返回字体尺寸，失败返回-1。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetFontAttr",
+      "commandIndex": 89,
+      "displayName": "取字体属性",
+      "summary": "返回编辑框文本在显示时所使用字体的属性。返回值为以下常量值之一或之和：1、#粗体； 2、#斜体； 4、#下划线； 8、#删除线。失败返回 -1。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.GetReadOnly",
+      "commandIndex": 90,
+      "displayName": "是否只读",
+      "summary": "返回编辑框文本的只读属性。真为只读、假为可写。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetReadOnly",
+      "commandIndex": 91,
+      "displayName": "置只读",
+      "summary": "设置编辑框文本的只读属性。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "只读属性",
+          "type": "逻辑型",
+          "description": "要设置的编辑框文本的只读属性。真为只读属性，假为取消只读属性。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetCanSelect",
+      "commandIndex": 92,
+      "displayName": "是否可选择文本",
+      "summary": "返回编辑框文本的可选择属性。真为可选择文本、假为不可选择文本。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetCanSelect",
+      "commandIndex": 93,
+      "displayName": "置可选择",
+      "summary": "设置编辑框文本的可选择属性。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "可选择文本属性",
+          "type": "逻辑型",
+          "description": "要设置的编辑框文本的可选择属性。真为可选择文本，假为不可选择属性。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetWordWrap",
+      "commandIndex": 94,
+      "displayName": "是否自动换行",
+      "summary": "返回编辑框文本的自动换行属性。真为自动换行、假为不自动换行。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetWordWrap",
+      "commandIndex": 95,
+      "displayName": "置自动换行",
+      "summary": "设置编辑框文本的自动换行属性。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "自动换行属性",
+          "type": "逻辑型",
+          "description": "要设置的编辑框文本的自动换行属性。真为自动换行，假为不自动换行。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetMultiline",
+      "commandIndex": 96,
+      "displayName": "是否允许多行",
+      "summary": "返回编辑框文本的是否允许多行属性。真为允许多行显示、假为允许单行显示。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.SetMultiline",
+      "commandIndex": 97,
+      "displayName": "置允许多行",
+      "summary": "设置编辑框文本的允许多行属性。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "是否允许多行",
+          "type": "逻辑型",
+          "description": "要设置的编辑框文本的是否允许多行属性。真为允许多行显示，假为不允许多行显示。默认值为真。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetTextAlign",
+      "commandIndex": 98,
+      "displayName": "取对齐方式",
+      "summary": "返回编辑框文本的对齐方式。可以为以下常量值之一：0、左对齐；1、右对齐；2、居中对齐。失败返回-1。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetTextAlign",
+      "commandIndex": 99,
+      "displayName": "置对齐方式",
+      "summary": "设置编辑框文本的对齐方式。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "对齐方式",
+          "type": "整数型",
+          "description": "要设置的编辑框文本的对齐方式。可以为以下常量值之一：0、左对齐；1、右对齐；2、居中对齐。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetCurPos",
+      "commandIndex": 100,
+      "displayName": "取光标位置",
+      "summary": "返回编辑框当前光标的位置。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetCurPos",
+      "commandIndex": 101,
+      "displayName": "置光标位置",
+      "summary": "设置编辑框的当前光标位置。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "光标位置",
+          "type": "整数型",
+          "description": "要设置的编辑框光标位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetStartSelectPos",
+      "commandIndex": 102,
+      "displayName": "取起始选择位置",
+      "summary": "返回编辑框选择区域的起始选择位置。如当前没有选择区域，则返回当前光标位置。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "evectoraframe.SetStartSelectPos",
+      "commandIndex": 103,
+      "displayName": "置起始选择位置",
+      "summary": "设置编辑框选择区域的起始选择位置。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [
+        {
+          "name": "起始选择位置",
+          "type": "整数型",
+          "description": "要设置的编辑框选择起始位置。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetSelText",
+      "commandIndex": 104,
+      "displayName": "取被选择文本",
+      "summary": "返回编辑框被选择区域的文本。如当前没有选择区域，返回空文本。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "evectoraframe.SetFocus",
+      "commandIndex": 105,
+      "displayName": "获取焦点",
+      "summary": "将焦点移动到文本编辑上。",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_106",
+      "commandIndex": 106,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_107",
+      "commandIndex": 107,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_108",
+      "commandIndex": 108,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_109",
+      "commandIndex": 109,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_110",
+      "commandIndex": 110,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量编辑框",
+      "ownerTypeName": "矢量编辑框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_111",
+      "commandIndex": 111,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_112",
+      "commandIndex": 112,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetShape_113",
+      "commandIndex": 113,
+      "displayName": "取图形",
+      "summary": "返回指定状态序号按钮中指定序号的图形。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "状态序号",
+          "type": "整数型",
+          "description": "按钮的状态序号。可以为以下值之一：0 - 弹起；1 - 指针经过；2 - 按下；3 - 点击。",
+          "optional": false
+        },
+        {
+          "name": "元素序号",
+          "type": "整数型",
+          "description": "要取得的矢量元素的序号。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量图形"
+    },
+    {
+      "commandId": "evectoraframe.SetShape",
+      "commandIndex": 114,
+      "displayName": "置图形",
+      "summary": "设置指定状态序号按钮中指定序号的图形。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "状态序号",
+          "type": "整数型",
+          "description": "按钮的状态序号。可以为以下值之一：0 - 弹起；1 - 指针经过；2 - 按下；3 - 点击。",
+          "optional": false
+        },
+        {
+          "name": "元素序号",
+          "type": "整数型",
+          "description": "要设置的矢量元素的序号。",
+          "optional": false
+        },
+        {
+          "name": "图形",
+          "type": "矢量图形",
+          "description": "要设置的图形。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.GetEditText_115",
+      "commandIndex": 115,
+      "displayName": "取编辑框",
+      "summary": "返回指定状态序号按钮中指定序号的编辑框。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "状态序号",
+          "type": "整数型",
+          "description": "按钮的状态序号。可以为以下值之一：0 - 弹起；1 - 指针经过；2 - 按下；3 - 点击。",
+          "optional": false
+        },
+        {
+          "name": "元素序号",
+          "type": "整数型",
+          "description": "要取得的矢量元素的序号。",
+          "optional": false
+        }
+      ],
+      "returnType": "矢量编辑框"
+    },
+    {
+      "commandId": "evectoraframe.SetEditText",
+      "commandIndex": 116,
+      "displayName": "置编辑框",
+      "summary": "设置指定状态序号按钮中指定序号的编辑框。",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "params": [
+        {
+          "name": "状态序号",
+          "type": "整数型",
+          "description": "按钮的状态序号。可以为以下值之一：0 - 弹起；1 - 指针经过；2 - 按下；3 - 点击。",
+          "optional": false
+        },
+        {
+          "name": "编辑框序号",
+          "type": "整数型",
+          "description": "编辑框的序号。",
+          "optional": false
+        },
+        {
+          "name": "编辑框",
+          "type": "矢量编辑框",
+          "description": "要设置的编辑框。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_117",
+      "commandIndex": 117,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_118",
+      "commandIndex": 118,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.IsValid_119",
+      "commandIndex": 119,
+      "displayName": "暂空",
+      "summary": "暂空",
+      "category": "矢量按钮",
+      "ownerTypeName": "矢量按钮",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "evectoraframe.constructor_120",
+      "commandIndex": 120,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.destructor_121",
+      "commandIndex": 121,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.GetSound_122",
+      "commandIndex": 122,
+      "displayName": "取声音",
+      "summary": "取得要播放的声音数据。",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "evectoraframe.SetSound",
+      "commandIndex": 123,
+      "displayName": "置声音",
+      "summary": "设置要播放的声音数据。",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "params": [
+        {
+          "name": "声音数据",
+          "type": "字节集",
+          "description": "要播放的声音数据。",
+          "optional": false
+        },
+        {
+          "name": "采样率",
+          "type": "整数型",
+          "description": "要设置声音的采样率(单位为: Hz)。可以取以下常量值之一：0、5500Hz；1、11000Hz；2、22000Hz；3、44000Hz。",
+          "optional": false
+        },
+        {
+          "name": "采样位数",
+          "type": "整数型",
+          "description": "要设置声音的采样位数。可以为8或16。",
+          "optional": false
+        },
+        {
+          "name": "声道",
+          "type": "整数型",
+          "description": "要设置声音的声道。可以取以下常量值之一：0、单声道；1、立体声道。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "evectoraframe.PlaySoundW",
+      "commandIndex": 124,
+      "displayName": "播放声音",
+      "summary": "播放声音。",
+      "category": "矢量声音",
+      "ownerTypeName": "矢量声音",
+      "params": [
+        {
+          "name": "播放次数",
+          "type": "整数型",
+          "description": "指定声音播放的次数。如果本参数被省略，默认为仅播放一次。",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "contractVersion": "1.0",
+  "library": "regex",
+  "libraryDisplayName": "正则表达式支持库",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "regex.Match",
+      "commandIndex": 0,
+      "displayName": "匹配",
+      "summary": "用一个正则表达式来匹配一个文本。如果这个文本符合正则表达式指定的模式，返回真；否则返回假。比如：\r\n        正则表达式.创建 (“易语言4\\.0(模块|支持库)?”)\r\n        信息框 (正则表达式.匹配 (“易语言4.0支持库”), 0, )\r\n    将显示“真”",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "用来匹配的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "regex.Constructor",
+      "commandIndex": 1,
+      "displayName": "构造函数",
+      "summary": "“正则表达式”类型的构造函数。隐藏",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.Desstructor",
+      "commandIndex": 2,
+      "displayName": "析构函数",
+      "summary": "“正则表达式”类型的析构函数。隐藏",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.Create",
+      "commandIndex": 3,
+      "displayName": "创建",
+      "summary": "根据指定的正则表达式文本创建一个正则表达式对象。本对象中的原有内容将被释放。成功返回真；否则返回假。",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "正则表达式文本",
+          "type": "文本型",
+          "description": "比如“易语言4\\.0(模块|支持库)?”",
+          "optional": false
+        },
+        {
+          "name": "是否区分大小写",
+          "type": "逻辑型",
+          "description": "本参数指定这个正则表达式在创建成功后进行匹配、搜索、替换时，是否区分大小写。如果本参数被省略，默认值为“真”",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "regex.IsEmpty",
+      "commandIndex": 4,
+      "displayName": "是否为空",
+      "summary": "如果本对象的内容为空或尚未创建，返回真；否则返回假",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "regex.GetText",
+      "commandIndex": 5,
+      "displayName": "取文本",
+      "summary": "返回以文本形式表示的正则表达式。如果该对象尚未创建，则返回空文本",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "regex.GetSubExpCount",
+      "commandIndex": 6,
+      "displayName": "取子表达式个数",
+      "summary": "返回该表达式中子表达式（用圆括号标记）的个数。比如“易语言4\\.0(模块|支持库)?”中包含1个子表达式：“(模块|支持库)”",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "regex.Search",
+      "commandIndex": 7,
+      "displayName": "搜索",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的子文本。注意，出于搜索效率考虑，被搜索的文本没有存放在返回的“搜索结果”中，所以在调用“搜索结果.取匹配文本”和“搜索结果.取子匹配文本”时，请注意给“被搜索的文本”传递的参数应该和对应的本命令的“欲被搜索的文本”参数相同。",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "欲被搜索的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "起始搜索位置",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "搜索长度",
+          "type": "整数型",
+          "description": "本参数和“起始搜索位置”一起指定搜索的范围。如果本参数被省略，默认值为从“起始搜索位置”到文本结尾的长度",
+          "optional": true
+        }
+      ],
+      "returnType": "搜索结果"
+    },
+    {
+      "commandId": "regex.Constructor_8",
+      "commandIndex": 8,
+      "displayName": "构造函数",
+      "summary": "“搜索结果”类型的构造函数。隐藏",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.Desstructor_9",
+      "commandIndex": 9,
+      "displayName": "析构函数",
+      "summary": "“搜索结果”类型的析构函数。隐藏",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.IsEmpty_10",
+      "commandIndex": 10,
+      "displayName": "是否为空",
+      "summary": "如果本对象的内容为空，返回真；否则返回假",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "regex.GetMatchText",
+      "commandIndex": 11,
+      "displayName": "取匹配文本",
+      "summary": "取得与整个正则表达式匹配的子文本",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "params": [
+        {
+          "name": "被搜索的文本",
+          "type": "文本型",
+          "description": "应该使用和所属的“正则表达式.搜索”命令同样的参数",
+          "optional": false
+        },
+        {
+          "name": "起始位置",
+          "type": "整数型",
+          "description": "该命令调用成功后，本参数存放取得的子文本在整个被搜索文本中的起始位置",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "regex.GetSubMatchText",
+      "commandIndex": 12,
+      "displayName": "取子匹配文本",
+      "summary": "取得与正则表达式中某个子表达式匹配的子文本",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "params": [
+        {
+          "name": "被搜索的文本",
+          "type": "文本型",
+          "description": "应该使用和所属的“正则表达式.搜索”命令同样的参数",
+          "optional": false
+        },
+        {
+          "name": "子表达式索引",
+          "type": "整数型",
+          "description": "欲取其值的子表达式。该参数对应与正则表达式中的一个子表达式（以圆括号标记）。索引从1开始",
+          "optional": false
+        },
+        {
+          "name": "起始位置",
+          "type": "整数型",
+          "description": "该命令调用成功后，本参数存放取得的子文本在整个被搜索文本中的起始位置",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "regex.CopyConstructor",
+      "commandIndex": 13,
+      "displayName": "复制构造函数",
+      "summary": "“正则表达式”类型的复制构造函数。隐藏",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源对象",
+          "type": "正则表达式",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.CopyConstructor_14",
+      "commandIndex": 14,
+      "displayName": "复制构造函数",
+      "summary": "“搜索结果”类型的复制构造函数。隐藏",
+      "category": "搜索结果",
+      "ownerTypeName": "搜索结果",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源对象",
+          "type": "搜索结果",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "regex.Replace",
+      "commandIndex": 15,
+      "displayName": "替换",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的子文本，并按照指定的格式进行替换。返回替换后的文本",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "欲被替换的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "替换格式",
+          "type": "文本型",
+          "description": "本参数指定替换的具体方式。比如“<font color = gray>$1</font>”表示把第一个子表达式所匹配的文本显示为灰色（在HTML中）",
+          "optional": false
+        },
+        {
+          "name": "起始替换位置",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "替换长度",
+          "type": "整数型",
+          "description": "本参数和“起始替换位置”一起指定替换的范围。如果本参数被省略，默认值为从“起始替换位置”到文本结尾的长度",
+          "optional": true
+        },
+        {
+          "name": "是否包含不匹配部分",
+          "type": "逻辑型",
+          "description": "本参数指定替换结果中是否包含与正则表达式不匹配的部分。如果本参数为假，则不匹配部分将被抛弃",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "是否全部替换",
+          "type": "逻辑型",
+          "description": "如果本参数为真，则参数1中所有匹配的子文本均被替换，否则仅第一个匹配的子文本被替换",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "regex.SearchAll",
+      "commandIndex": 16,
+      "displayName": "搜索全部",
+      "summary": "使用指定的正则表达式搜索指定文本中与该表达式匹配的所有子文本。返回值包含所有的搜索结果的一维数组，数组原有内容将被销毁，维数也将根据需要做相应调整。本命令的内部是通过循环多次调用“搜索”，每次指定适当的参数，来实现搜索整个文本的。返回值数组的各个成员分别对应每次调用“搜索”的返回值。本命令可高效地一次性取得目标文本中所有的匹配子文本信息",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "欲被搜索的文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "搜索结果数组"
+    },
+    {
+      "commandId": "regex.GetGroupNameIndex",
+      "commandIndex": 17,
+      "displayName": "取分组名称索引",
+      "summary": "获取指定的正则表达式中的分组名称所在的分组索引,即(?<Name>)的name所在的分组索引",
+      "category": "正则表达式",
+      "ownerTypeName": "正则表达式",
+      "params": [
+        {
+          "name": "分组名称",
+          "type": "文本型",
+          "description": "本参数指定要获取的分组名称,分组命名形式为(?<name>.*?)",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型数组"
+    }
+  ]
+}

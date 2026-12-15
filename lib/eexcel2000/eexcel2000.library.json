@@ -1,0 +1,28 @@
+{
+  "guid": "F86EC5989E044d42BC98C692C0B54727",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作MS EXCEL 2000/XP/2003或以上版本,您的机器中必须装有Excel2000或以上版本 ",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "Excel程序",
+      "englishName": "ExcelApp",
+      "description": "本对象用来创建并操作Excel程序",
+      "isWindowUnit": true
+    },
+    {
+      "name": "Excel工作簿",
+      "englishName": "ExcelWorkbooks",
+      "description": "本对象用来操作工作簿、行列等Excel中常见操作",
+      "isWindowUnit": true
+    },
+    {
+      "name": "Excel图表",
+      "englishName": "ExcelCharts",
+      "description": "本对象用来生成Excel中的图表",
+      "isWindowUnit": true
+    }
+  ]
+}

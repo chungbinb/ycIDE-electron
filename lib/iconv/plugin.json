@@ -1,0 +1,24 @@
+{
+  "id": "ycide.iconv",
+  "displayName": "编码转换支持库（仅接口）",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库在转换编码时使用 GNU libiconv 1.9.1版，支持现有绝大多数编码和字符集。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "iconv"
+      }
+    ]
+  }
+}

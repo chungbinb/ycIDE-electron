@@ -1,0 +1,48 @@
+{
+  "contractVersion": "1.0",
+  "library": "edroptarget",
+  "libraryDisplayName": "拖放支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "edroptarget.RegisterDropTarget",
+      "commandIndex": 0,
+      "displayName": "注册拖放控件",
+      "summary": "注册一个控件，使其可以接收拖放，成功返回真，失败返回假",
+      "category": "拖放对象",
+      "ownerTypeName": "拖放对象",
+      "params": [
+        {
+          "name": "接收拖放控件句柄",
+          "type": "整数型",
+          "description": "接收拖放控件句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "edroptarget.UnRegisterDropTarget",
+      "commandIndex": 1,
+      "displayName": "撤消拖放控件",
+      "summary": "撤消一个控件，使其不可以接收拖放",
+      "category": "拖放对象",
+      "ownerTypeName": "拖放对象",
+      "params": [
+        {
+          "name": "接收拖放控件句柄",
+          "type": "整数型",
+          "description": "接收拖放控件句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}

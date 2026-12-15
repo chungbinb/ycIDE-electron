@@ -1,0 +1,1534 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "柱状图控件",
+      "englishName": "BarChart",
+      "description": "提供柱状图数据显示的支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "有无边框",
+          "englishName": "HaveBorder",
+          "description": "指定图表控件是否拥有边框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 1,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 1)",
+            "set": "ycchart::setNumber({h}, 1, {v})"
+          }
+        },
+        {
+          "name": "边框颜色",
+          "englishName": "BorderColor",
+          "description": "指定图表控件边框的颜色,该属性在“有无边框”属性为真的情况下才有效",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 2,
+          "defaultValue": 12367020,
+          "access": {
+            "get": "ycchart::number({h}, 2)",
+            "set": "ycchart::setNumber({h}, 2, {v})"
+          }
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "指定图表控件所使用的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 3,
+          "defaultValue": 16777215,
+          "access": {
+            "get": "ycchart::number({h}, 3)",
+            "set": "ycchart::setNumber({h}, 3, {v})"
+          }
+        },
+        {
+          "name": "背景图片",
+          "englishName": "BackPic",
+          "description": "指定图表控件所使用的背景图片文件",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 4,
+          "access": {
+            "get": "ycchart::background({h})",
+            "set": "ycchart::setBackground({h}, {vbin})"
+          }
+        },
+        {
+          "name": "拉伸底图",
+          "englishName": "IsStretch",
+          "description": "指定图表控件所使用的背景图片是否拉伸或压缩为控件大小,该项属性在背景图片为有数据的情况下才有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 5,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 5)",
+            "set": "ycchart::setNumber({h}, 5, {v})"
+          }
+        },
+        {
+          "name": "三维图形",
+          "englishName": "If3d",
+          "description": "指定图表控件是否为三维图形",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 6,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 6)",
+            "set": "ycchart::setNumber({h}, 6, {v})"
+          }
+        },
+        {
+          "name": "显示标题",
+          "englishName": "CaptionShow",
+          "description": "指定图表控件是否显示标题的文字",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 7,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 7)",
+            "set": "ycchart::setNumber({h}, 7, {v})"
+          }
+        },
+        {
+          "name": "标题文字",
+          "englishName": "Caption",
+          "description": "指定图表控件的标题文字",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 8,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 8))",
+            "set": "ycchart::setText({h}, 8, {vtext})"
+          }
+        },
+        {
+          "name": "标题字体",
+          "englishName": "CaptionFont",
+          "description": "指定图表控件标题所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 9,
+          "access": {
+            "get": "ycchart::font({h}, 9)",
+            "set": "ycchart::setFont({h}, 9, {v})"
+          }
+        },
+        {
+          "name": "标题颜色",
+          "englishName": "CaptionColor",
+          "description": "指定图表控件标题文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 10,
+          "defaultValue": 3680025,
+          "access": {
+            "get": "ycchart::number({h}, 10)",
+            "set": "ycchart::setNumber({h}, 10, {v})"
+          }
+        },
+        {
+          "name": "X轴单位",
+          "englishName": "XUnit",
+          "description": "指定图表控件横坐标轴的单位",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 11,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 11))",
+            "set": "ycchart::setText({h}, 11, {vtext})"
+          }
+        },
+        {
+          "name": "Y轴单位",
+          "englishName": "YUnit",
+          "description": "指定图表控件纵坐标轴的单位",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 12,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 12))",
+            "set": "ycchart::setText({h}, 12, {vtext})"
+          }
+        },
+        {
+          "name": "标注字体",
+          "englishName": "UnitFont",
+          "description": "指定图表控件横坐标轴和纵坐标轴标注的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 13,
+          "access": {
+            "get": "ycchart::font({h}, 13)",
+            "set": "ycchart::setFont({h}, 13, {v})"
+          }
+        },
+        {
+          "name": "标注颜色",
+          "englishName": "UnitFontColor",
+          "description": "指定图表控件横坐标轴和纵坐标轴标注文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 14,
+          "defaultValue": 7626828,
+          "access": {
+            "get": "ycchart::number({h}, 14)",
+            "set": "ycchart::setNumber({h}, 14, {v})"
+          }
+        },
+        {
+          "name": "Y轴最大值",
+          "englishName": "YMax",
+          "description": "指定图表控件纵坐标轴的标注的最大值,和“Y轴刻度数”共同使用确定Y轴的刻度.该值的区间为 [0,10000000]。设为 0 时自动缩放。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 15,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 15)",
+            "set": "ycchart::setNumber({h}, 15, {v})"
+          }
+        },
+        {
+          "name": "Y轴刻度数",
+          "englishName": "YUnitCount",
+          "description": "指定图表控件纵坐标轴标注的刻度个数,和“Y轴最大值”共同使用确定Y轴的刻度.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 16,
+          "defaultValue": 5,
+          "access": {
+            "get": "ycchart::number({h}, 16)",
+            "set": "ycchart::setNumber({h}, 16, {v})"
+          }
+        },
+        {
+          "name": "显示图例",
+          "englishName": "ShowLegend",
+          "description": "指定图表控件是否显示图例部分",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 17,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 17)",
+            "set": "ycchart::setNumber({h}, 17, {v})"
+          }
+        },
+        {
+          "name": "图例字体",
+          "englishName": "LegendFont",
+          "description": "指定图表控件的图例所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 18,
+          "access": {
+            "get": "ycchart::font({h}, 18)",
+            "set": "ycchart::setFont({h}, 18, {v})"
+          }
+        },
+        {
+          "name": "图例文字颜色",
+          "englishName": "LegendFontColor",
+          "description": "指定图表控件的图例文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 19,
+          "defaultValue": 5849906,
+          "access": {
+            "get": "ycchart::number({h}, 19)",
+            "set": "ycchart::setNumber({h}, 19, {v})"
+          }
+        },
+        {
+          "name": "图例数量",
+          "englishName": "LegendCount",
+          "description": "指定图表控件的图例数量,该项数据值等于图例数组的大小,该属性默认值为1,并且该属性不能小于1该属性值等于在横坐标的一个单位范围内有柱状图的数量.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 20,
+          "defaultValue": 1,
+          "access": {
+            "get": "ycchart::number({h}, 20)",
+            "set": "ycchart::setNumber({h}, 20, {v})"
+          }
+        },
+        {
+          "name": "当前图例索引",
+          "englishName": "CurLegendIndex",
+          "description": "指定图表控件的当前图例索引。ycIDE 从 0 开始编号。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 21,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 21)",
+            "set": "ycchart::setNumber({h}, 21, {v})"
+          }
+        },
+        {
+          "name": "当前图例文字",
+          "englishName": "LegendText",
+          "description": "指定图表控件的当前图例文字,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 22,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 22))",
+            "set": "ycchart::setText({h}, 22, {vtext})"
+          }
+        },
+        {
+          "name": "当前图例颜色",
+          "englishName": "LegendColor",
+          "description": "指定图表控件的当前图例颜色,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 23,
+          "defaultValue": 12942635,
+          "access": {
+            "get": "ycchart::number({h}, 23)",
+            "set": "ycchart::setNumber({h}, 23, {v})"
+          }
+        },
+        {
+          "name": "X轴标注数量",
+          "englishName": "XMarkCount",
+          "description": "指定图表控件横坐标轴标注的数量,该项数据值等于横坐标轴标注数组的大小,该属性默认值为1,并且该属性不能小于1.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 24,
+          "defaultValue": 1,
+          "access": {
+            "get": "ycchart::number({h}, 24)",
+            "set": "ycchart::setNumber({h}, 24, {v})"
+          }
+        },
+        {
+          "name": "当前X轴标注索引",
+          "englishName": "XMarkIndex",
+          "description": "指定图表控件的横坐标轴当前标注的索引。ycIDE 从 0 开始编号。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 25,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 25)",
+            "set": "ycchart::setNumber({h}, 25, {v})"
+          }
+        },
+        {
+          "name": "当前X轴标注文字",
+          "englishName": "XMarkText",
+          "description": "指定图表控件的当前横坐标轴标注的文字,由“当前X轴标注索引”属性确定当前横坐标轴标注在横坐标轴标注数组中的索引",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 26,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 26))",
+            "set": "ycchart::setText({h}, 26, {vtext})"
+          }
+        },
+        {
+          "name": "当前数据值",
+          "englishName": "CurData",
+          "description": "指定图表控件的当前数据值。所有的数据值保存在一个二维的数组中,第一个维数是“图例数量”属性值,第二个维数是“X轴标注数量”属性值，当前数据值在二维数组中的索引由“当前图例索引”和“当前X轴标注索引”两个属性值确定.该值的区间为 [0,10000000]",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 27,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::value({h})",
+            "set": "ycchart::setNumber({h}, 27, {v})"
+          }
+        },
+        {
+          "name": "显示小数位",
+          "englishName": "ShowDot",
+          "description": "柱状图显示数值的小数位数，该值的区间为 [0,10]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 28,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 28)",
+            "set": "ycchart::setNumber({h}, 28, {v})"
+          }
+        },
+        {
+          "name": "显示标注",
+          "englishName": "ShowValues",
+          "description": "是否显示图标主体中的数据值标注",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 29,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 29)",
+            "set": "ycchart::setNumber({h}, 29, {v})"
+          }
+        },
+        {
+          "name": "提示文本",
+          "englishName": "TipText",
+          "description": "指定提示文本模版，其中“${v}”表示当前鼠标所在的数据值。如果本属性为空，提示窗口不会出现。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 30,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 30))",
+            "set": "ycchart::setText({h}, 30, {vtext})"
+          }
+        }
+      ],
+      "events": [],
+      "className": "YcBarChart",
+      "style": "WS_CHILD | WS_CLIPSIBLINGS",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "GDI控件"
+    },
+    {
+      "name": "饼形图控件",
+      "englishName": "PieChart",
+      "description": "提供饼形图数据显示的支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "有无边框",
+          "englishName": "HaveBorder",
+          "description": "指定图表控件是否拥有边框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 1,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 1)",
+            "set": "ycchart::setNumber({h}, 1, {v})"
+          }
+        },
+        {
+          "name": "边框颜色",
+          "englishName": "BorderColor",
+          "description": "指定图表控件边框的颜色,该属性在“有无边框”属性为真的情况下才有效",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 2,
+          "defaultValue": 12367020,
+          "access": {
+            "get": "ycchart::number({h}, 2)",
+            "set": "ycchart::setNumber({h}, 2, {v})"
+          }
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "指定图表控件所使用的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 3,
+          "defaultValue": 16777215,
+          "access": {
+            "get": "ycchart::number({h}, 3)",
+            "set": "ycchart::setNumber({h}, 3, {v})"
+          }
+        },
+        {
+          "name": "背景图片",
+          "englishName": "BackPic",
+          "description": "指定图表控件所使用的背景图片文件",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 4,
+          "access": {
+            "get": "ycchart::background({h})",
+            "set": "ycchart::setBackground({h}, {vbin})"
+          }
+        },
+        {
+          "name": "拉伸底图",
+          "englishName": "StretchPic",
+          "description": "指定图表控件所使用的背景图片是否拉伸或压缩为控件大小,该项属性在背景图片为有数据的情况下才有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 5,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 5)",
+            "set": "ycchart::setNumber({h}, 5, {v})"
+          }
+        },
+        {
+          "name": "三维图形",
+          "englishName": "If3d",
+          "description": "指定图表控件是否为三维图形",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 6,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 6)",
+            "set": "ycchart::setNumber({h}, 6, {v})"
+          }
+        },
+        {
+          "name": "显示饼图边界线",
+          "englishName": "ShowBorderLine",
+          "description": "指定图表控件的饼形边缘是否显示黑色边框线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 31,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 31)",
+            "set": "ycchart::setNumber({h}, 31, {v})"
+          }
+        },
+        {
+          "name": "显示标题",
+          "englishName": "CaptionShow",
+          "description": "指定图表控件是否显示标题",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 7,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 7)",
+            "set": "ycchart::setNumber({h}, 7, {v})"
+          }
+        },
+        {
+          "name": "标题文字",
+          "englishName": "Caption",
+          "description": "指定图表控件的标题文字",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 8,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 8))",
+            "set": "ycchart::setText({h}, 8, {vtext})"
+          }
+        },
+        {
+          "name": "标题字体",
+          "englishName": "CaptionFont",
+          "description": "指定图表控件的标题所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 9,
+          "access": {
+            "get": "ycchart::font({h}, 9)",
+            "set": "ycchart::setFont({h}, 9, {v})"
+          }
+        },
+        {
+          "name": "标题颜色",
+          "englishName": "CaptionColor",
+          "description": "指定图表控件标题文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 10,
+          "defaultValue": 3680025,
+          "access": {
+            "get": "ycchart::number({h}, 10)",
+            "set": "ycchart::setNumber({h}, 10, {v})"
+          }
+        },
+        {
+          "name": "单位",
+          "englishName": "Unit",
+          "description": "指定图表控件的单位",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 32,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 32))",
+            "set": "ycchart::setText({h}, 32, {vtext})"
+          }
+        },
+        {
+          "name": "饼图立体厚度",
+          "englishName": "PieThick",
+          "description": "指定饼形图表控件的立体厚度,大于0时为自定义厚度,小于等于0时为自动调整的厚度,该项数据的单位是0.01mm,该项属性在控件被设置为非三维图形时无效.该值的区间为 [0,1000]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 33,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 33)",
+            "set": "ycchart::setNumber({h}, 33, {v})"
+          }
+        },
+        {
+          "name": "表面长短轴比",
+          "englishName": "Piels",
+          "description": "指定饼形图表控件的椭圆表面长短轴的比值,该项属性在控件被设置为非三维图形时无效",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "自适应",
+            "一倍",
+            "二倍",
+            "三倍",
+            "四倍",
+            "五倍"
+          ],
+          "messageIndex": 34,
+          "defaultValue": 2,
+          "access": {
+            "get": "ycchart::number({h}, 34)",
+            "set": "ycchart::setNumber({h}, 34, {v})"
+          }
+        },
+        {
+          "name": "显示图例",
+          "englishName": "LegendShow",
+          "description": "指定图表控件的图例部分是否被显示",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 17,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 17)",
+            "set": "ycchart::setNumber({h}, 17, {v})"
+          }
+        },
+        {
+          "name": "图例字体",
+          "englishName": "LegendFont",
+          "description": "指定图表控件的图例所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 18,
+          "access": {
+            "get": "ycchart::font({h}, 18)",
+            "set": "ycchart::setFont({h}, 18, {v})"
+          }
+        },
+        {
+          "name": "图例字体颜色",
+          "englishName": "LegendStrColor",
+          "description": "指定图表控件的图例文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 19,
+          "defaultValue": 5849906,
+          "access": {
+            "get": "ycchart::number({h}, 19)",
+            "set": "ycchart::setNumber({h}, 19, {v})"
+          }
+        },
+        {
+          "name": "图例数量",
+          "englishName": "LegendCount",
+          "description": "指定图表控件的图例数量,该项数据值等于图例数组的大小,该属性默认值为1,并且该属性不能小于1该属性值等于饼形图被分成的份数.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 20,
+          "defaultValue": 1,
+          "access": {
+            "get": "ycchart::number({h}, 20)",
+            "set": "ycchart::setNumber({h}, 20, {v})"
+          }
+        },
+        {
+          "name": "当前图例索引",
+          "englishName": "CurLegendIndex",
+          "description": "指定图表控件的当前图例索引。ycIDE 从 0 开始编号。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 21,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 21)",
+            "set": "ycchart::setNumber({h}, 21, {v})"
+          }
+        },
+        {
+          "name": "当前图例文字",
+          "englishName": "LegendText",
+          "description": "指定图表控件的当前图例文字,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 22,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 22))",
+            "set": "ycchart::setText({h}, 22, {vtext})"
+          }
+        },
+        {
+          "name": "当前图例颜色",
+          "englishName": "LegendColor",
+          "description": "指定图表控件的当前图例颜色,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 23,
+          "defaultValue": 12942635,
+          "access": {
+            "get": "ycchart::number({h}, 23)",
+            "set": "ycchart::setNumber({h}, 23, {v})"
+          }
+        },
+        {
+          "name": "当前数据值",
+          "englishName": "CurData",
+          "description": "指定图表控件的当前数据值,所有的数据值被保存在一个一维的数组中,数组的大小为“图例数量”的属性值，当前的数据值在数组中的索引为“当前图例索引”的属性值.该值的区间为 [0,10000000]",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 27,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::value({h})",
+            "set": "ycchart::setNumber({h}, 27, {v})"
+          }
+        },
+        {
+          "name": "显示小数位",
+          "englishName": "ShowDot",
+          "description": "饼形图显示数值的小数位数，该值的区间为 [0,10]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 28,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 28)",
+            "set": "ycchart::setNumber({h}, 28, {v})"
+          }
+        }
+      ],
+      "events": [],
+      "className": "YcPieChart",
+      "style": "WS_CHILD | WS_CLIPSIBLINGS",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "GDI控件"
+    },
+    {
+      "name": "曲线图控件",
+      "englishName": "LineChart",
+      "description": "提供曲线图数据显示的支持",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "有无边框",
+          "englishName": "HaveBorder",
+          "description": "指定图表控件是否拥有边框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 1,
+          "defaultValue": false,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 1)",
+            "set": "ycchart::setNumber({h}, 1, {v})"
+          }
+        },
+        {
+          "name": "边框颜色",
+          "englishName": "BorderColor",
+          "description": "指定图表控件边框的颜色,该属性在“有无边框”属性为真的情况下才有效",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 2,
+          "defaultValue": 12367020,
+          "access": {
+            "get": "ycchart::number({h}, 2)",
+            "set": "ycchart::setNumber({h}, 2, {v})"
+          }
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BackColor",
+          "description": "指定图表控件所使用的背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 3,
+          "defaultValue": 16777215,
+          "access": {
+            "get": "ycchart::number({h}, 3)",
+            "set": "ycchart::setNumber({h}, 3, {v})"
+          }
+        },
+        {
+          "name": "背景图片",
+          "englishName": "BackPic",
+          "description": "指定图表控件所使用的背景图片文件",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 4,
+          "access": {
+            "get": "ycchart::background({h})",
+            "set": "ycchart::setBackground({h}, {vbin})"
+          }
+        },
+        {
+          "name": "拉伸底图",
+          "englishName": "IsStretch",
+          "description": "指定图表控件所使用的背景图片是否拉伸或压缩为控件大小,该项属性在背景图片为有数据的情况下才有效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 5,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 5)",
+            "set": "ycchart::setNumber({h}, 5, {v})"
+          }
+        },
+        {
+          "name": "显示标题",
+          "englishName": "CaptionShow",
+          "description": "指定是否显示图表控件的标题",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 7,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 7)",
+            "set": "ycchart::setNumber({h}, 7, {v})"
+          }
+        },
+        {
+          "name": "标题文字",
+          "englishName": "Caption",
+          "description": "指定图表控件的标题文字",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 8,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 8))",
+            "set": "ycchart::setText({h}, 8, {vtext})"
+          }
+        },
+        {
+          "name": "标题字体",
+          "englishName": "CaptionFont",
+          "description": "指定图表控件标题所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 9,
+          "access": {
+            "get": "ycchart::font({h}, 9)",
+            "set": "ycchart::setFont({h}, 9, {v})"
+          }
+        },
+        {
+          "name": "标题颜色",
+          "englishName": "CaptionColor",
+          "description": "指定图表控件标题文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 10,
+          "defaultValue": 3680025,
+          "access": {
+            "get": "ycchart::number({h}, 10)",
+            "set": "ycchart::setNumber({h}, 10, {v})"
+          }
+        },
+        {
+          "name": "X轴单位",
+          "englishName": "XUnit",
+          "description": "指定图表控件横坐标轴的单位",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 11,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 11))",
+            "set": "ycchart::setText({h}, 11, {vtext})"
+          }
+        },
+        {
+          "name": "Y轴单位",
+          "englishName": "YUnit",
+          "description": "指定图表控件纵坐标轴的单位",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 12,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 12))",
+            "set": "ycchart::setText({h}, 12, {vtext})"
+          }
+        },
+        {
+          "name": "标注字体",
+          "englishName": "UnitFont",
+          "description": "指定图表控件横坐标轴和纵坐标轴标注的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 13,
+          "access": {
+            "get": "ycchart::font({h}, 13)",
+            "set": "ycchart::setFont({h}, 13, {v})"
+          }
+        },
+        {
+          "name": "标注颜色",
+          "englishName": "UnitFontColor",
+          "description": "指定图表控件横坐标轴和纵坐标轴标注文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 14,
+          "defaultValue": 7626828,
+          "access": {
+            "get": "ycchart::number({h}, 14)",
+            "set": "ycchart::setNumber({h}, 14, {v})"
+          }
+        },
+        {
+          "name": "Y轴最大值",
+          "englishName": "YMax",
+          "description": "指定图表控件纵坐标轴的标注的最大值,和“Y轴刻度数”共同使用确定Y轴的刻度.该值的区间为 [0,10000000]。设为 0 时自动缩放。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 15,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 15)",
+            "set": "ycchart::setNumber({h}, 15, {v})"
+          }
+        },
+        {
+          "name": "Y轴刻度数",
+          "englishName": "YUnitCount",
+          "description": "指定图表控件纵坐标轴标注的刻度个数,和“Y轴最大值”共同使用确定Y轴的刻度.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 16,
+          "defaultValue": 5,
+          "access": {
+            "get": "ycchart::number({h}, 16)",
+            "set": "ycchart::setNumber({h}, 16, {v})"
+          }
+        },
+        {
+          "name": "显示图例",
+          "englishName": "ShowLegend",
+          "description": "指定图表控件是否显示图例部分",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 17,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 17)",
+            "set": "ycchart::setNumber({h}, 17, {v})"
+          }
+        },
+        {
+          "name": "图例字体",
+          "englishName": "LegendFont",
+          "description": "指定图表控件的图例所使用的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 18,
+          "access": {
+            "get": "ycchart::font({h}, 18)",
+            "set": "ycchart::setFont({h}, 18, {v})"
+          }
+        },
+        {
+          "name": "图例字体颜色",
+          "englishName": "LegendFontColor",
+          "description": "指定图表控件图例文字的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 19,
+          "defaultValue": 5849906,
+          "access": {
+            "get": "ycchart::number({h}, 19)",
+            "set": "ycchart::setNumber({h}, 19, {v})"
+          }
+        },
+        {
+          "name": "图例数量",
+          "englishName": "LegendCount",
+          "description": "指定图表控件的图例数量,该项数据值等于图例数组的大小,该属性默认值为1,并且该属性不能小于1该数据值等于在图表控件中所拥有的曲线条数.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 20,
+          "defaultValue": 1,
+          "access": {
+            "get": "ycchart::number({h}, 20)",
+            "set": "ycchart::setNumber({h}, 20, {v})"
+          }
+        },
+        {
+          "name": "当前图例索引",
+          "englishName": "CurLegendIndex",
+          "description": "指定图表控件的当前图例索引。ycIDE 从 0 开始编号。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 21,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 21)",
+            "set": "ycchart::setNumber({h}, 21, {v})"
+          }
+        },
+        {
+          "name": "当前图例文字",
+          "englishName": "LegendText",
+          "description": "指定图表控件的当前图例文字,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 22,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 22))",
+            "set": "ycchart::setText({h}, 22, {vtext})"
+          }
+        },
+        {
+          "name": "当前图例颜色",
+          "englishName": "LegendColor",
+          "description": "指定图表控件的当前图例颜色,由“当前图例索引”属性确定当前图例在图例数组中的索引",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 23,
+          "defaultValue": 12942635,
+          "access": {
+            "get": "ycchart::number({h}, 23)",
+            "set": "ycchart::setNumber({h}, 23, {v})"
+          }
+        },
+        {
+          "name": "X轴标注数量",
+          "englishName": "XMarkCount",
+          "description": "指定图表控件横坐标轴标注的数量,该项数据值等于横坐标轴标注数组的大小,该属性默认值为1,并且该属性不能小于1.该值的区间为 [0,100]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 24,
+          "defaultValue": 1,
+          "access": {
+            "get": "ycchart::number({h}, 24)",
+            "set": "ycchart::setNumber({h}, 24, {v})"
+          }
+        },
+        {
+          "name": "当前X轴标注索引",
+          "englishName": "XMarkIndex",
+          "description": "指定图表控件的横坐标轴当前标注索引。ycIDE 从 0 开始编号。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 25,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 25)",
+            "set": "ycchart::setNumber({h}, 25, {v})"
+          }
+        },
+        {
+          "name": "当前X轴标注文字",
+          "englishName": "XMarkText",
+          "description": "指定图表控件的当前横坐标轴标注的文字,由“当前X轴标注索引”属性确定当前横坐标轴标注在横坐标轴标注数组中的索引",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 26,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 26))",
+            "set": "ycchart::setText({h}, 26, {vtext})"
+          }
+        },
+        {
+          "name": "当前数据值",
+          "englishName": "CurData",
+          "description": "指定图表控件的当前数据值。所有的数据值保存在一个二维的数组中,第一个维数是“图例数量”属性值,第二个维数是“X轴标注数量”属性值，当前数据值在二维数组中的索引由“当前图例索引”和“当前X轴标注索引”两个属性值确定.该值的区间为 [0,10000000]",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 27,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::value({h})",
+            "set": "ycchart::setNumber({h}, 27, {v})"
+          }
+        },
+        {
+          "name": "显示小数位",
+          "englishName": "ShowDot",
+          "description": "曲线图显示数值的小数位数，该值的区间为 [0,10]",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 28,
+          "defaultValue": 0,
+          "access": {
+            "get": "ycchart::number({h}, 28)",
+            "set": "ycchart::setNumber({h}, 28, {v})"
+          }
+        },
+        {
+          "name": "显示标注",
+          "englishName": "ShowValues",
+          "description": "是否显示图标主体中的数据值标注",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 29,
+          "defaultValue": true,
+          "access": {
+            "get": "(bool)ycchart::number({h}, 29)",
+            "set": "ycchart::setNumber({h}, 29, {v})"
+          }
+        },
+        {
+          "name": "提示文本",
+          "englishName": "TipText",
+          "description": "指定提示文本模版，其中“${v}”表示当前鼠标所在的数据值。如果本属性为空，提示窗口不会出现。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": [],
+          "messageIndex": 30,
+          "defaultValue": "",
+          "access": {
+            "get": "YC_TEXT(ycchart::text({h}, 30))",
+            "set": "ycchart::setText({h}, 30, {vtext})"
+          }
+        }
+      ],
+      "events": [],
+      "className": "YcLineChart",
+      "style": "WS_CHILD | WS_CLIPSIBLINGS",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "GDI控件"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "柱状图控件",
+      "member": "打印",
+      "memberEnglishName": "BarPrint",
+      "call": "ycchart::print({h}, {0}, {1|0}, {2|0}, {3|-1}, {4|-1})"
+    },
+    {
+      "unit": "饼形图控件",
+      "member": "打印",
+      "memberEnglishName": "PiePrint",
+      "call": "ycchart::print({h}, {0}, {1|0}, {2|0}, {3|-1}, {4|-1})"
+    },
+    {
+      "unit": "曲线图控件",
+      "member": "打印",
+      "memberEnglishName": "LinePrint",
+      "call": "ycchart::print({h}, {0}, {1|0}, {2|0}, {3|-1}, {4|-1})"
+    },
+    {
+      "unit": "打印机",
+      "member": "开始打印",
+      "call": "{h}.begin({0|true}, {1|true}, ycchart::Paper({2|0}), {3|0}, {4|0}, {5|0})"
+    },
+    {
+      "unit": "打印机",
+      "member": "换页",
+      "call": "{h}.nextPage()"
+    },
+    {
+      "unit": "打印机",
+      "member": "结束打印",
+      "call": "{h}.end()"
+    },
+    {
+      "unit": "打印机",
+      "member": "取消打印",
+      "call": "{h}.cancel()"
+    },
+    {
+      "unit": "打印机",
+      "member": "取设备句柄",
+      "call": "{h}.handle()"
+    }
+  ]
+}

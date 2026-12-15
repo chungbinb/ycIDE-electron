@@ -1,0 +1,137 @@
+{
+  "guid": "1E86AA0150514527BB567CD22F3733C8",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。控制台操作支持库",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "控制台对象",
+      "englishName": "Console",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "控制台颜色",
+      "englishName": "ConsoleColor",
+      "description": "本数据类型包括了控制台颜色常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "黑色",
+          "englishName": "",
+          "description": "黑色",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "红褐",
+          "englishName": "",
+          "description": "红褐色",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "墨绿",
+          "englishName": "",
+          "description": "墨绿色",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "褐绿",
+          "englishName": "",
+          "description": "褐绿色",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "藏青",
+          "englishName": "",
+          "description": "藏青色",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "紫红",
+          "englishName": "",
+          "description": "紫红色",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "深青",
+          "englishName": "",
+          "description": "深青色",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "银白",
+          "englishName": "",
+          "description": "银白色",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "灰色",
+          "englishName": "",
+          "description": "灰色",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "红色",
+          "englishName": "",
+          "description": "红色",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "绿色",
+          "englishName": "",
+          "description": "绿色",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "黄色",
+          "englishName": "",
+          "description": "黄色",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "蓝色",
+          "englishName": "",
+          "description": "蓝色",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "品红",
+          "englishName": "",
+          "description": "品红色",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "艳青",
+          "englishName": "",
+          "description": "艳青",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "白色",
+          "englishName": "",
+          "description": "白色",
+          "type": "整数型",
+          "value": "0x00000010"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,660 @@
+{
+  "contractVersion": "1.0",
+  "library": "bmpoperate",
+  "libraryDisplayName": "位图操作支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "bmpoperate.Constructor",
+      "commandIndex": 0,
+      "displayName": "构造函数",
+      "summary": "“设备无关位图”类型的构造函数。隐藏",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "bmpoperate.Desstructor",
+      "commandIndex": 1,
+      "displayName": "析构函数",
+      "summary": "“设备无关位图”类型的析构函数。隐藏",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "bmpoperate.CopyConstructor",
+      "commandIndex": 2,
+      "displayName": "复制构造函数",
+      "summary": "“设备无关位图”类型的复制构造函数。隐藏",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "源对象",
+          "type": "位图",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "bmpoperate.GetErrorText",
+      "commandIndex": 3,
+      "displayName": "取错误信息",
+      "summary": "在调用本数据类型的其他命令失败后可以随后立即调用本命令取得失败的原因。如果前一个操作是成功的，返回空文本。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "bmpoperate.LoadBmpFile",
+      "commandIndex": 4,
+      "displayName": "载入文件",
+      "summary": "从bmp文件载入位图数据，成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "位图文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.LoadBin",
+      "commandIndex": 5,
+      "displayName": "载入数据",
+      "summary": "从字节集或资源载入位图数据，成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "位图文件数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.GetBmFileBin",
+      "commandIndex": 6,
+      "displayName": "取位图数据",
+      "summary": "取得该位图的二进制数据，数据格式为BMP文件格式，可以直接把本数据赋值给组件的“图片”/“底图”等属性或写到一个*.bmp文件。失败返回空字节集。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "bmpoperate.GetWidth",
+      "commandIndex": 7,
+      "displayName": "取宽度",
+      "summary": "取得该位图的实际宽度，失败返回-1。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.GetWidth_8",
+      "commandIndex": 8,
+      "displayName": "取高度",
+      "summary": "取得该位图的实际高度，如果该位图的颜色点阵为正向（top-down）存储，高度为负值（不常见）。失败返回-1。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.GetBitCount",
+      "commandIndex": 9,
+      "displayName": "取位深度",
+      "summary": "取得该位图中颜色的位深度。失败返回-1。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。有效的返回值及其含义如下：\r\n\t1：  单色；\r\n\t4：  4位色（16色）；\r\n\t8：  8位色（256色）；\r\n\t16： 16位色（65536色）；\r\n\t24： 24位色（16777216色）；\r\n\t32： 32位色（4294967296色）。\r\n\t",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "短整数型"
+    },
+    {
+      "commandId": "bmpoperate.Create",
+      "commandIndex": 10,
+      "displayName": "创建",
+      "summary": "创建一个指定大小、位深度的位图，本对象内原有数据会被自动释放。成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "位图的实际宽度",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "位图的实际高度",
+          "optional": false
+        },
+        {
+          "name": "位深度",
+          "type": "短整数型",
+          "description": "位图的颜色位深度。参看“取位深度”命令",
+          "optional": false
+        },
+        {
+          "name": "初始颜色",
+          "type": "整数型",
+          "description": "位图的初始颜色。如果本参数被省略，则新建的位图内包含的颜色数据不会被初始化，这样可以加快创建的速度，但是在使用本位图前可能需要手动进行必要的初始化。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.GetColorTable",
+      "commandIndex": 11,
+      "displayName": "取颜色表",
+      "summary": "取得该位图使用的颜色表数据（注意，位深度大于等于16的位图不使用颜色表）。成功返回一个包含颜色表数据的数组，失败返回空数组（成员数为0）。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "整数型数组"
+    },
+    {
+      "commandId": "bmpoperate.GetBits",
+      "commandIndex": 12,
+      "displayName": "取像素点阵",
+      "summary": "取得该位图中代表实际像素点阵的数据，该数据的排列格式取决于该位图的位深度和实际宽度，具体请参阅相关资料。失败返回空字节集。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "bmpoperate.GetPixelColor",
+      "commandIndex": 13,
+      "displayName": "取某点颜色",
+      "summary": "取得该位图中某点的实际颜色值，以位图的左上角为坐标原点。注意，对位深度为16的位图，取得的颜色可能有少许误差，这是由16位位图的特殊内部结构决定的。如果指定的像素点坐标越界，将导致调用失败，返回-1。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.GetPixelColorIndex",
+      "commandIndex": 14,
+      "displayName": "取某点颜色索引",
+      "summary": "取得该位图中某点的颜色在颜色表中的索引，以位图的左上角为坐标原点。失败返回-1。对使用颜色表的位图调用本命令比调用“取某点颜色”执行速度更快。对不使用颜色表的位图调用该方法将导致调用失败。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.IsHasColorTable",
+      "commandIndex": 15,
+      "displayName": "是否使用颜色表",
+      "summary": "位深度小于16的位图使用颜色表，否则不使用。调用本命令后可能产生三种情况：\r\n\t1. 位图尚未创建/载入（即位图为空）。返回假，且设置“错误信息”为非空文本，随后调用“取错误信息”将取回该错误说明信息。\r\n\t2. 位图已经创建，该位图使用颜色表。返回真。\r\n\t3. 位图已经创建，该位图不使用颜色表。返回假。如果随后调用“取错误信息”将返回空文本。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.IsEmpty",
+      "commandIndex": 16,
+      "displayName": "是否为空",
+      "summary": "如果该位图尚功创建或载入（即为空），返回真，否则返回假",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.SetPixelColor",
+      "commandIndex": 17,
+      "displayName": "置某点颜色",
+      "summary": "参看“取某点颜色”。成功返回真，否则返回假。注意，如果参数3所指定的颜色值不被当前位图格式所支持，系统会自动选择最接近的有效颜色",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "欲置入的值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.SetPixelColorIndex",
+      "commandIndex": 18,
+      "displayName": "置某点颜色索引",
+      "summary": "参看“取某点颜色索引”。成功返回真，否则返回假。如果该位图不使用颜色表或参数3指定的颜色索引超出了该位图颜色表的最大索引，本命令调用失败。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "横坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "纵坐标",
+          "type": "整数型",
+          "description": "以像素为单位。如果该参数指定的坐标超出了位图的实际范围，本命令将失败",
+          "optional": false
+        },
+        {
+          "name": "欲置入的值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.SetColorTable",
+      "commandIndex": 19,
+      "displayName": "置颜色表",
+      "summary": "参看“取颜色表”。成功返回真，否则返回假。如果该位图不使用颜色表或指定的颜色表格式错误，本命令调用失败。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    注意，操作位图的颜色表需要对位图格式有一定的了解，错误的操作可能会破坏位图数据，请参阅相关资料",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "欲置入的颜色表数据",
+          "type": "整数型",
+          "description": "",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.SetBits",
+      "commandIndex": 20,
+      "displayName": "置像素点阵",
+      "summary": "参看“取像素点阵”。成功返回真，否则返回假。如果指定数据的格式错误，本命令调用失败。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    注意，操作位图的像素点阵需要对位图格式有一定的了解，错误的操作可能会破坏位图数据，请参阅相关资料",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "欲置入的点阵数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.SetBitCount",
+      "commandIndex": 21,
+      "displayName": "转换位深度",
+      "summary": "转换本位图对象的颜色位深度，并返回转换后的对象。失败返回空位图对象。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "欲转换为的位深度",
+          "type": "短整数型",
+          "description": "本参数的有效值请参看本数据类型的“取位深度”命令",
+          "optional": false
+        }
+      ],
+      "returnType": "位图"
+    },
+    {
+      "commandId": "bmpoperate.CopyTo",
+      "commandIndex": 22,
+      "displayName": "复制到",
+      "summary": "将本位图的某一矩形区域复制到目的位图，成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "欲复制区域的左边",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "欲复制区域的顶边",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "欲复制区域的宽度",
+          "type": "整数型",
+          "description": "如果本参数省略，默认值为源位图宽度",
+          "optional": true
+        },
+        {
+          "name": "欲复制区域的高度",
+          "type": "整数型",
+          "description": "如果本参数省略，默认值为源位图高度",
+          "optional": true
+        },
+        {
+          "name": "复制到的目的位图",
+          "type": "位图",
+          "description": "如果本参数省略，则复制到源位图对象。注意：如果是复制到自身，且欲复制区域和复制到的区域有重叠部分，可能出现重叠复制。",
+          "optional": true
+        },
+        {
+          "name": "欲复制到位置左边",
+          "type": "整数型",
+          "description": "注意：复制到的矩形不能超出目的位图的区域，否则本命令调用失败",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "欲复制到位置顶边",
+          "type": "整数型",
+          "description": "注意：复制到的矩形不能超出目的位图的区域，否则本命令调用失败",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "透明色",
+          "type": "整数型",
+          "description": "透明色为源位图在复制过程中将被忽略的颜色。如果本参数省略，不使用透明色。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.GetPointers",
+      "commandIndex": 23,
+      "displayName": "取指针",
+      "summary": "取得该位图数据中关键段的指针，成功返回真，否则返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    本命令适用于一些特殊的需要直接操作内存指针场合，一般用户不推荐使用！！如果需要修改这些指针所指向的数据，请务必谨慎，以免造成程序崩溃等意外结果",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "位图信息头指针",
+          "type": "整数型",
+          "description": "该参数接收一个指向“位图信息头(BITMAPINFOHEADER)”结构的指针，也是指向BITMAPINFO结构的指针",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "像素点阵数据指针",
+          "type": "整数型",
+          "description": "该参数接收一个指向位图实际像素点阵数据的指针。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.Rotate90",
+      "commandIndex": 24,
+      "displayName": "旋转90度",
+      "summary": "将该位图顺时针或逆时针旋转90度，并返回旋转后的位图，失败返回空位图。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "是否顺时针旋转",
+          "type": "逻辑型",
+          "description": "真，顺时针方向旋转；假，逆时针",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "位图"
+    },
+    {
+      "commandId": "bmpoperate.Mirror",
+      "commandIndex": 25,
+      "displayName": "镜像",
+      "summary": "将该位图做水平/垂直镜像，并返回镜像后的新位图。失败返回空位图。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "是否水平镜像",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否垂直镜像",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "位图"
+    },
+    {
+      "commandId": "bmpoperate.CreateCompitableBitmap",
+      "commandIndex": 26,
+      "displayName": "创建兼容位图",
+      "summary": "根据指定窗口的设备环境（DC）创建出一个兼容位图（设备相关位图），并返回其位图句柄（HBITMAP），失败返回0。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    本命令通常用于和API交互，一般用户不推荐使用。注意：该命令成功创建的位图句柄在不再需要时☆必须☆调用 DeleteObject API函数删除之！！否则可能造成GDI资源泄露，产生意外错误。\r\n    该API在易语言中的声明如下：\r\n\t.DLL命令 删除对象, 逻辑型, , \"DeleteObject\"\r\n\t.参数 GDI对象句柄, 整数型\r\n    直接把以上两行复制粘贴到易语言DLL命令区即可使用该API",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "所创建出来的位图将和该窗口的设备环境（DC）兼容。如果本参数省略，默认使用桌面窗口句柄",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.FromHandle",
+      "commandIndex": 27,
+      "displayName": "从句柄创建",
+      "summary": "从一个位图句柄（HBITMAP）创建出设备无关位图，该位图原有数据会被自动释放。成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。注意：本方法创建出来的位图的颜色质量可能会受到当前屏幕显示模式的影响",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "位图句柄",
+          "type": "整数型",
+          "description": "一个位图句柄（HBITMAP）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.Rotate",
+      "commandIndex": 28,
+      "displayName": "旋转",
+      "summary": "把一个位图旋转一个角度，并返回旋转后的位图。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。注意：对一个位图进行旋转后会有少许失真。如果本旋转算法的精度无法满足要求，请根据实际情况用“取某点颜色/索引”、“置某点颜色/索引”结合相应的的旋转算法进行操作",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "旋转角度",
+          "type": "小数型",
+          "description": "正值代表正时针旋转，负值代表逆时针旋转",
+          "optional": false
+        },
+        {
+          "name": "背景填充颜色",
+          "type": "整数型",
+          "description": "如果位图经过旋转后尺寸变大，新增的部分将用该颜色填充",
+          "optional": false
+        }
+      ],
+      "returnType": "位图"
+    },
+    {
+      "commandId": "bmpoperate.GetHorzResolution",
+      "commandIndex": 29,
+      "displayName": "取横向分辨率",
+      "summary": "取出本位图的横向分辨率。分辨率一般在打印时用到。单位为“像素/米”",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.GetVertResolution",
+      "commandIndex": 30,
+      "displayName": "取纵向分辨率",
+      "summary": "取出本位图的纵向分辨率。分辨率一般在打印时用到。单位为“像素/米”",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "bmpoperate.GetHorzResolution_31",
+      "commandIndex": 31,
+      "displayName": "置横向分辨率",
+      "summary": "设置出本位图的横向分辨率。分辨率一般在打印时用到。单位为“像素/米”",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "分辨率",
+          "type": "整数型",
+          "description": "单位为“像素/米”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.GetVertResolution_32",
+      "commandIndex": 32,
+      "displayName": "置纵向分辨率",
+      "summary": "设置本位图的纵向分辨率。分辨率一般在打印时用到。单位为“像素/米”",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "分辨率",
+          "type": "整数型",
+          "description": "单位为“像素/米”",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.MapFile",
+      "commandIndex": 33,
+      "displayName": "映射文件",
+      "summary": "和“载入文件”类似。二者的区别是：“载入文件”方法会一次性把整个文件读入内存中，而本方法则会使用Windows的文件映射来实现“边使用边读取”的效果。注意：使用本方法后，被映射的文件将被本对象打开并占有直到本对象被销毁",
+      "category": "位图",
+      "ownerTypeName": "位图",
+      "params": [
+        {
+          "name": "位图文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "DC句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "bmpoperate.Bitmap_ConvertBitCount",
+      "commandIndex": 34,
+      "displayName": "位图_转换位深度",
+      "summary": "",
+      "category": "全局命令",
+      "params": [
+        {
+          "name": "DC句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "原始位图数据",
+          "type": "字节集",
+          "description": "如果本参数指定的不是有效的位图数据，将转换失败甚至造成程序崩溃",
+          "optional": false
+        },
+        {
+          "name": "目的位深度",
+          "type": "字节型",
+          "description": "参看“位图”对象的相关方法",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    }
+  ]
+}

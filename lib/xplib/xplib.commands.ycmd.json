@@ -1,0 +1,30 @@
+{
+  "contractVersion": "1.0",
+  "library": "xplib",
+  "libraryDisplayName": "XP风格界面库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "xplib.SetXP",
+      "commandIndex": 0,
+      "displayName": "XP风格",
+      "summary": "设置当前应用程序的所有窗口组件风格为XP界面风格，成功返回真，失败返回假",
+      "category": "XP风格界面",
+      "params": [
+        {
+          "name": "风格类型",
+          "type": "整数型",
+          "description": "本参数可以为以下常量值之一: 0.#无风格;  1.#蓝色风格;  2.#绿色风格;  3.#银色风格",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

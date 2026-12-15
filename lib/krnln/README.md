@@ -22,3 +22,13 @@
 - `<库名>.library.json` 由 IDE 读取，用于展示支持库标识。第三方支持库可提供 `guid`、`description`、`author`、`qq`、`email`、`homePage`、`otherInfo` 字段。
 - 编译器优先从 `window-units.json` 读取事件与控件映射；若第三方库仍提供 `*.protocol.json`，会自动回退兼容。
 - 在 `window-units.json` 中，映射信息应与组件绑定：控件类名/样式放在组件项的 `className/style`，事件消息映射放在该组件 `events[*].channel/code`，不再使用顶层 `controlBindings/eventBindings`。
+
+## 开发期帮助导入
+
+核心命令说明以仓库内的 `系统核心支持库帮助说明文件.txt` 为准。需要同步命令说明、参数、分类和平台需求时运行：
+
+```powershell
+node scripts/krnln/import-library-metadata.mjs --core-only
+```
+
+不带参数运行也只导入核心库。只有显式传入 `--with-spec` 时才会读取开发机上的外部 `spec` 源码；该流程不属于运行时或发布构建。

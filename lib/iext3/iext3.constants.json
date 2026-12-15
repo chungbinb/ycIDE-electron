@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "library": "iext3",
+  "constants": [
+    {
+      "name": "支持库代号",
+      "englishName": "LibAlias",
+      "description": "",
+      "type": "text",
+      "value": "iext3"
+    }
+  ]
+}

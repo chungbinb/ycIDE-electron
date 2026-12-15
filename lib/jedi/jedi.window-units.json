@@ -1,0 +1,2096 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "鼠标手势框",
+      "englishName": "CaptionButton",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "接收组合手势",
+          "englishName": "CustumGesture",
+          "description": "如果此属性为真，则该组件的“组合手势”事件有效；如果此属性为假，则“上”、“下”、“左”、“右”，“左上”、“左下”、“右上”、“右下”等事件有效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "检测单位",
+          "englishName": "GridSize",
+          "description": "获取或设定本组件在检测鼠标手势时所用的检测单位。最小值为15。此值越大，产生鼠标手势所需的鼠标移动量就越大；反之越小",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "正在检测",
+          "englishName": "TrailActive",
+          "description": "如果本组件正在跟踪鼠标移动并试图生成鼠标手势，本属性为真；否则为假",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式",
+            "自定义式"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "组合手势",
+          "description": "当“结束”被调用且从调用“开始”起到此刻当时产生了有效的鼠标手势，此事件被触发。参数中各字符含义如下：U（上），D（下），L（左），R（右），1（左下），3（右下），7（左上），9（右上）。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "手势文本",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "上",
+          "description": "本组件检测到一个“向上移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "下",
+          "description": "本组件检测到一个“向下移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "左",
+          "description": "本组件检测到一个“向左移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "右",
+          "description": "本组件检测到一个“向右移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "左上",
+          "description": "本组件检测到一个“向左上移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "左下",
+          "description": "本组件检测到一个“向左下移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "右上",
+          "description": "本组件检测到一个“向右上移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "右下",
+          "description": "本组件检测到一个“向右下移动”的鼠标手势",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "文件名编辑框",
+      "englishName": "FilenameEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许拖放",
+          "englishName": "AcceptFiles",
+          "description": "可以直接将文件拖放到此控件中。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "添加引号",
+          "englishName": "AddQuotes",
+          "description": "如果打开的文件路径中有空格，则使用“”将它括起来。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择设置",
+          "englishName": "AutoCompleteFileOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择文件",
+          "englishName": "FileSystem",
+          "description": "根据当前输入的路径，自动显示在此路径下的所有目录和文件。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择目录",
+          "englishName": "FileSysDirs",
+          "description": "根据当前输入的路径，自动显示在此路径下的所有目录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择网页浏览历史",
+          "englishName": "URLHistory",
+          "description": "根据当前输入的内容，自动显示与此内容符合的历史网页浏览记录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择网页浏览近期",
+          "englishName": "URLMRU",
+          "description": "根据当前输入的内容，自动显示与此内容符合的近期网页浏览记录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动完成设置",
+          "englishName": "AutoCompleteOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动提示",
+          "englishName": "AutoSuggest",
+          "description": "启用自动建议的下拉列表框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动附加",
+          "englishName": "AutoAppend",
+          "description": "自动添加与当前输入路径最匹配的路径。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加搜索",
+          "englishName": "Search",
+          "description": "在完成的串中添加搜索项目，选中此项目启动搜索引擎。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动过滤前缀",
+          "englishName": "FilterPrefixes",
+          "description": "不匹配逗号前缀，如“www.”，“http://”等。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "方向键显示下拉框",
+          "englishName": "UpDownKeyDropsList",
+          "description": "使用上下光标键显示自动的下拉框列表。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "平面按钮",
+          "englishName": " ButtonFlat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "按钮宽度",
+          "englishName": "ButtonWidth",
+          "description": "宽度必须大于1。如果小于等于1，则自动设置为21。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认后缀",
+          "englishName": "DefaultExt",
+          "description": "打的文件的默认后缀名。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "所有文件",
+          "englishName": "DialogFiles",
+          "description": "所有被打开的文件。以“#换行符”分隔。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "对话框类型",
+          "englishName": " DialogKind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "打开",
+            "保存",
+            "打开图片",
+            "保存图片"
+          ]
+        },
+        {
+          "name": "对话框设置",
+          "englishName": " DialogOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读方式打开",
+          "englishName": "ofReadOnly",
+          "description": "以只读的方式打开。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "覆盖提示",
+          "englishName": "ofOverwritePrompt",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏只读复选框",
+          "englishName": "ofHideReadOnly",
+          "description": "隐藏“以只读的方式打开”复选框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "不改变目录",
+          "englishName": "ofNoChangeDir",
+          "description": "在用户按击了确定按钮之后，将重新设置当前的路径为以前的目录，使用对话框时将忽略用户可能对目录的任何修改。  ",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示帮助按钮",
+          "englishName": "ofShowHelp",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "取消检查无效字符",
+          "englishName": "ofNoValidate",
+          "description": "如果为真，则不检查文件名中是否包含无效字符。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许多选",
+          "englishName": "ofAllowMultiSelect",
+          "description": "允许用户在对话框内选择多个文件。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "扩展标记",
+          "englishName": "ofExtensionDifferent",
+          "description": " 运行时只要被选择的文件后缀名与默认后缀名不同，则它为真。如果用户它来标记一个应用程序，注意要对它重新设置。 ",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "路径必须存在",
+          "englishName": "ofPathMustExist",
+          "description": "如果用户试图选择一个不存在的路径的文件时将发出一个错误信息。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文件必须存在",
+          "englishName": "ofFileMustExist",
+          "description": "如果使用者试图选择一个不存在的文件那么将产生一个错误信息。 ",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "询问创建",
+          "englishName": "ofCreatePrompt",
+          "description": "如果用户在选择一个不存在的文件时，产生一个警告信息，询问是否要创建一个新的和指定的文件名相匹配的文件。如果用户选择“是”，对话框不会自己去创建文件，而是通过代码创建。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "忽略共享错误",
+          "englishName": "ofShareAware",
+          "description": "当共享冲突发生时忽略共享错误并且允许文件被选择。 ",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读提示",
+          "englishName": "ofNoReadOnlyReturn",
+          "description": "如果用户试图选择一个只读型的文件时，将产生一个错误信息。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "不可创建文件",
+          "englishName": "ofNoTestFileCreate",
+          "description": "废弃网络文件保护检查和拒绝磁盘驱动器的访问。只有在用户试图保存—个文件在创造非修改的共享的网络路径内时有效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "不显示网络按钮",
+          "englishName": "ofNoNetworkButton",
+          "description": "从文件选择对话框之中删除了NetWork按钮(用来打开一个映射网络驱动器对话框)。只有在“老式对话框”标记为真时才有效。 ",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示短文件名",
+          "englishName": "ofNoLongNames",
+          "description": "只有在“老式对话框”标记为真时才有效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "老式对话框",
+          "englishName": "ofOldStyleDialog",
+          "description": "使用老式对话框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "取快捷方式文件",
+          "englishName": "ofNoDereferenceLinks",
+          "description": "当用户选择了快捷方式时，则取出快捷方式对应的文件。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整尺寸",
+          "englishName": "ofEnableSizing",
+          "description": "可以调整对话框的尺寸。只有在Windows98或更新的版本中可以使用。老式对话框不可以使用。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "不添加到近期打开列表",
+          "englishName": "ofDontAddToRecent",
+          "description": "不将使用对话框打开的文件添加到，近期打开的文件列表中。此列表是对话框的文件名的下拉列表。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示隐藏文件",
+          "englishName": "ofForceShowHidden",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对话框标题",
+          "englishName": "DialogTitle",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "直接输入",
+          "englishName": "DirectInput",
+          "description": "指定用户是否可以输入文件名。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态背景颜色",
+          "englishName": "DisabledColor",
+          "description": "当此控件被禁止时，显示的背景颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态文本颜色",
+          "englishName": "DisabledTextColor",
+          "description": "当此控件被禁止时，显示的文本颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "掩码",
+          "englishName": "EditMask",
+          "description": "输入掩码格式,如:\r\nl(L):l表示该位置只可能是一个字母,可用光标键跳过,但不能是其他类型的字符;L表示该位置必须有一个字母.\r\na(A):a表示该位置只可能是一个字母或数字;A表示该位置必须有一个字母或数字.\r\nc(C):c表示该位置只可能是一个字符;C表示该位置必须有一个字符.\r\n<(>):<表示随后的字母均以小写显示,直到遇到\">\"格式字符或者\"<>\"格式符;\">\"则与\"<\"正好相反.\r\n<>:表示不做大小写的转换,以输入时的形式为准.\r\n\\:该格式符之后的那个掩码格式符将被作为数据中的普通字符对待,即作为数据中的一部分.\r\n#:该位置可能是一个数字或正负号.\r\n!:表示输入数据前的空格部分将不被保存在数据中,无\"!\"表示数据后的空格不被保存期,\"!\"只能放在掩码格式的第一个字符处.\r\n;(/):标准的分隔符,可以作为数据的一部分保存起来,其中\"/\"号在显示的时候是\"-\"形式.",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文件名",
+          "englishName": "FileName",
+          "description": "在对话框中显示的文件名。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "过滤器",
+          "englishName": "Filter",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "过滤器索引",
+          "englishName": "FilterIndex",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单线边框",
+          "englishName": "Flat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片",
+          "englishName": "Glyph",
+          "description": "",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片类型",
+          "englishName": "ImageKind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "定制",
+            "默认",
+            "下拉",
+            "浏览"
+          ]
+        },
+        {
+          "name": "初始目录",
+          "englishName": "InitialDir",
+          "description": "指定当对话框打开时，指向的目录。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "分割图片",
+          "englishName": "NumGlyphs",
+          "description": "当图片类型为“定制”时，对指定的图片进行分割。只能取1-4之间。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "如果为真，则编辑框不可编辑且按钮无效！",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示按钮",
+          "englishName": "ShowButton",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Text",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "长文件名",
+          "englishName": "LongName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "短文件名",
+          "englishName": "ShortName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框类型",
+          "englishName": "BorderStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "单边框"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "显示对话框后",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "显示对话框前",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "按钮被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "拖拽文件",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "内容被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "目录编辑框",
+      "englishName": "DirectoryEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许拖放",
+          "englishName": "AcceptFiles",
+          "description": "可以直接将文件拖放到此控件中。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示文本",
+          "englishName": "DialogText",
+          "description": "对话框的提示文本。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择设置",
+          "englishName": "AutoCompleteFileOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择文件",
+          "englishName": "FileSystem",
+          "description": "根据当前输入的路径，自动显示在此路径下的所有目录和文件。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择目录",
+          "englishName": "FileSysDirs",
+          "description": "根据当前输入的路径，自动显示在此路径下的所有目录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择网页浏览历史",
+          "englishName": "URLHistory",
+          "description": "根据当前输入的内容，自动显示与此内容符合的历史网页浏览记录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动选择网页浏览近期",
+          "englishName": "URLMRU",
+          "description": "根据当前输入的内容，自动显示与此内容符合的近期网页浏览记录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动完成设置",
+          "englishName": "AutoCompleteOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动提示",
+          "englishName": "AutoSuggest",
+          "description": "启用自动建议的下拉列表框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动附加",
+          "englishName": "AutoAppend",
+          "description": "自动添加与当前输入路径最匹配的路径。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加搜索",
+          "englishName": "Search",
+          "description": "在完成的串中添加搜索项目，选中此项目启动搜索引擎。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动过滤器前缀",
+          "englishName": "FilterPrefixes",
+          "description": "不匹配逗号前缀，如“www.”，“http://”等。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "方向键显示下拉框",
+          "englishName": "UpDownKeyDropsList",
+          "description": "使用上下光标键显示自动的下拉框列表。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "平面按钮",
+          "englishName": " ButtonFlat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "按钮宽度",
+          "englishName": "ButtonWidth",
+          "description": "宽度必须大于1。如果小于等于1，则自动设置为21。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对话框类型",
+          "englishName": " DialogKind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "VCL",
+            "Win32"
+          ]
+        },
+        {
+          "name": "显示新建文件夹按钮",
+          "englishName": "sdAllowCreate",
+          "description": "用于Windows98之后的Windows版本，不包含Windows98。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "直接输入",
+          "englishName": "DirectInput",
+          "description": "指定用户是否可以输入目录。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态背景颜色",
+          "englishName": "DisabledColor",
+          "description": "当此控件被禁止时，显示的背景颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态文本颜色",
+          "englishName": "DisabledTextColor",
+          "description": "当此控件被禁止时，显示的文本颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "掩码",
+          "englishName": "EditMask",
+          "description": "输入掩码格式,如:\r\nl(L):l表示该位置只可能是一个字母,可用光标键跳过,但不能是其他类型的字符;L表示该位置必须有一个字母.\r\na(A):a表示该位置只可能是一个字母或数字;A表示该位置必须有一个字母或数字.\r\nc(C):c表示该位置只可能是一个字符;C表示该位置必须有一个字符.\r\n<(>):<表示随后的字母均以小写显示,直到遇到\">\"格式字符或者\"<>\"格式符;\">\"则与\"<\"正好相反.\r\n<>:表示不做大小写的转换,以输入时的形式为准.\r\n\\:该格式符之后的那个掩码格式符将被作为数据中的普通字符对待,即作为数据中的一部分.\r\n#:该位置可能是一个数字或正负号.\r\n!:表示输入数据前的空格部分将不被保存在数据中,无\"!\"表示数据后的空格不被保存期,\"!\"只能放在掩码格式的第一个字符处.\r\n;(/):标准的分隔符,可以作为数据的一部分保存起来,其中\"/\"号在显示的时候是\"-\"形式.",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单线边框",
+          "englishName": "Flat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片",
+          "englishName": "Glyph",
+          "description": "",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片类型",
+          "englishName": "ImageKind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "定制",
+            "默认",
+            "下拉",
+            "浏览"
+          ]
+        },
+        {
+          "name": "初始目录",
+          "englishName": "InitialDir",
+          "description": "指定当对话框打开时，指向的目录。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "分割图片",
+          "englishName": "NumGlyphs",
+          "description": "当图片类型为“定制”时，对指定的图片进行分割。只能取1-4之间。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "如果为真，则编辑框不可编辑且按钮无效！",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示按钮",
+          "englishName": "ShowButton",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Text",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "长文件名",
+          "englishName": "LongName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "短文件名",
+          "englishName": "ShortName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框类型",
+          "englishName": "BorderStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "单边框"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "显示对话框后",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "显示对话框前",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "按钮被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "拖拽文件",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "内容被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "每日一贴",
+      "englishName": "TTipOfDay",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示标题",
+          "englishName": "HeaderText",
+          "description": "提示标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示标题字体",
+          "englishName": "HeaderFont",
+          "description": "提示标题的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示标题颜色",
+          "englishName": "HeaderColor",
+          "description": "提示标题的颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示内容",
+          "englishName": "Tips",
+          "description": "提示内容",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示内容字体",
+          "englishName": "TipsFont",
+          "description": "提示内容的字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示内容颜色",
+          "englishName": "TipsColor",
+          "description": "提示内容的颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "窗口标题",
+          "englishName": "Title",
+          "description": "窗口标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "在启动时显示",
+          "englishName": "ShowOnStartUp",
+          "description": "为真则打开时选中“在启动时显示”单选框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示框标题",
+          "englishName": "CheckBoxText",
+          "description": "“在启动时显示”单选框的标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏提示框",
+          "englishName": "HideCheckBox",
+          "description": "为真则打开时不显示“在启动时显示”单选框",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "样式",
+          "englishName": "Style",
+          "description": "VC样式、Delphi样式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "VC",
+            "Delphi"
+          ]
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "关闭按钮标题",
+          "englishName": "ButtonCloseCaption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁用关闭按钮",
+          "englishName": "ButtonCloseEnabled",
+          "description": "为真则禁用关闭按钮",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示关闭按钮",
+          "englishName": "ButtonCloseVisible",
+          "description": "为真则显示关闭按钮",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "下一帖按钮标题",
+          "englishName": "ButtonNextCaption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁用下一帖按钮",
+          "englishName": "ButtonNextEnabled",
+          "description": "为真则禁用下一帖按钮",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示下一帖按钮",
+          "englishName": "ButtonNextVisible",
+          "description": "为真则显示下一帖按钮",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "启动前",
+          "description": "启动每日一贴窗口时触发该事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "关闭后",
+          "description": "关闭每日一贴窗口时触发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "字体选择框",
+      "englishName": "FontComboBox",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BkColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体颜色",
+          "englishName": "FntColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "TxtFont",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选项",
+          "englishName": "BevelEdges",
+          "description": "其他的特殊显示选项",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "字体预览",
+          "englishName": "WysiWyg",
+          "description": "用该字体特定的字体样式显示字体名称",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只列出Ansi字体",
+          "englishName": "AnsiOnly",
+          "description": "只显示使用windows字符集的字体",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只列出全真字体",
+          "englishName": "TrueTypeOnly",
+          "description": "全真字体英文名为TrueType,优点:1.真正的所见即所得字体; 2.支持字体嵌入技术; 3.操作系统的兼容性好。更多信息可上网查阅。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只列出定宽字体",
+          "englishName": "FixedPitchOnly",
+          "description": "字符等宽的字体",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只列出非OEM字体",
+          "englishName": "NoOEMFonts",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只列出OEM字体",
+          "englishName": "OEMFontsOnly",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "被选字体名称",
+          "englishName": "FontName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "被选字体索引",
+          "englishName": "FontIndex",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮背景颜色",
+          "englishName": "HiliteBkColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮字体颜色",
+          "englishName": "HiliteTxtColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "字体被选择",
+          "description": "当在选择框内容被改变时触发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "带按钮编辑框",
+      "englishName": "ComboEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本位置",
+          "englishName": "Alignment",
+          "description": "编辑框中的文本位置。0.左边 1.右边 2.中间",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "左边",
+            "右边",
+            "中间"
+          ]
+        },
+        {
+          "name": "总是启用按钮",
+          "englishName": "AlwaysEnableButton",
+          "description": "如果本属性为真，即使“只读”为真。“按钮被单击”事件仍会被触发。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动完成项",
+          "englishName": "AutoCompleteItems",
+          "description": "设置自动完成项文本，以“#换行符”分隔。“自动提示”设置为真，此项方可使用。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动完成设置",
+          "englishName": "AutoCompleteOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动提示",
+          "englishName": "AutoSuggest",
+          "description": "启用自动建议的下拉列表框。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动附加",
+          "englishName": "AutoAppend",
+          "description": "自动添加与当前输入路径最匹配的路径。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加搜索",
+          "englishName": "Search",
+          "description": "在完成的串中添加搜索项目，选中此项目启动搜索引擎。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动过滤器前缀",
+          "englishName": "FilterPrefixes",
+          "description": "不匹配逗号前缀，如“www.”，“http://”等。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "方向键显示下拉框",
+          "englishName": "UpDownKeyDropsList",
+          "description": "使用上下光标键显示自动的下拉框列表。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框类型",
+          "englishName": "BorderStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "单边框"
+          ]
+        },
+        {
+          "name": "平面按钮",
+          "englishName": " ButtonFlat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "按钮宽度",
+          "englishName": "ButtonWidth",
+          "description": "宽度必须大于1。如果小于等于1，则自动设置为21。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "直接输入",
+          "englishName": "DirectInput",
+          "description": "指定用户是否可以输入文件名。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态背景颜色",
+          "englishName": "DisabledColor",
+          "description": "当此控件被禁止时，显示的背景颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止状态文本颜色",
+          "englishName": "DisabledTextColor",
+          "description": "当此控件被禁止时，显示的文本颜色。",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "掩码",
+          "englishName": "EditMask",
+          "description": "输入掩码格式,如:\r\nl(L):l表示该位置只可能是一个字母,可用光标键跳过,但不能是其他类型的字符;L表示该位置必须有一个字母.\r\na(A):a表示该位置只可能是一个字母或数字;A表示该位置必须有一个字母或数字.\r\nc(C):c表示该位置只可能是一个字符;C表示该位置必须有一个字符.\r\n<(>):<表示随后的字母均以小写显示,直到遇到\">\"格式字符或者\"<>\"格式符;\">\"则与\"<\"正好相反.\r\n<>:表示不做大小写的转换,以输入时的形式为准.\r\n\\:该格式符之后的那个掩码格式符将被作为数据中的普通字符对待,即作为数据中的一部分.\r\n#:该位置可能是一个数字或正负号.\r\n!:表示输入数据前的空格部分将不被保存在数据中,无\"!\"表示数据后的空格不被保存期,\"!\"只能放在掩码格式的第一个字符处.\r\n;(/):标准的分隔符,可以作为数据的一部分保存起来,其中\"/\"号在显示的时候是\"-\"形式.",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单线边框",
+          "englishName": "Flat",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片",
+          "englishName": "Glyph",
+          "description": "",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片类型",
+          "englishName": "ImageKind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "定制",
+            "默认",
+            "下拉",
+            "浏览"
+          ]
+        },
+        {
+          "name": "分割图片",
+          "englishName": "NumGlyphs",
+          "description": "当图片类型为“定制”时，对指定的图片进行分割。只能取1-4之间。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示按钮",
+          "englishName": "ShowButton",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Text",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "如果为真，则编辑框不可编辑且按钮无效！如果“总是启用按钮”为真，则按钮有效！",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "按钮被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

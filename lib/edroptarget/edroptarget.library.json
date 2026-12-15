@@ -1,0 +1,16 @@
+{
+  "guid": "{9DA96BF9CEBD45c5BFCF94CBE61671F5}",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对文本，超文本，URL，文件等对象的拖放的支持",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "拖放对象",
+      "englishName": "DropTarget",
+      "description": "提供对文本，超文本，URL，文件等对象的拖放支持。注意：(1) 某些被拖放对象具有多种属性，比如，URL既是URL又是超文本，如果“接收超文本”与“接收URL”都设为真，有URL被拖入时“得到超文本”与“得到URL”都会被激发。(2) 一个本控件的实例只能注册一个其它控件",
+      "isWindowUnit": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ycide.sqlite3",
+  "displayName": "Sqlite3数据库支持库（仅接口）",
+  "version": "2.1.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。Sqlite数据库是一个小型关系型文件数据库；跨平台；支持SQL语句、事务、触发器、视图；速度相当快；小巧且不依赖任何额外的驱动程序。Sqlite数据库是本地数据库，不是网络数据库。\r\n    相对于易语言数据库，Sqlite数据库的优势是支持SQL语句、事务、触发器、视图；\r\n    相对于Microsoft Access，Sqlite数据库的优势是跨平台、无需额外驱动；\r\n    相对于其它非本地数据库，如Oracle、DB2、MS SQL Server、MySQL、PostgreSQL，Sqlite数据库具有小巧、速度快的优势。\r\n    目前使用的Sqlite版本是3.7.11，只要有可能，将随时跟踪并升级至Sqlite最新版本。\r\n    数据库内部文本编码为UTF-8。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "sqlite3"
+      }
+    ]
+  }
+}

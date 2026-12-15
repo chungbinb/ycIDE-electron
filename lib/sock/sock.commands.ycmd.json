@@ -1,0 +1,407 @@
+{
+  "contractVersion": "1.0",
+  "library": "sock",
+  "libraryDisplayName": "网络通讯支持库（仅接口）",
+  "libraryVersion": "2.0.2",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "sock.start_server",
+      "commandIndex": 0,
+      "displayName": "启动",
+      "summary": "启动网络服务器，绑定到指定端口，成功真，失败返回假",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "服务器的端口",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.stop_server",
+      "commandIndex": 1,
+      "displayName": "停止",
+      "summary": "停止网络服务器，释放已绑定端口，成功真，失败返回假",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.accept_server",
+      "commandIndex": 2,
+      "displayName": "监听",
+      "summary": "监听一个端口，等待一个客户端连接，如果设置为无限等待则有连接返回客户端句柄，如果设置等待时间，在等待时间内无连接则返回0，在等待时间之内有连接则返回客户端句柄,出错返回-1",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "sock.recv_server",
+      "commandIndex": 3,
+      "displayName": "接收",
+      "summary": "接收来自客户端的数据，每次接受的最大长度为20480个字节。如果出错，将向第三个参数写入假，并返回空字节集。",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "通过“网络服务器.监听()”得到的客户端句柄",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        },
+        {
+          "name": "是否成功",
+          "type": "逻辑型",
+          "description": "如果提供本参数，在接收数据成功的情况下，其值将被改写为真；在接收数据失败的情况下（如尚未连接或连接已断开或其它未知原因），其值将被改写为假。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "sock.send_server",
+      "commandIndex": 4,
+      "displayName": "发送",
+      "summary": "向指定客户端发送数据",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "通过“网络服务器.监听()”得到的客户端句柄",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "准备发送的数据",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.close_client",
+      "commandIndex": 5,
+      "displayName": "断开连接",
+      "summary": "断开指定客户端连接",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "通过“网络服务器.监听()”得到的客户端句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.get_client_ip",
+      "commandIndex": 6,
+      "displayName": "取客户IP",
+      "summary": "取客户端IP,成功返回客户端IP，失败返回空字符串",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "通过“网络服务器.监听()”得到的客户端句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "sock.get_client_port",
+      "commandIndex": 7,
+      "displayName": "取客户端口",
+      "summary": "取客户端口,成功返回客户端口，失败返回-1",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "params": [
+        {
+          "name": "客户端句柄",
+          "type": "整数型",
+          "description": "通过“网络服务器.监听()”得到的客户端句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "sock.connect_client",
+      "commandIndex": 8,
+      "displayName": "连接",
+      "summary": "连接到网络服务器,成功真，失败返回假",
+      "category": "网络客户端",
+      "ownerTypeName": "网络客户端",
+      "params": [
+        {
+          "name": "IP地址",
+          "type": "文本型",
+          "description": "待连接服务器的IP地址",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "待连接服务器的端口",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.client_close",
+      "commandIndex": 9,
+      "displayName": "断开",
+      "summary": "断开与网络服务器的连接,成功真，失败返回假",
+      "category": "网络客户端",
+      "ownerTypeName": "网络客户端",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.recv_client",
+      "commandIndex": 10,
+      "displayName": "接收",
+      "summary": "接收来自网络服务器的数据，每次接受的最大长度为20480个字节。如果出错，将向第二个参数写入假，并返回空字节集。",
+      "category": "网络客户端",
+      "ownerTypeName": "网络客户端",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        },
+        {
+          "name": "是否成功",
+          "type": "逻辑型",
+          "description": "如果提供本参数，在接收数据成功的情况下，其值将被改写为真；在接收数据失败的情况下（如尚未连接或连接已断开或其它未知原因），其值将被改写为假。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "sock.send_client",
+      "commandIndex": 11,
+      "displayName": "发送",
+      "summary": "向指定网络服务器发送数据",
+      "category": "网络客户端",
+      "ownerTypeName": "网络客户端",
+      "params": [
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "准备发送的数据",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.setup_udp",
+      "commandIndex": 12,
+      "displayName": "配置",
+      "summary": "配置网络数据报,成功返回真，失败返回假",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "params": [
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "数据报服务器的端口",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.close_udp",
+      "commandIndex": 13,
+      "displayName": "关闭",
+      "summary": "关闭网络数据报，成功返回真，失败返回假",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.recvfrom_udp",
+      "commandIndex": 14,
+      "displayName": "接收",
+      "summary": "接收来自网络数据报的数据，每次接受的最大长度为20480个字节。如果出错，将向第三个参数写入假，并返回空字节集。",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "params": [
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        },
+        {
+          "name": "对方信息",
+          "type": "对方信息",
+          "description": "获得对方的IP及端口信息",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "是否成功",
+          "type": "逻辑型",
+          "description": "如果提供本参数，在接收数据成功的情况下，其值将被改写为真；在接收数据失败的情况下，其值将被改写为假。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "sock.sendto_udp",
+      "commandIndex": 15,
+      "displayName": "发送",
+      "summary": "向指定网络数据报发送数据",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "params": [
+        {
+          "name": "对方信息",
+          "type": "对方信息",
+          "description": "接收方IP及端口信息",
+          "optional": false
+        },
+        {
+          "name": "数据",
+          "type": "通用型",
+          "description": "准备发送的数据",
+          "optional": false
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型",
+          "description": "等待连接的时间范围 0 无限等待，-1 不等待 其它 具体等待时间（毫秒）",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "sock.get_local_name",
+      "commandIndex": 16,
+      "displayName": "取本机名",
+      "summary": "取本机名,成功返回本机名，失败返回空字符串",
+      "category": "网络通讯",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "sock.get_local_ip",
+      "commandIndex": 17,
+      "displayName": "取本机IP",
+      "summary": "取本机IP,返回IP列表数组",
+      "category": "网络通讯",
+      "params": [],
+      "returnType": "文本型数组"
+    },
+    {
+      "commandId": "sock.get_local_port",
+      "commandIndex": 18,
+      "displayName": "取本机端口",
+      "summary": "取本机端口,成功返回本机端口，失败-1",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "sock.get_local_port_old",
+      "commandIndex": 19,
+      "displayName": "取本机端口",
+      "summary": "本命令已经被“网络客户端”对象内的取本机端口本命令所取代，所以本已经作废.如果执行则返回-1",
+      "category": "网络通讯",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "sock.server_obj_free_cmd",
+      "commandIndex": 20,
+      "displayName": "析构函数",
+      "summary": "服务器对象析构函数",
+      "category": "网络服务器",
+      "ownerTypeName": "网络服务器",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "sock.client_obj_free_cmd",
+      "commandIndex": 21,
+      "displayName": "析构函数",
+      "summary": "客户端对象析构函数",
+      "category": "网络客户端",
+      "ownerTypeName": "网络客户端",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "sock.udp_obj_free_cmd",
+      "commandIndex": 22,
+      "displayName": "析构函数",
+      "summary": "数据报对象析构函数",
+      "category": "网络数据报",
+      "ownerTypeName": "网络数据报",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "contractVersion": "1.0",
+  "library": "iconv",
+  "libraryDisplayName": "编码转换支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "iconv.iconv",
+      "commandIndex": 0,
+      "displayName": "编码转换",
+      "summary": "将指定的数据从一种编码转换为另一种编码，返回转换后的数据。如果执行失败，将返回空字节集，同时设置参数“执行结果”为“假”。本命令相当于“编码转换_打开()”“编码转换_转换()”“编码转换_关闭()”三个命令的组合使用。",
+      "category": "编码转换",
+      "params": [
+        {
+          "name": "被转换数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "转换前的数据编码",
+          "type": "文本型",
+          "description": "可以使用本库中定义的以“编码_”开头的编码常量。编码名称不区分字母大小写。注意：如果指定的编码与“被转换数据”的实际编码不符，很可能导致编码转换失败。",
+          "optional": false
+        },
+        {
+          "name": "转换后的数据编码",
+          "type": "文本型",
+          "description": "可以使用本库中定义的以“编码_”开头的编码常量。编码名称不区分字母大小写。",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将被写入本命令的执行结果——执行成功时为真，执行失败时为假。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iconv.iconv_open",
+      "commandIndex": 1,
+      "displayName": "编码转换_打开",
+      "summary": "初始化编码转换环境，返回一个句柄，供后续“编码转换_转换()”命令使用。如果本命令返回值为-1，表示执行失败。本命令返回的有效句柄必须使用“编码转换_关闭()”命令关闭。",
+      "category": "编码转换",
+      "params": [
+        {
+          "name": "转换前的数据编码",
+          "type": "文本型",
+          "description": "可以使用本库中定义的以“编码_”开头的编码常量。编码名称不区分字母大小写。注意：如果指定的编码与“被转换数据”的实际编码不符，很可能导致编码转换失败。",
+          "optional": false
+        },
+        {
+          "name": "转换后的数据编码",
+          "type": "文本型",
+          "description": "可以使用本库中定义的以“编码_”开头的编码常量。编码名称不区分字母大小写。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "iconv.iconv_iconv",
+      "commandIndex": 2,
+      "displayName": "编码转换_转换",
+      "summary": "对指定数据进行编码转换，返回转换后的数据。对同一个“转换句柄”，可多次执行本命令，直到该句柄被关闭。如果执行失败，将返回空字节集，同时设置参数“执行结果”为“假”。",
+      "category": "编码转换",
+      "params": [
+        {
+          "name": "转换句柄",
+          "type": "整数型",
+          "description": "必须是“编码转换_打开()”命令所返回的句柄。",
+          "optional": false
+        },
+        {
+          "name": "被转换数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "执行结果",
+          "type": "逻辑型",
+          "description": "如果提供本参数，其中将被写入本命令的执行结果——执行成功时为真，执行失败时为假。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "iconv.iconv_close",
+      "commandIndex": 3,
+      "displayName": "编码转换_关闭",
+      "summary": "关闭由“编码转换_打开()”命令所返回的转换句柄，释放相关资源。",
+      "category": "编码转换",
+      "params": [
+        {
+          "name": "转换句柄",
+          "type": "整数型",
+          "description": "必须是“编码转换_打开()”命令所返回的句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

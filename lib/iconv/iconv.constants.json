@@ -1,0 +1,818 @@
+{
+  "version": "1.0",
+  "library": "iconv",
+  "constants": [
+    {
+      "name": "编码_GB2312",
+      "englishName": "Encoding_GB2312",
+      "description": "",
+      "type": "text",
+      "value": "GB2312"
+    },
+    {
+      "name": "编码_EUC_CN",
+      "englishName": "Encoding_EUC_CN",
+      "description": "",
+      "type": "text",
+      "value": "EUC-CN"
+    },
+    {
+      "name": "编码_HZ",
+      "englishName": "Encoding_HZ",
+      "description": "",
+      "type": "text",
+      "value": "HZ"
+    },
+    {
+      "name": "编码_GBK",
+      "englishName": "Encoding_GBK",
+      "description": "",
+      "type": "text",
+      "value": "GBK"
+    },
+    {
+      "name": "编码_GB18030",
+      "englishName": "Encoding_GB18030",
+      "description": "",
+      "type": "text",
+      "value": "GB18030"
+    },
+    {
+      "name": "编码_EUC_TW",
+      "englishName": "Encoding_EUC_TW",
+      "description": "",
+      "type": "text",
+      "value": "EUC-TW"
+    },
+    {
+      "name": "编码_BIG5",
+      "englishName": "Encoding_BIG5",
+      "description": "",
+      "type": "text",
+      "value": "BIG5"
+    },
+    {
+      "name": "编码_CP950",
+      "englishName": "Encoding_CP950",
+      "description": "",
+      "type": "text",
+      "value": "CP950"
+    },
+    {
+      "name": "编码_BIG5_HKSCS",
+      "englishName": "Encoding_BIG5_HKSCS",
+      "description": "",
+      "type": "text",
+      "value": "BIG5-HKSCS"
+    },
+    {
+      "name": "编码_ISO_2022_CN",
+      "englishName": "Encoding_ISO_2022_CN",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-CN"
+    },
+    {
+      "name": "编码_ISO_2022_CN_EXT",
+      "englishName": "Encoding_ISO_2022_CN_EXT",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-CN-EXT"
+    },
+    {
+      "name": "编码_EUC_JP",
+      "englishName": "Encoding_EUC_JP",
+      "description": "",
+      "type": "text",
+      "value": "EUC-JP"
+    },
+    {
+      "name": "编码_SHIFT_JIS",
+      "englishName": "Encoding_SHIFT_JIS",
+      "description": "",
+      "type": "text",
+      "value": "SHIFT_JIS"
+    },
+    {
+      "name": "编码_CP932",
+      "englishName": "Encoding_CP932",
+      "description": "",
+      "type": "text",
+      "value": "CP932"
+    },
+    {
+      "name": "编码_ISO_2022_JP",
+      "englishName": "Encoding_ISO_2022_JP",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-JP"
+    },
+    {
+      "name": "编码_ISO_2022_JP_2",
+      "englishName": "Encoding_ISO_2022_JP_2",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-JP-2"
+    },
+    {
+      "name": "编码_ISO_2022_JP_1",
+      "englishName": "Encoding_ISO_2022_JP_1",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-JP-1"
+    },
+    {
+      "name": "编码_EUC_JISX0213",
+      "englishName": "Encoding_EUC_JISX0213",
+      "description": "",
+      "type": "text",
+      "value": "EUC-JISX0213"
+    },
+    {
+      "name": "编码_Shift_JISX0213",
+      "englishName": "Encoding_Shift_JISX0213",
+      "description": "",
+      "type": "text",
+      "value": "Shift_JISX0213"
+    },
+    {
+      "name": "编码_ISO_2022_JP_3",
+      "englishName": "Encoding_ISO_2022_JP_3",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-JP-3"
+    },
+    {
+      "name": "编码_EUC_KR",
+      "englishName": "Encoding_EUC_KR",
+      "description": "",
+      "type": "text",
+      "value": "EUC-KR"
+    },
+    {
+      "name": "编码_CP949",
+      "englishName": "Encoding_CP949",
+      "description": "",
+      "type": "text",
+      "value": "CP949"
+    },
+    {
+      "name": "编码_ISO_2022_KR",
+      "englishName": "Encoding_ISO_2022_KR",
+      "description": "",
+      "type": "text",
+      "value": "ISO-2022-KR"
+    },
+    {
+      "name": "编码_JOHAB",
+      "englishName": "Encoding_JOHAB",
+      "description": "",
+      "type": "text",
+      "value": "JOHAB"
+    },
+    {
+      "name": "编码_UTF_8",
+      "englishName": "Encoding_UTF_8",
+      "description": "",
+      "type": "text",
+      "value": "UTF-8"
+    },
+    {
+      "name": "编码_UCS_2",
+      "englishName": "Encoding_UCS_2",
+      "description": "",
+      "type": "text",
+      "value": "UCS-2"
+    },
+    {
+      "name": "编码_UCS_2BE",
+      "englishName": "Encoding_UCS_2BE",
+      "description": "",
+      "type": "text",
+      "value": "UCS-2BE"
+    },
+    {
+      "name": "编码_UCS_2LE",
+      "englishName": "Encoding_UCS_2LE",
+      "description": "",
+      "type": "text",
+      "value": "UCS-2LE"
+    },
+    {
+      "name": "编码_UCS_4",
+      "englishName": "Encoding_UCS_4",
+      "description": "",
+      "type": "text",
+      "value": "UCS-4"
+    },
+    {
+      "name": "编码_UCS_4BE",
+      "englishName": "Encoding_UCS_4BE",
+      "description": "",
+      "type": "text",
+      "value": "UCS-4BE"
+    },
+    {
+      "name": "编码_UCS_4LE",
+      "englishName": "Encoding_UCS_4LE",
+      "description": "",
+      "type": "text",
+      "value": "UCS-4LE"
+    },
+    {
+      "name": "编码_UTF_16",
+      "englishName": "Encoding_UTF_16",
+      "description": "",
+      "type": "text",
+      "value": "UTF-16"
+    },
+    {
+      "name": "编码_UTF_16BE",
+      "englishName": "Encoding_UTF_16BE",
+      "description": "",
+      "type": "text",
+      "value": "UTF-16BE"
+    },
+    {
+      "name": "编码_UTF_16LE",
+      "englishName": "Encoding_UTF_16LE",
+      "description": "",
+      "type": "text",
+      "value": "UTF-16LE"
+    },
+    {
+      "name": "编码_UTF_32",
+      "englishName": "Encoding_UTF_32",
+      "description": "",
+      "type": "text",
+      "value": "UTF-32"
+    },
+    {
+      "name": "编码_UTF_32BE",
+      "englishName": "Encoding_UTF_32BE",
+      "description": "",
+      "type": "text",
+      "value": "UTF-32BE"
+    },
+    {
+      "name": "编码_UTF_32LE",
+      "englishName": "Encoding_UTF_32LE",
+      "description": "",
+      "type": "text",
+      "value": "UTF-32LE"
+    },
+    {
+      "name": "编码_UTF_7",
+      "englishName": "Encoding_UTF_7",
+      "description": "",
+      "type": "text",
+      "value": "UTF-7"
+    },
+    {
+      "name": "编码_C99",
+      "englishName": "Encoding_C99",
+      "description": "",
+      "type": "text",
+      "value": "C99"
+    },
+    {
+      "name": "编码_JAVA",
+      "englishName": "Encoding_JAVA",
+      "description": "",
+      "type": "text",
+      "value": "JAVA"
+    },
+    {
+      "name": "编码_UCS_2_INTERNAL",
+      "englishName": "Encoding_UCS_2_INTERNAL",
+      "description": "",
+      "type": "text",
+      "value": "UCS-2-INTERNAL"
+    },
+    {
+      "name": "编码_UCS_4_INTERNAL",
+      "englishName": "Encoding_UCS_4_INTERNAL",
+      "description": "",
+      "type": "text",
+      "value": "UCS-4-INTERNAL"
+    },
+    {
+      "name": "编码_ASCII",
+      "englishName": "Encoding_ASCII",
+      "description": "",
+      "type": "text",
+      "value": "ASCII"
+    },
+    {
+      "name": "编码_ISO_8859_1",
+      "englishName": "Encoding_ISO_8859_1",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-1"
+    },
+    {
+      "name": "编码_ISO_8859_2",
+      "englishName": "Encoding_ISO_8859_2",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-2"
+    },
+    {
+      "name": "编码_ISO_8859_3",
+      "englishName": "Encoding_ISO_8859_3",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-3"
+    },
+    {
+      "name": "编码_ISO_8859_4",
+      "englishName": "Encoding_ISO_8859_4",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-4"
+    },
+    {
+      "name": "编码_ISO_8859_5",
+      "englishName": "Encoding_ISO_8859_5",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-5"
+    },
+    {
+      "name": "编码_ISO_8859_7",
+      "englishName": "Encoding_ISO_8859_7",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-7"
+    },
+    {
+      "name": "编码_ISO_8859_9",
+      "englishName": "Encoding_ISO_8859_9",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-9"
+    },
+    {
+      "name": "编码_ISO_8859_10",
+      "englishName": "Encoding_ISO_8859_10",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-10"
+    },
+    {
+      "name": "编码_ISO_8859_13",
+      "englishName": "Encoding_ISO_8859_13",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-13"
+    },
+    {
+      "name": "编码_ISO_8859_14",
+      "englishName": "Encoding_ISO_8859_14",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-14"
+    },
+    {
+      "name": "编码_ISO_8859_15",
+      "englishName": "Encoding_ISO_8859_15",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-15"
+    },
+    {
+      "name": "编码_ISO_8859_16",
+      "englishName": "Encoding_ISO_8859_16",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-16"
+    },
+    {
+      "name": "编码_KOI8_R",
+      "englishName": "Encoding_KOI8_R",
+      "description": "",
+      "type": "text",
+      "value": "KOI8-R"
+    },
+    {
+      "name": "编码_KOI8_U",
+      "englishName": "Encoding_KOI8_U",
+      "description": "",
+      "type": "text",
+      "value": "KOI8-U"
+    },
+    {
+      "name": "编码_KOI8_RU",
+      "englishName": "Encoding_KOI8_RU",
+      "description": "",
+      "type": "text",
+      "value": "KOI8-RU"
+    },
+    {
+      "name": "编码_CP1250",
+      "englishName": "Encoding_CP1250",
+      "description": "",
+      "type": "text",
+      "value": "CP1250"
+    },
+    {
+      "name": "编码_CP1251",
+      "englishName": "Encoding_CP1251",
+      "description": "",
+      "type": "text",
+      "value": "CP1251"
+    },
+    {
+      "name": "编码_CP1252",
+      "englishName": "Encoding_CP1252",
+      "description": "",
+      "type": "text",
+      "value": "CP1252"
+    },
+    {
+      "name": "编码_CP1253",
+      "englishName": "Encoding_CP1253",
+      "description": "",
+      "type": "text",
+      "value": "CP1253"
+    },
+    {
+      "name": "编码_CP1254",
+      "englishName": "Encoding_CP1254",
+      "description": "",
+      "type": "text",
+      "value": "CP1254"
+    },
+    {
+      "name": "编码_CP1257",
+      "englishName": "Encoding_CP1257",
+      "description": "",
+      "type": "text",
+      "value": "CP1257"
+    },
+    {
+      "name": "编码_CP850",
+      "englishName": "Encoding_CP850",
+      "description": "",
+      "type": "text",
+      "value": "CP850"
+    },
+    {
+      "name": "编码_CP866",
+      "englishName": "Encoding_CP866",
+      "description": "",
+      "type": "text",
+      "value": "CP866"
+    },
+    {
+      "name": "编码_MacRoman",
+      "englishName": "Encoding_MacRoman",
+      "description": "",
+      "type": "text",
+      "value": "MacRoman"
+    },
+    {
+      "name": "编码_MacCentralEurope",
+      "englishName": "Encoding_MacCentralEurope",
+      "description": "",
+      "type": "text",
+      "value": "MacCentralEurope"
+    },
+    {
+      "name": "编码_MacIceland",
+      "englishName": "Encoding_MacIceland",
+      "description": "",
+      "type": "text",
+      "value": "MacIceland"
+    },
+    {
+      "name": "编码_MacCroatian",
+      "englishName": "Encoding_MacCroatian",
+      "description": "",
+      "type": "text",
+      "value": "MacCroatian"
+    },
+    {
+      "name": "编码_MacRomania",
+      "englishName": "Encoding_MacRomania",
+      "description": "",
+      "type": "text",
+      "value": "MacRomania"
+    },
+    {
+      "name": "编码_MacCyrillic",
+      "englishName": "Encoding_MacCyrillic",
+      "description": "",
+      "type": "text",
+      "value": "MacCyrillic"
+    },
+    {
+      "name": "编码_MacUkraine",
+      "englishName": "Encoding_MacUkraine",
+      "description": "",
+      "type": "text",
+      "value": "MacUkraine"
+    },
+    {
+      "name": "编码_MacGreek",
+      "englishName": "Encoding_MacGreek",
+      "description": "",
+      "type": "text",
+      "value": "MacGreek"
+    },
+    {
+      "name": "编码_MacTurkish",
+      "englishName": "Encoding_MacTurkish",
+      "description": "",
+      "type": "text",
+      "value": "MacTurkish"
+    },
+    {
+      "name": "编码_Macintosh",
+      "englishName": "Encoding_Macintosh",
+      "description": "",
+      "type": "text",
+      "value": "Macintosh"
+    },
+    {
+      "name": "编码_CP437",
+      "englishName": "Encoding_CP437",
+      "description": "",
+      "type": "text",
+      "value": "CP437"
+    },
+    {
+      "name": "编码_CP737",
+      "englishName": "Encoding_CP737",
+      "description": "",
+      "type": "text",
+      "value": "CP737"
+    },
+    {
+      "name": "编码_CP775",
+      "englishName": "Encoding_CP775",
+      "description": "",
+      "type": "text",
+      "value": "CP775"
+    },
+    {
+      "name": "编码_CP852",
+      "englishName": "Encoding_CP852",
+      "description": "",
+      "type": "text",
+      "value": "CP852"
+    },
+    {
+      "name": "编码_CP853",
+      "englishName": "Encoding_CP853",
+      "description": "",
+      "type": "text",
+      "value": "CP853"
+    },
+    {
+      "name": "编码_CP855",
+      "englishName": "Encoding_CP855",
+      "description": "",
+      "type": "text",
+      "value": "CP855"
+    },
+    {
+      "name": "编码_CP857",
+      "englishName": "Encoding_CP857",
+      "description": "",
+      "type": "text",
+      "value": "CP857"
+    },
+    {
+      "name": "编码_CP858",
+      "englishName": "Encoding_CP858",
+      "description": "",
+      "type": "text",
+      "value": "CP858"
+    },
+    {
+      "name": "编码_CP860",
+      "englishName": "Encoding_CP860",
+      "description": "",
+      "type": "text",
+      "value": "CP860"
+    },
+    {
+      "name": "编码_CP861",
+      "englishName": "Encoding_CP861",
+      "description": "",
+      "type": "text",
+      "value": "CP861"
+    },
+    {
+      "name": "编码_CP863",
+      "englishName": "Encoding_CP863",
+      "description": "",
+      "type": "text",
+      "value": "CP863"
+    },
+    {
+      "name": "编码_CP865",
+      "englishName": "Encoding_CP865",
+      "description": "",
+      "type": "text",
+      "value": "CP865"
+    },
+    {
+      "name": "编码_CP869",
+      "englishName": "Encoding_CP869",
+      "description": "",
+      "type": "text",
+      "value": "CP869"
+    },
+    {
+      "name": "编码_CP1125",
+      "englishName": "Encoding_CP1125",
+      "description": "",
+      "type": "text",
+      "value": "CP1125"
+    },
+    {
+      "name": "编码_ISO_8859_6",
+      "englishName": "Encoding_ISO_8859_6",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-6"
+    },
+    {
+      "name": "编码_ISO_8859_8",
+      "englishName": "Encoding_ISO_8859_8",
+      "description": "",
+      "type": "text",
+      "value": "ISO-8859-8"
+    },
+    {
+      "name": "编码_CP1255",
+      "englishName": "Encoding_CP1255",
+      "description": "",
+      "type": "text",
+      "value": "CP1255"
+    },
+    {
+      "name": "编码_CP1256",
+      "englishName": "Encoding_CP1256",
+      "description": "",
+      "type": "text",
+      "value": "CP1256"
+    },
+    {
+      "name": "编码_CP862",
+      "englishName": "Encoding_CP862",
+      "description": "",
+      "type": "text",
+      "value": "CP862"
+    },
+    {
+      "name": "编码_MacHebrew",
+      "englishName": "Encoding_MacHebrew",
+      "description": "",
+      "type": "text",
+      "value": "MacHebrew"
+    },
+    {
+      "name": "编码_MacArabic",
+      "englishName": "Encoding_MacArabic",
+      "description": "",
+      "type": "text",
+      "value": "MacArabic"
+    },
+    {
+      "name": "编码_CP864",
+      "englishName": "Encoding_CP864",
+      "description": "",
+      "type": "text",
+      "value": "CP864"
+    },
+    {
+      "name": "编码_ARMSCII_8",
+      "englishName": "Encoding_ARMSCII_8",
+      "description": "",
+      "type": "text",
+      "value": "ARMSCII-8"
+    },
+    {
+      "name": "编码_Georgian_Academy",
+      "englishName": "Encoding_Georgian_Academy",
+      "description": "",
+      "type": "text",
+      "value": "Georgian-Academy"
+    },
+    {
+      "name": "编码_Georgian_PS",
+      "englishName": "Encoding_Georgian_PS",
+      "description": "",
+      "type": "text",
+      "value": "Georgian-PS"
+    },
+    {
+      "name": "编码_KOI8_T",
+      "englishName": "Encoding_KOI8_T",
+      "description": "",
+      "type": "text",
+      "value": "KOI8-T"
+    },
+    {
+      "name": "编码_TIS_620",
+      "englishName": "Encoding_TIS_620",
+      "description": "",
+      "type": "text",
+      "value": "TIS-620"
+    },
+    {
+      "name": "编码_CP874",
+      "englishName": "Encoding_CP874",
+      "description": "",
+      "type": "text",
+      "value": "CP874"
+    },
+    {
+      "name": "编码_MacThai",
+      "englishName": "Encoding_MacThai",
+      "description": "",
+      "type": "text",
+      "value": "MacThai"
+    },
+    {
+      "name": "编码_MuleLao_1",
+      "englishName": "Encoding_MuleLao_1",
+      "description": "",
+      "type": "text",
+      "value": "MuleLao-1"
+    },
+    {
+      "name": "编码_CP1133",
+      "englishName": "Encoding_CP1133",
+      "description": "",
+      "type": "text",
+      "value": "CP1133"
+    },
+    {
+      "name": "编码_VISCII",
+      "englishName": "Encoding_VISCII",
+      "description": "",
+      "type": "text",
+      "value": "VISCII"
+    },
+    {
+      "name": "编码_TCVN",
+      "englishName": "Encoding_TCVN",
+      "description": "",
+      "type": "text",
+      "value": "TCVN"
+    },
+    {
+      "name": "编码_CP1258",
+      "englishName": "Encoding_CP1258",
+      "description": "",
+      "type": "text",
+      "value": "CP1258"
+    },
+    {
+      "name": "编码_TDS565",
+      "englishName": "Encoding_TDS565",
+      "description": "",
+      "type": "text",
+      "value": "TDS565"
+    },
+    {
+      "name": "编码_HP_ROMAN8",
+      "englishName": "Encoding_HP_ROMAN8",
+      "description": "",
+      "type": "text",
+      "value": "HP-ROMAN8"
+    },
+    {
+      "name": "编码_NEXTSTEP",
+      "englishName": "Encoding_NEXTSTEP",
+      "description": "",
+      "type": "text",
+      "value": "NEXTSTEP"
+    },
+    {
+      "name": "编码_RISCOS_LATIN1",
+      "englishName": "Encoding_RISCOS_LATIN1",
+      "description": "",
+      "type": "text",
+      "value": "RISCOS-LATIN1"
+    },
+    {
+      "name": "编码_char",
+      "englishName": "Encoding_char",
+      "description": "",
+      "type": "text",
+      "value": "char"
+    },
+    {
+      "name": "编码_wchar_t",
+      "englishName": "Encoding_wchar_t",
+      "description": "",
+      "type": "text",
+      "value": "wchar_t"
+    }
+  ]
+}

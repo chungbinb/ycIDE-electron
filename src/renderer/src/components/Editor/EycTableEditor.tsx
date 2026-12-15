@@ -128,6 +128,12 @@ export interface EycTableEditorHandle {
   editorAction: (action: string) => void
 }
 
+interface LibraryCompletionType {
+  name: string
+  isEnum?: boolean
+  members?: Array<{ name: string; type: string; value?: string; description?: string }>
+}
+
 interface EycTableEditorProps {
   filePath?: string
   value: string
@@ -2276,7 +2282,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const [acIndex, setAcIndex] = useState(0)
   const [acVisible, setAcVisible] = useState(false)
   const [acPos, setAcPos] = useState({ left: 0, top: 0 })
-  const [libraryDataTypeNames, setLibraryDataTypeNames] = useState<string[]>([])
+  const [libraryDataTypes, setLibraryDataTypes] = useState<LibraryCompletionType[]>([])
   const [libraryConstants, setLibraryConstants] = useState<Array<{ name: string; englishName: string; description: string; value: string; libraryName: string }>>([])
   const allCommandsRef = useRef<CompletionItem[]>([])
   const memberCommandsRef = useRef<CompletionItem[]>([])
@@ -2457,8 +2463,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       }
     }
 
+    for (const dt of libraryDataTypes) {
+      if (map.has(normalizeMemberTypeName(dt.name))) continue
+      for (const member of dt.members || []) addField(dt.name, member.name, member.type)
+    }
     return map
-  }, [parsedLinesForCurrentText, projectDataTypes])
+  }, [parsedLinesForCurrentText, projectDataTypes, libraryDataTypes])
 
   // 加载所有命令（用于补全），含流程关键字
   const reloadCommands = useCallback(() => {
@@ -2486,8 +2496,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       try {
         const list = await window.api.library.getList() as Array<{ name: string; loaded?: boolean }>
         const loadedLibs = (list || []).filter(lib => lib?.loaded !== false)
-        const detailList = await Promise.all(loadedLibs.map(lib => window.api.library.getInfo(lib.name))) as Array<{ name?: string; dataTypes?: Array<{ name?: string }>; constants?: Array<{ name?: string; englishName?: string; description?: string; value?: string }> } | null>
-        const names = new Set<string>()
+        const detailList = await Promise.all(loadedLibs.map(lib => window.api.library.getInfo(lib.name))) as Array<{ name?: string; dataTypes?: LibraryCompletionType[]; constants?: Array<{ name?: string; englishName?: string; description?: string; value?: string }> } | null>
+        const types = new Map<string, LibraryCompletionType>()
         const constants: Array<{ name: string; englishName: string; description: string; value: string; libraryName: string }> = []
         const constSeen = new Set<string>()
         for (let i = 0; i < detailList.length; i++) {
@@ -2495,7 +2505,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           const libName = (detail?.name || loadedLibs[i]?.name || '支持库').trim()
           for (const dt of (detail?.dataTypes || [])) {
             const name = (dt?.name || '').trim()
-            if (name) names.add(name)
+            if (name && !dt.isEnum && !types.has(name)) types.set(name, dt)
+            if (!name || !dt.isEnum) continue
+            for (const field of dt.members || []) {
+              const key = name + '.' + field.name
+              if (!field.name || field.value == null || constSeen.has(key)) continue
+              const value = Number.isFinite(Number(field.value)) ? String(Number(field.value)) : String(field.value)
+              constSeen.add(key)
+              constants.push({ name: key, englishName: '', description: field.description || '', value, libraryName: libName })
+            }
           }
 
           for (const c of (detail?.constants || [])) {
@@ -2514,12 +2532,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           }
         }
         if (!cancelled) {
-          setLibraryDataTypeNames([...names])
+          setLibraryDataTypes([...types.values()])
           setLibraryConstants(constants)
         }
       } catch {
         if (!cancelled) {
-          setLibraryDataTypeNames([])
+          setLibraryDataTypes([])
           setLibraryConstants([])
         }
       }
@@ -4858,7 +4876,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     // 基础数据类型始终可用，不依赖支持库数据类型列表
     for (const t of BUILTIN_TYPE_ITEMS) addType(t.name, '基础数据类型', t.englishName, t.description)
 
-    for (const t of libraryDataTypeNames) addType(t, '支持库数据类型')
+    for (const t of libraryDataTypes) addType(t.name, '支持库数据类型')
 
     const parsed = parsedLinesForCurrentText
     for (const ln of parsed) {
@@ -4877,7 +4895,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     return items
-  }, [parsedLinesForCurrentText, libraryDataTypeNames, projectDataTypes, projectClassNames])
+  }, [parsedLinesForCurrentText, libraryDataTypes, projectDataTypes, projectClassNames])
 
   useEffect(() => {
     typeCompletionItemsRef.current = typeCompletionItems

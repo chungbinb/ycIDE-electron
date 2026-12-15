@@ -1,0 +1,77 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "正则表达式",
+      "member": "匹配",
+      "memberEnglishName": "Match",
+      "call": "{h}.Match({0})"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "{h}.Create({0}, {1|true})"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "是否为空",
+      "memberEnglishName": "IsEmpty",
+      "call": "{h}.IsEmpty()"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT({h}.GetText())"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "取子表达式个数",
+      "memberEnglishName": "GetSubExpCount",
+      "call": "{h}.GetSubExpCount()"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "搜索",
+      "memberEnglishName": "Search",
+      "call": "{h}.Search({0}, {1|1}, {2|-1})"
+    },
+    {
+      "unit": "搜索结果",
+      "member": "是否为空",
+      "memberEnglishName": "IsEmpty",
+      "call": "{h}.IsEmpty()"
+    },
+    {
+      "unit": "搜索结果",
+      "member": "取匹配文本",
+      "memberEnglishName": "GetMatchText",
+      "call": "YC_TEXT({h}.GetMatchText({0}, ycregex::out({1|nullptr})))"
+    },
+    {
+      "unit": "搜索结果",
+      "member": "取子匹配文本",
+      "memberEnglishName": "GetSubMatchText",
+      "call": "YC_TEXT({h}.GetSubMatchText({0}, {1}, ycregex::out({2|nullptr})))"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "替换",
+      "memberEnglishName": "Replace",
+      "call": "YC_TEXT({h}.Replace({0}, {1}, {2|1}, {3|-1}, {4|true}, {5|true}))"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "搜索全部",
+      "memberEnglishName": "SearchAll",
+      "call": "{h}.SearchAll({0})"
+    },
+    {
+      "unit": "正则表达式",
+      "member": "取分组名称索引",
+      "memberEnglishName": "GetGroupNameIndex",
+      "call": "{h}.GetGroupNameIndex({0})"
+    }
+  ]
+}

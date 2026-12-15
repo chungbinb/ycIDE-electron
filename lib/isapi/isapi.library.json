@@ -1,0 +1,901 @@
+{
+  "guid": "0DD316AB105442f882C4B535F45E63CB",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对互联网服务 IIS ISAPI Extension/Filter 的支持。数据类型“互联网扩展”用于辅助开发ISAPI扩展程序(Extension)，数据类型“互联网筛选器”用于辅助开发IIS筛选器(Filter)。依据微软ISAPI规范，扩展程序和筛选器都是DLL，且需要公开导出满足特定要求的函数，这些导出函数是提供给IIS供它调用的。\r\n    对于扩展程序，必须导出 GetExtensionVersion, HttpExtensionProc 这两个函数，根据需要还可以导出 TerminateExtension 函数：GetExtensionVersion在扩展程序被加载时被调用，有一个整数型参数“版本信息”，返回值为逻辑型表示是否初始化成功，把它的参数传给“互联网扩展.初始化版本信息()”即可完成扩展扩展程序的初始化；HttpExtensionProc在每次处理HTTP请求(Request)时被调用，有一个整数型参数“扩展程序上下文”，返回值为整数型表示处理结果（要求返回 #互联网扩展返回值.* 常量之一），把它的参数传给“互联网扩展.初始化互联网扩展()”之后即可通过互联网扩展对象执行各种操作；TerminateExtension如果存在，在扩展程序被卸载时被调用，有一个整数型参数“标记”，返回值为逻辑型。\r\n    对于筛选器，必须导出 GetFilterVersion, HttpFilterProc 这两个函数，根据需要还可以导出 TerminateFilter 函数：GetFilterVersion在筛选器被载入时调用，它有一个整数型参数“版本信息”，返回值为逻辑型表示是否初始化成功，把它的参数传给“互联网筛选器.初始化版本信息()”即可完成筛选器的初始化；HttpFilterProc在每次筛选器事件发生时被调用，它有三个整数型参数“筛选器上下文”“通知类型”“通知数据”，返回值为整数型表示处理结果（要求返回 #筛选器返回值.* 常量之一），把它的三个参数传给“互联网筛选器.初始化互联网筛选器()”之后就可以通过互联网筛选器对象执行各种操作；TerminateFilter如果存在，在筛选器被卸载时被调用，它有一个整数型参数“标记”(无实际意义)，返回值为逻辑型。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "互联网扩展",
+      "englishName": "InternetExtension",
+      "description": "请在 GetExtensionVersion 中调用“互联网扩展.初始化版本信息()”，在 HttpExtensionProc 中首先调用“互联网扩展.初始化互联网扩展()”",
+      "isWindowUnit": false
+    },
+    {
+      "name": "互联网扩展返回值",
+      "englishName": "InternetExtensionResult",
+      "description": "本数据类型包括了互联网扩展返回值的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "成功",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "失败",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "成功并保持连接",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "PENDING",
+          "englishName": "HSE_STATUS_PENDING",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    },
+    {
+      "name": "服务器变量类型",
+      "englishName": "ServerVariable",
+      "description": "本数据类型包括了服务器变量类型的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "超文本传输协议头",
+          "englishName": "ALL_HTTP",
+          "description": "包含有在表单(HTTP_NAME：value)下的非标准头标的完整列表 ",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "非超文本传输协议头",
+          "englishName": "ALL_RAW",
+          "description": "除了当它被接收的时候没有HTTP前缀和其他的格式，其他的和“所有超文本传输协议头”一样 。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "数据库逻辑路径",
+          "englishName": "APPL_MD_PATH",
+          "description": "包含有数据库的逻辑路径。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "数据库物理路径",
+          "englishName": "APPL_PHYSICAL_PATH",
+          "description": "包含有数据库的物理路径。",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "身份验证口令",
+          "englishName": "AUTH_PASSWORD",
+          "description": "如果使用最基本的身份验证时所输入的口令。",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "身份验证类型",
+          "englishName": "AUTH_TYPE",
+          "description": "使用的安全身份验证类型。",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "身份验证用户名",
+          "englishName": "AUTH_USER",
+          "description": "已经过身份验证的用户名。",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "客户认证存根",
+          "englishName": "CERT_COOKIE",
+          "description": "包含客户认证的唯一标识符",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "客户认证标志",
+          "englishName": "CERT_FLAGS",
+          "description": "如果客户认证存在，则设置第一个标志位，如果证书可信，则设置第二个标志位 ",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "客户认证发放机构",
+          "englishName": "CERT_ISSUER",
+          "description": "客户认证发放机构",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "安全码位数",
+          "englishName": "CERT_KEYSIZE",
+          "description": "在安全套接字层(SSL)安全码中的位数",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "服务器安全码位数",
+          "englishName": "CERT_SECRETKEYSIZE",
+          "description": "在服务器中的安全套接字层(SSL)安全码中的位数",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "客户认证序列号",
+          "englishName": "CERT_SERIALNUMBER",
+          "description": "客户认证的序列号",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "服务器证书",
+          "englishName": "CERT_SERVER_ISSUER",
+          "description": "发放服务器认证的证书",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "服务器认证主题",
+          "englishName": "CERT_SERVER_SUBJECT",
+          "description": "服务器认证的主题域",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "客户认证主题",
+          "englishName": "CERT_SUBJECT",
+          "description": "客户认证的主题域",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "内容长度",
+          "englishName": "CONTENT_LENGTH",
+          "description": "访问者向服务器发出请求时报告的字节数",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "内容类型",
+          "englishName": "CONTENT_TYPE",
+          "description": "请求的类型",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "帐号",
+          "englishName": "LOGON_USER",
+          "description": "用户登陆到windows的帐号",
+          "type": "整数型",
+          "value": "0x0000001D"
+        },
+        {
+          "name": "是否安全请求",
+          "englishName": "HTTPS",
+          "description": "如果是一个安全请求，则包含字符串真(on)，否则的话包含字符串假(off) ",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "请求位数",
+          "englishName": "HTTPS_KEYSIZE",
+          "description": "在请求中使用的安全套接字层(SSL)的位数",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "请求服务端位数",
+          "englishName": "HTTPS_SECRETKEYSIZE",
+          "description": "在服务器端使用的安全套接字层(SSL)位数",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "请求服务器证书",
+          "englishName": "HTTPS_SERVER_ISSUER",
+          "description": "请求中使用的服务器认证的证书",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "请求服务器主题",
+          "englishName": "HTTPS_SERVER_SUBJECT",
+          "description": "服务器认证的主题域",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "标识号",
+          "englishName": "INSTANCE_ID",
+          "description": "互联网服务器的实例标识号",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "服务元路径",
+          "englishName": "INSTANCE_META_PATH",
+          "description": "互联网服务器实例的元数据库路径",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "路径信息",
+          "englishName": "PATH_INFO",
+          "description": "在域名根目录外的到被请求页面的路径",
+          "type": "整数型",
+          "value": "0x0000001E"
+        },
+        {
+          "name": "请求物理路径",
+          "englishName": "PATH_TRANSLATED",
+          "description": "请求的物理路径",
+          "type": "整数型",
+          "value": "0x0000001F"
+        },
+        {
+          "name": "字符串",
+          "englishName": "QUERY_STRING",
+          "description": "通过使用获取(GET)方法提交的任何数据，或是通过一个链接中的问号后面的数据 ",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "客户端IP",
+          "englishName": "REMOTE_ADDR",
+          "description": "发出请求的机器的IP地址",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "客户端域",
+          "englishName": "REMOTE_HOST",
+          "description": "如果存在，为请求者的转换名，否则的话，为包含这个IP地址的域",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "客户端用户名",
+          "englishName": "REMOTE_USER",
+          "description": "客户端发送的用户名 ",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "请求方法",
+          "englishName": "REQUEST_METHOD",
+          "description": "使用的请求方法，即投递(POST)还是获取(GET)",
+          "type": "整数型",
+          "value": "0x00000025"
+        },
+        {
+          "name": "脚本名",
+          "englishName": "SCRIPT_NAME",
+          "description": "被请求的脚本的名字",
+          "type": "整数型",
+          "value": "0x00000026"
+        },
+        {
+          "name": "服务器名",
+          "englishName": "SERVER_NAME",
+          "description": "服务器主机名",
+          "type": "整数型",
+          "value": "0x00000027"
+        },
+        {
+          "name": "服务器端口",
+          "englishName": "SERVER_PORT",
+          "description": "服务器使用的端口号 ",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "安全连接",
+          "englishName": "SERVER_PORT_SECURE",
+          "description": "如果请求是通过安全连接发送的，那么这个域中包含值1，否则的话包含0 ",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "协议版本",
+          "englishName": "SERVER_PROTOCOL",
+          "description": "使用的协议的版本号，即HTTP/11 ",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "服务器软件信息",
+          "englishName": "SERVER_SOFTWARE",
+          "description": "在服务器上运行的Web服务器软件的名称和版本 ",
+          "type": "整数型",
+          "value": "0x0000002B"
+        },
+        {
+          "name": "地址",
+          "englishName": "URL",
+          "description": "被请求的页面的地址(URL)",
+          "type": "整数型",
+          "value": "0x0000002C"
+        }
+      ]
+    },
+    {
+      "name": "互联网扩展函数",
+      "englishName": "ServerSupportFunction",
+      "description": "参见：互联网扩展.调用扩展函数()。各函数的功能及其参数含义，请参考ISAPI文档 http://msdn.microsoft.com/en-us/library/ms525975(v=vs.90).aspx。注意，有些扩展函数是IIS后来添加的，可能不被较旧版本支持。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "HSE_REQ_SEND_URL_REDIRECT_RESP",
+          "englishName": "",
+          "description": "HSE_REQ_SEND_URL_REDIRECT_RESP",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "HSE_REQ_SEND_URL",
+          "englishName": "",
+          "description": "HSE_REQ_SEND_URL",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "HSE_REQ_SEND_RESPONSE_HEADER",
+          "englishName": "",
+          "description": "HSE_REQ_SEND_RESPONSE_HEADER",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "HSE_REQ_DONE_WITH_SESSION",
+          "englishName": "",
+          "description": "HSE_REQ_DONE_WITH_SESSION",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "HSE_REQ_MAP_URL_TO_PATH",
+          "englishName": "",
+          "description": "HSE_REQ_MAP_URL_TO_PATH",
+          "type": "整数型",
+          "value": "0x000003E9"
+        },
+        {
+          "name": "HSE_REQ_GET_SSPI_INFO",
+          "englishName": "",
+          "description": "HSE_REQ_GET_SSPI_INFO",
+          "type": "整数型",
+          "value": "0x000003EA"
+        },
+        {
+          "name": "HSE_APPEND_LOG_PARAMETER",
+          "englishName": "",
+          "description": "HSE_APPEND_LOG_PARAMETER",
+          "type": "整数型",
+          "value": "0x000003EB"
+        },
+        {
+          "name": "HSE_REQ_IO_COMPLETION",
+          "englishName": "",
+          "description": "HSE_REQ_IO_COMPLETION",
+          "type": "整数型",
+          "value": "0x000003ED"
+        },
+        {
+          "name": "HSE_REQ_TRANSMIT_FILE",
+          "englishName": "",
+          "description": "HSE_REQ_TRANSMIT_FILE",
+          "type": "整数型",
+          "value": "0x000003EE"
+        },
+        {
+          "name": "HSE_REQ_REFRESH_ISAPI_ACL",
+          "englishName": "",
+          "description": "HSE_REQ_REFRESH_ISAPI_ACL",
+          "type": "整数型",
+          "value": "0x000003EF"
+        },
+        {
+          "name": "HSE_REQ_IS_KEEP_CONN",
+          "englishName": "",
+          "description": "HSE_REQ_IS_KEEP_CONN",
+          "type": "整数型",
+          "value": "0x000003F0"
+        },
+        {
+          "name": "HSE_REQ_ASYNC_READ_CLIENT",
+          "englishName": "",
+          "description": "HSE_REQ_ASYNC_READ_CLIENT",
+          "type": "整数型",
+          "value": "0x000003F2"
+        },
+        {
+          "name": "HSE_REQ_GET_IMPERSONATION_TOKEN",
+          "englishName": "",
+          "description": "HSE_REQ_GET_IMPERSONATION_TOKEN",
+          "type": "整数型",
+          "value": "0x000003F3"
+        },
+        {
+          "name": "HSE_REQ_MAP_URL_TO_PATH_EX",
+          "englishName": "",
+          "description": "HSE_REQ_MAP_URL_TO_PATH_EX",
+          "type": "整数型",
+          "value": "0x000003F4"
+        },
+        {
+          "name": "HSE_REQ_ABORTIVE_CLOSE",
+          "englishName": "",
+          "description": "HSE_REQ_ABORTIVE_CLOSE",
+          "type": "整数型",
+          "value": "0x000003F6"
+        },
+        {
+          "name": "HSE_REQ_GET_CERT_INFO_EX",
+          "englishName": "",
+          "description": "HSE_REQ_GET_CERT_INFO_EX",
+          "type": "整数型",
+          "value": "0x000003F7"
+        },
+        {
+          "name": "HSE_REQ_SEND_RESPONSE_HEADER_EX",
+          "englishName": "",
+          "description": "HSE_REQ_SEND_RESPONSE_HEADER_EX",
+          "type": "整数型",
+          "value": "0x000003F8"
+        },
+        {
+          "name": "HSE_REQ_CLOSE_CONNECTION",
+          "englishName": "",
+          "description": "HSE_REQ_CLOSE_CONNECTION",
+          "type": "整数型",
+          "value": "0x000003F9"
+        },
+        {
+          "name": "HSE_REQ_IS_CONNECTED",
+          "englishName": "",
+          "description": "HSE_REQ_IS_CONNECTED",
+          "type": "整数型",
+          "value": "0x000003FA"
+        },
+        {
+          "name": "HSE_REQ_MAP_UNICODE_URL_TO_PATH",
+          "englishName": "",
+          "description": "HSE_REQ_MAP_UNICODE_URL_TO_PATH",
+          "type": "整数型",
+          "value": "0x000003FF"
+        },
+        {
+          "name": "HSE_REQ_MAP_UNICODE_URL_TO_PATH_EX",
+          "englishName": "",
+          "description": "HSE_REQ_MAP_UNICODE_URL_TO_PATH_EX",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "HSE_REQ_EXEC_UNICODE_URL",
+          "englishName": "",
+          "description": "HSE_REQ_EXEC_UNICODE_URL",
+          "type": "整数型",
+          "value": "0x00000401"
+        },
+        {
+          "name": "HSE_REQ_EXEC_URL",
+          "englishName": "",
+          "description": "HSE_REQ_EXEC_URL",
+          "type": "整数型",
+          "value": "0x00000402"
+        },
+        {
+          "name": "HSE_REQ_GET_EXEC_URL_STATUS",
+          "englishName": "",
+          "description": "HSE_REQ_GET_EXEC_URL_STATUS",
+          "type": "整数型",
+          "value": "0x00000403"
+        },
+        {
+          "name": "HSE_REQ_SEND_CUSTOM_ERROR",
+          "englishName": "",
+          "description": "HSE_REQ_SEND_CUSTOM_ERROR",
+          "type": "整数型",
+          "value": "0x00000404"
+        },
+        {
+          "name": "HSE_REQ_IS_IN_PROCESS",
+          "englishName": "",
+          "description": "HSE_REQ_IS_IN_PROCESS",
+          "type": "整数型",
+          "value": "0x00000406"
+        },
+        {
+          "name": "HSE_REQ_REPORT_UNHEALTHY",
+          "englishName": "",
+          "description": "HSE_REQ_REPORT_UNHEALTHY",
+          "type": "整数型",
+          "value": "0x00000408"
+        },
+        {
+          "name": "HSE_REQ_NORMALIZE_URL",
+          "englishName": "",
+          "description": "HSE_REQ_NORMALIZE_URL",
+          "type": "整数型",
+          "value": "0x00000409"
+        },
+        {
+          "name": "HSE_REQ_VECTOR_SEND",
+          "englishName": "",
+          "description": "HSE_REQ_VECTOR_SEND",
+          "type": "整数型",
+          "value": "0x0000040D"
+        },
+        {
+          "name": "HSE_REQ_GET_ANONYMOUS_TOKEN",
+          "englishName": "",
+          "description": "HSE_REQ_GET_ANONYMOUS_TOKEN",
+          "type": "整数型",
+          "value": "0x0000040E"
+        },
+        {
+          "name": "HSE_REQ_GET_CACHE_INVALIDATION_CALLBACK",
+          "englishName": "",
+          "description": "HSE_REQ_GET_CACHE_INVALIDATION_CALLBACK",
+          "type": "整数型",
+          "value": "0x00000410"
+        },
+        {
+          "name": "HSE_REQ_GET_UNICODE_ANONYMOUS_TOKEN",
+          "englishName": "",
+          "description": "HSE_REQ_GET_UNICODE_ANONYMOUS_TOKEN",
+          "type": "整数型",
+          "value": "0x00000411"
+        },
+        {
+          "name": "HSE_REQ_GET_TRACE_INFO",
+          "englishName": "",
+          "description": "HSE_REQ_GET_TRACE_INFO",
+          "type": "整数型",
+          "value": "0x00000412"
+        }
+      ]
+    },
+    {
+      "name": "互联网筛选器",
+      "englishName": "InternetFilter",
+      "description": "请在 GetFilterVersion 中调用“互联网筛选器.初始化版本信息()”，在 HttpFilterProc 中首先调用“互联网筛选器.初始化互联网筛选器()”",
+      "isWindowUnit": false
+    },
+    {
+      "name": "筛选器事件",
+      "englishName": "FilterNotificationType",
+      "description": "用于指定本筛选器欲处理的事件类型，或正在处理的事件类型。参见：互联网筛选器.初始化版本信息(), 互联网筛选器.取事件()",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "读取数据",
+          "englishName": "ReadRawData",
+          "description": "此事件发生在从客户端读取数据时。每次请求(Request)可能多次读取数据。IIS5只能在全局筛选器中使用此事件，IIS6以兼容IIS5模式运行时才支持此事件，到IIS7之后就不再支持了。SF_NOTIFY_READ_RAW_DATA",
+          "type": "整数型",
+          "value": "0x00008000"
+        },
+        {
+          "name": "预处理头",
+          "englishName": "PreProcessHeaders",
+          "description": "此事件发生在预处理头之后、处理头内容之前。(Occurs immediately after IIS has pre-processed headers, but before IIS has begun to process header content.) SF_NOTIFY_PREPROC_HEADERS",
+          "type": "整数型",
+          "value": "0x00004000"
+        },
+        {
+          "name": "映射URL",
+          "englishName": "MapURL",
+          "description": "此事件发生在服务器把URL映射到真实路径之后，可能会发生多次。SF_NOTIFY_URL_MAP",
+          "type": "整数型",
+          "value": "0x00001000"
+        },
+        {
+          "name": "认证",
+          "englishName": "Authentication",
+          "description": "此事件发生在服务器认证(Authenticate)客户之前。SF_NOTIFY_AUTHENTICATION",
+          "type": "整数型",
+          "value": "0x00002000"
+        },
+        {
+          "name": "认证完成",
+          "englishName": "AuthenticationComplete",
+          "description": "此事件发生在认证完成后。SF_NOTIFY_AUTH_COMPLETE",
+          "type": "整数型",
+          "value": "0x04000000"
+        },
+        {
+          "name": "拒绝访问",
+          "englishName": "AccessDenied",
+          "description": "此事件发生在服务器“决定拒绝访问”之后、向客户端发送回复(Response)之前。SF_NOTIFY_ACCESS_DENIED",
+          "type": "整数型",
+          "value": "0x00000800"
+        },
+        {
+          "name": "发送回复",
+          "englishName": "SendResponse",
+          "description": "此事件发生在服务器向客户端发送回复(Response)之前，此时已接收并解析完毕客户端的请求(Request)但还没有发送任何数据（包括HTTP/HTTPS头）。SF_NOTIFY_SEND_RESPONSE",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "发送数据",
+          "englishName": "SendRawData",
+          "description": "此事件发生在向客户端发送数据时。每次请求(Request)可能多次发送数据。SF_NOTIFY_SEND_RAW_DATA",
+          "type": "整数型",
+          "value": "0x00000400"
+        },
+        {
+          "name": "结束请求",
+          "englishName": "EndRequest",
+          "description": "此事件发生在请求(Request)被处理完毕（回复完毕）之后。SF_NOTIFY_END_OF_REQUEST",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "记录日志",
+          "englishName": "Log",
+          "description": "此事件发生在请求(Request)被处理完毕之后、服务器记录日志之前。SF_NOTIFY_LOG",
+          "type": "整数型",
+          "value": "0x00000200"
+        },
+        {
+          "name": "结束会话",
+          "englishName": "EndSession",
+          "description": "此事件发生在会话(Session)结束之后。SF_NOTIFY_END_OF_NET_SESSION",
+          "type": "整数型",
+          "value": "0x00000100"
+        }
+      ]
+    },
+    {
+      "name": "筛选器端口",
+      "englishName": "FilterSecurePort",
+      "description": "用于指定本筛选器欲处理的端口类型，参见：互联网筛选器.初始化版本信息()",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "安全端口",
+          "englishName": "SecurePortOnly",
+          "description": "表示此筛选器仅对安全端口有效",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "非安全端口",
+          "englishName": "NonsecurePortOnly",
+          "description": "表示此筛选器仅对非安全端口有效",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "筛选器优先级",
+      "englishName": "FilterPriority",
+      "description": "用于指定本筛选器的优先级，参见：互联网筛选器.初始化版本信息()",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "默认",
+          "englishName": "Default",
+          "description": "系统默认优先级",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "较低",
+          "englishName": "Low",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00020000"
+        },
+        {
+          "name": "普通",
+          "englishName": "Medium",
+          "description": "优先级不高也不低",
+          "type": "整数型",
+          "value": "0x00040000"
+        },
+        {
+          "name": "较高",
+          "englishName": "High",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00080000"
+        }
+      ]
+    },
+    {
+      "name": "筛选器返回值",
+      "englishName": "FilterResult",
+      "description": "指示本筛选器对当前事件的执行结果，用作 HttpFilterProc() 的返回值",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "已完成",
+          "englishName": "Finished",
+          "description": "表示已完成，服务器应断开会话连接(the server should disconnect the session)? SF_STATUS_REQ_FINISHED",
+          "type": "整数型",
+          "value": "0x08000000"
+        },
+        {
+          "name": "已完成_保持连接",
+          "englishName": "Finished_KeepConnection",
+          "description": "表示此筛选器不被支持(this filter is not supported)? SF_STATUS_REQ_FINISHED_KEEP_CONN",
+          "type": "整数型",
+          "value": "0x08000001"
+        },
+        {
+          "name": "已处理_其他筛选器继续",
+          "englishName": "NextNotification",
+          "description": "表示此事件已处理，后面的筛选器继续处理。HttpFilterProc()多数情况下通常返回此常量值。SF_STATUS_REQ_NEXT_NOTIFICATION",
+          "type": "整数型",
+          "value": "0x08000002"
+        },
+        {
+          "name": "已处理_其他筛选器走开",
+          "englishName": "HandledNotification",
+          "description": "表示此事件已处理，不必再让其他筛选器处理。SF_STATUS_REQ_HANDLED_NOTIFICATION",
+          "type": "整数型",
+          "value": "0x08000003"
+        },
+        {
+          "name": "已错误",
+          "englishName": "ErrorOccurs",
+          "description": "表示已发生错误。返回此数值前应该调用Win32 API函数SetLastError()设定相应的错误号，以便IIS服务器做针对性处理。SF_STATUS_REQ_ERROR",
+          "type": "整数型",
+          "value": "0x08000004"
+        },
+        {
+          "name": "继续读取数据",
+          "englishName": "",
+          "description": "表示要求继续读取数据。The filter is an opaque stream filter (encrypted/compressed HTTP requests) and the session parameters are being negotiated. This is valid only for raw-read notification. This notification indicates that the full request has not yet been received; the Web server should issue another read and notify the filter with the additional data read. SF_STATUS_REQ_READ_NEXT",
+          "type": "整数型",
+          "value": "0x08000005"
+        }
+      ]
+    },
+    {
+      "name": "筛选器扩展函数",
+      "englishName": "FilterServerSupportFunction",
+      "description": "服务器提供的扩展函数(ServerSupportFunction)，不同的函数对参数有不同的要求，详见MSDN等文档。参见：互联网筛选器.调用扩展函数()。注意，有些扩展函数是IIS后来添加的，可能不被较旧版本支持。",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "SF_REQ_SEND_RESPONSE_HEADER",
+          "englishName": "",
+          "description": "SF_REQ_SEND_RESPONSE_HEADER",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "SF_REQ_ADD_HEADERS_ON_DENIAL",
+          "englishName": "",
+          "description": "SF_REQ_ADD_HEADERS_ON_DENIAL",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "SF_REQ_SET_NEXT_READ_SIZE",
+          "englishName": "",
+          "description": "SF_REQ_SET_NEXT_READ_SIZE",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "SF_REQ_SET_PROXY_INFO",
+          "englishName": "",
+          "description": "SF_REQ_SET_PROXY_INFO",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "SF_REQ_GET_CONNID",
+          "englishName": "",
+          "description": "SF_REQ_GET_CONNID",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "SF_REQ_SET_CERTIFICATE_INFO",
+          "englishName": "",
+          "description": "SF_REQ_SET_CERTIFICATE_INFO",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "SF_REQ_GET_PROPERTY",
+          "englishName": "",
+          "description": "SF_REQ_GET_PROPERTY",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "SF_REQ_NORMALIZE_URL",
+          "englishName": "",
+          "description": "SF_REQ_NORMALIZE_URL",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "SF_REQ_DISABLE_NOTIFICATIONS",
+          "englishName": "",
+          "description": "SF_REQ_DISABLE_NOTIFICATIONS",
+          "type": "整数型",
+          "value": "0x00000008"
+        }
+      ]
+    },
+    {
+      "name": "筛选器拒绝理由",
+      "englishName": "FilterDeniedReason",
+      "description": "参见：互联网筛选器.取拒绝访问信息() 第三个参数",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "登录",
+          "englishName": "DeniedLogon",
+          "description": "The client could not be logged on. SF_DENIED_LOGON",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "访问控制列表",
+          "englishName": "DeniedResource",
+          "description": "A Windows DACL denied the resource. SF_DENIED_RESOURCE",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "筛选器",
+          "englishName": "DeniedFilter",
+          "description": "An ISAPI filter denied the request. SF_DENIED_FILTER",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "扩展程序或CGI",
+          "englishName": "DeniedApplication",
+          "description": "An ISAPI extension or CGI application denied the request. SF_DENIED_APPLICATION",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "服务器配置",
+          "englishName": "DeniedConfig",
+          "description": "The server configuration denied the request. For example, disabling anonymous requests on the server would generate this filter notification when a user without credentials tried to make a request to the server. SF_DENIED_BY_CONFIG",
+          "type": "整数型",
+          "value": "0x00010000"
+        }
+      ]
+    }
+  ]
+}

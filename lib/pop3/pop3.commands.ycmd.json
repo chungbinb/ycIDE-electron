@@ -1,0 +1,498 @@
+{
+  "contractVersion": "1.0",
+  "library": "pop3",
+  "libraryDisplayName": "邮件接收支持库",
+  "libraryVersion": "2.0.1",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "pop3.MailInfo",
+      "commandIndex": 0,
+      "displayName": "构造函数",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "pop3.CopyMailInfo",
+      "commandIndex": 1,
+      "displayName": "拷贝构造函数",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "pop3.MailInfo_2",
+      "commandIndex": 2,
+      "displayName": "析构函数",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "pop3.GetSendAddress",
+      "commandIndex": 3,
+      "displayName": "取发件人地址",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetSubject",
+      "commandIndex": 4,
+      "displayName": "取主题",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetDate",
+      "commandIndex": 5,
+      "displayName": "取日期",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "日期时间型"
+    },
+    {
+      "commandId": "pop3.GetSize",
+      "commandIndex": 6,
+      "displayName": "取大小",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "pop3.GetTextContent",
+      "commandIndex": 7,
+      "displayName": "取文本内容",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetAttNum",
+      "commandIndex": 8,
+      "displayName": "取附件个数",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "pop3.GetAttachment",
+      "commandIndex": 9,
+      "displayName": "取附件",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "附件信息数组"
+    },
+    {
+      "commandId": "pop3.ConnectPop3Server",
+      "commandIndex": 10,
+      "displayName": "连接收信服务器",
+      "summary": "连接到指定的POP3邮件接收服务器，成功返回真，失败返回假",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "收信邮件服务器地址",
+          "type": "文本型",
+          "description": "指定用作接收邮件的POP3邮件服务器地址。",
+          "optional": false
+        },
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "指定欲连接到POP3邮件服务器上的端口号，如果本参数被省略，默认值为标准 110 端口。",
+          "optional": true,
+          "defaultValue": "110"
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "指定在POP3邮件服务器上的用户帐号名称。",
+          "optional": false
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "指定在POP3邮件服务器上的用户帐号密码。",
+          "optional": false
+        },
+        {
+          "name": "最长等待时间",
+          "type": "整数型",
+          "description": "指定在收信过程中等待POP3邮件服务器响应的最大时间，单位为毫秒。",
+          "optional": true,
+          "defaultValue": "30000"
+        },
+        {
+          "name": "重试次数",
+          "type": "整数型",
+          "description": "指定在验证阶段，如果某一项(如：用户名或口令)验证失败后重试的次数。如果本参数被省略，默认值为 3 次。",
+          "optional": true,
+          "defaultValue": "3"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.DisConnectPop3Server",
+      "commandIndex": 11,
+      "displayName": "断开收信服务器",
+      "summary": "断开通过“连接收信服务器”命令建立的到POP3邮件接收服务器的连接。",
+      "category": "邮件接收",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "pop3.GetMailInfo",
+      "commandIndex": 12,
+      "displayName": "获取邮件信息",
+      "summary": "获取目前服务器上邮件的个数和大小。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "个数",
+          "type": "整数型",
+          "description": "返回邮件的个数。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "大小",
+          "type": "整数型",
+          "description": "返回邮件的总的大小，单位为字节。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.GetMailSize",
+      "commandIndex": 13,
+      "displayName": "获取邮件大小",
+      "summary": "获取每一封邮件的大小。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "第几封",
+          "type": "整数型",
+          "description": "指定是第几封邮件,如果此值为-1就表示获取每一封的大小。",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "大小",
+          "type": "整数型",
+          "description": "返回一封或多封邮件的大小。如果为此参数提供数组变量，而参数“第几封”不为-1，则指定邮件的大小将写入数组第一个成员中。",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "总数",
+          "type": "整数型",
+          "description": "本参数在“第几封”为-1时有效,为“获取邮件信息”方法返回的邮件总数。如果被省略，则自动获取邮件总数。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.ReceiveMail",
+      "commandIndex": 14,
+      "displayName": "接收邮件",
+      "summary": "返回“邮件信息”数据类型。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "第几封",
+          "type": "整数型",
+          "description": "表示接收第几封邮件。",
+          "optional": false
+        }
+      ],
+      "returnType": "邮件信息"
+    },
+    {
+      "commandId": "pop3.GetMailErrorMsg",
+      "commandIndex": 15,
+      "displayName": "取邮件错误信息",
+      "summary": "取到最后一次的错误信息。",
+      "category": "邮件接收",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetAttSize",
+      "commandIndex": 16,
+      "displayName": "取大小",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "pop3.GetAttType",
+      "commandIndex": 17,
+      "displayName": "取类型",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetAttFilename",
+      "commandIndex": 18,
+      "displayName": "取文件名",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetAttEncode",
+      "commandIndex": 19,
+      "displayName": "取编码方式",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetAttData",
+      "commandIndex": 20,
+      "displayName": "取数据",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "pop3.GetSenderName",
+      "commandIndex": 21,
+      "displayName": "取发件人名称",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetReplyAddress",
+      "commandIndex": 22,
+      "displayName": "取回复地址",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetOriMessage",
+      "commandIndex": 23,
+      "displayName": "取原始信息",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.DeleteMail",
+      "commandIndex": 24,
+      "displayName": "删除邮件",
+      "summary": "将服务器上某封邮件标记为删除",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "第几封",
+          "type": "整数型",
+          "description": "表示删除第几封邮件。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.ResetMail",
+      "commandIndex": 25,
+      "displayName": "复位邮件",
+      "summary": "将服务器上标记为删除的邮件标记为未删除",
+      "category": "邮件接收",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.GetHTMLContent",
+      "commandIndex": 26,
+      "displayName": "取超文本内容",
+      "summary": "",
+      "category": "邮件信息",
+      "ownerTypeName": "邮件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetIsRelate",
+      "commandIndex": 27,
+      "displayName": "取是否嵌入式附件",
+      "summary": "",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.GetName",
+      "commandIndex": 28,
+      "displayName": "取名称",
+      "summary": "此命令取出的名称用作文件名将嵌入式附件保存到磁盘上。包含超文本内容中的图片等（注：必需将它们放在同一个目录下）",
+      "category": "附件信息",
+      "ownerTypeName": "附件信息",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "pop3.GetMailNo",
+      "commandIndex": 29,
+      "displayName": "接收邮件序号",
+      "summary": "此序号对于每个服务器是唯一的，可用来比较邮件是否接收到本地。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "第几封",
+          "type": "整数型",
+          "description": "指定是第几封邮件,如果此值为-1就表示获取每一封的序号。",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "序号",
+          "type": "文本型",
+          "description": "返回一封或多封邮件的序号。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.GetMailTop",
+      "commandIndex": 30,
+      "displayName": "接收邮件前几行",
+      "summary": "从服务器上获取邮件前几行的内容。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "第几封",
+          "type": "整数型",
+          "description": "指定是第几封邮件。",
+          "optional": false
+        },
+        {
+          "name": "共几行",
+          "type": "整数型",
+          "description": "指定要获取邮件的前几行内容。",
+          "optional": false
+        }
+      ],
+      "returnType": "邮件信息"
+    },
+    {
+      "commandId": "pop3.SetMailRecvCallBack",
+      "commandIndex": 31,
+      "displayName": "注册邮件接收回调函数",
+      "summary": "注册一个回调函数，主要用于接收邮件时的进度显示。注：此回调函数中不要进行耗时的操作，否则邮件服务器会断开!不要调用邮件接收支持库中和服务器交互的命令，否则可能出现死循环!",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "函数地址",
+          "type": "子程序指针",
+          "description": "本参数表示函数的地址，是易语言定义的子程序的地址。为0表示取消注册的回调函数。子程序的参数第一个为“整数型”表示接收邮件命令类型值，是“命令类型”数据类型中的常量值；参数第二个为“整数型”表示接收第几封邮件；参数第三个为“整数型”表示本次接收到的数据量单位为字节。子程序返回值为逻辑型。返回真表示继续接收此邮件，返回假表示不接收此邮件。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "pop3.SetProxyServer",
+      "commandIndex": 32,
+      "displayName": "设置代理服务器",
+      "summary": "设置代理服务器信息。注：此方法要在“连接收信服务器”命令之前调用。",
+      "category": "邮件接收",
+      "params": [
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "表示代理服务器的类型，0：不用代理，1：HTTP1.1代理，2：SOCKS5代理。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "地址",
+          "type": "文本型",
+          "description": "表示代理服务器的IP地址。",
+          "optional": false
+        },
+        {
+          "name": "端口",
+          "type": "整数型",
+          "description": "表示代理服务器的端口。",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "表示代理服务器需要验证的用户名。",
+          "optional": false
+        },
+        {
+          "name": "口令",
+          "type": "文本型",
+          "description": "表示代理服务器需要验证的口令。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

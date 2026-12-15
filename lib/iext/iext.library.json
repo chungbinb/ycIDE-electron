@@ -1,0 +1,40 @@
+{
+  "guid": "27bb20fdd3e145e4bee3db39ddd6e64c",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面元素的支持，需要 Internet Explorer 4.0 或以上版本的支持。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "树型框",
+      "englishName": "TreeBox",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "状态条",
+      "englishName": "StatusBar",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "工具条",
+      "englishName": "ToolBar",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "超级列表框",
+      "englishName": "ListView",
+      "description": "",
+      "isWindowUnit": true
+    },
+    {
+      "name": "透明标签",
+      "englishName": "TransLabel",
+      "description": "",
+      "isWindowUnit": true
+    }
+  ]
+}

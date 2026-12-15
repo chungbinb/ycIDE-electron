@@ -1,0 +1,174 @@
+{
+  "guid": "F05D3E4CE9E84d0f82332D62BAF6447F",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对OPenGL的支持。可以进行OPenGL的坐标变换、建模、测试运算、缓存、效果、纹理、显示列表、光栅、文字、特殊模型、载入三维模型文件、交互操作的操作。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成!",
+  "dataTypes": [
+    {
+      "name": "像素格式",
+      "englishName": "PIXELFORMATDESCRIPTOR",
+      "description": "",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "大小",
+          "englishName": "nSize",
+          "description": "当前版本的像素格式大小，固定为40。",
+          "type": "短整数型"
+        },
+        {
+          "name": "版本",
+          "englishName": "nVersion",
+          "description": "当前像素格式的版本，固定为1。",
+          "type": "短整数型"
+        },
+        {
+          "name": "标志",
+          "englishName": "dwFlags",
+          "description": "说明像素支持的格式。",
+          "type": "整数型"
+        },
+        {
+          "name": "像素类型",
+          "englishName": "iPixelType",
+          "description": "说明像素使用的类型，参数值可以为以下常量：0、红绿蓝混合通道模式；1、颜色索引模式，16色下有效。",
+          "type": "字节型"
+        },
+        {
+          "name": "色彩深度",
+          "englishName": "cColorBits",
+          "description": "说明像素选定的色彩位数为8位、16位、24位还是32位。",
+          "type": "字节型"
+        },
+        {
+          "name": "红色位",
+          "englishName": "cRedBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "红色转换位",
+          "englishName": "cRedShift",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "绿色位",
+          "englishName": "cGreenBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "绿色转换位",
+          "englishName": "cGreenShift",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "蓝色位",
+          "englishName": "cBlueBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "蓝色转换位",
+          "englishName": "cBlueShift",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "通道缓存",
+          "englishName": "cAlphaBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "通道转换位",
+          "englishName": "cAlphaShift",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "累计缓存位",
+          "englishName": "cAccumBits",
+          "description": "说明像素选定的累计缓存位数。",
+          "type": "字节型"
+        },
+        {
+          "name": "红色累计位",
+          "englishName": "cAccumRedBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "绿色累计位",
+          "englishName": "cAccumGreenBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "蓝色累计位",
+          "englishName": "cAccumBlueBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "通道累计位",
+          "englishName": "cAccumAlphaBits",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "cDepthBits",
+          "englishName": "cDepthBits",
+          "description": "说明像素选定的色彩深度为16位、24位还是32位",
+          "type": "字节型"
+        },
+        {
+          "name": "cStencilBits",
+          "englishName": "cStencilBits",
+          "description": "说明像素选定的模板缓存位数。",
+          "type": "字节型"
+        },
+        {
+          "name": "辅助缓存位",
+          "englishName": "cAuxBuffers",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "层类型",
+          "englishName": "iLayerType",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "保留位",
+          "englishName": "bReserved",
+          "description": "",
+          "type": "字节型"
+        },
+        {
+          "name": "遮罩层",
+          "englishName": "dwLayerMask",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "可视遮罩层",
+          "englishName": "dwVisibleMask",
+          "description": "",
+          "type": "整数型"
+        },
+        {
+          "name": "衰减遮罩层",
+          "englishName": "dwDamageMask",
+          "description": "",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
+}

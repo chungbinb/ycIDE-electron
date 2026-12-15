@@ -1,0 +1,86 @@
+﻿易语言支持库 TXT 导出清单    70 项 · 按截图顺序
+
+已核对 69 份导出文件和第 01 项已有文档。[x] 表示已收到帮助文档。
+导出版本、公开调用格式及名称匹配情况见 docs\易语言帮助文档核对.md。
+导出目录    易语言的支持库源码\帮助说明TXT\
+文件名      保留易语言默认文件名即可，也可用文件夹名，如 figures.txt。
+源码目录    易语言的支持库源码\支持库源码\<文件夹名>\
+项目目录    lib\<文件夹名>\
+
+完成  序号  易语言显示名                  文件夹名          安装文件               状态      备注
+─────────────────────────────────────────────────────────────────────────────────────────────────
+[x]   01    系统核心支持库                krnln             krnln.fne              已有TXT   已有帮助 TXT，可跳过
+[x]   02    自定义图形支持库              figures           Figures.fne            已实现    Windows 原生窗口，文档使用 ycIDE 格式
+[x]   03    正则表达式支持库(Deelx版)     deelxregex        DeelxRegEx.fne         已实现    36 个公开命令，含 Unicode 字节集
+[x]   04    正则表达式支持库              regex             RegEx.fne              已实现    11 个公开方法及备份的命名分组查询
+[x]   05    远程服务支持库                exmlrpc           Exmlrpc.fne            已实现    22 个方法，ycIDE 双端协议，本机验证
+[x]   06    邮件接收支持库                pop3              pop3.fne               已实现    29 个公开命令，模拟邮箱验证
+[x]   07    应用接口支持库                eapi              eAPI.fne               部分实现    43/98 个公开命令，含显示、字体、图片和格式化
+[x]   08    易向导支持库                  ewizard           ewizard.fne            不迁移
+[x]   09    易LOGO支持库                  elogopanel        ELogoPanel.fne         不迁移
+[x]   10    压缩解压支持库                ecompress         eCompress.fne          已实现    5 个公开命令，含压缩、解压进度及取消
+[x]   11    文字编码转换支持库            cncnv             cncnv.fne              已实现    内码转换，和 52 分开
+[x]   12    文本语音转换支持库            espeechengine     ESpeechEngine.fne      仅接口
+[x]   13    位图操作支持库                bmpoperate        BmpOperate.fne         仅接口
+[x]   14    网络通讯支持库二              erawsock          ERawSock.fne           仅接口    名称带“二”
+[x]   15    网络通讯支持库                sock              sock.fne               仅接口    名称末尾无编号
+[x]   16    网络拦截支持库                enetintercept     eNetIntercept.fne      仅接口
+[x]   17    网络传送支持库                downlib           downlib.fne            仅接口
+[x]   18    拖放支持库                    edroptarget       edroptarget.fne        仅接口
+[x]   19    图像格式转换支持库            eimgconverter     eImgConverter.fne      仅接口
+[x]   20    通用对象支持库                commobj           commobj.fne            仅接口
+[x]   21    特殊功能支持库                spec              spec.fne               可复核    ycIDE 显示“系统特殊功能支持库”
+[x]   22    数值计算支持库                ecalc             eCalc.fne              仅接口
+[x]   23    数码设备支持库                twain             twain.fne              仅接口    安装版与备份的库标识不同
+[x]   24    数据图表支持库                echartbar         EChartBar.fne          已实现    三种原生图表，打印用内存设备验证
+[x]   25    数据库操作支持库              edb               eDB.fne                仅接口
+[x]   26    数据结构支持库                edatastructure    EDataStructure.fne     仅接口
+[x]   27    数据操作支持库一              dp1               dp1.fne                仅接口    与 10 压缩解压支持库分开
+[x]   28    矢量动画框                    evectoraframe     EVectorAFrame.fne      仅接口
+[x]   29    农历日期支持库                cncalendar        CnCalendar.fne         仅接口
+[x]   30    扩展界面支持库一              iext              iext.fne               仅接口    文件夹名不带 1
+[x]   31    扩展界面支持库五              iext5             iext5.fne              仅接口
+[x]   32    扩展界面支持库三              iext3             iext3.fne              仅接口
+[x]   33    扩展界面支持库六              iext6             iext6.fne              仅接口
+[x]   34    扩展界面支持库二              iext2             iext2.fne              仅接口
+[x]   35    扩展功能支持库一              shellex           shellEx.fne            仅接口    扩展功能，和扩展界面分开
+[x]   36    控制台操作支持库              console           console.fne            仅接口
+[x]   37    可执行文件数据转换支持库      cnvpe             cnvpe.fne              仅接口
+[x]   38    局域网操作支持库              wnet              WNet.fne               仅接口
+[x]   39    进程通讯支持库                einterprocess     EInterProcess.fne      仅接口
+[x]   40    脚本语言支持组件              script            script.fne             可复核
+[x]   41    互联网支持库                  internet          internet.fne           仅接口
+[x]   42    互联网服务支持库              isapi             isapi.fne              仅接口
+[x]   43    高级表格支持库                egrid             eGrid.fne              仅接口
+[x]   44    多线程支持库                  ethread           EThread.fne            仅接口    备份名为“多线程支持库Ex”
+[x]   45    多媒体支持库                  emmedia           eMMedia.fne            仅接口    与 70 Windows媒体播放器分开
+[x]   46    端口访问支持库                portio            portio.fne             仅接口
+[x]   47    电话语音支持库                phonecortrol      PhoneCortrol.fne       仅接口    文件夹原名如此
+[x]   48    代码编辑框支持库              codestyleedit     CodeStyleEdit.fne      仅接口
+[x]   49    超文本浏览框支持库            htmlview          HtmlView.fne           仅接口
+[x]   50    超级菜单支持库                extmenu           ExtMenu.fne            仅接口
+[x]   51    操作系统界面功能支持库        shell             shell.fne              仅接口
+[x]   52    编码转换支持库                iconv             iconv.fne              仅接口    和 11 文字编码转换支持库分开
+[x]   53    保密通讯支持库                esslayer          ESSLayer.fne           仅接口
+[x]   54    办公组件支持库                eoalib            eOALib.fne             仅接口
+[x]   55    XP风格界面库                  xplib             xplib.fne              仅接口    安装版与备份的库标识不同
+[x]   56    XML解析支持库                 exmlparser        EXMLParser.fne         仅接口
+[x]   57    WORD2000支持库                eword2000         eWord2000.fne          仅接口
+[x]   58    VCLBase                       vclbase           vclbase.fne            仅接口
+[x]   59    Sqlite数据库支持库            sqlitedb          SqliteDB.fne           仅接口    名称不带 3
+[x]   60    Sqlite3数据库支持库           sqlite3           sqlite3.fne            仅接口    名称带 3
+[x]   61    PowerPoint2000支持库          eppt2000          ePPT2000.fne           仅接口
+[x]   62    OPenGL支持库                  opengl            OPenGL.fne             仅接口
+[x]   63    MySQL支持库                   mysql             mysql.fne              仅接口
+[x]   64    jedi                          jedi              jedi.fne               仅接口
+[x]   65    Java支持库                    javalib           Javalib.fne            仅接口
+[x]   66    EXCEL2000支持库               eexcel2000        eExcel2000.fne         仅接口
+[x]   67    DirectX3D支持库               ogrelib           ogrelib.fne            仅接口    3D 对应 ogrelib
+[x]   68    DirectX2D支持库               edirectx          EdirectX.fne           仅接口    2D 对应 edirectx
+[x]   69    BT下载支持库                  btdownload        btdownload.fne         仅接口
+[x]   70    Windows媒体播放器             无对应目录        wmp9.npk               缺源码    安装名 wmp9，备份和 ycIDE 均缺此库
+
+01 的现有文档在 lib\krnln\系统核心支持库帮助说明文件.txt。
+44 导出的是多线程支持库 2.0.3，备份为多线程支持库Ex 3.0.3。
+70 的安装包是 wmp9.npk，导出帮助内标注的运行库为 com.run。
+“数据类型”属于 70 的子节点。ycui 是项目自有控件库，截图中没有这一项。

@@ -1,0 +1,175 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "输入设备",
+      "englishName": "CDXInput",
+      "description": "管理各种输入设备，如鼠标，键盘，手柄等。",
+      "properties": [],
+      "events": [
+        {
+          "name": "控制器位置改变",
+          "description": "当控制器位置改变触发此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "有边界横向位置",
+              "description": "参数值表示横向的有边界位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "有边界纵向位置",
+              "description": "参数值表示有边界纵向位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "无边界横向位置",
+              "description": "参数值表示横向的无边界位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "无边界纵向位置",
+              "description": "参数值表示无边界纵向位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "横向位置偏移",
+              "description": "参数值表示横向位置的偏移,与上一次位置之差",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置偏移",
+              "description": "参数值表示纵向位置的偏移,与上一次位置之差",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "控制器按钮改变",
+          "description": "当控制器按钮的状态改变时触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键值",
+              "description": "参数值是“键值常量”数据类型中从“键控制器0”到“键控制器9”。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "键状态",
+              "description": "参数值 0表示无状态，1表示此键被放开, 2表示此键被第一次被按下, 3表示此键一直按着。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "鼠标位置改变",
+          "description": "当鼠标位置改变时触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "有边界横向位置",
+              "description": "参数值表示横向的有边界位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "有边界纵向位置",
+              "description": "参数值表示有边界纵向位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "无边界横向位置",
+              "description": "参数值表示横向的无边界位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "无边界纵向位置",
+              "description": "参数值表示无边界纵向位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "横向位置偏移",
+              "description": "参数值表示横向位置的偏移,与上一次位置之差",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "纵向位置偏移",
+              "description": "参数值表示纵向位置的偏移,与上一次位置之差",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "鼠标按键被改变",
+          "description": "鼠标按键被改变时触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键值",
+              "description": "参数值是“键值常量”数据类型中从“鼠标左击”到“鼠标中键击”。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "键状态",
+              "description": "参数值 0表示无状态，1表示此键被放开, 2表示此键被第一次被按下, 3表示此键一直按着。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "鼠标被滚动",
+          "description": "鼠标滚轮被滚动后触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "滚动方向",
+              "description": "参数值是0表示向上滚动，1表示向下滚动。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "滚动距离",
+              "description": "参数值表示滚动的距离。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "键盘按键状态被改变",
+          "description": "键盘按键状态被改变后触发此事件。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键值",
+              "description": "参数值是“键值常量”数据类型中和键盘按键相关的值。",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "键状态",
+              "description": "参数值 0表示无状态，1表示此键被放开, 2表示此键被第一次被按下, 3表示此键一直按着。",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

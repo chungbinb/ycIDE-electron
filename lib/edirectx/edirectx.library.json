@@ -1,0 +1,1355 @@
+{
+  "guid": "81690053A86045bf9E362F5DE0BC4095",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对 DirectX 2D 的支持。",
+  "author": "大连大有吴涛易语言软件开发有限公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "输入设备",
+      "englishName": "CDXInput",
+      "description": "管理各种输入设备，如鼠标，键盘，手柄等。",
+      "isWindowUnit": true
+    },
+    {
+      "name": "MIDI音乐",
+      "englishName": "CDXMusic",
+      "description": "本数据类型支持在游戏中打开和播放MIDI音乐。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "屏幕",
+      "englishName": "CDXScreen",
+      "description": "本数据类型提供控制视频显示器的所有方法",
+      "isWindowUnit": false
+    },
+    {
+      "name": "声音",
+      "englishName": "CDXSound",
+      "description": "本数据类型封装了DirectSound对象。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "WAVE声音",
+      "englishName": "DirectSoundBuffer",
+      "description": "本数据类型封装了DirectSoundBuffer对象，提供了在游戏中播放WAVE声音文件的支持。",
+      "isWindowUnit": false
+    },
+    {
+      "name": "页面",
+      "englishName": "CDXSurface",
+      "description": "本数据类型提供对显示画面的编辑的支持",
+      "isWindowUnit": false
+    },
+    {
+      "name": "调色板单元",
+      "englishName": "PaletteEntry",
+      "description": "调色板中的一个单元",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "红色值",
+          "englishName": "red",
+          "description": "调色板单元颜色中红色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "绿色值",
+          "englishName": "green",
+          "description": "调色板单元颜色中绿色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "兰色值",
+          "englishName": "blue",
+          "description": "调色板单元颜色中兰色的值",
+          "type": "整数型"
+        },
+        {
+          "name": "透明值",
+          "englishName": "alpha",
+          "description": "调色板单元颜色中透明值",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "矩形",
+      "englishName": "rect",
+      "description": "矩形的区域",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "矩形的左边X坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "矩形的顶边Y坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "右边",
+          "englishName": "right",
+          "description": "矩形的右边X坐标值",
+          "type": "整数型"
+        },
+        {
+          "name": "底边",
+          "englishName": "bottom",
+          "description": "矩形的底边Y坐标值",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "键值常量",
+      "englishName": "KeyConst",
+      "description": "一些有关键值的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "键BACKSPACE",
+          "englishName": "KeyBACKSPACE",
+          "description": "BACKSPACE键。",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "键TAB",
+          "englishName": "KeyTAB",
+          "description": "TAB键。",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "键回车",
+          "englishName": "KeyENTER",
+          "description": "回车键。",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "键ESCAPE",
+          "englishName": "KeyESCAPE",
+          "description": "ESCAPE键。",
+          "type": "整数型",
+          "value": "0x0000001B"
+        },
+        {
+          "name": "键SPACE",
+          "englishName": "KeySPACE",
+          "description": "SPACE键。",
+          "type": "整数型",
+          "value": "0x00000020"
+        },
+        {
+          "name": "键叹号",
+          "englishName": "KeyBANG",
+          "description": "叹号(!)键。",
+          "type": "整数型",
+          "value": "0x00000021"
+        },
+        {
+          "name": "键单引号",
+          "englishName": "KeyDQUOTE",
+          "description": "'键。",
+          "type": "整数型",
+          "value": "0x00000022"
+        },
+        {
+          "name": "键井号",
+          "englishName": "KeyPOUND",
+          "description": "井号(#)键。",
+          "type": "整数型",
+          "value": "0x00000023"
+        },
+        {
+          "name": "键美元符",
+          "englishName": "KeyDOLLAR",
+          "description": "$键。",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "键百分号",
+          "englishName": "KeyPERCENT",
+          "description": "%键。",
+          "type": "整数型",
+          "value": "0x00000025"
+        },
+        {
+          "name": "键宏号",
+          "englishName": "KeyAMPERSAND",
+          "description": "&键。",
+          "type": "整数型",
+          "value": "0x00000026"
+        },
+        {
+          "name": "键左小括号",
+          "englishName": "KeyLBRACE",
+          "description": "(键。",
+          "type": "整数型",
+          "value": "0x00000028"
+        },
+        {
+          "name": "键右小括号",
+          "englishName": "KeyRBRACE",
+          "description": ")键。",
+          "type": "整数型",
+          "value": "0x00000029"
+        },
+        {
+          "name": "键星号",
+          "englishName": "KeyASTERISC",
+          "description": "*键。",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "键加号",
+          "englishName": "KeyPLUS",
+          "description": "+键。",
+          "type": "整数型",
+          "value": "0x0000002B"
+        },
+        {
+          "name": "键小于号",
+          "englishName": "KeyCOMMA",
+          "description": "<键。",
+          "type": "整数型",
+          "value": "0x0000002C"
+        },
+        {
+          "name": "键减号",
+          "englishName": "KeyDASH",
+          "description": "-键。",
+          "type": "整数型",
+          "value": "0x0000002D"
+        },
+        {
+          "name": "键句号",
+          "englishName": "KeyPERIOD",
+          "description": ".键。",
+          "type": "整数型",
+          "value": "0x0000002E"
+        },
+        {
+          "name": "键除号",
+          "englishName": "KeySLASH",
+          "description": "/键。",
+          "type": "整数型",
+          "value": "0x0000002F"
+        },
+        {
+          "name": "键0",
+          "englishName": "Key0",
+          "description": "0键。",
+          "type": "整数型",
+          "value": "0x00000030"
+        },
+        {
+          "name": "键1",
+          "englishName": "Key1",
+          "description": "1键。",
+          "type": "整数型",
+          "value": "0x00000031"
+        },
+        {
+          "name": "键2",
+          "englishName": "Key2",
+          "description": "2键。",
+          "type": "整数型",
+          "value": "0x00000032"
+        },
+        {
+          "name": "键3",
+          "englishName": "Key3",
+          "description": "3键。",
+          "type": "整数型",
+          "value": "0x00000033"
+        },
+        {
+          "name": "键4",
+          "englishName": "Key4",
+          "description": "4键。",
+          "type": "整数型",
+          "value": "0x00000034"
+        },
+        {
+          "name": "键5",
+          "englishName": "Key5",
+          "description": "5键。",
+          "type": "整数型",
+          "value": "0x00000035"
+        },
+        {
+          "name": "键6",
+          "englishName": "Key6",
+          "description": "6键。",
+          "type": "整数型",
+          "value": "0x00000036"
+        },
+        {
+          "name": "键7",
+          "englishName": "Key7",
+          "description": "7键。",
+          "type": "整数型",
+          "value": "0x00000037"
+        },
+        {
+          "name": "键8",
+          "englishName": "Key8",
+          "description": "8键。",
+          "type": "整数型",
+          "value": "0x00000038"
+        },
+        {
+          "name": "键9",
+          "englishName": "Key9",
+          "description": "9键。",
+          "type": "整数型",
+          "value": "0x00000039"
+        },
+        {
+          "name": "键COLON",
+          "englishName": "KeyCOLON",
+          "description": "和DirectX中的DIK_COLON键对应。",
+          "type": "整数型",
+          "value": "0x0000003A"
+        },
+        {
+          "name": "键分号",
+          "englishName": "KeySEMICOLON",
+          "description": ";键。",
+          "type": "整数型",
+          "value": "0x0000003B"
+        },
+        {
+          "name": "键逗号",
+          "englishName": "KeyLESSTHEN",
+          "description": ",键。",
+          "type": "整数型",
+          "value": "0x0000003C"
+        },
+        {
+          "name": "键等号",
+          "englishName": "KeyEQUALS",
+          "description": "=键。",
+          "type": "整数型",
+          "value": "0x0000003D"
+        },
+        {
+          "name": "键句号",
+          "englishName": "KeyGREATERTHEN",
+          "description": ".键。",
+          "type": "整数型",
+          "value": "0x0000003E"
+        },
+        {
+          "name": "键左斜杠",
+          "englishName": "KeyQMARK",
+          "description": "/键。",
+          "type": "整数型",
+          "value": "0x0000003F"
+        },
+        {
+          "name": "键AT",
+          "englishName": "KeyAT",
+          "description": "AT键,注:和DirectX的DIK_AT键对应。",
+          "type": "整数型",
+          "value": "0x00000040"
+        },
+        {
+          "name": "键A",
+          "englishName": "KeyCA",
+          "description": "A键。",
+          "type": "整数型",
+          "value": "0x00000041"
+        },
+        {
+          "name": "键B",
+          "englishName": "KeyCB",
+          "description": "B键。",
+          "type": "整数型",
+          "value": "0x00000042"
+        },
+        {
+          "name": "键C",
+          "englishName": "KeyCC",
+          "description": "C键。",
+          "type": "整数型",
+          "value": "0x00000043"
+        },
+        {
+          "name": "键D",
+          "englishName": "KeyCD",
+          "description": "D键。",
+          "type": "整数型",
+          "value": "0x00000044"
+        },
+        {
+          "name": "键E",
+          "englishName": "KeyCE",
+          "description": "E键。",
+          "type": "整数型",
+          "value": "0x00000045"
+        },
+        {
+          "name": "键F",
+          "englishName": "KeyCF",
+          "description": "F键。",
+          "type": "整数型",
+          "value": "0x00000046"
+        },
+        {
+          "name": "键G",
+          "englishName": "KeyCG",
+          "description": "G键。",
+          "type": "整数型",
+          "value": "0x00000047"
+        },
+        {
+          "name": "键H",
+          "englishName": "KeyCH",
+          "description": "H键。",
+          "type": "整数型",
+          "value": "0x00000048"
+        },
+        {
+          "name": "键I",
+          "englishName": "KeyCI",
+          "description": "I键。",
+          "type": "整数型",
+          "value": "0x00000049"
+        },
+        {
+          "name": "键J",
+          "englishName": "KeyCJ",
+          "description": "J键。",
+          "type": "整数型",
+          "value": "0x0000004A"
+        },
+        {
+          "name": "键K",
+          "englishName": "KeyCK",
+          "description": "K键。",
+          "type": "整数型",
+          "value": "0x0000004B"
+        },
+        {
+          "name": "键L",
+          "englishName": "KeyCL",
+          "description": "L键。",
+          "type": "整数型",
+          "value": "0x0000004C"
+        },
+        {
+          "name": "键M",
+          "englishName": "KeyCM",
+          "description": "M键。",
+          "type": "整数型",
+          "value": "0x0000004D"
+        },
+        {
+          "name": "键N",
+          "englishName": "KeyCN",
+          "description": "N键。",
+          "type": "整数型",
+          "value": "0x0000004E"
+        },
+        {
+          "name": "键O",
+          "englishName": "KeyCO",
+          "description": "O键。",
+          "type": "整数型",
+          "value": "0x0000004F"
+        },
+        {
+          "name": "键P",
+          "englishName": "KeyCP",
+          "description": "P键。",
+          "type": "整数型",
+          "value": "0x00000050"
+        },
+        {
+          "name": "键Q",
+          "englishName": "KeyCQ",
+          "description": "Q键。",
+          "type": "整数型",
+          "value": "0x00000051"
+        },
+        {
+          "name": "键R",
+          "englishName": "KeyCR",
+          "description": "R键。",
+          "type": "整数型",
+          "value": "0x00000052"
+        },
+        {
+          "name": "键S",
+          "englishName": "KeyCS",
+          "description": "S键。",
+          "type": "整数型",
+          "value": "0x00000053"
+        },
+        {
+          "name": "键T",
+          "englishName": "KeyCT",
+          "description": "T键。",
+          "type": "整数型",
+          "value": "0x00000054"
+        },
+        {
+          "name": "键U",
+          "englishName": "KeyCU",
+          "description": "U键。",
+          "type": "整数型",
+          "value": "0x00000055"
+        },
+        {
+          "name": "键V",
+          "englishName": "KeyCV",
+          "description": "V键。",
+          "type": "整数型",
+          "value": "0x00000056"
+        },
+        {
+          "name": "键W",
+          "englishName": "KeyCW",
+          "description": "W键。",
+          "type": "整数型",
+          "value": "0x00000057"
+        },
+        {
+          "name": "键X",
+          "englishName": "KeyCX",
+          "description": "X键。",
+          "type": "整数型",
+          "value": "0x00000058"
+        },
+        {
+          "name": "键Y",
+          "englishName": "KeyCY",
+          "description": "Y键。",
+          "type": "整数型",
+          "value": "0x00000059"
+        },
+        {
+          "name": "键Z",
+          "englishName": "KeyCZ",
+          "description": "Z键。",
+          "type": "整数型",
+          "value": "0x0000005A"
+        },
+        {
+          "name": "键左中括号",
+          "englishName": "KeyLBRACKET",
+          "description": "[键。",
+          "type": "整数型",
+          "value": "0x0000005B"
+        },
+        {
+          "name": "键右斜杠",
+          "englishName": "KeyBACKSLASH",
+          "description": "\\键。",
+          "type": "整数型",
+          "value": "0x0000005C"
+        },
+        {
+          "name": "键右中括号",
+          "englishName": "KeyRBRACKET",
+          "description": "]键。",
+          "type": "整数型",
+          "value": "0x0000005D"
+        },
+        {
+          "name": "键乘方",
+          "englishName": "KeyCARETE",
+          "description": "^键。",
+          "type": "整数型",
+          "value": "0x0000005E"
+        },
+        {
+          "name": "键下划线",
+          "englishName": "KeyUNDERSCORE",
+          "description": "下划线键。",
+          "type": "整数型",
+          "value": "0x0000005F"
+        },
+        {
+          "name": "键上顿号",
+          "englishName": "KeyGRAVE",
+          "description": "`键。",
+          "type": "整数型",
+          "value": "0x00000060"
+        },
+        {
+          "name": "键a",
+          "englishName": "KeyA",
+          "description": "a键。",
+          "type": "整数型",
+          "value": "0x00000061"
+        },
+        {
+          "name": "键b",
+          "englishName": "KeyB",
+          "description": "b键。",
+          "type": "整数型",
+          "value": "0x00000062"
+        },
+        {
+          "name": "键c",
+          "englishName": "KeyC",
+          "description": "c键。",
+          "type": "整数型",
+          "value": "0x00000063"
+        },
+        {
+          "name": "键d",
+          "englishName": "KeyD",
+          "description": "d键。",
+          "type": "整数型",
+          "value": "0x00000064"
+        },
+        {
+          "name": "键e",
+          "englishName": "KeyE",
+          "description": "e键。",
+          "type": "整数型",
+          "value": "0x00000065"
+        },
+        {
+          "name": "键f",
+          "englishName": "KeyF",
+          "description": "f键。",
+          "type": "整数型",
+          "value": "0x00000066"
+        },
+        {
+          "name": "键g",
+          "englishName": "KeyG",
+          "description": "g键。",
+          "type": "整数型",
+          "value": "0x00000067"
+        },
+        {
+          "name": "键h",
+          "englishName": "KeyH",
+          "description": "h键。",
+          "type": "整数型",
+          "value": "0x00000068"
+        },
+        {
+          "name": "键i",
+          "englishName": "KeyI",
+          "description": "i键。",
+          "type": "整数型",
+          "value": "0x00000069"
+        },
+        {
+          "name": "键j",
+          "englishName": "KeyJ",
+          "description": "j键。",
+          "type": "整数型",
+          "value": "0x0000006A"
+        },
+        {
+          "name": "键k",
+          "englishName": "KeyK",
+          "description": "k键。",
+          "type": "整数型",
+          "value": "0x0000006B"
+        },
+        {
+          "name": "键l",
+          "englishName": "KeyL",
+          "description": "l键。",
+          "type": "整数型",
+          "value": "0x0000006C"
+        },
+        {
+          "name": "键m",
+          "englishName": "KeyM",
+          "description": "m键。",
+          "type": "整数型",
+          "value": "0x0000006D"
+        },
+        {
+          "name": "键n",
+          "englishName": "KeyN",
+          "description": "n键。",
+          "type": "整数型",
+          "value": "0x0000006E"
+        },
+        {
+          "name": "键o",
+          "englishName": "KeyO",
+          "description": "o键。",
+          "type": "整数型",
+          "value": "0x0000006F"
+        },
+        {
+          "name": "键p",
+          "englishName": "KeyP",
+          "description": "p键。",
+          "type": "整数型",
+          "value": "0x00000070"
+        },
+        {
+          "name": "键q",
+          "englishName": "KeyQ",
+          "description": "q键。",
+          "type": "整数型",
+          "value": "0x00000071"
+        },
+        {
+          "name": "键r",
+          "englishName": "KeyR",
+          "description": "r键。",
+          "type": "整数型",
+          "value": "0x00000072"
+        },
+        {
+          "name": "键s",
+          "englishName": "KeyS",
+          "description": "s键。",
+          "type": "整数型",
+          "value": "0x00000073"
+        },
+        {
+          "name": "键t",
+          "englishName": "KeyT",
+          "description": "t键。",
+          "type": "整数型",
+          "value": "0x00000074"
+        },
+        {
+          "name": "键u",
+          "englishName": "KeyU",
+          "description": "u键。",
+          "type": "整数型",
+          "value": "0x00000075"
+        },
+        {
+          "name": "键v",
+          "englishName": "KeyV",
+          "description": "v键。",
+          "type": "整数型",
+          "value": "0x00000076"
+        },
+        {
+          "name": "键w",
+          "englishName": "KeyW",
+          "description": "w键。",
+          "type": "整数型",
+          "value": "0x00000077"
+        },
+        {
+          "name": "键x",
+          "englishName": "KeyX",
+          "description": "x键。",
+          "type": "整数型",
+          "value": "0x00000078"
+        },
+        {
+          "name": "键y",
+          "englishName": "KeyY",
+          "description": "y键。",
+          "type": "整数型",
+          "value": "0x00000079"
+        },
+        {
+          "name": "键z",
+          "englishName": "KeyZ",
+          "description": "z键。",
+          "type": "整数型",
+          "value": "0x0000007A"
+        },
+        {
+          "name": "键左大括号",
+          "englishName": "KeyLCURLY",
+          "description": "左大括号键。",
+          "type": "整数型",
+          "value": "0x0000007B"
+        },
+        {
+          "name": "键竖杠",
+          "englishName": "KeyPIPE",
+          "description": "|键。",
+          "type": "整数型",
+          "value": "0x0000007C"
+        },
+        {
+          "name": "键右大括号",
+          "englishName": "KeyRCURLY",
+          "description": "}键。",
+          "type": "整数型",
+          "value": "0x0000007D"
+        },
+        {
+          "name": "键小波浪",
+          "englishName": "KeyTILDA",
+          "description": "~键。",
+          "type": "整数型",
+          "value": "0x0000007E"
+        },
+        {
+          "name": "键DELETE",
+          "englishName": "KeyDELETE",
+          "description": "DELETE键。",
+          "type": "整数型",
+          "value": "0x0000007F"
+        },
+        {
+          "name": "键左SHIFT",
+          "englishName": "KeyLEFTSHIFT",
+          "description": "左SHIFT键。",
+          "type": "整数型",
+          "value": "0x00000080"
+        },
+        {
+          "name": "键右SHIFT",
+          "englishName": "KeyRIGHTSHIFT",
+          "description": "右SHIFT键。",
+          "type": "整数型",
+          "value": "0x00000081"
+        },
+        {
+          "name": "键左CTRL",
+          "englishName": "KeyLEFTCTRL",
+          "description": "左CTRL键。",
+          "type": "整数型",
+          "value": "0x00000082"
+        },
+        {
+          "name": "键右CTRL",
+          "englishName": "KeyRIGHTCTRL",
+          "description": "右CTRL键。",
+          "type": "整数型",
+          "value": "0x00000083"
+        },
+        {
+          "name": "键左ALT",
+          "englishName": "KeyLEFTALT",
+          "description": "左ALT键。",
+          "type": "整数型",
+          "value": "0x00000084"
+        },
+        {
+          "name": "键右ALT",
+          "englishName": "KeyRIGHTALT",
+          "description": "右ALT键。",
+          "type": "整数型",
+          "value": "0x00000085"
+        },
+        {
+          "name": "键左方向",
+          "englishName": "KeyLEFTARROW",
+          "description": "左方向键。",
+          "type": "整数型",
+          "value": "0x00000086"
+        },
+        {
+          "name": "键右方向",
+          "englishName": "KeyRIGHTARROW",
+          "description": "右方向键。",
+          "type": "整数型",
+          "value": "0x00000087"
+        },
+        {
+          "name": "键上方向",
+          "englishName": "KeyUPARROW",
+          "description": "上方向键。",
+          "type": "整数型",
+          "value": "0x00000088"
+        },
+        {
+          "name": "键下方向",
+          "englishName": "KeyDOWNARROW",
+          "description": "下方向键。",
+          "type": "整数型",
+          "value": "0x00000089"
+        },
+        {
+          "name": "键F1",
+          "englishName": "KeyF1",
+          "description": "F1键。",
+          "type": "整数型",
+          "value": "0x0000008A"
+        },
+        {
+          "name": "键F2",
+          "englishName": "KeyF2",
+          "description": "F2键。",
+          "type": "整数型",
+          "value": "0x0000008B"
+        },
+        {
+          "name": "键F3",
+          "englishName": "KeyF3",
+          "description": "F3键。",
+          "type": "整数型",
+          "value": "0x0000008C"
+        },
+        {
+          "name": "键F4",
+          "englishName": "KeyF4",
+          "description": "F4键。",
+          "type": "整数型",
+          "value": "0x0000008D"
+        },
+        {
+          "name": "键F5",
+          "englishName": "KeyF5",
+          "description": "F5键。",
+          "type": "整数型",
+          "value": "0x0000008E"
+        },
+        {
+          "name": "键F6",
+          "englishName": "KeyF6",
+          "description": "F6键。",
+          "type": "整数型",
+          "value": "0x0000008F"
+        },
+        {
+          "name": "键F7",
+          "englishName": "KeyF7",
+          "description": "F7键。",
+          "type": "整数型",
+          "value": "0x00000090"
+        },
+        {
+          "name": "键F8",
+          "englishName": "KeyF8",
+          "description": "F8键。",
+          "type": "整数型",
+          "value": "0x00000091"
+        },
+        {
+          "name": "键F9",
+          "englishName": "KeyF9",
+          "description": "F9键。",
+          "type": "整数型",
+          "value": "0x00000092"
+        },
+        {
+          "name": "键F10",
+          "englishName": "KeyF10",
+          "description": "F10键。",
+          "type": "整数型",
+          "value": "0x00000093"
+        },
+        {
+          "name": "键F11",
+          "englishName": "KeyF11",
+          "description": "F11键。",
+          "type": "整数型",
+          "value": "0x00000094"
+        },
+        {
+          "name": "键F12",
+          "englishName": "KeyF12",
+          "description": "F12键。",
+          "type": "整数型",
+          "value": "0x00000095"
+        },
+        {
+          "name": "键INS",
+          "englishName": "KeyINS",
+          "description": "INS键。",
+          "type": "整数型",
+          "value": "0x00000096"
+        },
+        {
+          "name": "键DEL",
+          "englishName": "KeyDEL",
+          "description": "DEL键。",
+          "type": "整数型",
+          "value": "0x00000097"
+        },
+        {
+          "name": "键HOME",
+          "englishName": "KeyHOME",
+          "description": "HOME键。",
+          "type": "整数型",
+          "value": "0x00000098"
+        },
+        {
+          "name": "键END",
+          "englishName": "KeyEND",
+          "description": "END键。",
+          "type": "整数型",
+          "value": "0x00000099"
+        },
+        {
+          "name": "键PageUp",
+          "englishName": "KeyPGUP",
+          "description": "page up键。",
+          "type": "整数型",
+          "value": "0x0000009A"
+        },
+        {
+          "name": "键PageDown",
+          "englishName": "KeyPGDN",
+          "description": "page down键。",
+          "type": "整数型",
+          "value": "0x0000009B"
+        },
+        {
+          "name": "键小键盘除号",
+          "englishName": "KeyNUMSLASH",
+          "description": "小键盘/键。",
+          "type": "整数型",
+          "value": "0x0000009C"
+        },
+        {
+          "name": "键小键盘乘号",
+          "englishName": "KeyNUMSTAR",
+          "description": "小键盘*键。",
+          "type": "整数型",
+          "value": "0x0000009D"
+        },
+        {
+          "name": "键小键盘减号",
+          "englishName": "KeyNUMMINUS",
+          "description": "小键盘-键。",
+          "type": "整数型",
+          "value": "0x0000009E"
+        },
+        {
+          "name": "键小键盘加号",
+          "englishName": "KeyNUMPLUS",
+          "description": "小键盘+键。",
+          "type": "整数型",
+          "value": "0x0000009F"
+        },
+        {
+          "name": "键小键盘回车",
+          "englishName": "KeyNUMENTER",
+          "description": "小键盘回车键。",
+          "type": "整数型",
+          "value": "0x000000A0"
+        },
+        {
+          "name": "键小键盘句号",
+          "englishName": "KeyNUMPERIOD",
+          "description": "小键盘.键。",
+          "type": "整数型",
+          "value": "0x000000A1"
+        },
+        {
+          "name": "键小键盘0",
+          "englishName": "KeyNUM0",
+          "description": "小键盘0键。",
+          "type": "整数型",
+          "value": "0x000000A2"
+        },
+        {
+          "name": "键小键盘1",
+          "englishName": "KeyNUM1",
+          "description": "小键盘1键。",
+          "type": "整数型",
+          "value": "0x000000A3"
+        },
+        {
+          "name": "键小键盘2",
+          "englishName": "KeyNUM2",
+          "description": "小键盘2键。",
+          "type": "整数型",
+          "value": "0x000000A4"
+        },
+        {
+          "name": "键小键盘3",
+          "englishName": "KeyNUM3",
+          "description": "小键盘3键。",
+          "type": "整数型",
+          "value": "0x000000A5"
+        },
+        {
+          "name": "键小键盘4",
+          "englishName": "KeyNUM4",
+          "description": "小键盘4键。",
+          "type": "整数型",
+          "value": "0x000000A6"
+        },
+        {
+          "name": "键小键盘5",
+          "englishName": "KeyNUM5",
+          "description": "小键盘5键。",
+          "type": "整数型",
+          "value": "0x000000A7"
+        },
+        {
+          "name": "键小键盘6",
+          "englishName": "KeyNUM6",
+          "description": "小键盘6键。",
+          "type": "整数型",
+          "value": "0x000000A8"
+        },
+        {
+          "name": "键小键盘7",
+          "englishName": "KeyNUM7",
+          "description": "小键盘7键。",
+          "type": "整数型",
+          "value": "0x000000A9"
+        },
+        {
+          "name": "键小键盘8",
+          "englishName": "KeyNUM8",
+          "description": "小键盘8键。",
+          "type": "整数型",
+          "value": "0x000000AA"
+        },
+        {
+          "name": "键小键盘9",
+          "englishName": "KeyNUM9",
+          "description": "小键盘9键。",
+          "type": "整数型",
+          "value": "0x000000AB"
+        },
+        {
+          "name": "键NUMLOCK",
+          "englishName": "KeyNUMLOCK",
+          "description": "NUMLOCK键。",
+          "type": "整数型",
+          "value": "0x000000AC"
+        },
+        {
+          "name": "键CAPSLOCK",
+          "englishName": "KeyCAPSLOCK",
+          "description": "CAPSLOCK键。",
+          "type": "整数型",
+          "value": "0x000000AD"
+        },
+        {
+          "name": "键SCROLLLOCK",
+          "englishName": "KeySCROLLLOCK",
+          "description": "SCROLLLOCK键。",
+          "type": "整数型",
+          "value": "0x000000AE"
+        },
+        {
+          "name": "键PRINTSCRN",
+          "englishName": "KeyPRINTSCRN",
+          "description": "PRINTSCRN键。",
+          "type": "整数型",
+          "value": "0x000000AF"
+        },
+        {
+          "name": "键PAUSE",
+          "englishName": "KeyPAUSE",
+          "description": "PAUSE键。",
+          "type": "整数型",
+          "value": "0x000000B0"
+        },
+        {
+          "name": "鼠标左击",
+          "englishName": "KeyMOUSELEFT",
+          "description": "鼠标左击。",
+          "type": "整数型",
+          "value": "0x00000100"
+        },
+        {
+          "name": "鼠标右击",
+          "englishName": "KeyMOUSERIGHT",
+          "description": "鼠标右击。",
+          "type": "整数型",
+          "value": "0x00000101"
+        },
+        {
+          "name": "鼠标中键击",
+          "englishName": "KeyMOUSEMIDDLE",
+          "description": "鼠标中键击。",
+          "type": "整数型",
+          "value": "0x00000102"
+        },
+        {
+          "name": "鼠标键4",
+          "englishName": "KeyMOUSEBUTN4",
+          "description": "鼠标键4。",
+          "type": "整数型",
+          "value": "0x00000103"
+        },
+        {
+          "name": "键控制器0",
+          "englishName": "KeyJOYBUTN0",
+          "description": "控制器0键。",
+          "type": "整数型",
+          "value": "0x00000104"
+        },
+        {
+          "name": "键控制器1",
+          "englishName": "KeyJOYBUTN1",
+          "description": "控制器1键。",
+          "type": "整数型",
+          "value": "0x00000105"
+        },
+        {
+          "name": "键控制器2",
+          "englishName": "KeyJOYBUTN2",
+          "description": "控制器2键。",
+          "type": "整数型",
+          "value": "0x00000106"
+        },
+        {
+          "name": "键控制器3",
+          "englishName": "KeyJOYBUTN3",
+          "description": "控制器3键。",
+          "type": "整数型",
+          "value": "0x00000107"
+        },
+        {
+          "name": "键控制器4",
+          "englishName": "KeyJOYBUTN4",
+          "description": "控制器4键。",
+          "type": "整数型",
+          "value": "0x00000108"
+        },
+        {
+          "name": "键控制器5",
+          "englishName": "KeyJOYBUTN5",
+          "description": "控制器5键。",
+          "type": "整数型",
+          "value": "0x00000109"
+        },
+        {
+          "name": "键控制器6",
+          "englishName": "KeyJOYBUTN6",
+          "description": "控制器6键。",
+          "type": "整数型",
+          "value": "0x0000010A"
+        },
+        {
+          "name": "键控制器7",
+          "englishName": "KeyJOYBUTN7",
+          "description": "控制器7键。",
+          "type": "整数型",
+          "value": "0x0000010B"
+        },
+        {
+          "name": "键控制器8",
+          "englishName": "KeyJOYBUTN8",
+          "description": "控制器8键。",
+          "type": "整数型",
+          "value": "0x0000010C"
+        },
+        {
+          "name": "键控制器9",
+          "englishName": "KeyJOYBUTN9",
+          "description": "控制器9键。",
+          "type": "整数型",
+          "value": "0x0000010D"
+        },
+        {
+          "name": "键总数",
+          "englishName": "KeyNUMKEYS",
+          "description": "键总数。",
+          "type": "整数型",
+          "value": "0x00000111"
+        },
+        {
+          "name": "键控制器10",
+          "englishName": "KeyJOYBUTN10",
+          "description": "控制器10键。",
+          "type": "整数型",
+          "value": "0x0000010E"
+        },
+        {
+          "name": "键控制器11",
+          "englishName": "KeyJOYBUTN11",
+          "description": "控制器11键。",
+          "type": "整数型",
+          "value": "0x0000010F"
+        },
+        {
+          "name": "键控制器12",
+          "englishName": "KeyJOYBUTN12",
+          "description": "控制器12键。",
+          "type": "整数型",
+          "value": "0x00000110"
+        }
+      ]
+    },
+    {
+      "name": "声音常量",
+      "englishName": "SoundConst",
+      "description": "一些有关声音的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "正常3D模式",
+          "englishName": "DS3DMODE_NORMAL",
+          "description": "正常3D处理模式。",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "关联3D模式",
+          "englishName": "DS3DMODE_HEADRELATIVE ",
+          "description": "关联3D处理模式。",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "关闭3D模式",
+          "englishName": "DS3DMODE_DISABLE",
+          "description": "关闭3D处理模式。",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "左声道",
+          "englishName": "lvol",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "右声道",
+          "englishName": "rvol ",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        }
+      ]
+    },
+    {
+      "name": "内存类别",
+      "englishName": "MemKindConst",
+      "description": "创建页面的时候，选择新建页面所在的内存位置",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "显存",
+          "englishName": "VideoMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "系统主存",
+          "englishName": "SystemMemory",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "优化选择",
+          "englishName": "VideoThenSys",
+          "description": "优先选择显存，如果显存不符合要求，然后再选择系统主存",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    }
+  ]
+}

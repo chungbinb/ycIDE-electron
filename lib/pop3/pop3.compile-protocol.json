@@ -1,0 +1,157 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "邮件信息",
+      "member": "取发件人地址",
+      "memberEnglishName": "GetSendAddress",
+      "call": "YC_TEXT({h}.GetSendAddress())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取主题",
+      "memberEnglishName": "GetSubject",
+      "call": "YC_TEXT({h}.GetSubject())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取日期",
+      "memberEnglishName": "GetDate",
+      "call": "YC_DATE({h}.GetDate())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取文本内容",
+      "memberEnglishName": "GetTextContent",
+      "call": "YC_TEXT({h}.GetTextContent())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取附件个数",
+      "memberEnglishName": "GetAttNum",
+      "call": "{h}.GetAttNum()"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取附件",
+      "memberEnglishName": "GetAttachment",
+      "call": "{h}.GetAttachment()"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取大小",
+      "memberEnglishName": "GetAttSize",
+      "call": "{h}.GetAttSize()"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取类型",
+      "memberEnglishName": "GetAttType",
+      "call": "YC_TEXT({h}.GetAttType())"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取文件名",
+      "memberEnglishName": "GetAttFilename",
+      "call": "YC_TEXT({h}.GetAttFilename())"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取编码方式",
+      "memberEnglishName": "GetAttEncode",
+      "call": "YC_TEXT({h}.GetAttEncode())"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取数据",
+      "memberEnglishName": "GetAttData",
+      "call": "{h}.GetAttData()"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取发件人名称",
+      "memberEnglishName": "GetSenderName",
+      "call": "YC_TEXT({h}.GetSenderName())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取回复地址",
+      "memberEnglishName": "GetReplyAddress",
+      "call": "YC_TEXT({h}.GetReplyAddress())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取原始信息",
+      "memberEnglishName": "GetOriMessage",
+      "call": "YC_TEXT({h}.GetOriMessage())"
+    },
+    {
+      "unit": "邮件信息",
+      "member": "取超文本内容",
+      "memberEnglishName": "GetHTMLContent",
+      "call": "YC_TEXT({h}.GetHTMLContent())"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取是否嵌入式附件",
+      "memberEnglishName": "GetIsRelate",
+      "call": "{h}.GetIsRelate()"
+    },
+    {
+      "unit": "附件信息",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.GetName())"
+    }
+  ],
+  "commandBindings": [
+    {
+      "command": "连接收信服务器",
+      "nativeCall": "ycpop::connectMail({0}, {1|110}, {2}, {3}, {4|30000}, {5|3})"
+    },
+    {
+      "command": "断开收信服务器",
+      "nativeCall": "ycpop::disconnect()"
+    },
+    {
+      "command": "获取邮件信息",
+      "nativeCall": "ycpop::stat({0}, {1})"
+    },
+    {
+      "command": "获取邮件大小",
+      "nativeCall": "ycpop::sizes({0|-1}, {1}, {2|-1})"
+    },
+    {
+      "command": "接收邮件",
+      "nativeCall": "ycpop::fetch({0}, -1)"
+    },
+    {
+      "command": "取邮件错误信息",
+      "nativeCall": "YC_TEXT(ycpop::error())"
+    },
+    {
+      "command": "删除邮件",
+      "nativeCall": "ycpop::mark({0})"
+    },
+    {
+      "command": "复位邮件",
+      "nativeCall": "ycpop::reset()"
+    },
+    {
+      "command": "接收邮件序号",
+      "nativeCall": "ycpop::ids({0|-1}, {1}, yc_ary_from_text)"
+    },
+    {
+      "command": "接收邮件前几行",
+      "nativeCall": "ycpop::top({0}, {1})"
+    },
+    {
+      "command": "注册邮件接收回调函数",
+      "nativeCall": "ycpop::setCallback({0})"
+    },
+    {
+      "command": "设置代理服务器",
+      "nativeCall": "ycpop::proxy({0|0}, {1}, {2}, {3}, {4})"
+    }
+  ]
+}

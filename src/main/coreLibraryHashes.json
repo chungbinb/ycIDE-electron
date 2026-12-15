@@ -6,9 +6,9 @@
   "impl/macos.mm": "dc43948eb94bd9a50723694ab97447a7b5fbd6a3fc1261e8b43cb352e7f46ba1",
   "impl/pinyin-table.inc": "dd70222f361e247007abaa4a5c441d9be2f5d54bfa89a777624ef2a52c93f504",
   "impl/windows.cpp": "72c01d5530df64ac6dbed10121878b60460416937707356b203de9f97afea185",
-  "krnln.commands.ycmd.json": "3f169cc844f78a09502fc0ba679d0e19d6f3c55af4bc7de434478a976868c545",
+  "krnln.commands.ycmd.json": "19be44b61ab4f5c477d94832e7fc755f7364415161c3b5d07fae3b776406c537",
   "krnln.constants.json": "f351e8dfb8a4f3d47c1e02e015ee37b5fe3ada180983084a422ff08c43b8a9a2",
   "krnln.library.json": "718281c7fa906179767dbc9d2508b967a456b3deff3a661e6fcbf6abc0eb5bb1",
-  "plugin.json": "20972d9e2383c037a1c5b52f3978d46b6fb4c5d5c0ea73a9e9640c96cdffbe2a",
-  "window-units.json": "b1f39f455657f77c8720b0e8bb0027781e602e1cd6ed0486e094cf62098ac03c"
+  "plugin.json": "5863c353c21795e464efaff3adb312e6d33896aa39358a71d5156410ec24335e",
+  "window-units.json": "94451b1352d4161d935bc7ae0f48e3d478e58e3963e9f3d4296df40b42b2c69e"
 }

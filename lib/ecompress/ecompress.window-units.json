@@ -1,0 +1,76 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "ZIP压缩",
+      "englishName": "ZIP",
+      "description": "压缩文件、文件夹或字节集，将 ZIP 解压到目录。进度事件返回假可取消。也可声明 ZIP压缩 类型的变量。",
+      "properties": [],
+      "events": [
+        {
+          "name": "压缩进度",
+          "description": "本事件用作提供当前压缩的进度值，如果想获取文字信息请调用“取进度提示”命令。用户事件处理子程序如果返回“假”，则中止压缩工作，返回“真”或不返回值继续压缩",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "已完成百分比",
+              "description": "当前已完成压缩工作的百分比",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "解压缩进度",
+          "description": "本事件用作提供当前解压缩的进度值，如果想获取文字信息请调用“取进度提示”命令。用户事件处理子程序如果返回“假”，则中止解压缩工作，返回“真”或不返回值继续解压缩",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "已完成百分比",
+              "description": "当前已完成解压缩工作的百分比",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ],
+      "nonVisual": true,
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "功能组件"
+    }
+  ],
+  "commandBindings": [
+    {
+      "command": "置压缩解压UTF8字符集",
+      "nativeCall": "yczip::useUtf8({0})"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "ZIP压缩",
+      "member": "压缩",
+      "memberEnglishName": "FolderToZip",
+      "call": "yczip::object({receiver}).compress({0}, {1}, {progress:压缩进度})"
+    },
+    {
+      "unit": "ZIP压缩",
+      "member": "字节集压缩",
+      "memberEnglishName": "BinToZip",
+      "call": "yczip::object({receiver}).compressBytes({0}, {1}, {2}, {progress:压缩进度})"
+    },
+    {
+      "unit": "ZIP压缩",
+      "member": "解压",
+      "memberEnglishName": "ZipToFolder",
+      "call": "yczip::object({receiver}).extract({0}, {1}, {progress:解压缩进度})"
+    },
+    {
+      "unit": "ZIP压缩",
+      "member": "取进度提示",
+      "memberEnglishName": "GetZipText",
+      "call": "YC_TEXT(yczip::object({receiver}).message())"
+    }
+  ]
+}

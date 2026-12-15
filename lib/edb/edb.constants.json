@@ -1,0 +1,454 @@
+{
+  "version": "1.0",
+  "library": "edb",
+  "constants": [
+    {
+      "name": "未知权限",
+      "englishName": "ModeUnknown",
+      "description": "表明权限尚未设置或无法确定",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "只读权限",
+      "englishName": "ModeRead",
+      "description": "表明访问权限为只读",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "只写权限",
+      "englishName": "ModeWrite",
+      "description": "表明访问权限为只写",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "读写权限",
+      "englishName": "ModeReadWrite",
+      "description": "表明访问权限为读或写",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "独占读权限",
+      "englishName": "ModeShareDenyRead",
+      "description": "防止其他用户使用读权限打开连接",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "独占写权限",
+      "englishName": "ModeShareDenyWrite",
+      "description": "防止其他用户使用写权限打开连接",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "独占权限",
+      "englishName": "ModeShareExclusive",
+      "description": "防止其他用户使用任何权限打开连接",
+      "type": "number",
+      "value": "12"
+    },
+    {
+      "name": "共享权限",
+      "englishName": "ModeShareDenyNone",
+      "description": "不拒绝其他任何用户使用任何权限打开连接",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "SQL语句",
+      "englishName": "CmdSQL",
+      "description": "指示命令文本为SQL语句。参见“记录集.打开()”。",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "数据表名",
+      "englishName": "CmdTableName",
+      "description": "指示命令文本为数据表名，系统将自动生成SQL语句查询返回该表中的所有行。参见“记录集.打开()”。",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "删除当前记录",
+      "englishName": "AffectCurrent",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "删除全部记录",
+      "englishName": "AffectAll",
+      "description": "",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "字段被延迟",
+      "englishName": "FldMayDefer",
+      "description": "指示字段被延迟, 即不从拥有整个记录的数据源检索字段值, 仅在显式访问这些字段时才进行检索",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "字段可写入",
+      "englishName": "FldUpdatable",
+      "description": "指示可以写入该字段",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "写入无法确定",
+      "englishName": "FldUnknownUpdatable",
+      "description": "指示提供者无法确定是否可以写入该字段",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "定长数据",
+      "englishName": "FldFixed",
+      "description": "指示该字段包含定长数据",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "允许空值",
+      "englishName": "FldIsNullable",
+      "description": "指示该字段接受 Null 值",
+      "type": "number",
+      "value": "32"
+    },
+    {
+      "name": "可以读空值",
+      "englishName": "FldMayBeNull",
+      "description": "指示可以从该字段读取 Null 值",
+      "type": "number",
+      "value": "64"
+    },
+    {
+      "name": "二进制类型",
+      "englishName": "FldLong",
+      "description": "指示该字段为长二进制字段。例如: 可以保存图像文件",
+      "type": "number",
+      "value": "128"
+    },
+    {
+      "name": "持久标识符",
+      "englishName": "FldRowID",
+      "description": "指示字段包含持久的行标识符, 该标识符无法被写入,并且除了对行进行标识(如记录号、唯一标识符等)外不存在有意义的值",
+      "type": "number",
+      "value": "256"
+    },
+    {
+      "name": "包含标记",
+      "englishName": "FldRowVersion",
+      "description": "指示该字段包含用来跟踪更新的某种时间或日期标记",
+      "type": "number",
+      "value": "512"
+    },
+    {
+      "name": "字段被缓存",
+      "englishName": "FldCacheDeferred",
+      "description": "指示提供者缓存了字段值, 并已完成随后对缓存的读取",
+      "type": "number",
+      "value": "4096"
+    },
+    {
+      "name": "超长整数字段",
+      "englishName": "BigInt",
+      "description": "8字节带符号的整数",
+      "type": "number",
+      "value": "20"
+    },
+    {
+      "name": "二进制字段",
+      "englishName": "Binary",
+      "description": "二进制值",
+      "type": "number",
+      "value": "128"
+    },
+    {
+      "name": "逻辑型字段",
+      "englishName": "Boolean",
+      "description": "布尔型值",
+      "type": "number",
+      "value": "11"
+    },
+    {
+      "name": "宽文本字段1",
+      "englishName": "BSTR",
+      "description": "以零字符结尾的 Unicode 字符串",
+      "type": "number",
+      "value": "8"
+    },
+    {
+      "name": "字符型字段",
+      "englishName": "Char",
+      "description": "字符串值 (ASCII)",
+      "type": "number",
+      "value": "129"
+    },
+    {
+      "name": "货币型字段",
+      "englishName": "Currency",
+      "description": "货币值.货币数字的小数点位置固定、小数点右侧有四位数字。该值保存为 8 字节范围为10,000 的带符号整型值",
+      "type": "number",
+      "value": "6"
+    },
+    {
+      "name": "日期型字段",
+      "englishName": "Date",
+      "description": "日期值。日期按双精度型数值来保存，数字全部表示从 1899 年 12 月 30 开始的日期数。小数部分是一天当中的片段时间",
+      "type": "number",
+      "value": "7"
+    },
+    {
+      "name": "数据库日期型字段",
+      "englishName": "DBDate",
+      "description": "日期值。日期按 yyyymmdd 的方式保存",
+      "type": "number",
+      "value": "133"
+    },
+    {
+      "name": "时间型字段",
+      "englishName": "DBTime",
+      "description": "时间值 (hhmmss)",
+      "type": "number",
+      "value": "134"
+    },
+    {
+      "name": "时间戳字段",
+      "englishName": "DBTimeStamp",
+      "description": "时间戳 (yyyymmddhhmmss 加 10 亿分之一的小数)",
+      "type": "number",
+      "value": "135"
+    },
+    {
+      "name": "数值型字段",
+      "englishName": "Decimal",
+      "description": "具有固定精度和范围的精确数值",
+      "type": "number",
+      "value": "14"
+    },
+    {
+      "name": "双精度字段",
+      "englishName": "Double",
+      "description": "双精度浮点值",
+      "type": "number",
+      "value": "5"
+    },
+    {
+      "name": "空白型字段",
+      "englishName": "Empty",
+      "description": "未指定值",
+      "type": "number",
+      "value": "0"
+    },
+    {
+      "name": "错误码字段",
+      "englishName": "Error",
+      "description": "32位错误代码",
+      "type": "number",
+      "value": "10"
+    },
+    {
+      "name": "标识型字段",
+      "englishName": "GUID",
+      "description": "全局唯一的标识符 (GUID)",
+      "type": "number",
+      "value": "72"
+    },
+    {
+      "name": "IDispatch字段",
+      "englishName": "IDispatch",
+      "description": "OLE 对象上 Idispatch 接口的指针",
+      "type": "number",
+      "value": "9"
+    },
+    {
+      "name": "整数型字段",
+      "englishName": "Integer",
+      "description": "4 字节的带符号整型",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "IUnknown字段",
+      "englishName": "IUnknown",
+      "description": "OLE 对象上 IUnknown 接口的指针",
+      "type": "number",
+      "value": "13"
+    },
+    {
+      "name": "超变长二进制字段",
+      "englishName": "LongVarBinary",
+      "description": "超长的可变长度二进制值",
+      "type": "number",
+      "value": "205"
+    },
+    {
+      "name": "超变长文本字段",
+      "englishName": "LongVarChar",
+      "description": "超长的可变长度字符串值",
+      "type": "number",
+      "value": "201"
+    },
+    {
+      "name": "超变长宽文本字段",
+      "englishName": "LongVarWChar",
+      "description": "宽字符的长字符串值",
+      "type": "number",
+      "value": "203"
+    },
+    {
+      "name": "数字型字段",
+      "englishName": "Numeric",
+      "description": "具有固定精度和范围的精确数字值",
+      "type": "number",
+      "value": "131"
+    },
+    {
+      "name": "单精度字段",
+      "englishName": "Single",
+      "description": "单精度浮点值",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "短整数字段",
+      "englishName": "SmallInt",
+      "description": "2 字节带符号整型",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "有符号字节字段",
+      "englishName": "TinyInt",
+      "description": "1 字节带符号整型",
+      "type": "number",
+      "value": "16"
+    },
+    {
+      "name": "无符号超长整数字段",
+      "englishName": "UnsignedBigInt",
+      "description": "8 字节不带符号整型",
+      "type": "number",
+      "value": "21"
+    },
+    {
+      "name": "无符号整数字段",
+      "englishName": "UnsignedInt",
+      "description": "4 字节不带符号整型",
+      "type": "number",
+      "value": "19"
+    },
+    {
+      "name": "无符号短整数字段",
+      "englishName": "UnsignedSmallInt",
+      "description": "2 字节不带符号整型",
+      "type": "number",
+      "value": "18"
+    },
+    {
+      "name": "字节型字段",
+      "englishName": "UnsignedTinyInt",
+      "description": "1字节不带符号整型",
+      "type": "number",
+      "value": "17"
+    },
+    {
+      "name": "自定义型字段",
+      "englishName": "UserDefined",
+      "description": "用户自定义数据类型字段",
+      "type": "number",
+      "value": "132"
+    },
+    {
+      "name": "变长二进制字段",
+      "englishName": "VarBinary",
+      "description": "",
+      "type": "number",
+      "value": "204"
+    },
+    {
+      "name": "变长文本字段",
+      "englishName": "VarChar",
+      "description": "",
+      "type": "number",
+      "value": "200"
+    },
+    {
+      "name": "变体型字段",
+      "englishName": "Variant",
+      "description": "自动变体型",
+      "type": "number",
+      "value": "12"
+    },
+    {
+      "name": "变长宽文本字段",
+      "englishName": "VarWChar",
+      "description": "以零字符结尾的可变长 Unicode 字符串",
+      "type": "number",
+      "value": "202"
+    },
+    {
+      "name": "宽文本字段2",
+      "englishName": "WChar",
+      "description": "以零字符结尾的 Unicode 字符串",
+      "type": "number",
+      "value": "130"
+    },
+    {
+      "name": "正向搜索",
+      "englishName": "SearchForward",
+      "description": "向前搜索。",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "反向搜索",
+      "englishName": "SearchBackward",
+      "description": "向后搜索。",
+      "type": "number",
+      "value": "-1"
+    },
+    {
+      "name": "无游标",
+      "englishName": "SearchForward",
+      "description": "向前搜索。",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "服务器端游标",
+      "englishName": "SearchBackward",
+      "description": "向后搜索。",
+      "type": "number",
+      "value": "2"
+    },
+    {
+      "name": "客户端游标",
+      "englishName": "SearchBackward",
+      "description": "向后搜索。",
+      "type": "number",
+      "value": "3"
+    },
+    {
+      "name": "存储过程",
+      "englishName": "CmdStoredProc",
+      "description": "指示命令文本为存储过程调用语句。参见“记录集.打开()”。",
+      "type": "number",
+      "value": "4"
+    },
+    {
+      "name": "持久文件名",
+      "englishName": "CmdPersistFile",
+      "description": "指示命令文本为持久文件完整路径文件名，如：用“记录集.保存到XML()”生成的XML文件，或用“记录集.保存到ADTG()”生成的ADTG文件。参见“记录集.打开()”。",
+      "type": "number",
+      "value": "256"
+    }
+  ]
+}

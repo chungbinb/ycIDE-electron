@@ -1,0 +1,4093 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "VCL窗体",
+      "englishName": "VCLForm",
+      "description": "用于在其中放置必须依赖于所属TForm的VCL控件",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "VCL面板",
+      "englishName": "VCLPanel",
+      "description": "在VCL的容器型窗口中放置非VCL控件，该控件可能无法接受部分事件，因此不要将易语言标准按钮等控件“直接”放置在VCL面板上。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式",
+            "自定义式"
+          ]
+        },
+        {
+          "name": "底色",
+          "englishName": "BkColor",
+          "description": "背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底图",
+          "englishName": "BkImage",
+          "description": "背景图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底图方式",
+          "englishName": "BkAlign",
+          "description": "背景图片显示方式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "图片居左上",
+            "图片平铺",
+            "图片居中",
+            "缩放图片"
+          ]
+        },
+        {
+          "name": "对齐",
+          "englishName": "Align",
+          "description": "与 VCL 中 TWinControl.Align 功能一致",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "上",
+            "下",
+            "左",
+            "右",
+            "平铺",
+            "自定义"
+          ]
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "VCL表格",
+      "englishName": "VCLGrid",
+      "description": "VCL中的TStringGrid",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列数",
+          "englishName": "ColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行数",
+          "englishName": "RowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前列",
+          "englishName": "Col",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前行",
+          "englishName": "Row",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认列宽度",
+          "englishName": "DefaultColWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认行高度",
+          "englishName": "DefaultRowHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前单元格可否编辑",
+          "englishName": "EditorMode",
+          "description": "在运行时给此属性赋值真，可以让表格进入编辑模式。用户按下F2后此属性为真，当用户按下回车，单元格的值被改变，此属性变为假。如果“允许编辑”和“总是显示编辑框”均为假，此属性无效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "固定行列颜色",
+          "englishName": "FixedColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "固定列数",
+          "englishName": "FixedCols",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "固定行数",
+          "englishName": "FixedRows",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格高度",
+          "englishName": "GridHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "表格宽度",
+          "englishName": "GridWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "表格线宽度",
+          "englishName": "GridLineWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "首可见列",
+          "englishName": "LeftCol",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "首可见行",
+          "englishName": "TopRow",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可见列数",
+          "englishName": "VisibleColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "可见行数",
+          "englishName": "VisibleRowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动条",
+          "englishName": "ScrollBars",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "横向滚动条",
+            "纵向滚动条",
+            "横向及纵向滚动条"
+          ]
+        },
+        {
+          "name": "显示固定列表格线",
+          "englishName": "FixedVertLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示固定行表格线",
+          "englishName": "FixedHorzLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示纵向表格线",
+          "englishName": "VertLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示横向表格线",
+          "englishName": "HorzLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "区域选择",
+          "englishName": "RangSelect",
+          "description": "如果\"允许编辑\"为真，此属性无效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮选中",
+          "englishName": "DrawFocusSelected",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整行高",
+          "englishName": "RowSizing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整列宽",
+          "englishName": "ColSizing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整行位置",
+          "englishName": "RomMovinging",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整列位置",
+          "englishName": "ColMovinging",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许编辑",
+          "englishName": "Editing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "Tab键移动焦点",
+          "englishName": "Tabs",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "整行选择",
+          "englishName": "RowSelect",
+          "description": "如果此属性为真，则\"总是显示编辑框\"无效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "总是显示编辑框",
+          "englishName": "AlwaysShowEditor",
+          "description": "如果此属性为真，则\"总是显示编辑框\"无效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动条跟踪",
+          "englishName": "ThumbTracking",
+          "description": "如果此属性为真时，当拖动滚动条的滑块时，表格内容实时更新；否则，直到用户拖动了花开并放开鼠标后表格内容才更新",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "列被移动",
+          "description": "",
+          "returnType": "",
+          "args": [
+            {
+              "name": "被移动的列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "要移动到的位置",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "行被移动",
+          "description": "",
+          "returnType": "",
+          "args": [
+            {
+              "name": "被移动的行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "要移动到的位置",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "单元格被选择",
+          "description": "返回真或不返回代表允许选择，返回假代表不允许选择",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VCL高级组合框",
+      "englishName": "VCLComboBoxEx",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "类型",
+          "englishName": "Type",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "可编辑列表式",
+            "可编辑下拉式",
+            "不可编辑下拉式"
+          ]
+        },
+        {
+          "name": "下拉列表项目数",
+          "englishName": "DropDownCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片组",
+          "englishName": "ImageList",
+          "description": "",
+          "type": 1023,
+          "typeName": "图片组",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Text",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动补全",
+          "englishName": "AutoComp",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "显示建议",
+          "englishName": "AutoSuggest",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加",
+          "englishName": "AutoAppend",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "建议搜索",
+          "englishName": "SugSearch",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "过滤前缀",
+          "englishName": "FilterPrefixes",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "使用Tab键",
+          "englishName": "UseTab",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "上下箭头键显示建议",
+          "englishName": "UpDownKeyDropsList\t",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "已下拉",
+          "englishName": "DropedDown",
+          "description": "下拉列表当前是否显示",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行选中项",
+          "englishName": "ItemIndex",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "编辑框最大允许长度",
+          "englishName": "MaxLength",
+          "description": "设置此属性不会对编辑框的文本进行截短；设置为0表示本组件不对其进行限制（仅受操作系统限制）",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "编辑框起始选择位置",
+          "englishName": "MaxLength",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "编辑框被选择字符数",
+          "englishName": "MaxLength",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "开始编辑",
+          "description": "当用户开始编辑组合框中的编辑框内容时，引发该事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "结束编辑",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "列表项被选择",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "编辑内容被改变",
+          "description": "当用户通过界面修改组合框中的编辑框内容时，引发该事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "将弹出列表",
+          "description": "当下拉列表显示时，引发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "选择颜色对话框",
+      "englishName": "ColorDialog",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "颜色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "寻找文本对话框",
+      "englishName": "FindDialog",
+      "description": "只提供对话框界面显示部分，不提供文本寻找功能。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "寻找文本",
+          "englishName": "FindText",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "向下查找",
+          "englishName": "Down",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "全字匹配",
+          "englishName": "WholeWord",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "区分大小写",
+          "englishName": "MatchCase",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止查找方向",
+          "englishName": "DisableUpDown",
+          "description": "选项变灰",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止全字匹配",
+          "englishName": "DisableWholeWord",
+          "description": "选项变灰",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止区分大小写",
+          "englishName": "DisableMatchCase",
+          "description": "选项变灰",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏查找方向",
+          "englishName": "HideUpDown",
+          "description": "隐藏选项",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏全字匹配",
+          "englishName": "HideWholeWord",
+          "description": "隐藏选项",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "隐藏区分大小写",
+          "englishName": "HideMatchCase",
+          "description": "隐藏选项",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "继续查找",
+          "englishName": "FindNext",
+          "description": "对话框显示后初始值为假，用户第一次单击“查找下一个”按钮后，值变为真。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "查找下一个",
+          "description": "用户点击寻找文本对话框中的“查找下一个”按钮时将触发本事件。",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "被显示",
+          "description": "寻找文本对话框被显示时触发本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "被关闭",
+          "description": "寻找文本对话框被关闭时触发本事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "带标签编辑框",
+      "englishName": "LabeledEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式",
+            "自定义式"
+          ]
+        },
+        {
+          "name": "内容",
+          "englishName": "Content",
+          "description": "输入的文本内容",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "ContentColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "背景颜色",
+          "englishName": "BkColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "TxtFont",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题位置",
+          "englishName": "LblPos",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "上",
+            "下",
+            "左",
+            "右"
+          ]
+        },
+        {
+          "name": "标题",
+          "englishName": "EditLabel",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "标题内容",
+          "englishName": "Caption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题文本颜色",
+          "englishName": "CaptionFntColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题背景颜色",
+          "englishName": "CaptionBkColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题字体",
+          "englishName": "CaptionTxtFont",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题提示文本",
+          "englishName": "CaptionHint",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否启用标题提示",
+          "englishName": "IsCaptionHint",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "为真则编辑框不可编辑",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最大长度",
+          "englishName": "Maxlength",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "提示文本",
+          "englishName": "Hint",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否启用提示",
+          "englishName": "IsShowHint",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "英文大小写",
+          "englishName": "CharCase",
+          "description": "转换英文大小写",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "正常",
+            "全部大写",
+            "全部小写"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "内容被修改",
+          "description": "当在编辑框内容被改变时触发该事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "编辑框被双击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "标签被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "标签被双击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "掩码编辑框",
+      "englishName": "MaskEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "掩码",
+          "englishName": "EditMask",
+          "description": "输入掩码格式,如:\r\nl(L):l表示该位置只可能是一个字母,可用光标键跳过,但不能是其他类型的字符;L表示该位置必须有一个字母.\r\na(A):a表示该位置只可能是一个字母或数字;A表示该位置必须有一个字母或数字.\r\nc(C):c表示该位置只可能是一个字符;C表示该位置必须有一个字符.\r\n<(>):<表示随后的字母均以小写显示,直到遇到\">\"格式字符或者\"<>\"格式符;\">\"则与\"<\"正好相反.\r\n<>:表示不做大小写的转换,以输入时的形式为准.\r\n\\:该格式符之后的那个掩码格式符将被作为数据中的普通字符对待,即作为数据中的一部分.\r\n#:该位置可能是一个数字或正负号.\r\n!:表示输入数据前的空格部分将不被保存在数据中,无\"!\"表示数据后的空格不被保存,\"!\"只能放在掩码格式的第一个字符处.\r\n;(/):标准的分隔符,可以作为数据的一部分保存起来,其中\"/\"号在显示的时候是\"-\"形式.",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "BkColor",
+          "description": "背景颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式",
+            "自定义式"
+          ]
+        },
+        {
+          "name": "英文大小写",
+          "englishName": "CharCase",
+          "description": "英文的大小写",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "正常",
+            "小写",
+            "大写"
+          ]
+        },
+        {
+          "name": "只读",
+          "englishName": "ReadOnly",
+          "description": "为真则不可编辑",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Text",
+          "description": "启动时显示的文本内容",
+          "type": 1007,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "TxtFont",
+          "description": "内容字体",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文本颜色",
+          "englishName": "TextColor",
+          "description": "内容颜色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "数据被录入",
+          "description": "当在掩码编辑框录入任何单个字符时触发该事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "键",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "数据被修改",
+          "description": "当在掩码编辑框录入符合掩码要求的单个字符时触发该事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "数据格式错误",
+          "description": "当被提交数据不符合掩码要求时触发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "位图按钮",
+      "englishName": "VCLTBitBtn",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片",
+          "englishName": "Glyph",
+          "description": "",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "类型",
+          "englishName": "Kind",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "定制",
+            "确认",
+            "取消",
+            "帮助",
+            "是",
+            "否",
+            "关闭",
+            "中止",
+            "重试",
+            "忽略",
+            "全部"
+          ]
+        },
+        {
+          "name": "图片位置",
+          "englishName": "Layout",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "左边",
+            "右边",
+            "顶边",
+            "底边"
+          ]
+        },
+        {
+          "name": "边距",
+          "englishName": "Margin",
+          "description": "单位为像素。如果“图片位置”为左边，则为图片与按钮左边的距离。如果“图片位置”为顶边，则为图片与按钮顶边的距离。如果为-1，则居中显示。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片数量",
+          "englishName": "NumGlyphs",
+          "description": "将加入的图片按照指定数量进行分割。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "间距",
+          "englishName": "Spacing",
+          "description": "标题与图片的距离。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Caption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "单选分组框",
+      "englishName": "VCLRadioGroup",
+      "description": "一次性创建一组单选框。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列数",
+          "englishName": "Columns",
+          "description": "将单选项分隔为指定的列数。最大一行上的单选框数量只能比最小行的单选框数量大1。此值只能大于等于1小于等于16，默认值为1。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "现行选中项",
+          "englishName": "ItemIndex",
+          "description": "设置选中的单选框索引。索引从0开始，-1表示无选中项。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "单选项",
+          "englishName": "Items",
+          "description": "设置单选分组框的所有单选项。以“#换行符”分隔。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "立体边框",
+          "englishName": "Ctl3D",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Caption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "BackColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "选中项被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "键值编辑器",
+      "englishName": "ValueListEditor",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "键值项目",
+          "englishName": "Strings",
+          "description": "以“键=值”形式添加。以换行符分隔。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行数",
+          "englishName": "RowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "列数",
+          "englishName": "ColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "当前行",
+          "englishName": "Row",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前列",
+          "englishName": "Col",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示设置",
+          "englishName": "DisplayOptions",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示标题栏",
+          "englishName": "doColumnTitles",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动调整键列尺寸",
+          "englishName": "doAutoColResize",
+          "description": "当列的宽度被改变时。如果此值为真，则自动调整其他列的宽度以填充整个控件。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "不固定键列",
+          "englishName": "doKeyColFixed",
+          "description": "只在“自动调整键列尺寸”为真时，才好用。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "下拉列表最大高度",
+          "englishName": "DropDownRows",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "键设置",
+          "englishName": "KeyOption",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可编辑键",
+          "englishName": "keyEdit",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可添加键",
+          "englishName": "keyAdd",
+          "description": "用户可以通过“插入”键或“向下光标键”添加新键值。如果\"键可编辑\"为假，此属性无效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可删除键",
+          "englishName": "keyDelete",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "键不可重复",
+          "englishName": "keyUnique",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "键值标题",
+          "englishName": "TitleCaptions",
+          "description": "键标题+#换行符+值标题。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框风格",
+          "englishName": "BorderStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "单边框"
+          ]
+        },
+        {
+          "name": "默认行高度",
+          "englishName": "DefaultRowHeight",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认列宽度",
+          "englishName": "DefaultColWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "当前单元格可否编辑",
+          "englishName": "EditorMode",
+          "description": "在运行时给此属性赋值真，可以让表格进入编辑模式。用户按下F2后此属性为真，当用户按下回车，单元格的值被改变，此属性变为假。如果“允许编辑”和“总是显示编辑框”均为假，此属性无效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动刷新",
+          "englishName": "DefaultDrawing",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题栏颜色",
+          "englishName": "FixedColor",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "固定列数",
+          "englishName": "FixedCols",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格宽度",
+          "englishName": "GridWidth",
+          "description": "取得最大列宽",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "表格高度",
+          "englishName": "GridHeight",
+          "description": "取得最大行高",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "表格线宽度",
+          "englishName": "GridLineWidth",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "首可见行",
+          "englishName": "TopRow",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "首可见列",
+          "englishName": "LeftCol",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格设置",
+          "englishName": "GridOption",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示固定行表格线",
+          "englishName": "goFixedHorzLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示固定列表格线",
+          "englishName": "goFixedVertLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示横向表格线",
+          "englishName": "goHorzLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示纵向表格线",
+          "englishName": "goVertLine",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "区域选择",
+          "englishName": "goRangeSelect",
+          "description": "如果\"允许编辑\"为真，此属性无效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮选中",
+          "englishName": "goDrawFocusSelected",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整行高",
+          "englishName": "goRowSizing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整列宽",
+          "englishName": "goColSizing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可调整行位置",
+          "englishName": "goRowMoving",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许编辑",
+          "englishName": "goEditing",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "Tab键移动焦点",
+          "englishName": "goTabs",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "整行选择",
+          "englishName": "goRowSelect",
+          "description": "如果此属性为真，则\"总是显示编辑框\"无效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "总是显示编辑框",
+          "englishName": "goAlwaysShowEditor",
+          "description": "如果此属性为真，则\"总是显示编辑框\"无效。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动条跟踪",
+          "englishName": "goThumbTracking",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动条",
+          "englishName": "ScrollBars",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "横向滚动条",
+            "纵向滚动条",
+            "横向及纵向滚动条"
+          ]
+        },
+        {
+          "name": "可见行数",
+          "englishName": "VisibleRowCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "可见列数",
+          "englishName": "VisibleColCount",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "立体风格",
+          "englishName": "Ctl3D",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "编辑按钮被按下",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "列表被下拉",
+          "description": "",
+          "returnType": "文本型",
+          "args": [
+            {
+              "name": "键",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "文本被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "文本正在被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "数据被确认",
+          "description": "当前的编辑被生效。只有在焦点离开当前表格后，编辑才生效。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "键",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            },
+            {
+              "name": "值",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "刷新表格",
+          "description": "",
+          "returnType": "",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "左边",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "顶边",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "右边",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "底边",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "状态",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "取掩码",
+          "description": "表格被刷新时，触发此事件。",
+          "returnType": "文本型",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "取文本",
+          "description": "表格被刷新时，触发此事件。",
+          "returnType": "文本型",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "行被删除",
+          "description": "",
+          "returnType": "",
+          "args": [
+            {
+              "name": "起始位置",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "结束位置",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "选中表格被改变",
+          "description": "",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "置文本",
+          "description": "此事件发生在“文本正在被改变”之前。",
+          "returnType": "",
+          "args": [
+            {
+              "name": "行",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "列",
+              "description": "",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "值",
+              "description": "",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "首可见行或首可见列被改变",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "表格被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "表格被双击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "热键框",
+      "englishName": "HotKey",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "键",
+          "englishName": "HotKey",
+          "description": "本属性值对应键代码",
+          "type": 1000,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "0",
+            "无",
+            "65",
+            "A",
+            "66",
+            "B",
+            "67",
+            "C",
+            "68",
+            "D",
+            "69",
+            "E",
+            "70",
+            "F",
+            "71",
+            "G",
+            "72",
+            "H",
+            "73",
+            "I",
+            "74",
+            "J",
+            "75",
+            "K",
+            "76",
+            "L",
+            "77",
+            "M",
+            "78",
+            "N",
+            "79",
+            "O",
+            "80",
+            "P",
+            "81",
+            "Q",
+            "82",
+            "R",
+            "83",
+            "S",
+            "84",
+            "T",
+            "85",
+            "U",
+            "86",
+            "V",
+            "87",
+            "W",
+            "88",
+            "X",
+            "89",
+            "Y",
+            "90",
+            "Z",
+            "48",
+            "0",
+            "49",
+            "1",
+            "50",
+            "2",
+            "51",
+            "3",
+            "52",
+            "4",
+            "53",
+            "5",
+            "54",
+            "6",
+            "55",
+            "7",
+            "56",
+            "8",
+            "57",
+            "9",
+            "112",
+            "F1",
+            "113",
+            "F2",
+            "114",
+            "F3",
+            "115",
+            "F4",
+            "116",
+            "F5",
+            "117",
+            "F6",
+            "118",
+            "F7",
+            "119",
+            "F8",
+            "120",
+            "F9",
+            "121",
+            "F10",
+            "122",
+            "F11",
+            "123",
+            "F12",
+            "8",
+            "BackSpace",
+            "20",
+            "Caps Lock",
+            "33",
+            "PageUp",
+            "34",
+            "PageDown",
+            "35",
+            "End",
+            "36",
+            "Home",
+            "37",
+            "左",
+            "38",
+            "上",
+            "39",
+            "右",
+            "40",
+            "下",
+            "45",
+            "Insert",
+            "46",
+            "Delete",
+            "186",
+            "分号",
+            "187",
+            "等号",
+            "188",
+            "逗号",
+            "189",
+            "减号",
+            "190",
+            "句号",
+            "191",
+            "斜杠",
+            "192",
+            "波浪线",
+            "219",
+            "左括号",
+            "220",
+            "反斜杠",
+            "221",
+            "右括号",
+            "222",
+            "引号"
+          ]
+        },
+        {
+          "name": "功能键",
+          "englishName": "Modifiers",
+          "description": "为区分功能键组合,1表示CTRL键,2表示SHIFT键,4表示ALT键",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加Shift键",
+          "englishName": "hkShift",
+          "description": "为真则自动添加Shift键为功能键。当该属性与\"屏蔽Shift键\"同时为真,默认该属性生效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加Ctrl键",
+          "englishName": "hkCtrl",
+          "description": "为真则自动添加Ctrl键为功能键。当该属性与\"屏蔽Ctrl键\"同时为真,默认该属性生效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动添加Alt键",
+          "englishName": "hkAlt",
+          "description": "为真则自动添加Alt键为功能键,Alt键为默认。当该属性与\"屏蔽Alt键\"同时为真,默认该属性生效",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽键",
+          "englishName": "InvalidKeys",
+          "description": "屏蔽指定键",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽非功能键",
+          "englishName": "hcNone",
+          "description": "为真则屏蔽除功能键以外的其它键（单独键入的非功能键将与对应的功能键合并为组合键）",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Shift键",
+          "englishName": "hcShift",
+          "description": "为真则屏蔽Shift键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Ctrl键",
+          "englishName": "hcCtrl",
+          "description": "为真则屏蔽Ctrl键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Alt键",
+          "englishName": "hcAlt",
+          "description": "为真则屏蔽Alt键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Ctrl和Shift键",
+          "englishName": "hcShiftCtrl",
+          "description": "为真则屏蔽Ctrl + Shift键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Alt和Shift键",
+          "englishName": "hcShiftAlt",
+          "description": "为真则屏蔽Alt + Shift键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Ctrl和Alt键",
+          "englishName": "hcCtrlAlt",
+          "description": "为真则屏蔽Ctrl + Alt键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "屏蔽Ctrl和Alt和Shift键",
+          "englishName": "hcShiftCtrlAlt",
+          "description": "为真则屏蔽Ctrl + Alt + Shift键",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "热键被改变",
+          "description": "当在热键框按下某键时触发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "打开图片文件对话框",
+      "englishName": "OpenPictureDialog",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文件名",
+          "englishName": "FileName",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "过滤器",
+          "englishName": "Filter",
+          "description": "过滤器文本由单个或多个成对的文本串组成，每对文本串的第一个描述显示形式，如：“文本文件（*.txt）”；第二个指定实际的过滤匹配符，如：“*.txt”，所有各文本串之间用“|”号隔开。如果为空，组件将提供默认过滤器。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "初始过滤器",
+          "englishName": "FilterIndex",
+          "description": "指定初始的过滤器，0为第一个过滤器。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "初始目录",
+          "englishName": "InitalDir",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "文件必须存在",
+          "englishName": "FileMustExist",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "滚动框",
+      "englishName": "VCLScrollBox",
+      "description": "自动添加滚动条和自动调整尺寸，只支持部分VCL控件。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "边框",
+          "englishName": "Border",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无边框",
+            "凹入式",
+            "凸出式",
+            "浅凹入式",
+            "镜框式",
+            "单线边框式",
+            "自定义式"
+          ]
+        },
+        {
+          "name": "自动调整滚动条",
+          "englishName": "AutoScroll",
+          "description": "只支持部分VCL控件。横向滚动条的尺寸自动调整为能显示出最右边子控件的位置，纵向滚动条的尺寸自动调整为能显示出最底边子控件的位置。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动调整尺寸",
+          "englishName": "AutoSize",
+          "description": "只支持部分VCL控件。宽度自动调整到能显示出最右边子控件的位置，高度自动调整到能显示出最底边子控件的位置。注意：如果滚动框内没有相关VCL控件，则宽度和高度自动设置为0。",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "横向滚动条",
+          "englishName": "HorzScrollBar",
+          "description": "不可使用，请使其用子属性。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示横向滚动条",
+          "englishName": "Visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "横向滚动条尺寸",
+          "englishName": "Range",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "横向滚动条位置",
+          "englishName": "Position",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "纵向滚动条",
+          "englishName": "VertScrollBar",
+          "description": "不可使用，请使其用子属性。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示纵向滚动条",
+          "englishName": "Visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "纵向滚动条尺寸",
+          "englishName": "Range",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "纵向滚动条位置",
+          "englishName": "Position",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "Color",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "高级分隔条",
+      "englishName": "VCLRbSplitter",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对齐",
+          "englishName": "Align",
+          "description": "与 VCL 中 TWinControl.Align 功能一致",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "上",
+            "下",
+            "左",
+            "右",
+            "平铺",
+            "自定义"
+          ]
+        },
+        {
+          "name": "最小尺寸",
+          "englishName": "MinSize",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动吸附",
+          "englishName": "AutoSnap",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "移动时显示方式",
+          "englishName": "ResizeStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "实心",
+            "实时改变",
+            "阴影"
+          ]
+        },
+        {
+          "name": "默认渐变起始颜色",
+          "englishName": "DefaultColor1",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认渐结束始颜色",
+          "englishName": "DefaultColor2",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮渐变起始颜色",
+          "englishName": "OverColor1",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高亮渐变结束颜色",
+          "englishName": "OverColor2",
+          "description": "",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "渐变速度",
+          "englishName": "FadeSpeed",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "慢",
+            "中速",
+            "快",
+            "很快"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "正在改变大小",
+          "description": "当分隔条正在改变被分割组件的大小时引发该事件。可以修改返回值以指定新的大小。返回假阻止大小被改变，返回真或不返回值接受改变",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "大小",
+              "description": "",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "被移动",
+          "description": "当分隔条被移动到新的位置时引发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "VCL分割条",
+      "englishName": "VCLSplitter",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "对齐",
+          "englishName": "Align",
+          "description": "与 VCL 中 TWinControl.Align 功能一致",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "上",
+            "下",
+            "左",
+            "右",
+            "平铺",
+            "自定义"
+          ]
+        },
+        {
+          "name": "斜边",
+          "englishName": "Beveled",
+          "description": "为真则显示斜边",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "底色",
+          "englishName": "BkColor",
+          "description": "底色",
+          "type": 1017,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最小尺寸",
+          "englishName": "MinSize",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动吸附",
+          "englishName": "AutoSnap",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "移动时显示方式",
+          "englishName": "ResizeStyle",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "实心",
+            "实时改变",
+            "阴影"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "正在改变大小",
+          "description": "当分隔条正在改变被分割组件的大小时引发该事件。可以修改返回值以指定新的大小。返回假阻止大小被改变，返回真或不返回值接受改变",
+          "returnType": "逻辑型",
+          "args": [
+            {
+              "name": "大小",
+              "description": "",
+              "isByRef": true,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "被移动",
+          "description": "当分隔条被移动到新的位置时引发该事件",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    },
+    {
+      "name": "单一实例",
+      "englishName": "SingleInstance",
+      "description": "本组件可判断指定标识文本的实例在当前机器上是否存在。通常可用于控制程序只能运行一个实例。使用方法：根据“实例已存在”属性值自行做相关处理。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标识文本",
+          "englishName": "IDText",
+          "description": "如果为空文本，默认使用程序全路径文件名",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "实例已存在",
+          "englishName": "InstanceExist",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "GIF动画按钮",
+      "englishName": "GIFButton",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Caption",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题字体",
+          "englishName": "Font",
+          "description": "",
+          "type": 1013,
+          "typeName": "字体",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题颜色",
+          "englishName": "CaptionColor",
+          "description": "",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片1",
+          "englishName": "Gif1",
+          "description": "在普通状态下显示的GIF图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片2",
+          "englishName": "Gif2",
+          "description": "在鼠标移到按钮上方时显示的GIF图片",
+          "type": 1009,
+          "typeName": "图片",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图片位置",
+          "englishName": "Layout",
+          "description": "",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "左边",
+            "右边",
+            "顶边",
+            "底边"
+          ]
+        },
+        {
+          "name": "边距",
+          "englishName": "Margin",
+          "description": "单位为像素。如果“图片位置”为左边，则为图片与按钮左边的距离。如果“图片位置”为顶边，则为图片与按钮顶边的距离。如果为-1，则居中显示。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "间距",
+          "englishName": "Spacing",
+          "description": "按钮标题与图片的距离。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "被单击",
+          "description": "",
+          "returnType": "",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "library": "dp1",
+  "constants": [
+    {
+      "name": "DES算法",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "1"
+    },
+    {
+      "name": "RC4算法",
+      "englishName": "",
+      "description": "",
+      "type": "number",
+      "value": "2"
+    }
+  ]
+}

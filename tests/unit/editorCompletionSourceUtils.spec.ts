@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { selectCompletionSourceList } from '@/components/Editor/editorCompletionSourceUtils'
+import { resolveCompletionWordContext } from '@/components/Editor/editorCompletionInputUtils'
 import type { CompletionItem } from '@/components/Editor/editorCoreUtils'
 import { windowUnitKey } from '../../src/shared/plugin/windowControls'
 
@@ -20,7 +21,7 @@ const DEFAULT_ITEM: CompletionItem = {
   libraryName: '核心支持库', isMember: false, ownerTypeName: '', params: [],
 }
 
-function run(val: string, wordStart: number, opts?: { controls?: Array<[string, string]>; varTypes?: Array<[string, string]>; units?: Array<typeof editUnit> }): CompletionItem[] {
+function run(val: string, wordStart: number, opts?: { controls?: Array<[string, string]>; varTypes?: Array<[string, string]>; units?: Array<typeof editUnit>; methods?: CompletionItem[] }): CompletionItem[] {
   return selectCompletionSourceList({
     defaultSourceList: [DEFAULT_ITEM],
     isClassNameCellEdit: false,
@@ -39,11 +40,30 @@ function run(val: string, wordStart: number, opts?: { controls?: Array<[string, 
       windowControlTypeMap: new Map(opts?.controls || []),
       windowUnits: opts?.units || [editUnit],
       customDataTypeFieldMap: new Map(),
-      memberCommands: [],
+      memberCommands: opts?.methods || [],
       allCommands: [],
     },
   })
 }
+
+describe('支持库枚举和数组成员补全', () => {
+  it.each(['#正则常量.忽略', '图 ＝ #图形类型。矩', '调试输出 (#正则常量．'])('将 %s 的集合与成员作为一个常量提交', val => {
+    const start = val.indexOf('#') + 1
+    expect(resolveCompletionWordContext(val, val.length)).toEqual({
+      word: val.slice(start).replace(/[．。]/g, '.'), wordStart: start, hashMode: true, isMemberAccess: false,
+    })
+  })
+
+  it.each(['结果组 [1].取', '调试输出 (结果组[下标 [2]].取', '结果组 [索引 ＋ 1].取'])('按 %s 的元素类型提供方法', val => {
+    const ctx = resolveCompletionWordContext(val, val.length)
+    expect(ctx).toMatchObject({ word: '取', isMemberAccess: true, hashMode: false })
+    const methods = ['搜索结果', '搜索结果DEELX'].map(ownerTypeName => ({
+      ...DEFAULT_ITEM, name: '取匹配文本', ownerTypeName, isMember: true, category: '方法',
+    }))
+    const out = run(val, ctx.wordStart, { varTypes: [['结果组', '搜索结果DEELX']], methods })
+    expect(out.map(item => item.ownerTypeName)).toEqual(['搜索结果DEELX'])
+  })
+})
 
 describe('成员补全：对象必须真实存在（设计器放置的组件/有类型的变量）', () => {
   it('设计器没放置 编辑框1 → 敲 编辑框1. 返回空列表（不弹窗、也不回退全量命令）', () => {

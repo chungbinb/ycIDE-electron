@@ -1,0 +1,264 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "数据库连接",
+      "englishName": "DBConnection",
+      "description": "本类型用来连接大多数数据库，起到数据库连接的作用。连接后，请使用“记录集”类型绑定连接（记录集.置连接()）后读写数据库数据。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "最后错误",
+          "englishName": "LastError",
+          "description": "获取最后错误文本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "是否已连接",
+          "englishName": "IsConnect",
+          "description": "是否已经连接",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "对象提供者",
+          "englishName": "ProviderName",
+          "description": "对象提供者名称",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "引擎版本",
+          "englishName": "Version",
+          "description": "数据引擎版本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "记录集",
+      "englishName": "RecordSet",
+      "description": "本类型用来打开并操作记录集，与“数据库连接”对象配合使用。操作记录集前应调用“记录集.置连接()”设置关联的数据库连接对象。",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否已打开",
+          "englishName": "IsConnect",
+          "description": "判断是否已经打开",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "操作状态",
+          "englishName": "Status",
+          "description": "取得当前操作状态，更新成功",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "记录数量",
+          "englishName": "RecordsCount",
+          "description": "取得记录的数量。如果为-1，表示ADO当前无法判断记录的数量，或者数据提供者不支持这个属性。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "字段数量",
+          "englishName": "FieldsCount",
+          "description": "取得字段的数量",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "首记录前",
+          "englishName": "BOF",
+          "description": "判断当前记录指针是否已在首记录前",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "尾记录后",
+          "englishName": "EOF",
+          "description": "判断当前记录指针是否已在记录尾后",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "当前位置",
+          "englishName": "Pos",
+          "description": "当前记录在记录集中的位置，0为第一条记录。如果为-2表示位置未知（多数由于数据提供者 (Provider)不支持IRowsetScroll接口），如为-3表示处于文件开头，如为-4表示文件结尾",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

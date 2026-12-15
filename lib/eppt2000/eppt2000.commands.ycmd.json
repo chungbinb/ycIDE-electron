@@ -1,0 +1,1028 @@
+{
+  "contractVersion": "1.0",
+  "library": "eppt2000",
+  "libraryDisplayName": "PowerPoint2000支持库（仅接口）",
+  "libraryVersion": "2.0.28",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "eppt2000.Create",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "创建PowerPoint程序对象，本对象原有内容将被释放。成功返回真，否则返回假。注意：在本支持库的任何操作前，必须要先使用本方法创建",
+      "category": "PPT程序",
+      "ownerTypeName": "PPT程序",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Release",
+      "commandIndex": 1,
+      "displayName": "释放",
+      "summary": "将本对象释放，再次使用的时候需再次使用\"创建\"方法创建",
+      "category": "PPT程序",
+      "ownerTypeName": "PPT程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.GetApp",
+      "commandIndex": 2,
+      "displayName": "取程序对象",
+      "summary": "获取PowerPoint提供的Application对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT程序",
+      "ownerTypeName": "PPT程序",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.Quit",
+      "commandIndex": 3,
+      "displayName": "退出",
+      "summary": "退出PowerPoint程序",
+      "category": "PPT程序",
+      "ownerTypeName": "PPT程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.ActivateWindow",
+      "commandIndex": 4,
+      "displayName": "激活窗口",
+      "summary": "激活PowerPoint程序的窗口",
+      "category": "PPT程序",
+      "ownerTypeName": "PPT程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.SetApp",
+      "commandIndex": 5,
+      "displayName": "置程序",
+      "summary": "设置PowerPoint程序。成功返回\"真\"，失败返回\"假\"。注意：在使用本对象的任何方法及属性前必须先使用本方法",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "PPT程序对象",
+          "type": "PPT程序",
+          "description": "PPT程序对象",
+          "optional": false
+        },
+        {
+          "name": "新文稿",
+          "type": "逻辑型",
+          "description": "在置程序后，本对象自动新建一个文稿集(Presentations)对象，如果本参数为\"真\"，那将在文稿集的基础上新建一个文稿",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Release_6",
+      "commandIndex": 6,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"置程序\"方法",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.RunMacro",
+      "commandIndex": 7,
+      "displayName": "运行宏",
+      "summary": "运行PowerPoint\"宏(marco)\",要运行的宏必须在PowerPoint文档中事先定义",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "宏名",
+          "type": "文本型",
+          "description": "指定宏的名称，必须为文本型，该名称所对应的宏必须在PowerPoint的文档中存在",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.GetPresentations",
+      "commandIndex": 8,
+      "displayName": "取文稿集对象",
+      "summary": "获取PowerPoint提供的Presentations对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetPresentation",
+      "commandIndex": 9,
+      "displayName": "取文稿对象",
+      "summary": "获取PowerPoint提供的Presentation对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetSlides",
+      "commandIndex": 10,
+      "displayName": "取幻灯集对象",
+      "summary": "获取PowerPoint提供的Slides对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetSlide",
+      "commandIndex": 11,
+      "displayName": "取幻灯对象",
+      "summary": "获取PowerPoint提供的Slide对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetShapes",
+      "commandIndex": 12,
+      "displayName": "取图形集对象",
+      "summary": "获取PowerPoint提供的Shapes对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetShape",
+      "commandIndex": 13,
+      "displayName": "取图形对象",
+      "summary": "获取PowerPoint提供的Shape对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.Open",
+      "commandIndex": 14,
+      "displayName": "打开",
+      "summary": "打开一个PowerPoint2000支持打开的文件",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要打开的文件的完整文件名，PowerPoint所支持打开的文件，请参见PowerPoint应用程序 \"文件/打开\"菜单命令",
+          "optional": false
+        },
+        {
+          "name": "只读方式",
+          "type": "逻辑型",
+          "description": "是否以只读方式打开文件",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "无标题方式",
+          "type": "逻辑型",
+          "description": "该参数为\"真\"时，将以无标题方式打开文件，此时相当于创建该文件的一份副本。如果该参数为\"假\"，则将该文件名自动定为演示文稿的标题",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "可见打开",
+          "type": "逻辑型",
+          "description": "该参数为\"真\"时，将在可见窗口中打开文件。设为\"假\"将隐藏打开的演示文稿",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.SaveAs",
+      "commandIndex": 15,
+      "displayName": "保存",
+      "summary": "用一个新的文件名来保存当前文档",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "指定文件的存盘名称。如果不指定路径名则 PowerPoint 将文件存于当前文件夹",
+          "optional": false
+        },
+        {
+          "name": "格式",
+          "type": "整数型",
+          "description": "指定文件的保存格式，使用枚举常量中的\"PPT格式\"",
+          "optional": true,
+          "defaultValue": "11"
+        },
+        {
+          "name": "嵌入字体",
+          "type": "逻辑型",
+          "description": "该参数指定是否在保存的演示文稿中嵌入 TrueType 字体",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Close",
+      "commandIndex": 16,
+      "displayName": "关闭",
+      "summary": "关闭文稿集(Presentations)对象，但是不关闭程序",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.PrintOut",
+      "commandIndex": 17,
+      "displayName": "打印",
+      "summary": "打印文稿",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "开始页码",
+          "type": "整数型",
+          "description": "打印的开始页码",
+          "optional": false
+        },
+        {
+          "name": "终止页码",
+          "type": "整数型",
+          "description": "打印的终止页码",
+          "optional": false
+        },
+        {
+          "name": "打印文件名",
+          "type": "文本型",
+          "description": "如果指定此参数，则要打印的文件将被输出到文件而非打印机。省略此参数时(空文本)，文件被传送至打印机",
+          "optional": true
+        },
+        {
+          "name": "打印份数",
+          "type": "整数型",
+          "description": "需要打印的份数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "逐份打印",
+          "type": "逻辑型",
+          "description": "此参数设为\"真\"时，将逐份地打印演示文稿，否则多份并行打印",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.ApplyTemplate",
+      "commandIndex": 18,
+      "displayName": "应用模板",
+      "summary": "对当前文稿应用设计模板",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "模板名称",
+          "type": "文本型",
+          "description": "指定设计模板的名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.InsertNewSlide",
+      "commandIndex": 19,
+      "displayName": "插入幻灯片",
+      "summary": "插入一张新的幻灯片。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "要插入的位置，如果为默认值-1，则将插入到最后的位置",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "版式",
+          "type": "整数型",
+          "description": "新插入幻灯片的样式，使用枚举常量\"幻灯版式\"",
+          "optional": true,
+          "defaultValue": "12"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.DeleteSlide",
+      "commandIndex": 20,
+      "displayName": "删除幻灯片",
+      "summary": "删除指定的幻灯片。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "要删除的幻灯片的索引",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.DeleteAllSlides",
+      "commandIndex": 21,
+      "displayName": "删除全部幻灯片",
+      "summary": "删除当前文稿中的全部幻灯片。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddMediaObject",
+      "commandIndex": 22,
+      "displayName": "添加媒体",
+      "summary": "添加一个Windows Media支持的音频或视频文件(*.mpg,*.avi,*.mp3,*.cda...)，并且可以在幻灯片中播放。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "媒体文件名",
+          "optional": false
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "左坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "顶坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "宽度，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "高度，磅为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddPicture",
+      "commandIndex": 23,
+      "displayName": "添加图片",
+      "summary": "向幻灯片中添加一张PowerPoint支持的图形/图象文件(*.jpg,*.bmp,*.png,*.emf/wmf,*.gif,*.eps,*.pcx,*.pcd,*.tiff...)，具体支持的格式列表请参见PowerPoint应用程序 \"插入/图片/来自文件\" 菜单命令。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "图片文件名",
+          "optional": false
+        },
+        {
+          "name": "链接到文件",
+          "type": "逻辑型",
+          "description": "如果设该参数为\"真\"会将图片链接到创建它的文件；如果该参数为\"假\"则将图片制成该文件的一个独立副本",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "保存图片",
+          "type": "逻辑型",
+          "description": "如果设该参数为\"真\"会将链接的图片与插入到的文档全部保存；如果设该参数为\"假\"则仅保存该文档中的链接信息。如果\"链接到文件\"为\"假\"则此参数必须为\"真\"",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "左坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "顶坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "宽度，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "高度，磅为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddShape",
+      "commandIndex": 24,
+      "displayName": "添加图形",
+      "summary": "向幻灯片中添加一个自选图形，目前PowerPoint支持近100多种图形。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "指定要创建的自选图形的类型，可为MsoAutoShapeType常数之一(可参见PowerPoint2000开发文档)，数字范围为-2 ~ 138 (无0和-1)，共140种",
+          "optional": false
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "左坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "顶坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "宽度，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "高度，磅为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddTextEffect",
+      "commandIndex": 25,
+      "displayName": "添加艺术字",
+      "summary": "向幻灯片中添加Office艺术字。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "预设效果",
+          "type": "整数型",
+          "description": "预设文本效果可为以下 MsoPresetTextEffect 常数之一(参见PowerPoint2000开发文档)，为-2 ~ 39 (无-1) 的整数型常量 ",
+          "optional": false
+        },
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "艺术字的文本",
+          "optional": false
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型",
+          "description": "艺术字的字体名称",
+          "optional": true
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型",
+          "description": "艺术字的字体大小",
+          "optional": true,
+          "defaultValue": "32"
+        },
+        {
+          "name": "加粗",
+          "type": "逻辑型",
+          "description": "艺术字是否加粗",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "倾斜",
+          "type": "逻辑型",
+          "description": "艺术字是否倾斜",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "左坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "顶坐标，磅为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddTextbox",
+      "commandIndex": 26,
+      "displayName": "添加文本框",
+      "summary": "向幻灯片中添加一个文本框。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文本",
+          "type": "文本型",
+          "description": "文本框的文本",
+          "optional": false
+        },
+        {
+          "name": "方向",
+          "type": "整数型",
+          "description": "标签中的文本方向，使用枚举常量\"文本方向\"，注意：部分常量可能无法使用",
+          "optional": false
+        },
+        {
+          "name": "左边",
+          "type": "整数型",
+          "description": "左坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "顶边",
+          "type": "整数型",
+          "description": "顶左边，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "宽度，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "高度，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "自动调整大小",
+          "type": "逻辑型",
+          "description": "是否自动调整大小以显示其完整的内容",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "左边界距离",
+          "type": "整数型",
+          "description": "以磅为单位指定从文本框左边界到包含文本的形状中内接矩形左边界的距离",
+          "optional": false
+        },
+        {
+          "name": "右边界距离",
+          "type": "整数型",
+          "description": "以磅为单位指定从文本框右边界到包含文本的形状中内接矩形右边界的距离",
+          "optional": false
+        },
+        {
+          "name": "顶边界距离",
+          "type": "整数型",
+          "description": "以磅为单位指定从文本框架顶端到包含文本的形状中内接矩形顶端的距离",
+          "optional": false
+        },
+        {
+          "name": "底边界距离",
+          "type": "整数型",
+          "description": "以磅为单位指定从文本框底端到包含文本的形状中内接矩形底端的距离",
+          "optional": false
+        },
+        {
+          "name": "自动折行",
+          "type": "逻辑型",
+          "description": "指定文本是否自动折行以容纳于形状中",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "水平定位类型",
+          "type": "整数型",
+          "description": "指定文本的水平定位类型，使用枚举常量\"文本水平定位\"",
+          "optional": false
+        },
+        {
+          "name": "垂直定位类型",
+          "type": "整数型",
+          "description": "指定文本的垂直定位类型，使用枚举常量\"文本垂直定位\"",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddSolidBkg",
+      "commandIndex": 27,
+      "displayName": "添加单色背景",
+      "summary": "将幻灯片背景改变为单色背景。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "颜色",
+          "type": "整数型",
+          "description": "RGB颜色",
+          "optional": false
+        },
+        {
+          "name": "过渡样式",
+          "type": "整数型",
+          "description": "过渡样式，使用枚举常量\"过渡样式\"",
+          "optional": false
+        },
+        {
+          "name": "过渡变量",
+          "type": "整数型",
+          "description": "可为 1 到 4 之间的值",
+          "optional": false
+        },
+        {
+          "name": "过渡程度",
+          "type": "小数型",
+          "description": "过渡的程度。可为 0.0（暗）到 1.0（亮）之间的值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddTwoColorGradientBkg",
+      "commandIndex": 28,
+      "displayName": "添加双色背景",
+      "summary": "将幻灯片背景改变为双色背景。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "过渡样式",
+          "type": "整数型",
+          "description": "过渡样式，使用枚举常量\"过渡样式\"",
+          "optional": false
+        },
+        {
+          "name": "颜色1",
+          "type": "整数型",
+          "description": "颜色1，RGB颜色",
+          "optional": false
+        },
+        {
+          "name": "颜色2",
+          "type": "整数型",
+          "description": "颜色2，RGB颜色",
+          "optional": false
+        },
+        {
+          "name": "过渡变量",
+          "type": "整数型",
+          "description": "可为 1 到 4 之间的值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddPresetGradientBkg",
+      "commandIndex": 29,
+      "displayName": "添加预设背景",
+      "summary": "将幻灯片背景改变为预设背景。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "过渡样式",
+          "type": "整数型",
+          "description": "过渡样式，使用枚举常量\"过渡样式\"",
+          "optional": false
+        },
+        {
+          "name": "预设过渡",
+          "type": "整数型",
+          "description": "预设过渡样式，可为以下 MsoPresetGradientType 常数之一(参见PowerPoint2000开发文档)，为-2 ~ 24 (无0和-1)的整数",
+          "optional": false
+        },
+        {
+          "name": "过渡变量",
+          "type": "整数型",
+          "description": "可为 1 到 4 之间的值",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddPatternedBkg",
+      "commandIndex": 30,
+      "displayName": "添加图案背景",
+      "summary": "将幻灯片背景改变为指定预设图案。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "图案",
+          "type": "整数型",
+          "description": "指定填充使用的图案。可为任意的 MsoPatternType 常数(参阅PowerPoint2000开发文档)，为-2 ~ 48 (无0和-1)的整数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddPresetTexturedBkg",
+      "commandIndex": 31,
+      "displayName": "添加预设纹理",
+      "summary": "将幻灯片背景改变为指定预设纹理。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "图案",
+          "type": "整数型",
+          "description": "指定填充使用的图案。可为任意的 MsoPatternType 常数(参阅PowerPoint2000开发文档)，为-2 ~ 48 (无0和-1)的整数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.AddPictureBkg",
+      "commandIndex": 32,
+      "displayName": "添加背景图",
+      "summary": "将幻灯片背景改变为指定图片，支持的图片格式请参见PowerPoint应用程序 \"格式/背景/填充效果/图片/选择图片\"菜单命令，支持大部分流行的图片格式。注意：本方法的返回值，不具有实际意义。保留此返回值只是为了以后扩展本方法功能用。",
+      "category": "PPT文稿",
+      "ownerTypeName": "PPT文稿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "图片文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.SetPresentation",
+      "commandIndex": 33,
+      "displayName": "置文稿",
+      "summary": "设置文稿，成功返回真，失败返回假，注意：在使用本对象的任何方法及属性前必须先使用本方法",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [
+        {
+          "name": "PPT文稿对象",
+          "type": "PPT文稿",
+          "description": "PPT文稿对象",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Release_34",
+      "commandIndex": 34,
+      "displayName": "释放",
+      "summary": "将本对象释放，注意：下次使用的时候需要再次使用\"置文稿\"方法",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [
+        {
+          "name": "PPT文稿对象",
+          "type": "PPT文稿",
+          "description": "PPT文稿对象",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.GetSlideShowSettings",
+      "commandIndex": 35,
+      "displayName": "取播放设置对象",
+      "summary": "获取PowerPoint提供的SlideShowSettings对象，与3.7版的\"对象\"兼容，可交互操作",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetSlideShowView",
+      "commandIndex": 36,
+      "displayName": "取播放视图对象",
+      "summary": "获取PowerPoint提供的SlideShowView对象，与3.7版的\"对象\"兼容，可组合操作",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.GetSlideShowWindow",
+      "commandIndex": 37,
+      "displayName": "取播放窗对象",
+      "summary": "获取PowerPoint提供的SlideShowWindow对象，与3.7版提供的\"对象\"兼容，可组合操作",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eppt2000.Play",
+      "commandIndex": 38,
+      "displayName": "放映",
+      "summary": "放映幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Quit_39",
+      "commandIndex": 39,
+      "displayName": "结束",
+      "summary": "结束放映幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eppt2000.GoToSlide",
+      "commandIndex": 40,
+      "displayName": "切换",
+      "summary": "使用幻灯片索引切换到指定的幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [
+        {
+          "name": "索引",
+          "type": "整数型",
+          "description": "要切换的数字索引，该索引必须为指向一个已存在的幻灯片",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.First",
+      "commandIndex": 41,
+      "displayName": "到首张",
+      "summary": "切换到第一张幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Last",
+      "commandIndex": 42,
+      "displayName": "到尾张",
+      "summary": "切换到最后一张幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Next",
+      "commandIndex": 43,
+      "displayName": "下一张",
+      "summary": "切换到下一张幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.Previous",
+      "commandIndex": 44,
+      "displayName": "上一张",
+      "summary": "切换到上一张幻灯片",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.SetPointer",
+      "commandIndex": 45,
+      "displayName": "设放映指针",
+      "summary": "设幻灯片片放映时的指针",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [
+        {
+          "name": "指针类型",
+          "type": "整数型",
+          "description": "指针类型，使用枚举常量\"指针类型\"",
+          "optional": false
+        },
+        {
+          "name": "指针颜色",
+          "type": "整数型",
+          "description": "RGB颜色",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.EraseDrawing",
+      "commandIndex": 46,
+      "displayName": "擦除笔迹",
+      "summary": "擦除幻灯片放映时画入的笔迹",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eppt2000.DrawLine",
+      "commandIndex": 47,
+      "displayName": "画线",
+      "summary": "在幻灯片放映的时候在当前幻灯片上画线",
+      "category": "PPT播放",
+      "ownerTypeName": "PPT播放",
+      "params": [
+        {
+          "name": "起点横坐标",
+          "type": "整数型",
+          "description": "线的起点相对于幻灯片左上角的横坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "起点纵坐标",
+          "type": "整数型",
+          "description": "线的起点相对于幻灯片左上角的纵坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "终点横坐标",
+          "type": "整数型",
+          "description": "线的终点相对于幻灯片左上角的横坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "终点纵坐标",
+          "type": "整数型",
+          "description": "线的终点相对于幻灯片左上角的纵坐标，磅为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "线条的宽度，磅为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

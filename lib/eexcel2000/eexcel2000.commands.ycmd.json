@@ -1,0 +1,572 @@
+{
+  "contractVersion": "1.0",
+  "library": "eexcel2000",
+  "libraryDisplayName": "EXCEL2000支持库（仅接口）",
+  "libraryVersion": "2.0.8",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "eexcel2000.Create",
+      "commandIndex": 0,
+      "displayName": "创建",
+      "summary": "创建Excel程序对象，本对象原有内容将被释放。成功返回真，否则返回假。注意：在本支持库的任何操作前，必须要先使用本方法创建",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eexcel2000.Release",
+      "commandIndex": 1,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"创建\"方法创建",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.GetApp",
+      "commandIndex": 2,
+      "displayName": "取程序对象",
+      "summary": "获取Excel提供的Application对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.Quit",
+      "commandIndex": 3,
+      "displayName": "退出",
+      "summary": "退出Excel程序",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.ActivateApp",
+      "commandIndex": 4,
+      "displayName": "激活窗口",
+      "summary": "激活Excel程序窗口，可能有时不起作用",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.SendKeys",
+      "commandIndex": 5,
+      "displayName": "模拟按键",
+      "summary": "将击键发送给活动的Excel程序",
+      "category": "Excel程序",
+      "ownerTypeName": "Excel程序",
+      "params": [
+        {
+          "name": "键值",
+          "type": "文本型",
+          "description": "要发送的键或者组合键，以文本方式表示。参数可指定任何单个键或与 ALT、 CTRL 或 SHIFT 的组合键（或者这些键的组合）。每个键可用一个或多个字符表示。例如，\"a\" 表示字符 a，或者 \"{ENTER}\" 表示 ENTER 键",
+          "optional": false
+        },
+        {
+          "name": "等待",
+          "type": "逻辑型",
+          "description": "如果为 \"真\" 则 Microsoft Excel 等待击键处理完后再将控制返回到宏；如果为 \"假\"，或者省略该参数，则宏继续执行而无须等待击键处理完毕",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.SetExcelApp",
+      "commandIndex": 6,
+      "displayName": "置程序",
+      "summary": "设置Excel程序，在使用本对象前，一定要确保已经使用本方法设置了Excel程序",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "Excel程序对象",
+          "type": "Excel程序",
+          "description": "本参数提供要设置的Excel程序对象",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eexcel2000.Release_7",
+      "commandIndex": 7,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"置程序\"方法",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.RunMacro",
+      "commandIndex": 8,
+      "displayName": "运行宏",
+      "summary": "用于执行用 Visual Basic 或 Microsoft Excel 4.0 宏语言编写的宏",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "宏名",
+          "type": "文本型",
+          "description": "宏的名称，该宏必须在Excel文档中存在",
+          "optional": false,
+          "repeatable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eexcel2000.GetBooks",
+      "commandIndex": 9,
+      "displayName": "取工作簿集对象",
+      "summary": "获取Excel提供的Workbooks对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.GetBook",
+      "commandIndex": 10,
+      "displayName": "取工作簿对象",
+      "summary": "获取Excel提供的Workbook对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.GetSheets",
+      "commandIndex": 11,
+      "displayName": "取表格集对象",
+      "summary": "获取Excel提供的Worksheets对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.GetSheet",
+      "commandIndex": 12,
+      "displayName": "取表格对象",
+      "summary": "获取Excel提供的由“表格序号”属性指定的当前的Worksheet对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.GetRange",
+      "commandIndex": 13,
+      "displayName": "取单元格对象",
+      "summary": "获取Excel提供的由属性“首单元格”“尾单元格”指定的当前Range对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.Open",
+      "commandIndex": 14,
+      "displayName": "打开",
+      "summary": "打开一个Excel2000支持打开的文件",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要打开的Excel文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eexcel2000.Close",
+      "commandIndex": 15,
+      "displayName": "关闭",
+      "summary": "关闭文件。",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.BaoCun",
+      "commandIndex": 16,
+      "displayName": "保存",
+      "summary": "用一个新的文件名及默认格式来保存指定文档",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要保存的Excel文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.PrintPreview",
+      "commandIndex": 17,
+      "displayName": "打印预览",
+      "summary": "以打印效果显示",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.PrintOut",
+      "commandIndex": 18,
+      "displayName": "打印",
+      "summary": "打印当前文档",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "开始页号",
+          "type": "整数型",
+          "description": "打印的开始页号",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "终止页号",
+          "type": "整数型",
+          "description": "打印的终止页号",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "打印份数",
+          "type": "整数型",
+          "description": "要打印的份数",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "打印预览",
+          "type": "逻辑型",
+          "description": "如果为真则Microsoft Excel 打印指定对象之前进行打印预览。如果为假，或者省略此参数则立即打印该对象",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "活动打印机",
+          "type": "文本型",
+          "description": "设置活动打印机的名称",
+          "optional": true
+        },
+        {
+          "name": "输出文件",
+          "type": "逻辑型",
+          "description": "如果为真则打印输出到文件。如果没有指定 \"输出文件名\"，则Microsoft Excel将提示用户输入要输出文件的文件名",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "逐份打印",
+          "type": "逻辑型",
+          "description": "如果为真则逐份打印每份副本",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "输出文件名",
+          "type": "文本型",
+          "description": "如果将\"输出文件\"设置为 真，则本参数指定要打印到的文件名",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.ActivateSheet",
+      "commandIndex": 19,
+      "displayName": "激活表格",
+      "summary": "激活由“表格序号”属性指定的当前表格",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.ActivateBook",
+      "commandIndex": 20,
+      "displayName": "激活工作簿",
+      "summary": "激活工作簿",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.AddSheet",
+      "commandIndex": 21,
+      "displayName": "新增表格",
+      "summary": "",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.DeleteSheet",
+      "commandIndex": 22,
+      "displayName": "删除表格",
+      "summary": "删除由“表格序号”属性指定的当前表格",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.Move",
+      "commandIndex": 23,
+      "displayName": "移动表格",
+      "summary": "把由“表格序号”属性指定的当前表格，移到工作簿的另一位置",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "表格序号",
+          "type": "通用型",
+          "description": "表格序号或名称",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.AddPicture",
+      "commandIndex": 24,
+      "displayName": "添加图片",
+      "summary": "添加一幅硬盘中的图片文件",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "要创建的 OLE 对象的源文件名",
+          "optional": false
+        },
+        {
+          "name": "链接到文件",
+          "type": "逻辑型",
+          "description": "若指定为真，就建立图片与其源文件之间的链接。若指定为假，就使图片成为与其源文件的相互独立的复制品",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "全部保存",
+          "type": "逻辑型",
+          "description": "若为真，则将链接图片和插入图片的文档全部保存；若为假，则只在文档中保存链接信息。如果链接到文件为假，则本参数必须为真",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "左坐标",
+          "type": "小数型",
+          "description": "以磅为单位给出图片左坐标",
+          "optional": false
+        },
+        {
+          "name": "顶坐标",
+          "type": "小数型",
+          "description": "以磅为单位给出图片顶坐标",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "小数型",
+          "description": "以磅为单位给出图片的宽度",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "小数型",
+          "description": "以磅为单位给出图片的高度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.ClearRange",
+      "commandIndex": 25,
+      "displayName": "清空",
+      "summary": "清空单元格内容，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.Merge",
+      "commandIndex": 26,
+      "displayName": "合并",
+      "summary": "合并单元格，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.UnMerge",
+      "commandIndex": 27,
+      "displayName": "解除合并",
+      "summary": "解除合并单元格，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.Select",
+      "commandIndex": 28,
+      "displayName": "选定",
+      "summary": "选定单元格，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.AutoFit",
+      "commandIndex": 29,
+      "displayName": "自动调整",
+      "summary": "自动调整单元格列宽，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.BorderAround",
+      "commandIndex": 30,
+      "displayName": "置单元格边框",
+      "summary": "设置单元格边框，范围由属性“首单元格”“尾单元格”指定",
+      "category": "Excel工作簿",
+      "ownerTypeName": "Excel工作簿",
+      "params": [
+        {
+          "name": "线条样式",
+          "type": "整数型",
+          "description": "边框的线条样式。可为下列 XlLineStyle 常量之一：1、#连续线；-4115、#划线；4、#点划线；5、#点点划线；-4118、#点线；-4119、#双线；13、#斜点划线；-4142、#无样式；",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "边框粗细",
+          "type": "整数型",
+          "description": "边框的粗细。可为下列 XlBorderWeight 常量之一：1、#毛发；-4138、#中等；4、#粗；2、#细；",
+          "optional": true,
+          "defaultValue": "2"
+        },
+        {
+          "name": "RGB颜色",
+          "type": "整数型",
+          "description": "以 RGB 值指定边框的颜色",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.SetSheet",
+      "commandIndex": 31,
+      "displayName": "置表格",
+      "summary": "设置表格，成功返回真，失败返回假，注意：在使用本对象的任何方法及属性前必须先使用本方法",
+      "category": "Excel图表",
+      "ownerTypeName": "Excel图表",
+      "params": [
+        {
+          "name": "工作簿",
+          "type": "Excel工作簿",
+          "description": "本参数提供要设置的工作簿对象",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.Release_32",
+      "commandIndex": 32,
+      "displayName": "释放",
+      "summary": "将本对象释放。再次使用的时候需再次使用\"置表格\"方法",
+      "category": "Excel图表",
+      "ownerTypeName": "Excel图表",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "eexcel2000.GetChart",
+      "commandIndex": 33,
+      "displayName": "取图表对象",
+      "summary": "获取Excel提供的Chart对象。与易语言“对象”数据类型兼容，可交互操作",
+      "category": "Excel图表",
+      "ownerTypeName": "Excel图表",
+      "params": [],
+      "returnType": "对象"
+    },
+    {
+      "commandId": "eexcel2000.SetSeries",
+      "commandIndex": 34,
+      "displayName": "设置系列",
+      "summary": "设置一个系列的系列名和系列标志",
+      "category": "Excel图表",
+      "ownerTypeName": "Excel图表",
+      "params": [
+        {
+          "name": "系列ID",
+          "type": "整数型",
+          "description": "系列的标识",
+          "optional": false
+        },
+        {
+          "name": "系列名",
+          "type": "文本型",
+          "description": "系列的名称",
+          "optional": false
+        },
+        {
+          "name": "数据标签",
+          "type": "整数型",
+          "description": "数据的标签",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "eexcel2000.AddChart",
+      "commandIndex": 35,
+      "displayName": "添加",
+      "summary": "在填写完个图表的各属性后，用本方法来正式添加图表到表格中",
+      "category": "Excel图表",
+      "ownerTypeName": "Excel图表",
+      "params": [],
+      "returnType": "逻辑型"
+    }
+  ]
+}

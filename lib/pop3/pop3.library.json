@@ -1,0 +1,110 @@
+{
+  "guid": "6639134E82344637A71AB1D6B70C2051",
+  "description": " 本支持库实现了对邮件接收的支持。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "邮件信息",
+      "englishName": "MailInfo",
+      "description": "",
+      "isWindowUnit": false,
+      "nativeType": "ycpop::Mail"
+    },
+    {
+      "name": "附件信息",
+      "englishName": "AttachmentInfo",
+      "description": "",
+      "isWindowUnit": false,
+      "nativeType": "ycpop::Attachment"
+    },
+    {
+      "name": "命令类型",
+      "englishName": "CmdType",
+      "description": "本数据类型包括了接收邮件命令的常量",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "等待接收数据",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "验证用户名",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "验证口令",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "接收邮件",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "获取邮件信息",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "获取邮件大小",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "删除邮件",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "重置邮件",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "获取邮件序号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "接收邮件前几行",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "其它",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        }
+      ]
+    }
+  ]
+}

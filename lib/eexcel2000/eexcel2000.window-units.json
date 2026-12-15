@@ -1,0 +1,915 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "Excel程序",
+      "englishName": "ExcelApp",
+      "description": "本对象用来创建并操作Excel程序",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "左",
+          "englishName": "LeftPos",
+          "description": "以磅为单位返回或设置Excel程序的左坐标",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶",
+          "englishName": "TopPos",
+          "description": "以磅为单位返回或设置Excel程序的顶坐标",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽",
+          "englishName": "Width",
+          "description": "以磅为单位返回或设置Excel程序的宽度",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高",
+          "englishName": "以磅为单位返回或设置Excel程序的高度",
+          "description": "以磅为单位返回或设置Excel程序的高度",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Title",
+          "description": "Excel窗口的标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "位置",
+          "englishName": "WindowState",
+          "description": "返回或者设置指定窗口的状态。该整数为以下常量值之一：-4137、#Excel窗最大化；-4140、#Excel窗最小化；-4143、#Excel窗正常",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示",
+          "englishName": "Display",
+          "description": "返回或者设置Excel程序窗口是否可见",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "允许事件",
+          "englishName": "EnableEvents",
+          "description": "返回或者设置Excel程序是否允许接收事件",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "版本",
+          "englishName": "Version",
+          "description": "返回Excel程序当前版本",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "打印机",
+          "englishName": "ActivePrinter",
+          "description": "返回或设置活动打印机的名称",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "全屏显示",
+          "englishName": "DisplayFullscreen",
+          "description": "返回或设置Excel程序是否是全屏显示模式",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认字体名",
+          "englishName": "DefaultFontName",
+          "description": "返回或设置Excel程序默认字体名",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认字体大小",
+          "englishName": "DefaultFontSize",
+          "description": "返回或设置Excel程序默认字体大小",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "显示比例",
+          "englishName": "Zoom",
+          "description": "以百分数的形式（100 表示正常大小，200 表示双倍大小，如此类推）返回或者设置窗口的显示大小",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否已创建",
+          "englishName": "IsCreate",
+          "description": "返回Excel程序是否已被创建",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": true,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "工作簿打开",
+          "description": "当打开一个工作簿时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "工作簿激活",
+          "description": "当激活任一工作簿时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "工作簿取消激活",
+          "description": "当打开的工作簿由活动转为非活动状态时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "工作簿即将关闭",
+          "description": "当任一打开的工作簿要关闭时立即产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "取消关闭",
+              "description": "当事件产生时为假。如果该事件过程将本参数设为真，则该过程执行结束之后不关闭工作簿",
+              "isByRef": true,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "工作簿即将保存",
+          "description": "在保存任一打开工作簿之前产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "另存为",
+              "description": "如果显示“另存为”对话框则为真",
+              "isByRef": false,
+              "dataType": "逻辑型"
+            },
+            {
+              "name": "取消",
+              "description": "当事件产生时为假。如果该事件过程将本参数设为真，则该过程执行结束之后不保存工作簿",
+              "isByRef": true,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "工作簿即将打印",
+          "description": "在打印任一打开的工作簿之前产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "取消",
+              "description": "当事件产生时为假。如果该事件过程将本参数设为真，则该过程执行结束之后不打印工作簿",
+              "isByRef": true,
+              "dataType": "逻辑型"
+            }
+          ]
+        },
+        {
+          "name": "建新表格",
+          "description": "在任何打开的工作簿中新建工作表时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "工作簿对象",
+              "description": "提供Excel的Workbook对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            },
+            {
+              "name": "表格对象",
+              "description": "提供Excel的Worksheet对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "表格激活",
+          "description": "当激活任何一张表时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "表格对象",
+              "description": "提供Excel的Worksheet对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        },
+        {
+          "name": "表格取消激活",
+          "description": "当任一工作表由活动状态转为非活动状态时产生此事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "表格对象",
+              "description": "提供Excel的Worksheet对象。与3.7版的\"对象\"兼容，可交互操作",
+              "isByRef": false,
+              "dataType": "对象"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Excel工作簿",
+      "englishName": "ExcelWorkbooks",
+      "description": "本对象用来操作工作簿、行列等Excel中常见操作",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容",
+          "englishName": "Content",
+          "description": "返回或设置当前单元格的内容。当前单元格由属性“首单元格”“尾单元格”指定。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "内容格式",
+          "englishName": "SetNumberFormatLocal",
+          "description": "返回或设置当前单元格数值内容的显示格式，具体格式请参见Excel VBA帮助文件（关键词为NumberFormatLocal）",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格名",
+          "englishName": "SheetName",
+          "description": "返回或设置当前选定的表格的名称",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格序号",
+          "englishName": "SheetID",
+          "description": "返回或设置当前选定或待选定的表格的序号。第一个表格序号为1，后面依次递增。",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "表格数量",
+          "englishName": "SheetsCount",
+          "description": "返回工作簿中表格的数量",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "背景图",
+          "englishName": "BackgroundPicture",
+          "description": "设置背景图的图片文件名，注意：该属性为只写属性",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "默认宽度",
+          "englishName": "DefaultWidth",
+          "description": "返回或者设置指定工作表所有列的标准列宽（默认值）",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "默认高度",
+          "englishName": "DefaultHeight",
+          "description": "返回指定工作表所有列的标准高度（默认值）",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "首单元格",
+          "englishName": "RangeFirst",
+          "description": "返回或设置首单元格位置，例如\"A1\"表示第一列第一行，\"B6\"表示第二列第六行。注意：如果要读、写或设置单元格，必须先设置首单元格和尾单元格的位置，且首单元格必须在尾单元格前设置。首单元格和尾单元格之间的区域组成当前设定的单元格范围，该范围将是一些后续操作的操作目标。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "尾单元格",
+          "englishName": "RangeLast",
+          "description": "返回或设置首单元格位置，例如\"A1\"表示第一列第一行，\"B6\"表示第二列第六行。注意：如果要读、写或设置单元格，必须先设置首单元格和尾单元格的位置，且首单元格必须在尾单元格前设置。首单元格和尾单元格之间的区域组成当前设定的单元格范围，该范围将是一些后续操作的操作目标。",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否缩进",
+          "englishName": "AddIndent",
+          "description": "返回或设置单元格是否缩进",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "缩进量",
+          "englishName": "IndentLevel",
+          "description": "返回或设置单元格的缩进量，可为从 0 至 15 的整数",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "水平对齐方式",
+          "englishName": "HorizontalAlignment",
+          "description": "返回或设置水平对齐方式，该整数为以下常量值之一：-4108、#水平居中；7、#水平跨列居中；-4117、#水平分散对齐；5、#水平填充 ；1、#水平常规对齐；-4130、#水平两端对齐；-4131 、#水平居左；-4152、#水平居右；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "垂直对齐方式",
+          "englishName": "VerticalAlignment",
+          "description": "返回或设置水平对齐方式，该整数为以下常量值之一：-4107、#垂直靠下；-4108、#垂直居中；-4117、#垂直分散对齐；-4130、#垂直两端对齐；-4160、#垂直靠上",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否适应列宽",
+          "englishName": "ShrinkToFit",
+          "description": "返回或设置单元格是否自动适应列宽",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "是否自动换行",
+          "englishName": "WrapText",
+          "description": "返回或设置单元格是否自动换行",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "阅读顺序",
+          "englishName": "ReadingOrder",
+          "description": "返回或设置单元格的阅读顺序，该整数为以下常量值之一：-5002、#按内容;-5003、#从左到右;-5004、#从右到左;",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "列宽",
+          "englishName": "ColumnWidth",
+          "description": "返回或设置单元格列宽",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "行高",
+          "englishName": "RowHeight",
+          "description": "返回或设置单元格行高",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体",
+          "englishName": "FONT",
+          "description": "注意：该属性不可读写",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": true,
+          "pickOptions": []
+        },
+        {
+          "name": "字体加粗",
+          "englishName": "Bold",
+          "description": "返回或设置单元格字体是否为粗",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体颜色",
+          "englishName": "RGBColor",
+          "description": "返回或设置单元格字体颜色",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体倾斜",
+          "englishName": "Italic",
+          "description": "返回或设置单元格字体是否倾斜",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体名",
+          "englishName": "FontName",
+          "description": "返回或设置单元格字体名",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体阴影",
+          "englishName": "Shadow",
+          "description": "返回或设置单元格字体阴影",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体大小",
+          "englishName": "FontSize",
+          "description": "返回或设置单元格字体大小",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体穿透线",
+          "englishName": "Strikethrough",
+          "description": "返回或设置单元格字体是否使用穿透线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体下标",
+          "englishName": "Subscript",
+          "description": "返回或设置单元格字体是否使用下标",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体上标",
+          "englishName": "Superscript",
+          "description": "返回或设置单元格字体是否使用上标",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "字体下标线",
+          "englishName": "Underline",
+          "description": "返回或设置单元格字体下标线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "Excel图表",
+      "englishName": "ExcelCharts",
+      "description": "本对象用来生成Excel中的图表",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "图表类型",
+          "englishName": "ChartType",
+          "description": "返回或设置图表类型，为51~112的数字,具体请参见Excel开发文档的XlChartType 常量，为以下常量之一：51、#簇状柱形图；52、#三维簇状柱形图；53、#百分比堆积柱形图；54、#三维堆积柱形图；55、#三维堆积柱形图；56、#三维百分比堆积柱形图；57、#簇状条形图；58、#堆积条形图；60、#三维簇状条形图；61、#三维堆积条形图；62、#三维百分比堆积条形图；63、#堆积折线图；64、#百分比堆积折线图；65、#数据点折线图；66、#堆积数据点折线图；67、#百分比堆积数据点折线图；68、#复合饼图；69、#分离型饼图；70、#三维分离型饼图；71、#复合柱饼图；72、#平滑线散点图；73、#无数据点平滑线散点图；74、#折线散点图；75、#无数据点折线散点图；76、#堆积面积图；77、#百分比堆积面积图；78、#三维堆积面积图；79、#三维百分比堆积面积图；80、#分离型圆环图；81、#数据点雷达图；82、#填充雷达图；92、#簇状柱形圆柱图；93、#堆积柱形圆柱图；94、#百分比堆积柱形圆柱图；95、#百分比堆积条形圆柱图；96、#堆积条形圆柱图；97、#百分比堆积条形圆柱图；98、#三维柱形圆柱图；99、#簇状柱形圆锥图；100、#堆积柱形圆锥图；101、#百分比堆积柱形圆锥图；102、#簇状条形圆锥图；103、#堆积条形圆锥图；104、#百分比堆积条形圆锥图；105、#三维柱形圆锥图；106、#簇状柱形棱锥图；107、#堆积柱形棱锥图；108、#百分比堆积柱形棱锥图；109、#堆积条形棱锥图；111、#百分比堆积条形棱锥图；112、#三维柱形棱锥图；-4100、#三维柱形图；4、#折线图；-4101、#xl3DLine；5、#饼图；-4169、#散点图；-4098、#三维面积图；1、#面积图；-4120、#圆环图；-4151、#雷达图；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标题",
+          "englishName": "Title",
+          "description": "返回或设置图表标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "X轴标题",
+          "englishName": "XTitle",
+          "description": "返回或设置图表X轴标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "Y轴标题",
+          "englishName": "YTitle",
+          "description": "返回或设置图表Y轴标题",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "左",
+          "englishName": "LeftPos",
+          "description": "返回或设置图表在表格中的左坐标",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶",
+          "englishName": "TopPos",
+          "description": "返回或设置图表在表格中的顶坐标",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽",
+          "englishName": "WidthCount",
+          "description": "返回或设置图表在表格中的宽度",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高",
+          "englishName": "HeightCount",
+          "description": "返回或设置图表在表格中的左坐标高度",
+          "type": 1002,
+          "typeName": "双精度小数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "绘制方式",
+          "englishName": "PlotBy",
+          "description": "返回或设置图表的绘制方式，该整数为以下常量值之一：1、#按行绘制；2、#按列绘制；",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "Y轴首",
+          "englishName": "YFirst",
+          "description": "返回或设置Y轴首位置,例如：\"A1\"",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "Y轴尾",
+          "englishName": "YLast",
+          "description": "返回或设置Y轴尾位置,例如：\"A1\"",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "X轴首",
+          "englishName": "XFirst",
+          "description": "返回或设置X轴首位置,例如：\"A1\"",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "X轴尾",
+          "englishName": "XLast",
+          "description": "返回或设置X轴尾位置,例如：\"A1\"",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

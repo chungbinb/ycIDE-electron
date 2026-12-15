@@ -1,0 +1,340 @@
+{
+  "guid": "0B4337DA651B4b619ACF61334A7E8B47",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对表格的支持。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成！",
+  "dataTypes": [
+    {
+      "name": "高级表格",
+      "englishName": "EGrid",
+      "description": "提供对表格操作的支持",
+      "isWindowUnit": true
+    },
+    {
+      "name": "表格常量",
+      "englishName": "EGridConst",
+      "description": "提供表格支持库中所要使用的常量枚举值",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "行斑马线",
+          "englishName": "RowLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "列斑马线",
+          "englishName": "ColumnLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "左对齐",
+          "englishName": "LeftAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "居中对齐",
+          "englishName": "CenterAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "右对齐",
+          "englishName": "RightAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "文本型",
+          "englishName": "TextType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "数值型",
+          "englishName": "NumericType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "日期型",
+          "englishName": "DateType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "列表型",
+          "englishName": "ComboType",
+          "description": "允许用户在下拉列表中选择已有文本，也允许用户输入新的内容",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "选择型",
+          "englishName": "CheckType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "图片型",
+          "englishName": "PhotoType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "货币型",
+          "englishName": "MoneyType",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "不可编辑列表型",
+          "englishName": "NonEditableComboType",
+          "description": "只允许用户在下拉列表中选择已有文本，不允许用户输入新的内容",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "长日期格式",
+          "englishName": "LongDate",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "短日期格式1",
+          "englishName": "ShortDate1",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "短日期格式2",
+          "englishName": "ShortDate2",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "短日期格式3",
+          "englishName": "ShortDate3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "美式格式1",
+          "englishName": "USDate1",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "美式格式2",
+          "englishName": "USDate2",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "美式格式3",
+          "englishName": "USDate3",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "美式格式4",
+          "englishName": "USDate4",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "人民币",
+          "englishName": "RMB",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "美元",
+          "englishName": "Dollar",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "欧元",
+          "englishName": "Euro",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "英镑",
+          "englishName": "Pound",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "自定义货币",
+          "englishName": "Custom",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "平铺",
+          "englishName": "Tile",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "拉伸",
+          "englishName": "Stretch",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "居中",
+          "englishName": "Center",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "左上角",
+          "englishName": "LeftTop",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "适合大小",
+          "englishName": "GoodSize",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "加",
+          "englishName": "Add",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "减",
+          "englishName": "Dec",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "乘",
+          "englishName": "Mul",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "除",
+          "englishName": "Div",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "单斜线",
+          "englishName": "SingleLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "双斜线",
+          "englishName": "DoubleLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "交叉线",
+          "englishName": "CrossLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "左边距",
+          "englishName": "LeftMargin",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "右边距",
+          "englishName": "RightMargin",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "上边距",
+          "englishName": "TopMargin",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "下边距",
+          "englishName": "BottomMargin",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "页眉",
+          "englishName": "HeaderHeight",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "页脚",
+          "englishName": "FooterHeight",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "表头与表格间隔",
+          "englishName": "Space",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        }
+      ]
+    }
+  ]
+}

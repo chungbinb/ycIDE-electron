@@ -1,0 +1,24 @@
+{
+  "id": "ycide.ethread",
+  "displayName": "多线程支持库Ex（仅接口）",
+  "version": "3.0.3",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供对多线程的支持，并通过实现进入许可证机制以避免多线程冲突\r\n本支持库编译于2022-12-26",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "ethread"
+      }
+    ]
+  }
+}

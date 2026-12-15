@@ -1,0 +1,137 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "远程服务",
+      "member": "启动",
+      "memberEnglishName": "StartServer",
+      "call": "{h}.StartServer({0}, {1}, {2|true})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "停止",
+      "memberEnglishName": "StopServer",
+      "call": "{h}.StopServer()"
+    },
+    {
+      "unit": "远程服务",
+      "member": "置线程池大小",
+      "memberEnglishName": "SetPoolThreadNum",
+      "call": "{h}.SetPoolThreadNum({0}, {1})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取请求文本",
+      "memberEnglishName": "GetRequestText",
+      "call": "{h}.GetRequestText({0}, {1}.s, {2}.s)"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取请求字节集",
+      "memberEnglishName": "GetRequestBin",
+      "call": "{h}.GetRequestBin({0}, {1}.s, {2})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "发送文本",
+      "memberEnglishName": "SendText",
+      "call": "{h}.SendText(ycrpc::Destination({0}), {1})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "发送字节集",
+      "memberEnglishName": "SendBinary",
+      "call": "{h}.SendBinary(ycrpc::Destination({0}), {1})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取客户句柄",
+      "memberEnglishName": "GetClientHandle",
+      "call": "{h}.GetClientHandle({0}, {1})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取客户IP",
+      "memberEnglishName": "GetClientIPAddr",
+      "call": "{h}.GetClientIPAddr({0}, {1}.s)"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取客户数",
+      "memberEnglishName": "GetClientCount",
+      "call": "{h}.GetClientCount()"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取客户数组",
+      "memberEnglishName": "GetAllClient",
+      "call": "{h}.GetAllClient({0})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "断开连接",
+      "memberEnglishName": "Disconnect",
+      "call": "{h}.Disconnect({0})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "连接",
+      "memberEnglishName": "ClientConnect",
+      "call": "{h}.ClientConnect({0}, {1}, {2}, {3|nullptr})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "断开",
+      "memberEnglishName": "ClientdisConnect",
+      "call": "{h}.ClientdisConnect()"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "同步发送文本",
+      "memberEnglishName": "SendSynRequestText",
+      "call": "{h}.SendSynRequestText({0}, {1}.s, {2})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "同步发送字节集",
+      "memberEnglishName": "SendSynRequestBin",
+      "call": "{h}.SendSynRequestBin({0}, {1}, {2})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "异步发送文本",
+      "memberEnglishName": "SendAsynRequestText",
+      "call": "{h}.SendAsynRequestText({0})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "异步发送字节集",
+      "memberEnglishName": "SendAsynRequestBin",
+      "call": "{h}.SendAsynRequestBin({0})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "取返回文本",
+      "memberEnglishName": "GetResultText",
+      "call": "{h}.GetResultText({0}, {1}.s)"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "取返回字节集",
+      "memberEnglishName": "GetResultBin",
+      "call": "{h}.GetResultBin({0}, {1})"
+    },
+    {
+      "unit": "请求客户端",
+      "member": "取消息类型",
+      "memberEnglishName": "ClientGetMsgKind",
+      "call": "{h}.ClientGetMsgKind({0})"
+    },
+    {
+      "unit": "远程服务",
+      "member": "取消息类型",
+      "memberEnglishName": "GetMsgKind",
+      "call": "{h}.GetMsgKind({0})"
+    }
+  ]
+}

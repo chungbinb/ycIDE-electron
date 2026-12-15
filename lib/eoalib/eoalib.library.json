@@ -1,0 +1,642 @@
+{
+  "guid": "05B2708EF81049a78EED8531D4A8DFB9",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对易语言办公组件的支持。",
+  "author": "大有吴涛易语言软件公司",
+  "email": "service@dywt.com.cn",
+  "homePage": "http://www.eyuyan.com",
+  "otherInfo": "祝您一帆风顺，心想事成",
+  "dataTypes": [
+    {
+      "name": "办公组件",
+      "englishName": "OStar",
+      "description": "一个类似Microsoft Word的办公组件，实现了日常办公所需的基本文档处理功能。本组件目前可以识别并读取下列文档格式：*.txt、*.doc（部分格式）、*.rtf，并可以保存为本组件特有的文档格式*.ewd",
+      "isWindowUnit": true
+    },
+    {
+      "name": "页面接口",
+      "englishName": "IPage",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "工作表接口",
+      "englishName": "IWorkSheete",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "对象接口",
+      "englishName": "IObject",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "表格接口",
+      "englishName": "ITable",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "修订接口",
+      "englishName": "IEmend",
+      "description": "",
+      "isWindowUnit": false
+    },
+    {
+      "name": "页面边距",
+      "englishName": "PageMargin",
+      "description": "参看“办公组件”的“取页边距”和“置页边距”成员命令",
+      "isWindowUnit": false,
+      "members": [
+        {
+          "name": "左边距",
+          "englishName": "Left",
+          "description": "以0.1毫米为单位",
+          "type": "整数型"
+        },
+        {
+          "name": "上边距",
+          "englishName": "Top",
+          "description": "以0.1毫米为单位",
+          "type": "整数型"
+        },
+        {
+          "name": "右边距",
+          "englishName": "Right",
+          "description": "以0.1毫米为单位",
+          "type": "整数型"
+        },
+        {
+          "name": "下边距",
+          "englishName": "Bottom",
+          "description": "以0.1毫米为单位",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "中文字号",
+      "englishName": "CnFontSize",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "初号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000002A"
+        },
+        {
+          "name": "小初",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000024"
+        },
+        {
+          "name": "一号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001A"
+        },
+        {
+          "name": "小一",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "二号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "小二",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "三号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "小三",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "四号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "小四",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "五号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "小五",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "六号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "小六",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "七号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "八号",
+          "englishName": "",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        }
+      ]
+    },
+    {
+      "name": "位置",
+      "englishName": "Position",
+      "description": "参看“工作表接口”的“新建”和“粘贴”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "最后",
+          "englishName": "Last",
+          "description": "所有现有项目之后",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "之后",
+          "englishName": "After",
+          "description": "当前项目项目之后",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "对象种类",
+      "englishName": "ObjectType",
+      "description": "参看“对象接口”的“插入对象”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "圆",
+          "englishName": "Circle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "圆形印章",
+          "englishName": "CircleSeal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "圆锥",
+          "englishName": "Conus",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "曲线",
+          "englishName": "Conic",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "折线",
+          "englishName": "ConLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "十字多边形",
+          "englishName": "Cross",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        },
+        {
+          "name": "立方体",
+          "englishName": "Cube",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000007"
+        },
+        {
+          "name": "圆柱",
+          "englishName": "Cylinder",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000008"
+        },
+        {
+          "name": "椭圆",
+          "englishName": "Ellipse",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000009"
+        },
+        {
+          "name": "四角星",
+          "englishName": "FourStar",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000A"
+        },
+        {
+          "name": "图片",
+          "englishName": "Image",
+          "description": "打开对话框，插入一图片对象",
+          "type": "整数型",
+          "value": "0x0000000B"
+        },
+        {
+          "name": "直线",
+          "englishName": "Line",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000C"
+        },
+        {
+          "name": "五角星",
+          "englishName": "Pentagon",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000D"
+        },
+        {
+          "name": "多边形",
+          "englishName": "Polygon",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000E"
+        },
+        {
+          "name": "正多边形",
+          "englishName": "SqrPentagon",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000000F"
+        },
+        {
+          "name": "棱锥",
+          "englishName": "Pyramid",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000010"
+        },
+        {
+          "name": "矩形",
+          "englishName": "Rectangle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000011"
+        },
+        {
+          "name": "方形印章",
+          "englishName": "RectSeal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000012"
+        },
+        {
+          "name": "旋转字",
+          "englishName": "RotateChar",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000013"
+        },
+        {
+          "name": "圆角矩形",
+          "englishName": "RoundRect",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000014"
+        },
+        {
+          "name": "表格",
+          "englishName": "Table",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000015"
+        },
+        {
+          "name": "文字圆",
+          "englishName": "CharCircle",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000016"
+        },
+        {
+          "name": "文本框",
+          "englishName": "TextBox",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000017"
+        },
+        {
+          "name": "水印",
+          "englishName": "WaterMark",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000018"
+        },
+        {
+          "name": "图表",
+          "englishName": "Chart",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000019"
+        },
+        {
+          "name": "OLE对象",
+          "englishName": "OLEObject",
+          "description": "",
+          "type": "整数型",
+          "value": "0x0000001A"
+        }
+      ]
+    },
+    {
+      "name": "文本位置",
+      "englishName": "TextPos",
+      "description": "参看“办公组件”的“插入文本”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "最前",
+          "englishName": "Head",
+          "description": "现有文字之前",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "最后",
+          "englishName": "Tail",
+          "description": "现有文字之后",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "当前位置",
+          "englishName": "CurCaret",
+          "description": "当前光标位置",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "文字类型",
+      "englishName": "TextType",
+      "description": "参看“办公组件”的“取文字类型”和“置文字类型”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "正常",
+          "englishName": "Normal",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "上标",
+          "englishName": "SuperScript",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "下标",
+          "englishName": "SubScript",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "横向对齐",
+      "englishName": "HorAlign",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "左对齐",
+          "englishName": "LeftAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "居中",
+          "englishName": "Center",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "右对齐",
+          "englishName": "RightAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "均齐",
+          "englishName": "ArvAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "全均齐",
+          "englishName": "AllArvAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        }
+      ]
+    },
+    {
+      "name": "纵向对齐",
+      "englishName": "VerAlign",
+      "description": "",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "顶边对齐",
+          "englishName": "TopAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "居中",
+          "englishName": "Center",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "底边对齐",
+          "englishName": "BottomAlign",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        }
+      ]
+    },
+    {
+      "name": "图表类型",
+      "englishName": "ChartType",
+      "description": "参看“办公组件”的“置图表类型”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "三维柱型",
+          "englishName": "3DPillar",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "柱型",
+          "englishName": "Pillar",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "圆柱型",
+          "englishName": "Column",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "棱锥型",
+          "englishName": "Pyramid",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        },
+        {
+          "name": "圆锥型",
+          "englishName": "Taper",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000004"
+        },
+        {
+          "name": "折线型",
+          "englishName": "ConLine",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000005"
+        },
+        {
+          "name": "散点型",
+          "englishName": "DisPoint",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000006"
+        }
+      ]
+    },
+    {
+      "name": "填充类型",
+      "englishName": "FillType",
+      "description": "参看“表格接口”的“填充”成员命令",
+      "isWindowUnit": false,
+      "isEnum": true,
+      "members": [
+        {
+          "name": "自动",
+          "englishName": "Auto",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
+        {
+          "name": "复制",
+          "englishName": "Copy",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
+          "name": "等差",
+          "englishName": "EqualDiff",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000002"
+        },
+        {
+          "name": "等比",
+          "englishName": "EqualScale",
+          "description": "",
+          "type": "整数型",
+          "value": "0x00000003"
+        }
+      ]
+    }
+  ]
+}

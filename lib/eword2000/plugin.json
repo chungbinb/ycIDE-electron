@@ -1,0 +1,24 @@
+{
+  "id": "ycide.eword2000",
+  "displayName": "WORD2000支持库（仅接口）",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作Microsoft WORD 2000/XP/2003或以上版本,您的机器中必须装有WORD本支持库的设计目标是针对常用及简单的Word操作,如果您想使用更多的Word操作功能,请使用易语言3.7所提供的\"对象\"与本支持库交互操作,本支持库的各对象与核心支持库中的\"对象\"完全兼容",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "eword2000"
+      }
+    ]
+  }
+}

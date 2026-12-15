@@ -1,0 +1,3043 @@
+{
+  "contractVersion": "1.0",
+  "library": "opengl",
+  "libraryDisplayName": "OPenGL支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "opengl.ChoosePixelFormat",
+      "commandIndex": 0,
+      "displayName": "选择像素格式",
+      "summary": "为指定的设备选择一个匹配的像素格式。成功返回像素格式号，失败返回0。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "需要取得像素格式号的设备句柄。",
+          "optional": false
+        },
+        {
+          "name": "像素格式",
+          "type": "像素格式",
+          "description": "为指定的设备选择的像素格式。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.SetPixelFormat",
+      "commandIndex": 1,
+      "displayName": "置像素格式",
+      "summary": "使用像素格式号为指定的设备设置像素格式。成功返回真，失败返回假。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "需要设置像素格式的设备句柄。",
+          "optional": false
+        },
+        {
+          "name": "像素格式号",
+          "type": "整数型",
+          "description": "与指定的设备相匹配的像素格式号",
+          "optional": false
+        },
+        {
+          "name": "像素格式",
+          "type": "像素格式",
+          "description": "为指定的设备选择的像素格式。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.wglCreateContext",
+      "commandIndex": 2,
+      "displayName": "创建着色描述表",
+      "summary": "为设备创建着色描述表，成功返回着色描述表号，失败返回0。在不用的时候必须删除着色描述表。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "需要创建着色描述表的设备句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.wglMakeCurrent",
+      "commandIndex": 3,
+      "displayName": "置当前着色描述表",
+      "summary": "设置当前的着色描述表，成功以后所有OPenGL命令都作用在指定的设备上。成功返回真，失败返回假。在不使用着色描述表的时候要释放当前着色描述表。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "需要设置着色描述表的设备句柄。0表示释放当前着色描述表。",
+          "optional": false
+        },
+        {
+          "name": "着色描述表号",
+          "type": "整数型",
+          "description": "需要设置的着色描述表，0表示释放当前着色描述表。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.wglDeleteContext",
+      "commandIndex": 4,
+      "displayName": "删除着色描述表",
+      "summary": "删除当前的着色描述表，解除OPenGL命令对指定的设备的作用。成功返回真，失败返回假。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "着色描述表号",
+          "type": "整数型",
+          "description": "需要删除的着色描述表。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.gethdc",
+      "commandIndex": 5,
+      "displayName": "取任意设备句柄",
+      "summary": "可以取得任意一个窗口组件的设备句柄，成功返回着色描述表号，失败返回0。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.ShowCursor",
+      "commandIndex": 6,
+      "displayName": "显示光标",
+      "summary": "指定当前应用程序是否显示光标，也可以用来判断当前的光标是否显示，返回值大于0表示正在显示，返回值小于0表示正在隐藏。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "是否显示",
+          "type": "逻辑型",
+          "description": "真表示显示，假表示隐藏光标",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.ReleaseDC",
+      "commandIndex": 7,
+      "displayName": "释放设备句柄",
+      "summary": "释放由调用“取任意设备句柄”命令获取的指定设备场景，执行成功为1，失败为0。",
+      "category": "设备操作",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "需要释放的设备句柄。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glLoadIdentity",
+      "commandIndex": 8,
+      "displayName": "矩阵复位",
+      "summary": "让当前选中的坐标系回到原点。",
+      "category": "坐标变换",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMatrixMode",
+      "commandIndex": 9,
+      "displayName": "选择矩阵模式",
+      "summary": "选择接下来将要进行操作的坐标矩阵。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "矩阵模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t5888、#观察矩阵，用来建模的坐标矩阵；\r\n\t5889、#投影矩阵，用来进行投影变换的坐标矩阵；\r\n\t5890、#纹理矩阵，用来改变纹理坐标的坐标矩阵。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glTranslate",
+      "commandIndex": 10,
+      "displayName": "坐标平移",
+      "summary": "平移当前坐标矩阵。在矩阵复位以前，将影响接下来的坐标操作。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下水平向右为正数，向左为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "竖向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下竖直向上为正数，向下为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "纵向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下屏幕前方为正数，后方为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glRotate",
+      "commandIndex": 11,
+      "displayName": "坐标旋转",
+      "summary": "转动轴为从原点指向参数点的一个向量。在矩阵复位以前，将影响接下来的坐标操作。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "角度",
+          "type": "双精度小数型",
+          "description": "使用角度单位",
+          "optional": false
+        },
+        {
+          "name": "横向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下水平向右为正数，向左为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": false
+        },
+        {
+          "name": "竖向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下竖直向上为正数，向下为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": false
+        },
+        {
+          "name": "纵向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下屏幕前方为正数，后方为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glScale",
+      "commandIndex": 12,
+      "displayName": "坐标缩放",
+      "summary": "缩放当前坐标矩阵。在矩阵复位以前，将影响接下来的坐标操作。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "横向位置缩放",
+          "type": "双精度小数型",
+          "description": "默认情况下水平向右为正数，向左为负数，绝对值大于1表示放大，绝对值小于1表示缩小，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "竖向位置缩放",
+          "type": "双精度小数型",
+          "description": "默认情况下竖直向上为正数，向下为负数，绝对值大于1表示放大，绝对值小于1表示缩小，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "纵向位置缩放",
+          "type": "双精度小数型",
+          "description": "默认情况下屏幕前方为正数，后方为负数，绝对值大于1表示放大，绝对值小于1表示缩小，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glFrustum",
+      "commandIndex": 13,
+      "displayName": "创建透视投影",
+      "summary": "在屏幕里面建立一个长方体形状的透视投影的三维坐标空间。长方体的前后两面平行于屏幕，左右两面垂直屏幕并竖直，上下两面垂直屏幕并水平。近处物体大，远处物体小。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "最左端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最左端",
+          "optional": false
+        },
+        {
+          "name": "最右端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最右端",
+          "optional": false
+        },
+        {
+          "name": "最底端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最底端",
+          "optional": false
+        },
+        {
+          "name": "最顶端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最顶端",
+          "optional": false
+        },
+        {
+          "name": "最近端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最近端",
+          "optional": false
+        },
+        {
+          "name": "最远端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最远端",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glOrtho",
+      "commandIndex": 14,
+      "displayName": "创建正投影",
+      "summary": "在屏幕里面建立一个长方体形状的正投影的三维坐标空间。长方体的前后两面平行于屏幕，左右两面垂直屏幕并竖直，上下两面垂直屏幕并水平。近处物体和远处物体一样的大。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "最左端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最左端",
+          "optional": false
+        },
+        {
+          "name": "最右端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最左端",
+          "optional": false
+        },
+        {
+          "name": "最底端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最底端",
+          "optional": false
+        },
+        {
+          "name": "最顶端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最顶端",
+          "optional": false
+        },
+        {
+          "name": "最近端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最近端",
+          "optional": false
+        },
+        {
+          "name": "最远端",
+          "type": "双精度小数型",
+          "description": "长方体形状的三维坐标空间的最远端",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glViewport",
+      "commandIndex": 15,
+      "displayName": "设置视口",
+      "summary": "设置设备中可以显示的范围。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "左下角横坐标",
+          "type": "整数型",
+          "description": "必须大于0。如果需要全部显示就设为0",
+          "optional": false
+        },
+        {
+          "name": "左下角竖坐标",
+          "type": "整数型",
+          "description": "必须大于0。如果需要全部显示就设为0",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "必须大于0。如果需要全部显示就设为组件的完整宽度",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "必须大于0。如果需要全部显示就设为组件的完整高度",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPushMatrix",
+      "commandIndex": 16,
+      "displayName": "矩阵入栈",
+      "summary": "把当前矩阵压入栈顶。",
+      "category": "坐标变换",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPopMatrix",
+      "commandIndex": 17,
+      "displayName": "矩阵出栈",
+      "summary": "退出栈顶矩阵。",
+      "category": "坐标变换",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLoadMatrix",
+      "commandIndex": 18,
+      "displayName": "载入矩阵",
+      "summary": "把当前坐标模式变换成指定的矩阵。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "指定矩阵",
+          "type": "双精度小数型",
+          "description": "矩阵为一个拥有16个成员的数组，多余部分无效。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMultMatrix",
+      "commandIndex": 19,
+      "displayName": "乘入矩阵",
+      "summary": "把当前坐标模式再乘以指定的矩阵使它变换成目标的矩阵。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "指定矩阵",
+          "type": "双精度小数型",
+          "description": "矩阵为一个拥有16个成员的数组，多余部分无效。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.gluPerspective",
+      "commandIndex": 20,
+      "displayName": "创建对称透视投影",
+      "summary": "在屏幕里面建立一个四棱台形状的透视投影的三维坐标空间。四棱台的前后两面平行于屏幕，其余四面呈喇叭口形状对称展开。近处物体大，远处物体小。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "仰角",
+          "type": "双精度小数型",
+          "description": "四棱台形状的三维坐标空间的上下两面张开的角度。角度越大，看到的范围越高，范围在0-180度之间。",
+          "optional": false
+        },
+        {
+          "name": "宽度除以高度的比值",
+          "type": "双精度小数型",
+          "description": "只有与实际的视口大小相匹配的时候，界面看起来才不会变形。",
+          "optional": false
+        },
+        {
+          "name": "最近距离",
+          "type": "双精度小数型",
+          "description": "四棱台形状的三维坐标空间距离屏幕最近的面，必须为正数。",
+          "optional": false
+        },
+        {
+          "name": "最远距离",
+          "type": "双精度小数型",
+          "description": "四棱台形状的三维坐标空间距离屏幕最远的面，必须为正数。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glBegin",
+      "commandIndex": 21,
+      "displayName": "开始画",
+      "summary": "画一组相似图元的开始语句。画不同的图元需要执行不同条数的“设置点”的命令。以“停止画”命令结尾。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "画出模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t0、#点集，在“设置点”命令所定义的位置画出一个点；\r\n\t1、#线段，在“设置点”命令所定义的位置上，每隔两个点画一条线段；\r\n\t2、#闭合线段，将“设置点”的命令所定义的点连成一个首尾相连线段；\r\n\t3、#连续线段，将“设置点”的命令所定义的点连成一串连续的线段；\r\n\t4、#三角形，在“设置点”命令所定义的位置上，每隔三个点画一个填充颜色的三角形；\r\n\t5、#连续三角形，在“设置点”命令所定义的位置上，每三个相邻的点画一个填充颜色的三角形；\r\n\t6、#扇形三角形，在“设置点”命令所定义的位置上，始终以第一个点为顶点，沿着相邻两个点画填充颜色的三角形；\r\n\t7、#四边形，在“设置点”命令所定义的位置上，每隔四个点画一个填充颜色的四边形；\r\n\t8、#连续四边形，在“设置点”命令所定义的位置上，每四个相邻的点画一个填充颜色的四边形，并且每增加两个点就再增加一个四边形；\r\n\t9、#凸多边形，在“设置点”命令所定义的位置上，沿着围绕所有的点组成一个首尾相连的填充颜色的凸多边形",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEnd",
+      "commandIndex": 22,
+      "displayName": "停止画",
+      "summary": "必须与“开始画”搭配使用，单独使用不会有效果。",
+      "category": "建模操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glVertex",
+      "commandIndex": 23,
+      "displayName": "设置点",
+      "summary": "插入到“开始画”和“停止画”中来设置模型的顶点。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下水平向右为正数，向左为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "竖向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下竖直向上为正数，向下为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "纵向位置",
+          "type": "双精度小数型",
+          "description": "默认情况下屏幕前方为正数，后方为负数，如果坐标已经变换，那么在上一次坐标系的基础上继续叠加",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glRect",
+      "commandIndex": 24,
+      "displayName": "画矩形",
+      "summary": "在当前坐标原点指定的深度，使用先前选定的颜色画出一个填充颜色的矩形。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "左上角横坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "左上角纵坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下角横坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "右下角纵坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glFrontFace",
+      "commandIndex": 25,
+      "displayName": "设置正面",
+      "summary": "为填充颜色的多边形指定正面的定义方向。当四个手指并拢依次绕着“设置点”命令所定义点的方向握紧时，大拇指所指的方向就是正面的方向。反面即为背面。必须启用“#精选面”才有效。默认为#逆时针。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t2304、#顺时针；\r\n\t2305、#逆时针",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClipPlane",
+      "commandIndex": 26,
+      "displayName": "设置裁剪平面",
+      "summary": "裁剪面的背面被减去。必须启用“#裁剪测试”和“#零号裁剪面～#五号裁剪面”，才能执行裁剪，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "平面号",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t12288、#零号裁剪面；\r\n\t12289、#一号裁剪面；\r\n\t12290、#二号裁剪面；\r\n\t12291、#三号裁剪面；\r\n\t12292、#四号裁剪面；\r\n\t12293、#五号裁剪面",
+          "optional": false
+        },
+        {
+          "name": "平面参数",
+          "type": "双精度小数型",
+          "description": "参数值为四维数组。这四个数分别为一般平面方程“\r\n\t\tA（X - X0)+B（Y - Y0）+ C ( Y - Y0 ) + D = 0”\r\n中的A、B、C、D这几个系数。如果D = 0，那么（A，B，C）代表平面的法向量。如果D = -1，那么1/A，1/B，1/C分别代表平面在X，Y，Z轴上的截距。D默认为0。多余部分无效。例如一个平行于XZ平面，正面指向Y正方向的裁剪面就是{0，1，0，0}",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPolygonMode",
+      "commandIndex": 27,
+      "displayName": "设置多边形模式",
+      "summary": "当绘出图形为封闭的多边形时才起作用。默认设置正面和背面都为面。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "应用面",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t1028、#正面；\r\n\t1029、#背面；\r\n\t1032、#正面和背面",
+          "optional": false
+        },
+        {
+          "name": "模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t6912、#点，将画出的多边形显示为点；\r\n\t6913、#线，将画出的多边形显示为线段；\r\n\t6914、#面，将画出的多边形显示为填充颜色的多边形",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLineStipple",
+      "commandIndex": 28,
+      "displayName": "设置线型",
+      "summary": "设置线段的类型。默认使用实线。必须启用“#线型”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "放大倍数",
+          "type": "整数型",
+          "description": "用来拉伸线型",
+          "optional": false
+        },
+        {
+          "name": "线型",
+          "type": "短整数型",
+          "description": "按照循序排列的16位二进制数其中每一位代表一个象素，且从低位开始，1表示用当前颜色绘制一个象素，0表示当前不绘制。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPolygonStipple",
+      "commandIndex": 29,
+      "displayName": "设置图案填充",
+      "summary": "设置多边形的填充方式。必须启用“#图案填充”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "图案",
+          "type": "字节型",
+          "description": "一个拥有128个成员的数组，其中每个字节代表八个位，每一位代表一个象素，最后呈现出一个32×32位的图案。且从低位开始。1表示用当前颜色绘制一个象素，0表示当前不绘制。多余部分无效。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEdgeFlag",
+      "commandIndex": 30,
+      "displayName": "标记边界线",
+      "summary": "在“设置点”之前使用，指定多边形的该点或者线是否是边界线的一部分。只有当多边形的模式为点或者线的时候才有意义。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "是否为边界线",
+          "type": "逻辑型",
+          "description": "真表示属于多边形，需要显示，假表示不显示。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glScissor",
+      "commandIndex": 31,
+      "displayName": "矩形剪切",
+      "summary": "定义一个矩形剪切框。裁剪框内的内容被保留下来，其余被减掉。必须启用“#裁剪测试”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "左下角横坐标",
+          "type": "整数型",
+          "description": "相对于显示设备的左下角，以像素为单位",
+          "optional": false
+        },
+        {
+          "name": "左下角纵坐标",
+          "type": "整数型",
+          "description": "相对于显示设备的左下角，以像素为单位",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "以像素为单位",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "以像素为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glHint",
+      "commandIndex": 32,
+      "displayName": "设置画面质量",
+      "summary": "在权衡运行速度和画面质量之后，为显示效果的质量和画面的细节处理设置等级。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "目标",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t3152、#透视修正质量，控制颜色和纹理的显示效果；\r\n\t3153、#点质量，控制点的显示质量；\r\n\t3154、#线质量，控制线的显示质量；\r\n\t3155、#多边形质量，控制多边形的显示质量；\r\n\t3156、#雾质量，控制雾的显示质量；\r\n",
+          "optional": false
+        },
+        {
+          "name": "效果",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t4352、#不考虑；不做特殊要求，让OPenGL自己选择合适的方式进行显示；\r\n\t4353、#快速；使用最快的显示速度，但是显示效果会有所下降；\r\n\t4354、#最佳；使用最好的显示效果，但是显示速度会有所下降。当“目标”值为#雾质量时不能使用",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glAlphaFunc",
+      "commandIndex": 33,
+      "displayName": "通道混合测试",
+      "summary": "当比较函数返回真的时候才显示出效果来。只有在红绿蓝混合通道模式下，启用“#通道测试”后才有效。不使用的时候需要关闭。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "比较函数",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t512、#失效，始终为假；\r\n\t513、#小于，如果输入值小于测试值时为真；\r\n\t514、#等于，如果输入值等于测试值时为真；\r\n\t515、#小于等于，如果输入值小于等于测试值时为真；\r\n\t516、#大于，如果输入值大于测试值时为真；\r\n\t517、#不等于，如果输入值不等于测试值时为真；\r\n\t518、#大于等于，如果输入值大于等于测试值时为真；\r\n\t519、#有效，始终为真",
+          "optional": false
+        },
+        {
+          "name": "测试值",
+          "type": "小数型",
+          "description": "范围在[0，1]内的数值。否则无效",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glBlendFunc",
+      "commandIndex": 34,
+      "displayName": "混合测试",
+      "summary": "为混合运算设定运算方法。必须启用“#混合测试”才有效。不使用的时候需要关闭。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "源值",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t0、0；\r\n\t1、1；\r\n\t770、#源值通道比例；\r\n\t771、#源值通道比例反；\r\n\t774、#目标值颜色比例；\r\n\t775、#目标值颜色比例反；\r\n\t776、#源值饱和通道",
+          "optional": false
+        },
+        {
+          "name": "目标值",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t0、0； \r\n\t1、1； \r\n\t768、#源值颜色比例；\r\n\t769、#源值颜色比例反；\r\n\t770、#源值通道比例；\r\n\t771、#源值通道比例反；\r\n\t772、#目标值通道比例；\r\n\t773、#目标值通道比例反",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glDepthFunc",
+      "commandIndex": 35,
+      "displayName": "深度测试",
+      "summary": "当比较函数返回真的时候才显示出效果来。必须启用“#深度测试”，才能执行测试。不使用的时候需要关闭。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "测试方式",
+          "type": "整数型",
+          "description": "通过使用“清除深度缓存”来设置与其比较的测试值。然后与测试值比较并返回比较结果。参数值可以为以下常量：\r\n\t512、#失效，始终为假；\r\n\t513、#小于，如果输入的纵向坐标值小于测试值时为真；\r\n\t514、#等于，如果输入的纵向坐标值等于测试值时为真；\r\n\t515、#小于等于，如果输入的纵向坐标值小于等于测试值时为真；\r\n\t516、#大于，如果输入的纵向坐标值大于测试值时为真；\r\n\t517、#不等于，如果输入的纵向坐标值不等于测试值时为真；\r\n\t518、#大于等于，如果输入的纵向坐标值大于等于测试值时为真；\r\n\t519、#有效，始终为真",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glStencilFunc",
+      "commandIndex": 36,
+      "displayName": "模板测试",
+      "summary": "为模板运算设定影响范围。必须启用“#模板测试”，才能执行测试。不使用的时候需要关闭。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "测试方式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t512、#失效，始终为假；\r\n\t513、#小于，如果测试值的测试位小于输入值的测试位时为真；\r\n\t514、#等于，如果测试值的测试位等于输入值的测试位时为真；\r\n\t515、#小于等于，如果测试值的测试位小于等于输入值的测试位时为真；\r\n\t516、#大于，如果测试值的测试位大于输入值的测试位时为真；\r\n\t517、#不等于，如果测试值的测试位不等于输入值的测试位时为真；\r\n\t518、#大于等于，如果测试值的测试位大于等于输入值的测试位时为真；\r\n\t519、#有效，始终为真",
+          "optional": false
+        },
+        {
+          "name": "测试位",
+          "type": "整数型",
+          "description": "需要测试模板的位",
+          "optional": false
+        },
+        {
+          "name": "测试值",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glStencilOp",
+      "commandIndex": 37,
+      "displayName": "模板测试操作",
+      "summary": "为模板运算设定运算方法。必须启用“#模板测试”，才能执行测试。不使用的时候需要关闭。",
+      "category": "测试运算",
+      "params": [
+        {
+          "name": "模板测试失败时的操作",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t0、0；，把模板缓存值替换0；\r\n\t7680、#保持当前值，保持当前的模板缓存值；\r\n\t7681、#替换当前值，把模板缓存值替换为测试值；\r\n\t7682、#增加当前值，增加模板缓存值，但不能超过模板缓存所能表达的最大值；\r\n\t7683、#减去当前值，减去模板缓存值，但不能低于0；\r\n\t5386、#倒置当前值，把模板缓存值取反",
+          "optional": false
+        },
+        {
+          "name": "深度测试失败时的操作",
+          "type": "整数型",
+          "description": "当模板测试通过，但是深度测试失败的时候所进行的操作。参数值可以为以下常量：\r\n\t0、0；，把模板缓存值替换0；\r\n\t7680、#保持当前值，保持当前的模板缓存值；\r\n\t7681、#替换当前值，把模板缓存值替换为测试值；\r\n\t7682、#增加当前值，增加模板缓存值，但不能超过模板缓存所能表达的最大值；\r\n\t7683、#减去当前值，减去模板缓存值，但不能低于0；\r\n\t5386、#倒置当前值，把模板缓存值取反；\r\n",
+          "optional": false
+        },
+        {
+          "name": "深度测试通过时的操作",
+          "type": "整数型",
+          "description": "当模板测试和深度测试都通过时候所进行的操作。参数值可以为以下常量：\t0、0；，把模板缓存值替换0；\r\n\t7680、#保持当前值，保持当前的模板缓存值；\r\n\t7681、#替换当前值，把模板缓存值替换为测试值；\r\n\t7682、#增加当前值，增加模板缓存值，但不能超过模板缓存所能表达的最大值；\r\n\t7683、#减去当前值，减去模板缓存值，但不能低于0；\r\n\t5386、#倒置当前值，把模板缓存值取反",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.SwapBuffers",
+      "commandIndex": 38,
+      "displayName": "交换缓存",
+      "summary": "交换后台缓存与前台缓存。将后台缓存显示出来，对前台缓存进行操作。成功返回真，失败返回假。在双缓存模式下才用效。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glFinish",
+      "commandIndex": 39,
+      "displayName": "结束绘图操作",
+      "summary": "单缓存模式下才可以使用。等待所有已经提交的OpenGL命令执行完毕后才返回。不能在“开始画”和“停止画”之间执行本语句。",
+      "category": "缓存操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glFlush",
+      "commandIndex": 40,
+      "displayName": "强制结束绘图操作",
+      "summary": "单缓存模式下才可以使用。强制结束，并且返回，不管已经提交的OpenGL命令是否执行完毕。不能在“开始画”和“停止画”之间执行本语句。",
+      "category": "缓存操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glAccum",
+      "commandIndex": 41,
+      "displayName": "操作累积缓存",
+      "summary": "对裁剪区域里的缓存颜色进行累积缓存操作。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "操作方式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t256、#获取缓存，获取红绿蓝以及混合通道的数据，并加入到累积缓存里；\r\n\t257、#载入缓存，获取红绿蓝以及混合通道的数据，并加入到累积缓存里，但是不包括缓存现有的数据；\r\n\t258、#返回缓存，将累积缓存里的数据返回到颜色缓存中去；\r\n\t259、#缩放缓存，按照操作值来缩放累积缓存里的数据；\r\n\t260、#加入缓存，增加累积缓存里每个红绿蓝以及混合通道的数据",
+          "optional": false
+        },
+        {
+          "name": "操作值",
+          "type": "小数型",
+          "description": "范围在[-1，1]内的数值。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClear",
+      "commandIndex": 42,
+      "displayName": "清除缓存",
+      "summary": "指定清除的一项或几项缓存。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "缓存",
+          "type": "整数型",
+          "description": "可以使用下列参数值的位或后的数值。参数值可以为以下常量：\r\n\t256、#深度缓存位，将深度缓存恢复到默认值；\r\n\t512、#累积缓存位，将累积缓存恢复到默认值；\r\n\t1024、#模板缓存位，将模板缓存恢复到默认值；\r\n\t16384、#颜色缓存位，将颜色缓存恢复到默认值",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClearAccum",
+      "commandIndex": 43,
+      "displayName": "清除累积缓存",
+      "summary": "设置累积缓存的默认值。不执行本命令前参数全部为0。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "红色位",
+          "type": "小数型",
+          "description": "范围在[-1，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "绿色位",
+          "type": "小数型",
+          "description": "范围在[-1，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "蓝色位",
+          "type": "小数型",
+          "description": "范围在[-1，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "通道位",
+          "type": "小数型",
+          "description": "范围在[-1，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClearColor",
+      "commandIndex": 44,
+      "displayName": "清除颜色缓存",
+      "summary": "设置颜色缓存的默认值。不执行本命令前参数全部为0。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "红色位",
+          "type": "小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "绿色位",
+          "type": "小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "蓝色位",
+          "type": "小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "通道位",
+          "type": "小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClearDepth",
+      "commandIndex": 45,
+      "displayName": "清除深度缓存",
+      "summary": "设置深度缓存的默认值。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "深度",
+          "type": "双精度小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClearStencil",
+      "commandIndex": 46,
+      "displayName": "清除模板缓存",
+      "summary": "设置模板缓存的默认值。不执行本命令前模板值为0。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "模板值",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glClearIndex",
+      "commandIndex": 47,
+      "displayName": "清除颜色索引",
+      "summary": "设置颜色索引的默认值。不执行本命令前颜色索引号为0。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "颜色索引号",
+          "type": "小数型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glColor",
+      "commandIndex": 48,
+      "displayName": "设置颜色",
+      "summary": "设置接下来的图元的颜色。能在“开始画”和“停止画”之间执行本语句。只有在红绿蓝混合通道模式下有效。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "红色位",
+          "type": "双精度小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "绿色位",
+          "type": "双精度小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "蓝色位",
+          "type": "双精度小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "通道位",
+          "type": "双精度小数型",
+          "description": "范围在[0，1]内的数值。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glIndex",
+      "commandIndex": 49,
+      "displayName": "设置颜色索引",
+      "summary": "设置接下来的图元的颜色。能在“开始画”和“停止画”之间执行本语句。只有在颜色索引模式下有效。",
+      "category": "缓存操作",
+      "params": [
+        {
+          "name": "颜色索引号",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEnable",
+      "commandIndex": 50,
+      "displayName": "启用功能",
+      "summary": "启用某项功能后，会一直保持启用状态。要关闭该功能，必须使用停用功能才能停止。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "功能",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t3008、#通道测试；\r\n\t3042、#混合测试；\r\n\t2903、#材质颜色；\r\n\t2929、#深度测试；\r\n\t2912、#雾；\r\n\t2884、#精选面；\r\n\t2896、#光照；\r\n\t2852、#线型；\r\n\t3153、#点质量；\r\n\t3154、#线质量；\r\n\t2847、#光滑点；\r\n\t2848、#光滑线；\r\n\t2977、#单位法向量；\r\n\t2882、#图案填充；\r\n\t3479、#曲线坐标；\r\n\t3511、#曲面坐标；\r\n\t3456、#自动法向量\t3089、#裁剪测试；\r\n\t2960、#模板测试；\r\n\t3552、#一维纹理；\r\n\t3553、#二维纹理；\r\n\t3168、#生成S向纹理；\r\n\t3169、#生成T向纹理；\r\n\t12288--12293、#零号裁剪面--五号裁剪面；\r\n\t16384--16391、#零号光源--七号光源",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glDisable",
+      "commandIndex": 51,
+      "displayName": "停用功能",
+      "summary": "与启用功能搭配使用。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "功能",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t3008、#通道测试；\r\n\t3042、#混合测试；\r\n\t2903、#材质颜色；\r\n\t2929、#深度测试；\r\n\t2912、#雾；\r\n\t2884、#精选面；\r\n\t2896、#光照；\r\n\t2852、#线型；\r\n\t3153、#点质量；\r\n\t3154、#线质量；\r\n\t2847、#光滑点；\r\n\t2848、#光滑线；\r\n\t2977、#单位法向量；\r\n\t2882、#图案填充；\r\n\t3479、#曲线坐标；\r\n\t3511、#曲面坐标；\r\n\t3456、#自动法向量\t3089、#裁剪测试；\r\n\t2960、#模板测试；\r\n\t3552、#一维纹理；\r\n\t3553、#二维纹理；\r\n\t3168、#生成S向纹理；\r\n\t3169、#生成T向纹理；\r\n\t12288--12293、#零号裁剪面--五号裁剪面；\r\n\t16384--16391、#零号光源--七号光源",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLight",
+      "commandIndex": 52,
+      "displayName": "设置光源参数",
+      "summary": "必须启用“#光照”后才有效。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "光源号",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t16384、#零号光源；\r\n\t16385、#一号光源；\r\n\t16386、#二号光源；\r\n\t16387、#三号光源；\r\n\t16388、#四号光源；\r\n\t16389、#五号光源；\r\n\t16390、#六号光源；\r\n\t16391、#七号光源",
+          "optional": false
+        },
+        {
+          "name": "参数名称",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t4608、#环境光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组 ，默认值为（0，0，0，1），多余部分无效；\r\n\t4609、#漫反射光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组 ，#零号光源的默认值为（1，1，1，1），其他光源的默认值为（0，0，0，1），多余部分无效；\r\n\t4610、#镜面光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，#零号光源的默认值为（1，1，1，1），其他光源的默认值为（0，0，0，1），多余部分无效；\r\n\t4611、#光源位置，参数值为四维数组，默认值（0，0，1，0），前面三位表示坐标，最后一位为0时，表示平行光。否则，表示点光源。多余部分无效；\r\n\t4612、#光源聚光方向，对聚光灯才有效。参数值为三维数组（0，0，-1），多余部分无效；\r\n\t4613、#光源聚光指数，对聚光灯才有效。参数值范围在[0，128]内的非数组数值，默认值0；\r\n\t4614、#点光源聚光截止角。参数值范围在[0，90]内和特殊值180的非数组数值，默认值180，表示不产生聚光效果，[0，90]内的数值表示使用聚光效果；\r\n\t4615、#常量衰减，对聚光灯才有效。参数值为非数组数值，默认值1；\r\n\t4616、#线形衰减，对聚光灯才有效。参数值为非数组数值，默认值0；\r\n\t4617、#二次方衰减，对聚光灯才有效。参数值为非数组数值，默认值0",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLightModel",
+      "commandIndex": 53,
+      "displayName": "设置光照模式",
+      "summary": "",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "参数名称",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t2897、#光源观察点模式，顶点的高光强度不仅取决于顶点法向量，而且取决于顶点到光源的方向以及顶点到视点的方向.1表示设置为局部视点,需要计算视点到每个顶点的方向,会影响运行速度。0表示设置为无穷远视点,不论观察坐标如何改变，光的反射方向始终与纵向轴平行。默认为0；\r\n\t2898、#双面光模式，如果参数值为0表示使用单面光，只有正面接受光照效果。否则正面和背面都接受光照效果，背面的法向为正面法向的反方向。默认为0；\r\n\t2899、#全局光模式，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，默认为（0.2, 0.2, 0.2, 1.0），多余部分无效；\r\n",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMaterial",
+      "commandIndex": 54,
+      "displayName": "设置材质",
+      "summary": "",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "应用面",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n   1028、#正面； 1029、#背面； 1030、#正面和背面；\r\n",
+          "optional": false
+        },
+        {
+          "name": "参数名称",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t4608、#环境光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，多余部分无效；\r\n\t4609、#漫反射光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，多余部分无效；\r\n\t4610、#镜面光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，多余部分无效；\r\n\t5632、#散射光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，多余部分无效；\r\n\t5633、#亮光，参数值为范围在[0，128]内的非数组数值；\r\n\t5634、#环境光和漫反射光，参数值为范围在[0，1]内的表示红绿蓝混合通道颜色的四维数组，多余部分无效；\r\n\t5635、#颜色索引，参数值为非数组数值",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glColorMaterial",
+      "commandIndex": 55,
+      "displayName": "设置材质颜色",
+      "summary": "使用当前颜色为材料的颜色。必须启用“#材质颜色”才有效，不使用的时候需要关闭。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "应用面",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t1028、#正面；\r\n\t1029、#背面；\r\n\t1030、#正面和背面；\r\n",
+          "optional": false
+        },
+        {
+          "name": "模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t4608、#环境光；\r\n\t4609、#漫反射光；\r\n\t4610、#镜面光；\r\n\t5632、#散射光；\r\n\t5633、#亮光；\r\n\t5634、#环境光和漫反射光",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glFog",
+      "commandIndex": 56,
+      "displayName": "设置雾",
+      "summary": "必须启用“#雾”后才有效。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "参数名称",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t2913、#雾索引，参数值为非数组数值；\r\n\t2914、#雾密度，参数值为范围在[0，+∞)内的非数组数值；\r\n\t2915、#雾起点，参数值为非数组数值；\r\n\t2916、#雾终点，参数值为非数组数值；\r\n\t2917、#雾模式，参数值可以为以下常量：\r\n\t\t2048、#雾模式1；\r\n\t\t2049、#雾模式2；\r\n\t\t9729、#线性\r\n\t2918、#雾颜色，参数值为范围在[0，1]内的四维数组，多余部分无效",
+          "optional": false
+        },
+        {
+          "name": "参数值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glNormal",
+      "commandIndex": 57,
+      "displayName": "设置法向量",
+      "summary": "指定下一顶点的法向量。能在“开始画”和“停止画”之间执行本语句。启用“#单位法向量”后，法向量的长度就会变成1。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "横向量",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "竖向量",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "纵向量",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glShadeModel",
+      "commandIndex": 58,
+      "displayName": "设置明暗模式",
+      "summary": "设置明暗的表示方法。对点图元无效。",
+      "category": "显示效果",
+      "params": [
+        {
+          "name": "模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t7424、#平坦，明暗的过度为跳跃地变化；\r\n\t7425、#光滑，明暗的过度为连续地变化",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glBindTexture",
+      "commandIndex": 59,
+      "displayName": "绑定纹理号",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "纹理维数",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t3552、#一维纹理；\r\n\t3553、#二维纹理",
+          "optional": false
+        },
+        {
+          "name": "纹理号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glTexParameter",
+      "commandIndex": 60,
+      "displayName": "纹理控制",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "纹理维数",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t3552、#一维纹理； 3553、#二维纹理",
+          "optional": false
+        },
+        {
+          "name": "控制方式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t10240、#放大纹理滤波，当纹理被放大时所进行的滤波。控制值可以为以下常量：\r\n\t\t9728、#最近滤镜，插入的颜色为最接近纹理图像原像素点位置的颜色； \r\n\t\t9729、#线性滤镜，使用线性插值方式插入颜色；\r\n\t10241、#缩小纹理滤波，当纹理被缩小时所进行的滤波。控制值可以为以下常量：\r\n\t\t9728、#最近滤镜，插入的颜色为最接近纹理图像原像素点位置的颜色； \r\n\t\t9729、#线性滤镜，使用线性插值方式插入颜色；\r\n\t\t9984、#最近多贴图滤镜，使用最接近纹理原始尺寸的图像，再使用 #最近滤镜 进行滤波；\r\n\t\t9985、#多贴图线性内插滤镜，使用最接近纹理原始尺寸的图像，再使用 #线性滤镜 进行滤波；\r\n\t\t9986、#线性内插多贴图滤镜，使用最接近纹理原始尺寸的两张图像，再使用 #最近滤镜 对两张图像中进行滤波，最后取两张图像的平均值；\r\n\t\t9987、#内插多贴图的线性内插滤镜，使用最接近纹理原始尺寸的两张图像，再使用 #线性滤镜 对两张图像中进行滤波，最后取两张图像的平均值；\r\n\t10242、#S向纹理约束，控制值可以为以下常量：\r\n\t\t10496、#纹理插值约束，纹理的坐标值被约束在[0，1]之间；\r\n\t\t10497、#纹理重复约束，允许纹理图片出现重复；\r\n\t10243、#T向纹理约束，控制值可以为以下常量：\r\n\t\t10496、#纹理插值约束，纹理的坐标值被约束在[0，1]之间；\r\n\t\t10497、#纹理重复约束，允许纹理图片出现重复",
+          "optional": false
+        },
+        {
+          "name": "控制值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glTexImage1D",
+      "commandIndex": 61,
+      "displayName": "定义一维纹理图片",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "等级",
+          "type": "整数型",
+          "description": "通常为0，只有在多贴图情况下表，说明贴图的等级",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "颜色成份",
+          "type": "整数型",
+          "description": "说明在纹理图片中的颜色是由那些成份所组成。必须为1、2、3或4",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "为范围大于0的数值，并且必须为2的幂数",
+          "optional": false
+        },
+        {
+          "name": "格式",
+          "type": "整数型",
+          "description": "指出所读象素数据元素的格式。参数值可以为以下常量：\r\n\t6400、#单个颜色索引，每个元素为一个颜色索引号；\r\n\t6403、#红色分量，每个元素为一个红色分量的值；\r\n\t6404、#绿色分量，每个元素为一个绿色分量的值；\r\n\t6405、#蓝色分量，每个元素为一个蓝色分量的值；\r\n\t6406、#混合通道分量，每个元素为一个混合通道分量的值；\r\n\t6407、#红绿蓝分量，每个元素为一个红绿蓝分量的值；\r\n\t6408、#红绿蓝混合通道分量，每个元素为一个红绿蓝混合通道分量的值；\r\n\t6409、#亮度，每个元素为一个亮度分量的值；\r\n\t6410、#亮度和混合通道分量，每个元素为亮度和混合通道分量的值",
+          "optional": false
+        },
+        {
+          "name": "图片像素",
+          "type": "字节集",
+          "description": "一组包含纹理图片像素信息的数组，数组成员组成为[宽度][高度][颜色成份],否则纹理图片将发生变形。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glTexImage2D",
+      "commandIndex": 62,
+      "displayName": "定义二维纹理图片",
+      "summary": "成功返回真，失败返回假",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "等级",
+          "type": "整数型",
+          "description": "通常为0，只有在多贴图情况下表，说明贴图的等级",
+          "optional": true,
+          "defaultValue": "0"
+        },
+        {
+          "name": "颜色成份",
+          "type": "整数型",
+          "description": "必须为1、2、3或4",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "为范围大于0的数值，并且必须为2的幂数",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "为范围大于0的数值，并且必须为2的幂数",
+          "optional": false
+        },
+        {
+          "name": "格式",
+          "type": "整数型",
+          "description": "指出所读象素数据元素的格式。参数值可以为以下常量：\r\n\t6400、#单个颜色索引，每个元素为一个颜色索引号；\r\n\t6403、#红色分量，每个元素为一个红色分量的值；\r\n\t6404、#绿色分量，每个元素为一个绿色分量的值；\r\n\t6405、#蓝色分量，每个元素为一个蓝色分量的值；\r\n\t6406、#混合通道分量，每个元素为一个混合通道分量的值；\r\n\t6407、#红绿蓝分量，每个元素为一个红绿蓝分量的值；\r\n\t6408、#红绿蓝混合通道分量，每个元素为一个红绿蓝混合通道分量的值；\r\n\t6409、#亮度，每个元素为一个亮度分量的值；\r\n\t6410、#亮度和混合通道分量，每个元素为亮度和混合通道分量的值",
+          "optional": false
+        },
+        {
+          "name": "图片像素",
+          "type": "字节集",
+          "description": "一组包含纹理图片像素信息的数组，数组成员组成为[宽度][高度][颜色成份],否则纹理图片将发生变形。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glTexCoord",
+      "commandIndex": 63,
+      "displayName": "设置纹理映射坐标",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "双精度小数型",
+          "description": "纹理图片的左边为0，右边为1，超出[0，1]范围的值，纹理图片将被平移相应的距离。",
+          "optional": false
+        },
+        {
+          "name": "竖向位置",
+          "type": "双精度小数型",
+          "description": "纹理图片的底边为0，顶边为1，超出[0，1]范围的值，纹理图片将被平移相应的距离。如果为空，表示定义的是一维纹理的坐标",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glTexEnv",
+      "commandIndex": 64,
+      "displayName": "设置纹理映射方式",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "处理方式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t8704、#纹理映射模式；映射值可以为以下常量：\r\n\t\t8448、#调节处理；调节当前亮度和颜色 \r\n\t\t8849、#粘贴处理；不受颜色和亮度影响 \r\n\t\t3042、#混合测试；与原来色颜色进行混合测试。\r\n\t8705、#纹理映射颜色；映射值为范围在[0，1]内的四维数组，多余部分无效",
+          "optional": false
+        },
+        {
+          "name": "映射值",
+          "type": "小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glGenTextures",
+      "commandIndex": 65,
+      "displayName": "生成纹理号",
+      "summary": "",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "纹理数",
+          "type": "整数型",
+          "description": "需要生成纹理号",
+          "optional": false
+        },
+        {
+          "name": "存放纹理号的变量",
+          "type": "整数型",
+          "description": "用来存放纹理号的变量，如果提供的变量为数组，那么纹理号将被依次存放在数组中。超出数组成员数的部分将无法生成。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glTexGen",
+      "commandIndex": 66,
+      "displayName": "生成纹理坐标",
+      "summary": "需要生成纹理号",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "坐标量",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t8192、#S分量； \r\n\t8193、#T分量；\r\n",
+          "optional": false
+        },
+        {
+          "name": "映射值",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t9472、#纹理生成模式，坐标值可以为以下常量：\r\n\t\t9216、#观测线性插值； \r\n\t\t9217、#模型线性插值； \r\n\t\t9218、#纹理贴图形状；\r\n\t9473、#模型平面，四维数组，为生成纹理坐标的方程指定四个相应的参数，多余部分无效；\r\n\t9474、#观测平面，四维数组，为生成纹理坐标的方程指定四个相应的参数，多余部分无效；",
+          "optional": false
+        },
+        {
+          "name": "坐标值",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.auxDIBImageLoad",
+      "commandIndex": 67,
+      "displayName": "载入位图数据",
+      "summary": "成功载入返回真，失败返回假",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "位图文件名",
+          "type": "文本型",
+          "description": "允许使用1位、4位、8位、16位、24位、32位的翻转行序或非翻转行序的非压缩BMP位图文件格式",
+          "optional": false
+        },
+        {
+          "name": "背景色",
+          "type": "整数型",
+          "description": "位图中指定为背景色的区域，其颜色值的通道部分将被定义为0。如果为空，将被定义为1。可以通过使用“通道混合测试”进行处理。\r\n\t如果希望将背景色部分显示为透明，可以执行：\r\n\t  启用功能 (#通道测试)\r\n\t  通道混合测试 (#大于, 0)\r\n\t  设置纹理映射方式 (#纹理映射模式, #调节处理)",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glNewList",
+      "commandIndex": 68,
+      "displayName": "开始创建列表",
+      "summary": "",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "列表号",
+          "type": "整数型",
+          "description": "可以直接指定列表号或者使用由“生成列表号”取得的返回值，必须是大于0的整数。",
+          "optional": false
+        },
+        {
+          "name": "列表模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t4864、#编译列表； \r\n\t4865、#编译并且执行列表",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEndList",
+      "commandIndex": 69,
+      "displayName": "停止创建列表",
+      "summary": "与“开始创建列表”搭配使用。",
+      "category": "显示列表",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glGenLists",
+      "commandIndex": 70,
+      "displayName": "生成列表号",
+      "summary": "按次序自动生成一串连续的空列表号。返回其中的第一个列表号。失败返回-1",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "列表长度",
+          "type": "整数型",
+          "description": "必须是大于0的整数",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glCallList",
+      "commandIndex": 71,
+      "displayName": "调用列表",
+      "summary": "调用已经创建的列表。可以重复调用。成功返回真，失败返回假",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "列表号",
+          "type": "整数型",
+          "description": "可以直接指定列表号或者使用由“生成列表号”取得的返回值，必须是大于0的整数。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glIsList",
+      "commandIndex": 72,
+      "displayName": "是否存在列表",
+      "summary": "如果该列表号存在已经编译的列表就返回真，否则返回假。",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "列表号",
+          "type": "整数型",
+          "description": "可以直接指定列表号或者使用由“生成列表号”取得的返回值，必须是大于0的整数。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glDeleteLists",
+      "commandIndex": 73,
+      "displayName": "删除列表列",
+      "summary": "删除一列连续的列表。成功返回真，失败返回假",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "起始列表号",
+          "type": "整数型",
+          "description": "必须是大于0的整数",
+          "optional": false
+        },
+        {
+          "name": "列表数",
+          "type": "整数型",
+          "description": "必须是大于0的整数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glListBase",
+      "commandIndex": 74,
+      "displayName": "设置偏移列表数",
+      "summary": "为“调用多显示列表”设定一个起始列表号。成功返回真，失败返回假",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "偏移列表数",
+          "type": "整数型",
+          "description": "必须是大于0的整数",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glCallLists",
+      "commandIndex": 75,
+      "displayName": "调用多显示列表",
+      "summary": "等效为多次使用“调用列表”的结果。",
+      "category": "显示列表",
+      "params": [
+        {
+          "name": "列表号数组",
+          "type": "整数型",
+          "description": "保存一系列即将被依次调用的列表号的一维数组。如果列表号不存在，将看不到效果。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glRasterPos",
+      "commandIndex": 76,
+      "displayName": "设置光栅位置",
+      "summary": "设置下一次对光栅操作的坐标位置，会受到坐标变换的影响。如果要改变像素的颜色必须在本命令之前使用。",
+      "category": "光栅操作",
+      "params": [
+        {
+          "name": "横向位置",
+          "type": "双精度小数型",
+          "description": "光栅原点到当前矩阵的坐标系原点的横向距离，单位与坐标系相同。正数时光栅原点在坐标原点右边，反之在左边，0表示相同。",
+          "optional": false
+        },
+        {
+          "name": "竖向位置",
+          "type": "双精度小数型",
+          "description": "光栅原点到当前矩阵的坐标系原点的竖向距离，单位与坐标系相同。正数时光栅原点在坐标原点上边，反之在下边，0表示相同。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glBitmap",
+      "commandIndex": 77,
+      "displayName": "画出位图",
+      "summary": "必须先使用“设置像素存储字节数”。坐标的原点只与“设置光栅位置”有关与坐标变换命令无关。",
+      "category": "光栅操作",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "“位图数据”中将要显示的宽度，必须大于0。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "“位图数据”中将要显示的高度，必须大于0。",
+          "optional": false
+        },
+        {
+          "name": "原点横坐标",
+          "type": "小数型",
+          "description": "坐标原点与位图左下角的横向素数距离，正数时在原点左边，反之在右边。",
+          "optional": false
+        },
+        {
+          "name": "原点竖坐标",
+          "type": "小数型",
+          "description": "坐标原点与位图左下角的竖向素数距离，正数时在原点下边，反之在上边。",
+          "optional": false
+        },
+        {
+          "name": "横向平移",
+          "type": "小数型",
+          "description": "本次画出结束后，坐标原点向右移动的像素距离，负数为反方向。只会影响下一次“画出位图”时的画出位置，与本次画出无关。",
+          "optional": false
+        },
+        {
+          "name": "纵向平移",
+          "type": "小数型",
+          "description": "本次画出结束后，坐标原点向上移动的像素距离，负数为反方向。只会影响下一次“画出位图”时的画出位置，与本次画出无关。",
+          "optional": false
+        },
+        {
+          "name": "位图数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glCopyPixels",
+      "commandIndex": 78,
+      "displayName": "复制像素",
+      "summary": "复制一个矩形范围内的内容到现在的光栅位置处。成功返回真，失败返回假",
+      "category": "光栅操作",
+      "params": [
+        {
+          "name": "左下角横向位置",
+          "type": "整数型",
+          "description": "矩形的左下角距离坐标原点的横向素数个数。",
+          "optional": false
+        },
+        {
+          "name": "左下角纵向位置",
+          "type": "整数型",
+          "description": "矩形的左下角距离坐标原点的纵向素数个数。",
+          "optional": false
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "以素数为单位，必须大于0。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "以素数为单位，必须大于0。",
+          "optional": false
+        },
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t6144、#颜色类型； \r\n\t6145、#深度类型； \r\n\t6146、#模板类型",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glPixelStore",
+      "commandIndex": 79,
+      "displayName": "设置像素存储字节数",
+      "summary": "设置位图像素数据在计算机内存中存储的方式",
+      "category": "光栅操作",
+      "params": [
+        {
+          "name": "存储的字节数",
+          "type": "整数型",
+          "description": "只能是1、2、4或8，其他数值无效。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPixelZoom",
+      "commandIndex": 80,
+      "displayName": "像素缩放",
+      "summary": "设置接下来的像素操作的缩放比例。成功返回真，失败返回假",
+      "category": "光栅操作",
+      "params": [
+        {
+          "name": "横向位置缩放",
+          "type": "小数型",
+          "description": "大于1表示放大，小于1表示缩小，1表示不进行缩放，必须大于0",
+          "optional": false
+        },
+        {
+          "name": "竖向位置缩放",
+          "type": "小数型",
+          "description": "大于1表示放大，小于1表示缩小，1表示不进行缩放，必须大于0",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.IsDBCSLeadByte",
+      "commandIndex": 81,
+      "displayName": "是否为双字节字符",
+      "summary": "如果为双字节返回真，否则返回假。如果指定位置超出文本长度，返回0。",
+      "category": "文字轮廓",
+      "params": [
+        {
+          "name": "欲检查文本",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲检查的字符位置",
+          "type": "整数型",
+          "description": "0为首位置，1为第2个位置，如此类推，必须是大于0。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.wglUseFontOutlinesW",
+      "commandIndex": 82,
+      "displayName": "创建文字轮廓",
+      "summary": "创建三维的文字外形轮廓。如果成功返回真，否则返回假。",
+      "category": "文字轮廓",
+      "params": [
+        {
+          "name": "设备句柄",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "欲使用其外形的首个字符的代码",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "字符数",
+          "type": "整数型",
+          "description": "必须是大于0。如果为1就显示首个字符，2就显示首个字符后面的一个字符。中文为双字节一个字符，不能大于1",
+          "optional": false
+        },
+        {
+          "name": "基列表号",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "轮廓偏移量",
+          "type": "小数型",
+          "description": "数值越小越逼真，0的时候最好。",
+          "optional": false
+        },
+        {
+          "name": "拉伸厚度",
+          "type": "小数型",
+          "description": "沿着Z轴方向拉伸的距离。",
+          "optional": false
+        },
+        {
+          "name": "实心",
+          "type": "逻辑型",
+          "description": "真表示使用实心字体，否则生成空心轮廓。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glutSolidSphere",
+      "commandIndex": 83,
+      "displayName": "创建实心球",
+      "summary": "创建一个圆心在坐标原点的实心球。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireSphere",
+      "commandIndex": 84,
+      "displayName": "创建空心球",
+      "summary": "创建一个圆心在坐标原点的空心球。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidCube",
+      "commandIndex": 85,
+      "displayName": "创建实心正方体",
+      "summary": "创建一个中心在坐标原点的实心正方体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "棱长",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireCube",
+      "commandIndex": 86,
+      "displayName": "创建空心正方体",
+      "summary": "创建一个中心在坐标原点的空心正方体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "棱长",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidCone",
+      "commandIndex": 87,
+      "displayName": "创建实心圆锥体",
+      "summary": "创建一个中心在坐标原点的实心圆锥体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "底面半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "圆锥体高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireCone",
+      "commandIndex": 88,
+      "displayName": "创建空心圆锥体",
+      "summary": "创建一个中心在坐标原点的空心圆锥体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "底面半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "圆锥体高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidTorus",
+      "commandIndex": 89,
+      "displayName": "创建实心圆环",
+      "summary": "创建一个中心在坐标原点的实心圆环。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "内圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。如果内圆半径大于外圆半径,就交换内圆半径和外圆半径的值。如果内圆半径和外圆半径的值相等，外圆半径自动加1。",
+          "optional": false
+        },
+        {
+          "name": "外圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。如果内圆半径大于外圆半径,就交换内圆半径和外圆半径的值。如果内圆半径和外圆半径的值相等，外圆半径自动加1。",
+          "optional": false
+        },
+        {
+          "name": "边数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果小于3，将由3来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "环数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果小于3，将由3来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireTorus",
+      "commandIndex": 90,
+      "displayName": "创建空心圆环",
+      "summary": "创建一个中心在坐标原点的空心圆环。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "内圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。如果内圆半径大于外圆半径,就交换内圆半径和外圆半径的值。如果内圆半径和外圆半径的值相等，外圆半径自动加1。",
+          "optional": false
+        },
+        {
+          "name": "外圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。如果内圆半径大于外圆半径,就交换内圆半径和外圆半径的值。如果内圆半径和外圆半径的值相等，外圆半径自动加1。",
+          "optional": false
+        },
+        {
+          "name": "边数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果小于3，将由3来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "环数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果小于3，将由3来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidDodecahedron",
+      "commandIndex": 91,
+      "displayName": "创建实心十二面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为三分之二根号三的实心十二面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireDodecahedron",
+      "commandIndex": 92,
+      "displayName": "创建空心十二面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为三分之二根号三的空心十二面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidOctahedron",
+      "commandIndex": 93,
+      "displayName": "创建实心八面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为一的实心八面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireOctahedron",
+      "commandIndex": 94,
+      "displayName": "创建空心八面体",
+      "summary": "创建一个中心在坐标原点的外切球半径为一的空心八面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidTetrahedron",
+      "commandIndex": 95,
+      "displayName": "创建实心四面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为根号三的实心四面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireTetrahedron",
+      "commandIndex": 96,
+      "displayName": "创建空心四面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为根号三的空心四面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidIcosahedron",
+      "commandIndex": 97,
+      "displayName": "创建实心二十面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为一的实心二十面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWireIcosahedron",
+      "commandIndex": 98,
+      "displayName": "创建空心二十面体",
+      "summary": "创建一个中心在坐标原点的外接球半径为一的空心二十面体。",
+      "category": "特殊模型",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutSolidcylinder",
+      "commandIndex": 99,
+      "displayName": "创建实心圆柱体",
+      "summary": "创建一个中心在坐标原点的实心圆柱体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWirecylinder",
+      "commandIndex": 100,
+      "displayName": "创建空心圆柱体",
+      "summary": "创建一个中心在坐标原点的空心圆柱体。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glGetError",
+      "commandIndex": 101,
+      "displayName": "取错误信息文本",
+      "summary": "如果执行某OPenGL命令失败，在其后执行本命令可以取回错误信息文本。\t\t如果该OPenGL命令执行成功，执行本命令将返回空文本。\r\n\t\t如果参数值超出整数的范围，返回“无效整数”\r\n\t\t如果参数值超出可选的范围，返回“无效数值”\r\n\t\t如果OPenGL命令出现在错误的位置，返回“无效操作”\r\n\t\t如果在堆栈已满时继续入栈，返回“堆栈溢出”\r\n\t\t如果在堆栈已空时继续出栈，返回“堆栈下溢”",
+      "category": "其他",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "opengl.gluLookAt",
+      "commandIndex": 102,
+      "displayName": "设置观察坐标",
+      "summary": "新的视图空间以坐标中心位置为坐标原点，坐标中心位置到眼睛的矢量为纵向坐标轴的正方向，以正上方矢量为竖向坐标轴的正方向。",
+      "category": "坐标变换",
+      "params": [
+        {
+          "name": "眼睛横坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "眼睛竖坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "眼睛纵坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "中心横坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "中心竖坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "中心纵坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "正上方横坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "正上方竖坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "正上方纵坐标",
+          "type": "双精度小数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLoad3DS",
+      "commandIndex": 103,
+      "displayName": "载入3DS文件",
+      "summary": "载入以3DS为后缀的三维模型文件，并编译为一个显示列表。如果3DS文件中包含有纹理图片，那么只有BMP位图格式的纹理才可以被使用。否则无法显示纹理。使用“调用列表”命令可以显示模型。成功返回真，失败返回假。",
+      "category": "其他",
+      "params": [
+        {
+          "name": "3DS文件名",
+          "type": "文本型",
+          "description": "需要载入的3DS文件名称。",
+          "optional": false
+        },
+        {
+          "name": "列表号",
+          "type": "整数型",
+          "description": "可以直接指定列表号或者使用由“生成列表号”取得的返回值，必须是大于0的整数。",
+          "optional": false
+        },
+        {
+          "name": "存放被取回纹理号的数组变量",
+          "type": "整数型",
+          "description": "在命令执行完毕后，本变量数组内被顺序填入在载入3DS文件时候创建的纹理号。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为一维数组。",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glutSolidtaper",
+      "commandIndex": 104,
+      "displayName": "创建实心圆台",
+      "summary": "创建一个中心在坐标原点的实心圆台。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "下底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果上下底圆半径都等于0，就无法显示。",
+          "optional": false
+        },
+        {
+          "name": "上底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果上下底圆半径都等于0，就无法显示。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，表示压成平面。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glutWiretaper",
+      "commandIndex": 105,
+      "displayName": "创建空心圆台",
+      "summary": "创建一个中心在坐标原点的空心圆台。",
+      "category": "特殊模型",
+      "params": [
+        {
+          "name": "下底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果上下底圆半径都等于0，就无法显示。",
+          "optional": false
+        },
+        {
+          "name": "上底圆半径",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果上下底圆半径都等于0，就无法显示。",
+          "optional": false
+        },
+        {
+          "name": "高度",
+          "type": "双精度小数型",
+          "description": "负数自动被转化为正数，如果等于0，表示压成平面。",
+          "optional": false
+        },
+        {
+          "name": "经线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "纬线条数",
+          "type": "整数型",
+          "description": "负数自动被转化为正数，如果等于0，将由1来取代。数值越大越逼真，占用的系统资源也越大。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLineWidth",
+      "commandIndex": 106,
+      "displayName": "设置线宽",
+      "summary": "为所画的线段设置线条宽度。如果操作系统支持指定的宽度大小，返回真，否则返回假。通过启用和停用“光滑线”功能，来控制线段的放样效果。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "宽度",
+          "type": "小数型",
+          "description": "以像素为单位的正数，负数自动取正，零还原为1。默认为1个像素大小。目前WINDOWS支持的宽度大小在0.5和10.0之间，间隔为0.125，最后使用的实际宽度为最接近这个值的宽度大小。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glPointSize",
+      "commandIndex": 107,
+      "displayName": "设置点大小",
+      "summary": "为所画的点设置点的大小。通过启用和停用“光滑点”功能，来控制点的放样效果。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "大小",
+          "type": "小数型",
+          "description": "以像素为单位的正数，负数自动取正，零还原为1。默认为1个像素大小。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMap1",
+      "commandIndex": 108,
+      "displayName": "设置曲线控制点",
+      "summary": "为Bezier曲线定义控制点。定义了控制点后，才可以画曲线。成功返回有效的控制点数，失败返回0。始终保持这样的曲线，直到再次使用本命令改变控制点。\r\n\t本命令使用参数方程来定义曲线上的每个顶点。\r\n\t\tX = f （U ）\r\n\t\tY = f （U ）\r\n\t\tZ = f （U ）\r\n\t其中X、Y、Z分别代表曲线上的点的横向位置、竖向位置和纵向位置，U代表参数方程f（）的参数\r\n当参数 U 发生变化的时候，X、Y、Z也相应的改变。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U参数上限",
+          "type": "双精度小数型",
+          "description": "U参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "U参数下限",
+          "type": "双精度小数型",
+          "description": "U参数的终止值。",
+          "optional": false
+        },
+        {
+          "name": "控制点",
+          "type": "双精度小数型",
+          "description": "用来描述控制点的数组，按照U1（X、Y、Z），U2（X、Y、Z），U3（X、Y、Z）...的顺序排列。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glEvalCoord1",
+      "commandIndex": 109,
+      "displayName": "设置曲线点",
+      "summary": "插入到“开始画”和“停止画”中来设置曲线上的点。先使用“设置曲线控制点”命令生成曲线，然后指定U参数的值，计算出曲线上点的坐标。必须启用“#曲线坐标”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U参数",
+          "type": "双精度小数型",
+          "description": "参数值应该介于“设置曲线控制点”命令中的“U参数上限”和“U参数下限”之间。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMapGrid1",
+      "commandIndex": 110,
+      "displayName": "设置曲线等分点",
+      "summary": "先使用“设置曲线控制点”命令生成曲线，然后设置曲线的等分点数，让曲线光滑的过度。\r\n\t最终得到的每两个相邻U参数的间隔为：（U向等分下限 - U向等分上限）/ U向等分数。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U向等分数",
+          "type": "整数型",
+          "description": "等分数目越多，曲线越光滑，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "U向等分上限",
+          "type": "双精度小数型",
+          "description": "U参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "U向等分下限",
+          "type": "双精度小数型",
+          "description": "U参数的终止值。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEvalMesh1",
+      "commandIndex": 111,
+      "displayName": "画曲线",
+      "summary": "先使用“设置曲线控制点”命令生成曲线，然后才能画出曲线。显示范围在“曲线起点”和“曲线终点”之间。必须启用“#曲线坐标”才有效，不使用的时候需要关闭。如果需要使用法向量，必须启用“#自动法向量”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "画出模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t6912、#点，将画出的多边形显示为点；\r\n\t6913、#线，将画出的多边形显示为线段；\r\n",
+          "optional": false
+        },
+        {
+          "name": "曲线起点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲线等分点”命令中的“U向等分数”之间。",
+          "optional": false
+        },
+        {
+          "name": "曲线终点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲线等分点”命令中的“U向等分数”之间。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMap2",
+      "commandIndex": 112,
+      "displayName": "设置曲面控制点",
+      "summary": "为Bezier曲面定义控制点。定义了控制点后，才可以画曲面。成功返回有效的控制点数，失败返回0。必须启用“#曲面坐标”才有效，不使用的时候需要关闭。始终保持这样的曲面，直到再次使用本命令改变控制点。\r\n\t本命令使用参数方程来定义曲线上的每个顶点。\r\n\t\tX = f （U ，V）\r\n\t\tY = f （U ，V）\r\n\t\tZ = f （U ，V）\r\n\t其中X、Y、Z分别代表曲线上的点的横向位置、竖向位置和纵向位置，U、V代表参数方程f（）的参数\r\n当参数 U 、V发生变化的时候，X、Y、Z也相应的改变。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U参数上限",
+          "type": "双精度小数型",
+          "description": "U参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "U参数下限",
+          "type": "双精度小数型",
+          "description": "U参数的终止值。",
+          "optional": false
+        },
+        {
+          "name": "U向控制点数",
+          "type": "整数型",
+          "description": "U向控制点的数目,必须为非零整数。负数自动取正。",
+          "optional": false
+        },
+        {
+          "name": "V参数上限",
+          "type": "双精度小数型",
+          "description": "V参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "V参数下限",
+          "type": "双精度小数型",
+          "description": "V参数的终止值。",
+          "optional": false
+        },
+        {
+          "name": "控制点",
+          "type": "双精度小数型",
+          "description": "用来描述控制点的数组，按照U1V1（X、Y、Z），U2V1（X、Y、Z）...，U1V2（X、Y、Z），U2V2（X、Y、Z）...的顺序排列。",
+          "optional": false,
+          "isArray": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glEvalCoord2",
+      "commandIndex": 113,
+      "displayName": "设置曲面点",
+      "summary": "插入到“开始画”和“停止画”中来设置曲线上的点。先使用“设置曲面控制点”命令生成曲线，然后指定U参数的值，计算出曲线上点的坐标。必须启用“#曲面坐标”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U参数",
+          "type": "双精度小数型",
+          "description": "参数值应该介于“设置曲面控制点”命令中的“U参数上限”和“U参数下限”之间。",
+          "optional": false
+        },
+        {
+          "name": "V参数",
+          "type": "双精度小数型",
+          "description": "参数值应该介于“设置曲面控制点”命令中的“V参数上限”和“V参数下限”之间。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glMapGrid2",
+      "commandIndex": 114,
+      "displayName": "设置曲面等分网格",
+      "summary": "先使用“设置曲面控制点”命令生成曲面，然后设置曲面的等分网格，让曲面光滑的过度。\r\n\t最终得到的每两个相邻U参数的间隔为：（U向等分下限 - U向等分上限）/ U向等分数。\r\n\t最终得到的每两个相邻V参数的间隔为：（V向等分下限 - V向等分上限）/ V向等分数。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "U向等分数",
+          "type": "整数型",
+          "description": "等分数目越多，曲线越光滑，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "U向等分上限",
+          "type": "双精度小数型",
+          "description": "U参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "U向等分下限",
+          "type": "双精度小数型",
+          "description": "U参数的终止值。",
+          "optional": false
+        },
+        {
+          "name": "V向等分数",
+          "type": "整数型",
+          "description": "等分数目越多，曲线越光滑，占用的系统资源也越大。",
+          "optional": false
+        },
+        {
+          "name": "V向等分上限",
+          "type": "双精度小数型",
+          "description": "V参数的起始值。",
+          "optional": false
+        },
+        {
+          "name": "V向等分下限",
+          "type": "双精度小数型",
+          "description": "V参数的终止值。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glEvalMesh2",
+      "commandIndex": 115,
+      "displayName": "画曲面",
+      "summary": "先使用“设置曲面控制点”命令生成曲面，然后才能画出曲面。U向显示范围在“曲面U向起点”和“曲面U向起点”之间。V向显示范围在“曲面V向起点”和“曲面V向起点”之间。必须启用“#曲面坐标”才有效，不使用的时候需要关闭。如果需要使用法向量，必须启用“#自动法向量”才有效，不使用的时候需要关闭。",
+      "category": "建模操作",
+      "params": [
+        {
+          "name": "画出模式",
+          "type": "整数型",
+          "description": "参数值可以为以下常量：\r\n\t6912、#点，将画出的多边形显示为点；\r\n\t6913、#线，将画出的多边形显示为线段；\r\n\t6914、#面，将画出的多边形显示为填充颜色的多边形",
+          "optional": false
+        },
+        {
+          "name": "曲面U向起点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲面等分网格”命令中的“U向等分数”之间。",
+          "optional": false
+        },
+        {
+          "name": "曲面U向终点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲面等分网格”命令中的“U向等分数”之间。",
+          "optional": false
+        },
+        {
+          "name": "曲面V向起点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲面等分网格”命令中的“V向等分数”之间。",
+          "optional": false
+        },
+        {
+          "name": "曲面V向终点",
+          "type": "整数型",
+          "description": "参数值应该介于 0 和“设置曲面等分网格”命令中的“V向等分数”之间。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glIsTexture",
+      "commandIndex": 116,
+      "displayName": "是否存在纹理号",
+      "summary": "如果该纹理号已经存在就返回真，否则返回假。",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "纹理",
+          "type": "整数型",
+          "description": "需要进行判断的纹理号。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glDeleteTextures",
+      "commandIndex": 117,
+      "displayName": "删除纹理号",
+      "summary": "删除已经创建的纹理号，与纹理号相应的纹理将无法使用。返回实际删除的纹理号的数量",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "需要删除的纹理号数量",
+          "type": "整数型",
+          "description": "默认删除纹理数组中所有的纹理号，否则删除数组中指定的前几项。",
+          "optional": true
+        },
+        {
+          "name": "纹理号数组",
+          "type": "整数型",
+          "description": "保存了纹理号的数组。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glInitNames",
+      "commandIndex": 118,
+      "displayName": "清空名字栈",
+      "summary": "清空名字栈中的所有名字。返回最大名字栈长度。必须在选择模式下使用。否则无效。",
+      "category": "交互操作",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.glPushName",
+      "commandIndex": 119,
+      "displayName": "名字入栈",
+      "summary": "设置接下来的图元的名称。并把指定名称压入栈顶,不能超出最大名字栈长度。每个图元的名字与当时出现在名字栈中所有的名字有关。因此一个图元可以拥有多个名字。连续重复使用本命令即可达到命名多级名字的效果。必须在选择模式下使用。否则无效。",
+      "category": "交互操作",
+      "params": [
+        {
+          "name": "名字",
+          "type": "整数型",
+          "description": "压入栈顶的名字。",
+          "optional": false
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glPopName",
+      "commandIndex": 120,
+      "displayName": "名字出栈",
+      "summary": "停止使用当前的名称。并把栈顶名称退出栈顶名称，不能在名字栈为空的时候出栈。必须在选择模式下使用。否则无效。",
+      "category": "交互操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "opengl.glLoadName",
+      "commandIndex": 121,
+      "displayName": "置栈顶名字",
+      "summary": "设置接下来的图元的名称。如果名字栈为空，将返回假。必须在选择模式下使用。否则无效。",
+      "category": "交互操作",
+      "params": [
+        {
+          "name": "名字",
+          "type": "整数型",
+          "description": "栈顶的名字。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glSelect",
+      "commandIndex": 122,
+      "displayName": "进入选择模式",
+      "summary": "进入选择模式后画出的任何图元都不会显示出来。只有在选择模式下对模型进行命名的操作才有效。成功后将所有在选择区域中包含的命中记录存放在数组参数中。并且返回命中记录的个数。否则清空数组，并且返回0。\r\n\t选择缓存内容的排列规则：\r\n\t\t1.命中级别： 如果为顶级记录，值为1，二级为2，依次类推。\r\n\t\t2.最近距离：只表示在屏幕内的深度，并不对应Z坐标，数值为VC中的 unsigned int 数据类型，需要转换到0~4294967295范围的值。不同的投影方式，会有不同的结果。\r\n\t\t3.最远距离：同上。\r\n\t\t4.名字列表：成员1表示顶级名字，成员2表示二级名字，依次类推，最后一个成员表示命中名字。\r\n\t\t5.如果存在其他命中记录就重复1-4步。",
+      "category": "交互操作",
+      "params": [
+        {
+          "name": "屏幕横向位置",
+          "type": "整数型",
+          "description": "在当前OPenGL所显示的窗口组件中的横向位置",
+          "optional": false
+        },
+        {
+          "name": "屏幕纵向位置",
+          "type": "整数型",
+          "description": "在当前OPenGL所显示的窗口组件中的纵向位置",
+          "optional": false
+        },
+        {
+          "name": "选择区域宽度",
+          "type": "整数型",
+          "description": "需要进行选择的区域的宽度，宽度越大搜索范围越大，计算量也越大。",
+          "optional": false
+        },
+        {
+          "name": "选择区域高度",
+          "type": "整数型",
+          "description": "需要进行选择的区域的高度，高度越大搜索范围越大，计算量也越大。",
+          "optional": false
+        },
+        {
+          "name": "命名图元子程序",
+          "type": "子程序指针",
+          "description": "子程序没有使用参数和返回值。只有在这个子程序中使用与名字栈有关的命令才有效。",
+          "optional": false
+        },
+        {
+          "name": "存放选择选择缓存的数组",
+          "type": "整数型",
+          "description": "原来的数据将被清除。并重新定义为一维数组。",
+          "optional": false,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "opengl.gluProject",
+      "commandIndex": 123,
+      "displayName": "到屏幕坐标",
+      "summary": "将OPenGL的空间坐标转换到组件的屏幕坐标。成功返回真，否则返回假。",
+      "category": "交互操作",
+      "params": [
+        {
+          "name": "空间坐标横向位置",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的横向位置",
+          "optional": false
+        },
+        {
+          "name": "空间坐标竖向位置",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的竖向位置",
+          "optional": false
+        },
+        {
+          "name": "空间坐标纵向位置",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的纵向位置",
+          "optional": false
+        },
+        {
+          "name": "存放屏幕坐标横向位置的变量",
+          "type": "双精度小数型",
+          "description": "窗口组件中的横向位置",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "存放屏幕坐标纵向位置的变量",
+          "type": "双精度小数型",
+          "description": "窗口组件中的纵向位置",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "存放屏幕深度的变量",
+          "type": "双精度小数型",
+          "description": "0表示与投影坐标系中的最近的平面,1表示最远的平面。",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.gluUnProject",
+      "commandIndex": 124,
+      "displayName": "到空间坐标",
+      "summary": "将组件的屏幕坐标转换到OPenGL的空间坐标。成功返回真，否则返回假。",
+      "category": "交互操作",
+      "params": [
+        {
+          "name": "屏幕坐标横向位置",
+          "type": "双精度小数型",
+          "description": "窗口组件中的横向位置",
+          "optional": false
+        },
+        {
+          "name": "屏幕坐标纵向位置",
+          "type": "双精度小数型",
+          "description": "窗口组件中的纵向位置",
+          "optional": false
+        },
+        {
+          "name": "屏幕深度",
+          "type": "双精度小数型",
+          "description": "0表示与投影坐标系中的最近的平面,1表示最远的平面。",
+          "optional": false
+        },
+        {
+          "name": "存放空间坐标横向位置的变量",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的横向位置",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "存放空间坐标竖向位置的变量",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的竖向位置",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "存放空间坐标纵向位置的变量",
+          "type": "双精度小数型",
+          "description": "OPenGL的空间坐标系中的纵向位置",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "opengl.glTGALoad",
+      "commandIndex": 125,
+      "displayName": "载入TGA图片",
+      "summary": "成功载入返回真，失败返回假",
+      "category": "纹理图片",
+      "params": [
+        {
+          "name": "位图文件名",
+          "type": "文本型",
+          "description": "允许使用24位、32位的压缩和非压缩的TGA文件格式",
+          "optional": false
+        },
+        {
+          "name": "背景色",
+          "type": "整数型",
+          "description": "位图中指定为背景色的区域，其颜色值的通道部分将被定义为0。如果为空，将被定义为1。可以通过使用“通道混合测试”进行处理。\r\n\t如果希望将背景色部分显示为透明，可以执行：\r\n\t  启用功能 (#通道测试)\r\n\t  通道混合测试 (#大于, 0)\r\n\t  设置纹理映射方式 (#纹理映射模式, #调节处理)",
+          "optional": true
+        },
+        {
+          "name": "宽度",
+          "type": "整数型",
+          "description": "保存图片的宽度的变量",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "高度",
+          "type": "整数型",
+          "description": "保存图片的高度的变量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

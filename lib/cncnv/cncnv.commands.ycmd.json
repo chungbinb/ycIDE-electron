@@ -1,0 +1,41 @@
+{
+  "contractVersion": "1.0",
+  "library": "cncnv",
+  "libraryDisplayName": "文字编码转换支持库",
+  "libraryVersion": "2.0.50",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "cncnv.CNCnv",
+      "commandIndex": 0,
+      "displayName": "内码转换",
+      "summary": "将指定汉字编码的文本转换为另外一种编码方式，其中的非汉字部分不受影响，返回转换结果文本",
+      "category": "内码转换",
+      "params": [
+        {
+          "name": "待转换文本",
+          "type": "文本型",
+          "description": "本参数用作提供需要转换的文本",
+          "optional": false
+        },
+        {
+          "name": "转换方式",
+          "type": "整数型",
+          "description": "可以为以下常量值之一： 1、#GBK到BIG5； 2、#BIG5到GBK； 3、#GBK繁体到简体； 4、#GBK简体到繁体； 5、#BIG5到GBK简体； 6、#GBK到SJIS； 7、#SJIS到GBK",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    }
+  ]
+}

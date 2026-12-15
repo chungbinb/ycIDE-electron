@@ -1,0 +1,78 @@
+// 兼容 3.1 的中文命令名，保留 3.2 的原始槽号。未接入者单独标为仅接口。
+export function configureEapi(files) {
+  const info = files['eapi.library.json']
+  const commands = files['eapi.commands.ycmd.json']
+  const types = { 矩形数据: 'Rect', 显示模式信息: 'Mode', 文件版本信息: 'Version', 打印信息: 'PrintInfo' }
+  for (const t of info.dataTypes) if (types[t.name]) t.nativeType = 'yceapi::' + types[t.name]
+  const old = { 打开屏幕: '打开监视器', 关闭屏幕: '关闭监视器', 是否联网: '是否与互联网连接', 格式化字符串: '格式化文本' }
+  const native = {
+    GetKeyboardLockState: 'keyLight({0|0})',
+    GetDrivesNum: 'driveCount({0|0})',
+    GetDrivesList: 'drives({0|0})',
+    GetCdrom: 'cdrom()',
+    IsDiskInside: 'hasDisc()',
+    GetFileVersionInfoW: 'fileVersion({0}, {1})',
+    GetCpuUsges: 'cpuUsage()',
+    GetMemoryInfo: 'memory({0|0})',
+    GetAudioCard: 'soundCard()',
+    OpenMonitor: 'monitor(true)',
+    CloseMonitor: 'monitor(false)',
+    GetFontList: 'fonts()',
+    AddFont: 'installFont({0})',
+    RemoveFont: 'uninstallFont({0})',
+    GetImageWidth: 'image({0}).width',
+    GetImageHeight: 'image({0}).height',
+    GetShortCutTarget: 'shortcut({0}, yceapi::out({1|nullptr}), yceapi::out({2|nullptr}), yceapi::out({3|nullptr}), yceapi::out({4|nullptr}), yceapi::out({5|nullptr}), yceapi::out({6|nullptr}), yceapi::out({7|nullptr}))',
+    RunEmailAddr: 'open({0}, true)',
+    IsConnectToInternet: 'online()',
+    IsLoginNet: 'network()',
+    OpenURL: 'open({0|nullptr}, false)',
+    SetDiaphaneity: 'transparency({0}, {1|255}, {2|-1}, {3|false})',
+    GetVideoList: 'modes()',
+    GetCurVideo: 'mode()',
+    ChangeUnit: 'convert({0}, {1|0}, {2|0})',
+    GetPointRGB: 'pixel({0}, {1}, {2})',
+    SetCapture: 'capture({0})',
+    ReleaseCapture: 'release()',
+    GetWindowTextW: 'windowText({0},false)',
+    GetClassNameW: 'windowText({0},true)',
+    GetHwndFromPoint: 'atCursor()',
+    sprintf: 'format({args})',
+    GetPrinterList: 'printers()',
+    GetDefaultPrinterW: 'defaultPrinter()',
+    SetDefaultPrinterW: 'setPrinter({0})',
+    OpenPrintSetDlg: 'printerDialog({0|0}, yceapi::out({1|nullptr}))',
+    GetMoniterDPI: 'dpi({0|0})',
+    HideCursor: 'showMouse(false)',
+    ShowCursor: 'showMouse(true)',
+    GetPictureFormat: 'image({0}).format',
+    MessageBeep: 'beep({0|0})',
+    RoundedWindow: 'rounded({0}, {1|12}, {2|12})',
+    SetForegroundWindow: 'onTop({0}, {1|false})',
+  }
+  const bindings = []
+  for (const c of commands.commands) {
+    const name = c.commandId.split('.')[1]
+    if (old[c.displayName]) c.aliases = [old[c.displayName]]
+    if (!native[name]) { c.interfaceOnly = true; continue }
+    if (['IsDiskInside', 'IsConnectToInternet', 'IsLoginNet'].includes(name)) c.returnType = '逻辑型'
+    if (name === 'IsConnectToInternet') c.summary = '读取 Windows 的互联网连接状态。'
+    if (name === 'GetMemoryInfo') c.params[0].optional = true
+    if (name === 'GetImageHeight') c.summary = '取得指定图片的高度。失败返回 0。'
+    if (name === 'sprintf') {
+      c.returnType = '文本型'
+      c.params[0] = { ...c.params[0], name: '格式', type: '文本型', description: '支持 %s、%c、%d、%f、%o、%x、%X、%% 及字段宽度、精度。' }
+      c.params[1] = { ...c.params[1], name: '参数', description: '按格式中出现的顺序提供数据。' }
+      c.summary = '按 3.1 版格式化文本语法返回 Unicode 文本。'
+    }
+    if (name === 'SetDiaphaneity') c.params[1].description = '0 表示透明，255 表示完全不透明。'
+    let call = 'yceapi::' + native[name]
+    if (c.returnType === '文本型') call = 'YC_TEXT(' + call + ')'
+    if (c.returnType === '文本型数组') call = 'yc_ary_from_text(' + call + ')'
+    for (const command of [c.displayName, ...(c.aliases || [])]) bindings.push({ command, nativeCall: call })
+  }
+  const n = commands.commands.filter(c => !c.interfaceOnly && !c.isHidden).length
+  files['plugin.json'].displayName = commands.libraryDisplayName += '（部分实现）'
+  files['plugin.json'].description = info.description = '已实现 ' + n + ' 个应用接口命令，其他命令标有【仅接口】。'
+  files['eapi.compile-protocol.json'] = { version: '1.0', commandBindings: bindings }
+}

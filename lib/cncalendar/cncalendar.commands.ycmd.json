@@ -1,0 +1,931 @@
+{
+  "contractVersion": "1.0",
+  "library": "cncalendar",
+  "libraryDisplayName": "农历日期支持库（仅接口）",
+  "libraryVersion": "2.0.1",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "cncalendar.FromLunarDate",
+      "commandIndex": 0,
+      "displayName": "农历转公历",
+      "summary": "将转换后的日期写入最后一个参数中。如果执行失败，返回“假”，此时转换结果无效。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否闰月",
+          "type": "逻辑型",
+          "description": "如果指定的月份并非闰月，此值将被忽略（一律视为假）。",
+          "optional": false
+        },
+        {
+          "name": "转换后公历日期",
+          "type": "日期时间型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.ToLunarDate",
+      "commandIndex": 1,
+      "displayName": "公历转农历",
+      "summary": "将转换后的日期写入最后四个参数中。如果执行失败，返回“假”，此时转换结果无效。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历日期",
+          "type": "日期时间型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "转换后农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "转换后农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "转换后农历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "转换后是否闰月",
+          "type": "逻辑型",
+          "description": "",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.GetLunarMonthDays",
+      "commandIndex": 2,
+      "displayName": "取农历月总天数",
+      "summary": "失败返回0。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否闰月",
+          "type": "逻辑型",
+          "description": "如果指定的月份并非闰月，此值将被忽略（一律视为假）。",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "cncalendar.GetLunarYearDays",
+      "commandIndex": 3,
+      "displayName": "取农历年总天数",
+      "summary": "失败返回0。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "cncalendar.GetLunarLeapMonth",
+      "commandIndex": 4,
+      "displayName": "取农历闰月",
+      "summary": "返回某年闰月月份，1到12，没有闰月则返回0。失败返回-1。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "cncalendar.GetLunarJieqi",
+      "commandIndex": 5,
+      "displayName": "取农历节气",
+      "summary": "返回指定农历日期的节气文本，如果该日期不是节气或执行失败，返回值为空白文本。本命令同时在最后一个参数中写入节气序号。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否闰月",
+          "type": "逻辑型",
+          "description": "如果指定的月份并非闰月，此值将被忽略（一律视为假）。",
+          "optional": false
+        },
+        {
+          "name": "节气序号",
+          "type": "整数型",
+          "description": "如果提供本参数，其中将存放取得的节气序号1-24，不是节气为0，失败为-1。序号1-24依次代表：立春,雨水,惊蛰,春分,清明,谷雨；立夏,小满,芒种,夏至,小暑,大暑；立秋,处暑,白露,秋分,寒露,霜降；立冬,小雪,大雪,冬至,小寒,大寒。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.GetYearShuxiang",
+      "commandIndex": 6,
+      "displayName": "取年属相",
+      "summary": "返回指定农历年份的属相文本，失败返回空文本。本命令同时在最后一个参数中写入属相序号。注意：本命令只取普通意义上的年属相（即该年立春之后的属相），若要严格区分立春前后，请使用另一命令“取属相”。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "属相序号",
+          "type": "整数型",
+          "description": "如果提供本参数，其中将存放取得的属相序号。序号1-12依次代表：鼠牛虎兔龙蛇马羊猴鸡狗猪。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.GetTianganDizhi",
+      "commandIndex": 7,
+      "displayName": "取天干地支",
+      "summary": "根据指定的天干和地支序号，返回相应的天干和地支文本。如果天干序号不合法，返回值中不包含天干文本；如果地支序号不合法，返回值中不包含地支文本。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "天干序号",
+          "type": "整数型",
+          "description": "序号1-10依次代表：甲乙丙丁戊己庚辛壬癸。本参数也可为0，表示不取天干文本。可以使用枚举类型“天干”中的常量如“#天干.甲”。",
+          "optional": false
+        },
+        {
+          "name": "地支序号",
+          "type": "整数型",
+          "description": "序号1-12依次代表：子丑寅卯辰巳午未申酉戌亥。本参数也可为0，表示不取地支文本。可以使用枚举类型“地支”中的常量如“#地支.子”。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.Get60Jiazi",
+      "commandIndex": 8,
+      "displayName": "取六十甲子",
+      "summary": "取六十甲子之一。如，参数为1返回“甲子”，参数为2返回“乙丑”，……，参数为60返回“癸亥”。参数小于1或大于60，将返回空文本。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "六十花甲序号",
+          "type": "整数型",
+          "description": "序号1-60依次代表：\r\n    甲子,乙丑,丙寅,丁卯,戊辰,己巳,庚戌,辛未,壬申,癸酉；\r\n    甲戌,乙亥,丙子,丁丑,戊寅,己卯,庚辰,辛巳,壬午,癸未；\r\n    甲申,乙酉,丙戌,丁亥,戊子,己丑,庚寅,辛卯,壬辰,癸巳；\r\n    甲午,乙未,丙申,丁酉,戊戌,己亥,庚子,辛丑,壬寅,癸卯；\r\n    甲辰,乙巳,丙午,丁未,戊申,己酉,庚戌,辛亥,壬子,癸丑；\r\n    甲寅,乙卯,丙辰,丁巳,戊午,己未,庚申,辛酉,壬戌,癸亥。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.Get4Zhu",
+      "commandIndex": 9,
+      "displayName": "取四柱",
+      "summary": "获取指定公历日期的年柱、月柱、日柱、时柱（各为用天干地支表示的文本），分别写入后面四个参数中。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历日期",
+          "type": "日期时间型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "年柱",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "月柱",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "日柱",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "时柱",
+          "type": "文本型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.Get4ZhuIndex",
+      "commandIndex": 10,
+      "displayName": "取四柱序号",
+      "summary": "获取指定公历日期的年柱、月柱、日柱、时柱之六十花甲序号（各为1到60之间的数值，可用“取六十甲子()”命令取得其对应的天干地支文本），分别写入后面四个参数中。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历日期",
+          "type": "日期时间型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "年柱序号",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "月柱序号",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "日柱序号",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "时柱序号",
+          "type": "整数型",
+          "description": "",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.Get60JiaziNayin",
+      "commandIndex": 11,
+      "displayName": "取六十甲子纳音",
+      "summary": "返回空文本（执行失败时）或以下文本之一：海中金，山头火，泉中水，沙中金，佛灯火，大溪水，炉中火，涧下水，屋上土，山下火，天河水，沙中土，大林木，城墙土，霹雳火，平地木，大驿土，天上火，路边土，白蜡金，松柏木，壁上土，钗钏金，石榴木，剑锋金，杨柳木，长流水，金泊金，桑松木，大海水。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "六十甲子文本",
+          "type": "文本型",
+          "description": "以天干地支表示的六十甲子文本，如“甲子”“乙丑”等。可为“取六十甲子()”的返回值。",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.FormatDate",
+      "commandIndex": 12,
+      "displayName": "格式化日期",
+      "summary": "返回格式化后的日期文本。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历日期",
+          "type": "日期时间型",
+          "description": "用于描述要显示的农历日期格式。",
+          "optional": false
+        },
+        {
+          "name": "格式化文本",
+          "type": "文本型",
+          "description": "其中可以包含以下格式化字符：%Y,%S,%M,%D,%y,%m,%d，其各自代表的意义如下：\r\n        %Y：以干支表示的农历年份，如“甲辰”；\r\n        %S：属相，如“龙”；\r\n        %M：农历月，如“正月”；\r\n        %D：农历日，如“初一”；\r\n        %y：阳历年份，如“2004”；\r\n        %m：阳历月份，如“10”；\r\n        %d：阳历日，如“1”；\r\n        如果本参数被省略或为空，则默认显示格式为“%Y年(%S)%M%D %y-%m-%d”。",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.GetJieqiDatetime",
+      "commandIndex": 13,
+      "displayName": "取交节气时刻",
+      "summary": "返回指定公历年份（1880-2079）中指定节气的交节日期和时间，精确到秒。由于推算的原因，难免有些误差，误差可能数秒或数分钟不等，极少数情况下误差数十分钟（应是推算算法的不同所致，很难说谁对谁错）。如果执行失败，返回100年1月1日0时0分0秒。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历年份",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "节气序号",
+          "type": "整数型",
+          "description": "序号1-24依次代表：立春,雨水,惊蛰,春分,清明,谷雨；立夏,小满,芒种,夏至,小暑,大暑；立秋,处暑,白露,秋分,寒露,霜降；立冬,小雪,大雪,冬至,小寒,大寒。可以使用枚举类型“节气”中的常量如“#节气.立春”。",
+          "optional": false
+        }
+      ],
+      "returnType": "日期时间型"
+    },
+    {
+      "commandId": "cncalendar.GetShuxiang",
+      "commandIndex": 14,
+      "displayName": "取属相",
+      "summary": "返回指定日期时间的属相文本，失败返回空文本。本命令同时在最后一个参数中写入属相序号。注意：在立春时刻（精确到秒）前后，返回值是不同的。",
+      "category": "农历日期处理",
+      "params": [
+        {
+          "name": "公历日期",
+          "type": "日期时间型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "属相序号",
+          "type": "整数型",
+          "description": "如果提供本参数，其中将存放取得的属相序号。序号1-12依次代表：鼠牛虎兔龙蛇马羊猴鸡狗猪。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "cncalendar.command_15",
+      "commandIndex": 15,
+      "displayName": "无法识别的名字_15",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_16",
+      "commandIndex": 16,
+      "displayName": "无法识别的名字_16",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_17",
+      "commandIndex": 17,
+      "displayName": "无法识别的名字_17",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_18",
+      "commandIndex": 18,
+      "displayName": "无法识别的名字_18",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_19",
+      "commandIndex": 19,
+      "displayName": "无法识别的名字_19",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_20",
+      "commandIndex": 20,
+      "displayName": "无法识别的名字_20",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_21",
+      "commandIndex": 21,
+      "displayName": "无法识别的名字_21",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_22",
+      "commandIndex": 22,
+      "displayName": "无法识别的名字_22",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_23",
+      "commandIndex": 23,
+      "displayName": "无法识别的名字_23",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_24",
+      "commandIndex": 24,
+      "displayName": "无法识别的名字_24",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_25",
+      "commandIndex": 25,
+      "displayName": "无法识别的名字_25",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_26",
+      "commandIndex": 26,
+      "displayName": "无法识别的名字_26",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_27",
+      "commandIndex": 27,
+      "displayName": "无法识别的名字_27",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_28",
+      "commandIndex": 28,
+      "displayName": "无法识别的名字_28",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_29",
+      "commandIndex": 29,
+      "displayName": "无法识别的名字_29",
+      "summary": "",
+      "category": "农历日期处理",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.SetLunarDate",
+      "commandIndex": 30,
+      "displayName": "置农历日期",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否闰月",
+          "type": "逻辑型",
+          "description": "如果本参数省略，默认为“假”。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.IncreaseDate",
+      "commandIndex": 31,
+      "displayName": "增减日期",
+      "summary": "在当前日期的基础上增减指定天数。",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "params": [
+        {
+          "name": "要增减的天数",
+          "type": "整数型",
+          "description": "大于零表示增加日期，小于零表示减小日期。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.OpenWindow",
+      "commandIndex": 32,
+      "displayName": "打开选择窗口",
+      "summary": "打开日期选择窗口",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.CloseWindow",
+      "commandIndex": 33,
+      "displayName": "关闭选择窗口",
+      "summary": "关闭日期选择窗口",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.SetDate",
+      "commandIndex": 34,
+      "displayName": "置公历日期",
+      "summary": "根据年月日参数，设置公历日期。提示：如果有“日期时间型”数据，可直接赋值给农历日期框的“公历日期”属性。",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "params": [
+        {
+          "name": "公历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "公历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "公历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.command_35",
+      "commandIndex": 35,
+      "displayName": "无法识别的名字_35",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_36",
+      "commandIndex": 36,
+      "displayName": "无法识别的名字_36",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_37",
+      "commandIndex": 37,
+      "displayName": "无法识别的名字_37",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_38",
+      "commandIndex": 38,
+      "displayName": "无法识别的名字_38",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_39",
+      "commandIndex": 39,
+      "displayName": "无法识别的名字_39",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_40",
+      "commandIndex": 40,
+      "displayName": "无法识别的名字_40",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_41",
+      "commandIndex": 41,
+      "displayName": "无法识别的名字_41",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_42",
+      "commandIndex": 42,
+      "displayName": "无法识别的名字_42",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_43",
+      "commandIndex": 43,
+      "displayName": "无法识别的名字_43",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_44",
+      "commandIndex": 44,
+      "displayName": "无法识别的名字_44",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_45",
+      "commandIndex": 45,
+      "displayName": "无法识别的名字_45",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_46",
+      "commandIndex": 46,
+      "displayName": "无法识别的名字_46",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_47",
+      "commandIndex": 47,
+      "displayName": "无法识别的名字_47",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_48",
+      "commandIndex": 48,
+      "displayName": "无法识别的名字_48",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.command_49",
+      "commandIndex": 49,
+      "displayName": "无法识别的名字_49",
+      "summary": "",
+      "category": "农历日期框",
+      "ownerTypeName": "农历日期框",
+      "isHidden": true,
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "cncalendar.SetLunarDate_50",
+      "commandIndex": 50,
+      "displayName": "置农历日期",
+      "summary": "",
+      "category": "农历月历",
+      "ownerTypeName": "农历月历",
+      "params": [
+        {
+          "name": "农历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "农历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "是否闰月",
+          "type": "逻辑型",
+          "description": "如果本参数省略，默认为“假”。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.SetDate_51",
+      "commandIndex": 51,
+      "displayName": "置公历日期",
+      "summary": "根据年月日参数，设置公历日期。提示：如果有“日期时间型”数据，可直接赋值给农历日期框的“公历日期”属性。",
+      "category": "农历月历",
+      "ownerTypeName": "农历月历",
+      "params": [
+        {
+          "name": "公历年",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "公历月",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "公历日",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "cncalendar.IncreaseDate_52",
+      "commandIndex": 52,
+      "displayName": "增减日期",
+      "summary": "在当前日期的基础上增减指定天数。",
+      "category": "农历月历",
+      "ownerTypeName": "农历月历",
+      "params": [
+        {
+          "name": "要增减的天数",
+          "type": "整数型",
+          "description": "大于零表示增加日期，小于零表示减小日期。",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

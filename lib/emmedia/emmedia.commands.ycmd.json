@@ -1,0 +1,1216 @@
+{
+  "contractVersion": "1.0",
+  "library": "emmedia",
+  "libraryDisplayName": "多媒体支持库（仅接口）",
+  "libraryVersion": "3.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "emmedia.Open",
+      "commandIndex": 0,
+      "displayName": "打开",
+      "summary": "同时打开系统的一个音量类型的音量控制和静音控制，返回值为下列之一：1、#全部打开成功；0、全部打开失败；-1、音量控制打开失败；-2、#静音打开失败",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "设备标识",
+          "type": "整数型",
+          "description": "该参数必须提供合法的设备标识，标识只能为本支持库的\"音量类型\"下的常量之一",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.IsOpen",
+      "commandIndex": 1,
+      "displayName": "是否打开",
+      "summary": "判断音量控制或静音控制是否打开，如打开返回真,否则返回假",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "0、#音量；1、#静音； 其他值、#全部",
+          "optional": true,
+          "defaultValue": "2"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Close",
+      "commandIndex": 2,
+      "displayName": "关闭",
+      "summary": "关闭音量控制或静音控制",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "类型",
+          "type": "整数型",
+          "description": "0、#音量；1、#静音； 其他值、#全部",
+          "optional": true,
+          "defaultValue": "2"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetMute",
+      "commandIndex": 3,
+      "displayName": "取静音",
+      "summary": "如果当前处于静音状态返回真，否则返回假",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetMute",
+      "commandIndex": 4,
+      "displayName": "置静音",
+      "summary": "设置是否静音。成功返回真，失败返回假",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "静音",
+          "type": "逻辑型",
+          "description": "该参数设定是否静音",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetVolumeMax",
+      "commandIndex": 5,
+      "displayName": "取最大音量",
+      "summary": "获取当前音量控制可能被调整到的最大值",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetVolumeMin",
+      "commandIndex": 6,
+      "displayName": "取最小音量",
+      "summary": "获取当前音量控制可能被调整到的最小值",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetVolume",
+      "commandIndex": 7,
+      "displayName": "取音量",
+      "summary": "获取左声道和右声道的音量，成功返回真，失败返回假",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "左声道音量",
+          "type": "整数型",
+          "description": "该参数接收左声道的音量",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "右声道音量",
+          "type": "整数型",
+          "description": "该参数接收右声道的音量",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetVolume",
+      "commandIndex": 8,
+      "displayName": "置音量",
+      "summary": "设置左声道和右声道的音量。成功返回真，失败返回假",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "左声道音量",
+          "type": "整数型",
+          "description": "要设置的左声道的音量",
+          "optional": false
+        },
+        {
+          "name": "右声道音量",
+          "type": "整数型",
+          "description": "要设置的右声道的音量",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetDeviceID",
+      "commandIndex": 9,
+      "displayName": "取设备号",
+      "summary": "获取音量控制或静音控制的标识号",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "设备标识",
+          "type": "整数型",
+          "description": "0表示音量，非0表示静音",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetDeviceName",
+      "commandIndex": 10,
+      "displayName": "取设备名",
+      "summary": "获取设备的名称",
+      "category": "系统音量",
+      "ownerTypeName": "系统音量",
+      "params": [
+        {
+          "name": "设备标识",
+          "type": "整数型",
+          "description": "0表示音量，非0表示静音",
+          "optional": true,
+          "defaultValue": "0"
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.Record",
+      "commandIndex": 11,
+      "displayName": "录制",
+      "summary": "开始录制。成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.IsRecording",
+      "commandIndex": 12,
+      "displayName": "是否在录制",
+      "summary": "判断是否正在录制。成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Pause",
+      "commandIndex": 13,
+      "displayName": "暂停",
+      "summary": "暂停录制。成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Continue",
+      "commandIndex": 14,
+      "displayName": "继续",
+      "summary": "恢复一个被暂停的录制。成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Stop",
+      "commandIndex": 15,
+      "displayName": "停止",
+      "summary": "停止录制。成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetWaveFormat",
+      "commandIndex": 16,
+      "displayName": "置格式",
+      "summary": "设置录音的格式，注意参数的正确性，成功返回真，失败返回假。注意：本方法必须在使用\"录音\"方法前使用",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [
+        {
+          "name": "线路数",
+          "type": "整数型",
+          "description": "本参数为录音的线路数，为以下常量值之一：1、#单声道；2、立体声双声道",
+          "optional": true,
+          "defaultValue": "1"
+        },
+        {
+          "name": "采样率",
+          "type": "整数型",
+          "description": "本参数为每秒采样率(hertz)，为以下常量值之一：8000、#8000HZ；11025、#11025HZ；22050、#22050HZ；44100、#44100HZ",
+          "optional": true,
+          "defaultValue": "8000"
+        },
+        {
+          "name": "采样大小",
+          "type": "整数型",
+          "description": "本参数为采样大小，以位为单位，为以下常量值之一：8、#8位；16、#16位",
+          "optional": true,
+          "defaultValue": "16"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetWaveFormat",
+      "commandIndex": 17,
+      "displayName": "取格式",
+      "summary": "获取录音格式",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [
+        {
+          "name": "线路数",
+          "type": "整数型",
+          "description": "本参数为录音的线路数，为以下常量值之一：1、#单声道；2、立体声双声道",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "采样率",
+          "type": "整数型",
+          "description": "本参数为每秒采样率(hertz)，为以下常量值之一：11025、#11025HZ；22050、#22050HZ；44100、#44100HZ",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "采样大小",
+          "type": "整数型",
+          "description": "本参数为采样大小，以位为单位，为以下常量值之一：8、#8位；16、#16位",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SaveFile",
+      "commandIndex": 18,
+      "displayName": "保存文件",
+      "summary": "以*.wav格式保存当前录制的声音到指定文件中，成功返回真，失败返回假",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [
+        {
+          "name": "保存文件名",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "覆盖已有文件",
+          "type": "逻辑型",
+          "description": "",
+          "optional": true,
+          "defaultValue": "1"
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetPosition",
+      "commandIndex": 19,
+      "displayName": "取位置",
+      "summary": "返回当前已录制的字节的(Bytes)位置, 失败返回-1",
+      "category": "录音",
+      "ownerTypeName": "录音",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetDeviceNum",
+      "commandIndex": 20,
+      "displayName": "取设备数量",
+      "summary": "获取当前可以使用MIDI设备的数量",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetDeviceName_21",
+      "commandIndex": 21,
+      "displayName": "取设备名",
+      "summary": "获取指定MIDI设备的名称",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "设备序号",
+          "type": "整数型",
+          "description": "设备序号从0至最大设备数减1，最大设备数可以用\"取设备数量\"命令获取",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.Open_22",
+      "commandIndex": 22,
+      "displayName": "打开",
+      "summary": "通过MIDI设备序号打开指定的MIDI设备，成功返回真，失败返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "设备序号",
+          "type": "整数型",
+          "description": "设备序号从0至最大设备数减1，最大设备数可以用\"取设备数量\"命令获取",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.IsOpen_23",
+      "commandIndex": 23,
+      "displayName": "是否打开",
+      "summary": "判断MIDI设备是否打开，如打开返回真，否则返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Close_24",
+      "commandIndex": 24,
+      "displayName": "关闭",
+      "summary": "关闭当前MIDI设备，成功返回真，否则返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetInstrument",
+      "commandIndex": 25,
+      "displayName": "置乐器",
+      "summary": "以指定的乐器序号设置当前MIDI设置要演奏的乐器，成功返回真，失败返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "乐器序号",
+          "type": "整数型",
+          "description": "乐器序号范围为1至最大支持乐器数，最大支持乐器数可以通过\"取乐器数量\"方法取得",
+          "optional": false
+        },
+        {
+          "name": "通道",
+          "type": "整数型",
+          "description": "该参数指定设置乐器序号的通道，从0 ~ 15",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetInstrument",
+      "commandIndex": 26,
+      "displayName": "取乐器序号",
+      "summary": "获取指定通道当前使用的乐器序号，乐器序号从1开始",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "通道",
+          "type": "整数型",
+          "description": "该参数指定乐器序号的通道，从0 ~ 15",
+          "optional": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetInstrumentNum",
+      "commandIndex": 27,
+      "displayName": "取乐器数量",
+      "summary": "获取当前所有支持的乐器的数量",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetInstrumentName",
+      "commandIndex": 28,
+      "displayName": "取乐器名",
+      "summary": "通过指定乐器序号获取乐器名称",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "乐器序号",
+          "type": "整数型",
+          "description": "乐器序号范围为1至最大支持乐器数，最大支持乐器数可以通过\"取乐器数量\"方法取得",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.NoteOn",
+      "commandIndex": 29,
+      "displayName": "奏",
+      "summary": "演奏一个音符。成功返回真，失败返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "音符",
+          "type": "字节型",
+          "description": "该参数范围为0至127。0表示音C，1表示C#，依次类推，127表示第10个8度的127",
+          "optional": false
+        },
+        {
+          "name": "通道",
+          "type": "整数型",
+          "description": "该参数指定音符演奏的通道，从0 ~ 15",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.NoteOff",
+      "commandIndex": 30,
+      "displayName": "停奏",
+      "summary": "停止演奏一个音符。成功返回真，失败返回假",
+      "category": "MIDI演奏",
+      "ownerTypeName": "MIDI演奏",
+      "params": [
+        {
+          "name": "音符",
+          "type": "字节型",
+          "description": "该参数范围为0至127。0表示音C，1表示C#，依次类推，127表示第10个8度的127",
+          "optional": false
+        },
+        {
+          "name": "通道",
+          "type": "整数型",
+          "description": "该参数指定音符停止演奏的通道，从0 ~ 15",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Open_31",
+      "commandIndex": 31,
+      "displayName": "打开",
+      "summary": "打开设备接收声波输入，成功返回真，失败返回假",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.IsOpen_32",
+      "commandIndex": 32,
+      "displayName": "是否打开",
+      "summary": "判断设备是否打开，如打开返回真，否则返回假",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Close_33",
+      "commandIndex": 33,
+      "displayName": "关闭",
+      "summary": "关闭已打开设备，成功返回真，失败返回假",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetWaveInInterval",
+      "commandIndex": 34,
+      "displayName": "置间隔",
+      "summary": "",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "间隔",
+          "type": "整数型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetWaveInInterval",
+      "commandIndex": 35,
+      "displayName": "取间隔",
+      "summary": "",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "isHidden": true,
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetUpBound",
+      "commandIndex": 36,
+      "displayName": "取上限",
+      "summary": "取可以接收的声波值的最大频段（也可以理解为数组上限）",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetWaveValue",
+      "commandIndex": 37,
+      "displayName": "取声波值",
+      "summary": "获取指定频段的声波值。成功返回真，失败返回假",
+      "category": "录音音波",
+      "ownerTypeName": "录音音波",
+      "params": [
+        {
+          "name": "声波值",
+          "type": "短整数型",
+          "description": "接收声波值的变量",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "复制序号",
+          "type": "整数型",
+          "description": "要声波值的序号，序号的范围为0至最大频段减1，最大频段可以通过\"取上限\"方法获取",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Open_38",
+      "commandIndex": 38,
+      "displayName": "打开",
+      "summary": "打开指定的光驱。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [
+        {
+          "name": "光驱盘符",
+          "type": "文本型",
+          "description": "该参数指定要控制的光驱的盘符，必须为如下格式: \"H:\\\"，以下格式是非法的： \"H\", \"H:\"；如果提供空文本，表示打开默认第一个光驱",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Close_39",
+      "commandIndex": 39,
+      "displayName": "关闭",
+      "summary": "关闭光驱。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.DoorPower",
+      "commandIndex": 40,
+      "displayName": "开关仓门",
+      "summary": "打开/关闭光驱仓门。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "isHidden": true,
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.DoorOpen",
+      "commandIndex": 41,
+      "displayName": "开仓门",
+      "summary": "打开光驱仓门。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.DoorClose",
+      "commandIndex": 42,
+      "displayName": "关仓门",
+      "summary": "关闭光驱仓门。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.HasCD",
+      "commandIndex": 43,
+      "displayName": "是否有CD",
+      "summary": "判断当前光驱中是否有光盘，如果有返回真，否则返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetMode",
+      "commandIndex": 44,
+      "displayName": "取状态",
+      "summary": "返回当前光驱的状态，为以下常量值之一：0、#未知状态；1、#播放状态；2、#停止状态；3、#弹出状态和无光盘状态",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.Play",
+      "commandIndex": 45,
+      "displayName": "播放",
+      "summary": "开始播放，成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Pause_46",
+      "commandIndex": 46,
+      "displayName": "暂停",
+      "summary": "暂停播放，成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Resume",
+      "commandIndex": 47,
+      "displayName": "恢复",
+      "summary": "恢复播放，成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Stop_48",
+      "commandIndex": 48,
+      "displayName": "停止",
+      "summary": "停止播放，成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.JumpTo",
+      "commandIndex": 49,
+      "displayName": "跳到",
+      "summary": "跳到指定曲目的指定位置。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [
+        {
+          "name": "曲目号",
+          "type": "整数型",
+          "description": "该参数为要转到的曲目号",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SeekTo",
+      "commandIndex": 50,
+      "displayName": "移到",
+      "summary": "将播放位置移动到当前光盘的指定位置。成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "跳转位置",
+          "type": "整数型",
+          "description": "该位置可以为CD上的任意一个位置，以毫秒为单位",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetPosition_51",
+      "commandIndex": 51,
+      "displayName": "取位置",
+      "summary": "获取当前的播放位置，成功返回真，失败返回假",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [
+        {
+          "name": "曲目号",
+          "type": "整数型",
+          "description": "该参数接收曲目号",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "位置",
+          "type": "整数型",
+          "description": "该参数为当前播放在相应曲目中的位置，以毫秒为单位",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetCount",
+      "commandIndex": 52,
+      "displayName": "取曲目数",
+      "summary": "获取当前CD光盘中的曲目数量",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetLength",
+      "commandIndex": 53,
+      "displayName": "取长度",
+      "summary": "获取指定曲目的时间长度，以毫秒为单位",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [
+        {
+          "name": "曲目号",
+          "type": "整数型",
+          "description": "该参数为要取长度的曲目号",
+          "optional": false
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetFullLength",
+      "commandIndex": 54,
+      "displayName": "取总长度",
+      "summary": "获取全部曲目的时间长度的总和，以毫秒为单位",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetMCIAlias",
+      "commandIndex": 55,
+      "displayName": "取别名",
+      "summary": "获取当前对象使用的MCI控制别名",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.Open_56",
+      "commandIndex": 56,
+      "displayName": "打开",
+      "summary": "打开指定媒体文件。成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [
+        {
+          "name": "文件名",
+          "type": "文本型",
+          "description": "该参数为要打开的媒体文件名",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Close_57",
+      "commandIndex": 57,
+      "displayName": "关闭",
+      "summary": "关闭当前播放的媒体。成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.IsVideo",
+      "commandIndex": 58,
+      "displayName": "是否视频",
+      "summary": "判断当前播放的内容是否是视频。如果是返回真，否则返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetHwnd",
+      "commandIndex": 59,
+      "displayName": "取句柄",
+      "summary": "获取当前视频播放窗口的Windows 窗口句柄",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.SetHwnd",
+      "commandIndex": 60,
+      "displayName": "置句柄",
+      "summary": "设置当前视频播放窗口的Windows 窗口句柄，成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [
+        {
+          "name": "窗口句柄",
+          "type": "整数型",
+          "description": "要设置的窗口句柄",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetMode_61",
+      "commandIndex": 61,
+      "displayName": "取状态",
+      "summary": "获取当前的播放状态，为以下常量值之一：0、#未知状态；1、#播放状态；2、#停止状态；3、#暂停状态",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetLength_62",
+      "commandIndex": 62,
+      "displayName": "取长度",
+      "summary": "获取当前媒体文件的长度",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetPosition_63",
+      "commandIndex": 63,
+      "displayName": "取位置",
+      "summary": "获取当前的播放位置",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetTotalSec",
+      "commandIndex": 64,
+      "displayName": "取总时间",
+      "summary": "以秒为单位获取总播放时间",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetFrameRate",
+      "commandIndex": 65,
+      "displayName": "取比率",
+      "summary": "获取每一帧的比率",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.Play_66",
+      "commandIndex": 66,
+      "displayName": "播放",
+      "summary": "从指定位置开始播放。成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [
+        {
+          "name": "播放位置",
+          "type": "整数型",
+          "description": "该参数为播放位置，以毫秒为单位。默认为-1，表示从当前处播放",
+          "optional": true,
+          "defaultValue": "-1"
+        },
+        {
+          "name": "播放窗口",
+          "type": "整数型",
+          "description": "指定播放窗口的窗口句柄。如果未指定此参数，或句柄非法，则自动使用之前“置句柄”指定的窗口句柄。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Pause_67",
+      "commandIndex": 67,
+      "displayName": "暂停",
+      "summary": "暂停播放。成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Stop_68",
+      "commandIndex": 68,
+      "displayName": "停止",
+      "summary": "停止播放。成功返回真，失败返回假",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetMCIAlias_69",
+      "commandIndex": 69,
+      "displayName": "取别名",
+      "summary": "获取当前对象使用的MCI别名",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.GetTrackBeginTime",
+      "commandIndex": 70,
+      "displayName": "取起始时间",
+      "summary": "获取指定曲目的起始时间",
+      "category": "CD播放",
+      "ownerTypeName": "CD播放",
+      "params": [
+        {
+          "name": "曲目号",
+          "type": "整数型",
+          "description": "该参数为曲目的序号",
+          "optional": true,
+          "defaultValue": "-1"
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.Init",
+      "commandIndex": 71,
+      "displayName": "初始化",
+      "summary": "初始化音频转换。成功返回真，失败返回假。在使用本对象前，必须保证成功调用过本方法",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetCodeCount",
+      "commandIndex": 72,
+      "displayName": "取编码数",
+      "summary": "获取当前编码器可用的编码格式数量。失败返回0",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetCodeInfo",
+      "commandIndex": 73,
+      "displayName": "取编码信息",
+      "summary": "根据当前编码器的指定编码格式索引获取编码格式的相关信息。成功返回真，失败返回假",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [
+        {
+          "name": "编码索引",
+          "type": "整数型",
+          "description": "编码格式的索引，从0 ~ 编码数量 - 1",
+          "optional": false
+        },
+        {
+          "name": "是否为单声道",
+          "type": "逻辑型",
+          "description": "判断是否为单声道，如不是则是双声道",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "采样频率",
+          "type": "整数型",
+          "description": "每秒的采样频率，以kHz为单位",
+          "optional": false,
+          "isVariable": true
+        },
+        {
+          "name": "音频大小",
+          "type": "整数型",
+          "description": "每秒音频的大小，以kbps为单位",
+          "optional": false,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.Convert",
+      "commandIndex": 74,
+      "displayName": "转换",
+      "summary": "转换音频文件。成功返回真，失败返回假",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [
+        {
+          "name": "源文件名",
+          "type": "文本型",
+          "description": "要转换的源文件文件名",
+          "optional": false
+        },
+        {
+          "name": "目标文件名",
+          "type": "文本型",
+          "description": "要转换的目的文件文件名，先前的文件将被复写",
+          "optional": false
+        },
+        {
+          "name": "编码索引",
+          "type": "整数型",
+          "description": "编码格式的索引，从0 ~ 编码数量 - 1",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetEncoderCount",
+      "commandIndex": 75,
+      "displayName": "取编码器数",
+      "summary": "获取当前可用的编码器的数量。失败返回0",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "emmedia.GetEncoderName",
+      "commandIndex": 76,
+      "displayName": "取编码器名",
+      "summary": "获取指定编码器索引对应的编码器名称。失败返回空文本",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [
+        {
+          "name": "编码器索引",
+          "type": "整数型",
+          "description": "编码器索引从0 ~ 编码器数量 -1",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.GetCurrentEncoder",
+      "commandIndex": 77,
+      "displayName": "取当前编码器",
+      "summary": "获取当前使用的编码器的名称。",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "emmedia.SetCurrentEncoder",
+      "commandIndex": 78,
+      "displayName": "置当前编码器",
+      "summary": "设置当前使用的编码器的名称。成功返回真，失败返回假",
+      "category": "音频转换",
+      "ownerTypeName": "音频转换",
+      "params": [
+        {
+          "name": "编码器名称",
+          "type": "文本型",
+          "description": "编码器的名称。",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.SetVolume_79",
+      "commandIndex": 79,
+      "displayName": "置音量",
+      "summary": "设置当前播放媒体的音量，不影响系统音量。左右声道中只要有一个设置失败，就会返回假。",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [
+        {
+          "name": "左声道音量",
+          "type": "整数型",
+          "description": "范围为0-100，0为静音，100为最大音量。如果本参数被省略或超出范围，则不修改此声道音量。",
+          "optional": true
+        },
+        {
+          "name": "右声道音量",
+          "type": "整数型",
+          "description": "范围为0-100，0为静音，100为最大音量。如果本参数被省略或超出范围，则不修改此声道音量。",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "emmedia.GetVolume_80",
+      "commandIndex": 80,
+      "displayName": "取音量",
+      "summary": "获取当前播放音量（非系统音量）。左右声道中只要有一个获取失败，就会返回假。",
+      "category": "媒体播放",
+      "ownerTypeName": "媒体播放",
+      "params": [
+        {
+          "name": "左声道音量",
+          "type": "整数型",
+          "description": "范围为0-100，0为静音，100为最大音量。如果本参数被省略，则不返回此声道音量。",
+          "optional": true,
+          "isVariable": true
+        },
+        {
+          "name": "右声道音量",
+          "type": "整数型",
+          "description": "范围为0-100，0为静音，100为最大音量。如果本参数被省略，则不返回此声道音量。",
+          "optional": true,
+          "isVariable": true
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

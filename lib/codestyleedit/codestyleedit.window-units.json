@@ -1,0 +1,391 @@
+{
+  "version": "1.0",
+  "windowUnits": [
+    {
+      "name": "代码编辑框",
+      "englishName": "CodeStyleEdit",
+      "description": "",
+      "properties": [
+        {
+          "name": "左边",
+          "englishName": "left",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "顶边",
+          "englishName": "top",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "宽度",
+          "englishName": "width",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "高度",
+          "englishName": "height",
+          "description": "",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "标记",
+          "englishName": "tag",
+          "description": "",
+          "type": 1005,
+          "typeName": "文本型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "可视",
+          "englishName": "visible",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "禁止",
+          "englishName": "disable",
+          "description": "",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "鼠标指针",
+          "englishName": "MousePointer",
+          "description": "",
+          "type": 1011,
+          "typeName": "鼠标指针",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "只读模式",
+          "englishName": "ReadOnly",
+          "description": "只读模式为“真”是代码风格编辑框只能读，不可以编辑。为“假”时可以编辑",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "滚动条",
+          "englishName": "Scroll",
+          "description": "设置滚动条模式",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "横向滚动条",
+            "纵向滚动条",
+            "横向及纵向滚动条"
+          ]
+        },
+        {
+          "name": "空白区域填充模式",
+          "englishName": "WhiteSpace",
+          "description": "设置空白区域填充模式，空白区域指输入的空格字符或是Tab字符所造成的无可视字符区域，使用点填充空格字符，使用尖头填充Tab字符",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "无",
+            "总是填充",
+            "首字符使用后填充"
+          ]
+        },
+        {
+          "name": "空白区域前景颜色",
+          "englishName": "WhiteSpaceFore",
+          "description": "设置空白区域前景颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "空白区域背景颜色",
+          "englishName": "WhiteSpaceBack",
+          "description": "设置空白区域前景颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标类型",
+          "englishName": "CursorType",
+          "description": "光标类型",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "普通",
+            "忙"
+          ]
+        },
+        {
+          "name": "行结束标志",
+          "englishName": "EolMode",
+          "description": "设置行结束标志，注：Mac使用\\r，Unix使用\\n，DOS，WINDOWS使用\\r\\n",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "CRLF模式",
+            "CR模式",
+            "LF模式"
+          ]
+        },
+        {
+          "name": "显示行结束标志",
+          "englishName": "ViewEol",
+          "description": "显示行结束标志",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选择文本前景色",
+          "englishName": "SelForeColor",
+          "description": "选择文本后，文本的前景色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "选择文本背景色",
+          "englishName": "SelBackColor",
+          "description": "选择文本后，文本的背景色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标颜色",
+          "englishName": "CaretForeColor",
+          "description": "光标的颜色",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标所在行颜色模式",
+          "englishName": "CaretLineVisible",
+          "description": "是否使用光标所在行的背景颜色",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标所在行背景颜色",
+          "englishName": "CaretLineBackColor",
+          "description": "光标所在行背景颜色，“光标所在行颜色模式”为真时有效",
+          "type": 1014,
+          "typeName": "颜色",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标闪烁间隔",
+          "englishName": "CaretPeriod",
+          "description": "光标闪烁的间隔周期",
+          "type": 1001,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "光标宽度",
+          "englishName": "CaretWidth",
+          "description": "光标的宽度，单位为像素",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            " 0像素",
+            " 1像素",
+            " 2像素",
+            " 3像素"
+          ]
+        },
+        {
+          "name": "编码",
+          "englishName": "SetCodePage",
+          "description": "设置字符编码",
+          "type": 1006,
+          "typeName": "整数型",
+          "isReadOnly": false,
+          "pickOptions": [
+            "ANSI",
+            "UNICODE"
+          ]
+        },
+        {
+          "name": "显示缩进向导",
+          "englishName": "SetIndentationGuides",
+          "description": "显示缩进向导，缩进向导是缩进边缘的一条虚线",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        },
+        {
+          "name": "自动换行",
+          "englishName": "SetWrapMode",
+          "description": "自动换行",
+          "type": 1003,
+          "typeName": "逻辑型",
+          "isReadOnly": false,
+          "pickOptions": []
+        }
+      ],
+      "events": [
+        {
+          "name": "更新界面",
+          "description": "系统允许更新界面时，触发本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "处理新字符",
+          "description": "系统处理输入字符后触发本事件，一般使用本事件处理自动完成或提示块",
+          "returnType": "",
+          "args": [
+            {
+              "name": "接收到的字符",
+              "description": "参数值为接收到的字符",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "保存点开始",
+          "description": "保存点开始时触发本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "保存点结束",
+          "description": "保存点结束时触发本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "错误写操作",
+          "description": "只读模式下，试图改变编辑框中内容时触发本事件",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "旁注栏被单击",
+          "description": "旁注栏被单击时触发本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "功能键状态",
+              "description": "用于查看各功能键是否被同时按下。可以为以下常量值或其和： 1、#Ctrl键状态； 2、#Shift键状态； 4、#Alt键状态。要判断是否同时按下了某个功能键，在此参数的值与想要得知的功能键的状态常量值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示同时按下了此功能键",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "单击位置",
+              "description": "与旁注栏被单击处相关联的行的开始位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "旁注号",
+              "description": "被单击旁注的旁注号",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "显示完成",
+          "description": "系统显示完成时触发本事件，用于选择性的更新一些其它的相关窗口",
+          "returnType": "",
+          "args": []
+        },
+        {
+          "name": "用户列表被选择",
+          "description": "用户定义列表中的某项被选择时触发本事件",
+          "returnType": "",
+          "args": [
+            {
+              "name": "列表类型",
+              "description": "显示列表命令中所指定的类型",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "文本",
+              "description": "被选择的文本",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        },
+        {
+          "name": "提示块被单击",
+          "description": "提示块被单击时触发，本事件主要用于在函数名过载或函数不同时显示下一个函数原形",
+          "returnType": "",
+          "args": [
+            {
+              "name": "位置",
+              "description": "返回1，表示在上箭头处单击， 返回2，表示在下箭头处单击， 返回0，表示在其它位置单击",
+              "isByRef": false,
+              "dataType": "整数型"
+            }
+          ]
+        },
+        {
+          "name": "自动完成项被选择",
+          "description": "自动完成列表中某项被选择时触发本事件，本事件在被选择的文本插入到文档之前被触发，可以使用“取消自动完成”命令在事件处理子程序返回之前取消被选择文本插入到文档中",
+          "returnType": "",
+          "args": [
+            {
+              "name": "位置",
+              "description": "在被匹配的文本中的开始位置",
+              "isByRef": false,
+              "dataType": "整数型"
+            },
+            {
+              "name": "文本",
+              "description": "被选择的文本",
+              "isByRef": false,
+              "dataType": "文本型"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

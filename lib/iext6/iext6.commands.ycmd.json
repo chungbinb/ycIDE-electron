@@ -1,0 +1,32 @@
+{
+  "contractVersion": "1.0",
+  "library": "iext6",
+  "libraryDisplayName": "扩展界面支持库六（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "iext6.command_0",
+      "commandIndex": 0,
+      "displayName": "无法识别的名字_0",
+      "summary": "",
+      "category": "多功能条",
+      "ownerTypeName": "多功能条",
+      "isHidden": true,
+      "params": [
+        {
+          "name": "",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    }
+  ]
+}

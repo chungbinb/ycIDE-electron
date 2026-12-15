@@ -1,0 +1,559 @@
+{
+  "contractVersion": "1.0",
+  "library": "internet",
+  "libraryDisplayName": "互联网支持库（仅接口）",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": true,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {},
+  "commands": [
+    {
+      "commandId": "internet.ConnectSmtpServer",
+      "commandIndex": 0,
+      "displayName": "连接发信服务器",
+      "summary": "连接到指定的SMTP邮件发送服务器，成功返回真，失败返回假",
+      "category": "邮件发送",
+      "params": [
+        {
+          "name": "发信邮件服务器地址",
+          "type": "文本型",
+          "description": "指定用作发送邮件的SMTP邮件服务器地址",
+          "optional": false
+        },
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "指定欲连接到SMTP邮件服务器上的端口号，如果本参数被省略，默认值为标准 25 端口",
+          "optional": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "指定在SMTP邮件服务器上的用户帐号名称，如果本参数被省略，默认值为空文本，即无需登录",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "指定在SMTP邮件服务器上的用户帐号密码，如果本参数被省略，默认值为空文本，即无需登录",
+          "optional": true
+        },
+        {
+          "name": "最长等待时间",
+          "type": "整数型",
+          "description": "指定在发信过程中等待SMTP邮件服务器响应的最大时间，单位为毫秒，如果本参数被省略，默认值为 2000 毫秒",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.DisconnectSmtpServer",
+      "commandIndex": 1,
+      "displayName": "断开发信服务器",
+      "summary": "断开通过“连接发信服务器”命令建立的到SMTP邮件发送服务器的连接",
+      "category": "邮件发送",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "internet.AttachFile",
+      "commandIndex": 2,
+      "displayName": "添加附件文件",
+      "summary": "添加指定的文件附件到即将发送的邮件中，成功返回真，失败返回假",
+      "category": "邮件发送",
+      "params": [
+        {
+          "name": "欲添加的附件文件",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.AttachData",
+      "commandIndex": 3,
+      "displayName": "添加附件数据",
+      "summary": "添加附件数据到即将发送的邮件中，成功返回真，失败返回假",
+      "category": "邮件发送",
+      "params": [
+        {
+          "name": "欲添加的附件数据",
+          "type": "字节集",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "附件标题",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.EmptyAttachment",
+      "commandIndex": 4,
+      "displayName": "清除所有附件",
+      "summary": "清除所有使用“添加附件文件”和“添加附件数据”命令添加到即将发送邮件中的附件数据",
+      "category": "邮件发送",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "internet.SendMail",
+      "commandIndex": 5,
+      "displayName": "发送邮件",
+      "summary": "发送邮件到指定信箱，注意邮件中包含所有使用“添加附件文件”和“添加附件数据”命令添加的附件。成功返回空文本，失败返回具体错误信息文本",
+      "category": "邮件发送",
+      "params": [
+        {
+          "name": "主题",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "正文",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        },
+        {
+          "name": "收信人邮件地址",
+          "type": "文本型",
+          "description": "可以为地址列表并包括友好名称，示例如：“客服〈service@dywt.com.cn〉;售前〈sale@dywt.com.cn〉” 或：“service@dywt.com.cn;sale@dywt.com.cn”都可以，多地址之间用逗号或分号分隔，友好名称后的邮件地址用半角尖括号括住",
+          "optional": false
+        },
+        {
+          "name": "抄送邮件地址",
+          "type": "文本型",
+          "description": "地址格式等同于“收信人邮件地址”，如果本参数被省略，默认为空文本",
+          "optional": true
+        },
+        {
+          "name": "暗送邮件地址",
+          "type": "文本型",
+          "description": "地址格式等同于“收信人邮件地址”，如果本参数被省略，默认为空文本",
+          "optional": true
+        },
+        {
+          "name": "发信人邮件地址",
+          "type": "文本型",
+          "description": "只能为单个邮件地址，可以包括友好名称，示例如：“客服〈service@dywt.com.cn〉”或“service@dywt.com.cn”",
+          "optional": false
+        },
+        {
+          "name": "回复邮件地址",
+          "type": "文本型",
+          "description": "指定收件人回复此邮件的地址。如果被省略，默认为与发信人邮件地址相同",
+          "optional": true
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "internet.SetProxyName",
+      "commandIndex": 6,
+      "displayName": "置代理服务器",
+      "summary": "设置本库此后的HTTP和FTP新建连接所使用的代理服务器信息。对FTP操作而言，目前不支持代理服务器验证，将忽略用户名和密码参数。",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "代理服务器名称",
+          "type": "文本型",
+          "description": "如果要取消代理服务器设置，请提供空文本。如果本参数被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "internet.GetHttpFile",
+      "commandIndex": 7,
+      "displayName": "HTTP读文件",
+      "summary": "获取互联网上指定HTTP地址处的网页或数据文件，返回文件内容字节集",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "HTTP文件地址",
+          "type": "文本型",
+          "description": "本参数指定欲读取文件在互联网上的HTTP地址（即URL）",
+          "optional": false
+        }
+      ],
+      "returnType": "字节集"
+    },
+    {
+      "commandId": "internet.ConnectFTPServer",
+      "commandIndex": 8,
+      "displayName": "连接FTP服务器",
+      "summary": "连接到互联网上指定地址处的FTP服务器。在进行所有FTP操作之前必须首先成功连接FTP服务器。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "FTP服务器地址",
+          "type": "文本型",
+          "description": "本参数指定FTP服务器在互联网上的地址",
+          "optional": false
+        },
+        {
+          "name": "用户名",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的用户名称，如果被省略，默认值为匿名用户名“anonymous”",
+          "optional": true
+        },
+        {
+          "name": "密码",
+          "type": "文本型",
+          "description": "本参数提供用作通过FTP服务器用户验证的密码，如果被省略，默认值为空文本",
+          "optional": true
+        },
+        {
+          "name": "端口号",
+          "type": "整数型",
+          "description": "本参数提供欲连接到FTP服务器上的端口号，如果被省略，默认值为标准端口 21 ",
+          "optional": true
+        },
+        {
+          "name": "是否使用被动语义",
+          "type": "逻辑型",
+          "description": "如果本参数被省略，默认值为假",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.DisconnectFTPServer",
+      "commandIndex": 9,
+      "displayName": "断开FTP服务器",
+      "summary": "断开通过“连接FTP服务器”命令建立的到互联网上FTP服务器的连接，本命令执行后不能再进行FTP操作",
+      "category": "HTTP及FTP操作",
+      "params": [],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "internet.GetFtpFile",
+      "commandIndex": 10,
+      "displayName": "FTP文件下载",
+      "summary": "将FTP服务器上的指定文件下载到本地，成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "欲下载的FTP文件",
+          "type": "文本型",
+          "description": "本参数指定在FTP服务器上欲下载文件的路径",
+          "optional": false
+        },
+        {
+          "name": "本地文件名",
+          "type": "文本型",
+          "description": "本参数指定被下载文件的本地保存位置",
+          "optional": false
+        },
+        {
+          "name": "是否使用ASCII码方式",
+          "type": "逻辑型",
+          "description": "指定是否使用ASCII编码方式传递文件数据。如果本参数被省略，默认值为假，即使用二进制方式传送",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.PutFtpFile",
+      "commandIndex": 11,
+      "displayName": "FTP文件上传",
+      "summary": "将本地文件上传到FTP服务器上的指定位置，成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "欲上传的本地文件",
+          "type": "文本型",
+          "description": "本参数指定欲上传到FTP服务器上本地文件的路径",
+          "optional": false
+        },
+        {
+          "name": "FTP文件路径",
+          "type": "文本型",
+          "description": "本参数指定上传到FTP服务器上文件的保存位置",
+          "optional": false
+        },
+        {
+          "name": "是否使用ASCII码方式",
+          "type": "逻辑型",
+          "description": "指定是否使用ASCII编码方式传递文件数据。如果本参数被省略，默认值为假，即使用二进制方式传送",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.DeleteFtpFile",
+      "commandIndex": 12,
+      "displayName": "FTP删除文件",
+      "summary": "删除FTP服务器上的指定文件。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "欲删除的FTP文件",
+          "type": "文本型",
+          "description": "本参数指定在FTP服务器上欲删除文件的路径",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.RenameFtpFile",
+      "commandIndex": 13,
+      "displayName": "FTP文件改名",
+      "summary": "更改FTP服务器上指定文件的名称。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "欲改名的FTP文件",
+          "type": "文本型",
+          "description": "本参数指定FTP服务器上欲改名文件的路径",
+          "optional": false
+        },
+        {
+          "name": "新文件名称",
+          "type": "文本型",
+          "description": "本参数指定欲改为的文件名称",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.CreateFtpDir",
+      "commandIndex": 14,
+      "displayName": "FTP创建目录",
+      "summary": "在FTP服务器上指定位置处创建新的目录。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.RemoveFtpDir",
+      "commandIndex": 15,
+      "displayName": "FTP删除目录",
+      "summary": "删除FTP服务器上的指定目录。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.SetCurrentFtpDir",
+      "commandIndex": 16,
+      "displayName": "FTP置现行目录",
+      "summary": "设置FTP服务器上的当前目录，设置后可以在其他FTP命令中使用相对路径来指定文件。成功返回真，失败返回假",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "FTP目录路径",
+          "type": "文本型",
+          "description": "",
+          "optional": false
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.GetCurrentFtpDir",
+      "commandIndex": 17,
+      "displayName": "FTP取现行目录",
+      "summary": "返回FTP服务器上的当前目录。成功返回目录路径，失败返回空文本",
+      "category": "HTTP及FTP操作",
+      "params": [],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "internet.ListFtpDir",
+      "commandIndex": 18,
+      "displayName": "FTP目录列表",
+      "summary": "返回FTP服务器上指定目录内的所有匹配文件和子目录信息。成功返回被找到的文件和子目录的数目，失败返回 0 ",
+      "category": "HTTP及FTP操作",
+      "params": [
+        {
+          "name": "欲列出的文件",
+          "type": "文本型",
+          "description": "可以包含路径，可以使用多字符 (*) 和单字符 (?) 通配符来指定多重文件及目录",
+          "optional": false
+        },
+        {
+          "name": "欲列出文件的属性",
+          "type": "整数型",
+          "description": "参数值可以为以下常量值或其和： 1、#只读文件； 2、#隐藏文件； 4、#系统文件； 16、#子目录； 32、#存档文件 。通过将这些常量值加起来可以一次设置多个文件属性。如果省略本参数，默认为搜寻所有子目录和文件",
+          "optional": true
+        },
+        {
+          "name": "存放文件名的数组变量",
+          "type": "文本型",
+          "description": "在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件和子目录名称。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目。如果本参数被省略，默认值为空",
+          "optional": true,
+          "isVariable": true,
+          "isArray": true
+        },
+        {
+          "name": "存放文件属性的数组变量",
+          "type": "整数型",
+          "description": "在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的属性，并与文件名数组成员一一对应。此属性值由以下常量或其和构成： 1、#只读文件； 2、#隐藏文件；  4、#系统文件； 16、#子目录；32、#存档文件 。要判断是否设置了某个属性，在返回值与想要得知的属性值之间使用“位与”命令进行比较。如果所得的结果不为零，则表示设置了这个属性值。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目。如果本参数被省略，默认值为空",
+          "optional": true,
+          "isVariable": true,
+          "isArray": true
+        },
+        {
+          "name": "存放文件尺寸的数组变量",
+          "type": "整数型",
+          "description": "在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的尺寸，并与文件名数组成员一一对应。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目。如果本参数被省略，默认值为空",
+          "optional": true,
+          "isVariable": true,
+          "isArray": true
+        },
+        {
+          "name": "存放文件时间的数组变量",
+          "type": "日期时间型",
+          "description": "在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的最后修改时间，并与文件名数组成员一一对应。此文件时间即FTP服务器返回的文件时间，不做任何时区转换。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目。如果本参数被省略，默认值为空",
+          "optional": true,
+          "isVariable": true,
+          "isArray": true
+        }
+      ],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "internet.GetEntriesCount",
+      "commandIndex": 19,
+      "displayName": "取拨号连接数",
+      "summary": "返回用户在Windows系统中已建立的拨号连接配置数目",
+      "category": "拨号上网",
+      "params": [],
+      "returnType": "整数型"
+    },
+    {
+      "commandId": "internet.GetEntryName",
+      "commandIndex": 20,
+      "displayName": "取连接名称",
+      "summary": "返回指定拨号连接配置的名称",
+      "category": "拨号上网",
+      "params": [
+        {
+          "name": "拨号网络索引",
+          "type": "整数型",
+          "description": "指定获取哪一个拨号网络配置信息，索引值从 0 开始，最大值为“取拨号连接数”命令的返回值减一",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "internet.GetUserNameW",
+      "commandIndex": 21,
+      "displayName": "取用户帐号",
+      "summary": "返回指定拨号连接配置所使用的用户帐号名称",
+      "category": "拨号上网",
+      "params": [
+        {
+          "name": "拨号网络索引",
+          "type": "整数型",
+          "description": "指定获取哪一个拨号网络配置信息，索引值从 0 开始，最大值为“取拨号连接数”命令的返回值减一",
+          "optional": false
+        }
+      ],
+      "returnType": "文本型"
+    },
+    {
+      "commandId": "internet.RasDial",
+      "commandIndex": 22,
+      "displayName": "拨号",
+      "summary": "开始拨号并试图建立网络连接。成功返回真，失败返回假。注意如果“是否等待连接完毕”参数为假，则即使本命令返回真，也并不意味着马上就可以使用该网络连接，必须等到“是否已在线”命令返回真时才可以。如果“是否等待连接完毕”参数为真，则本命令会一直等待到连接操作执行完毕后才会返回。另外，建议在执行本命令前调用“是否已在线”命令查看当前是否已经连接到网络上，如果已经连接，则不需要再执行本命令",
+      "category": "拨号上网",
+      "params": [
+        {
+          "name": "电话号码",
+          "type": "文本型",
+          "description": "指定欲拨出的电话号码，如果欲使用已经存在的用户拨号网络配置中的电话号码，请使用“@n”格式文本，其中n为指定拨号网络配置的索引数值，从0开始。如：拨号 (“@0”, ...) 即使用第一个拨号网络配置中的电话号码拨号",
+          "optional": false
+        },
+        {
+          "name": "用户帐号",
+          "type": "文本型",
+          "description": "指定用户帐号名称",
+          "optional": false
+        },
+        {
+          "name": "帐号密码",
+          "type": "文本型",
+          "description": "指定用户帐号的密码",
+          "optional": false
+        },
+        {
+          "name": "是否等待连接完毕",
+          "type": "逻辑型",
+          "description": "指定命令是否一直等到连接完毕（成功或失败）后才返回，如果本参数为真，则“状态标签”参数无效。如果本参数被省略，默认值为假",
+          "optional": true
+        },
+        {
+          "name": "状态标签",
+          "type": "标签",
+          "description": "如果提供了一个已经存在的标签型窗口组件并且“是否等待连接完毕”参数为假，拨号过程中的状态文本将即时显示到该标签上。如果本参数被省略，默认值为空",
+          "optional": true
+        }
+      ],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.IsOnline",
+      "commandIndex": 23,
+      "displayName": "是否已在线",
+      "summary": "如果当前已经存在可用的网络连接(即已连接到网络上)，返回真，否则返回假",
+      "category": "拨号上网",
+      "params": [],
+      "returnType": "逻辑型"
+    },
+    {
+      "commandId": "internet.RasHangUp",
+      "commandIndex": 24,
+      "displayName": "挂断",
+      "summary": "挂断当前拨号网络连接。一旦不再需要拨号网络连接，就可以使用本命令将连接断开",
+      "category": "拨号上网",
+      "params": [],
+      "returnType": "无返回值"
+    }
+  ]
+}

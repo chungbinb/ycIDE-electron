@@ -1,0 +1,24 @@
+{
+  "id": "ycide.echartbar",
+  "displayName": "数据图表支持库",
+  "version": "2.0.0",
+  "publisher": "ycide",
+  "description": "本支持库提供了柱状图、饼形图、曲线图等控件。",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "echartbar"
+      }
+    ]
+  }
+}

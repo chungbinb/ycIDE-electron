@@ -1,0 +1,24 @@
+{
+  "id": "ycide.ecompress",
+  "displayName": "压缩解压支持库",
+  "version": "2.1.0",
+  "publisher": "ycide",
+  "description": "本库用来压缩/解压缩文件，目前支持.zip格式。本库可以解压缩用WINZIP或者WINRAR等压缩软件生成的.zip文件,同时用本库压缩的.zip文件也可以被其他压缩软件使用",
+  "builtin": true,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "runtime": {
+    "type": "none"
+  },
+  "targets": [
+    "windows"
+  ],
+  "contributes": {
+    "libraries": [
+      {
+        "name": "ecompress"
+      }
+    ]
+  }
+}

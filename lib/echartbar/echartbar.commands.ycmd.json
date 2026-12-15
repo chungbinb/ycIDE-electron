@@ -1,0 +1,142 @@
+{
+  "contractVersion": "1.0",
+  "library": "echartbar",
+  "libraryDisplayName": "数据图表支持库",
+  "libraryVersion": "2.0.0",
+  "interfaceOnly": false,
+  "loadByDefault": false,
+  "supportedPlatforms": [
+    "windows"
+  ],
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "echartbar.BarPrint",
+      "commandIndex": 0,
+      "displayName": "打印",
+      "summary": "打印柱状图",
+      "category": "柱状图控件",
+      "ownerTypeName": "柱状图控件",
+      "params": [
+        {
+          "name": "打印对象",
+          "type": "打印机",
+          "description": "打印机的设备对象",
+          "optional": false
+        },
+        {
+          "name": "起始点横坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑横坐标，默认为纸的左上顶点横坐标",
+          "optional": true
+        },
+        {
+          "name": "起始点纵坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑纵坐标，默认为纸的左上顶点纵坐标",
+          "optional": true
+        },
+        {
+          "name": "图表宽度",
+          "type": "整数型",
+          "description": "打印图表的宽度值，默认为图表窗口宽度",
+          "optional": true
+        },
+        {
+          "name": "图表高度",
+          "type": "整数型",
+          "description": "打印图表的高度值，默认为图表窗口高度",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "echartbar.PiePrint",
+      "commandIndex": 1,
+      "displayName": "打印",
+      "summary": "打印饼形图",
+      "category": "饼形图控件",
+      "ownerTypeName": "饼形图控件",
+      "params": [
+        {
+          "name": "打印对象",
+          "type": "打印机",
+          "description": "打印机的设备对象",
+          "optional": false
+        },
+        {
+          "name": "起始点横坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑横坐标，默认为纸的左上顶点横坐标",
+          "optional": true
+        },
+        {
+          "name": "起始点纵坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑纵坐标，默认为纸的左上顶点纵坐标",
+          "optional": true
+        },
+        {
+          "name": "图表宽度",
+          "type": "整数型",
+          "description": "打印图表的宽度值，默认为图表窗口宽度",
+          "optional": true
+        },
+        {
+          "name": "图表高度",
+          "type": "整数型",
+          "description": "打印图表的高度值，默认为图表窗口高度",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    },
+    {
+      "commandId": "echartbar.LinePrint",
+      "commandIndex": 2,
+      "displayName": "打印",
+      "summary": "打印线图",
+      "category": "曲线图控件",
+      "ownerTypeName": "曲线图控件",
+      "params": [
+        {
+          "name": "打印对象",
+          "type": "打印机",
+          "description": "打印机的设备对象",
+          "optional": false
+        },
+        {
+          "name": "起始点横坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑横坐标，默认为纸的左上顶点横坐标",
+          "optional": true
+        },
+        {
+          "name": "起始点纵坐标",
+          "type": "整数型",
+          "description": "图形在打印纸上的起始打印点的逻辑纵坐标，默认为纸的左上顶点纵坐标",
+          "optional": true
+        },
+        {
+          "name": "图表宽度",
+          "type": "整数型",
+          "description": "打印图表的宽度值，默认为图表窗口宽度",
+          "optional": true
+        },
+        {
+          "name": "图表高度",
+          "type": "整数型",
+          "description": "打印图表的高度值，默认为图表窗口高度",
+          "optional": true
+        }
+      ],
+      "returnType": "无返回值"
+    }
+  ]
+}
