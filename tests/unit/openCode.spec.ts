@@ -16,6 +16,20 @@ function project() {
 afterEach(() => { for (const dir of temp.splice(0)) rmSync(dir, { recursive: true, force: true }) })
 
 describe('OpenCode MCP 工具边界', () => {
+  it('空工作区只开放查询与建项，不会隐式访问进程工作目录', async () => {
+    const req = { ...project(), projectDir: '', mode: 'agent' as const }
+    const invoke = vi.fn().mockResolvedValue({ ok: true, data: {} })
+    expect(listTools(false).map(t => t.name).sort()).toEqual(['create_project', 'get_project', 'search_library'])
+    expect(listTools(true).some(t => t.name === 'create_project')).toBe(false)
+    expect(await executeTool(req, 'get_project', {}, invoke)).toEqual({ ok: true, data: [] })
+    await expect(executeTool(req, 'read_source', { path: 'a.eyc' }, invoke)).rejects.toThrow('项目')
+    for (const name of ['..', '../x', 'C:/x', 'COM1', 'aux', 'abc ']) {
+      await expect(executeTool(req, 'create_project', { name, type: 'console' }, invoke)).rejects.toThrow()
+    }
+    expect(invoke).not.toHaveBeenCalled()
+    await executeTool(req, 'create_project', { name: '计算器', type: 'windows-app' }, invoke)
+    expect(invoke).toHaveBeenCalledTimes(1)
+  })
   it('工具显示中文名，保留原始调用名和输出内容', () => {
     for (const tool of listTools()) expect(toolLabel(tool.name)).toMatch(/[一-龥]/)
     expect(toolLabel('ycide_read_source')).toBe('读取源码')
@@ -26,7 +40,7 @@ describe('OpenCode MCP 工具边界', () => {
     const req = project()
     const invoke = vi.fn()
     const writes = listTools().filter(t => approvalPrompt(t.name))
-    expect(writes.map(t => t.name)).toEqual(['edit_source', 'add_control', 'set_property', 'add_event', 'compile', 'run'])
+    expect(writes.map(t => t.name)).toEqual(['create_project', 'edit_source', 'add_control', 'set_property', 'add_event', 'compile', 'run'])
     for (const { name } of writes) await expect(executeTool(req, name, {}, invoke)).rejects.toThrow('不允许')
     expect(invoke).not.toHaveBeenCalled()
   })

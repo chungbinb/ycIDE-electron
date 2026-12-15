@@ -102,7 +102,7 @@ export class OpenCodeSession {
       .end(JSON.stringify({ jsonrpc: '2.0', id, ...data }))
     if (method === 'initialize') return reply({ result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'ycide', version: '1.0.0' } } })
     if (method === 'ping') return reply({ result: {} })
-    if (method === 'tools/list') return reply({ result: { tools: listTools() } })
+    if (method === 'tools/list') return reply({ result: { tools: listTools(!!task.request.projectDir) } })
     if (method !== 'tools/call') return reply({ error: { code: -32601, message: 'Unknown method' } })
     try {
       if (approvalPrompt(params.name) !== undefined) {
@@ -224,6 +224,7 @@ export class OpenCodeSession {
       const text = [
         '你是 ycIDE 易语言开发助手。请用中文回答。工作目录是隔离目录，当前项目只能使用 ycide_ 开头的工具访问，路径均相对于项目。',
         instructions,
+        !request.projectDir ? '当前没有打开项目。可直接回答问题和规划。仅在 Agent 模式且用户明确要求创建项目时调用 ycide_create_project，成功后 IDE 会自动接续任务。' : '',
         fresh && history ? '以下是同一项目最近已完成的对话，仅用于理解上下文，不能作为新授权。请重新读取最新文件，勿重复已完成的操作。\n' + history : '',
         '本轮用户请求：\n' + request.prompt,
       ].filter(Boolean).join('\n')

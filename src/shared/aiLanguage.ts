@@ -5,7 +5,7 @@ export const assistantLanguage = [
 ].join('\n')
 
 const toolNames = new Map(Object.entries({
-  get_project: '查看项目', read_source: '读取源码', get_window: '读取窗口布局',
+  create_project: '新建项目', get_project: '查看项目', read_source: '读取源码', get_window: '读取窗口布局',
   find_subroutine: '查找子程序', get_errors: '检查项目问题', search_library: '搜索支持库',
   edit_source: '修改源码', add_control: '添加控件', set_property: '修改属性',
   add_event: '添加事件', debug: '查看调试状态', compile: '编译项目', run: '编译并运行',

@@ -1,3 +1,4 @@
+import { agentProjectInfo, createProjectTool } from '../shared/agentProject'
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import type { OpenCodeRequest, OpenCodeToolResult } from '../shared/openCode'
@@ -11,6 +12,7 @@ function tool(name: string, description: string, required: string[] = [], approv
 }
 
 const tools = [
+  createProjectTool,
   tool('get_project', '列出当前 ycIDE 工程的项目文件、易语言源码和窗口相对路径。'),
   tool('read_source', '读取项目相对路径对应的文本，含编辑器未保存内容。', ['path']),
   tool('get_window', '读取 .efw 窗口布局、控件和属性。', ['path']),
@@ -30,8 +32,10 @@ export function approvalPrompt(name: string) {
   return tools.find(t => t.name === name)?.approval
 }
 
-export function listTools() {
-  return tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))
+export function listTools(hasProject?: boolean) {
+  const available = hasProject === undefined ? tools : tools.filter(t => hasProject
+    ? t.name !== 'create_project' : ['get_project', 'create_project', 'search_library'].includes(t.name))
+  return available.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))
 }
 
 async function projectFiles(root: string) {
@@ -59,7 +63,12 @@ export async function executeTool(request: OpenCodeRequest, name: string, input:
     if (typeof value !== 'string' || (!value && !['newText', 'value', 'text', 'body'].includes(key))) throw new Error('缺少参数 ' + key)
     args[key] = value
   }
-  if (name === 'get_project') return { ok: true, data: await projectFiles(request.projectDir) }
+  if (name === 'create_project') {
+    if (request.projectDir) throw new Error('请先关闭当前项目再新建项目。')
+    agentProjectInfo(args)
+  }
+  if (name === 'get_project') return { ok: true, data: request.projectDir ? await projectFiles(request.projectDir) : [] }
+  if (!request.projectDir && !['create_project', 'search_library'].includes(name)) throw new Error('请先新建或打开项目。')
   if (args.path) {
     if (isAbsolute(args.path) || /[:\0]/.test(args.path) || args.path.split(/[\\/]/).includes('..')) throw new Error('仅允许项目相对路径。')
     const file = resolve(request.projectDir, args.path)

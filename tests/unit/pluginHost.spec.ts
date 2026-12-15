@@ -130,6 +130,19 @@ function statusOf(h: Harness, id: string): { status: string; reason?: string } |
 }
 
 describe('插件服务：扫描与解析', () => {
+  it('旧配置中的 MCP 默认停用，明确启停后重载保留选择', async () => {
+    const h = createHarness(() => {})
+    writeFileSync(join(h.root, 'plugin-state.json'), JSON.stringify({ disabled: [], granted: {} }))
+    await h.service.start()
+    expect(statusOf(h, 'ycide.mcp')?.status).toBe('disabled')
+    await h.service.setEnabled('ycide.mcp', true)
+    await h.service.reload()
+    expect(statusOf(h, 'ycide.mcp')?.status).toBe('enabled')
+    await h.service.setEnabled('ycide.mcp', false)
+    await h.service.reload()
+    expect(statusOf(h, 'ycide.mcp')?.status).toBe('disabled')
+  })
+
   it('扫描用户插件目录：合法插件启用，平台不符、入口缺失、JSON 损坏、入口越界都报出原因', async () => {
     const h = createHarness(dir => {
       cpSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true })

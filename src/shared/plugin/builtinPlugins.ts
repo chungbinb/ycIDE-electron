@@ -8,6 +8,7 @@ import build from '../../../plugins/ycide.build/plugin.json'
 import debug from '../../../plugins/ycide.debug/plugin.json'
 import colorfulThemes from '../../../plugins/ycide.themes-colorful/plugin.json'
 import terminal from '../../../plugins/ycide.terminal/plugin.json'
+import mcp from '../../../plugins/ycide.mcp/plugin.json'
 import openCode from '../../../plugins/ycide.agent-opencode/plugin.json'
 import aiDeepseek from '../../../plugins/ycide.ai-deepseek/plugin.json'
 import aiGlm from '../../../plugins/ycide.ai-glm/plugin.json'
@@ -29,6 +30,7 @@ export const BUILTIN_PLUGIN_CANDIDATES: PluginCandidate[] = [
   { manifest: debug, source: '内置:ycide.debug' },
   { manifest: colorfulThemes, source: '内置:ycide.themes-colorful' },
   { manifest: terminal, source: '内置:ycide.terminal' },
+  { manifest: mcp, source: '内置:ycide.mcp' },
   { manifest: openCode, source: '内置:ycide.agent-opencode' },
   { manifest: aiDeepseek, source: '内置:ycide.ai-deepseek' },
   { manifest: aiGlm, source: '内置:ycide.ai-glm' },

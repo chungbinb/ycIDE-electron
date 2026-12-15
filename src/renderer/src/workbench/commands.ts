@@ -69,6 +69,10 @@ function isPluginProcessCommand(command: string): boolean {
   return !!owner && currentManifests.find(m => m.id === owner)?.runtime?.type === 'node'
 }
 
+export function availableWorkbenchCommands() {
+  return Array.from(currentModel.commands.values()).filter(({ id }) => commandRegistry.has(id) || isPluginProcessCommand(id))
+}
+
 async function refreshPluginState(): Promise<void> {
   try {
     const state = await window.api.plugins.getState()

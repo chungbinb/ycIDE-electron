@@ -1,3 +1,4 @@
+import { registerIdeMcp, syncIdeMcp } from './ideMcp'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
 import { join, dirname, basename, extname } from 'path'
@@ -1044,6 +1045,7 @@ function createWindow(): void {
     }
   })
   externalOpenWindow = mainWindow
+  mainWindow.webContents.on('did-stop-loading', syncIdeMcp)
   mainWindow.on('closed', () => {
     if (externalOpenWindow === mainWindow) externalOpenWindow = undefined
   })
@@ -1400,7 +1402,10 @@ if (primaryInstance) void app.whenReady().then(() => {
 
   ensureBuiltinThemeFiles()
   // 插件：解析内置与用户插件、激活 onStartup 插件；插件变化时重建 macOS 原生菜单
+  registerIdeMcp(() => externalOpenWindow, () =>
+    !!getPluginService()?.getState().manifests.some(m => m.id === 'ycide.mcp' && m.builtin))
   void initPluginHost(pluginHostPlatform, () => {
+    syncIdeMcp()
     // 插件增删、启停可能改变主题列表（插件贡献的主题），同步主题子菜单
     syncThemeMenuState(themeMenuState.currentTheme || readThemeConfigForWrite().currentThemeId)
     // 支持库数据插件被停用时，对应支持库视同未安装
@@ -1584,7 +1589,8 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
 
     // 创建项目目录结构
-    mkdirSync(projectDir, { recursive: true })
+    mkdirSync(dirname(projectDir), { recursive: true })
+    mkdirSync(projectDir)
     mkdirSync(join(projectDir, 'logs'), { recursive: true })
     mkdirSync(join(projectDir, 'output'), { recursive: true })
     mkdirSync(join(projectDir, 'temp'), { recursive: true })

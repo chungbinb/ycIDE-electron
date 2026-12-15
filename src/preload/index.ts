@@ -265,6 +265,8 @@ const api = {
   },
   // 插件（设计稿 docs/插件架构设计稿.md；主进程实现见 src/main/plugins/electronPluginHost.ts）
   plugins: {
+    copyMcpUrl: () => ipcRenderer.invoke('plugins:copyMcpUrl') as Promise<void>,
+    mcpStatus: () => ipcRenderer.invoke('plugins:mcpStatus') as Promise<string>,
     getState: () => ipcRenderer.invoke('plugins:getState') as Promise<PluginState>,
     /** 执行插件进程里的命令（渲染进程本地没有处理函数时使用） */
     executeCommand: (command: string, args: unknown[]) => ipcRenderer.invoke('plugins:executeCommand', command, args),
@@ -298,6 +300,7 @@ const api = {
     loadBackgroundImage: (filePath: string) => ipcRenderer.invoke('appearance:loadBackgroundImage', filePath) as Promise<string | null>,
   },
   ai: {
+    mcpResult: (id: string, result: OpenCodeToolResult) => ipcRenderer.send('ai:mcpResult', id, result),
     openCodeAvailable: () => ipcRenderer.invoke('ai:openCodeAvailable') as Promise<boolean>,
     openCode: (request: OpenCodeRequest) => ipcRenderer.invoke('ai:openCode', request) as Promise<OpenCodeResult>,
     openCodeStop: () => ipcRenderer.send('ai:openCodeStop'),

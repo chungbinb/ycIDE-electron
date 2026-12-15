@@ -124,6 +124,11 @@
 .pm-facts dt, .pm-command code { color: var(--text-secondary); }
 .pm-facts dd { margin: 0; }
 .pm-command { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.pm-mcp { line-height: 1.7; overflow-wrap: anywhere; }
+.pm-mcp-status { align-self: center; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pm-mcp ol { padding-left: 1.5em; }
+.pm-mcp li { margin: 8px 0; }
+.pm-mcp p { color: var(--text-secondary); }
 .pm-description { margin: 16px 0; line-height: 1.65; }
 .pm-message {
   padding: 6px 16px;

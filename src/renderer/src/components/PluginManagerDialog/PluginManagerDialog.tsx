@@ -223,6 +223,41 @@ function PluginManagerDialog(props: PluginManagerDialogProps) {
   return <PluginDetails key={JSON.stringify([selected, storeIndexUrl])} {...props} selected={selected} />
 }
 
+function useMcpStatus(enabled: boolean) {
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    if (!enabled) { setStatus(''); return }
+    let active = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const refresh = async () => {
+      const value = await window.api.plugins.mcpStatus()
+      if (!active) return
+      setStatus(value)
+      if (value !== '正在运行') timer = setTimeout(refresh, 3000)
+    }
+    void refresh()
+    return () => { active = false; clearTimeout(timer) }
+  }, [enabled])
+  return enabled ? status || '正在启动…' : '服务已关闭'
+}
+
+function McpAccess({ disabled, copy }: { disabled: boolean; copy: () => void }) {
+  return <section className="pm-mcp" aria-label="MCP 接入说明">
+    <h3>接入说明</h3>
+    <button type="button" className="pm-btn pm-btn-primary" disabled={disabled}
+      onClick={copy}>复制连接地址</button>
+    <ol>
+      <li>启用插件，等服务显示「正在运行」后点击「复制连接地址」。</li>
+      <li>打开 Codex 桌面端的<strong>设置 → 插件 → MCP</strong>，点击右上角「添加」，选择「添加 MCP 服务器」。</li>
+      <li>名称填写 <code>ycide</code>，类型选择<strong>流式 HTTP</strong>，将刚复制的地址粘贴到 <strong>URL</strong>。Bearer 令牌环境变量和标头均留空。</li>
+      <li>点击「保存」。回到服务器列表，确认 ycide 已启用并显示工具数量。</li>
+    </ol>
+    <p>其他客户端也可选择流式 HTTP（Streamable HTTP），粘贴同一地址即可。无需打开终端。</p>
+    <p>重启 IDE 后沿用原地址。手动停用会撤销旧地址，再次启用后请在客户端更新 URL。</p>
+    <p><strong>请勿分享地址。</strong>持有地址的程序可读取当前及后续打开的项目、未保存内容、用户插件和开发版原生编译器源码。修改和执行操作需逐次批准。</p>
+  </section>
+}
+
 function PluginDetails({ popup, visible, onActivate, selected }: PluginManagerDialogProps & { selected: Selection }) {
   const { state, store, busy, message, run, storeIndexUrl, storeError } = usePluginCatalog()
   const [consent, setConsent] = useState<ConsentRequest | null>(null)
@@ -251,8 +286,10 @@ function PluginDetails({ popup, visible, onActivate, selected }: PluginManagerDi
     }, `已安装 ${request.name}`)
   }, [consent, run, storeIndexUrl, allowUnsigned])
 
-  if (!visible) return null
   const plugin = selected.kind === 'installed' ? state?.plugins.find(p => p.id === selected.id && p.source === selected.source) : undefined
+  const isMcp = plugin?.builtin && plugin.id === 'ycide.mcp'
+  const mcpStatus = useMcpStatus(!!isMcp && visible && plugin.status === 'enabled')
+  if (!visible) return null
   const card = selected.kind === 'store' ? store?.find(c => c.id === selected.id) : undefined
   const commands = plugin?.status === 'enabled' ? state?.manifests.find(m => m.id === plugin.id)?.contributes?.commands : undefined
 
@@ -281,6 +318,7 @@ function PluginDetails({ popup, visible, onActivate, selected }: PluginManagerDi
             {p.status === 'enabled' ? '停用' : '启用'}
           </button>
         )}
+        {isMcp && <span className="pm-mcp-status" role="status">{mcpStatus} · 仅本机</span>}
         {!p.builtin && !p.dev && !p.needsConsent && p.permissions.length > 0 && (
           <button type="button" className="pm-btn" disabled={!!busy}
             onClick={() => void run(p.id, () => window.api.plugins.revokePermissions(p.id), `已收回 ${p.displayName} 的权限`)}>
@@ -297,6 +335,8 @@ function PluginDetails({ popup, visible, onActivate, selected }: PluginManagerDi
           </button>
         )}
       </div>
+      {isMcp && <McpAccess disabled={!!busy || mcpStatus !== '正在运行'}
+        copy={() => void run(p.id, () => window.api.plugins.copyMcpUrl(), 'MCP 连接地址已复制，请勿分享。')} />}
       <h3>插件信息</h3>
       <dl className="pm-facts">
         <dt>标识符</dt><dd>{p.id}</dd>

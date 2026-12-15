@@ -1,0 +1,18 @@
+{
+  "id": "ycide.mcp",
+  "displayName": "MCP 服务",
+  "version": "1.0.0",
+  "publisher": "ycide",
+  "description": "让 Codex 等第三方 Agent 通过本机 MCP 连接 ycIDE，管理项目、编辑窗口与源码、执行工作台命令、开发插件及验证原生编译器。",
+  "builtin": true,
+  "enabledByDefault": false,
+  "engines": {
+    "ycide": ">=0.0.5"
+  },
+  "hosts": [
+    "electron"
+  ],
+  "runtime": {
+    "type": "none"
+  }
+}

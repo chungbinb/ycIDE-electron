@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -17,7 +18,7 @@ beforeEach(() => {
   projectDir = mkdtempSync(join(tmpdir(), 'ycide-native-'))
   cpSync(new URL('../fixtures/native-compiler/', import.meta.url), projectDir, { recursive: true })
 })
-afterEach(() => rmSync(projectDir, { recursive: true, force: true }))
+afterEach(() => rm(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 
 function execute(file: string) {
   const result = spawnSync(file, [], { timeout: 5000 })

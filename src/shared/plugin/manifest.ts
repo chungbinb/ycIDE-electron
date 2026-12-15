@@ -126,6 +126,8 @@ export interface PluginManifest {
   dependencies?: Record<string, string>
   /** 内置插件标记：内置插件由宿主随版本发布 */
   builtin?: boolean
+  /** 由桌面插件宿主在首次加载内置插件时应用。 */
+  enabledByDefault?: boolean
   contributes?: PluginContributes
 }
 

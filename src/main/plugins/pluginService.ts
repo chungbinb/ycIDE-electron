@@ -196,6 +196,7 @@ interface HostProcess {
 }
 
 interface PersistedState {
+  optedIn?: string[]
   disabled: string[]
   granted: Record<string, string[]>
 }
@@ -204,6 +205,7 @@ export class PluginService {
   private resolution: PluginResolution = { plugins: [], enabled: [] }
   private model: ContributionModel = buildContributionModel([])
   private disabled = new Set<string>()
+  private readonly optInIds = new Set<string>()
   /** 插件 ID → 用户同意过的权限 */
   private granted = new Map<string, string[]>()
   /** 等待用户同意权限的插件 */
@@ -289,6 +291,13 @@ export class PluginService {
       raw = {}
     }
     this.disabled = new Set(Array.isArray(raw.disabled) ? raw.disabled.filter((v): v is string => typeof v === 'string') : [])
+    // 旧配置没有记录新插件的选择，必须等用户明确启用后才启动本机服务。
+    for (const candidate of this.options.builtinCandidates) {
+      const manifest = candidate.manifest as PluginManifest | null
+      if (manifest?.enabledByDefault !== false) continue
+      this.optInIds.add(manifest.id)
+      if (!Array.isArray(raw.optedIn) || !raw.optedIn.includes(manifest.id)) this.disabled.add(manifest.id)
+    }
     for (const id of NON_DISABLEABLE_PLUGINS) this.disabled.delete(id)
     this.granted = new Map()
     if (raw.granted && typeof raw.granted === 'object') {
@@ -300,8 +309,10 @@ export class PluginService {
 
   private saveState(): void {
     mkdirSync(dirname(this.options.statePath), { recursive: true })
+    const optedIn = [...this.optInIds].filter(id => !this.disabled.has(id)).sort()
     const state: PersistedState = {
-      disabled: [...this.disabled].sort(),
+      ...(optedIn.length ? { optedIn } : {}),
+      disabled: [...this.disabled].filter(id => !this.optInIds.has(id)).sort(),
       granted: Object.fromEntries([...this.granted].sort(([a], [b]) => a.localeCompare(b))),
     }
     writeFileSync(this.options.statePath, JSON.stringify(state, null, 2), 'utf-8')

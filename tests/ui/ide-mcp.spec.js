@@ -1,0 +1,210 @@
+const { test, expect, _electron: electron } = require('@playwright/test')
+const { launchIsolatedApp } = require('./helpers/launch-app')
+const fs = require('node:fs')
+const path = require('node:path')
+
+async function setup(app) {
+  const page = await app.firstWindow()
+  await page.getByRole('button', { name: 'AI 助手', exact: true }).click()
+  await app.evaluate(({ app, ipcMain, dialog, clipboard }) => {
+    ipcMain.removeHandler('project:getDefaultPath')
+    ipcMain.handle('project:getDefaultPath', () => app.getPath('userData'))
+    clipboard.writeText = url => { global.url = url }
+    clipboard.readText = () => global.url
+    clipboard.clear = () => { global.url = '' }
+    dialog.showMessageBox = async () => ({ response: global.answer ?? 1 })
+  })
+  return page
+}
+
+test('本机 MCP 读写授权、命令、项目和停止服务', async () => {
+  const { app, userData } = await launchIsolatedApp()
+  try {
+    const page = await setup(app)
+    await expect(page.getByTitle('管理本机 MCP 服务')).toHaveCount(0)
+    await page.getByRole('button', { name: '插件', exact: true }).click()
+    const row = page.locator('.pm-row[data-plugin-id="ycide.mcp"]')
+    const detail = page.locator('.pm-item[data-plugin-id="ycide.mcp"]')
+    await row.click()
+    await expect(detail).toContainText('设置 → 插件 → MCP')
+    await expect(detail).toContainText('添加 MCP 服务器')
+    await expect(detail).toContainText('流式 HTTP')
+    await expect(detail).toContainText('粘贴到 URL')
+    await expect(detail).not.toContainText(/PowerShell|Get-Clipboard|codex mcp/i)
+    const status = detail.locator('.pm-item-actions button + [role="status"]')
+    await expect(status).toContainText('服务已关闭')
+    const copy = detail.getByRole('button', { name: '复制连接地址' })
+    await expect(copy).toBeDisabled()
+    await detail.getByRole('button', { name: '启用', exact: true }).click()
+    await expect(status).toContainText('正在运行')
+    const buttonBox = await detail.getByRole('button', { name: '停用', exact: true }).boundingBox()
+    const statusBox = await status.boundingBox()
+    expect(statusBox.x).toBeGreaterThanOrEqual(buttonBox.x + buttonBox.width)
+    expect(Math.abs(statusBox.y + statusBox.height / 2 - buttonBox.y - buttonBox.height / 2)).toBeLessThan(2)
+    await copy.click({ timeout: 5000 })
+    await expect.poll(() => app.evaluate(() => !!global.url)).toBeTruthy()
+    const url = await app.evaluate(() => global.url)
+    const rpc = (method, params, headers) => fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    })
+    const call = async (name, args = {}) => {
+      const { result } = await (await rpc('tools/call', { name, arguments: args })).json()
+      return result.isError ? { error: result.content[0].text } : JSON.parse(result.content[0].text)
+    }
+    expect((await rpc('initialize', {})).status).toBe(200)
+    expect((await rpc('tools/list', {}, { Origin: 'https://example.com' })).status).toBe(403)
+    expect((await fetch(url + '/bad')).status).toBe(403)
+    expect((await call('get_state')).projectDir).toBe('')
+    expect((await call('list_commands')).length).toBeGreaterThan(5)
+    expect(await call('dev_list', { scope: 'compiler' })).toContain('frontend.ts')
+    const patch = { scope: 'plugin', path: 'demo.sample/main.js', oldText: '', newText: '// demo' }
+    expect((await call('dev_patch', { ...patch, path: '../main.js' })).error).toBeTruthy()
+    await app.evaluate(() => { global.answer = 0 })
+    expect((await call('dev_patch', patch)).error).toContain('拒绝')
+    expect(fs.existsSync(path.join(userData, 'plugins', patch.path))).toBe(false)
+    await app.evaluate(() => { global.answer = 1 })
+    expect((await call('dev_patch', patch)).created).toBe(true)
+    expect(await call('dev_read', { scope: patch.scope, path: patch.path })).toBe('// demo')
+    const script = "exports.activate = (ctx, api) => { ctx.subscriptions.push(api.commands.registerCommand('demo:echo', v => 'echo ' + v)) }"
+    expect((await call('dev_patch', { ...patch, oldText: '// demo', newText: script })).created).toBe(false)
+    const manifest = { id: 'demo.sample', publisher: 'demo', displayName: '测试插件', version: '1.0.0',
+      engines: { ycide: '>=0.0.5' }, runtime: { type: 'node', main: 'main.js' },
+      contributes: { commands: [{ id: 'demo:echo', title: '测试回显' }] } }
+    expect((await call('dev_patch', { ...patch, path: 'demo.sample/plugin.json', newText: JSON.stringify(manifest) })).created).toBe(true)
+    const plugins = await call('reload_plugins')
+    expect(plugins.find(p => p.id === 'demo.sample')).toMatchObject({ status: 'enabled' })
+    await expect.poll(async () => (await call('list_commands')).map(c => c.id)).toContain('demo:echo')
+    expect(await call('execute_command', { id: 'demo:echo', args: ['ok'] })).toBe('echo ok')
+    const checked = await call('verify_compiler')
+    expect(checked.passed, checked.output || checked.error).toBe(true)
+    const created = await call('create_project', { name: '外部创建', type: 'windows-app' })
+    expect(created, JSON.stringify(created)).toMatchObject({ status: 'created' })
+    await expect.poll(() => call('get_project')).toContain('_启动窗口.efw')
+    expect((await call('create_project', { name: '外部创建', type: 'console' })).error).toBeTruthy()
+    if (!await row.isVisible()) await page.getByRole('button', { name: '插件', exact: true }).click()
+    await row.click()
+    await detail.getByRole('button', { name: '停用', exact: true }).click()
+    await expect(copy).toBeDisabled()
+    await expect.poll(() => app.evaluate(() => global.url === '')).toBeTruthy()
+    await expect(rpc('ping')).rejects.toThrow()
+    await detail.getByRole('button', { name: '启用', exact: true }).click()
+    await copy.click()
+    expect(await app.evaluate(() => global.url)).not.toBe(url)
+  } finally { await app.close() }
+})
+
+test('MCP 重启和重载沿用原地址，端口释放后自动恢复', async () => {
+  const { app: first, userData } = await launchIsolatedApp()
+  let original
+  try {
+    const page = await setup(first)
+    await page.evaluate(() => window.api.plugins.setEnabled('ycide.mcp', true))
+    await page.evaluate(() => window.api.plugins.copyMcpUrl())
+    original = await first.evaluate(() => global.url)
+    expect(!!original).toBe(true)
+  } finally { await first.close() }
+
+  const blocker = require('node:net').createServer()
+  await new Promise((resolve, reject) => {
+    blocker.once('error', reject)
+    blocker.listen(Number(new URL(original).port), '127.0.0.1', resolve)
+  })
+  const root = path.resolve(__dirname, '../..')
+  let app
+  try {
+    app = await electron.launch({ args: [root, '--user-data-dir=' + userData], cwd: root, env: { ...process.env, CI: '1' } })
+    const page = await app.firstWindow()
+    const status = () => page.evaluate(() => window.api.plugins.mcpStatus())
+    await expect.poll(status).toContain('端口被占用')
+    await new Promise(resolve => blocker.close(resolve))
+    const ping = async () => {
+      try {
+        const response = await fetch(original, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 22, method: 'ping' }),
+        })
+        return (await response.json()).id
+      } catch { return null }
+    }
+    await expect.poll(ping, { timeout: 9000 }).toBe(22)
+    await page.reload()
+    await expect.poll(ping).toBe(22)
+    await page.evaluate(() => window.api.plugins.setEnabled('ycide.mcp', false))
+    await expect.poll(ping).toBeNull()
+    expect(fs.existsSync(path.join(userData, 'mcp-endpoint.json'))).toBe(false)
+  } finally {
+    if (blocker.listening) blocker.close()
+    if (app) await app.close()
+  }
+})
+
+test('无项目 Agent 创建控制台项目并接续原任务', async () => {
+  const { app, userData } = await launchIsolatedApp()
+  try {
+    const page = await setup(app)
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('ai:chatWithTools')
+      ipcMain.handle('ai:chatWithTools', (_, request) => {
+        if (request.tools.some(t => t.function.name === 'create_project')) return {
+          ok: true, message: '', toolCalls: [{ id: 'x', type: 'function', function: {
+            name: 'create_project', arguments: JSON.stringify({ name: '无项目测试', type: 'console' }),
+          } }],
+        }
+        return { ok: true, message: request.messages[1].content.includes('打印问候') ? '接续成功' : '缺少原任务' }
+      })
+    })
+    await page.getByLabel('AI 模式').selectOption('agent')
+    await page.getByLabel('智能体引擎').selectOption('native')
+    const input = page.getByLabel('Agent 任务指令')
+    await input.fill('新建控制台项目无项目测试并打印问候')
+    await input.press('Enter')
+    await page.getByRole('button', { name: '仅允许本次' }).click({ timeout: 8000 })
+    await expect(page.getByText('接续成功')).toBeVisible({ timeout: 8000 })
+    expect(fs.existsSync(path.join(userData, '无项目测试', '无项目测试.epp'))).toBe(true)
+  } finally { await app.close() }
+})
+
+test('OpenCode 从空工作区发起建项并切换项目工具', async ({}, info) => {
+  test.skip(process.platform !== 'win32' || process.arch !== 'x64')
+  const profile = info.outputPath('profile')
+  fs.mkdirSync(profile)
+  const requests = []
+  const server = require('node:http').createServer(async (req, res) => {
+    let body = ''
+    for await (const chunk of req) body += chunk
+    const data = JSON.parse(body)
+    const names = data.tools?.map(t => t.function.name) || []
+    if (names.length) requests.push(names)
+    const delta = names.includes('ycide_create_project')
+      ? { role: 'assistant', tool_calls: [{ id: 'create', index: 0, type: 'function', function: {
+        name: 'ycide_create_project', arguments: JSON.stringify({ name: '新建测试', type: 'console' }),
+      } }] }
+      : { role: 'assistant', content: names.includes('ycide_read_source') ? '可访问新项目源码' : '测试' }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+    for (const part of [delta, {}]) res.write('data: ' + JSON.stringify({
+      id: 'mock', model: 'mock', object: 'chat.completion.chunk', created: 1,
+      choices: [{ index: 0, delta: part, finish_reason: part === delta ? null : delta.tool_calls ? 'tool_calls' : 'stop' }],
+    }) + '\n\n')
+    res.end('data: [DONE]\n\n')
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  fs.writeFileSync(path.join(profile, 'ide-settings.json'), JSON.stringify({
+    aiModel: 'custom-test', aiCustomModels: [{ id: 'custom-test', label: '本地测试', modelName: 'mock', apiKey: 'test',
+      endpoint: 'http://127.0.0.1:' + server.address().port + '/chat/completions' }],
+  }))
+  const root = path.resolve(__dirname, '../..')
+  const app = await electron.launch({ args: [root, '--user-data-dir=' + profile], cwd: root, env: { ...process.env, CI: '1' } })
+  try {
+    const page = await setup(app)
+    await page.getByLabel('AI 模式').selectOption('agent')
+    await expect(page.getByLabel('智能体引擎')).toHaveValue('opencode')
+    const input = page.getByLabel('Agent 任务指令')
+    await input.fill('新建控制台项目新建测试')
+    await input.press('Enter')
+    await page.getByRole('button', { name: '仅允许本次' }).click({ timeout: 14000 })
+    await expect(page.locator('.ai-chat-log')).toContainText('可访问新项目源码', { timeout: 14000 })
+    expect(requests[0]).not.toContain('ycide_read_source')
+    expect(requests.at(-1)).not.toContain('ycide_create_project')
+  } finally { server.close(); await app.close() }
+})

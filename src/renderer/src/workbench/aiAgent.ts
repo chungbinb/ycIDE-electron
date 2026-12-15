@@ -139,7 +139,7 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
     const files = (listed.data as { files?: unknown } | null)?.files
     relFiles = Array.isArray(files) ? files.filter((f): f is string => typeof f === 'string') : []
   }
-  if (relFiles.length === 0) reportLog('未索引到可编辑源码文件。')
+  if (projectDir && relFiles.length === 0) reportLog('未索引到可编辑源码文件。')
 
   const modelTools = toModelTools(tools)
   const messages: AIChatMessage[] = [
@@ -149,10 +149,12 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
         '你是 ycIDE 的项目级 Agent。',
         assistantLanguage,
         '你必须优先通过 function calling 使用工具完成任务，只有在任务完成时再给简短最终结论。',
+        ...(projectDir ? [
         '当目标涉及网络检查（网络、联网、连通、ping、dns）时，优先使用 terminal_send 执行 ping。',
         '文件路径必须使用项目根目录下的相对路径。',
         `项目根目录：${projectDir}`,
         `可用文件清单（相对路径）:\n${relFiles.join('\n')}`,
+        ] : ['当前没有项目。可直接回答问题，仅在用户明确要求新建项目时调用 create_project，IDE 会在新项目中接续任务。']),
       ].join('\n'),
     },
     { role: 'user', content: goal, images: options.images },
@@ -209,6 +211,9 @@ export async function runAgentTask(goal: string, options: AgentRunOptions): Prom
       if (result.ok && result.edit && !primaryEdit) primaryEdit = result.edit
       messages.push({ role: 'tool', tool_call_id: toolCall.id, name, content: JSON.stringify(result.data) })
       emitTrace(result.ok, result.trace ?? result.data)
+      if (!projectDir && name === 'create_project' && result.ok) {
+        return { ok: true, logs, finalMessage: '已创建项目，正在接续任务。' }
+      }
     }
   }
 

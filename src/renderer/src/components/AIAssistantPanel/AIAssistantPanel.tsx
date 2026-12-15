@@ -80,7 +80,9 @@ interface AIAssistantPanelProps {
   onUndoEdit: (result: AIEditResult) => Promise<boolean>
   onKeepEdit: (filePath: string) => void
   onCancelRunning?: () => void
-  onOpenCodeTool?: (dir: string, name: string, args: Record<string, string>) => Promise<OpenCodeToolResult>
+  resume?: { dir: string; goal: string; engine: string; images: string[] } | null
+  onResumeConsumed?: () => void
+  onOpenCodeTool?: (dir: string, name: string, args: Record<string, string>, goal?: string, images?: string[]) => Promise<OpenCodeToolResult>
   onAgentTask: (
     goal: string,
     permission: AIPermission,
@@ -232,7 +234,7 @@ function ConversationPanel({
   onUndoEdit,
   onKeepEdit,
   onCancelRunning,
-  onOpenCodeTool,
+  onOpenCodeTool, resume, onResumeConsumed,
   onAgentTask,
 }: ProjectProps & {
   conversations: ReturnType<typeof useConversations>
@@ -629,11 +631,10 @@ function ConversationPanel({
     finishRun(runId)
   }
 
-  const runOpenCode = async (kind: 'plan' | 'agent', prompt: string): Promise<void> => {
+  const runOpenCode = async (kind: 'plan' | 'agent', prompt: string, resumedImages?: string[]): Promise<void> => {
     if (busy || !prompt.trim()) return
-    if (!projectDir) { setStatus('请先打开项目，或切换到自研引擎。'); return }
     if (mode === kind) attachments.clear()
-    const taskImages = mode === kind ? images : []
+    const taskImages = resumedImages ?? (mode === kind ? images : [])
     const id = crypto.randomUUID()
     currentTask.current = id
     const history = kind === 'plan' ? setPlanHistory : setAgentHistory
@@ -666,7 +667,7 @@ function ConversationPanel({
           let result: OpenCodeToolResult
           try {
             if (!toolHandler.current) throw new Error('当前工作台不支持项目工具。')
-            result = await toolHandler.current(projectDir, name, args)
+            result = await toolHandler.current(projectDir || '', name, args, prompt, taskImages)
           } catch (error) { result = { ok: false, data: String(error) } }
           if (currentTask.current !== id) return
           if (kind === 'agent') {
@@ -683,7 +684,7 @@ function ConversationPanel({
     })
     try {
       const context = activeFileLabel ? '当前编辑文件：' + getFileName(activeFileLabel) + '\n' : ''
-      const result = await window.api.ai.openCode({ id, conversationId: current.id, model, permission, mode: kind, projectDir, prompt: context + prompt, images: taskImages })
+      const result = await window.api.ai.openCode({ id, conversationId: current.id, model, permission, mode: kind, projectDir: projectDir || '', prompt: context + prompt, images: taskImages })
       if (currentTask.current === id && result.ok && kind === 'plan') setReadyPlan(result.message)
       if (currentTask.current === id && !result.ok) append('\n' + (result.error || 'OpenCode 任务失败。'))
     } catch (error) {
@@ -792,9 +793,21 @@ function ConversationPanel({
     finishRun(runId)
   }
 
-  const handleRunAgent = async (): Promise<void> => {
-    if (useOpenCode) return runOpenCode('agent', withImagePrompt(agentInput))
-    const goal = withImagePrompt(agentInput)
+  const resumed = useRef(false)
+  useEffect(() => {
+    if (!resume || resumed.current || projectDir !== resume.dir || busy) return
+    if (resume.engine === 'opencode' && !available) return
+    resumed.current = true
+    onResumeConsumed?.()
+    setMode('agent')
+    const goal = '项目已新建并打开，请直接继续原任务，无需再次创建项目。原始要求：' + resume.goal
+    if (resume.engine === 'opencode') void runOpenCode('agent', goal, resume.images)
+    else void handleRunAgent(goal, resume.images)
+  }, [resume, available, projectDir, busy])
+
+  const handleRunAgent = async (continuedGoal?: string, taskImages = images): Promise<void> => {
+    if (!continuedGoal && useOpenCode) return runOpenCode('agent', withImagePrompt(agentInput))
+    const goal = continuedGoal ?? withImagePrompt(agentInput)
     if (!goal || busy) return
     const runId = beginRun()
     const startedAt = startTiming(mode)
@@ -809,13 +822,13 @@ function ConversationPanel({
 
     setAgentHistory(prev => [
       ...prev,
-      { role: 'user', content: goal, images, startedAt },
+      { role: 'user', content: goal, images: taskImages, startedAt },
     ])
 
     const streamedLogSet = new Set<string>()
     const controller = new AbortController()
     nativeTask.current = controller
-    const result = await onAgentTask(goal, permission, ask, images, controller.signal, (line) => {
+    const result = await onAgentTask(goal, permission, ask, taskImages, controller.signal, (line) => {
       if (!line || isRunCanceled(runId)) return
       streamedLogSet.add(line)
       setAgentHistory(prev => [...prev, { role: 'assistant', content: localizeToolLog(line), logTool: /^工具 ([a-z_]+)/.exec(line)?.[1] }])
@@ -1218,7 +1231,7 @@ function ConversationPanel({
       {mode === 'agent' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="Agent 执行记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {agentHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}输入任务目标，Agent 模式会自动拆解步骤并尽量执行修改。</div>}
+            {agentHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}{projectDir ? '输入任务目标，Agent 模式会自动拆解步骤并尽量执行修改。' : '可以直接提问，也可以说“新建一个名为记事本的窗口项目”。'}</div>}
             <ChatTimeline entries={agentHistory} activeStart={activeStart} />
             {agentRunning && (
               <div className="ai-msg-status">{agentActivity || 'Agent 执行中'}<span className="ai-dots-anim" /></div>

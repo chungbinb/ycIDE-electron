@@ -20,6 +20,7 @@ import ThemeSettingsDialog from './components/ThemeSettingsDialog/ThemeSettingsD
 import ThemeManager from './components/ThemeManager/ThemeManager'
 import SettingsDialog from './components/SettingsDialog/SettingsDialog'
 import AboutDialog from './components/AboutDialog/AboutDialog'
+import { agentProjectInfo, createProjectTool } from '../../shared/agentProject'
 import AIAssistantPanel from './components/AIAssistantPanel/AIAssistantPanel'
 import type { SelectionTarget, DesignForm, DesignControl, LibWindowUnit } from './components/Editor/VisualDesigner'
 import { parseLines, splitCSV, unquote } from './components/Editor/eycBlocks'
@@ -27,7 +28,7 @@ import { mediaSymbol } from './components/Sidebar/ProjectTreeIcon'
 import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
 import { type RuntimePlatform } from './utils/shortcuts'
 import { documentVersion, DOCUMENT_VERSION_STALE } from '../../shared/plugin/documentVersion'
-import { useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests } from './workbench/commands'
+import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests } from './workbench/commands'
 import { runAgentTask, createProjectPathHelpers, collectEditableFiles, type AgentTaskResult, type AgentToolTrace, type AgentToolContext } from './workbench/aiAgent'
 import { collectAITools } from '../../shared/plugin/aiContributions'
 import { mountIdeActionLogger } from './utils/ideActionLogger'
@@ -5030,8 +5031,33 @@ function App(): React.JSX.Element {
     editorRef.current?.clearDiffHighlight(filePath)
   }, [])
 
-  const handleOpenCodeTool = async (dir: string, name: string, args: Record<string, string>): Promise<OpenCodeToolResult> => {
-    if (!dir || dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
+  const [agentResume, setAgentResume] = useState<{ dir: string; goal: string; engine: string; images: string[] } | null>(null)
+  useEffect(() => {
+    if (agentResume && currentProjectDir !== agentResume.dir) setAgentResume(null)
+  }, [currentProjectDir, agentResume])
+  const creatingAgentProject = useRef(false)
+  const createAgentProject = useCallback(async (args: Record<string, unknown>, resume?: Omit<NonNullable<typeof agentResume>, 'dir'>) => {
+    const info = agentProjectInfo(args)
+    if (creatingAgentProject.current || currentProjectDirRef.current) throw new Error('请先关闭当前项目。')
+    creatingAgentProject.current = true
+    try {
+      const path = await window.api.project.getDefaultPath()
+      const result = await window.api.project.create({ ...info, path, overwrite: false })
+      if (result.status !== 'created') throw new Error('项目已存在，请更换名称。')
+      if (currentProjectDirRef.current || !await openProjectByEppPath(result.eppPath, { restoreSession: false })) {
+        throw new Error('项目已创建但未打开：' + result.eppPath)
+      }
+      if (resume) setAgentResume({ ...resume, dir: result.projectDir })
+      return { ok: true, data: result }
+    } finally {
+      creatingAgentProject.current = false
+    }
+  }, [openProjectByEppPath])
+
+  const handleOpenCodeTool = async (dir: string, name: string, args: Record<string, string>, goal?: string, images: string[] = []): Promise<OpenCodeToolResult> => {
+    if (dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
+    if (name === 'create_project') return createAgentProject(args, goal ? { goal, engine: 'opencode', images } : undefined)
+    if (!dir && name !== 'search_library') throw new Error('请先打开项目。')
     if (name === 'debug') return { ok: true, data: { isRunning, paused: debugPause ? { file: debugPause.file, line: debugPause.line } : null } }
     if (name === 'get_errors') {
       const diagnostics = await editorRef.current?.sweepProjectDiagnostics()
@@ -5084,6 +5110,30 @@ function App(): React.JSX.Element {
     return { ok, data: ok ? '已更新编辑器，尚未保存。' : '无法应用修改。' }
   }
 
+  const mcpHandler = useRef(handleOpenCodeTool)
+  mcpHandler.current = handleOpenCodeTool
+  useEffect(() => window.api.on('ai:mcpRequest', (id, name, args, dir) => {
+    async function dispatch(): Promise<OpenCodeToolResult> {
+      const projectDir = currentProjectDirRef.current
+      if (name === 'get_state') return { ok: true, data: {
+        projectDir, activeFile: openTabsRef.current.find(t => t.id === activeFileIdRef.current)?.filePath,
+        compiling: isCompilingRef.current, running: isRunning,
+      } }
+      if (dir !== projectDir) throw new Error('当前项目已切换。')
+      const commands = availableWorkbenchCommands()
+      if (name === 'list_commands') return { ok: true, data: commands }
+      if (name === 'reload_plugins') return { ok: true, data: (await window.api.plugins.reload()).plugins }
+      if (name === 'execute_command') {
+        const command = args as { id: string; args: unknown[] }
+        if (!commands.some(c => c.id === command.id)) throw new Error('命令未注册。')
+        return { ok: true, data: await executeCommand(command.id, ...command.args) ?? null }
+      }
+      return mcpHandler.current(projectDir, String(name), args as Record<string, string>)
+    }
+    void dispatch().then(result => window.api.ai.mcpResult(String(id), result))
+      .catch(e => window.api.ai.mcpResult(String(id), { ok: false, data: String(e) }))
+  }), [isRunning])
+
   // AI Agent：循环在 workbench/aiAgent.ts，工具来自插件的 aiTools 贡献点（内置工具见下方 aiTool:* 命令）
   const agentRunSeqRef = useRef(0)
   const agentFileCacheRef = useRef<{ runId: number; files: string[] } | null>(null)
@@ -5098,31 +5148,28 @@ function App(): React.JSX.Element {
     onToolTrace?: (trace: AgentToolTrace) => void,
   ): Promise<AgentTaskResult> => {
     const projectDir = currentProjectDirRef.current
-    if (!projectDir) {
-      return {
-        ok: false,
-        logs: [],
-        error: '请先打开项目后再执行 Agent。',
-      }
-    }
     return runAgentTask(goal, {
       projectDir,
       runId: ++agentRunSeqRef.current,
       runtimePlatform,
-      tools: collectAITools(getEnabledManifests()),
+      tools: projectDir ? collectAITools(getEnabledManifests()) : [{
+        ...createProjectTool, parameters: createProjectTool.inputSchema, command: 'aiTool:createProject',
+        pluginId: 'ycide.workbench', builtin: true, risk: 'write',
+      }],
       chatWithTools: handleAIChatWithTools,
-      executeCommand,
+      executeCommand: projectDir ? executeCommand : async (_, args) =>
+        createAgentProject(args as Record<string, unknown>, { goal, engine: 'native', images }),
       images,
       signal,
       permission,
       confirmTool: (tool, args) => confirm(
-        '允许插件 ' + tool.pluginId + ' 的工具「' + tool.name + '」' + (tool.risk === 'exec' ? '执行命令' : '修改文件') + '？',
+        tool.name === 'create_project' ? createProjectTool.approval : '允许插件 ' + tool.pluginId + ' 的工具「' + tool.name + '」' + (tool.risk === 'exec' ? '执行命令' : '修改文件') + '？',
         JSON.stringify(args, null, 2),
       ),
       onLog,
       onToolTrace,
     })
-  }, [handleAIChatWithTools, runtimePlatform])
+  }, [handleAIChatWithTools, runtimePlatform, createAgentProject])
 
   // 内置 AI 工具（声明见 plugins/ycide.workbench、plugins/ycide.terminal 的 aiTools）：
   // 以 (参数对象, 运行上下文) 调用，返回 AgentToolResult
@@ -5686,6 +5733,8 @@ function App(): React.JSX.Element {
             onUndoEdit={handleAIUndoEdit}
             onKeepEdit={handleAIKeepEdit}
             onCancelRunning={handleAICancelRunning}
+            resume={agentResume}
+            onResumeConsumed={() => setAgentResume(null)}
             onOpenCodeTool={handleOpenCodeTool}
             onAgentTask={handleAIAgentTask}
           />

@@ -44,7 +44,7 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
   ipcMain.handle('ai:openCode', async ({ sender }, request: OpenCodeRequest): Promise<OpenCodeResult> => {
     try {
       if (!enabled() || !existsSync(binary)) throw new Error('OpenCode 不可用，可切换至自研引擎。')
-      if (!request.projectDir || !request.prompt.trim()) throw new Error('请打开项目并输入任务。')
+      if (typeof request.projectDir !== 'string' || !request.prompt.trim()) throw new Error('请输入任务。')
       const provider = getProvider(request.model)
       if (!provider?.key) throw new Error('请在模型配置中设置当前模型的 API Key。')
       if (!/^https?:\/\//i.test(provider.endpoint)) throw new Error('模型地址无效。')
@@ -104,7 +104,7 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
         if (approval && request.permission !== 'full') {
           const detail = name === 'edit_source'
             ? args.path + '\n\n原文\n' + args.oldText + '\n\n替换为\n' + args.newText
-            : args.path ? JSON.stringify(args, null, 2) : request.projectDir
+            : (args.path || name === 'create_project') ? JSON.stringify(args, null, 2) : request.projectDir
           const choice = await askPanel({ type: 'approval', title: approval, detail })
           if (choice.ok !== true || choice.data !== true) return { ok: false, data: '用户拒绝了操作，请勿重试。' }
         }
