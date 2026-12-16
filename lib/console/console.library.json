@@ -1,6 +1,6 @@
 {
   "guid": "1E86AA0150514527BB567CD22F3733C8",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。控制台操作支持库",
+  "description": "控制台操作支持库。提供清屏、文本输出与输入、光标位置与显隐、显示区大小、背景颜色与字符填充等 Win32 控制台操作。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -9,8 +9,9 @@
     {
       "name": "控制台对象",
       "englishName": "Console",
-      "description": "",
-      "isWindowUnit": false
+      "description": "控制台对象。命令均为针对进程标准输出/输入的静态操作，声明该类型变量后以 变量.命令() 形式调用。",
+      "isWindowUnit": false,
+      "nativeType": "yccon::Console"
     },
     {
       "name": "控制台颜色",

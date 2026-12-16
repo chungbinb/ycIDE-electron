@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=光标与填充
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|光标与填充.eyc|0

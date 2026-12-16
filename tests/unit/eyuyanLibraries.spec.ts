@@ -70,7 +70,7 @@ describe('易语言支持库转换', () => {
     expect(commands.filter(c => c.name === '压入').map(c => c.ownerTypeName)).toEqual(expect.arrayContaining(['栈', '队列']))
     expect(commands.some(c => c.isHidden)).toBe(false)
     expect(commands.find(c => c.name === '取光标位置' && c.ownerTypeName === '控制台对象')).toMatchObject({
-      isMember: true, interfaceOnly: true, params: [
+      isMember: true, interfaceOnly: false, params: [
         { name: '横坐标', description: '光标的横坐标', isVariable: true }, { name: '纵坐标', isVariable: true },
       ],
     })
@@ -78,7 +78,7 @@ describe('易语言支持库转换', () => {
     expect(tree.properties.find(p => p.name === '边框')?.pickOptions).toContain('凹入式')
     expect(tree.events.find(e => e.name === '开始编辑')).toMatchObject({ returnType: '逻辑型', args: [{ name: '项目索引' }] })
     expect(libraryManager.getAllWindowUnits('windows').some(u => u.libraryName === 'iext')).toBe(false)
-    expect(libraryManager.getLoadedLibraryFiles('windows').some(l => l.name === 'console')).toBe(false)
+    expect(libraryManager.getLoadedLibraryFiles('windows').some(l => l.name === 'console')).toBe(true)
     libraryManager.unload('console')
     expect(libraryManager.getAllCommands('windows').some(c => c.libraryFileName === 'console')).toBe(false)
   })

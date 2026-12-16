@@ -1,9 +1,9 @@
 {
   "id": "ycide.console",
-  "displayName": "控制台操作支持库（仅接口）",
+  "displayName": "控制台操作支持库",
   "version": "2.0.1",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。控制台操作支持库",
+  "description": "控制台操作支持库。提供清屏、文本输入输出、光标与颜色控制等 Win32 控制台操作。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

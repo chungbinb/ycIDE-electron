@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "library": "console",
+  "controlMethodBindings": [
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "清屏", "memberEnglishName": "Clear", "call": "yccon::clear()" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "输入", "memberEnglishName": "InPut", "call": "YC_TEXT(yccon::input({0|-1}, {1|-1}, {2|0}, {3|1}, {4|nullptr}, {5|1}, {6|1024}))" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "输出", "memberEnglishName": "OutPut", "call": "yccon::output({0|-1}, {1|-1}, {2|0}, {3|8}, {4|1}, {5})" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "置光标位置", "memberEnglishName": "SetCursorPosition", "call": "yccon::setCursorPosition({0}, {1})" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "取光标位置", "memberEnglishName": "GetCursorPosition", "call": "yccon::getCursorPosition(yccon::out({0|nullptr}), yccon::out({1|nullptr}))" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "取显示区大小", "memberEnglishName": "GetScreenSize", "call": "yccon::getScreenSize(yccon::out({0|nullptr}), yccon::out({1|nullptr}))" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "显示光标", "memberEnglishName": "ShowCursor", "call": "yccon::showCursor()" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "隐藏光标", "memberEnglishName": "HideCursor", "call": "yccon::hideCursor()" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "填充背景颜色", "memberEnglishName": "FillBackColor", "call": "yccon::fillBackColor({0}, {1}, {2}, {3})" },
+    { "unit": "控制台对象", "unitEnglishName": "Console", "member": "填充字符", "memberEnglishName": "FillChar", "call": "yccon::fillChar({0}, {1}, {2}, {3})" }
+  ],
+  "windowUnits": [
+    {
+      "name": "控制台对象",
+      "englishName": "Console",
+      "nonVisual": true,
+      "supportedTargets": ["windows"],
+      "description": "对进程标准输入/输出的控制。声明该类型变量后以 变量.命令() 形式调用；坐标从 0 起，-1 表示沿用当前光标。"
+    }
+  ]
+}
