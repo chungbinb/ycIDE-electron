@@ -1,9 +1,9 @@
 {
   "id": "ycide.portio",
-  "displayName": "端口访问支持库（仅接口）",
+  "displayName": "端口访问支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对计算机端口的直接访问支持，注意在执行本支持库内命令前计算机上必须要安装有第三方免费软件 port95nt.exe，下载地址 http://www.dywt.com.cn/port95nt.exe ",
+  "description": "端口访问支持库。端口读写与并口操作；无驱动时按原库语义安全降级。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

@@ -1,6 +1,6 @@
 {
   "guid": "{A0005538-9391-4dd9-B4D6-8EB7B9360F08}",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库在转换编码时使用 GNU libiconv 1.9.1版，支持现有绝大多数编码和字符集。",
+  "description": "编码转换支持库。以 UTF-16 为枢纽，在 GBK/BIG5/SJIS/EUC/UTF-8/UTF-16/UTF-32/ASCII/Latin-1 等常见编码间转换字节集数据，提供一次性转换与句柄式增量转换两组命令。",
   "author": "大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",

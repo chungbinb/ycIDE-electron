@@ -244,5 +244,28 @@
         }
       ]
     }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "超级菜单",
+      "unitEnglishName": "SupperMenu",
+      "member": "置菜单项图片",
+      "memberEnglishName": "SetPic",
+      "call": "ycextmenu::setPic((long long)(intptr_t){0}, {1|0})"
+    },
+    {
+      "unit": "超级菜单",
+      "unitEnglishName": "SupperMenu",
+      "member": "置侧条图片",
+      "memberEnglishName": "SetBandPic",
+      "call": "ycextmenu::setBandPic(0, (const void*)&yc_bin_tmp({1}), {2|0})"
+    },
+    {
+      "unit": "超级菜单",
+      "unitEnglishName": "SupperMenu",
+      "member": "取子菜单",
+      "memberEnglishName": "GetChildrenMenu",
+      "call": "yc_ary_take(ycextmenu::getChildrenMenu((long long)(intptr_t){0}))"
+    }
   ]
 }

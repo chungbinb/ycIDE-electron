@@ -334,12 +334,14 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 66
+const TRANSPILE_CACHE_VERSION = 67
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
   ['pop3', ['-lws2_32', '-lsecur32', '-lcrypt32', '-loleaut32']],
   ['eapi', ['-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid']],
+  ['wnet', ['-lmpr']],  // 局域网操作：WNetOpenEnum/WNetAddConnection 等在 mpr.lib
+  ['edroptarget', ['-lole32', '-loleaut32', '-lshell32']],  // 拖放：RegisterDragDrop / DragQueryFile
 ])
 
 interface BuildArtifactCacheFile {
@@ -2122,6 +2124,7 @@ const YCMD_ARRAY_RETURN_TYPES: Record<string, ArrayElemKind> = {
   '小数型数组': 'f64', '双精度小数型数组': 'f64',
   '文本型数组': 'text',
   '字节集数组': 'bin',
+  '菜单数组': 'int',   // extmenu 取子菜单：元素为 HMENU 的 intptr_t 位模式
 }
 
 /**
@@ -4725,6 +4728,8 @@ const YCMD_ARRAY_RETURN_SYMBOLS = new Set<string>([
   'krnln_OpenManyFileDialog',  // 多文件对话框〈文本型数组〉
   'krnln_GetAllPY',            // 取所有发音  〈文本型数组〉（国标汉字拼音表见 impl/pinyin-table.inc）
   'krnln_SplitBin',            // 分割字节集  〈字节集数组〉
+  'portio_CheckParallelPort',  // 查询并口    〈整数型数组〉（无驱动时返回空数组）
+  'extmenu_GetChildrenMenu',   // 取子菜单    〈菜单数组〉（返回 HMENU 位模式的整数数组）
 ])
 
 /**
@@ -5113,6 +5118,43 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
     const toT = (a: string) => (a.trim() !== '' ? `yc_value_to_text(${formatArgForC(a.trim(), commandMap, directCallables)})` : 'YC_TEXT()')
     return `([&]() -> YC_TEXT { return (${condExpr}) ? ${toT(args[1] ?? '')} : ${toT(args[2] ?? '')}; })()`
   },
+
+  // ---- 编码转换支持库（iconv）----
+  // 这批命令含「&执行结果」逻辑型输出变量，通用编组会把变量当前值当指针交给 impl 的 int*，
+  // 导致写回丢失（impl 视为非法指针而跳过）。按符号定制：输出变量取地址传 int*，其余参数照
+  // 各自 ABI 编组；返回字节集自行经 yc_bin_take 接管 impl 交回的堆 YC_BIN。
+  iconv_iconv: (args, name, commandMap, directCallables) => {
+    const fc = (a: string) => formatArgForC(a, commandMap, directCallables)
+    const data = args[0]?.trim() ? `(const void*)&yc_bin_tmp(${fc(args[0])})` : '(const void*)nullptr'
+    const from = args[1]?.trim() ? `yc_wide_to_utf8(${fc(args[1])})` : '(const char*)""'
+    const to = args[2]?.trim() ? `yc_wide_to_utf8(${fc(args[2])})` : '(const char*)""'
+    const out = args[3]?.trim() ? `(int*)&${requireVarArg(args[3], name)}` : '(int*)nullptr'
+    return `yc_bin_take(iconv_iconv(${data}, ${from}, ${to}, ${out}))`
+  },
+  iconv_iconv_iconv: (args, name, commandMap, directCallables) => {
+    const fc = (a: string) => formatArgForC(a, commandMap, directCallables)
+    const h = args[0]?.trim() ? `(int)(${fc(args[0])})` : '0'
+    const data = args[1]?.trim() ? `(const void*)&yc_bin_tmp(${fc(args[1])})` : '(const void*)nullptr'
+    const out = args[2]?.trim() ? `(int*)&${requireVarArg(args[2], name)}` : '(int*)nullptr'
+    return `yc_bin_take(iconv_iconv_iconv(${h}, ${data}, ${out}))`
+  },
+  // ---- 可执行文件数据转换支持库（cnvpe）----
+  cnvpe_cnvpe: (args, name, commandMap, directCallables) => {
+    const fc = (a: string) => formatArgForC(a, commandMap, directCallables)
+    const data = args[0]?.trim() ? `(const void*)&yc_bin_tmp(${fc(args[0])})` : '(const void*)nullptr'
+    const code = args[1]?.trim() ? `(int)(${fc(args[1])})` : '0'
+    const out = args[2]?.trim() ? `(int*)&${requireVarArg(args[2], name)}` : '(int*)nullptr'
+    return `yc_bin_take(cnvpe_cnvpe(${data}, ${code}, ${out}))`
+  },
+}
+
+// 定制表达式符号的真实 extern 声明：这些符号被 generateYcmdNativeDeclarations 的通用路径跳过
+// （通用映射译不出 &输出变量 / 字节集 ABI 的真实签名），故按符号给出声明，仅在加载对应库时注入，
+// 不污染未使用该库的程序。字节集 ABI v2：入参 const void*(指向 YC_BIN)，返回 void*(堆 YC_BIN*)。
+const YCMD_CUSTOM_EXTERN_DECLS: Record<string, string> = {
+  iconv_iconv: 'extern "C" void* iconv_iconv(const void* data, const char* from, const char* to, int* result);',
+  iconv_iconv_iconv: 'extern "C" void* iconv_iconv_iconv(int handle, const void* data, int* result);',
+  cnvpe_cnvpe: 'extern "C" void* cnvpe_cnvpe(const void* data, int code, int* result);',
 }
 
 // 返回内存地址的命令（显示名）：x64 地址 64 位，赋给更窄的变量会被截断成无效地址——
@@ -5171,9 +5213,15 @@ function generateYcmdNativeDeclarations(targetPlatform: TargetPlatform): string 
   const seen = new Set<string>()
   for (const cmd of buildCommandMap(targetPlatform).values()) {
     if (cmd.interfaceOnly || !isYcmdNativeCommand(cmd)) continue
-    // 变量操作族/定制表达式族的声明是手写的或不需要（通用映射译不出它们的真实签名，
-    // 见 prelude 里的 extern 块）→ 这里跳过，否则会按清单的「通用型」再发一份 const char* 的错声明。
-    if (YCMD_VARREF_CALLS[getYcmdNativeSymbol(cmd)] || YCMD_CUSTOM_NATIVE_EXPRS[getYcmdNativeSymbol(cmd)]) continue
+    // 变量操作族/定制表达式族的声明是手写的或不需要（通用映射译不出它们的真实签名）。
+    // 有真实签名登记的定制符号（如带 &输出变量的库命令）按其声明发出，仅加载该库时注入。
+    const symbol = getYcmdNativeSymbol(cmd)
+    const customDecl = YCMD_CUSTOM_EXTERN_DECLS[symbol]
+    if (customDecl) {
+      if (!seen.has(symbol)) { seen.add(symbol); declarations.push(customDecl) }
+      continue
+    }
+    if (YCMD_VARREF_CALLS[symbol] || YCMD_CUSTOM_NATIVE_EXPRS[symbol]) continue
     const sig = buildYcmdNativeSignature(cmd)
     if (seen.has(sig.symbol)) continue
     seen.add(sig.symbol)
