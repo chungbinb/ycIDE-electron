@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=系统目录查询
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|系统目录查询.eyc|0

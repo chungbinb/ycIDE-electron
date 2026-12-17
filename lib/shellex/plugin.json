@@ -1,9 +1,9 @@
 {
   "id": "ycide.shellex",
-  "displayName": "扩展功能支持库一（仅接口）",
+  "displayName": "扩展功能支持库一",
   "version": "3.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展功能的支持",
+  "description": "本支持库用作实现对扩展功能的支持",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

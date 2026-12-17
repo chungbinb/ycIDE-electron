@@ -1,9 +1,9 @@
 {
   "id": "ycide.xplib",
-  "displayName": "XP风格界面库（仅接口）",
+  "displayName": "XP风格界面库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现XP风格界面，请注意本支持库不能在Windows 95系统下使用",
+  "description": "本支持库实现XP风格界面。Windows 原生实现通过公共控件与视觉样式 API 切换控件风格；风格 1/2/3 统一按启用视觉样式处理，请注意本支持库不能在Windows 95系统下使用",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

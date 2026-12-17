@@ -342,6 +342,11 @@ const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['eapi', ['-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid']],
   ['wnet', ['-lmpr']],  // 局域网操作：WNetOpenEnum/WNetAddConnection 等在 mpr.lib
   ['edroptarget', ['-lole32', '-loleaut32', '-lshell32']],  // 拖放：RegisterDragDrop / DragQueryFile
+  ['shell', ['-lshell32', '-lole32', '-luuid']],  // 系统界面：IShellLink / SHFileOperation / SHBrowseForFolder
+  ['internet', ['-lwininet', '-lrasapi32']],  // 互联网：WinINet(HTTP/FTP) / RasApi32(拨号枚举)
+  ['shellex', ['-lcomctl32', '-lshell32']],  // 扩展功能：Tooltip 公共控件 + 文件拖放
+  ['xplib', ['-lcomctl32', '-luxtheme']],  // XP风格：公共控件 + 视觉样式
+  ['ethread', ['-lwinpthread']],  // 多线程：std::thread 需要 winpthread
 ])
 
 interface BuildArtifactCacheFile {
@@ -4778,6 +4783,9 @@ const YCMD_OMITTED_PARAM_EXPRS: Record<string, Record<number, string>> = {
   // 寻找文件 的「欲寻找文件的属性」：省略→帮助说默认「除子目录外的所有文件」，impl 以 -1 哨兵
   // 识别；显式 0 是另一种语义（只命中无任何特殊属性的普通文件，连存档文件都排除，易语言原版如此）。
   krnln_dir: { 1: '-1' },
+  // 多线程等待：省略等待时间时按无限等待；处理事件默认关闭。
+  ethread_WaitThread: { 1: '-1' },
+  ethread_WaitThreadEx: { 1: '-1', 2: '0' },
 }
 
 /** 省略时改发指定 C 表达式的形参包装；实参给了则照原映射译 */
@@ -5008,6 +5016,16 @@ const YCMD_VARREF_CALLS: Record<string, (args: string[], tx: (e: string) => stri
  *   （同 到文本 靠 yc_value_to_text 的方子），文本按 UTF-8（本 IDE 约定）、字节集恒等。
  * 声明是手写的或不需要（generateYcmdNativeDeclarations 按本表跳过）。
  */
+/** 子程序指针实参：与 nativeArguments 对“子程序指针”参数的处理保持一致，额外转成 intptr_t 位模式。 */
+function ycmdCallbackArg(arg: string, cmdName: string): string {
+  const name = (arg || '').trim().replace(/^[&＆]\s*/, '')
+  if (!name || name === '0') return '0'
+  if (!currentCallbacks.has(name)) {
+    throw new Error(`命令“${cmdName}”的参数需要已定义的子程序，例如 &线程回调`)
+  }
+  return `(intptr_t)&${name}`
+}
+
 const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames) => string> = {
   // 取变量地址(变量)：变量本身的内存地址
   spec_GetVarAddress: (args, name) => `spec_GetVarAddress((const void*)&${requireVarArg(args[0] || '', name)})`,
@@ -5146,6 +5164,24 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
     const out = args[2]?.trim() ? `(int*)&${requireVarArg(args[2], name)}` : '(int*)nullptr'
     return `yc_bin_take(cnvpe_cnvpe(${data}, ${code}, ${out}))`
   },
+  // ---- 多线程支持库Ex（ethread）----
+  // 回调按子程序指针位模式传递；线程句柄参数是 isVariable 输出变量，必须取地址写回。
+  ethread_CreateThread: (args, name, commandMap, directCallables) => {
+    const fc = (a: string) => formatArgForC(a, commandMap, directCallables)
+    const cb = ycmdCallbackArg(args[0] || '', name)
+    const data = args[1]?.trim() ? `(long long)(${fc(args[1])})` : '0'
+    const out = args[2]?.trim() ? `(int*)&${requireVarArg(args[2], name)}` : '(int*)nullptr'
+    return `ethread_CreateThread(${cb}, ${data}, ${out})`
+  },
+  ethread_CreateThreadEx: (args, name, commandMap, directCallables) => {
+    const fc = (a: string) => formatArgForC(a, commandMap, directCallables)
+    const cb = ycmdCallbackArg(args[0] || '', name)
+    const flags = args[1]?.trim() ? `(int)(${fc(args[1])})` : '0'
+    const out = args[2]?.trim() ? `(int*)&${requireVarArg(args[2], name)}` : '(int*)nullptr'
+    const data = args[3]?.trim() ? `(long long)(${fc(args[3])})` : '0'
+    return `ethread_CreateThreadEx(${cb}, ${flags}, ${out}, ${data})`
+  },
+  ethread_CreateThreadMsgLoop: (args, name) => `ethread_CreateThreadMsgLoop(${ycmdCallbackArg(args[0] || '', name)})`,
 }
 
 // 定制表达式符号的真实 extern 声明：这些符号被 generateYcmdNativeDeclarations 的通用路径跳过
@@ -5155,6 +5191,9 @@ const YCMD_CUSTOM_EXTERN_DECLS: Record<string, string> = {
   iconv_iconv: 'extern "C" void* iconv_iconv(const void* data, const char* from, const char* to, int* result);',
   iconv_iconv_iconv: 'extern "C" void* iconv_iconv_iconv(int handle, const void* data, int* result);',
   cnvpe_cnvpe: 'extern "C" void* cnvpe_cnvpe(const void* data, int code, int* result);',
+  ethread_CreateThread: 'extern "C" int ethread_CreateThread(intptr_t callback, long long paramData, int* outHandle);',
+  ethread_CreateThreadEx: 'extern "C" int ethread_CreateThreadEx(intptr_t callback, int flags, int* outHandle, long long userParam);',
+  ethread_CreateThreadMsgLoop: 'extern "C" int ethread_CreateThreadMsgLoop(intptr_t callback);',
 }
 
 // 返回内存地址的命令（显示名）：x64 地址 64 位，赋给更窄的变量会被截断成无效地址——

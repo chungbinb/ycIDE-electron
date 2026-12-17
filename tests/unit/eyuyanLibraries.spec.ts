@@ -124,8 +124,8 @@ describe('易语言支持库转换', () => {
   }, 120000)
 
   it.skipIf(!canBuild)('未实现的命令在转译时给出明确错误', async () => {
-    libraryManager.load('dp1')
-    const result = await build(['压缩数据 (到字节集 (“test”))'])
+    libraryManager.load('mysql')
+    const result = await build(['连接MySql ()'])
     expect(result.success).toBe(false)
     expect(errors.join('\n')).toContain('尚无运行时实现')
   }, 90000)

@@ -1,6 +1,6 @@
 {
   "guid": "707ca37322474f6ca841f0e224f4b620",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对常用互联网际协议的支持，如SMTP、HTTP、FTP等",
+  "description": "本支持库用作实现对常用互联网际协议的支持，如SMTP、HTTP、FTP等",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",

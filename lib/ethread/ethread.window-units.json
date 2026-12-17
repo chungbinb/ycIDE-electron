@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "library": "ethread",
+  "controlMethodBindings": [
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "线程池构造函数", "memberEnglishName": "Construct", "call": "ythr::construct({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "线程池复制构造函数", "memberEnglishName": "Copy", "call": "ythr::copy({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "线程池析构函数", "memberEnglishName": "Free", "call": "ythr::release({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "初始化", "memberEnglishName": "Init", "call": "ythr::init({h}, {0|0}, {1|0})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "添加任务", "memberEnglishName": "AddTask", "call": "ythr::addTask({h}, (intptr_t){0|nullptr}, (long long){1|0})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "销毁", "memberEnglishName": "Destroy", "call": "ythr::destroy({h}, {0|0})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取空闲线程数", "memberEnglishName": "GetVacant", "call": "ythr::vacant({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取执行线程数", "memberEnglishName": "GetExecuteCount", "call": "ythr::executeCount({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取队列任务数", "memberEnglishName": "GetQueueCount", "call": "ythr::queueCount({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取线程池容量", "memberEnglishName": "Size", "call": "ythr::size({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取线程池最大容量", "memberEnglishName": "MaxSize", "call": "ythr::maxSize({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "是否空闲", "memberEnglishName": "IsVacant", "call": "ythr::isVacant({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取状态", "memberEnglishName": "GetState", "call": "ythr::state({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "挂起任务", "memberEnglishName": "Suspend", "call": "ythr::suspend({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "唤醒任务", "memberEnglishName": "Resume", "call": "ythr::resume({h})" },
+    { "unit": "线程池", "unitEnglishName": "ThreadPool", "member": "取信息", "memberEnglishName": "GetInfo", "call": "ythr::getInfo({h}, ythr::out({0|nullptr}))" }
+  ],
+  "windowUnits": [
+    {
+      "name": "线程池",
+      "englishName": "ThreadPool",
+      "nonVisual": true,
+      "supportedTargets": ["windows"],
+      "description": "非可视线程池对象。声明该类型变量后以 变量.命令() 形式调用；析构时自动等待任务结束。"
+    }
+  ]
+}

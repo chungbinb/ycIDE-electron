@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=图像转换
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|图像转换.eyc|0

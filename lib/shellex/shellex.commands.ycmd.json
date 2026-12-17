@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "shellex",
-  "libraryDisplayName": "扩展功能支持库一（仅接口）",
+  "libraryDisplayName": "扩展功能支持库一",
   "libraryVersion": "3.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "shellex.AddTooltip",

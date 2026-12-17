@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=XP风格切换
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|XP风格切换.eyc|0
