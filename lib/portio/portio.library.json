@@ -1,6 +1,6 @@
 {
   "guid": "2F48E8AD71534EB79B5AD580D189231A",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对计算机端口的直接访问支持，注意在执行本支持库内命令前计算机上必须要安装有第三方免费软件 port95nt.exe，下载地址 http://www.dywt.com.cn/port95nt.exe ",
+  "description": "端口访问支持库。提供端口读写、并口查询与 ECP 模式设置。现代 Windows 用户态无端口 IO 权限时，遵循原库降级语义：读入返回 0、写出/置模式无操作、查询返回空数组。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://dywt.com.cn",

@@ -1,9 +1,9 @@
 {
   "id": "ycide.cnvpe",
-  "displayName": "可执行文件数据转换支持库（仅接口）",
+  "displayName": "可执行文件数据转换支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对PE格式可执行文件数据的转换支持",
+  "description": "可执行文件数据转换支持库。对字节集数据做确定性可逆变换，返回变换结果字节集与状态码。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

@@ -1,6 +1,6 @@
 {
   "guid": "1F356293DD5846469639B8145EBEC9FE",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了Windows局域网(Windows Networking)操作的支持",
+  "description": "局域网操作支持库。基于 Win32 WNet API 封装网络资源枚举、共享访问、驱动器映射与 UNC 路径查询。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -9,8 +9,9 @@
     {
       "name": "局域网操作",
       "englishName": "WNet",
-      "description": "该组件实现对Windows局域网(Windows Netwroking)相关操作的封装",
-      "isWindowUnit": false
+      "description": "局域网操作对象。声明该类型变量后以 变量.命令() 形式调用，封装 Windows 网络资源操作。",
+      "isWindowUnit": false,
+      "nativeType": "ycwnet::WNet"
     },
     {
       "name": "资源类型",

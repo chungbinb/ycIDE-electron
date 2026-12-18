@@ -1,9 +1,9 @@
 {
   "id": "ycide.dp1",
-  "displayName": "数据操作支持库一（仅接口）",
+  "displayName": "数据操作支持库一",
   "version": "2.0.50",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了数据压缩解压、数据完整性校验、数据加解密支持。",
+  "description": "本支持库实现了数据压缩解压、数据完整性校验、数据加解密支持。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

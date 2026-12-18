@@ -1,9 +1,9 @@
 {
   "id": "ycide.edroptarget",
-  "displayName": "拖放支持库（仅接口）",
+  "displayName": "拖放支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对文本，超文本，URL，文件等对象的拖放的支持",
+  "description": "拖放支持库。通过 OLE 拖放为控件提供文本/URL/文件拖入能力。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

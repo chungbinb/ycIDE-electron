@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=数据摘要与压缩
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|数据摘要与压缩.eyc|0

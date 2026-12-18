@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "ethread",
-  "libraryDisplayName": "多线程支持库Ex（仅接口）",
+  "libraryDisplayName": "多线程支持库Ex",
   "libraryVersion": "3.0.3",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "ethread.CreateThread",
@@ -19,7 +24,7 @@
       "params": [
         {
           "name": "欲执行的子程序",
-          "type": "通用型",
+          "type": "子程序指针",
           "description": "本参数提供创建线程时欲启动的子程序，根据是否需要传递参数数据，该子程序必须没有或具有一个整数型参数，否则将出错",
           "optional": false
         },

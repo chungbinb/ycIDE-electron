@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=指针与热键
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|指针与热键.eyc|0

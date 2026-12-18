@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=网络查询
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|网络查询.eyc|0

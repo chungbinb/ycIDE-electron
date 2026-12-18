@@ -170,5 +170,21 @@
         }
       ]
     }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "拖放对象",
+      "unitEnglishName": "DropTarget",
+      "member": "注册拖放控件",
+      "memberEnglishName": "RegisterDropTarget",
+      "call": "ycedrop::registerDropTarget({0|0})"
+    },
+    {
+      "unit": "拖放对象",
+      "unitEnglishName": "DropTarget",
+      "member": "撤消拖放控件",
+      "memberEnglishName": "UnRegisterDropTarget",
+      "call": "ycedrop::unregisterDropTarget({0|0})"
+    }
   ]
 }

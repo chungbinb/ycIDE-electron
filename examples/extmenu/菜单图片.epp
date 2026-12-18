@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=菜单图片
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|菜单图片.eyc|0

@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "library": "wnet",
+  "controlMethodBindings": [
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取共享资源", "memberEnglishName": "GetSharedRes", "call": "ycwnet::getSharedRes({0|0}, ycwnet::textOut({1|nullptr}), ycwnet::out({2|nullptr}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取所有主机名", "memberEnglishName": "GetServerName", "call": "ycwnet::getServerName(ycwnet::textOut({0|nullptr}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取连接速度", "memberEnglishName": "GetConnectionSpeed", "call": "ycwnet::getConnectionSpeed({0|nullptr})" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "映射资源", "memberEnglishName": "MapRes", "call": "YC_TEXT(ycwnet::mapRes({0|nullptr}, {1|nullptr}, {2|nullptr}, {3|nullptr}, {4|0}, {5|0}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "断开映射", "memberEnglishName": "CancelResMap", "call": "ycwnet::cancelResMap({0|nullptr}, {1|0}, {2|0})" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "打开映射对话框", "memberEnglishName": "OpenMapDlg", "call": "YC_TEXT(ycwnet::openMapDlg({0|nullptr}, {1|0}, {2|0}, {3|0}, {4|0}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "打开中断对话框", "memberEnglishName": "OpenCancelMapDlg", "call": "ycwnet::openCancelMapDlg({0|0})" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取对应资源", "memberEnglishName": "GetResPath", "call": "YC_TEXT(ycwnet::getResPath({0|nullptr}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取资源路径", "memberEnglishName": "GetUNCPath", "call": "ycwnet::getUNCPath({0|nullptr}, ycwnet::textOut({1|nullptr}), ycwnet::textOut({2|nullptr}), ycwnet::textOut({3|nullptr}))" },
+    { "unit": "局域网操作", "unitEnglishName": "WNet", "member": "取错误信息", "memberEnglishName": "GetLastError", "call": "YC_TEXT(ycwnet::lastError())" }
+  ],
+  "windowUnits": [
+    {
+      "name": "局域网操作",
+      "englishName": "WNet",
+      "nonVisual": true,
+      "supportedTargets": ["windows"],
+      "description": "对 Windows 网络（WNet）资源的封装。声明该类型变量后以 变量.命令() 形式调用。"
+    }
+  ]
+}

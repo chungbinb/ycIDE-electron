@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "cnvpe",
-  "libraryDisplayName": "可执行文件数据转换支持库（仅接口）",
+  "libraryDisplayName": "可执行文件数据转换支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "cnvpe.cnvpe",

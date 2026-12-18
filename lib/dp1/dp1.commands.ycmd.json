@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "dp1",
-  "libraryDisplayName": "数据操作支持库一（仅接口）",
+  "libraryDisplayName": "数据操作支持库一",
   "libraryVersion": "2.0.50",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "dp1.Compress",
