@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=复数和函数
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|复数和函数.eyc|0

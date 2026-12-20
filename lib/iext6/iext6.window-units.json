@@ -415,7 +415,13 @@
           "returnType": "逻辑型",
           "args": []
         }
-      ]
+      ],
+      "className": "YcSuperBar",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

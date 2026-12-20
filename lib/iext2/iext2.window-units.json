@@ -344,7 +344,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "BUTTON",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "高级影像框",
@@ -514,7 +520,13 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "className": "SysAnimate32",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "分隔条",
@@ -635,7 +647,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "STATIC",
+      "style": "WS_CHILD | 0x10",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "超级编辑框",
@@ -855,7 +873,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "RICHEDIT50W",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | WS_VSCROLL | 0x44",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "IP编辑框",
@@ -960,7 +984,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "SysIPAddress32",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "动画框",
@@ -1582,7 +1612,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcScene",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "动画物体",
@@ -1883,7 +1919,13 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "className": "YcSprite",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

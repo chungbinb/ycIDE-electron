@@ -1,6 +1,6 @@
 {
   "guid": "306AA9E31B5940399723021A0D782077",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供了常用的数值计算方法以及对大数的运算。注意：本支持库除大数运算外绝大部分的算法均参照于<<C语言数值计算初步>>教材。因为算法的不同，本支持库的计算结果可能和你的预想不吻合，所以在使用前，请您务要考虑这个因素，谢谢！",
+  "description": "提供复数、实矩阵、傅立叶变换、微积分、统计拟合、特殊函数及十进制大数计算。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,61 +10,77 @@
       "name": "复数运算",
       "englishName": "ComplexCalc",
       "description": "本类型用来处理复数的运算",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Complex"
     },
     {
       "name": "矩阵运算",
       "englishName": "MatrixCalc",
       "description": "本类型用来处理常见的矩阵运算",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "傅立叶变换",
       "englishName": "FourierTransform",
       "description": "本类型用来计算傅立叶变换",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "微积分",
       "englishName": "Calculous",
       "description": "本类型用来处理常见的微积分计算",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "概要统计",
       "englishName": "SummaryStats",
       "description": "本类型用来计算常见的数据概要统计",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "联立方程",
       "englishName": "GaussJordan",
       "description": "本类型用来求解联立方程",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "曲线拟合",
       "englishName": "CurveFit",
       "description": "本类型提供方法计算曲线拟合",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     },
     {
       "name": "其他计算",
       "englishName": "OtherCalc",
       "description": "本类型提供一些常用的数值、科学计算函数",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Functions"
     },
     {
       "name": "大数",
       "englishName": "UnlNum",
       "description": "本类型提供对无限精度大数运算的支持",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Decimal"
     },
     {
       "name": "算式解析",
       "englishName": "ExpressionParse",
       "description": "本类型提供常用的算式解析方法",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
+    },
+    {
+      "name": "多重回归",
+      "englishName": "MultipleRegression",
+      "isWindowUnit": false,
+      "nativeType": "yccalc::Numeric"
     }
   ]
 }

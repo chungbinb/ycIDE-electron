@@ -1,0 +1,56 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <map>
+namespace ycext {
+using Text=std::wstring;
+struct Item {
+    Text label,tip;
+    int image=-1,active=-1,value=0,parent=-1,indent=0,check=0,width=50,type=0,state=0;
+    bool bold=false,expanded=false,selected=false,right=false;
+    std::map<int,Text> extra;
+    std::map<int,int> icons;
+    void* handle=nullptr;
+};
+struct ColumnArg {
+    const std::vector<long long>* values=nullptr;
+    int constant=0;
+    ColumnArg(int n):constant(n){}
+    ColumnArg(const std::vector<long long>& data):values(&data){}
+    int at(size_t i) const {return values?int((*values)[i]):constant;}
+};
+struct Control {
+    void* window=nullptr;
+    int kind=0;
+    std::vector<Item> items,columns;
+    int size() const {return int(items.size());}
+    int selectedCount() const {return int(selection().size());}
+    int cols() const {return int(columns.size());}
+    bool valid(int i) const {return i>=0 && i<size();}
+    void refresh();
+    void sync();
+    void arrange();
+    void clear();
+    bool erase(int);
+    int tree(int,const wchar_t*,int,int,int,bool,int);
+    int tree(int,const std::vector<Text>&,ColumnArg,ColumnArg,ColumnArg,ColumnArg,ColumnArg);
+    int part(const wchar_t*,int,const wchar_t*,int,int);
+    int button(int,int,int,const wchar_t*,const wchar_t*,int);
+    int row(int,const wchar_t*,int,int,int,int);
+    int column(int,const wchar_t*,int,int,int,bool);
+    void dropColumn(int);
+    int number(int,int,int=0) const;
+    Text text(int,int,int=0) const;
+    bool write(int,int,int,int=0);
+    bool caption(int,int,const wchar_t*,int=0);
+    void action(int,int);
+    void checks(int,int,bool);
+    int position(int,int) const;
+    int find(const wchar_t*,int,bool,int) const;
+    int findValue(int,int) const;
+    std::vector<long long> selection() const;
+    bool child(int i) const;
+};
+Control& control(void*,int);
+inline Control& control(Control& c,int kind){c.kind=kind;return c;}
+}

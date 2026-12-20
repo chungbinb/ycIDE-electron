@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "气球提示框",
+      "member": "关联组件",
+      "memberEnglishName": "AssociateWindow",
+      "call": "yctip::get({widget}).attach((uintptr_t){0},{1},{2|-1},{3|0},{4|0},{5|0},{6|0})"
+    },
+    {
+      "unit": "气球提示框",
+      "member": "关联工具条",
+      "memberEnglishName": "AssociateToolBar",
+      "call": "yctip::get({widget}).toolbar((uintptr_t){0})"
+    },
+    {
+      "unit": "气球提示框",
+      "member": "批量关联组件",
+      "memberEnglishName": "AssociateWindows",
+      "call": "yctip::get({widget}).attach((uintptr_t){0})",
+      "callEach": "yctip::get({widget}).attach((uintptr_t){arg})"
+    },
+    {
+      "unit": "气球提示框",
+      "member": "弹出提示框",
+      "memberEnglishName": "ShowTooltip",
+      "call": "yctip::get({widget}).show({0},{1},{2},{3|-1},{4|true})"
+    }
+  ]
+}

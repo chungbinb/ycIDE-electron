@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=春节和闰月
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|春节和闰月.eyc|0

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=位图旋转
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|位图旋转.eyc|0

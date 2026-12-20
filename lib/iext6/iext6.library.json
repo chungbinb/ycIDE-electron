@@ -1,6 +1,6 @@
 {
   "guid": "{E60056EA-07A8-4bf5-B6F0-DF05DE6FAE1F}",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供“多功能条”控件，可用于制作具有更好用户体验的程序界面。",
+  "description": "水平或垂直多功能条，支持鼠标拖动和方向键调节。进度条模式只读。",
   "author": "大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "多功能条",
       "englishName": "SuperBar",
       "description": "",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycbar::Bar"
     }
   ]
 }

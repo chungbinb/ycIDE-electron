@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "cncalendar",
-  "libraryDisplayName": "农历日期支持库（仅接口）",
+  "libraryDisplayName": "农历日期支持库",
   "libraryVersion": "2.0.1",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "cncalendar.FromLunarDate",
@@ -436,7 +441,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_16",
@@ -446,7 +452,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_17",
@@ -456,7 +463,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_18",
@@ -466,7 +474,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_19",
@@ -476,7 +485,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_20",
@@ -486,7 +496,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_21",
@@ -496,7 +507,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_22",
@@ -506,7 +518,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_23",
@@ -516,7 +529,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_24",
@@ -526,7 +540,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_25",
@@ -536,7 +551,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_26",
@@ -546,7 +562,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_27",
@@ -556,7 +573,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_28",
@@ -566,7 +584,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_29",
@@ -576,7 +595,8 @@
       "category": "农历日期处理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.SetLunarDate",
@@ -689,7 +709,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_36",
@@ -700,7 +721,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_37",
@@ -711,7 +733,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_38",
@@ -722,7 +745,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_39",
@@ -733,7 +757,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_40",
@@ -744,7 +769,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_41",
@@ -755,7 +781,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_42",
@@ -766,7 +793,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_43",
@@ -777,7 +805,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_44",
@@ -788,7 +817,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_45",
@@ -799,7 +829,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_46",
@@ -810,7 +841,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_47",
@@ -821,7 +853,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_48",
@@ -832,7 +865,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.command_49",
@@ -843,7 +877,8 @@
       "ownerTypeName": "农历日期框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "cncalendar.SetLunarDate_50",

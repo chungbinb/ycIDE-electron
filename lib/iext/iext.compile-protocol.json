@@ -1,0 +1,546 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "树型框",
+      "member": "取项目数",
+      "memberEnglishName": "GetCount",
+      "call": "ycext::control({widget},1).size()"
+    },
+    {
+      "unit": "树型框",
+      "member": "取缩进层次",
+      "memberEnglishName": "GetIndent",
+      "call": "ycext::control({widget},1).number({0},1)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取项目文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT(ycext::control({widget},1).text({0},2))"
+    },
+    {
+      "unit": "树型框",
+      "member": "取图片",
+      "memberEnglishName": "GetImage",
+      "call": "ycext::control({widget},1).number({0},3)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取选中图片",
+      "memberEnglishName": "GetSelImage",
+      "call": "ycext::control({widget},1).number({0},4)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取项目数值",
+      "memberEnglishName": "GetData",
+      "call": "ycext::control({widget},1).number({0},5)"
+    },
+    {
+      "unit": "树型框",
+      "member": "置项目文本",
+      "memberEnglishName": "SetText",
+      "call": "ycext::control({widget},1).caption({0},6,{1})"
+    },
+    {
+      "unit": "树型框",
+      "member": "置图片",
+      "memberEnglishName": "SetImage",
+      "call": "ycext::control({widget},1).write({0},7,{1})"
+    },
+    {
+      "unit": "树型框",
+      "member": "置选中图片",
+      "memberEnglishName": "SetSelImage",
+      "call": "ycext::control({widget},1).write({0},8,{1})"
+    },
+    {
+      "unit": "树型框",
+      "member": "置项目数值",
+      "memberEnglishName": "SetData",
+      "call": "ycext::control({widget},1).write({0},9,{1|0})"
+    },
+    {
+      "unit": "树型框",
+      "member": "加粗",
+      "memberEnglishName": "Bold",
+      "call": "ycext::control({widget},1).action({0},10)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取消加粗",
+      "memberEnglishName": "Normal",
+      "call": "ycext::control({widget},1).action({0},11)"
+    },
+    {
+      "unit": "树型框",
+      "member": "扩展",
+      "memberEnglishName": "Expand",
+      "call": "ycext::control({widget},1).action({0},12)"
+    },
+    {
+      "unit": "树型框",
+      "member": "收缩",
+      "memberEnglishName": "Collapse",
+      "call": "ycext::control({widget},1).action({0},13)"
+    },
+    {
+      "unit": "树型框",
+      "member": "保证显示",
+      "memberEnglishName": "EnsureVisible",
+      "call": "ycext::control({widget},1).action({0},14)"
+    },
+    {
+      "unit": "树型框",
+      "member": "进入编辑",
+      "memberEnglishName": "Edit",
+      "call": "ycext::control({widget},1).action({0},15)"
+    },
+    {
+      "unit": "树型框",
+      "member": "加入项目",
+      "memberEnglishName": "Add",
+      "call": "ycext::control({widget},1).tree({0|-1},{1},{2|0},{3|-1},{4|0},{5|false},{6|0})"
+    },
+    {
+      "unit": "树型框",
+      "member": "删除项目",
+      "memberEnglishName": "Delete",
+      "call": "ycext::control({widget},1).erase({0})"
+    },
+    {
+      "unit": "树型框",
+      "member": "清空",
+      "memberEnglishName": "Clear",
+      "call": "ycext::control({widget},1).clear()"
+    },
+    {
+      "unit": "状态条",
+      "member": "清空",
+      "memberEnglishName": "Clear_19",
+      "call": "ycext::control({widget},2).clear()"
+    },
+    {
+      "unit": "状态条",
+      "member": "加入栏目",
+      "memberEnglishName": "Add_20",
+      "call": "ycext::control({widget},2).part({0|L\"\"},{1|50},{2|L\"\"},{3|-1},{4|0})"
+    },
+    {
+      "unit": "状态条",
+      "member": "删除栏目",
+      "memberEnglishName": "Remove",
+      "call": "ycext::control({widget},2).erase({0})"
+    },
+    {
+      "unit": "状态条",
+      "member": "取栏目数",
+      "memberEnglishName": "GetCount_22",
+      "call": "ycext::control({widget},2).size()"
+    },
+    {
+      "unit": "状态条",
+      "member": "取文本",
+      "memberEnglishName": "GetText_23",
+      "call": "YC_TEXT(ycext::control({widget},2).text({0},23))"
+    },
+    {
+      "unit": "状态条",
+      "member": "取提示文本",
+      "memberEnglishName": "GetTipText",
+      "call": "YC_TEXT(ycext::control({widget},2).text({0},24))"
+    },
+    {
+      "unit": "状态条",
+      "member": "取宽度",
+      "memberEnglishName": "Width",
+      "call": "ycext::control({widget},2).number({0},25)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取类型",
+      "memberEnglishName": "GetType",
+      "call": "ycext::control({widget},2).number({0},26)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取图片",
+      "memberEnglishName": "GetPic",
+      "call": "ycext::control({widget},2).number({0},27)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取栏目左边",
+      "memberEnglishName": "GetLeft",
+      "call": "ycext::control({widget},2).position({0},28)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取栏目顶边",
+      "memberEnglishName": "GetTop",
+      "call": "ycext::control({widget},2).position({0},29)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取栏目宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "ycext::control({widget},2).position({0},30)"
+    },
+    {
+      "unit": "状态条",
+      "member": "取栏目高度",
+      "memberEnglishName": "GetHeight",
+      "call": "ycext::control({widget},2).position({0},31)"
+    },
+    {
+      "unit": "状态条",
+      "member": "置文本",
+      "memberEnglishName": "SetText_32",
+      "call": "ycext::control({widget},2).caption({0},32,{1|L\"\"})"
+    },
+    {
+      "unit": "状态条",
+      "member": "置提示文本",
+      "memberEnglishName": "SetTipText",
+      "call": "ycext::control({widget},2).caption({0},33,{1|L\"\"})"
+    },
+    {
+      "unit": "状态条",
+      "member": "置宽度",
+      "memberEnglishName": "SetWidth",
+      "call": "ycext::control({widget},2).write({0},34,{1|50})"
+    },
+    {
+      "unit": "状态条",
+      "member": "置类型",
+      "memberEnglishName": "SetType",
+      "call": "ycext::control({widget},2).write({0},35,{1|0})"
+    },
+    {
+      "unit": "状态条",
+      "member": "置图片",
+      "memberEnglishName": "SetPic",
+      "call": "ycext::control({widget},2).write({0},36,{1|-1})"
+    },
+    {
+      "unit": "工具条",
+      "member": "插入按钮",
+      "memberEnglishName": "Insert",
+      "call": "ycext::control({widget},3).button({0|-1},{1|0},{2|-1},{3|L\"\"},{4|L\"\"},{5|0})"
+    },
+    {
+      "unit": "工具条",
+      "member": "删除按钮",
+      "memberEnglishName": "Remove_38",
+      "call": "ycext::control({widget},3).erase({0})"
+    },
+    {
+      "unit": "工具条",
+      "member": "取按钮数",
+      "memberEnglishName": "GetCount_39",
+      "call": "ycext::control({widget},3).size()"
+    },
+    {
+      "unit": "工具条",
+      "member": "取标题",
+      "memberEnglishName": "GetCaption",
+      "call": "YC_TEXT(ycext::control({widget},3).text({0},40))"
+    },
+    {
+      "unit": "工具条",
+      "member": "取提示文本",
+      "memberEnglishName": "GetTipText_41",
+      "call": "YC_TEXT(ycext::control({widget},3).text({0},41))"
+    },
+    {
+      "unit": "工具条",
+      "member": "取类型",
+      "memberEnglishName": "GetType_42",
+      "call": "ycext::control({widget},3).number({0},42)"
+    },
+    {
+      "unit": "工具条",
+      "member": "取状态",
+      "memberEnglishName": "GetState",
+      "call": "ycext::control({widget},3).number({0},43)"
+    },
+    {
+      "unit": "工具条",
+      "member": "取图片",
+      "memberEnglishName": "GetPic_44",
+      "call": "ycext::control({widget},3).number({0},44)"
+    },
+    {
+      "unit": "工具条",
+      "member": "置提示文本",
+      "memberEnglishName": "SetTipText_45",
+      "call": "ycext::control({widget},3).caption({0},45,{1|L\"\"})"
+    },
+    {
+      "unit": "工具条",
+      "member": "加入状态",
+      "memberEnglishName": "AddState",
+      "call": "ycext::control({widget},3).write({0},46,{1|0})"
+    },
+    {
+      "unit": "工具条",
+      "member": "去除状态",
+      "memberEnglishName": "RemoveState",
+      "call": "ycext::control({widget},3).write({0},47,{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取标题",
+      "memberEnglishName": "GetCaption_48",
+      "call": "YC_TEXT(ycext::control({widget},4).text({0},48,{1|0}))"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取图片",
+      "memberEnglishName": "GetPic_49",
+      "call": "ycext::control({widget},4).number({0},49,{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取当前状态图片",
+      "memberEnglishName": "GetStatePic",
+      "call": "ycext::control({widget},4).number({0},50)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取缩进数目",
+      "memberEnglishName": "GetIndent_51",
+      "call": "ycext::control({widget},4).number({0},51)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取表项数值",
+      "memberEnglishName": "GetData_52",
+      "call": "ycext::control({widget},4).number({0},52)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置标题",
+      "memberEnglishName": "SetCaption",
+      "call": "ycext::control({widget},4).caption({0},53,{2|L\"\"},{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置图片",
+      "memberEnglishName": "SetPic_54",
+      "call": "ycext::control({widget},4).write({0},54,{2|-1},{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置状态图片",
+      "memberEnglishName": "SetStatePic",
+      "call": "ycext::control({widget},4).write({0},55,{1|-1})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置缩进数目",
+      "memberEnglishName": "SetIndent",
+      "call": "ycext::control({widget},4).write({0},56,{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置表项数值",
+      "memberEnglishName": "SetData_57",
+      "call": "ycext::control({widget},4).write({0},57,{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取被选择表项",
+      "memberEnglishName": "GetSelItems",
+      "call": "ycext::control({widget},4).selection()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取已选择表项数",
+      "memberEnglishName": "GetSelCount",
+      "call": "ycext::control({widget},4).selectedCount()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "是否被选择",
+      "memberEnglishName": "IsSelected",
+      "call": "ycext::control({widget},4).number({0},60)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "选择表项",
+      "memberEnglishName": "Select",
+      "call": "ycext::control({widget},4).action({0},61)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取消表项选择",
+      "memberEnglishName": "UnSelect",
+      "call": "ycext::control({widget},4).action({0},62)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取表项数",
+      "memberEnglishName": "GetCount_63",
+      "call": "ycext::control({widget},4).size()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "插入表项",
+      "memberEnglishName": "Insert_64",
+      "call": "ycext::control({widget},4).row({0|-1},{1|L\"\"},{2|-1},{3|-1},{4|0},{5|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "删除表项",
+      "memberEnglishName": "Remove_65",
+      "call": "ycext::control({widget},4).erase({0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "全部删除",
+      "memberEnglishName": "RemoveAll",
+      "call": "ycext::control({widget},4).clear()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "查找表项",
+      "memberEnglishName": "Find",
+      "call": "ycext::control({widget},4).find({0},{1|0},{2|true},{3|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "查找表项数值",
+      "memberEnglishName": "FindData",
+      "call": "ycext::control({widget},4).findValue({0|0},{1|0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "保证显示",
+      "memberEnglishName": "EnsureVisible_69",
+      "call": "ycext::control({widget},4).action({0},69)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "排列图标",
+      "memberEnglishName": "Arrange",
+      "call": "ycext::control({widget},4).arrange()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取列标题",
+      "memberEnglishName": "GetColCaption",
+      "call": "YC_TEXT(ycext::control({widget},4).text({0},71))"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取列对齐方式",
+      "memberEnglishName": "GetAlignType",
+      "call": "ycext::control({widget},4).number({0},72)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取列宽",
+      "memberEnglishName": "GetColWidth",
+      "call": "ycext::control({widget},4).number({0},73)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取列图片",
+      "memberEnglishName": "GetColPic",
+      "call": "ycext::control({widget},4).number({0},74)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "图片是否居右",
+      "memberEnglishName": "GetColPicPos",
+      "call": "ycext::control({widget},4).number({0},75)"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置列标题",
+      "memberEnglishName": "SetColCaption",
+      "call": "ycext::control({widget},4).caption({0},76,{1|L\"\"})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置列宽",
+      "memberEnglishName": "SetColWdith",
+      "call": "ycext::control({widget},4).write({0},77,{1|50})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "置列图片",
+      "memberEnglishName": "SetColPic",
+      "call": "ycext::control({widget},4).write({0},78,{1|-1})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "取列数",
+      "memberEnglishName": "GetColCount",
+      "call": "ycext::control({widget},4).cols()"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "插入列",
+      "memberEnglishName": "InsertCol",
+      "call": "ycext::control({widget},4).column({0|-1},{1|L\"\"},{2|50},{3|0},{4|-1},{5|false})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "删除列",
+      "memberEnglishName": "RemoveCol",
+      "call": "ycext::control({widget},4).dropColumn({0})"
+    },
+    {
+      "unit": "超级列表框",
+      "member": "进入编辑",
+      "memberEnglishName": "Edit_82",
+      "call": "ycext::control({widget},4).action({0},82)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取父项目",
+      "memberEnglishName": "GetParent",
+      "call": "ycext::control({widget},1).number({0},83)"
+    },
+    {
+      "unit": "树型框",
+      "member": "是否有子项目",
+      "memberEnglishName": "IsHasChild",
+      "call": "ycext::control({widget},1).child({0})"
+    },
+    {
+      "unit": "树型框",
+      "member": "是否已扩展",
+      "memberEnglishName": "IsExpanded",
+      "call": "ycext::control({widget},1).number({0},85)"
+    },
+    {
+      "unit": "工具条",
+      "member": "置标题",
+      "memberEnglishName": "SetCaption_86",
+      "call": "ycext::control({widget},3).caption({0},86,{1|L\"\"})"
+    },
+    {
+      "unit": "树型框",
+      "member": "是否已加粗",
+      "memberEnglishName": "IsBold",
+      "call": "ycext::control({widget},1).number({0},87)"
+    },
+    {
+      "unit": "树型框",
+      "member": "取检查框状态",
+      "memberEnglishName": "GetStateImageIndex",
+      "call": "ycext::control({widget},1).number({0},88)"
+    },
+    {
+      "unit": "树型框",
+      "member": "置检查框状态",
+      "memberEnglishName": "SetStateImageIndex",
+      "call": "ycext::control({widget},1).checks({0},{1},{2|false})"
+    }
+  ]
+}

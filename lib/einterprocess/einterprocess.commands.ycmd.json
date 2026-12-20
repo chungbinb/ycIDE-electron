@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "einterprocess",
-  "libraryDisplayName": "进程通讯支持库（仅接口）",
+  "libraryDisplayName": "进程通讯支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "einterprocess.CreateNamedPipeW",
@@ -150,7 +155,8 @@
       "ownerTypeName": "邮槽服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.DestructorServer",
@@ -161,7 +167,8 @@
       "ownerTypeName": "邮槽服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.CreateMailslotServer",
@@ -217,7 +224,8 @@
       "ownerTypeName": "邮槽客户机",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.DestructorClient",
@@ -228,7 +236,8 @@
       "ownerTypeName": "邮槽客户机",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.CreateMailslotClient",
@@ -289,7 +298,8 @@
       "ownerTypeName": "内存映射文件",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.MapDestructor",
@@ -300,7 +310,8 @@
       "ownerTypeName": "内存映射文件",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "einterprocess.CreateMapFile",

@@ -1,0 +1,197 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "位图",
+      "member": "取错误信息",
+      "memberEnglishName": "GetErrorText",
+      "call": "YC_TEXT({h}.error())"
+    },
+    {
+      "unit": "位图",
+      "member": "载入文件",
+      "memberEnglishName": "LoadBmpFile",
+      "call": "{h}.load({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "载入数据",
+      "memberEnglishName": "LoadBin",
+      "call": "{h}.load({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "取位图数据",
+      "memberEnglishName": "GetBmFileBin",
+      "call": "{h}.file()"
+    },
+    {
+      "unit": "位图",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.width()"
+    },
+    {
+      "unit": "位图",
+      "member": "取高度",
+      "memberEnglishName": "GetWidth_8",
+      "call": "{h}.height()"
+    },
+    {
+      "unit": "位图",
+      "member": "取位深度",
+      "memberEnglishName": "GetBitCount",
+      "call": "{h}.depth()"
+    },
+    {
+      "unit": "位图",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "{h}.create({0}, {1}, {2}, {3|-1})"
+    },
+    {
+      "unit": "位图",
+      "member": "取颜色表",
+      "memberEnglishName": "GetColorTable",
+      "call": "{h}.palette()"
+    },
+    {
+      "unit": "位图",
+      "member": "取像素点阵",
+      "memberEnglishName": "GetBits",
+      "call": "{h}.pixels()"
+    },
+    {
+      "unit": "位图",
+      "member": "取某点颜色",
+      "memberEnglishName": "GetPixelColor",
+      "call": "{h}.color({0}, {1})"
+    },
+    {
+      "unit": "位图",
+      "member": "取某点颜色索引",
+      "memberEnglishName": "GetPixelColorIndex",
+      "call": "{h}.index({0}, {1})"
+    },
+    {
+      "unit": "位图",
+      "member": "是否使用颜色表",
+      "memberEnglishName": "IsHasColorTable",
+      "call": "{h}.indexed()"
+    },
+    {
+      "unit": "位图",
+      "member": "是否为空",
+      "memberEnglishName": "IsEmpty",
+      "call": "{h}.empty()"
+    },
+    {
+      "unit": "位图",
+      "member": "置某点颜色",
+      "memberEnglishName": "SetPixelColor",
+      "call": "{h}.setColor({0}, {1}, {2})"
+    },
+    {
+      "unit": "位图",
+      "member": "置某点颜色索引",
+      "memberEnglishName": "SetPixelColorIndex",
+      "call": "{h}.setIndex({0}, {1}, {2})"
+    },
+    {
+      "unit": "位图",
+      "member": "置颜色表",
+      "memberEnglishName": "SetColorTable",
+      "call": "{h}.setPalette({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "置像素点阵",
+      "memberEnglishName": "SetBits",
+      "call": "{h}.setPixels({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "转换位深度",
+      "memberEnglishName": "SetBitCount",
+      "call": "{h}.convert({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "复制到",
+      "memberEnglishName": "CopyTo",
+      "call": "{h}.copyTo({0|0}, {1|0}, {2|-1}, {3|-1}, ycbmp::out({4|nullptr}), {5|0}, {6|0}, {7|-1})"
+    },
+    {
+      "unit": "位图",
+      "member": "取指针",
+      "memberEnglishName": "GetPointers",
+      "call": "{h}.pointers({0}, {1})"
+    },
+    {
+      "unit": "位图",
+      "member": "旋转90度",
+      "memberEnglishName": "Rotate90",
+      "call": "{h}.quarter({0|true})"
+    },
+    {
+      "unit": "位图",
+      "member": "镜像",
+      "memberEnglishName": "Mirror",
+      "call": "{h}.mirror({0}, {1})"
+    },
+    {
+      "unit": "位图",
+      "member": "创建兼容位图",
+      "memberEnglishName": "CreateCompitableBitmap",
+      "call": "{h}.compatible({0|0})"
+    },
+    {
+      "unit": "位图",
+      "member": "从句柄创建",
+      "memberEnglishName": "FromHandle",
+      "call": "{h}.fromHandle({0})"
+    },
+    {
+      "unit": "位图",
+      "member": "旋转",
+      "memberEnglishName": "Rotate",
+      "call": "{h}.rotate({0}, {1})"
+    },
+    {
+      "unit": "位图",
+      "member": "取横向分辨率",
+      "memberEnglishName": "GetHorzResolution",
+      "call": "{h}.resolution(0)"
+    },
+    {
+      "unit": "位图",
+      "member": "取纵向分辨率",
+      "memberEnglishName": "GetVertResolution",
+      "call": "{h}.resolution(1)"
+    },
+    {
+      "unit": "位图",
+      "member": "置横向分辨率",
+      "memberEnglishName": "GetHorzResolution_31",
+      "call": "{h}.setResolution(0, {0})"
+    },
+    {
+      "unit": "位图",
+      "member": "置纵向分辨率",
+      "memberEnglishName": "GetVertResolution_32",
+      "call": "{h}.setResolution(1, {0})"
+    },
+    {
+      "unit": "位图",
+      "member": "映射文件",
+      "memberEnglishName": "MapFile",
+      "call": "{h}.map({0}, {1})"
+    }
+  ],
+  "commandBindings": [
+    {
+      "command": "位图_转换位深度",
+      "nativeCall": "ycbmp::convertFile({0}, {1}, {2})"
+    }
+  ]
+}

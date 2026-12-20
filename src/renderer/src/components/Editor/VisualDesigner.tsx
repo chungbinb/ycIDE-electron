@@ -149,7 +149,13 @@ const DEFAULT_SIZES: Record<string, [number, number]> = {
   '列表框': [120, 100], '组合框': [120, 24], '选择框': [80, 20], '单选框': [80, 20],
   '分组框': [160, 120], '进度条': [150, 20], '时钟': [32, 32], '图片组': [32, 32], '通用对话框': [32, 32], '脚本组件': [32, 32],
   '选择夹': [220, 150], '月历': [200, 160], '滑块条': [150, 30], '画板': [200, 150],
-  '图形窗口': [360, 220], '柱状图控件': [320, 210], '曲线图控件': [320, 210], '饼形图控件': [280, 210], 'ZIP压缩': [32, 32],
+  '超级按钮': [96, 32], '超级编辑框': [240, 140], '高级影像框': [180, 120], '分隔条': [200, 5],
+  'IP编辑框': [160, 26], '动画框': [260, 160], '动画物体': [48, 48], '卷帘式菜单': [165, 210],
+  '高级选择夹': [280, 180], '气球提示框': [44, 32], '简单超文本框': [210, 48], '多功能条': [220, 24],
+  '数据库连接': [40, 32], '记录集': [40, 32], '树型框': [180, 210], '超级列表框': [280, 180],
+  '工具条': [280, 32], '状态条': [280, 24], '透明标签': [90, 22], '矢量动画框': [260, 160],
+  '农历日期框': [150, 26], '农历月历': [210, 170],
+  '图形窗口': [360, 220], '柱状图控件': [320, 210], '曲线图控件': [320, 210], '饼形图控件': [280, 210], 'ZIP压缩': [32, 32], '语音识别': [32, 32],
 }
 const DEFAULT_SIZE: [number, number] = [100, 30]
 
@@ -2231,6 +2237,41 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '数据库连接':
+      case '记录集':
+        return <div className="vd-preview vd-preview-compact vd-preview-db" title={ctrl.type}>{ctrl.type === '数据库连接' ? '连接' : '记录'}</div>
+      case '矢量动画框':
+        return <div className="vd-preview vd-preview-vector" title={ctrl.type}>▷</div>
+      case '状态条':
+      case '工具条':
+        return <div className="vd-preview vd-preview-winbar" title={ctrl.type} />
+      case '透明标签':
+        return <div className="vd-preview vd-preview-transparent">{ctrl.text || ctrl.name}</div>
+      case '多功能条': {
+        const p = ctrl.properties || {}
+        const low = Number(p['最小位置'] ?? 0)
+        const high = Number(p['最大位置'] ?? 100)
+        const ratio = (Number(p['位置'] ?? low) - low) / Math.max(1, high - low)
+        return <progress className="vd-preview" max={1} value={Math.min(1, Math.max(0, ratio))} />
+      }
+      case 'IP编辑框':
+        return <div className="vd-preview vd-preview-list">{String(ctrl.properties?.['地址'] || '0 . 0 . 0 . 0')}</div>
+      case '超级编辑框':
+      case '简单超文本框':
+        return <div className="vd-preview vd-preview-list">{String(ctrl.properties?.['内容'] || ctrl.properties?.['超文本'] || ctrl.text || '')}</div>
+      case '高级选择夹':
+      case '卷帘式菜单':
+        return <div className="vd-preview vd-preview-list"><div className="vd-preview-winbar">{ctrl.name}</div></div>
+      case '气球提示框':
+      case '动画物体':
+      case '动画框':
+      case '高级影像框':
+        return <div className="vd-preview vd-preview-vector">{ctrl.type === '气球提示框' ? '…' : '▷'}</div>
+      case '分隔条':
+        return <div className="vd-preview vd-preview-winbar" />
+      case '超级按钮':
+        return <div className="vd-preview vd-preview-btn">{ctrl.text || ctrl.name}</div>
+      case '树型框':
       case '超级列表框':
         return (
           <div className="vd-preview vd-preview-list" />
@@ -2334,6 +2375,8 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '语音识别':
+        return <div className="vd-preview vd-preview-compact vd-preview-speech" title="语音识别">语音</div>
       case 'ZIP压缩':
         return <div className="vd-preview vd-preview-compact vd-preview-zip" title="ZIP压缩">ZIP</div>
       case '时钟':
@@ -2410,6 +2453,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '农历日期框':
       case '日期框': {
         const props = ctrl.properties || {}
         const kind = Number(props['附件类型'] ?? 0)
@@ -2425,6 +2469,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '农历月历':
       case '月历': {
         const props = ctrl.properties || {}
         const firstDay = Number(props['开始星期首日'] ?? 0)

@@ -49,7 +49,7 @@ function register(no, name, id) {
     const unitPath = join(folder, id + '.window-units.json')
     if (existsSync(unitPath)) for (const c of json(unitPath).windowUnits) {
       components++
-      events += c.events.length
+      events += c.events?.length ?? 0
     }
     const constPath = join(folder, id + '.constants.json')
     if (existsSync(constPath)) constants += json(constPath).constants.length

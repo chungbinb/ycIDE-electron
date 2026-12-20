@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "enetintercept",
-  "libraryDisplayName": "网络拦截支持库（仅接口）",
+  "libraryDisplayName": "网络拦截支持库（部分实现）",
   "libraryVersion": "1.1.6",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "enetintercept.CallerInfoConstruction",
@@ -19,7 +24,8 @@
       "ownerTypeName": "调用者信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.CallerInfoDestruction",
@@ -30,7 +36,8 @@
       "ownerTypeName": "调用者信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.CallerInfoCopyCmd",
@@ -48,7 +55,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.GetProcessName",
@@ -89,7 +97,8 @@
       "ownerTypeName": "网址信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SockAddrDestruction",
@@ -100,7 +109,8 @@
       "ownerTypeName": "网址信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SockAddrCopyCmd",
@@ -118,7 +128,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.GetFamily",
@@ -170,7 +181,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SetData",
@@ -194,7 +206,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.GetDataCount",
@@ -205,7 +218,8 @@
       "ownerTypeName": "网址信息",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SetDataCount",
@@ -223,7 +237,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SockDataConstruction",
@@ -234,7 +249,8 @@
       "ownerTypeName": "网络数据",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SockDataDestruction",
@@ -245,7 +261,8 @@
       "ownerTypeName": "网络数据",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.SockDataCopyCmd",
@@ -263,7 +280,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.GetLen",
@@ -340,7 +358,7 @@
       "commandId": "enetintercept.GetData_23",
       "commandIndex": 23,
       "displayName": "取数据",
-      "summary": "获取指定位置的网络数据，注意：指定的位置必须合法，否则将引起程序或系统崩溃。成功返回真，失败返回假",
+      "summary": "从 0 开始读取字节，越界返回假且保留输出变量。",
       "category": "网络数据",
       "ownerTypeName": "网络数据",
       "params": [
@@ -389,7 +407,8 @@
       "ownerTypeName": "网络服务安装",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.ProviderInstallDestruction",
@@ -400,7 +419,8 @@
       "ownerTypeName": "网络服务安装",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.ProviderInstallCopyCmd",
@@ -418,7 +438,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.IsInstalled",
@@ -445,7 +466,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.Uninstall",
@@ -455,7 +477,8 @@
       "category": "网络服务安装",
       "ownerTypeName": "网络服务安装",
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.Open",
@@ -465,7 +488,8 @@
       "category": "网截",
       "ownerTypeName": "网截",
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.Close",
@@ -475,7 +499,8 @@
       "category": "网截",
       "ownerTypeName": "网截",
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "enetintercept.GetProviderVersion",

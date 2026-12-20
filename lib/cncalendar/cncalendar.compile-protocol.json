@@ -1,0 +1,115 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "农历转公历",
+      "nativeCall": "yclunar::toSolar({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "公历转农历",
+      "nativeCall": "yclunar::fromSolar({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "取农历月总天数",
+      "nativeCall": "yclunar::days({0},{1},{2})"
+    },
+    {
+      "command": "取农历年总天数",
+      "nativeCall": "yclunar::yearDays({0})"
+    },
+    {
+      "command": "取农历闰月",
+      "nativeCall": "yclunar::leapMonth({0})"
+    },
+    {
+      "command": "取农历节气",
+      "nativeCall": "YC_TEXT(yclunar::festival({0},{1},{2},{3},yclunar::out({4|nullptr})))"
+    },
+    {
+      "command": "取年属相",
+      "nativeCall": "YC_TEXT(yclunar::animal({0},yclunar::out({1|nullptr})))"
+    },
+    {
+      "command": "取天干地支",
+      "nativeCall": "YC_TEXT(yclunar::stems({0},{1}))"
+    },
+    {
+      "command": "取六十甲子",
+      "nativeCall": "YC_TEXT(yclunar::cycle({0}))"
+    },
+    {
+      "command": "取四柱",
+      "nativeCall": "yclunar::labels({0},yclunar::text({1|nullptr}),yclunar::text({2|nullptr}),yclunar::text({3|nullptr}),yclunar::text({4|nullptr}))"
+    },
+    {
+      "command": "取四柱序号",
+      "nativeCall": "yclunar::pillars({0},yclunar::out({1|nullptr}),yclunar::out({2|nullptr}),yclunar::out({3|nullptr}),yclunar::out({4|nullptr}))"
+    },
+    {
+      "command": "取六十甲子纳音",
+      "nativeCall": "YC_TEXT(yclunar::element({0}))"
+    },
+    {
+      "command": "格式化日期",
+      "nativeCall": "YC_TEXT(yclunar::format({0},{1|L\"\"}))"
+    },
+    {
+      "command": "取交节气时刻",
+      "nativeCall": "YC_DATE(yclunar::term({0},{1}))"
+    },
+    {
+      "command": "取属相",
+      "nativeCall": "YC_TEXT(yclunar::zodiac({0},yclunar::out({1|nullptr})))"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "农历日期框",
+      "member": "置农历日期",
+      "memberEnglishName": "SetLunarDate",
+      "call": "yclunar::control({widget}).set(yclunar::solar({0},{1},{2},{3|false}))"
+    },
+    {
+      "unit": "农历日期框",
+      "member": "增减日期",
+      "memberEnglishName": "IncreaseDate",
+      "call": "yclunar::control({widget}).add({0|1})"
+    },
+    {
+      "unit": "农历日期框",
+      "member": "打开选择窗口",
+      "memberEnglishName": "OpenWindow",
+      "call": "yclunar::control({widget}).popup(true)"
+    },
+    {
+      "unit": "农历日期框",
+      "member": "关闭选择窗口",
+      "memberEnglishName": "CloseWindow",
+      "call": "yclunar::control({widget}).popup(false)"
+    },
+    {
+      "unit": "农历日期框",
+      "member": "置公历日期",
+      "memberEnglishName": "SetDate",
+      "call": "yclunar::control({widget}).gregorian({0},{1},{2})"
+    },
+    {
+      "unit": "农历月历",
+      "member": "置农历日期",
+      "memberEnglishName": "SetLunarDate_50",
+      "call": "yclunar::control({widget}).set(yclunar::solar({0},{1},{2},{3|false}))"
+    },
+    {
+      "unit": "农历月历",
+      "member": "置公历日期",
+      "memberEnglishName": "SetDate_51",
+      "call": "yclunar::control({widget}).gregorian({0},{1},{2})"
+    },
+    {
+      "unit": "农历月历",
+      "member": "增减日期",
+      "memberEnglishName": "IncreaseDate_52",
+      "call": "yclunar::control({widget}).add({0|1})"
+    }
+  ]
+}

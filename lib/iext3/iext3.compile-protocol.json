@@ -1,0 +1,350 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "卷帘式菜单",
+      "member": "加入菜单",
+      "memberEnglishName": "AddFolder",
+      "call": "ycpages::get({widget}).add((const wchar_t*)({0}),{1|-1},{2|0})>=0"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "加入项目",
+      "memberEnglishName": "AddItem",
+      "call": "ycpages::get({widget}).row((const wchar_t*)({0}),{1|-1},{2|-1},{3|-1},{4|0})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "删除菜单",
+      "memberEnglishName": "RemoveFolder",
+      "call": "ycpages::get({widget}).remove({0})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "删除项目",
+      "memberEnglishName": "RemoveItem",
+      "call": "ycpages::get({widget}).remove({1|-1},{0})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单数",
+      "memberEnglishName": "GetFolderCount",
+      "call": "ycpages::get({widget}).size()"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取项目数",
+      "memberEnglishName": "GetItemCount",
+      "call": "ycpages::get({widget}).count({0|-1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单名称",
+      "memberEnglishName": "GetFolderText",
+      "call": "YC_TEXT(ycpages::get({widget}).name({0},-1))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取项目名称",
+      "memberEnglishName": "GetItemText",
+      "call": "YC_TEXT(ycpages::get({widget}).name({1|-1},{0}))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置菜单名称",
+      "memberEnglishName": "SetFolderText",
+      "call": "ycpages::get({widget}).rename({0},-1,(const wchar_t*)({1}))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置项目名称",
+      "memberEnglishName": "SetItemText",
+      "call": "ycpages::get({widget}).rename({2|-1},{0},(const wchar_t*)({1}))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单数值",
+      "memberEnglishName": "GetFolderData",
+      "call": "ycpages::get({widget}).field({0|-1},-1,1)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取项目数值",
+      "memberEnglishName": "GetItemData",
+      "call": "ycpages::get({widget}).field({1|-1},{0},1)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置菜单数值",
+      "memberEnglishName": "SetFolderData",
+      "call": "ycpages::get({widget}).set({0},-1,1,{1})!=-1"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置项目数值",
+      "memberEnglishName": "SetItemData",
+      "call": "ycpages::get({widget}).set({2|-1},{0},1,{1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取项目图片",
+      "memberEnglishName": "GetItemImage",
+      "call": "ycpages::get({widget}).field({1|-1},{0},0)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置项目图片",
+      "memberEnglishName": "SetItemImage",
+      "call": "ycpages::get({widget}).set({2|-1},{0},0,{1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "清除",
+      "memberEnglishName": "RemoveAll",
+      "call": "ycpages::get({widget}).clear()"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "加入组件菜单",
+      "memberEnglishName": "AddCtrlFolder",
+      "call": "ycpages::get({widget}).add((const wchar_t*)({0}),{2|-1},{3|0},-1,-1,-1,ycpages::handle({1}))>=0"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置菜单图标",
+      "memberEnglishName": "SetFolderIcon",
+      "call": "ycpages::get({widget}).set({0},-1,0,{1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单图标",
+      "memberEnglishName": "GetFolderIcon",
+      "call": "ycpages::get({widget}).field({0},-1,0)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置菜单底图",
+      "memberEnglishName": "SetFolderBackImage",
+      "call": "(ycpages::get({widget}).find({0}) && (ycpages::get({widget}).set({0},-1,3,{1|-1},{2|-1},{3|-1},{4|-1}),true))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单底图",
+      "memberEnglishName": "GetFolderBackImage",
+      "call": "ycpages::get({widget}).field({0},-1,3,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}),ycpages::out({4|nullptr}))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "菜单是否已禁止",
+      "memberEnglishName": "IsFolderDisabled",
+      "call": "ycpages::get({widget}).flag({0},-1,false)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "禁止菜单",
+      "memberEnglishName": "DisableFolder",
+      "call": "ycpages::get({widget}).flag({0},-1,false,{1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "项目是否已禁止",
+      "memberEnglishName": "IsItemDisabled",
+      "call": "ycpages::get({widget}).flag({0},{1},false)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "禁止项目",
+      "memberEnglishName": "DisableItem",
+      "call": "ycpages::get({widget}).flag({0},{1},false,{2})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "菜单是否已隐藏",
+      "memberEnglishName": "IsFolderHided",
+      "call": "ycpages::get({widget}).flag({0},-1,true)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "隐藏菜单",
+      "memberEnglishName": "HideFolder",
+      "call": "ycpages::get({widget}).flag({0},-1,true,{1})"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "项目是否已隐藏",
+      "memberEnglishName": "IsItemHided",
+      "call": "ycpages::get({widget}).flag({0},{1},true)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "隐藏项目",
+      "memberEnglishName": "HideItem",
+      "call": "ycpages::get({widget}).flag({0},{1},true,{2})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "加入子夹",
+      "memberEnglishName": "AddPage",
+      "call": "ycpages::get({widget}).add((const wchar_t*)({0}),{1|-1},0,{2|-1},{3|-1},{4|-1})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "删除子夹",
+      "memberEnglishName": "DeletePage",
+      "call": "ycpages::get({widget}).remove({0})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹数目",
+      "memberEnglishName": "GetPageCount",
+      "call": "ycpages::get({widget}).size()"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹名称",
+      "memberEnglishName": "GetPageCaption",
+      "call": "YC_TEXT(ycpages::get({widget}).name({0},-1))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹名称",
+      "memberEnglishName": "SetPageCaption",
+      "call": "ycpages::get({widget}).rename({0},-1,(const wchar_t*)({1}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹图标",
+      "memberEnglishName": "GetPageIcons",
+      "call": "ycpages::get({widget}).field({0},-1,0,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹图标",
+      "memberEnglishName": "SetPageIcons",
+      "call": "ycpages::get({widget}).set({0|-1},-1,0,{1|-1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹数值",
+      "memberEnglishName": "GetPageDatas",
+      "call": "ycpages::get({widget}).field({0},-1,1,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹数值",
+      "memberEnglishName": "SetPageDatas",
+      "call": "ycpages::get({widget}).set({0|-1},-1,1,{1|-1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹头底色",
+      "memberEnglishName": "GetTabBackColors",
+      "call": "ycpages::get({widget}).field({0},-1,2,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹头底色",
+      "memberEnglishName": "SetTabBackColors",
+      "call": "ycpages::get({widget}).set({0|-1},-1,2,{1|-1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹头底图",
+      "memberEnglishName": "GetTabBackImage",
+      "call": "ycpages::get({widget}).field({0},-1,3,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹头底图",
+      "memberEnglishName": "SetTabBackImage",
+      "call": "ycpages::get({widget}).set({0|-1},-1,3,{1|-1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹提示文本",
+      "memberEnglishName": "GetPageTipText",
+      "call": "YC_TEXT(ycpages::get({widget}).name({0},-1,true))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "置子夹提示文本",
+      "memberEnglishName": "SetPageTipText",
+      "call": "ycpages::get({widget}).rename({0},-1,(const wchar_t*)({1}),true)"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "取子夹头区域",
+      "memberEnglishName": "GetTabRect",
+      "call": "ycpages::get({widget}).field({0|-1},-1,4,ycpages::out({1|nullptr}),ycpages::out({2|nullptr}),ycpages::out({3|nullptr}),ycpages::out({4|nullptr}))"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "禁止子夹",
+      "memberEnglishName": "DisablePage",
+      "call": "ycpages::get({widget}).flag({0|-1},-1,false,{1|true})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "子夹是否被禁止",
+      "memberEnglishName": "IsPageDisabled",
+      "call": "ycpages::get({widget}).flag({0|-1},-1,false)"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "隐藏子夹",
+      "memberEnglishName": "HidePage",
+      "call": "ycpages::get({widget}).flag({0},-1,true,{1|true})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "子夹是否被隐藏",
+      "memberEnglishName": "IsPageHidden",
+      "call": "ycpages::get({widget}).flag({0},-1,true)"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "强制刷新",
+      "memberEnglishName": "ForceRedraw",
+      "call": "ycpages::get({widget}).refresh()"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取菜单提示文本",
+      "memberEnglishName": "GetFolderTipText",
+      "call": "YC_TEXT(ycpages::get({widget}).name({0},-1,true))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置菜单提示文本",
+      "memberEnglishName": "SetFolderTipText",
+      "call": "ycpages::get({widget}).rename({0},-1,(const wchar_t*)({1}),true)"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "取项目提示文本",
+      "memberEnglishName": "GetItemTipText",
+      "call": "YC_TEXT(ycpages::get({widget}).name({0},{1},true))"
+    },
+    {
+      "unit": "卷帘式菜单",
+      "member": "置项目提示文本",
+      "memberEnglishName": "SetItemTipText",
+      "call": "ycpages::get({widget}).rename({0},{1},(const wchar_t*)({2}),true)"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "卷帘式菜单",
+      "member": "现行选中菜单",
+      "get": "ycpages::get((void*){h}).selected",
+      "set": "ycpages::get((void*){h}).select({v})"
+    },
+    {
+      "unit": "高级选择夹",
+      "member": "现行子夹",
+      "get": "ycpages::get((void*){h}).selected",
+      "set": "ycpages::get((void*){h}).select({v})"
+    }
+  ]
+}

@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "iext2",
-  "libraryDisplayName": "扩展界面支持库二（仅接口）",
+  "libraryDisplayName": "扩展界面支持库二",
   "libraryVersion": "2.0.2",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "iext2.GetTextLength",

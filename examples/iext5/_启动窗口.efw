@@ -1,0 +1,39 @@
+{
+  "name": "_启动窗口",
+  "title": "提示信息",
+  "width": 520,
+  "height": 280,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl0",
+      "libraryId": "iext5",
+      "typeId": "SimpleHtml",
+      "type": "简单超文本框",
+      "name": "说明",
+      "text": "将鼠标移到这里",
+      "left": 20,
+      "top": 20,
+      "width": 420,
+      "height": 48,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    },
+    {
+      "id": "ctrl1",
+      "libraryId": "iext5",
+      "typeId": "Q_tip",
+      "type": "气球提示框",
+      "name": "提示",
+      "text": "",
+      "left": 20,
+      "top": 92,
+      "width": 420,
+      "height": 48,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    }
+  ]
+}

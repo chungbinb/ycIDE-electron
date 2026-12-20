@@ -1,6 +1,6 @@
 {
   "guid": "A18F3C2E9B7D4D11A2C9F4B8E63D7A5C",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对数码设备的支持。",
+  "description": "静态图像使用 WIA，视频使用 VFW 默认设备，单帧在 BMP 和 PNG 之间转换，不兼容 WMV9 数据。",
   "author": "大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "数码设备",
       "englishName": "TwainControl",
       "description": "实现了对数码设备(静态图像)的控制",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycvideo::Scanner"
     },
     {
       "name": "像素类型",
@@ -88,7 +89,8 @@
       "name": "视频设备",
       "englishName": "capControl",
       "description": "实现了对数码设备(动态图像)的控制",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycvideo::Video"
     }
   ]
 }

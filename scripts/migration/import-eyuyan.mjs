@@ -1,3 +1,5 @@
+import { configureNext, nextIds } from './next-libraries.mjs'
+import { configurePartial, partialIds } from './partial-libraries.mjs'
 // Offline importer for the LIB_INFO / *_DEF(_MAKE) source layout.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -11,12 +13,18 @@ import { configureEapi } from './eapi.mjs'
 import { excludedLibraries } from './eyuyan-scope.mjs'
 import { configureZip } from './ecompress.mjs'
 import { configureCharts } from './echartbar.mjs'
+import { configureSocket } from './sock.mjs'
+import { configurePackets } from './erawsock.mjs'
+import { configureBitmap } from './bmpoperate.mjs'
+import { configureSpeech } from './espeechengine.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const source = join(root, '易语言的支持库源码')
 const check = process.argv.includes('--check')
-const existing = new Set(['script', 'spec'])
-const native = new Set(['cncnv', 'figures', 'deelxregex', 'regex', 'echartbar', 'exmlrpc', 'pop3', 'eapi', 'ecompress'])
+// 手工维护的 Windows 实现有独立绑定，不能用原始接口模板覆盖。
+const existing = new Set(['script', 'spec', 'cnvpe', 'console', 'dp1', 'edroptarget', 'eimgconverter',
+  'ethread', 'extmenu', 'iconv', 'internet', 'portio', 'shell', 'shellex', 'wnet', 'xplib'])
+const native = new Set(['cncnv', 'figures', 'deelxregex', 'regex', 'echartbar', 'exmlrpc', 'pop3', 'eapi', 'ecompress', 'espeechengine', 'bmpoperate', 'erawsock', 'sock', ...partialIds, ...nextIds])
 const types = {
   _SDT_ALL: '通用型', _SDT_NULL: '无返回值', SDT_INT: '整数型', SDT_INT64: '长整数型',
   SDT_BYTE: '字节型', SDT_SHORT: '短整数型', SDT_DATE_TIME: '日期时间型', SDT_TEXT: '文本型',
@@ -215,6 +223,12 @@ function convert(folder, id) {
   if (id === 'eapi') configureEapi(files)
   if (id === 'ecompress') configureZip(files)
   if (id === 'echartbar') configureCharts(files)
+  if (id === 'sock') configureSocket(files)
+  if (id === 'erawsock') configurePackets(files)
+  if (id === 'bmpoperate') configureBitmap(files)
+  if (id === 'espeechengine') configureSpeech(files)
+  configurePartial(id, files)
+  configureNext(id, files)
   return files
 }
 
@@ -282,6 +296,7 @@ if (process.argv.includes('--audit')) {
   process.exit(0)
 }
 
+const selected = process.argv.find(arg => arg.startsWith('--only='))?.slice(7).split(',')
 const outputs = new Map()
 let count = 0
 // 下载的备份为平铺目录，优先使用其中的同名库。ycui 的源码和清单独立维护。
@@ -292,9 +307,10 @@ for (const group of ['易语言的功能库', '易语言的界面库', '支持�
   for (const id of readdirSync(directory)) {
     const folder = join(directory, id)
     if (excludedLibraries.has(id) || existing.has(id) || !existsSync(join(folder, id + '_cmd_typedef.h'))) continue
-    folders.set(id, folder)
+    if (!selected || selected.includes(id)) folders.set(id, folder)
   }
 }
+if (selected?.some(id => !folders.has(id))) throw Error('未找到指定支持库 ' + selected.filter(id => !folders.has(id)))
 if (!folders.size) throw Error('未找到支持库命令源码 ' + source)
 for (const [id, folder] of folders) {
   try {

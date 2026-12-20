@@ -1,0 +1,113 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "创建命名管道",
+      "nativeCall": "ycipc::pipe((const wchar_t*)({0}))"
+    },
+    {
+      "command": "监听命名管道",
+      "nativeCall": "ycipc::listen({0})"
+    },
+    {
+      "command": "连接命名管道",
+      "nativeCall": "ycipc::connect((const wchar_t*)({0}),{1})"
+    },
+    {
+      "command": "读命名管道",
+      "nativeCall": "ycipc::receive({0},{1})"
+    },
+    {
+      "command": "写命名管道",
+      "nativeCall": "ycipc::send({0},{1})"
+    },
+    {
+      "command": "断开管道连接",
+      "nativeCall": "ycipc::disconnect({0})"
+    },
+    {
+      "command": "关闭命名管道",
+      "nativeCall": "ycipc::close({0})"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "邮槽服务器",
+      "member": "创建",
+      "memberEnglishName": "CreateMailslotServer",
+      "call": "{h}.server((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "邮槽服务器",
+      "member": "读数据",
+      "memberEnglishName": "rDataFromServer",
+      "call": "{h}.receive({0})"
+    },
+    {
+      "unit": "邮槽服务器",
+      "member": "关闭",
+      "memberEnglishName": "CloseMailslotServer",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "邮槽客户机",
+      "member": "创建",
+      "memberEnglishName": "CreateMailslotClient",
+      "call": "{h}.client((const wchar_t*)({0}),(const wchar_t*)({1}))"
+    },
+    {
+      "unit": "邮槽客户机",
+      "member": "写数据",
+      "memberEnglishName": "wDataToClient",
+      "call": "{h}.send({0})"
+    },
+    {
+      "unit": "邮槽客户机",
+      "member": "关闭",
+      "memberEnglishName": "CloseMailslotClient",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "创建映射文件",
+      "memberEnglishName": "CreateMapFile",
+      "call": "{h}.create((const wchar_t*)({0}),{1},{2},(const wchar_t*)({3|L\"\"}))"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "打开映射文件",
+      "memberEnglishName": "OpenMapFile",
+      "call": "{h}.open((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "映射到内存",
+      "memberEnglishName": "MapToMemory",
+      "call": "{h}.map({0},{1})"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "读数据",
+      "memberEnglishName": "ReadMapFile",
+      "call": "{h}.read({0},{1},{2})"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "写数据",
+      "memberEnglishName": "WriteMapFile",
+      "call": "{h}.write({0},{1})"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "解除映射",
+      "memberEnglishName": "UnMapToMemory",
+      "call": "{h}.unmap()"
+    },
+    {
+      "unit": "内存映射文件",
+      "member": "关闭映射文件",
+      "memberEnglishName": "CloseMapFile",
+      "call": "{h}.close()"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "guid": "46E94341933A462383A4DE26B146322C",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用来访问各种类型数据库。由于本库是架构在ADO基础上的，因此请确保您的系统或者程序使用的系统装有ADO 2.10.3711.9或以上版本。当前最新版本是MDAC_TYP2.8，其中包括了ADO，如果需要，可到微软网站上下载（下载参考地址：http://www.microsoft.com/downloads/details.aspx?displaylang=zh-cn&FamilyID=6c050fe3-c795-4b7d-b037-185d0506396c）",
+  "description": "Windows ADO 数据库连接与记录集。Access 与 SQL Server 需要对应位数的 OLE DB 提供者。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://dywt.com.cn",
@@ -10,13 +10,15 @@
       "name": "数据库连接",
       "englishName": "DBConnection",
       "description": "本类型用来连接大多数数据库，起到数据库连接的作用。连接后，请使用“记录集”类型绑定连接（记录集.置连接()）后读写数据库数据。",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycdb::Connection"
     },
     {
       "name": "记录集",
       "englishName": "RecordSet",
       "description": "本类型用来打开并操作记录集，与“数据库连接”对象配合使用。操作记录集前应调用“记录集.置连接()”设置关联的数据库连接对象。",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycdb::Records"
     }
   ]
 }

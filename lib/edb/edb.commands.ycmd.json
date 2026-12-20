@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "edb",
-  "libraryDisplayName": "数据库操作支持库（仅接口）",
+  "libraryDisplayName": "数据库操作支持库",
   "libraryVersion": "2.7.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "edb.Connect",

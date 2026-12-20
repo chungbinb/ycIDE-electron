@@ -1,0 +1,887 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "转换为易动画",
+      "nativeCall": "YC_TEXT(ycvector::convert({0},{1}))"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "矢量声音",
+      "member": "取索引",
+      "memberEnglishName": "GetID",
+      "call": "{h}.get(1)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.text(2))"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置名称",
+      "memberEnglishName": "SetName",
+      "call": "{h}.rename({0})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取横向位置",
+      "memberEnglishName": "GetX",
+      "call": "{h}.get(4)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置横向位置",
+      "memberEnglishName": "SetX",
+      "call": "{h}.number(5,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取纵向位置",
+      "memberEnglishName": "GetY",
+      "call": "{h}.get(6)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置纵向位置",
+      "memberEnglishName": "SetY",
+      "call": "{h}.number(7,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.get(8)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置宽度",
+      "memberEnglishName": "SetWidth",
+      "call": "{h}.number(9,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight",
+      "call": "{h}.get(10)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置高度",
+      "memberEnglishName": "SetHeight",
+      "call": "{h}.number(11,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取是否可视",
+      "memberEnglishName": "GetVisible",
+      "call": "{h}.get(12)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置可视",
+      "memberEnglishName": "SetVisible",
+      "call": "{h}.number(13,{0|true},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取横向缩放比例",
+      "memberEnglishName": "GetXScale",
+      "call": "{h}.get(14)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置横向缩放比例",
+      "memberEnglishName": "SetXScale",
+      "call": "{h}.number(15,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取纵向缩放比例",
+      "memberEnglishName": "GetYScale",
+      "call": "{h}.get(16)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置纵向缩放比例",
+      "memberEnglishName": "SetYScale",
+      "call": "{h}.number(17,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取旋转角度",
+      "memberEnglishName": "GetRotate",
+      "call": "{h}.angle()"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置旋转角度",
+      "memberEnglishName": "SetRotate",
+      "call": "{h}.number(19,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlpha",
+      "call": "{h}.get(20)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlpha",
+      "call": "{h}.number(21,{0},{1|true})"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "是否有效",
+      "memberEnglishName": "IsValid",
+      "call": "{h}.valid()"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "取根精灵",
+      "memberEnglishName": "GetRootSprite",
+      "call": "ycvector::movie({widget}).root"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "取精灵",
+      "memberEnglishName": "GetSprite",
+      "call": "ycvector::movie({widget}).lookup({0},1)"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "取图形",
+      "memberEnglishName": "GetShape",
+      "call": "ycvector::movie({widget}).lookup({0},2)"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "取编辑框",
+      "memberEnglishName": "GetEditText",
+      "call": "ycvector::movie({widget}).lookup({0},3)"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "取按钮",
+      "memberEnglishName": "GetButton",
+      "call": "ycvector::movie({widget}).lookup({0},4)"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "置动画数据",
+      "memberEnglishName": "SetAnimationData",
+      "call": "ycvector::movie({widget}).load({0})"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "复制组件",
+      "memberEnglishName": "CopyElement",
+      "call": "ycvector::movie({widget}).clone({0},{1|-1},{2|0},{3|0})"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "删除组件",
+      "memberEnglishName": "DeleteElement",
+      "call": "ycvector::movie({widget}).erase({0},{1|0},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "矢量动画框",
+      "member": "改变层次",
+      "memberEnglishName": "ZOrder",
+      "call": "ycvector::movie({widget}).order({0},{1|-1},{2|0},{3|1})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取帧数",
+      "memberEnglishName": "GetFrameCount",
+      "call": "{h}.get(46)"
+    },
+    {
+      "unit": "精灵",
+      "member": "是否根精灵",
+      "memberEnglishName": "IsRootSprite",
+      "call": "{h}.get(47)"
+    },
+    {
+      "unit": "精灵",
+      "member": "播放",
+      "memberEnglishName": "Play",
+      "call": "{h}.play(true)"
+    },
+    {
+      "unit": "精灵",
+      "member": "停止",
+      "memberEnglishName": "Stop",
+      "call": "{h}.play(false)"
+    },
+    {
+      "unit": "精灵",
+      "member": "跳到帧",
+      "memberEnglishName": "GotoOneFrame",
+      "call": "{h}.jump({0})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取当前帧索引",
+      "memberEnglishName": "GetCurrentFrame",
+      "call": "{h}.get(51)"
+    },
+    {
+      "unit": "精灵",
+      "member": "取帧",
+      "memberEnglishName": "GetFrame",
+      "call": "{h}.at({0})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取重复次数",
+      "memberEnglishName": "GetReaptCount",
+      "call": "{h}.get(53)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置重复次数",
+      "memberEnglishName": "SetReaptCount",
+      "call": "{h}.number(54,{0})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取播放速率",
+      "memberEnglishName": "GetPlayRate",
+      "call": "{h}.get(55)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置播放速率",
+      "memberEnglishName": "SetPlayRate",
+      "call": "{h}.number(56,{0})"
+    },
+    {
+      "unit": "精灵",
+      "member": "是否正在播放",
+      "memberEnglishName": "IsPlaying",
+      "call": "{h}.get(57)"
+    },
+    {
+      "unit": "帧",
+      "member": "取层数",
+      "memberEnglishName": "GetLayerCount",
+      "call": "{h}.get(62)"
+    },
+    {
+      "unit": "帧",
+      "member": "取层",
+      "memberEnglishName": "GetLayer",
+      "call": "{h}.at({0})"
+    },
+    {
+      "unit": "层",
+      "member": "取元素数",
+      "memberEnglishName": "GetVectorElementCount",
+      "call": "{h}.get(69)"
+    },
+    {
+      "unit": "层",
+      "member": "取深度",
+      "memberEnglishName": "GetDepth_70",
+      "call": "{h}.get(70)"
+    },
+    {
+      "unit": "层",
+      "member": "置深度",
+      "memberEnglishName": "SetDepth_71",
+      "call": "{h}.number(71,{0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT({h}.text(80))"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置文本",
+      "memberEnglishName": "SetText",
+      "call": "{h}.rename({0},81)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取文本颜色",
+      "memberEnglishName": "GetTextColor",
+      "call": "{h}.get(82)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置文本颜色",
+      "memberEnglishName": "SetTextColor",
+      "call": "{h}.number(83,{0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置字体",
+      "memberEnglishName": "SetFont",
+      "call": "{h}.font({0},{1},{2|0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取字体名称",
+      "memberEnglishName": "GetFontName",
+      "call": "YC_TEXT({h}.text(87))"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取字体尺寸",
+      "memberEnglishName": "GetFontSize",
+      "call": "{h}.get(88)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取字体属性",
+      "memberEnglishName": "GetFontAttr",
+      "call": "{h}.get(89)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "是否只读",
+      "memberEnglishName": "GetReadOnly",
+      "call": "{h}.get(90)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置只读",
+      "memberEnglishName": "SetReadOnly",
+      "call": "{h}.number(91,{0|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "是否可选择文本",
+      "memberEnglishName": "GetCanSelect",
+      "call": "{h}.get(92)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置可选择",
+      "memberEnglishName": "SetCanSelect",
+      "call": "{h}.number(93,{0|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "是否自动换行",
+      "memberEnglishName": "GetWordWrap",
+      "call": "{h}.get(94)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置自动换行",
+      "memberEnglishName": "SetWordWrap",
+      "call": "{h}.number(95,{0|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "是否允许多行",
+      "memberEnglishName": "GetMultiline",
+      "call": "{h}.get(96)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置允许多行",
+      "memberEnglishName": "SetMultiline",
+      "call": "{h}.number(97,{0|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取对齐方式",
+      "memberEnglishName": "GetTextAlign",
+      "call": "{h}.get(98)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置对齐方式",
+      "memberEnglishName": "SetTextAlign",
+      "call": "{h}.number(99,{0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取光标位置",
+      "memberEnglishName": "GetCurPos",
+      "call": "{h}.get(100)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置光标位置",
+      "memberEnglishName": "SetCurPos",
+      "call": "{h}.number(101,{0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取起始选择位置",
+      "memberEnglishName": "GetStartSelectPos",
+      "call": "{h}.get(102)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置起始选择位置",
+      "memberEnglishName": "SetStartSelectPos",
+      "call": "{h}.number(103,{0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取被选择文本",
+      "memberEnglishName": "GetSelText",
+      "call": "YC_TEXT({h}.text(104))"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "获取焦点",
+      "memberEnglishName": "SetFocus",
+      "call": "{h}.focus()"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取图形",
+      "memberEnglishName": "GetShape_113",
+      "call": "{h}.member({0},{1},2)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置图形",
+      "memberEnglishName": "SetShape",
+      "call": "{h}.assign({0},{1},{2},2)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取编辑框",
+      "memberEnglishName": "GetEditText_115",
+      "call": "{h}.member({0},{1},3)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "置编辑框",
+      "memberEnglishName": "SetEditText",
+      "call": "{h}.assign({0},{1},{2},3)"
+    },
+    {
+      "unit": "矢量声音",
+      "member": "取声音",
+      "memberEnglishName": "GetSound_122",
+      "call": "{h}.sound()"
+    },
+    {
+      "unit": "矢量声音",
+      "member": "置声音",
+      "memberEnglishName": "SetSound",
+      "call": "{h}.audio({0},{1},{2},{3})"
+    },
+    {
+      "unit": "矢量声音",
+      "member": "播放声音",
+      "memberEnglishName": "PlaySoundW",
+      "call": "{h}.listen({0|1})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取索引",
+      "memberEnglishName": "GetID",
+      "call": "{h}.get(1)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取索引",
+      "memberEnglishName": "GetID",
+      "call": "{h}.get(1)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取索引",
+      "memberEnglishName": "GetID",
+      "call": "{h}.get(1)"
+    },
+    {
+      "unit": "矢量按钮",
+      "member": "取索引",
+      "memberEnglishName": "GetID",
+      "call": "{h}.get(1)"
+    },
+    {
+      "unit": "精灵",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.text(2))"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.text(2))"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.text(2))"
+    },
+    {
+      "unit": "精灵",
+      "member": "置名称",
+      "memberEnglishName": "SetName",
+      "call": "{h}.rename({0})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置名称",
+      "memberEnglishName": "SetName",
+      "call": "{h}.rename({0})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置名称",
+      "memberEnglishName": "SetName",
+      "call": "{h}.rename({0})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取横向位置",
+      "memberEnglishName": "GetX",
+      "call": "{h}.get(4)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取横向位置",
+      "memberEnglishName": "GetX",
+      "call": "{h}.get(4)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取横向位置",
+      "memberEnglishName": "GetX",
+      "call": "{h}.get(4)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置横向位置",
+      "memberEnglishName": "SetX",
+      "call": "{h}.number(5,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置横向位置",
+      "memberEnglishName": "SetX",
+      "call": "{h}.number(5,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置横向位置",
+      "memberEnglishName": "SetX",
+      "call": "{h}.number(5,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取纵向位置",
+      "memberEnglishName": "GetY",
+      "call": "{h}.get(6)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取纵向位置",
+      "memberEnglishName": "GetY",
+      "call": "{h}.get(6)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取纵向位置",
+      "memberEnglishName": "GetY",
+      "call": "{h}.get(6)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置纵向位置",
+      "memberEnglishName": "SetY",
+      "call": "{h}.number(7,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置纵向位置",
+      "memberEnglishName": "SetY",
+      "call": "{h}.number(7,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置纵向位置",
+      "memberEnglishName": "SetY",
+      "call": "{h}.number(7,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.get(8)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.get(8)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.get(8)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置宽度",
+      "memberEnglishName": "SetWidth",
+      "call": "{h}.number(9,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置宽度",
+      "memberEnglishName": "SetWidth",
+      "call": "{h}.number(9,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置宽度",
+      "memberEnglishName": "SetWidth",
+      "call": "{h}.number(9,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight",
+      "call": "{h}.get(10)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight",
+      "call": "{h}.get(10)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight",
+      "call": "{h}.get(10)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置高度",
+      "memberEnglishName": "SetHeight",
+      "call": "{h}.number(11,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置高度",
+      "memberEnglishName": "SetHeight",
+      "call": "{h}.number(11,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置高度",
+      "memberEnglishName": "SetHeight",
+      "call": "{h}.number(11,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取是否可视",
+      "memberEnglishName": "GetVisible",
+      "call": "{h}.get(12)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取是否可视",
+      "memberEnglishName": "GetVisible",
+      "call": "{h}.get(12)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取是否可视",
+      "memberEnglishName": "GetVisible",
+      "call": "{h}.get(12)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置可视",
+      "memberEnglishName": "SetVisible",
+      "call": "{h}.number(13,{0|true},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置可视",
+      "memberEnglishName": "SetVisible",
+      "call": "{h}.number(13,{0|true},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置可视",
+      "memberEnglishName": "SetVisible",
+      "call": "{h}.number(13,{0|true},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取横向缩放比例",
+      "memberEnglishName": "GetXScale",
+      "call": "{h}.get(14)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取横向缩放比例",
+      "memberEnglishName": "GetXScale",
+      "call": "{h}.get(14)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取横向缩放比例",
+      "memberEnglishName": "GetXScale",
+      "call": "{h}.get(14)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置横向缩放比例",
+      "memberEnglishName": "SetXScale",
+      "call": "{h}.number(15,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置横向缩放比例",
+      "memberEnglishName": "SetXScale",
+      "call": "{h}.number(15,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置横向缩放比例",
+      "memberEnglishName": "SetXScale",
+      "call": "{h}.number(15,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取纵向缩放比例",
+      "memberEnglishName": "GetYScale",
+      "call": "{h}.get(16)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取纵向缩放比例",
+      "memberEnglishName": "GetYScale",
+      "call": "{h}.get(16)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取纵向缩放比例",
+      "memberEnglishName": "GetYScale",
+      "call": "{h}.get(16)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置纵向缩放比例",
+      "memberEnglishName": "SetYScale",
+      "call": "{h}.number(17,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置纵向缩放比例",
+      "memberEnglishName": "SetYScale",
+      "call": "{h}.number(17,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置纵向缩放比例",
+      "memberEnglishName": "SetYScale",
+      "call": "{h}.number(17,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取旋转角度",
+      "memberEnglishName": "GetRotate",
+      "call": "{h}.angle()"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取旋转角度",
+      "memberEnglishName": "GetRotate",
+      "call": "{h}.angle()"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取旋转角度",
+      "memberEnglishName": "GetRotate",
+      "call": "{h}.angle()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置旋转角度",
+      "memberEnglishName": "SetRotate",
+      "call": "{h}.number(19,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置旋转角度",
+      "memberEnglishName": "SetRotate",
+      "call": "{h}.number(19,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置旋转角度",
+      "memberEnglishName": "SetRotate",
+      "call": "{h}.number(19,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlpha",
+      "call": "{h}.get(20)"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlpha",
+      "call": "{h}.get(20)"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlpha",
+      "call": "{h}.get(20)"
+    },
+    {
+      "unit": "精灵",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlpha",
+      "call": "{h}.number(21,{0},{1|true})"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlpha",
+      "call": "{h}.number(21,{0},{1|true})"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlpha",
+      "call": "{h}.number(21,{0},{1|true})"
+    },
+    {
+      "unit": "精灵",
+      "member": "是否有效",
+      "memberEnglishName": "IsValid",
+      "call": "{h}.valid()"
+    },
+    {
+      "unit": "矢量图形",
+      "member": "是否有效",
+      "memberEnglishName": "IsValid",
+      "call": "{h}.valid()"
+    },
+    {
+      "unit": "矢量编辑框",
+      "member": "是否有效",
+      "memberEnglishName": "IsValid",
+      "call": "{h}.valid()"
+    }
+  ]
+}

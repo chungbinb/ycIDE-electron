@@ -1,9 +1,9 @@
 {
   "id": "ycide.iext2",
-  "displayName": "扩展界面支持库二（仅接口）",
+  "displayName": "扩展界面支持库二",
   "version": "2.0.2",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面组件的支持",
+  "description": "RichEdit、图片组及 GDI+ 动画框。文档支持 RTF 和纯文本，布局数据使用本项目格式。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

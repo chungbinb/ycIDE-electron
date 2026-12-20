@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=生成语音
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|生成语音.eyc|0

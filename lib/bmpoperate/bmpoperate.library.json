@@ -1,6 +1,6 @@
 {
   "guid": "42305932-06E6-47a5-AC79-8BDCDC58DF61",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对位图（*.bmp）文件数据的操作。",
+  "description": "该支持库实现了对位图（*.bmp）文件数据的操作。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "位图",
       "englishName": "DIB",
       "description": "该类型支持对标准的bmp文件格式数据的相关操作，各种压缩格式暂不支持。注：16位的bmp仅支持BI_RGB格式",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycbmp::Bitmap"
     }
   ]
 }

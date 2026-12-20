@@ -1,6 +1,6 @@
 {
   "guid": "A6B983789F624b2cBDFD7D671249C097",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对网络通讯的支持",
+  "description": "本支持库实现对网络通讯的支持",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "网络服务器",
       "englishName": "socket_server",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsock::Server"
     },
     {
       "name": "网络客户端",
       "englishName": "socket_client",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsock::Client"
     },
     {
       "name": "网络数据报",
       "englishName": "socket_udp",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsock::Datagram"
     },
     {
       "name": "对方信息",
@@ -42,7 +45,8 @@
           "description": "对方端口",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycsock::Peer"
     }
   ]
 }

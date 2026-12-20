@@ -1,0 +1,461 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "取失败原因",
+      "nativeCall": "YC_TEXT(ycds::reason)"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "节点",
+      "member": "加入属性",
+      "memberEnglishName": "AddAttr",
+      "call": "{h}.put((const wchar_t*)({0}),ycds::value({1}),false)"
+    },
+    {
+      "unit": "节点",
+      "member": "删除属性",
+      "memberEnglishName": "DelAttr",
+      "call": "{h}.erase((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "节点",
+      "member": "修改属性",
+      "memberEnglishName": "ModifyAttr",
+      "call": "{h}.put((const wchar_t*)({0}),ycds::value({1}),true)"
+    },
+    {
+      "unit": "节点",
+      "member": "取全部属性名",
+      "memberEnglishName": "GetAllAttrName",
+      "call": "({0}=yc_ary_from_text({h}.names()),true)"
+    },
+    {
+      "unit": "节点",
+      "member": "取属性类型",
+      "memberEnglishName": "GetAttrKind",
+      "call": "{h}.type((const wchar_t*)({0}),{1})"
+    },
+    {
+      "unit": "节点",
+      "member": "取数值",
+      "memberEnglishName": "GetDoubleValue",
+      "call": "{h}.get((const wchar_t*)({0}),{1},0)"
+    },
+    {
+      "unit": "节点",
+      "member": "取逻辑值",
+      "memberEnglishName": "GetBoolValue",
+      "call": "{h}.get((const wchar_t*)({0}),{1},1)"
+    },
+    {
+      "unit": "节点",
+      "member": "取日期值",
+      "memberEnglishName": "GetDateValue",
+      "call": "{h}.get((const wchar_t*)({0}),{1},2)"
+    },
+    {
+      "unit": "节点",
+      "member": "取文本值",
+      "memberEnglishName": "GetTextValue",
+      "call": "{h}.get((const wchar_t*)({0}),{1},3)"
+    },
+    {
+      "unit": "节点",
+      "member": "取字节集值",
+      "memberEnglishName": "GetBinValue",
+      "call": "{h}.get((const wchar_t*)({0}),{1},4)"
+    },
+    {
+      "unit": "链表",
+      "member": "是否为空",
+      "memberEnglishName": "ListIsEmpty",
+      "call": "{h}.nodes.empty()"
+    },
+    {
+      "unit": "链表",
+      "member": "取大小",
+      "memberEnglishName": "ListGetCount",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "链表",
+      "member": "加入节点",
+      "memberEnglishName": "ListAddNode",
+      "call": "{h}.insert({0},{1|-1},0)"
+    },
+    {
+      "unit": "链表",
+      "member": "删除首节点",
+      "memberEnglishName": "ListRemoveHead",
+      "call": "({h}.end(false) && {h}.remove({h}.current,false,0))"
+    },
+    {
+      "unit": "链表",
+      "member": "删除尾节点",
+      "memberEnglishName": "ListRemoveTail",
+      "call": "({h}.end(true) && {h}.remove({h}.current,false,0))"
+    },
+    {
+      "unit": "链表",
+      "member": "全部删除",
+      "memberEnglishName": "ListRemoveAll",
+      "call": "{h}.clear()"
+    },
+    {
+      "unit": "链表",
+      "member": "删除当前节点",
+      "memberEnglishName": "ListRemoveCurNode",
+      "call": "{h}.remove({h}.current,false,0)"
+    },
+    {
+      "unit": "链表",
+      "member": "删除节点",
+      "memberEnglishName": "ListRemoveNodeFromKey",
+      "call": "{h}.remove({0},false,0)"
+    },
+    {
+      "unit": "链表",
+      "member": "修改节点",
+      "memberEnglishName": "ListUpdateNodeFromKey",
+      "call": "{h}.modify({0},{1})"
+    },
+    {
+      "unit": "链表",
+      "member": "修改当前节点",
+      "memberEnglishName": "ListUpdateCurNode",
+      "call": "{h}.modify({0},{h}.current)"
+    },
+    {
+      "unit": "链表",
+      "member": "向下移动",
+      "memberEnglishName": "ListGoNext",
+      "call": "{h}.step(true)"
+    },
+    {
+      "unit": "链表",
+      "member": "向上移动",
+      "memberEnglishName": "ListGoPrev",
+      "call": "{h}.step(false)"
+    },
+    {
+      "unit": "链表",
+      "member": "到首节点",
+      "memberEnglishName": "ListGoHead",
+      "call": "{h}.end(false)"
+    },
+    {
+      "unit": "链表",
+      "member": "到尾节点",
+      "memberEnglishName": "ListGoTail",
+      "call": "{h}.end(true)"
+    },
+    {
+      "unit": "链表",
+      "member": "搜索节点",
+      "memberEnglishName": "ListSearch",
+      "call": "{h}.select({0})"
+    },
+    {
+      "unit": "链表",
+      "member": "取当前节点键值",
+      "memberEnglishName": "ListGetCurNodeKey",
+      "call": "{h}.key({0})"
+    },
+    {
+      "unit": "链表",
+      "member": "取当前节点",
+      "memberEnglishName": "CListGetCurNode",
+      "call": "{h}.fetch({0},{h}.current)"
+    },
+    {
+      "unit": "链表",
+      "member": "取节点",
+      "memberEnglishName": "CListGetNode",
+      "call": "{h}.fetch({0},{1})"
+    },
+    {
+      "unit": "栈",
+      "member": "是否为空",
+      "memberEnglishName": "StackIsEmpty",
+      "call": "{h}.nodes.empty()"
+    },
+    {
+      "unit": "栈",
+      "member": "取大小",
+      "memberEnglishName": "StackGetCount",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "栈",
+      "member": "清空",
+      "memberEnglishName": "StackClear",
+      "call": "{h}.nodes.clear()"
+    },
+    {
+      "unit": "栈",
+      "member": "取栈顶节点",
+      "memberEnglishName": "StackPeek",
+      "call": "{h}.take({0},true,false)"
+    },
+    {
+      "unit": "栈",
+      "member": "压入",
+      "memberEnglishName": "StackPush",
+      "call": "{h}.push({0})"
+    },
+    {
+      "unit": "栈",
+      "member": "弹出",
+      "memberEnglishName": "StackPop",
+      "call": "{h}.take({0},true,true)"
+    },
+    {
+      "unit": "队列",
+      "member": "是否为空",
+      "memberEnglishName": "QueueIsEmpty",
+      "call": "{h}.nodes.empty()"
+    },
+    {
+      "unit": "队列",
+      "member": "取大小",
+      "memberEnglishName": "QueueGetCount",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "队列",
+      "member": "清空",
+      "memberEnglishName": "QueueClear",
+      "call": "{h}.nodes.clear()"
+    },
+    {
+      "unit": "队列",
+      "member": "取队列首节点",
+      "memberEnglishName": "QueuePeek",
+      "call": "{h}.take({0},false,false)"
+    },
+    {
+      "unit": "队列",
+      "member": "压入",
+      "memberEnglishName": "QueuePush",
+      "call": "{h}.push({0})"
+    },
+    {
+      "unit": "队列",
+      "member": "弹出",
+      "memberEnglishName": "QueuePop",
+      "call": "{h}.take({0},false,true)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "是否为空",
+      "memberEnglishName": "BiTreeIsEmpty",
+      "call": "{h}.nodes.empty()"
+    },
+    {
+      "unit": "二叉树",
+      "member": "取大小",
+      "memberEnglishName": "BiTreeGetCount",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "二叉树",
+      "member": "取二叉树深度",
+      "memberEnglishName": "BiTreeGetDeep",
+      "call": "{h}.depth()"
+    },
+    {
+      "unit": "二叉树",
+      "member": "清空",
+      "memberEnglishName": "BiTreeEmpty",
+      "call": "{h}.clear()"
+    },
+    {
+      "unit": "二叉树",
+      "member": "到左子树",
+      "memberEnglishName": "BiTreeGoLeft",
+      "call": "{h}.move(1)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "到右子树",
+      "memberEnglishName": "BiTreeGoRight",
+      "call": "{h}.move(2)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "搜索节点",
+      "memberEnglishName": "BiTreeFind",
+      "call": "{h}.select({0})"
+    },
+    {
+      "unit": "二叉树",
+      "member": "到根节点",
+      "memberEnglishName": "BiTreeGoRoot",
+      "call": "{h}.select({h}.root)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "到父节点",
+      "memberEnglishName": "BiTreeGoParent",
+      "call": "{h}.move(0)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "取当前节点",
+      "memberEnglishName": "BiTreeGetCurNode",
+      "call": "{h}.fetch({0},{h}.current)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "取当前节点键值",
+      "memberEnglishName": "BiTreeGetCurNodeKey",
+      "call": "{h}.key({0})"
+    },
+    {
+      "unit": "二叉树",
+      "member": "插入节点",
+      "memberEnglishName": "BiTreeInsert",
+      "call": "{h}.insert({0},{1|-1},1)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "修改节点",
+      "memberEnglishName": "BiTreeUpdate",
+      "call": "{h}.modify({0},{1})"
+    },
+    {
+      "unit": "二叉树",
+      "member": "修改当前节点",
+      "memberEnglishName": "BiTreeUpdateCurNode",
+      "call": "{h}.modify({0},{h}.current)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "删除节点",
+      "memberEnglishName": "BiTreeDelete",
+      "call": "{h}.remove({0},{1|false},1)"
+    },
+    {
+      "unit": "二叉树",
+      "member": "删除当前节点",
+      "memberEnglishName": "BiTreeDeleteCurNode",
+      "call": "{h}.remove({h}.current,{0|false},1)"
+    },
+    {
+      "unit": "树",
+      "member": "是否为空",
+      "memberEnglishName": "TreeIsEmpty",
+      "call": "{h}.nodes.empty()"
+    },
+    {
+      "unit": "树",
+      "member": "取大小",
+      "memberEnglishName": "TreeGetCount",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "树",
+      "member": "清空",
+      "memberEnglishName": "TreeEmpty",
+      "call": "{h}.clear()"
+    },
+    {
+      "unit": "树",
+      "member": "到子节点",
+      "memberEnglishName": "TreeGoChild",
+      "call": "{h}.move(3)"
+    },
+    {
+      "unit": "树",
+      "member": "到兄弟节点",
+      "memberEnglishName": "TreeGoSibling",
+      "call": "{h}.move(4)"
+    },
+    {
+      "unit": "树",
+      "member": "到根节点",
+      "memberEnglishName": "TreeGoRoot",
+      "call": "{h}.select({h}.root)"
+    },
+    {
+      "unit": "树",
+      "member": "到父节点",
+      "memberEnglishName": "TreeGoParent",
+      "call": "{h}.move(0)"
+    },
+    {
+      "unit": "树",
+      "member": "取当前节点",
+      "memberEnglishName": "TreeGetCurNode",
+      "call": "{h}.fetch({0},{h}.current)"
+    },
+    {
+      "unit": "树",
+      "member": "取子节点数",
+      "memberEnglishName": "TreeGetChildCount",
+      "call": "{h}.count()"
+    },
+    {
+      "unit": "树",
+      "member": "插入节点",
+      "memberEnglishName": "TreeInsert",
+      "call": "{h}.insert({0},-1,2)"
+    },
+    {
+      "unit": "树",
+      "member": "修改当前节点",
+      "memberEnglishName": "TreeUpdateCurNode",
+      "call": "{h}.modify({0},{h}.current)"
+    },
+    {
+      "unit": "树",
+      "member": "删除当前节点",
+      "memberEnglishName": "TreeDeleteCurNode",
+      "call": "{h}.remove({h}.current,{0|false},2)"
+    },
+    {
+      "unit": "树",
+      "member": "取节点索引",
+      "memberEnglishName": "TreeGetCurNodeIndex",
+      "call": "{h}.index()"
+    },
+    {
+      "unit": "表",
+      "member": "加入键值对",
+      "memberEnglishName": "AddKeyValue",
+      "call": "{h}.put({0},{1})"
+    },
+    {
+      "unit": "表",
+      "member": "取键值",
+      "memberEnglishName": "GetKeyValue",
+      "call": "{h}.fetch({0},{1})"
+    },
+    {
+      "unit": "表",
+      "member": "取键值数",
+      "memberEnglishName": "GetSize",
+      "call": "int({h}.nodes.size())"
+    },
+    {
+      "unit": "表",
+      "member": "取所有键",
+      "memberEnglishName": "GetAllKeys",
+      "call": "yc_ary_from_bin({h}.keys())"
+    },
+    {
+      "unit": "表",
+      "member": "删除键值对",
+      "memberEnglishName": "DelKeyValue",
+      "call": "ycds::check({h}.nodes.erase({0})>0)"
+    },
+    {
+      "unit": "表",
+      "member": "删除所有键值对",
+      "memberEnglishName": "DelAllKeyValues",
+      "call": "({h}.nodes.clear(),true)"
+    }
+  ]
+}

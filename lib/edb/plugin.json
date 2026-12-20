@@ -1,9 +1,9 @@
 {
   "id": "ycide.edb",
-  "displayName": "数据库操作支持库（仅接口）",
+  "displayName": "数据库操作支持库",
   "version": "2.7.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用来访问各种类型数据库。由于本库是架构在ADO基础上的，因此请确保您的系统或者程序使用的系统装有ADO 2.10.3711.9或以上版本。当前最新版本是MDAC_TYP2.8，其中包括了ADO，如果需要，可到微软网站上下载（下载参考地址：http://www.microsoft.com/downloads/details.aspx?displaylang=zh-cn&FamilyID=6c050fe3-c795-4b7d-b037-185d0506396c）",
+  "description": "Windows ADO 数据库连接与记录集。Access 与 SQL Server 需要对应位数的 OLE DB 提供者。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

@@ -1,9 +1,9 @@
 {
   "id": "ycide.einterprocess",
-  "displayName": "进程通讯支持库（仅接口）",
+  "displayName": "进程通讯支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供进程之间通讯的几种方式",
+  "description": "Windows 消息型命名管道、邮槽及共享文件映射。管道标识在本库内有效。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

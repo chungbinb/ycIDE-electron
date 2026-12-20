@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "调用者信息",
+      "member": "取进程名",
+      "memberEnglishName": "GetProcessName",
+      "call": "YC_TEXT({h}.name)"
+    },
+    {
+      "unit": "调用者信息",
+      "member": "取进程标识",
+      "memberEnglishName": "GetProcessID",
+      "call": "{h}.pid"
+    },
+    {
+      "unit": "调用者信息",
+      "member": "取线程标识",
+      "memberEnglishName": "GetThreadID",
+      "call": "{h}.tid"
+    },
+    {
+      "unit": "网址信息",
+      "member": "取族",
+      "memberEnglishName": "GetFamily",
+      "call": "{h}.family"
+    },
+    {
+      "unit": "网址信息",
+      "member": "置族",
+      "memberEnglishName": "SetFamily",
+      "call": "{h}.setFamily({0})"
+    },
+    {
+      "unit": "网络数据",
+      "member": "取长度",
+      "memberEnglishName": "GetLen",
+      "call": "int({h}.bytes.size())"
+    },
+    {
+      "unit": "网络数据",
+      "member": "分配",
+      "memberEnglishName": "Malloc",
+      "call": "{h}.allocate({0})"
+    },
+    {
+      "unit": "网络数据",
+      "member": "从文本分配",
+      "memberEnglishName": "MallocFromText",
+      "call": "{h}.fromText({0})"
+    },
+    {
+      "unit": "网络数据",
+      "member": "从字节集分配",
+      "memberEnglishName": "MallocFromBin",
+      "call": "{h}.assign({0})"
+    },
+    {
+      "unit": "网络数据",
+      "member": "释放",
+      "memberEnglishName": "Free",
+      "call": "{h}.allocate(0)"
+    },
+    {
+      "unit": "网络数据",
+      "member": "取数据",
+      "memberEnglishName": "GetData_23",
+      "call": "{h}.read({0},{1})"
+    },
+    {
+      "unit": "网络数据",
+      "member": "到文本",
+      "memberEnglishName": "ToText",
+      "call": "YC_TEXT({h}.text())"
+    },
+    {
+      "unit": "网络数据",
+      "member": "到字节集",
+      "memberEnglishName": "ToBin",
+      "call": "{h}.bytes"
+    },
+    {
+      "unit": "网络服务安装",
+      "member": "是否已安装",
+      "memberEnglishName": "IsInstalled",
+      "call": "(ycnetdata::providerVersion()>0)"
+    },
+    {
+      "unit": "网截",
+      "member": "取版本",
+      "memberEnglishName": "GetProviderVersion",
+      "call": "ycnetdata::providerVersion()"
+    },
+    {
+      "unit": "网址信息",
+      "member": "取IP端口",
+      "memberEnglishName": "GetIPPort",
+      "call": "{h}.get({0},{1},{2},{3},{4})"
+    },
+    {
+      "unit": "网址信息",
+      "member": "置IP端口",
+      "memberEnglishName": "SetIPPort",
+      "call": "{h}.set({0},{1},{2},{3},{4})"
+    }
+  ]
+}

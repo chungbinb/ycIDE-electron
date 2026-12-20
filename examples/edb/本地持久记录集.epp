@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=本地持久记录集
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|本地持久记录集.eyc|0

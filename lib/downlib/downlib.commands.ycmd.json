@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "downlib",
-  "libraryDisplayName": "网络传送支持库（仅接口）",
+  "libraryDisplayName": "网络传送支持库",
   "libraryVersion": "3.1.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "downlib.InitDownLib",
@@ -75,7 +80,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_4",
@@ -85,7 +91,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_5",
@@ -95,7 +102,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_6",
@@ -105,7 +113,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_7",
@@ -115,7 +124,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_8",
@@ -125,7 +135,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_9",
@@ -135,7 +146,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_10",
@@ -145,7 +157,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_11",
@@ -155,7 +168,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_12",
@@ -165,7 +179,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_13",
@@ -175,7 +190,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_14",
@@ -185,7 +201,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_15",
@@ -195,7 +212,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_16",
@@ -205,7 +223,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_17",
@@ -215,7 +234,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_18",
@@ -225,13 +245,14 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.AddDownFile",
       "commandIndex": 19,
       "displayName": "增加新任务",
-      "summary": "增加一个下载文件的任务,当前支持HTTP，FTP，MMS，RTSP协议。成功返回真，失败返回假。注意：默认线程原则上没有限制。但使用时应根据具体情况设置。否则不但起不到提高速度的作用还会影响系统的稳定",
+      "summary": "异步 HTTP(S) 或 FTP 下载。HTTP 分段依赖服务器支持 Range。仅接受无回调配置。",
       "category": "下载对象",
       "ownerTypeName": "下载对象",
       "params": [
@@ -273,7 +294,7 @@
       "commandId": "downlib.ContinueDownFile",
       "commandIndex": 21,
       "displayName": "继续下载任务",
-      "summary": "继续一个下载文件的任务,当前支持HTTP，FTP，MMS，RTSP协议。成功返回真，失败返回假。注意：继续下载时默认线程数不是根据任务参数中的默认线程数进行设置的，而是根据任务信息中的没有完成的断点信息的数量进行设置的。断点的数量则是根据任务自本次运行以前开启的线程的总数减去已经完成下载任务的线程数获得的",
+      "summary": "异步 HTTP(S) 或 FTP 下载。HTTP 分段依赖服务器支持 Range。仅接受无回调配置。",
       "category": "下载对象",
       "ownerTypeName": "下载对象",
       "params": [
@@ -471,7 +492,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_35",
@@ -481,7 +503,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_36",
@@ -491,7 +514,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_37",
@@ -501,7 +525,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_38",
@@ -511,7 +536,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.DownFreeCmd",
@@ -522,7 +548,8 @@
       "ownerTypeName": "下载对象",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.UpDataFile",
@@ -633,7 +660,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_49",
@@ -643,7 +671,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_50",
@@ -653,7 +682,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_51",
@@ -663,7 +693,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_52",
@@ -673,7 +704,8 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.GDownLibStandbyFun_53",
@@ -683,13 +715,14 @@
       "category": "全局命令",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "downlib.FtpLogin",
       "commandIndex": 54,
       "displayName": "连接FTP服务器",
-      "summary": "连接到互联网上指定地址处的FTP服务器。成功返回真，失败返回假",
+      "summary": "使用被动 FTP 连接，日志回调仅支持省略或传 0。",
       "category": "FTP辅助对象",
       "ownerTypeName": "FTP辅助对象",
       "params": [
@@ -863,28 +896,32 @@
           "type": "文本型",
           "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件和子目录名称。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目",
           "optional": true,
-          "isVariable": true
+          "isVariable": true,
+          "isArray": true
         },
         {
           "name": "存放文件属性的数组变量",
           "type": "整数型",
           "description": "当前不被支持,留做以后扩展",
           "optional": true,
-          "isVariable": true
+          "isVariable": true,
+          "isArray": true
         },
         {
           "name": "存放文件尺寸的数组变量",
           "type": "长整数型",
           "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的尺寸，并与文件名数组成员一一对应",
           "optional": true,
-          "isVariable": true
+          "isVariable": true,
+          "isArray": true
         },
         {
           "name": "存放文件时间的数组变量",
           "type": "日期时间型",
           "description": "提供参数数据时只能提供变量数组。在命令执行完毕后，本变量数组内被顺序填入所找到的匹配文件的最后修改时间，并与文件名数组成员一一对应。变量数组内原有数据被全部销毁，变量数组的维数被自动调整为所找到的文件数目",
           "optional": true,
-          "isVariable": true
+          "isVariable": true,
+          "isArray": true
         }
       ],
       "returnType": "整数型"
@@ -945,7 +982,8 @@
       "ownerTypeName": "FTP辅助对象",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "guid": "0166C2B421554aae940E6F74D9EEAE99",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对原始套接字和ARP协议的支持。通过原始套接字，我们可以更加自如地控制多种协议，而且能够对网络底层的传输机制进行控制；ARP（地址解析协议），就是将网络层（IP层，也就是相当于ISO OSI 的第三层）地址解析为数据连接层（MAC层，也就是相当于ISO OSI的第二层）的MAC地址。",
+  "description": "离线解析 IPv4、TCP、ICMP、以太网及 ARP 报头。发包、抓包和网卡操作仅提供接口。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,13 +10,15 @@
       "name": "原始套接字",
       "englishName": "RawSocket",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycpacket::RawReader"
     },
     {
       "name": "ARP协议",
       "englishName": "ARP",
-      "description": "为了正常使用ARP协议的命令，请先安装WinPcap 3.1驱动。",
-      "isWindowUnit": false
+      "description": "离线读取以太网帧，不需要安装抓包驱动。",
+      "isWindowUnit": false,
+      "nativeType": "ycpacket::FrameReader"
     },
     {
       "name": "IP报头",
@@ -40,19 +42,19 @@
           "name": "总长度",
           "englishName": "total_len",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "标识",
           "englishName": "ident",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "标志位",
           "englishName": "frag_and_flags",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "生存时间",
@@ -70,7 +72,7 @@
           "name": "IP首部校验和",
           "englishName": "checksum",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "源IP地址",
@@ -88,9 +90,10 @@
           "name": "选项和填充",
           "englishName": "options",
           "description": "",
-          "type": "整数型"
+          "type": "长整数型"
         }
-      ]
+      ],
+      "nativeType": "ycpacket::IP"
     },
     {
       "name": "TCP报头",
@@ -102,25 +105,25 @@
           "name": "源端口",
           "englishName": "th_sport",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "目的端口",
           "englishName": "th_dport",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "序列号",
           "englishName": "th_seq",
           "description": "",
-          "type": "整数型"
+          "type": "长整数型"
         },
         {
           "name": "确认号",
           "englishName": "th_ack",
           "description": "",
-          "type": "整数型"
+          "type": "长整数型"
         },
         {
           "name": "首部长度及保留字",
@@ -138,27 +141,28 @@
           "name": "窗口大小",
           "englishName": "th_win",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "校验和",
           "englishName": "th_sum",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "紧急数据偏移量",
           "englishName": "th_urp",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "选项和填充",
           "englishName": "th_options",
           "description": "",
-          "type": "整数型"
+          "type": "长整数型"
         }
-      ]
+      ],
+      "nativeType": "ycpacket::TCP"
     },
     {
       "name": "ICMP报头",
@@ -182,21 +186,22 @@
           "name": "ICMP校验和",
           "englishName": "checksum",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "序号",
           "englishName": "seq",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "标识符",
           "englishName": "id",
           "description": "",
-          "type": "短整数型"
+          "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycpacket::ICMP"
     },
     {
       "name": "以太网头",
@@ -220,9 +225,10 @@
           "name": "帧类型",
           "englishName": "eh_type",
           "description": "帧类型表示后面数据的类型，对于ARP请求和应答来说，该字段的值是0x0806。",
-          "type": "短整数型"
+          "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycpacket::Ethernet"
     },
     {
       "name": "ARP头",
@@ -234,13 +240,13 @@
           "name": "硬件类型",
           "englishName": "hw_type",
           "description": "表示硬件地址类型，以太网地址的值为1。",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "协议类型",
           "englishName": "prot_type",
           "description": "表示要映射的协议地址类型，它的值为0x0800表示IP地址。",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "硬件地址长度",
@@ -258,7 +264,7 @@
           "name": "操作类型",
           "englishName": "opt",
           "description": "1表示ARP请求，2表示ARP应答",
-          "type": "短整数型"
+          "type": "整数型"
         },
         {
           "name": "发送端以太网地址",
@@ -284,7 +290,8 @@
           "description": "",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "ycpacket::ARP"
     },
     {
       "name": "协议类型常量",

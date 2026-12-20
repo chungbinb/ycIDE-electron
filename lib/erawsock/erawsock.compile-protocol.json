@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "原始套接字",
+      "member": "取IP报头",
+      "memberEnglishName": "GetIPHeader",
+      "call": "{h}.ip({0}, {1})"
+    },
+    {
+      "unit": "原始套接字",
+      "member": "取TCP报头",
+      "memberEnglishName": "GetTCPHeader",
+      "call": "{h}.tcp({0}, {1})"
+    },
+    {
+      "unit": "原始套接字",
+      "member": "取ICMP报头",
+      "memberEnglishName": "GetICMPHeader",
+      "call": "{h}.icmp({0}, {1})"
+    },
+    {
+      "unit": "ARP协议",
+      "member": "取IP报头",
+      "memberEnglishName": "GetArpIPHeader",
+      "call": "{h}.ip({0}, {1})"
+    },
+    {
+      "unit": "ARP协议",
+      "member": "取以太网头",
+      "memberEnglishName": "GetEthHeader",
+      "call": "{h}.ethernet({0}, {1})"
+    },
+    {
+      "unit": "ARP协议",
+      "member": "取ARP头",
+      "memberEnglishName": "GetArpHeader",
+      "call": "{h}.arp({0}, {1})"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     {
       "name": "语音识别",
       "englishName": "ESpeechReco",
-      "description": "该控件提供语音识别功能",
+      "description": "明确调用“创建”后开始使用麦克风，调用“释放”停止。识别结果由“识别到语音”事件返回。",
       "properties": [
         {
           "name": "左边",
@@ -93,7 +93,104 @@
             }
           ]
         }
-      ]
+      ],
+      "nonVisual": true,
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "功能组件"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "机读文本",
+      "member": "文本到语音",
+      "memberEnglishName": "Speek",
+      "call": "{h}.speak({0}, {1}, {2|0}, {3|nullptr})"
+    },
+    {
+      "unit": "机读文本",
+      "member": "输出声音文件",
+      "memberEnglishName": "SpeekToWav",
+      "call": "{h}.save({0}, {1}, {2})"
+    },
+    {
+      "unit": "机读文本",
+      "member": "停止发音",
+      "memberEnglishName": "StopSpeek",
+      "call": "{h}.stop()"
+    },
+    {
+      "unit": "机读文本",
+      "member": "暂停发音",
+      "memberEnglishName": "PauseSpeek",
+      "call": "{h}.pause()"
+    },
+    {
+      "unit": "机读文本",
+      "member": "恢复发音",
+      "memberEnglishName": "ResumeSpeek",
+      "call": "{h}.resume()"
+    },
+    {
+      "unit": "机读文本",
+      "member": "设置声音大小",
+      "memberEnglishName": "SetVolume",
+      "call": "{h}.volume({0})"
+    },
+    {
+      "unit": "机读文本",
+      "member": "设置语速",
+      "memberEnglishName": "SetRate",
+      "call": "{h}.rate({0})"
+    },
+    {
+      "unit": "机读文本",
+      "member": "列举语音库",
+      "memberEnglishName": "EnumAllVoice",
+      "call": "yc_ary_from_text({h}.voices())"
+    },
+    {
+      "unit": "机读文本",
+      "member": "设置语音库",
+      "memberEnglishName": "SetVoice",
+      "call": "{h}.select({0})"
+    },
+    {
+      "unit": "语音识别",
+      "member": "创建",
+      "memberEnglishName": "SetUpSR",
+      "call": "ycspeech::object({receiver}).start({0}, {1}, {textEvent:识别到语音})"
+    },
+    {
+      "unit": "语音识别",
+      "member": "释放",
+      "memberEnglishName": "ReleaseSR",
+      "call": "ycspeech::object({receiver}).stop()"
+    },
+    {
+      "unit": "语音识别",
+      "member": "训练",
+      "memberEnglishName": "Training",
+      "call": "ycspeech::object({receiver}).train()"
+    },
+    {
+      "unit": "语音识别",
+      "member": "加入常用",
+      "memberEnglishName": "AddWord",
+      "call": "ycspeech::object({receiver}).phrases({0})"
+    },
+    {
+      "unit": "机读文本",
+      "member": "是否可用",
+      "memberEnglishName": "IsValid",
+      "call": "{h}.available()"
+    },
+    {
+      "unit": "机读文本",
+      "member": "重新创建并初始化",
+      "memberEnglishName": "ReCreateAndInit",
+      "call": "{h}.reset()"
     }
   ]
 }

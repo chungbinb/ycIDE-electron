@@ -1,6 +1,6 @@
 {
   "guid": "4AA6F3ADE9264fbe8B618A1FCD60364F",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供对文本转换成语音输出的支持,并且提供对语音识别的支持。注意使用本支持库的计算机系统中必须安装微软的语音引擎组件包，该组件包可以在微软或者是大有吴涛公司的网站上获得。微软公司的下载网址是“http://www.microsoft.com/speech/download/sdk51/”,注意SpeechSDK51和SpeechSDK51LangPack两个文件都要下载安装。大有吴涛公司的下载网址是“http://www.dywt.com.cn/edown/”。如果系统中已经安装Microsoft Office XP或者是以上的版本，就不用再安装上述的语音引擎组件包",
+  "description": "使用 Windows SAPI 朗读文本、保存 WAV、识别语音。识别与训练取决于本机安装的引擎。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -11,26 +11,14 @@
       "englishName": "ETextToSpeech",
       "description": "该数据类型提供文本数据转换成语音或声音文件输出。本类型对象会自动创建、初始化和销毁。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "ETextToSpeechObjectData*",
-          "englishName": "",
-          "description": "",
-          "type": "整数型"
-        },
-        {
-          "name": "notuse",
-          "englishName": "",
-          "description": "不再使用，为了向下兼容必须保留",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "ycspeech::Voice"
     },
     {
       "name": "语音识别",
       "englishName": "ESpeechReco",
       "description": "该控件提供语音识别功能",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycspeech::Recognizer"
     },
     {
       "name": "文本语音常量",

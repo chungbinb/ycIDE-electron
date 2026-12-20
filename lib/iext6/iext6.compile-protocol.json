@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [],
+  "controlMemberBindings": [
+    {
+      "unit": "多功能条",
+      "member": "类型",
+      "get": "ycbar::get((void*){h}).get(0)",
+      "set": "ycbar::get((void*){h}).set(0,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "方向",
+      "get": "ycbar::get((void*){h}).get(1)",
+      "set": "ycbar::get((void*){h}).set(1,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "风格",
+      "get": "ycbar::get((void*){h}).get(2)",
+      "set": "ycbar::get((void*){h}).set(2,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "页改变值",
+      "get": "ycbar::get((void*){h}).get(3)",
+      "set": "ycbar::get((void*){h}).set(3,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "行改变值",
+      "get": "ycbar::get((void*){h}).get(4)",
+      "set": "ycbar::get((void*){h}).set(4,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "最小位置",
+      "get": "ycbar::get((void*){h}).get(5)",
+      "set": "ycbar::get((void*){h}).set(5,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "最大位置",
+      "get": "ycbar::get((void*){h}).get(6)",
+      "set": "ycbar::get((void*){h}).set(6,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "位置",
+      "get": "ycbar::get((void*){h}).get(7)",
+      "set": "ycbar::get((void*){h}).set(7,{v})"
+    },
+    {
+      "unit": "多功能条",
+      "member": "允许用户调节",
+      "get": "ycbar::get((void*){h}).get(8)",
+      "set": "ycbar::get((void*){h}).set(8,{v})"
+    }
+  ]
+}

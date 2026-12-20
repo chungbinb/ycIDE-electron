@@ -30,7 +30,9 @@ extern "C" const char* cncnv_CNCnv(const char* input, int mode) {
     const UINT from = (mode == 2 || mode == 5) ? big5 : mode == 7 ? sjis : gbk;
     const UINT to = mode == 1 ? big5 : mode == 6 ? sjis : gbk;
     auto text = decode(CP_UTF8, input);
-    if (text.empty() || encode(from, text).empty()) return "";
+    // 仅转换简繁时没有跨代码页传输，保留 Unicode 原文中的表情、外文及符号。
+    const bool mapOnly = mode == 3 || mode == 4;
+    if (text.empty() || (!mapOnly && encode(from, text).empty())) return "";
     DWORD flags = 0;
     if (mode == 1 || mode == 4) flags = LCMAP_TRADITIONAL_CHINESE;
     if (mode == 3 || mode == 5) flags = LCMAP_SIMPLIFIED_CHINESE;
@@ -41,6 +43,6 @@ extern "C" const char* cncnv_CNCnv(const char* input, int mode) {
         if (!LCMapStringW(0x0804, flags, text.data(), (int)text.size(), &mapped[0], size)) return "";
         text.swap(mapped);
     }
-    output = encode(CP_UTF8, decode(to, encode(to, text)));
+    output = encode(CP_UTF8, mapOnly ? text : decode(to, encode(to, text)));
     return output.c_str();
 }

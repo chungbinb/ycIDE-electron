@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "sock",
-  "libraryDisplayName": "网络通讯支持库（仅接口）",
+  "libraryDisplayName": "网络通讯支持库",
   "libraryVersion": "2.0.2",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "sock.start_server",
@@ -101,7 +106,7 @@
         {
           "name": "数据",
           "type": "通用型",
-          "description": "准备发送的数据",
+          "description": "字节集按原样发送，文本使用 UTF-8，数值使用其二进制表示。",
           "optional": false
         },
         {
@@ -232,7 +237,7 @@
         {
           "name": "数据",
           "type": "通用型",
-          "description": "准备发送的数据",
+          "description": "字节集按原样发送，文本使用 UTF-8，数值使用其二进制表示。",
           "optional": false
         },
         {
@@ -320,7 +325,7 @@
         {
           "name": "数据",
           "type": "通用型",
-          "description": "准备发送的数据",
+          "description": "字节集按原样发送，文本使用 UTF-8，数值使用其二进制表示。",
           "optional": false
         },
         {

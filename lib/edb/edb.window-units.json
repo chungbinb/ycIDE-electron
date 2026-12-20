@@ -115,7 +115,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "记录集",
@@ -258,7 +263,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     }
   ]
 }

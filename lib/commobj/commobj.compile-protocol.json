@@ -1,0 +1,275 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "快速文本对象",
+      "member": "取长度",
+      "memberEnglishName": "GetLength",
+      "call": "int({h}.data.size())"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT(ycfast::decode({h}.part({0|1},{1|-1})))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "置文本",
+      "memberEnglishName": "SetText",
+      "call": "{h}.assign(ycfast::text({0}))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "清除文本",
+      "memberEnglishName": "EmptyText",
+      "call": "({h}.data.clear(),true)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "添加",
+      "memberEnglishName": "Append",
+      "call": "{h}.append(ycfast::text({0}))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "插入",
+      "memberEnglishName": "Insert",
+      "call": "{h}.replace({0},0,ycfast::text({1}))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "删除字符",
+      "memberEnglishName": "DeleteChars",
+      "call": "{h}.replace({0},{1},\"\")"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "寻找文本",
+      "memberEnglishName": "Find",
+      "call": "{h}.find(ycfast::text({0}),{1|1},false,{2|true})"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "倒找文本",
+      "memberEnglishName": "FindReverse",
+      "call": "{h}.find(ycfast::text({0}),{1|-1},true,{2|true})"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "替换文本",
+      "memberEnglishName": "ReplaceTextW",
+      "call": "{h}.replace({0},{1},ycfast::text({2|L\"\"}))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "替换子文本",
+      "memberEnglishName": "ReplaceSubText",
+      "call": "{h}.substitute(ycfast::text({0}),ycfast::text({1|L\"\"}),{2|1},{3|-1},{4|true})"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "分割文本",
+      "memberEnglishName": "SplitText",
+      "call": "yc_ary_from_text({h}.splitText({0|L\",\"},{1|-1}))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "到大写",
+      "memberEnglishName": "UpperCase",
+      "call": "{h}.changeCase({0|1},{1|-1},true)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "到小写",
+      "memberEnglishName": "LowerCase",
+      "call": "{h}.changeCase({0|1},{1|-1},false)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "到全角",
+      "memberEnglishName": "QJCase",
+      "call": "{h}.assign(ycfast::width({h}.data,true))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "到半角",
+      "memberEnglishName": "QJCase_48",
+      "call": "{h}.assign(ycfast::width({h}.data,false))"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "删首空",
+      "memberEnglishName": "TrimLeft",
+      "call": "{h}.trim(1)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "删尾空",
+      "memberEnglishName": "TrimRight",
+      "call": "{h}.trim(2)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "删首尾空",
+      "memberEnglishName": "Trim",
+      "call": "{h}.trim(3)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "删全部空",
+      "memberEnglishName": "TrimAll",
+      "call": "{h}.trim(4)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "从文件读",
+      "memberEnglishName": "ReadFromFile",
+      "call": "{h}.file({0},false)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "写到文件",
+      "memberEnglishName": "WriteToFile",
+      "call": "{h}.file({0},true)"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "取缓冲区",
+      "memberEnglishName": "GetBuffer",
+      "call": "{h}.buffer({0|-1})"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "释放缓冲区",
+      "memberEnglishName": "ReleaseBuffer",
+      "call": "{h}.finishText()"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "置可用内存",
+      "memberEnglishName": "SetMemLength",
+      "call": "{h}.limits({0|-1},{1|-1})"
+    },
+    {
+      "unit": "快速文本对象",
+      "member": "置内存增量",
+      "memberEnglishName": "SetMemGrowSize",
+      "call": "{h}.growth({0})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "取长度",
+      "memberEnglishName": "GetLength_83",
+      "call": "int({h}.data.size())"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "取字节集",
+      "memberEnglishName": "GetData",
+      "call": "{h}.bytes({0|1},{1|-1})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "置字节集",
+      "memberEnglishName": "SetData",
+      "call": "{h}.assign(ycfast::binary({0}))"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "清除字节集",
+      "memberEnglishName": "Empty",
+      "call": "({h}.data.clear(),true)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "添加",
+      "memberEnglishName": "Append_87",
+      "call": "{h}.append(ycfast::binary({0}))"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "插入",
+      "memberEnglishName": "Insert_88",
+      "call": "{h}.replace({0},0,ycfast::binary({1}))"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "删除字节",
+      "memberEnglishName": "DeleteBytes",
+      "call": "{h}.replace({0},{1},\"\")"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "取字节",
+      "memberEnglishName": "GetByte",
+      "call": "{h}.at({0})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "寻找字节集",
+      "memberEnglishName": "Find_94",
+      "call": "{h}.find(ycfast::binary({0}),{1|1},false,true)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "倒找字节集",
+      "memberEnglishName": "FindReverse_95",
+      "call": "{h}.find(ycfast::binary({0}),{1|-1},true,true)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "替换字节集",
+      "memberEnglishName": "ReplaceBin",
+      "call": "{h}.replace({0},{1},ycfast::binary({2|L\"\"}))"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "替换子字节集",
+      "memberEnglishName": "ReplaceSubBin",
+      "call": "{h}.substitute(ycfast::binary({0}),ycfast::binary({1|L\"\"}),{2|1},{3|-1},true)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "分割字节集",
+      "memberEnglishName": "SplitBinary",
+      "call": "yc_ary_from_bin({h}.splitBytes(ycfast::binary({0|ycfast::Bytes(1)}),{1|-1}))"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "从文件读",
+      "memberEnglishName": "ReadFromFile_126",
+      "call": "{h}.file({0},false)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "写到文件",
+      "memberEnglishName": "WriteToFile_127",
+      "call": "{h}.file({0},true)"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "取缓冲区",
+      "memberEnglishName": "GetBuffer_130",
+      "call": "{h}.buffer({0|-1})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "释放缓冲区",
+      "memberEnglishName": "ReleaseBuffer_131",
+      "call": "{h}.release({0})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "置可用内存",
+      "memberEnglishName": "SetMemLength_132",
+      "call": "{h}.limits({0|-1},{1|-1})"
+    },
+    {
+      "unit": "快速字节集对象",
+      "member": "置内存增量",
+      "memberEnglishName": "SetMemGrowSize_133",
+      "call": "{h}.growth({0})"
+    }
+  ]
+}

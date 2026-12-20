@@ -1,9 +1,9 @@
 {
   "id": "ycide.iext6",
-  "displayName": "扩展界面支持库六（仅接口）",
+  "displayName": "扩展界面支持库六",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供“多功能条”控件，可用于制作具有更好用户体验的程序界面。",
+  "description": "水平或垂直多功能条，支持鼠标拖动和方向键调节。进度条模式只读。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

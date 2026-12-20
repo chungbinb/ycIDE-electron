@@ -1,9 +1,9 @@
 {
   "id": "ycide.iext",
-  "displayName": "扩展界面支持库一（仅接口）",
+  "displayName": "扩展界面支持库一",
   "version": "2.0.3",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面元素的支持，需要 Internet Explorer 4.0 或以上版本的支持。",
+  "description": "Windows 树型框、状态条、工具条、超级列表框和透明标签。索引从零开始。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

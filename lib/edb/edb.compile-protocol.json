@@ -1,0 +1,342 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "数据库连接",
+      "member": "连接",
+      "memberEnglishName": "Connect",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).connect({0})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "连接Access",
+      "memberEnglishName": "ConnectAccess",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).access({0},{1|L\"\"})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "连接SQLServer",
+      "memberEnglishName": "ConnectSQLServer",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).sql({0},{1},{2},{3})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).close()"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "执行SQL",
+      "memberEnglishName": "ExecuteSQL",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).execute({0},{1|-1})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "取得权限",
+      "memberEnglishName": "GetMode",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).get(L\"Mode\")"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "设置权限",
+      "memberEnglishName": "SetMode",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).set(L\"Mode\",{0})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "置连接超时",
+      "memberEnglishName": "SetConnectTimeout",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).set(L\"ConnectionTimeout\",{0})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "取连接超时",
+      "memberEnglishName": "GetConnectTimeout",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).get(L\"ConnectionTimeout\")"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "开始事务",
+      "memberEnglishName": "BeginTrans",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).begin()"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "保存事务",
+      "memberEnglishName": "CommitTrans",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).transaction(true)"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "回滚事务",
+      "memberEnglishName": "RollbackTrans",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).transaction(false)"
+    },
+    {
+      "unit": "记录集",
+      "member": "置连接",
+      "memberEnglishName": "SetConnection",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).bind({0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "取连接",
+      "memberEnglishName": "GetConnection",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).connection"
+    },
+    {
+      "unit": "记录集",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).open({0},{1},{2|3})"
+    },
+    {
+      "unit": "记录集",
+      "member": "打开并排序",
+      "memberEnglishName": "OpenAndSort",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).filtered({0},{1},true)"
+    },
+    {
+      "unit": "记录集",
+      "member": "关闭",
+      "memberEnglishName": "Close_16",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).close()"
+    },
+    {
+      "unit": "记录集",
+      "member": "添加",
+      "memberEnglishName": "AddNew",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).action(L\"AddNew\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "更新",
+      "memberEnglishName": "Update",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).action(L\"Update\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "删除",
+      "memberEnglishName": "Delete",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).erase({0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "写文本",
+      "memberEnglishName": "WriteString",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},(const wchar_t*)({1}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "写双精度",
+      "memberEnglishName": "WriteDouble",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},double({1}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "写单精度",
+      "memberEnglishName": "WriteFloat",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},double(float({1})))"
+    },
+    {
+      "unit": "记录集",
+      "member": "写整数",
+      "memberEnglishName": "WriteInt",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},int({1}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "写逻辑值",
+      "memberEnglishName": "WriteBool",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},bool({1}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "写日期时间",
+      "memberEnglishName": "WriteDateTime",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).date({0},{1},{2|0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读文本",
+      "memberEnglishName": "ReadString",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1}.s)"
+    },
+    {
+      "unit": "记录集",
+      "member": "读双精度",
+      "memberEnglishName": "ReadDouble",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读单精度",
+      "memberEnglishName": "ReadFloat",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读整数",
+      "memberEnglishName": "ReadInt",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读逻辑值",
+      "memberEnglishName": "ReadBool",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读日期时间",
+      "memberEnglishName": "ReadDateTime",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1}.v)"
+    },
+    {
+      "unit": "记录集",
+      "member": "保存到XML",
+      "memberEnglishName": "SaveToXML",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).save({0},true)"
+    },
+    {
+      "unit": "记录集",
+      "member": "保存到ADTG",
+      "memberEnglishName": "SaveToADTG",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).save({0},false)"
+    },
+    {
+      "unit": "记录集",
+      "member": "到首记录",
+      "memberEnglishName": "MoveFirst",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).move(L\"MoveFirst\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "到尾记录",
+      "memberEnglishName": "MoveLast",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).move(L\"MoveLast\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "到下一条",
+      "memberEnglishName": "MoveNext",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).move(L\"MoveNext\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "到前一条",
+      "memberEnglishName": "MovePrevious",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).move(L\"MovePrevious\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "移到",
+      "memberEnglishName": "Move",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).go({0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "取字段名",
+      "memberEnglishName": "GetFieldName",
+      "call": "YC_TEXT(ycdb::instance<ycdb::Records>({receiver}).name({0}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "取字段属性",
+      "memberEnglishName": "GetFieldAttributes",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).info({0},L\"Attributes\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "取字段定义长度",
+      "memberEnglishName": "GetFieldDefineSize",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).info({0},L\"DefinedSize\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "取字段实际长度",
+      "memberEnglishName": "GetFieldActualSize",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).info({0},L\"ActualSize\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "取字段类型",
+      "memberEnglishName": "GetFieldType",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).info({0},L\"Type\")"
+    },
+    {
+      "unit": "记录集",
+      "member": "字段是否为空",
+      "memberEnglishName": "IsFieldNull",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).empty({0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "查找",
+      "memberEnglishName": "Find",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).find({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "查找下一个",
+      "memberEnglishName": "FindNext",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).next()"
+    },
+    {
+      "unit": "记录集",
+      "member": "过滤记录",
+      "memberEnglishName": "SetFilter",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).filter({0})"
+    },
+    {
+      "unit": "记录集",
+      "member": "打开并过滤",
+      "memberEnglishName": "OpenFilter",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).filtered({0},{1},false)"
+    },
+    {
+      "unit": "记录集",
+      "member": "写字节集",
+      "memberEnglishName": "WriteBin",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "读字节集",
+      "memberEnglishName": "ReadBin",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "记录集",
+      "member": "写长整数",
+      "memberEnglishName": "WriteInt64",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).write({0},(long long)({1}))"
+    },
+    {
+      "unit": "记录集",
+      "member": "读长整数",
+      "memberEnglishName": "ReadInt64",
+      "call": "ycdb::instance<ycdb::Records>({receiver}).read({0},{1})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "连接持久文件",
+      "memberEnglishName": "ConnectPersist",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).persistent()"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "置命令超时",
+      "memberEnglishName": "SetCommandTimeout",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).set(L\"CommandTimeout\",{0})"
+    },
+    {
+      "unit": "数据库连接",
+      "member": "取命令超时",
+      "memberEnglishName": "GetCommandTimeout",
+      "call": "ycdb::instance<ycdb::Connection>({receiver}).get(L\"CommandTimeout\")"
+    }
+  ]
+}

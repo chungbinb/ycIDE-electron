@@ -1,0 +1,587 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "复数运算",
+      "member": "复数相加",
+      "memberEnglishName": "ComplexAdd",
+      "call": "({0}+{1})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "复数相减",
+      "memberEnglishName": "ComplexSub",
+      "call": "({0}-{1})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "复数相乘",
+      "memberEnglishName": "ComplexMul",
+      "call": "({0}*{1})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "复数相除",
+      "memberEnglishName": "ComplexDiv",
+      "call": "({0}/{1})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "求复数指数",
+      "memberEnglishName": "ComplexExp",
+      "call": "std::exp({0})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "求复数长度",
+      "memberEnglishName": "ComplexMag",
+      "call": "std::abs({0})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "求复数极角",
+      "memberEnglishName": "ComplexAngle",
+      "call": "std::arg({0})"
+    },
+    {
+      "unit": "复数运算",
+      "member": "取实数",
+      "memberEnglishName": "GetRealComplex",
+      "call": "{h}.real()"
+    },
+    {
+      "unit": "复数运算",
+      "member": "取虚数",
+      "memberEnglishName": "GetImaComplex",
+      "call": "{h}.imag()"
+    },
+    {
+      "unit": "复数运算",
+      "member": "置实数",
+      "memberEnglishName": "SetRealComplex",
+      "call": "({h}.real({0}),true)"
+    },
+    {
+      "unit": "复数运算",
+      "member": "置虚数",
+      "memberEnglishName": "SetImaComplex",
+      "call": "({h}.imag({0}),true)"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "矩阵相乘",
+      "memberEnglishName": "MatrixMul",
+      "call": "yccalc::matrix(13,{0},krnln_UBound((void*)&{0},2),&{1},krnln_UBound((void*)&{1},2))"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "矩阵相加",
+      "memberEnglishName": "MatrixAdd",
+      "call": "yccalc::matrix(15,{0},krnln_UBound((void*)&{0},2),&{1},krnln_UBound((void*)&{1},2))"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "实矩阵逆",
+      "memberEnglishName": "MatrixInvert",
+      "call": "yccalc::matrix(17,{0},krnln_UBound((void*)&{0},2))"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "矩阵转置",
+      "memberEnglishName": "MatrixTranspose",
+      "call": "yccalc::matrix(19,{0},krnln_UBound((void*)&{0},2))"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "求矩阵特征",
+      "memberEnglishName": "CyclicJacobi",
+      "call": "yccalc::eigen({0},krnln_UBound((void*)&{0},2),{1},{2},{3},{4})"
+    },
+    {
+      "unit": "矩阵运算",
+      "member": "矩阵标量乘积",
+      "memberEnglishName": "MatrixScalarMul",
+      "call": "yccalc::matrix(22,{0},krnln_UBound((void*)&{0},2),nullptr,0,{1})"
+    },
+    {
+      "unit": "傅立叶变换",
+      "member": "求傅立叶变换",
+      "memberEnglishName": "FFTCalc",
+      "call": "yccalc::transform({0},{1},{2},0,0)"
+    },
+    {
+      "unit": "傅立叶变换",
+      "member": "求傅立叶反变换",
+      "memberEnglishName": "FFTInvCalc",
+      "call": "yccalc::transform({0},{1},{2},0,1)"
+    },
+    {
+      "unit": "傅立叶变换",
+      "member": "窗口傅立叶",
+      "memberEnglishName": "WindowFFTData",
+      "call": "yccalc::transform({0},{1},{2},{3},0)"
+    },
+    {
+      "unit": "傅立叶变换",
+      "member": "二维傅立叶变换",
+      "memberEnglishName": "FFT2DCalc",
+      "call": "yccalc::transform({0},{1},krnln_UBound((void*)&{0},2),-1,{2})"
+    },
+    {
+      "unit": "傅立叶变换",
+      "member": "求能谱周期图",
+      "memberEnglishName": "PowerSpectrumCalc",
+      "call": "yccalc::spectrum({0},{1},{2})"
+    },
+    {
+      "unit": "微积分",
+      "member": "离散化数值积分",
+      "memberEnglishName": "IntegrateVector",
+      "call": "yccalc::samples({0},{1},{2},{3})"
+    },
+    {
+      "unit": "微积分",
+      "member": "函数数值积分",
+      "memberEnglishName": "IntegrateFunction",
+      "call": "yccalc::integrate({0},{1},{2},{3})"
+    },
+    {
+      "unit": "微积分",
+      "member": "一阶微分方程",
+      "memberEnglishName": "RungeKutta",
+      "call": "yccalc::ode({0},{1},{2},{3},{4},{5},{6},{7},{8})"
+    },
+    {
+      "unit": "概要统计",
+      "member": "统计数据概要",
+      "memberEnglishName": "SummaryStats",
+      "call": "yccalc::stats({0},krnln_UBound((void*)&{0},2),{1},{2},{3},{4},{5},{6},{7},{8},{9})"
+    },
+    {
+      "unit": "联立方程",
+      "member": "线性方程组",
+      "memberEnglishName": "GaussJordan",
+      "call": "yccalc::solve({0},{1},{2},{3},{4})"
+    },
+    {
+      "unit": "多重回归",
+      "member": "多重回归",
+      "memberEnglishName": "MulReg",
+      "call": "yccalc::fit(false,{0},krnln_UBound((void*)&{0},2),{1},{2},{3},{4},{5},{6},{7},{8},{9})"
+    },
+    {
+      "unit": "曲线拟合",
+      "member": "二乘曲线拟合",
+      "memberEnglishName": "PolyCurveFit",
+      "call": "yccalc::fit(true,{0},0,{1},{2},{3},{4},{5},{6},{7},{8},{9})"
+    },
+    {
+      "unit": "曲线拟合",
+      "member": "三次多项式方程",
+      "memberEnglishName": "CubicSplines",
+      "call": "yccalc::spline({0},{1},{2})"
+    },
+    {
+      "unit": "曲线拟合",
+      "member": "三次样条插值",
+      "memberEnglishName": "CalcSpline",
+      "call": "yccalc::interpolate({0},{1},{2},{3})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求双曲正切",
+      "memberEnglishName": "Tanh",
+      "call": "std::tanh(double({0}))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求双曲余弦",
+      "memberEnglishName": "Cosh",
+      "call": "std::cosh(double({0}))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求双曲正弦",
+      "memberEnglishName": "Sinh",
+      "call": "std::sinh(double({0}))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求双曲正割",
+      "memberEnglishName": "Sech",
+      "call": "(1.0/std::cosh(double({0})))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求反双曲正切",
+      "memberEnglishName": "ArcTanh",
+      "call": "std::atanh(double({0}))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求伽玛",
+      "memberEnglishName": "Gamma",
+      "call": "{h}.gammaValue({0},{1})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求伽玛对数",
+      "memberEnglishName": "LogGamma",
+      "call": "std::lgamma(double({0}))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求不完全伽玛",
+      "memberEnglishName": "IncGamma",
+      "call": "yccalc::incomplete({0},{1},false)"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求不完全伽玛2",
+      "memberEnglishName": "IncGammaComp",
+      "call": "yccalc::incomplete({0},{1},true)"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求贝它",
+      "memberEnglishName": "Beta",
+      "call": "{h}.beta({0},{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求不完全贝它",
+      "memberEnglishName": "IncBeta",
+      "call": "yccalc::betaRatio({0},{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求贝塞尔",
+      "memberEnglishName": "Bessel",
+      "call": "yccalc::bessel(50,{0},{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求修正贝塞尔",
+      "memberEnglishName": "ModBessel",
+      "call": "yccalc::bessel(51,{0},{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求修正贝塞尔R",
+      "memberEnglishName": "ModBesselR",
+      "call": "yccalc::bessel(52,{0},{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求高斯误差",
+      "memberEnglishName": "ErrFunc",
+      "call": "({1}=0,std::erf(double({0})))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求误差余",
+      "memberEnglishName": "ErrFuncCom",
+      "call": "({1}=0,std::erfc(double({0})))"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求误差实部",
+      "memberEnglishName": "ErrFuncR",
+      "call": "({2}=0,yccalc::complexErf({0},{1}).real())"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求误差虚部",
+      "memberEnglishName": "ErrFuncI",
+      "call": "yccalc::complexErf({0},{1}).imag()"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求厄密多项式",
+      "memberEnglishName": "Hermite",
+      "call": "{h}.evaluate(57,{0},0,{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求勒让德方程系数",
+      "memberEnglishName": "Legend",
+      "call": "yccalc::orthogonal({0},0,0,{1},{2})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求拉格尔",
+      "memberEnglishName": "Laguerre",
+      "call": "{h}.evaluate(59,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求雅各比方程",
+      "memberEnglishName": "Jacobi",
+      "call": "yccalc::orthogonal({0},{1},{2},{3},{4})"
+    },
+    {
+      "unit": "其他计算",
+      "member": "求车切多项式",
+      "memberEnglishName": "Tcheb",
+      "call": "{h}.evaluate(61,{0},0,{1},{2})"
+    },
+    {
+      "unit": "大数",
+      "member": "销毁",
+      "memberEnglishName": "Destroy",
+      "call": "({h}=yccalc::Decimal(),true)"
+    },
+    {
+      "unit": "大数",
+      "member": "导入文本文件",
+      "memberEnglishName": "ImportTxtFile",
+      "call": "{h}.load({0},{1|true})"
+    },
+    {
+      "unit": "大数",
+      "member": "导出文本文件",
+      "memberEnglishName": "ImportTxtFile_66",
+      "call": "{h}.save({0},{1|true})"
+    },
+    {
+      "unit": "大数",
+      "member": "导入文本",
+      "memberEnglishName": "ImportString",
+      "call": "{h}.parse({0})"
+    },
+    {
+      "unit": "大数",
+      "member": "导出文本",
+      "memberEnglishName": "ExportString",
+      "call": "YC_TEXT({h}.str())"
+    },
+    {
+      "unit": "大数",
+      "member": "导入数字",
+      "memberEnglishName": "ImportNum",
+      "call": "{h}.number({0})"
+    },
+    {
+      "unit": "大数",
+      "member": "取类型",
+      "memberEnglishName": "GetNumType",
+      "call": "{h}.type()"
+    },
+    {
+      "unit": "大数",
+      "member": "取长度",
+      "memberEnglishName": "GetStrLen",
+      "call": "int({h}.str().size())"
+    },
+    {
+      "unit": "大数",
+      "member": "取整数长度",
+      "memberEnglishName": "GetIntStrLen",
+      "call": "int({h}.trunc().digits.size())"
+    },
+    {
+      "unit": "大数",
+      "member": "取小数长度",
+      "memberEnglishName": "GetFloatStrLen",
+      "call": "{h}.scale"
+    },
+    {
+      "unit": "大数",
+      "member": "取字符",
+      "memberEnglishName": "GetChar",
+      "call": "{h}.character({0})"
+    },
+    {
+      "unit": "大数",
+      "member": "导出字节",
+      "memberEnglishName": "ExportByte",
+      "call": "(unsigned char){h}.integer()"
+    },
+    {
+      "unit": "大数",
+      "member": "导出短整数",
+      "memberEnglishName": "ExportShort",
+      "call": "(short){h}.integer()"
+    },
+    {
+      "unit": "大数",
+      "member": "导出整数",
+      "memberEnglishName": "ExportInt",
+      "call": "(int){h}.integer()"
+    },
+    {
+      "unit": "大数",
+      "member": "导出长整数",
+      "memberEnglishName": "ExportInt64",
+      "call": "{h}.integer()"
+    },
+    {
+      "unit": "大数",
+      "member": "复制到",
+      "memberEnglishName": "CopyTo",
+      "call": "({0}={h},true)"
+    },
+    {
+      "unit": "大数",
+      "member": "取符号",
+      "memberEnglishName": "GetSignal",
+      "call": "(!{h}.negative)"
+    },
+    {
+      "unit": "大数",
+      "member": "是否有小数",
+      "memberEnglishName": "HasFloat",
+      "call": "({h}.scale>0)"
+    },
+    {
+      "unit": "大数",
+      "member": "是否为零",
+      "memberEnglishName": "IsZero",
+      "call": "{h}.zero()"
+    },
+    {
+      "unit": "大数",
+      "member": "等于",
+      "memberEnglishName": "EqualThan",
+      "call": "({h}.compare({0})==0)"
+    },
+    {
+      "unit": "大数",
+      "member": "大于",
+      "memberEnglishName": "BiggerThan",
+      "call": "({h}.compare({0})>0)"
+    },
+    {
+      "unit": "大数",
+      "member": "小于",
+      "memberEnglishName": "SmallerThan",
+      "call": "({h}.compare({0})<0)"
+    },
+    {
+      "unit": "大数",
+      "member": "大于等于",
+      "memberEnglishName": "BiggerEqualThan",
+      "call": "({h}.compare({0})>=0)"
+    },
+    {
+      "unit": "大数",
+      "member": "小于等于",
+      "memberEnglishName": "SmallerEqualThan",
+      "call": "({h}.compare({0})<=0)"
+    },
+    {
+      "unit": "大数",
+      "member": "取整数",
+      "memberEnglishName": "GetIntPart",
+      "call": "{h}.trunc()"
+    },
+    {
+      "unit": "大数",
+      "member": "取小数",
+      "memberEnglishName": "GetFloatPart",
+      "call": "{h}.add({h}.trunc().neg())"
+    },
+    {
+      "unit": "大数",
+      "member": "加",
+      "memberEnglishName": "Add",
+      "call": "{h}.add({0})"
+    },
+    {
+      "unit": "大数",
+      "member": "减",
+      "memberEnglishName": "Sub",
+      "call": "{h}.add({0}.neg())"
+    },
+    {
+      "unit": "大数",
+      "member": "乘",
+      "memberEnglishName": "Mul",
+      "call": "{h}.mul({0})"
+    },
+    {
+      "unit": "大数",
+      "member": "除",
+      "memberEnglishName": "Div",
+      "call": "{h}.divide({0},{1|1})"
+    },
+    {
+      "unit": "大数",
+      "member": "整除",
+      "memberEnglishName": "DivExact",
+      "call": "{h}.divide({0},0)"
+    },
+    {
+      "unit": "大数",
+      "member": "求余",
+      "memberEnglishName": "Mod",
+      "call": "{h}.add({h}.divide({0},0).mul({0}).neg())"
+    },
+    {
+      "unit": "大数",
+      "member": "取绝对值",
+      "memberEnglishName": "Abs",
+      "call": "({h}.negative?{h}.neg():{h})"
+    },
+    {
+      "unit": "大数",
+      "member": "负",
+      "memberEnglishName": "Neg",
+      "call": "({h}={h}.neg(),true)"
+    },
+    {
+      "unit": "大数",
+      "member": "四舍五入",
+      "memberEnglishName": "Round",
+      "call": "{h}.rounded({0|0})"
+    },
+    {
+      "unit": "大数",
+      "member": "清除小数",
+      "memberEnglishName": "KillFloatNum",
+      "call": "({h}={h}.trunc(),true)"
+    },
+    {
+      "unit": "大数",
+      "member": "清除整数",
+      "memberEnglishName": "KillIntNum",
+      "call": "({h}={h}.add({h}.trunc().neg()),true)"
+    },
+    {
+      "unit": "大数",
+      "member": "清除尾导零",
+      "memberEnglishName": "KillBackZero",
+      "call": "{h}.trim()"
+    },
+    {
+      "unit": "大数",
+      "member": "求正弦",
+      "memberEnglishName": "Sin",
+      "call": "{h}.trig(105,{0|3})"
+    },
+    {
+      "unit": "大数",
+      "member": "求余弦",
+      "memberEnglishName": "Cos",
+      "call": "{h}.trig(106,{0|3})"
+    },
+    {
+      "unit": "大数",
+      "member": "求正切",
+      "memberEnglishName": "Tan",
+      "call": "{h}.trig(107,{0|3})"
+    },
+    {
+      "unit": "大数",
+      "member": "求余切",
+      "memberEnglishName": "Atn",
+      "call": "{h}.trig(108,{0|3})"
+    },
+    {
+      "unit": "算式解析",
+      "member": "求积分表达式",
+      "memberEnglishName": "CalcIntegrateExpression",
+      "call": "yccalc::integral({0},{1},{2},{3},{4})"
+    }
+  ]
+}

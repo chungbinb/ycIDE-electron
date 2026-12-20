@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=本机数据报
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|本机数据报.eyc|0

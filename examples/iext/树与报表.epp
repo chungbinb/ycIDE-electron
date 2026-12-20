@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=树与报表
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|树与报表.eyc|0

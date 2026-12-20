@@ -334,10 +334,22 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 67
+const TRANSPILE_CACHE_VERSION = 72
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
+  ['cncalendar', ['-loleaut32', '-luser32', '-lcomctl32']],
+  ['edb', ['-lole32', '-loleaut32', '-luuid']],
+  ['iext2', ['-lgdiplus', '-lcomctl32', '-luser32', '-lgdi32', '-lcomdlg32', '-lshell32', '-lwinmm', '-lmsimg32', '-lole32', '-loleaut32', '-luuid']],
+  ['iext3', ['-luser32', '-lgdi32']],
+  ['iext5', ['-luser32', '-lcomctl32']],
+  ['iext6', ['-luser32', '-lgdi32']],
+  ['iext', ['-lcomctl32', '-luser32', '-lgdi32']],
+  ['evectoraframe', ['-lwinmm', '-luser32', '-lgdi32']],
+  ['downlib', ['-lwininet']],
+  ['twain', ['-lavicap32', '-luser32', '-lgdi32', '-lole32', '-loleaut32', '-luuid', '-lwindowscodecs']],
+  ['enetintercept', ['-lws2_32']],
+  ['sock', ['-lws2_32', '-liphlpapi']],
   ['pop3', ['-lws2_32', '-lsecur32', '-lcrypt32', '-loleaut32']],
   ['eapi', ['-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid']],
   ['wnet', ['-lmpr']],  // 局域网操作：WNetOpenEnum/WNetAddConnection 等在 mpr.lib
@@ -402,6 +414,16 @@ function configureLibraryTypes(libraries: Array<{ name: string; libraryPath: str
       }
       if (!cmd.isMember || cmd.isHidden) continue
       libraryMembers.set(cmd.ownerTypeName + '.' + cmd.name, cmd)
+      // 同一命令可以在多个类型上共享，按完整英文标识区分同名重载。
+      const memberId = normalizeKey(cmd.englishName.split('.')[1] || '')
+      if (memberId) {
+        for (const binding of protocols.controlMethods) {
+          if (binding.library !== normalizeKey(lib.name) || binding.memberEnglishName !== memberId ||
+              binding.member !== normalizeKey(cmd.name) || binding.unit === normalizeKey(cmd.ownerTypeName || '')) continue
+          const target = info?.dataTypes.find(t => normalizeKey(t.name) === binding.unit)
+          if (target?.nativeType) libraryMembers.set(target.name + '.' + cmd.name, cmd)
+        }
+      }
       const english = cmd.englishName.split('.').pop()?.replace(/_\d+$/, '')
       if (english) libraryMembers.set(cmd.ownerTypeName + '.' + english, cmd)
     }
@@ -1497,9 +1519,9 @@ function loadCompileProtocols(): LoadedCompileProtocols {
         matchedMtime = 0
         matchedSize = 0
       }
-      break
+      signatureParts.push(`${lib.name}|${matchedPath}|${matchedMtime}|${matchedSize}`)
     }
-    signatureParts.push(`${lib.name}|${matchedPath}|${matchedMtime}|${matchedSize}`)
+    if (!matchedPath) signatureParts.push(lib.name)
   }
   const signature = signatureParts.sort().join('||')
 
@@ -1542,7 +1564,7 @@ function loadCompileProtocols(): LoadedCompileProtocols {
           controlMembers.push(...parsedMembers)
           controlMethods.push(...parsedMethods)
           compileLogRaw(`已加载支持库编译协议: ${basename(p)} (事件 ${parsedEvents.length} / 命令 ${parsedCommands.length} / 控件 ${parsedControls.length} / 成员 ${parsedMembers.length} / 方法 ${parsedMethods.length})`)
-          break
+          // 控件元数据和成员方法可以分别位于 window-units 与 compile-protocol。
         }
       } catch {
         sendMessage({ type: 'warning', text: `警告: 读取支持库编译协议失败: ${p}` })
@@ -1678,11 +1700,65 @@ function nativeArguments(type: string, method: string, library: string, declarat
       if (param.isVariable && value && !YC_IDENT_RE.test(value) && !value.startsWith('yc_ary_at(')) {
         throw new Error(`“${type}.${method}”的参数“${param.name}”需要变量`)
       }
+      if (param.isVariable && param.type === '长整数型' && value && YC_IDENT_RE.test(value)) {
+        const declared = currentVariableTypeResolver?.(value)
+        if (declared && declared !== param.type) {
+          throw new Error(`“${type}.${method}”的参数“${param.name}”需要长整数型变量`)
+        }
+      }
     })
   }
   return args.map((a, i) => {
     if (!a.trim()) return ''
     const param = declaration?.params[i]
+    if (library === 'iext' && type === '树型框' && method === '加入项目' && i > 0) {
+      const kind = arrayValueElemKind(a.trim(), buildCommandMap())
+      if (kind && (i === 1 ? kind !== 'text' : kind !== 'int')) throw new Error('加入项目需要文本型标题数组和整数型属性数组')
+      if (kind === 'text' && i === 1) return 'yc_ary_to_texts(' + tx(a) + ')'
+      if (kind && i > 1 && arrayValueElemKind(args[1]?.trim() || '', buildCommandMap()) !== 'text') {
+        throw new Error('加入多项属性前需要提供文本型标题数组')
+      }
+    }
+    if (((library === 'iext5' && (method === '批量关联组件' || param?.type === '通用型'))
+      || (library === 'iext3' && param?.type === '通用型')
+      || (library === 'iext2' && param?.type === '动画物体')) && resolveProjectControlType(a.trim())) {
+      return 'yc_get_control_handle_by_name(L"' + escapeCString(a.trim()) + '")'
+    }
+    if (library === 'edb' && param?.type === '数据库连接' && resolveProjectControlType(a.trim()) === param.type) {
+      return 'ycdb::instance<ycdb::Connection>(L"' + escapeCString(a.trim()) + '")'
+    }
+    if (library === 'edatastructure' && param?.type === '通用型' && matchArrayLiteral(a.trim())) {
+      return withBinLiteralContext(() => tx(a))
+    }
+    if ((library === 'sock' || library === 'commobj') && param?.type === '通用型') {
+      const value = a.trim()
+      if (matchArrayLiteral(value)) return withBinLiteralContext(() => tx(value))
+      if (arrayValueElemKind(value, buildCommandMap())) throw new Error(library === 'sock'
+        ? '网络发送需要字节集、文本或数值，请先转换数组'
+        : '快速对象需要字节集、文本或数值，请先转换数组')
+      return /^[+-]?\d+$/.test(value) && Math.abs(Number(value)) <= 2147483647 ? '(int)(' + tx(value) + ')' : tx(value)
+    }
+    if (library === 'espeechengine' && param && isControl(param.type, 'label')) {
+      const label = a.trim()
+      if (!isControl(resolveProjectControlType(label), 'label')) throw new Error('语音反馈需要一个标签组件')
+      const name = '_' + label.replace(/^_+/, '') + '_反馈事件'
+      const handler = currentCallbacks.get(name)
+      if (!handler) return 'nullptr'
+      if (handler.params.length !== 2 || handler.params.some(p => p.type !== '整数型' || p.isArray || p.isByRef)) {
+        throw new Error('标签反馈事件“' + name + '”需要两个整数型参数')
+      }
+      return '+[](int event) { ' + name + '(event, 0); }'
+    }
+    if (library === 'espeechengine' && param?.type === '文本型' && param.isArray) {
+      const arg = a.trim()
+      const literal = matchArrayLiteral(arg)
+      if (literal) {
+        const items = splitArguments(literal.inner).filter(s => s.trim())
+        return 'std::vector<std::wstring>{' + items.map(s => 'std::wstring(YC_TEXT(' + tx(s) + ').c_str())').join(', ') + '}'
+      }
+      if (arrayValueElemKind(arg, buildCommandMap()) !== 'text') throw new Error('加入常用需要文本型数组')
+      return 'yc_ary_to_texts(' + tx(arg) + ')'
+    }
     if (param?.type === '子程序指针') {
       if (a.trim() === '0') return 'nullptr'
       const callbackName = a.trim().replace(/^[&＆]\s*/, '')
@@ -1717,13 +1793,16 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   const native = nativeValueTypes.get(valueType)
   const type = native ? valueType : resolveProjectControlType(objName)
   if (!type) return null
+  const declaration = libraryMembers.get(type + '.' + method)
+  if (declaration?.interfaceOnly && call.hasParens) {
+    throw new Error('“' + type + '.' + method + '”尚无运行时实现，暂不能编译调用')
+  }
   const binding = resolveControlMethod(loadCompileProtocols().controlMethods, type, method, native?.library ?? currentProjectControlLibraries.get(objName))
   if (!binding) {
     if (native && call.hasParens) throw new Error(`${type} 没有可调用的方法“${method}”`)
     return null
   }
-  const declaration = libraryMembers.get(type + '.' + method)
-  const direct = binding.call.includes('{receiver}')
+  const direct = binding.call.includes('{receiver}') || binding.call.includes('{widget}')
   const cArgs = nativeArguments(type, method, binding.library, declaration, call.args, tx, !!native || direct)
   const hExpr = native
     ? (YC_IDENT_RE.test(objName) || objName.startsWith('yc_ary_at(') ? objName : tx(objName))
@@ -1733,13 +1812,40 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   // 语义=依次执行。跳过空实参——展开参数行「回车追加下一个值行」会在源码里留下尾部空实参
   // （如 `加入文本(“甲”,乙,)`，与 调试输出 同款），空值不该发调用；全空则发 ((void)0) 保持合法表达式。
   if (binding.callEach) {
-    const eachArgs = (call.args || []).filter(a => (a ?? '').trim() !== '').map(a => tx(a))
+    const eachArgs = binding.library === 'iext5' ? cArgs.filter(Boolean) : (call.args || []).filter(a => (a ?? '').trim() !== '').map(a => tx(a))
     if (eachArgs.length === 0) return '((void)0)'
-    const calls = eachArgs.map(a => applyMemberTemplate(binding.callEach.replace(/\{arg\}/g, () => a), hExpr, '', [a], nExpr))
+    const calls = eachArgs.map(a => applyMemberTemplate(binding.callEach.replace(/\{widget\}/g, native ? '{h}' : '(void*){h}').replace(/\{arg\}/g, () => a), hExpr, '', [a], nExpr))
     return calls.length === 1 ? calls[0] : `(${calls.join(', ')})`
   }
   // 非可视组件直接传入对象或设计器名称。进度事件是同步调用，允许处理函数返回假来取消。
   const template = direct ? binding.call.replace(/\{receiver\}/g, native ? '{h}' : '{n}')
+    .replace(/\{widget\}/g, native ? '{h}' : '(void*){h}')
+    .replace(/\{pictureEvent:([^{}]+)\}/g, (_token, event: string) => {
+      if (!YC_IDENT_RE.test(objName)) return 'nullptr'
+      const name = '_' + objName.replace(/^_+/, '') + '_' + event
+      const handler = currentCallbacks.get(name)
+      if (!handler) return 'nullptr'
+      const withSize = event === '图片传送完毕'
+      const types = withSize ? ['字节集', '整数型', '整数型'] : ['字节集']
+      if (handler.returnType || handler.params.length !== types.length ||
+          handler.params.some((p, i) => p.type !== types[i] || p.isArray || p.isByRef)) {
+        throw new Error('事件“' + name + '”需要参数 ' + types.join('、') + '，且无返回值')
+      }
+      return withSize
+        ? '+[](const YC_BIN& b,int w,int h) { ' + name + '(b,w,h); }'
+        : '+[](const YC_BIN& b) { ' + name + '(b); }'
+    })
+    .replace(/\{textEvent:([^{}]+)\}/g, (_token, event: string) => {
+      if (!YC_IDENT_RE.test(objName)) return 'nullptr'
+      const name = '_' + objName.replace(/^_+/, '') + '_' + event
+      const handler = currentCallbacks.get(name)
+      if (!handler) return 'nullptr'
+      const [text] = handler.params
+      if (handler.params.length !== 1 || text.type !== '文本型' || text.isArray || text.isByRef || handler.returnType) {
+        throw new Error('事件“' + name + '”需要一个文本型参数且无返回值')
+      }
+      return '+[](const wchar_t* s) { ' + name + '(YC_TEXT(s)); }'
+    })
     .replace(/\{progress:([^{}]+)\}/g, (_token, event: string) => {
       if (!YC_IDENT_RE.test(objName)) return 'nullptr'
       const name = `_${objName.replace(/^_+/, '')}_${event}`
@@ -2001,6 +2107,26 @@ interface ControlProps {
   tabOrder: number; disabled: boolean; picture: unknown; backImage: unknown
 }
 
+function extendedControlInit(className: string, props: Record<string, unknown> = {}): string {
+  if (className === 'YcSprite') {
+    const values = ['文本颜色', '角度', '透明度', '类型值'].map(key => Number(props[key]) | 0)
+    return '    ycmedia::scene(hCtrl).initialize(L"' + escapeCString(String(props['文字'] || '')) + '", ' + values.join(', ') + ');\n'
+  }
+  if (className === 'YcSuperBar') {
+    const keys = ['类型', '方向', '风格', '页改变值', '行改变值', '最小位置', '最大位置', '位置', '允许用户调节']
+    return keys.map((key, i) => {
+      const n = Number(props[key])
+      if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) return ''
+      return '    ycbar::get(hCtrl).set(' + i + ', ' + n + ');\n'
+    }).join('')
+  }
+  if (className === 'YcSimpleHtml' || className === 'RICHEDIT50W') {
+    const value = props[className === 'YcSimpleHtml' ? '超文本' : '内容']
+    if (typeof value === 'string') return '    SetWindowTextW(hCtrl, L"' + escapeCString(value) + '");\n'
+  }
+  return ''
+}
+
 function controlProps(extraProps: Record<string, unknown> | undefined): ControlProps {
   return controlCodegen<ControlProps>('props', extraProps ?? {})
 }
@@ -2126,7 +2252,7 @@ function parseWindowFile(efwPath: string): WindowFileInfo {
 //  text/bin 存堆指针位模式）。
 const YCMD_ARRAY_RETURN_TYPES: Record<string, ArrayElemKind> = {
   '字节型数组': 'int', '短整数型数组': 'int', '整数型数组': 'int', '长整数型数组': 'int', '逻辑型数组': 'int',
-  '小数型数组': 'f64', '双精度小数型数组': 'f64',
+  '小数型数组': 'f64', '双精度小数型数组': 'f64', '日期时间型数组': 'f64',
   '文本型数组': 'text',
   '字节集数组': 'bin',
   '菜单数组': 'int',   // extmenu 取子菜单：元素为 HMENU 的 intptr_t 位模式
@@ -2484,7 +2610,8 @@ function collectUsedLibraryFileNames(project: ProjectInfo, editorFiles?: Map<str
   // 3) 窗口程序无条件依赖核心库 krnln 运行时：生成的 main.cpp 总会发窗口运行时封装
   //    （yc_ctrl_get_text→krnln_ctrl_*、yc_ll_get_text→krnln_ll_* 等），故即使空窗口
   //    （无控件、无命令）也必须链接 krnln，否则链接期缺 krnln_* 符号。
-  if (project.outputType === 'WindowsApp') {
+  // 数值库通过核心库读写矩阵维数，控制台程序也需要数组运行时。
+  if (project.outputType === 'WindowsApp' || used.has('ecalc')) {
     used.add('krnln')
   }
 
@@ -3369,7 +3496,8 @@ function applyColorLiterals(expr: string): string {
 // \u62ec\u53f7\u5f62\u5f0f\u5929\u7136\u517c\u5bb9\uff1b\u65b9\u62ec\u53f7\u539f\u6837\u7559\u7ed9 C++ \u4f1a\u56e0\u53d8\u91cf\u58f0\u660e\u4e0d\u662f\u539f\u751f\u6570\u7ec4\u800c\u7f16\u8bd1\u5931\u8d25\u3002
 const ARRAY_ELEM_INTEGER_TYPES = new Set(['\u5b57\u8282\u578b', '\u77ed\u6574\u6570\u578b', '\u6574\u6570\u578b', '\u957f\u6574\u6570\u578b', '\u903b\u8f91\u578b'])
 // \u6d6e\u70b9\u65cf\u5143\u7d20\u540c\u6837\u5b58\u8fdb vector<long long>\uff1a\u6309 double \u4f4d\u6a21\u5f0f\uff08yc_f64_bits/yc_f64_from_bits\uff09\u8bfb\u5199
-const ARRAY_ELEM_FLOAT_TYPES = new Set(['\u5c0f\u6570\u578b', '\u53cc\u7cbe\u5ea6\u5c0f\u6570\u578b'])
+// 日期时间型使用 OLE Automation 的双精度日期值，与标量 ABI 一致。
+const ARRAY_ELEM_FLOAT_TYPES = new Set(['日期时间型', '\u5c0f\u6570\u578b', '\u53cc\u7cbe\u5ea6\u5c0f\u6570\u578b'])
 
 interface TranspileArrayInfo {
   elemType: string
@@ -5817,6 +5945,12 @@ static std::vector<long long> yc_ary_from_text(const std::vector<std::wstring>& 
     a.reserve(strings.size());
     for (const auto& s : strings) a.push_back((long long)(intptr_t)yc_wcsdup_text(s.c_str()));
     return a;
+}
+static std::vector<std::wstring> yc_ary_to_texts(const std::vector<long long>& values) {
+    std::vector<std::wstring> result;
+    result.reserve(values.size());
+    for (auto v : values) result.emplace_back(v ? (const wchar_t*)(intptr_t)v : L"");
+    return result;
 }
 static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values) {
     std::vector<long long> a;
@@ -9175,6 +9309,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       mainCode += `        ${style},\n`
       mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
       mainCode += `        hWndParent, (HMENU)${ctrlId++}, g_hInstance, NULL);\n`
+      mainCode += extendedControlInit(className, ctrl.extraProps)
       // 标签底图：创建后即挂 YcLblBgProc 子类（WM_ERASEBKGND 画底图），ref 传表项指针
       if (lblBgEntryIdx >= 0) {
         mainCode += `    SetWindowSubclass(hCtrl, YcLblBgProc, 1, (DWORD_PTR)&g_ycLblBgs[${lblBgEntryIdx}]);\n`
@@ -10091,6 +10226,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
             mainCode += `        ${baseStyle}${visFlag}${disFlag},\n`
             mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
             mainCode += `        hWndParent, (HMENU)${cid}, g_hInstance, NULL);\n`
+            mainCode += extendedControlInit(className, ctrl.extraProps)
             const ctrlFont = parseControlFont(controlProps(ctrl.extraProps).font)
             if (ctrlFont) {
               mainCode += '    {\n'

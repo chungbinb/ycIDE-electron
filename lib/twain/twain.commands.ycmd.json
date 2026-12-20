@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "twain",
-  "libraryDisplayName": "数码设备支持库（仅接口）",
+  "libraryDisplayName": "数码设备支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "twain.ChooseSource",
@@ -112,7 +117,7 @@
       "commandId": "twain.Preview",
       "commandIndex": 7,
       "displayName": "预览",
-      "summary": "预览视频。",
+      "summary": "在独立窗口预览默认 VFW 视频设备，取消预览时释放设备。",
       "category": "视频设备",
       "ownerTypeName": "视频设备",
       "params": [
@@ -248,7 +253,7 @@
       "commandId": "twain.Compress",
       "commandIndex": 13,
       "displayName": "压缩一帧图像",
-      "summary": "对一帧图像进行压缩并返回结果。目前使用“Microsoft Windows Media Video 9”编码器进行压缩，用户可能需要另外下载。",
+      "summary": "使用 Windows WIC 将 BMP 压缩为 PNG，不使用 WMV9。",
       "category": "视频设备",
       "ownerTypeName": "视频设备",
       "params": [
@@ -265,7 +270,7 @@
       "commandId": "twain.UnCompress",
       "commandIndex": 14,
       "displayName": "解压缩一帧图像",
-      "summary": "对一帧图像进行解压缩并返回结果(BMP格式)。目前使用“Microsoft Windows Media Video 9”解码器进行解压缩，用户可能需要另外下载。",
+      "summary": "使用 Windows WIC 将 PNG 解码为 24 位 BMP。",
       "category": "视频设备",
       "ownerTypeName": "视频设备",
       "params": [
@@ -304,7 +309,8 @@
       "ownerTypeName": "视频设备",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }

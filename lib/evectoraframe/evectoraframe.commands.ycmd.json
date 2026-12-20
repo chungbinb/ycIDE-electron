@@ -1,20 +1,25 @@
 {
   "contractVersion": "1.0",
   "library": "evectoraframe",
-  "libraryDisplayName": "矢量动画框（仅接口）",
+  "libraryDisplayName": "矢量动画框",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "evectoraframe.SWF_To_EVA",
       "commandIndex": 0,
       "displayName": "转换为易动画",
-      "summary": "将SWF格式转换成EVA格式。如果成功返回值为空文本，否则返回出错信息。",
+      "summary": "读取未压缩的 FWS 基础图形和时间轴，输出本 IDE 的 YCVA v1 字节集。成功返回空文本。与原版 EVA 不互通。",
       "category": "全局命令",
       "params": [
         {
@@ -376,7 +381,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetDepth",
@@ -394,7 +400,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetCanDrag",
@@ -405,7 +412,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetCanDrag",
@@ -423,7 +431,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetCanFocus",
@@ -434,7 +443,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetCanFocus",
@@ -452,7 +462,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid",
@@ -473,7 +484,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_30",
@@ -484,7 +496,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_31",
@@ -495,7 +508,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_32",
@@ -506,7 +520,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_33",
@@ -517,7 +532,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetRootSprite",
@@ -613,13 +629,14 @@
           "optional": false
         }
       ],
-      "returnType": "矢量声音"
+      "returnType": "矢量声音",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetAnimationData",
       "commandIndex": 40,
       "displayName": "置动画数据",
-      "summary": "设置当前要播放的EVA动画数据。",
+      "summary": "加载 YCVA v1 动画数据。无效数据返回假并保留当前动画。",
       "category": "矢量动画框",
       "ownerTypeName": "矢量动画框",
       "params": [
@@ -746,7 +763,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor",
@@ -757,7 +775,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetFrameCount",
@@ -916,7 +935,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_59",
@@ -927,7 +947,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_60",
@@ -938,7 +959,8 @@
       "ownerTypeName": "帧",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_61",
@@ -949,7 +971,8 @@
       "ownerTypeName": "帧",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetLayerCount",
@@ -987,7 +1010,8 @@
       "ownerTypeName": "帧",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_65",
@@ -998,7 +1022,8 @@
       "ownerTypeName": "帧",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_66",
@@ -1009,7 +1034,8 @@
       "ownerTypeName": "帧",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_67",
@@ -1020,7 +1046,8 @@
       "ownerTypeName": "层",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_68",
@@ -1031,7 +1058,8 @@
       "ownerTypeName": "层",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetVectorElementCount",
@@ -1079,7 +1107,8 @@
       "ownerTypeName": "层",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_73",
@@ -1090,7 +1119,8 @@
       "ownerTypeName": "矢量图形",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_74",
@@ -1101,7 +1131,8 @@
       "ownerTypeName": "矢量图形",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_75",
@@ -1112,7 +1143,8 @@
       "ownerTypeName": "矢量图形",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_76",
@@ -1123,7 +1155,8 @@
       "ownerTypeName": "矢量图形",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_77",
@@ -1134,7 +1167,8 @@
       "ownerTypeName": "矢量图形",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_78",
@@ -1145,7 +1179,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_79",
@@ -1156,7 +1191,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetText",
@@ -1221,7 +1257,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetBackColor",
@@ -1239,7 +1276,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.SetFont",
@@ -1518,7 +1556,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_107",
@@ -1529,7 +1568,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_108",
@@ -1540,7 +1580,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_109",
@@ -1551,7 +1592,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_110",
@@ -1562,7 +1604,8 @@
       "ownerTypeName": "矢量编辑框",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_111",
@@ -1573,7 +1616,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_112",
@@ -1584,7 +1628,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetShape_113",
@@ -1699,7 +1744,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_118",
@@ -1710,7 +1756,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.IsValid_119",
@@ -1721,7 +1768,8 @@
       "ownerTypeName": "矢量按钮",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.constructor_120",
@@ -1732,7 +1780,8 @@
       "ownerTypeName": "矢量声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.destructor_121",
@@ -1743,7 +1792,8 @@
       "ownerTypeName": "矢量声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "evectoraframe.GetSound_122",

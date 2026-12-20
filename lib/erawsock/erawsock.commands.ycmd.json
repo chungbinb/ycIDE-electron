@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "erawsock",
-  "libraryDisplayName": "网络通讯支持库二（仅接口）",
+  "libraryDisplayName": "网络通讯支持库二（部分实现）",
   "libraryVersion": "2.0.4",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "erawsock.CreateSocket",
@@ -25,7 +30,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.CloseSocket",
@@ -35,7 +41,8 @@
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.FillIPHeader",
@@ -52,7 +59,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.FillTCPHeader",
@@ -69,7 +77,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.FillICMPHeader",
@@ -86,7 +95,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.recvfrom",
@@ -103,7 +113,8 @@
           "optional": true
         }
       ],
-      "returnType": "字节集"
+      "returnType": "字节集",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.sendto",
@@ -138,13 +149,14 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.GetIPHeader",
       "commandIndex": 7,
       "displayName": "取IP报头",
-      "summary": "从指定的字节集中取得IP报头信息。",
+      "summary": "从指定的字节集中取得IP报头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -158,7 +170,8 @@
           "name": "IP报头",
           "type": "IP报头",
           "description": "待取得的IP报头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"
@@ -167,7 +180,7 @@
       "commandId": "erawsock.GetTCPHeader",
       "commandIndex": 8,
       "displayName": "取TCP报头",
-      "summary": "从指定的字节集中取得TCP报头信息。",
+      "summary": "从指定的字节集中取得TCP报头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -181,7 +194,8 @@
           "name": "TCP报头",
           "type": "TCP报头",
           "description": "待取得的TCP报头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"
@@ -190,7 +204,7 @@
       "commandId": "erawsock.GetICMPHeader",
       "commandIndex": 9,
       "displayName": "取ICMP报头",
-      "summary": "从指定的字节集中取得ICMP报头信息。",
+      "summary": "从指定的字节集中取得ICMP报头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -204,7 +218,8 @@
           "name": "ICMP报头",
           "type": "ICMP报头",
           "description": "待取得的ICMP报头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"
@@ -224,7 +239,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.SetAdapter",
@@ -253,7 +269,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.CloseAdapter",
@@ -263,7 +280,8 @@
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.FillEthHeader",
@@ -280,7 +298,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.FillArpHeader",
@@ -297,7 +316,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.SendArpPacket",
@@ -314,7 +334,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.RecvArpPacket",
@@ -324,13 +345,14 @@
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [],
-      "returnType": "字节集"
+      "returnType": "字节集",
+      "interfaceOnly": true
     },
     {
       "commandId": "erawsock.GetArpIPHeader",
       "commandIndex": 17,
       "displayName": "取IP报头",
-      "summary": "从指定的字节集中取得IP报头信息。",
+      "summary": "从指定的字节集中取得IP报头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [
@@ -344,7 +366,8 @@
           "name": "IP报头",
           "type": "IP报头",
           "description": "待取得的IP报头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"
@@ -353,7 +376,7 @@
       "commandId": "erawsock.GetEthHeader",
       "commandIndex": 18,
       "displayName": "取以太网头",
-      "summary": "从指定的字节集中取得以太网头信息。",
+      "summary": "从指定的字节集中取得以太网头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [
@@ -367,7 +390,8 @@
           "name": "以太网头",
           "type": "以太网头",
           "description": "待取得的以太网头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"
@@ -376,7 +400,7 @@
       "commandId": "erawsock.GetArpHeader",
       "commandIndex": 19,
       "displayName": "取ARP头",
-      "summary": "从指定的字节集中取得ARP头信息。",
+      "summary": "从指定的字节集中取得ARP头信息。只解析已有字节集，不访问网络。无效或不完整的报文会清空输出对象。",
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [
@@ -390,7 +414,8 @@
           "name": "ARP头",
           "type": "ARP头",
           "description": "待取得的ARP头。",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "无返回值"

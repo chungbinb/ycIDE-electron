@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=简繁与内码
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|简繁与内码.eyc|0

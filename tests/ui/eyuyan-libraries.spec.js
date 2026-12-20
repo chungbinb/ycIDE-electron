@@ -82,7 +82,7 @@ test('加载转换后的界面库并在侧栏搜索成员命令', async () => {
     expect(result.success).toBe(true)
     await page.getByTitle('支持库', { exact: true }).first().click()
     const panel = page.locator('#sidebar-panel-library')
-    await expect(panel.getByText('扩展界面支持库一（仅接口）', { exact: true })).toBeVisible()
+    await expect(panel.getByText('扩展界面支持库一', { exact: true })).toBeVisible()
     await panel.getByRole('searchbox').fill('取缩进层次')
     await expect(panel.getByText('取缩进层次', { exact: true })).toBeVisible()
     await expect(panel.getByText('树型框', { exact: true })).toBeVisible()
@@ -118,6 +118,30 @@ test('数据图表支持库的三个图表可用，设计器预览标题并保�
   })
 })
 
+test('语音识别作为功能组件保存并生成识别文本事件', async () => {
+  await withNativeProject('espeechengine', async (page, form) => {
+    const categories = page.getByLabel('组件分类')
+    const group = categories.locator('optgroup[label="第三方组件"] option').filter({ hasText: /^功能组件$/ })
+    await expect(group).toHaveCount(1)
+    await categories.selectOption(await group.getAttribute('value'))
+    await page.getByRole('button', { name: '语音识别 (espeechengine)', exact: true }).click()
+    await page.locator('.vd-form-canvas').click({ position: { x: 90, y: 90 } })
+    await expect(page.locator('.vd-preview-speech')).toHaveText('语音')
+    const events = page.locator('select[title="选择并加入事件处理子程序"]')
+    const event = events.locator('option').filter({ hasText: /^[✓\s]*识别到语音$/ })
+    await expect(event).toHaveCount(1)
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => JSON.parse(fs.readFileSync(form, 'utf8')).controls[0]).toMatchObject({
+      type: '语音识别', libraryId: 'espeechengine', typeId: 'ESpeechReco', width: 32, height: 32,
+    })
+    await events.selectOption(await event.getAttribute('value'))
+    await expect(page.getByText('识别文本', { exact: true }).first()).toBeVisible()
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => fs.readFileSync(form.replace(/\.efw$/, '.eyc'), 'utf8'))
+      .toMatch(/\.子程序\s+_\S+_识别到语音[\s\S]*\.参数\s+识别文本,\s*文本型/)
+  })
+})
+
 test('ZIP压缩作为功能组件保存，提供压缩及解压缩进度事件', async () => {
   await withNativeProject('ecompress', async (page, form) => {
     const categories = page.getByLabel('组件分类')
@@ -143,3 +167,32 @@ test('ZIP压缩作为功能组件保存，提供压缩及解压缩进度事件',
       .toMatch(/\.子程序\s+_\S+_压缩进度,\s*逻辑型[\s\S]*\.参数\s+已完成百分比,\s*整数型/)
   })
 })
+
+for (const [id, category, controls] of [
+  ['iext2', '扩展界面控件', ['超级编辑框', '超级按钮', '分隔条', '高级影像框', 'IP编辑框', '动画框', '动画物体']],
+  ['iext3', '扩展界面控件', ['高级选择夹', '卷帘式菜单']],
+  ['iext5', '扩展界面控件', ['简单超文本框', '气球提示框']],
+  ['iext6', '扩展界面控件', ['多功能条']],
+  ['iext', '扩展界面控件', ['树型框', '状态条', '工具条', '超级列表框', '透明标签']],
+  ['edb', '功能组件', ['数据库连接', '记录集']],
+  ['cncalendar', '农历控件', ['农历日期框', '农历月历']],
+  ['evectoraframe', '矢量动画控件', ['矢量动画框']],
+]) {
+  test('本批迁移工具箱加载并保存 ' + id, async () => {
+    await withNativeProject(id, async (page, form) => {
+      const categories = page.getByLabel('组件分类')
+      const option = categories.locator('optgroup[label="第三方组件"] option').filter({ hasText: category })
+      await expect(option).toHaveCount(1)
+      await categories.selectOption(await option.getAttribute('value'))
+      for (const name of controls) {
+        await expect(page.getByRole('button', { name: name + ' (' + id + ')', exact: true })).toBeVisible()
+      }
+      await page.getByRole('button', { name: controls[0] + ' (' + id + ')', exact: true }).click()
+      await page.locator('.vd-form-canvas').click({ position: { x: 70, y: 70 } })
+      await page.keyboard.press('Control+s')
+      await expect.poll(() => JSON.parse(fs.readFileSync(form, 'utf8')).controls[0]).toMatchObject({
+        libraryId: id, type: controls[0],
+      })
+    })
+  })
+}

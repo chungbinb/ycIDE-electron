@@ -336,7 +336,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "SysTreeView32",
+      "style": "WS_CHILD | WS_TABSTOP | 0x011F",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "状态条",
@@ -474,7 +480,13 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "className": "msctls_statusbar32",
+      "style": "WS_CHILD | 0x0800",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "工具条",
@@ -705,7 +717,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "ToolbarWindow32",
+      "style": "WS_CHILD | 0x0900",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "超级列表框",
@@ -1179,7 +1197,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "SysListView32",
+      "style": "WS_CHILD | WS_TABSTOP | 0x0209",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "透明标签",
@@ -1335,7 +1359,13 @@
           ]
         }
       ],
-      "events": []
+      "events": [],
+      "className": "STATIC",
+      "style": "WS_CHILD | SS_LEFT",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

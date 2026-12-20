@@ -1,0 +1,101 @@
+{
+  "version": "1.0",
+  "controlMethodBindings": [
+    {
+      "unit": "数码设备",
+      "member": "选定来源",
+      "memberEnglishName": "ChooseSource",
+      "call": "ycvideo::scanner({receiver}).select({0},{1|-1})"
+    },
+    {
+      "unit": "数码设备",
+      "member": "获取图像",
+      "memberEnglishName": "GetImage",
+      "call": "ycvideo::scanner({receiver}).acquire({0},{pictureEvent:图片传送完毕})"
+    },
+    {
+      "unit": "数码设备",
+      "member": "保存到文件",
+      "memberEnglishName": "SaveToFile",
+      "call": "ycvideo::scanner({receiver}).save({0})"
+    },
+    {
+      "unit": "数码设备",
+      "member": "初始化",
+      "memberEnglishName": "Init",
+      "call": "ycvideo::scanner({receiver}).init()"
+    },
+    {
+      "unit": "视频设备",
+      "member": "设置视频输入",
+      "memberEnglishName": "SetVideoSource",
+      "call": "ycvideo::object({receiver}).dialog(4)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "设置视频格式",
+      "memberEnglishName": "SetVideoFormat",
+      "call": "ycvideo::object({receiver}).dialog(5)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "设置视频显示",
+      "memberEnglishName": "SetVideoDisplay",
+      "call": "ycvideo::object({receiver}).dialog(6)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "预览",
+      "memberEnglishName": "Preview",
+      "call": "ycvideo::object({receiver}).preview({0},{1|-1})"
+    },
+    {
+      "unit": "视频设备",
+      "member": "视频重叠",
+      "memberEnglishName": "VideoOverlay",
+      "call": "ycvideo::object({receiver}).overlay({0})"
+    },
+    {
+      "unit": "视频设备",
+      "member": "捕获视频",
+      "memberEnglishName": "StartCapture",
+      "call": "ycvideo::object({receiver}).record({0},{1|L\"\"},{2|66},{3|false},{4|true},{5|true},{6|-1},{pictureEvent:收到一帧数据后})"
+    },
+    {
+      "unit": "视频设备",
+      "member": "设置压缩格式",
+      "memberEnglishName": "SetVideoCompression",
+      "call": "ycvideo::object({receiver}).dialog(10)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "保存为图片",
+      "memberEnglishName": "SaveToImage",
+      "call": "ycvideo::object({receiver}).save({0})"
+    },
+    {
+      "unit": "视频设备",
+      "member": "结束捕获",
+      "memberEnglishName": "StopCapture",
+      "call": "ycvideo::object({receiver}).stop()"
+    },
+    {
+      "unit": "视频设备",
+      "member": "压缩一帧图像",
+      "memberEnglishName": "Compress",
+      "call": "ycvideo::convert({0},true)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "解压缩一帧图像",
+      "memberEnglishName": "UnCompress",
+      "call": "ycvideo::convert({0},false)"
+    },
+    {
+      "unit": "视频设备",
+      "member": "填充一帧图像",
+      "memberEnglishName": "FillOneFrame",
+      "call": "ycvideo::object({receiver}).display({0})"
+    }
+  ]
+}

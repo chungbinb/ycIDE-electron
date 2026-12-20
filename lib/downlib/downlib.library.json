@@ -1,6 +1,6 @@
 {
   "guid": "80CF4A6B3E09425bA57935A3A0E4C473",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对多种协议断点续传下载与FTP上传的支持，并提供了丰富的设置方式。当前版本支持HTTP、FTP、MMS多线程下载及断点续传，以及对RTSP协议的单线程下载及断点续传。用户可以根据各自的主机及网络情况进行设置，本支持库可以运行在linux下，详细情况参见例程。注意：当前版本使用了映射文件模式，并且是一次全部映射的方法，所以最大传送不超过一次映射文件的长度。",
+  "description": "支持 HTTP(S) 下载、被动 FTP 下载和上传、目录管理。仅支持无回调任务及本库断点格式，不支持 MMS/RTSP。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "下载对象",
       "englishName": "Download",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdown::Task"
     },
     {
       "name": "FTP上传对象",
       "englishName": "FtpUpload",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdown::Task"
     },
     {
       "name": "FTP辅助对象",
       "englishName": "FtpAssistant",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdown::Ftp"
     },
     {
       "name": "任务参数",
@@ -150,7 +153,8 @@
           "description": "用户可以根据实际情况填写，如果不填系统会自动填充",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "ycdown::Config"
     },
     {
       "name": "传送常量",

@@ -60,6 +60,19 @@ describe('易语言支持库转换', () => {
     expect(libraryManager.getLibInfo('spec')?.commands.find(cmd => cmd.name === '取变量地址')?.returnType).toBe('长整数型')
   })
 
+  it('本地迁移库清单与所有已接入的方法和全局命令一一对应', () => {
+    for (const id of ['espeechengine', 'bmpoperate', 'erawsock', 'sock', 'enetintercept', 'downlib', 'commobj', 'ecalc', 'twain']) {
+      const info = libraryManager.getLibInfo(id)!
+      const suffix = id === 'espeechengine' ? 'window-units' : 'compile-protocol'
+      const protocol = JSON.parse(readFileSync(join(root, 'lib', id, id + '.' + suffix + '.json'), 'utf8'))
+      const expected = info.commands.filter(c => !c.isHidden && !c.interfaceOnly)
+        .map(c => c.isMember ? c.ownerTypeName + '.' + c.name : c.name).sort()
+      const methods = protocol.controlMethodBindings.map((b: { unit: string, member: string }) => b.unit + '.' + b.member)
+      const globals = (protocol.commandBindings || []).map((b: { command: string }) => b.command)
+      expect([...methods, ...globals].sort(), id).toEqual(expected)
+    }
+  })
+
   it('按需启用，同名成员按类型区分，隐藏命令不参与补全', () => {
     expect(libraryManager.getAllCommands('windows').some(c => c.interfaceOnly)).toBe(false)
     for (const name of ['console', 'edatastructure', 'iext']) expect(libraryManager.load(name).success).toBe(true)
@@ -77,7 +90,7 @@ describe('易语言支持库转换', () => {
     const tree = libraryManager.getLibInfo('iext')!.windowUnits.find(u => u.name === '树型框')!
     expect(tree.properties.find(p => p.name === '边框')?.pickOptions).toContain('凹入式')
     expect(tree.events.find(e => e.name === '开始编辑')).toMatchObject({ returnType: '逻辑型', args: [{ name: '项目索引' }] })
-    expect(libraryManager.getAllWindowUnits('windows').some(u => u.libraryName === 'iext')).toBe(false)
+    expect(libraryManager.getAllWindowUnits('windows').some(u => u.libraryName === 'iext' && u.name === '树型框')).toBe(true)
     expect(libraryManager.getLoadedLibraryFiles('windows').some(l => l.name === 'console')).toBe(true)
     libraryManager.unload('console')
     expect(libraryManager.getAllCommands('windows').some(c => c.libraryFileName === 'console')).toBe(false)
@@ -146,4 +159,58 @@ describe('易语言支持库转换', () => {
     const values = output.split(/\r?\n/).filter(line => line.startsWith('* ')).map(line => line.match(/[一-龥A-Z]+/)?.[0])
     expect(values).toEqual(['漢語ABC', '汉语ABC', '漢字', '漢字', '汉语', '日本語', '日本語'])
   }, 120000)
+
+  it.skipIf(!canBuild)('同一工程联合编译第 11～15 项，分辨同名方法及文本字段', async () => {
+    for (const id of ['cncnv', 'espeechengine', 'bmpoperate', 'erawsock', 'sock']) {
+      expect(libraryManager.load(id).success).toBe(true)
+    }
+    const result = await build([
+      '.局部变量 合成, 机读文本', '.局部变量 图像, 位图', '.局部变量 读取器, ARP协议',
+      '.局部变量 链路, 以太网头', '.局部变量 地址, 对方信息', '.局部变量 报文, 字节集',
+      '图像.创建 (4, 2, 24, 0)', '报文 ＝ { 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 8, 0 }',
+      '读取器.取以太网头 (报文, 链路)', '地址.对方IP ＝ 内码转换 (“汉语”, #GBK简体到繁体)',
+      '调试输出 (地址.对方IP, 链路.以太网源地址, 图像.取宽度 (), 合成.设置语速 (11))',
+    ])
+    expect(result.success, errors.join('\n')).toBe(true)
+    const log = execFileSync(result.outputFile!, [], { cwd: dir, windowsHide: true, timeout: 15000, encoding: 'utf8' })
+    expect(log).toContain('“漢語”  “01:02:03:04:05:06”  4  0')
+  }, 120000)
+
+  it.skipIf(!canBuild)('联合编译 5 个迁移库的所有已接入方法，不执行设备或网络调用', async () => {
+    const declarations = [
+      '.局部变量 数值, 整数型', '.局部变量 单字节, 字节型', '.局部变量 浮点, 双精度小数型',
+      '.局部变量 标记, 逻辑型', '.局部变量 参数对象, 任务参数', '.局部变量 数据块, 字节集', '.局部变量 回应, 文本型',
+    ]
+    const calls: string[] = []
+    const args: Record<string, string> = {
+      文本型: '回应', 字节集: '数据块', 任务参数: '参数对象', 通用型: '“abc”', 逻辑型: '真', 复数运算: '对象复数运算',
+      字节型: '单字节', 整数型: '数值', 短整数型: '1', 双精度小数型: '浮点', 大数: '对象大数', 子程序指针: '0',
+    }
+    for (const id of ['enetintercept', 'downlib', 'commobj', 'ecalc', 'twain']) {
+      expect(libraryManager.load(id).success).toBe(true)
+      const info = libraryManager.getLibInfo(id)!
+      for (const command of info.commands.filter(c => !c.isHidden && !c.interfaceOnly)) {
+        if (!command.isMember) {
+          calls.push(command.name + ' ()')
+          continue
+        }
+        const receiver = '对象' + command.ownerTypeName
+        const declaration = '.局部变量 ' + receiver + ', ' + command.ownerTypeName
+        if (!declarations.includes(declaration)) declarations.push(declaration)
+        const params = command.params.map((p, i) => {
+          if (p.isArray) {
+            const name = '向量' + p.type + i
+            const line = '.局部变量 ' + name + ', ' + p.type + ', , "4"'
+            if (!declarations.includes(line)) declarations.push(line)
+            return name
+          }
+          return p.isVariable && p.type === '逻辑型' ? '标记' : args[p.type]
+        }).join(', ')
+        calls.push(receiver + '.' + command.name + ' (' + params + ')')
+      }
+    }
+    expect(calls).toHaveLength(212)
+    const result = await build([...declarations, ...calls])
+    expect(result.success, errors.join('\n')).toBe(true)
+  }, 150000)
 })

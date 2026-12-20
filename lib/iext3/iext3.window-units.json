@@ -509,7 +509,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcAccordion",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "高级选择夹",
@@ -988,7 +994,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcTabs",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

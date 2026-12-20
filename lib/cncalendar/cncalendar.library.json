@@ -1,6 +1,6 @@
 {
   "guid": "{18C0788E-59AE-4112-B452-6BF0C1B727FB}",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。目前所支持的日期范围为1902-2047年，以后会进一步扩充。自辛丑年正月初一[1901-2-19]至戊辰年冬月廿七[2048-12-31]期间的所有日期，均已与万年历逐一核对，可放心使用。",
+  "description": "农历 1880～2100 年，按北京时间近似推算节气。支持公历日期选择器和月历。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "农历日期框",
       "englishName": "CnCalendar",
       "description": "",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "yclunar::Control"
     },
     {
       "name": "天干",
@@ -458,7 +459,8 @@
       "name": "农历月历",
       "englishName": "CnMonthCalendar",
       "description": "",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "yclunar::Control"
     }
   ]
 }

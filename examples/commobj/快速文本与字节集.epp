@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=快速文本与字节集
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|快速文本与字节集.eyc|0

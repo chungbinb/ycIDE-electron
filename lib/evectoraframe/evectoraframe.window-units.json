@@ -593,7 +593,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcVectorFrame",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "矢量动画控件"
     }
   ]
 }

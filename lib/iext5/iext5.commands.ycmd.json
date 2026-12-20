@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "iext5",
-  "libraryDisplayName": "扩展界面支持库五（仅接口）",
+  "libraryDisplayName": "扩展界面支持库五",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "iext5.QuanJuMingLingYi",
@@ -25,7 +30,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_1",
@@ -35,7 +41,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_2",
@@ -45,7 +52,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_3",
@@ -55,7 +63,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_4",
@@ -65,7 +74,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_5",
@@ -75,7 +85,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_6",
@@ -85,7 +96,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_7",
@@ -95,7 +107,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_8",
@@ -105,7 +118,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_9",
@@ -115,7 +129,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_10",
@@ -125,7 +140,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_11",
@@ -135,7 +151,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_12",
@@ -145,7 +162,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_13",
@@ -155,7 +173,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_14",
@@ -165,7 +184,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_15",
@@ -175,7 +195,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_16",
@@ -185,7 +206,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_17",
@@ -195,7 +217,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_18",
@@ -205,7 +228,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_19",
@@ -215,7 +239,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.AssociateWindow",
@@ -297,7 +322,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_23",
@@ -308,7 +334,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.AssociateWindows",
@@ -337,7 +364,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.ShowTooltip",
@@ -390,7 +418,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_28",
@@ -401,7 +430,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_29",
@@ -412,7 +442,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_30",
@@ -423,7 +454,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_31",
@@ -434,7 +466,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_32",
@@ -445,7 +478,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_33",
@@ -456,7 +490,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_34",
@@ -467,7 +502,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_35",
@@ -478,7 +514,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_36",
@@ -489,7 +526,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_37",
@@ -500,7 +538,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_38",
@@ -511,7 +550,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_39",
@@ -522,7 +562,8 @@
       "ownerTypeName": "气球提示框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_40",
@@ -533,7 +574,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_41",
@@ -544,7 +586,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_42",
@@ -555,7 +598,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_43",
@@ -566,7 +610,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_44",
@@ -577,7 +622,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_45",
@@ -588,7 +634,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_46",
@@ -599,7 +646,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_47",
@@ -610,7 +658,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_48",
@@ -621,7 +670,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_49",
@@ -632,7 +682,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_50",
@@ -643,7 +694,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_51",
@@ -654,7 +706,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_52",
@@ -665,7 +718,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_53",
@@ -676,7 +730,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_54",
@@ -687,7 +742,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_55",
@@ -698,7 +754,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_56",
@@ -709,7 +766,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_57",
@@ -720,7 +778,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_58",
@@ -731,7 +790,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "iext5.command_59",
@@ -742,7 +802,8 @@
       "ownerTypeName": "简单超文本框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     }
   ]
 }

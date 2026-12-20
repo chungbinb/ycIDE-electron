@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "bmpoperate",
-  "libraryDisplayName": "位图操作支持库（仅接口）",
+  "libraryDisplayName": "位图操作支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "bmpoperate.Constructor",
@@ -118,7 +123,7 @@
       "commandId": "bmpoperate.GetWidth_8",
       "commandIndex": 8,
       "displayName": "取高度",
-      "summary": "取得该位图的实际高度，如果该位图的颜色点阵为正向（top-down）存储，高度为负值（不常见）。失败返回-1。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "summary": "返回位图高度。自顶向下存储时为负数，失败返回 -1。",
       "category": "位图",
       "ownerTypeName": "位图",
       "params": [],
@@ -138,7 +143,7 @@
       "commandId": "bmpoperate.Create",
       "commandIndex": 10,
       "displayName": "创建",
-      "summary": "创建一个指定大小、位深度的位图，本对象内原有数据会被自动释放。成功返回真，失败返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。",
+      "summary": "根据指定的宽度、高度、位深度及初始颜色创建位图。创建成功后替换原有数据。",
       "category": "位图",
       "ownerTypeName": "位图",
       "params": [
@@ -163,7 +168,7 @@
         {
           "name": "初始颜色",
           "type": "整数型",
-          "description": "位图的初始颜色。如果本参数被省略，则新建的位图内包含的颜色数据不会被初始化，这样可以加快创建的速度，但是在使用本位图前可能需要手动进行必要的初始化。",
+          "description": "省略时将像素数据清零。",
           "optional": true
         }
       ],
@@ -402,8 +407,9 @@
         {
           "name": "复制到的目的位图",
           "type": "位图",
-          "description": "如果本参数省略，则复制到源位图对象。注意：如果是复制到自身，且欲复制区域和复制到的区域有重叠部分，可能出现重叠复制。",
-          "optional": true
+          "description": "省略时复制到自身。区域重叠时使用复制前的像素。",
+          "optional": true,
+          "isVariable": true
         },
         {
           "name": "欲复制到位置左边",
@@ -432,20 +438,20 @@
       "commandId": "bmpoperate.GetPointers",
       "commandIndex": 23,
       "displayName": "取指针",
-      "summary": "取得该位图数据中关键段的指针，成功返回真，否则返回假。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    本命令适用于一些特殊的需要直接操作内存指针场合，一般用户不推荐使用！！如果需要修改这些指针所指向的数据，请务必谨慎，以免造成程序崩溃等意外结果",
+      "summary": "两个输出变量均为长整数型，分别接收信息头和像素地址。重新载入、替换或释放位图后失效。",
       "category": "位图",
       "ownerTypeName": "位图",
       "params": [
         {
           "name": "位图信息头指针",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "该参数接收一个指向“位图信息头(BITMAPINFOHEADER)”结构的指针，也是指向BITMAPINFO结构的指针",
           "optional": false,
           "isVariable": true
         },
         {
           "name": "像素点阵数据指针",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "该参数接收一个指向位图实际像素点阵数据的指针。",
           "optional": false,
           "isVariable": true
@@ -498,18 +504,18 @@
       "commandId": "bmpoperate.CreateCompitableBitmap",
       "commandIndex": 26,
       "displayName": "创建兼容位图",
-      "summary": "根据指定窗口的设备环境（DC）创建出一个兼容位图（设备相关位图），并返回其位图句柄（HBITMAP），失败返回0。如果失败，随后立即调用本对象的“取错误信息”命令将取得一个非空文本，该文本为失败的原因。\r\n    本命令通常用于和API交互，一般用户不推荐使用。注意：该命令成功创建的位图句柄在不再需要时☆必须☆调用 DeleteObject API函数删除之！！否则可能造成GDI资源泄露，产生意外错误。\r\n    该API在易语言中的声明如下：\r\n\t.DLL命令 删除对象, 逻辑型, , \"DeleteObject\"\r\n\t.参数 GDI对象句柄, 整数型\r\n    直接把以上两行复制粘贴到易语言DLL命令区即可使用该API",
+      "summary": "返回兼容位图句柄，失败返回 0。使用完毕后调用 DeleteObject 释放该句柄。",
       "category": "位图",
       "ownerTypeName": "位图",
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "所创建出来的位图将和该窗口的设备环境（DC）兼容。如果本参数省略，默认使用桌面窗口句柄",
           "optional": true
         }
       ],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "bmpoperate.FromHandle",
@@ -521,7 +527,7 @@
       "params": [
         {
           "name": "位图句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "一个位图句柄（HBITMAP）",
           "optional": false
         }
@@ -609,7 +615,7 @@
       "commandId": "bmpoperate.MapFile",
       "commandIndex": 33,
       "displayName": "映射文件",
-      "summary": "和“载入文件”类似。二者的区别是：“载入文件”方法会一次性把整个文件读入内存中，而本方法则会使用Windows的文件映射来实现“边使用边读取”的效果。注意：使用本方法后，被映射的文件将被本对象打开并占有直到本对象被销毁",
+      "summary": "以写时复制方式映射未压缩 BMP，修改仅影响当前位图。可传 0 使用默认 DC。",
       "category": "位图",
       "ownerTypeName": "位图",
       "params": [
@@ -621,7 +627,7 @@
         },
         {
           "name": "DC句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         }
@@ -632,19 +638,19 @@
       "commandId": "bmpoperate.Bitmap_ConvertBitCount",
       "commandIndex": 34,
       "displayName": "位图_转换位深度",
-      "summary": "",
+      "summary": "将未压缩 BMP 数据转换为指定的位深度。DC 可传 0，失败返回空字节集。",
       "category": "全局命令",
       "params": [
         {
           "name": "DC句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         },
         {
           "name": "原始位图数据",
           "type": "字节集",
-          "description": "如果本参数指定的不是有效的位图数据，将转换失败甚至造成程序崩溃",
+          "description": "需要完整的未压缩 BMP 文件数据。",
           "optional": false
         },
         {

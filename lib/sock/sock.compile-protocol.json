@@ -1,0 +1,117 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "取本机名",
+      "nativeCall": "YC_TEXT(ycsock::name())"
+    },
+    {
+      "command": "取本机IP",
+      "nativeCall": "yc_ary_from_text(ycsock::addresses())"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "网络服务器",
+      "member": "启动",
+      "memberEnglishName": "start_server",
+      "call": "{h}.start({0})"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "停止",
+      "memberEnglishName": "stop_server",
+      "call": "{h}.stop()"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "监听",
+      "memberEnglishName": "accept_server",
+      "call": "{h}.accept({0})"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "接收",
+      "memberEnglishName": "recv_server",
+      "call": "{h}.receive({0}, {1}, ycsock::out({2|nullptr}))"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "发送",
+      "memberEnglishName": "send_server",
+      "call": "{h}.send({0}, ycsock::binary({1}), {2})"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "断开连接",
+      "memberEnglishName": "close_client",
+      "call": "{h}.disconnect({0})"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "取客户IP",
+      "memberEnglishName": "get_client_ip",
+      "call": "YC_TEXT({h}.ip({0}))"
+    },
+    {
+      "unit": "网络服务器",
+      "member": "取客户端口",
+      "memberEnglishName": "get_client_port",
+      "call": "{h}.port({0})"
+    },
+    {
+      "unit": "网络客户端",
+      "member": "连接",
+      "memberEnglishName": "connect_client",
+      "call": "{h}.connect({0}, {1})"
+    },
+    {
+      "unit": "网络客户端",
+      "member": "断开",
+      "memberEnglishName": "client_close",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "网络客户端",
+      "member": "接收",
+      "memberEnglishName": "recv_client",
+      "call": "{h}.receive({0}, ycsock::out({1|nullptr}))"
+    },
+    {
+      "unit": "网络客户端",
+      "member": "发送",
+      "memberEnglishName": "send_client",
+      "call": "{h}.send(ycsock::binary({0}), {1})"
+    },
+    {
+      "unit": "网络数据报",
+      "member": "配置",
+      "memberEnglishName": "setup_udp",
+      "call": "{h}.bind({0|0})"
+    },
+    {
+      "unit": "网络数据报",
+      "member": "关闭",
+      "memberEnglishName": "close_udp",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "网络数据报",
+      "member": "接收",
+      "memberEnglishName": "recvfrom_udp",
+      "call": "{h}.receive({0}, {1}, ycsock::out({2|nullptr}))"
+    },
+    {
+      "unit": "网络数据报",
+      "member": "发送",
+      "memberEnglishName": "sendto_udp",
+      "call": "{h}.send({0}, ycsock::binary({1}), {2})"
+    },
+    {
+      "unit": "网络数据报",
+      "member": "取本机端口",
+      "memberEnglishName": "get_local_port",
+      "call": "{h}.port()"
+    }
+  ]
+}

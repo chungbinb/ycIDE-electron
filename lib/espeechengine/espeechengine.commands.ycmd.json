@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "espeechengine",
-  "libraryDisplayName": "文本语音转换支持库（仅接口）",
+  "libraryDisplayName": "文本语音转换支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "espeechengine.StartSpeech",
@@ -191,7 +196,7 @@
       "commandId": "espeechengine.SetUpSR",
       "commandIndex": 11,
       "displayName": "创建",
-      "summary": "创建语音识别引擎，该引擎提供语音识别的功能.成功返回真，失败返回假",
+      "summary": "开始使用麦克风识别语音。需要安装对应语言的 SAPI 识别引擎和窗口消息循环。失败返回假。",
       "category": "语音识别",
       "ownerTypeName": "语音识别",
       "params": [
@@ -224,7 +229,7 @@
       "commandId": "espeechengine.Training",
       "commandIndex": 13,
       "displayName": "训练",
-      "summary": "通过训练可以提高系统语音识别引擎的识别精确度，训练越多，识别系统对训练人的语音辨认越好，退出程序后，该训练结果仍然保留",
+      "summary": "调用当前 Windows 识别引擎的用户训练向导。需要先创建引擎，不支持训练时返回假。",
       "category": "语音识别",
       "ownerTypeName": "语音识别",
       "params": [],
@@ -252,7 +257,7 @@
       "commandId": "espeechengine.IsValid",
       "commandIndex": 15,
       "displayName": "是否可用",
-      "summary": "返回真表示文本到语音引擎已安装并初始化成功，本对象可正常工作；返回假表示本对象目前无法工作（通常是因为没有安装 MS Speech SDK 5.1），所有方法都将直接返回而不执行任何功能。",
+      "summary": "检查 Windows SAPI 语音合成引擎和声音是否可用。",
       "category": "机读文本",
       "ownerTypeName": "机读文本",
       "params": [],
@@ -262,7 +267,7 @@
       "commandId": "espeechengine.ReCreateAndInit",
       "commandIndex": 16,
       "displayName": "重新创建并初始化",
-      "summary": "",
+      "summary": "重新初始化机读文本，优先选择中文语音库。",
       "category": "机读文本",
       "ownerTypeName": "机读文本",
       "params": [],

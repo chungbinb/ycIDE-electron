@@ -1,6 +1,6 @@
 {
   "guid": "AF6AD80AA4244A59AFB3D83ECF5173CC",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库用作实现对扩展界面组件的支持",
+  "description": "RichEdit、图片组及 GDI+ 动画框。文档支持 RTF 和纯文本，布局数据使用本项目格式。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -60,7 +60,8 @@
           "description": "指定字符显示时使用的前景颜色，如果为“#默认色”常量值，则自动使用 Windows 系统默认文本颜色",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycmedia::Chars"
     },
     {
       "name": "段落格式",
@@ -98,13 +99,15 @@
           "description": "指定段落的对齐方式，可以为以下常量值之一： 1、#段落居左；2、#段落居中；3、#段落居右",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycmedia::Para"
     },
     {
       "name": "超级编辑框",
       "englishName": "RichEdit",
       "description": "具有对丰富格式文本的编排和处理支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycmedia::Editor"
     },
     {
       "name": "IP编辑框",
@@ -116,13 +119,15 @@
       "name": "动画框",
       "englishName": "CartoonBox",
       "description": "提供对动画的支持，可以很方便地用作制作类似游戏或展示等软件",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycmedia::Scene"
     },
     {
       "name": "动画物体",
       "englishName": "CartoonObject",
       "description": "提供动画物体的初始设定资料",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycmedia::Scene"
     }
   ]
 }

@@ -1,0 +1,23 @@
+import { spawnSync } from 'node:child_process'
+import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
+const lib = nativeLibrary('iext6', '_启动窗口')
+it.skipIf(!canBuild)('调节进度窗口', async () => {
+  const dir = join(lib.temp, 'form')
+  cpSync('examples/iext6',dir,{recursive:true})
+  const path = join(dir, '_启动窗口.eyc')
+  const output = join(dir,'result.txt')
+  const form = join(dir,'_启动窗口.efw')
+  writeFileSync(form,JSON.stringify({...JSON.parse(readFileSync(form,'utf8')),properties:{可视:false}}))
+  writeFileSync(path,readFileSync(path,'utf8') + `
+写到文件 (“${output}”, 到字节集 (到文本 (进度.位置)))
+_启动窗口.投递信息 (16, 0, 0)
+`)
+  const {result,errors} = await lib.compileDirectory(dir)
+  expect(result.success,errors).toBe(true)
+  const run = spawnSync(result.outputFile!,[],{cwd:dir,windowsHide:true,timeout:10000})
+  expect(run.status,run.error?.message).toBe(0)
+  expect(readFileSync(output,'utf8')).toBe('156')
+},150000)

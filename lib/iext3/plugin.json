@@ -1,9 +1,9 @@
 {
   "id": "ycide.iext3",
-  "displayName": "扩展界面支持库三（仅接口）",
+  "displayName": "扩展界面支持库三",
   "version": "3.1.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库提供“卷帘式菜单”和“高级选择夹”控件。",
+  "description": "卷帘菜单和子夹。支持增删、状态、数值、提示文本与图标索引管理。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

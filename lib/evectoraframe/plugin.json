@@ -1,9 +1,9 @@
 {
   "id": "ycide.evectoraframe",
-  "displayName": "矢量动画框（仅接口）",
+  "displayName": "矢量动画框",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对矢量动画的支持。",
+  "description": "YCVA v1 矢量时间轴。可转换未压缩 FWS 的单色矢量路径与基础文本，不支持原版 EVA、脚本或压缩 SWF。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

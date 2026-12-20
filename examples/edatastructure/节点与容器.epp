@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=节点与容器
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|节点与容器.eyc|0

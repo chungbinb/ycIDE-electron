@@ -1,9 +1,9 @@
 {
   "id": "ycide.espeechengine",
-  "displayName": "文本语音转换支持库（仅接口）",
+  "displayName": "文本语音转换支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供对文本转换成语音输出的支持,并且提供对语音识别的支持。注意使用本支持库的计算机系统中必须安装微软的语音引擎组件包，该组件包可以在微软或者是大有吴涛公司的网站上获得。微软公司的下载网址是“http://www.microsoft.com/speech/download/sdk51/”,注意SpeechSDK51和SpeechSDK51LangPack两个文件都要下载安装。大有吴涛公司的下载网址是“http://www.dywt.com.cn/edown/”。如果系统中已经安装Microsoft Office XP或者是以上的版本，就不用再安装上述的语音引擎组件包",
+  "description": "使用 Windows SAPI 朗读文本、保存 WAV、识别语音。识别与训练取决于本机安装的引擎。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

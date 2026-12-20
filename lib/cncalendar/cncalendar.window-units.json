@@ -282,7 +282,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "SysDateTimePick32",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "农历控件"
     },
     {
       "name": "农历月历",
@@ -593,7 +599,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "SysMonthCal32",
+      "style": "WS_CHILD | WS_TABSTOP",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "农历控件"
     }
   ]
 }

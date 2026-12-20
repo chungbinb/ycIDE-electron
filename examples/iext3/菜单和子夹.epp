@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=菜单和子夹
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|菜单和子夹.eyc|0

@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "iext6",
-  "libraryDisplayName": "扩展界面支持库六（仅接口）",
+  "libraryDisplayName": "扩展界面支持库六",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "iext6.command_0",
@@ -26,7 +31,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }

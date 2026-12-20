@@ -1,0 +1,695 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "转换文档",
+      "nativeCall": "YC_TEXT(ycmedia::convert({0}))"
+    },
+    {
+      "command": "加入图片",
+      "nativeCall": "ycmedia::append({0},{1},{2|-1})"
+    },
+    {
+      "command": "合并图片组",
+      "nativeCall": "ycmedia::merge({0},{1})"
+    },
+    {
+      "command": "提取加入图片",
+      "nativeCall": "ycmedia::icon({0},{1},{2|0},{3|false})"
+    },
+    {
+      "command": "取文件内图标数",
+      "nativeCall": "ycmedia::icons({0})"
+    },
+    {
+      "command": "删除图片组图片",
+      "nativeCall": "ycmedia::erase({0},{1},{2|1})"
+    },
+    {
+      "command": "取图片组图片数",
+      "nativeCall": "ycmedia::count({0})"
+    },
+    {
+      "command": "建空图片组",
+      "nativeCall": "ycmedia::group({0},{1})"
+    },
+    {
+      "command": "取图片组图片",
+      "nativeCall": "ycmedia::extract({0},{1},{2|-1})"
+    },
+    {
+      "command": "RTF到纯文本",
+      "nativeCall": "YC_TEXT(ycmedia::plain({0}))"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "超级编辑框",
+      "member": "取文本长度",
+      "memberEnglishName": "GetTextLength",
+      "call": "ycmedia::editor({widget}).op(0)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取行数",
+      "memberEnglishName": "GetLineCount",
+      "call": "ycmedia::editor({widget}).op(1)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取行文本",
+      "memberEnglishName": "GetLine",
+      "call": "YC_TEXT(ycmedia::editor({widget}).line({0}))"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取首可视行",
+      "memberEnglishName": "GetFirstVisibleLine",
+      "call": "ycmedia::editor({widget}).op(3)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取行首位置",
+      "memberEnglishName": "LineIndex",
+      "call": "ycmedia::editor({widget}).op(4,{0|-1})"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取字符所在行",
+      "memberEnglishName": "LineFromChar",
+      "call": "ycmedia::editor({widget}).op(5,{0|-1})"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "滚动",
+      "memberEnglishName": "LineScroll",
+      "call": "ycmedia::editor({widget}).op(6,{0})"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取默认字符格式",
+      "memberEnglishName": "GetDefaultCharFormat",
+      "call": "ycmedia::editor({widget}).format(false)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "置默认字符格式",
+      "memberEnglishName": "SetDefaultCharFormat",
+      "call": "ycmedia::editor({widget}).apply({0},false)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取选择区字符格式",
+      "memberEnglishName": "GetSelCharFormat",
+      "call": "ycmedia::editor({widget}).format(true)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "置选择区字符格式",
+      "memberEnglishName": "SetSelCharFormat",
+      "call": "ycmedia::editor({widget}).apply({0},true)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "取选择区段落格式",
+      "memberEnglishName": "GetSelParaFormat",
+      "call": "ycmedia::editor({widget}).paragraph()"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "置选择区段落格式",
+      "memberEnglishName": "SetSelParaFormat",
+      "call": "ycmedia::editor({widget}).apply({0})"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "撤消",
+      "memberEnglishName": "Undo",
+      "call": "ycmedia::editor({widget}).op(13)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "可否撤消",
+      "memberEnglishName": "CanUndo",
+      "call": "ycmedia::editor({widget}).op(14)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "清空撤消数据",
+      "memberEnglishName": "EmptyUndoBuffer",
+      "call": "ycmedia::editor({widget}).op(15)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "寻找",
+      "memberEnglishName": "Find",
+      "call": "ycmedia::editor({widget}).search({0|0},{1|false},{2|false},{3})"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "复制",
+      "memberEnglishName": "Copy",
+      "call": "ycmedia::editor({widget}).op(17)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "剪切",
+      "memberEnglishName": "Cut",
+      "call": "ycmedia::editor({widget}).op(18)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "删除",
+      "memberEnglishName": "Clear",
+      "call": "ycmedia::editor({widget}).op(19)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "粘贴",
+      "memberEnglishName": "Paste",
+      "call": "ycmedia::editor({widget}).op(20)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "可否粘贴",
+      "memberEnglishName": "CanPaste",
+      "call": "ycmedia::editor({widget}).op(21)"
+    },
+    {
+      "unit": "超级编辑框",
+      "member": "读入文档",
+      "memberEnglishName": "OpenDoc",
+      "call": "YC_TEXT(ycmedia::editor({widget}).document())"
+    },
+    {
+      "unit": "动画物体",
+      "member": "取内容宽度",
+      "memberEnglishName": "GetContextWidth",
+      "call": "ycmedia::scene({widget}).op(33)"
+    },
+    {
+      "unit": "动画物体",
+      "member": "取内容高度",
+      "memberEnglishName": "GetContextHeight",
+      "call": "ycmedia::scene({widget}).op(34)"
+    },
+    {
+      "unit": "动画框",
+      "member": "创建物体",
+      "memberEnglishName": "CreateObject",
+      "call": "ycmedia::scene({widget}).add(ycmedia::source({0|nullptr}),{1},{2},{3|true},{4|L\"\"})"
+    },
+    {
+      "unit": "动画框",
+      "member": "销毁物体",
+      "memberEnglishName": "DestroyObject",
+      "call": "ycmedia::scene({widget}).op(36,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "销毁所有物体",
+      "memberEnglishName": "DestroyAll",
+      "call": "ycmedia::scene({widget}).op(37)"
+    },
+    {
+      "unit": "动画框",
+      "member": "取物体数",
+      "memberEnglishName": "GetObjectCount",
+      "call": "ycmedia::scene({widget}).op(38)"
+    },
+    {
+      "unit": "动画框",
+      "member": "取标识值",
+      "memberEnglishName": "GetObjectID",
+      "call": "ycmedia::scene({widget}).op(39,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "是否存在",
+      "memberEnglishName": "IsExist",
+      "call": "ycmedia::scene({widget}).op(40,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置文本",
+      "memberEnglishName": "SetText",
+      "call": "ycmedia::scene({widget}).label({0},{1},{3|-1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT(ycmedia::scene({widget}).item({0}).text)"
+    },
+    {
+      "unit": "动画框",
+      "member": "取文本颜色",
+      "memberEnglishName": "GetTextColor",
+      "call": "ycmedia::scene({widget}).op(43,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置图片",
+      "memberEnglishName": "SetPicture",
+      "call": "ycmedia::scene({widget}).picture({0},{1|ycmedia::Bytes()},{2|-1},0,false)"
+    },
+    {
+      "unit": "动画框",
+      "member": "置亮度",
+      "memberEnglishName": "SetLight",
+      "call": "ycmedia::scene({widget}).op(45,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取亮度",
+      "memberEnglishName": "GetLight",
+      "call": "ycmedia::scene({widget}).op(46,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "趋向色变换",
+      "memberEnglishName": "trend",
+      "call": "ycmedia::scene({widget}).op(47,{0},{1|-1},{2|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlpha",
+      "call": "ycmedia::scene({widget}).op(48,{0},{1|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlpha",
+      "call": "ycmedia::scene({widget}).op(49,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置层次",
+      "memberEnglishName": "SetLayer",
+      "call": "ycmedia::scene({widget}).op(50,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取层次",
+      "memberEnglishName": "GetLayer",
+      "call": "ycmedia::scene({widget}).op(51,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "显示",
+      "memberEnglishName": "show",
+      "call": "ycmedia::scene({widget}).op(52,{0},{1|1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "是否已显示",
+      "memberEnglishName": "IsVisible",
+      "call": "ycmedia::scene({widget}).op(53,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置附加文本",
+      "memberEnglishName": "SetExtraText",
+      "call": "ycmedia::scene({widget}).item({0}).extra=(const wchar_t*)({1|L\"\"})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取附加文本",
+      "memberEnglishName": "GetExtraText",
+      "call": "YC_TEXT(ycmedia::scene({widget}).item({0}).extra)"
+    },
+    {
+      "unit": "动画框",
+      "member": "置物体位置",
+      "memberEnglishName": "SetObjectPos",
+      "call": "ycmedia::scene({widget}).op(56,{0},{1},{2},{3|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取物体左边",
+      "memberEnglishName": "GetObjectLeft",
+      "call": "ycmedia::scene({widget}).op(57,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取物体顶边",
+      "memberEnglishName": "GetObjectTop",
+      "call": "ycmedia::scene({widget}).op(58,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取物体宽度",
+      "memberEnglishName": "GetObjectWidth",
+      "call": "ycmedia::scene({widget}).op(59,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取物体高度",
+      "memberEnglishName": "GetObjectHeight",
+      "call": "ycmedia::scene({widget}).op(60,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置碰撞管理",
+      "memberEnglishName": "SetCollideMode",
+      "call": "ycmedia::scene({widget}).collision({0},{1},{2|ycmedia::Bytes()})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置销毁声音",
+      "memberEnglishName": "SetDestroySound",
+      "call": "ycmedia::scene({widget}).item({0}).sound={1|ycmedia::Bytes()}"
+    },
+    {
+      "unit": "动画框",
+      "member": "置角度",
+      "memberEnglishName": "SetAngle",
+      "call": "ycmedia::scene({widget}).op(63,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取角度",
+      "memberEnglishName": "GetAngle",
+      "call": "ycmedia::scene({widget}).op(64,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "转向",
+      "memberEnglishName": "TurnAngle",
+      "call": "ycmedia::scene({widget}).op(65,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置旋转跟随",
+      "memberEnglishName": "SetRotateFollow",
+      "call": "ycmedia::scene({widget}).op(66,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取旋转跟随",
+      "memberEnglishName": "GetRotateFollow",
+      "call": "ycmedia::scene({widget}).op(67,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "前进",
+      "memberEnglishName": "forward",
+      "call": "ycmedia::scene({widget}).op(68,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "缩放",
+      "memberEnglishName": "zoom",
+      "call": "ycmedia::scene({widget}).op(69,{0},{1},{2|-1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取横向缩放比",
+      "memberEnglishName": "GetXZoom",
+      "call": "ycmedia::scene({widget}).op(70,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取纵向缩放比",
+      "memberEnglishName": "GetYZoom",
+      "call": "ycmedia::scene({widget}).op(71,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "自动前进",
+      "memberEnglishName": "AutoForward",
+      "call": "ycmedia::scene({widget}).move({0},{1},{2},{3|0},{4|0},{5|false},{6|0},{7|false},{8|ycmedia::Path()},{9|1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "停止自动前进",
+      "memberEnglishName": "StopAutoForward",
+      "call": "ycmedia::scene({widget}).op(73,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "自动旋转",
+      "memberEnglishName": "AutoRotate",
+      "call": "ycmedia::scene({widget}).op(74,{0},{1},{2},{3|0},{4|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "停止自动旋转",
+      "memberEnglishName": "StopAutoRotate",
+      "call": "ycmedia::scene({widget}).op(75,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "自动方向键移动",
+      "memberEnglishName": "AutoControlMove",
+      "call": "ycmedia::scene({widget}).op(76,{0|-1},{1|1},{2|30},{3|0},{4|0},{5|38},{6|40},{7|37},{8|39},{9|0},{10|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "播放动画",
+      "memberEnglishName": "PlayGIF",
+      "call": "ycmedia::scene({widget}).op(77,{0},{1},{2|0},{3|0},{4|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "定位物体",
+      "memberEnglishName": "FindObject",
+      "call": "ycmedia::scene({widget}).op(78,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "是否重叠",
+      "memberEnglishName": "IsOverlapped",
+      "call": "ycmedia::scene({widget}).op(79,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "寻找重叠物体",
+      "memberEnglishName": "FindOverlappedObject",
+      "call": "ycmedia::scene({widget}).hit({0},{1|INT_MIN},{2|INT_MIN},{3|L\"\"},{4|false})"
+    },
+    {
+      "unit": "动画框",
+      "member": "边界检查",
+      "memberEnglishName": "BorderCheck",
+      "call": "ycmedia::scene({widget}).op(81,{0},{1|INT_MIN},{2|INT_MIN})"
+    },
+    {
+      "unit": "动画框",
+      "member": "是否在区域内",
+      "memberEnglishName": "IsInsideRect",
+      "call": "ycmedia::scene({widget}).op(82,{0},{1|INT_MIN},{2|INT_MIN},{3},{4},{5|1},{6|1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取区域图片",
+      "memberEnglishName": "GetRegionBitmap",
+      "call": "ycmedia::scene({widget}).capture({0},{1},{2},{3},{4|-1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "合并物体",
+      "memberEnglishName": "CmbObject",
+      "call": "ycmedia::scene({widget}).op(84,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "复制物体",
+      "memberEnglishName": "CloneObject",
+      "call": "ycmedia::scene({widget}).copy({0},{1|INT_MIN},{2|INT_MIN},{3|true},{4|L\"\"})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置生存时间",
+      "memberEnglishName": "SetExistTime",
+      "call": "ycmedia::scene({widget}).op(86,{0},{1|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "寻找物体",
+      "memberEnglishName": "FindObjectWithSpecExtraText",
+      "call": "ycmedia::scene({widget}).find({0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取布局",
+      "memberEnglishName": "GetLayout",
+      "call": "ycmedia::scene({widget}).save()"
+    },
+    {
+      "unit": "动画框",
+      "member": "置布局",
+      "memberEnglishName": "SetLayout",
+      "call": "ycmedia::scene({widget}).restore({0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置类型",
+      "memberEnglishName": "SetType",
+      "call": "ycmedia::scene({widget}).op(90,{0},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取类型",
+      "memberEnglishName": "GetType",
+      "call": "ycmedia::scene({widget}).op(91,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "添加监视键",
+      "memberEnglishName": "AddListenKey",
+      "call": "ycmedia::scene({widget}).op(92,{0|30},{1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "清除监视键",
+      "memberEnglishName": "ClearListenKey",
+      "call": "ycmedia::scene({widget}).op(93)"
+    },
+    {
+      "unit": "动画框",
+      "member": "显示下一帧",
+      "memberEnglishName": "ShowNextPic",
+      "call": "ycmedia::scene({widget}).op(94,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "图像翻转",
+      "memberEnglishName": "TurnObject",
+      "call": "ycmedia::scene({widget}).op(95,{0},{1|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "取翻转状态",
+      "memberEnglishName": "GetTurnType",
+      "call": "ycmedia::scene({widget}).op(96,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "清除背景",
+      "memberEnglishName": "ClearBack",
+      "call": "ycmedia::scene({widget}).op(97,{0|0},{1|0},{2|0},{3|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画点",
+      "memberEnglishName": "SetPixel",
+      "call": "ycmedia::scene({widget}).op(98,{0},{1},{2})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画直线",
+      "memberEnglishName": "LineTo",
+      "call": "ycmedia::scene({widget}).op(99,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画椭圆",
+      "memberEnglishName": "ellipse",
+      "call": "ycmedia::scene({widget}).op(100,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画弧线",
+      "memberEnglishName": "ArcTo",
+      "call": "ycmedia::scene({widget}).op(101,{0},{1},{2},{3},{4},{5},{6},{7})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画弦",
+      "memberEnglishName": "chord",
+      "call": "ycmedia::scene({widget}).op(102,{0},{1},{2},{3},{4},{5},{6},{7})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画饼",
+      "memberEnglishName": "pie",
+      "call": "ycmedia::scene({widget}).op(103,{0},{1},{2},{3},{4},{5},{6},{7})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画矩形",
+      "memberEnglishName": "DrawRect",
+      "call": "ycmedia::scene({widget}).op(104,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "填充矩形",
+      "memberEnglishName": "FillRect",
+      "call": "ycmedia::scene({widget}).op(105,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画圆角矩形",
+      "memberEnglishName": "RoundRect",
+      "call": "ycmedia::scene({widget}).op(106,{0},{1},{2},{3},{4},{5|-1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "颜色翻转",
+      "memberEnglishName": "InvertRect",
+      "call": "ycmedia::scene({widget}).op(107,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "动画框",
+      "member": "画多边形",
+      "memberEnglishName": "polygon",
+      "call": "ycmedia::scene({widget}).polygon({0},{1|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "置写出位置",
+      "memberEnglishName": "SetWritePos",
+      "call": "ycmedia::scene({widget}).op(109,{0|0},{1|0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "写文本行",
+      "memberEnglishName": "print",
+      "call": "ycmedia::scene({widget}).print(110,0,0,yc_value_to_text({0|L\"\"}))"
+    },
+    {
+      "unit": "动画框",
+      "member": "写出",
+      "memberEnglishName": "write",
+      "call": "ycmedia::scene({widget}).print(111,0,0,yc_value_to_text({0|L\"\"}))"
+    },
+    {
+      "unit": "动画框",
+      "member": "定位写出",
+      "memberEnglishName": "say",
+      "call": "ycmedia::scene({widget}).print(112,{0|0},{1|0},yc_value_to_text({2}))"
+    },
+    {
+      "unit": "动画框",
+      "member": "取写出宽度",
+      "memberEnglishName": "GetTextWidth",
+      "call": "ycmedia::scene({widget}).print(113,0,0,yc_value_to_text({0}))"
+    },
+    {
+      "unit": "动画框",
+      "member": "取写出高度",
+      "memberEnglishName": "GetTextHeight",
+      "call": "ycmedia::scene({widget}).print(114,0,0,yc_value_to_text({0}))"
+    },
+    {
+      "unit": "动画框",
+      "member": "复制背景",
+      "memberEnglishName": "CopyBack",
+      "call": "ycmedia::scene({widget}).op(115,{0|0},{1|0},{2|0},{3|0},{4|0},{5|0},{6|1})"
+    },
+    {
+      "unit": "动画框",
+      "member": "键是否被按下",
+      "memberEnglishName": "IsKeyPressed",
+      "call": "ycmedia::scene({widget}).op(116,{0})"
+    },
+    {
+      "unit": "动画框",
+      "member": "添加图片",
+      "memberEnglishName": "AddPicture",
+      "call": "ycmedia::scene({widget}).picture({0},{1},{2|-1},{3|100},true)"
+    }
+  ]
+}

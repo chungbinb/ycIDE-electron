@@ -1,0 +1,24 @@
+{
+  "name": "_启动窗口",
+  "title": "调节进度",
+  "width": 520,
+  "height": 280,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl0",
+      "libraryId": "iext6",
+      "typeId": "SuperBar",
+      "type": "多功能条",
+      "name": "进度",
+      "text": "",
+      "left": 20,
+      "top": 20,
+      "width": 420,
+      "height": 48,
+      "visible": true,
+      "enabled": true,
+      "properties": {}
+    }
+  ]
+}

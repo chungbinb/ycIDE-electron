@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=离线读报头
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|离线读报头.eyc|0

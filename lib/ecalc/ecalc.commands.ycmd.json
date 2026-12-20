@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "ecalc",
-  "libraryDisplayName": "数值计算支持库（仅接口）",
+  "libraryDisplayName": "数值计算支持库",
   "libraryVersion": "2.3.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "ecalc.ComplexConstruction",
@@ -19,7 +24,8 @@
       "ownerTypeName": "复数运算",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.ComplexDestruction",
@@ -30,7 +36,8 @@
       "ownerTypeName": "复数运算",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.ComplexAdd",
@@ -278,7 +285,8 @@
           "isArray": true
         }
       ],
-      "returnType": "复数运算数组"
+      "returnType": "复数运算数组",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.MatrixAdd",
@@ -329,7 +337,8 @@
           "isArray": true
         }
       ],
-      "returnType": "复数运算数组"
+      "returnType": "复数运算数组",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.MatrixInvert",
@@ -380,7 +389,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "复数运算数组"
+      "returnType": "复数运算数组",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.MatrixTranspose",
@@ -417,7 +427,8 @@
           "isArray": true
         }
       ],
-      "returnType": "复数运算数组"
+      "returnType": "复数运算数组",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.CyclicJacobi",
@@ -512,7 +523,8 @@
           "optional": false
         }
       ],
-      "returnType": "复数运算数组"
+      "returnType": "复数运算数组",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.FFTCalc",
@@ -715,7 +727,7 @@
       "commandId": "ecalc.IntegrateFunction",
       "commandIndex": 30,
       "displayName": "函数数值积分",
-      "summary": "计算一个所指定的函数的数值积分(即通常曲线下的面积)。采用的算法是Simpson 1/3法则和Simpson 3/8 法则",
+      "summary": "计算一个所指定的函数的数值积分(即通常曲线下的面积)。采用的算法是Simpson 1/3法则和Simpson 3/8 法则。本实现通过末尾的函数表达式提供被积函数或导数。",
       "category": "微积分",
       "ownerTypeName": "微积分",
       "params": [
@@ -736,6 +748,12 @@
           "type": "双精度小数型",
           "description": "积分上限，该参数必须大于参数\"积分下限\"，否则将出错",
           "optional": false
+        },
+        {
+          "name": "函数表达式",
+          "type": "文本型",
+          "optional": false,
+          "description": "用 x 表示自变量，微分方程还可以使用 y。如 x^2 或 x+y。"
         }
       ],
       "returnType": "双精度小数型"
@@ -744,7 +762,7 @@
       "commandId": "ecalc.RungeKutta",
       "commandIndex": 31,
       "displayName": "一阶微分方程",
-      "summary": "求解形式如下的一阶微分方程y' = f(x,y)",
+      "summary": "求解形式如下的一阶微分方程y' = f(x,y)。本实现通过末尾的函数表达式提供被积函数或导数。",
       "category": "微积分",
       "ownerTypeName": "微积分",
       "params": [
@@ -797,6 +815,12 @@
           "description": "若x值已被求解，则返回真；若在解出步长前已小于最小步长，则返回假",
           "optional": false,
           "isVariable": true
+        },
+        {
+          "name": "函数表达式",
+          "type": "文本型",
+          "optional": false,
+          "description": "用 x 表示自变量，微分方程还可以使用 y。如 x^2 或 x+y。"
         }
       ],
       "returnType": "逻辑型"
@@ -973,7 +997,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.MulReg",
@@ -1806,7 +1831,8 @@
       "ownerTypeName": "大数",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.UnlNumDestruction",
@@ -1817,7 +1843,8 @@
       "ownerTypeName": "大数",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.Destroy",
@@ -2027,7 +2054,8 @@
       "ownerTypeName": "大数",
       "isHidden": true,
       "params": [],
-      "returnType": "小数型"
+      "returnType": "小数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.ExportDouble",
@@ -2038,7 +2066,8 @@
       "ownerTypeName": "大数",
       "isHidden": true,
       "params": [],
-      "returnType": "双精度小数型"
+      "returnType": "双精度小数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.CopyTo",
@@ -2052,7 +2081,8 @@
           "name": "目标大数",
           "type": "大数",
           "description": "要复制到的目标大数",
-          "optional": false
+          "optional": false,
+          "isVariable": true
         }
       ],
       "returnType": "逻辑型"
@@ -2317,7 +2347,8 @@
           "optional": false
         }
       ],
-      "returnType": "大数"
+      "returnType": "大数",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.Abs",
@@ -2517,7 +2548,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ecalc.ComplexCopyCmd",
@@ -2535,7 +2567,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     }
   ]
 }

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=FTP连接检查
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|FTP连接检查.eyc|0

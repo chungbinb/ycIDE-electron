@@ -1,6 +1,6 @@
 {
   "guid": "FD53D936D9604c659A8F1512C539C818",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库在Win9x/ME/NT/2000/XP环境下实现了对WinSock2的函数拦截（包括如下函数：socket/closesocket/bind/listen/connect/accept/send/sendto/recv/recvfrom）。系统中任何程序使用WinSock2的函数都会被本支持库所拦截，并使用易语言事件触发的方式处理，您可以在被触发的事件中按照相应事件的规则自由的处理其他程序的WinSock调用。如果您对WinSock或Windows网络编程不是很了解，建议您在使用本支持库前阅读WinSock等其他相关文档或教程。注意：在使用本支持库前，您必须先正确安装网络服务提供者(ESPINN.dll(NN为当前版本))文件。网络服务提供者(ESPINN.dll(NN为当前版本))文件必须是随本支持库一起附带的网络服务提供者(ESPINN.dll(NN为当前版本))，否则安装将失败。当前本支持库对应的网络服务提供者版本是1.1。安装方法：使用\"网络服务安装\"中的\"安装\"命令(注意该命令的参数一定要填写正确)。卸载方法：首先您必须确定系统中和本支持库类似的拦截/过滤软件已正确卸载或没有卸载，否则请千万不要使用卸载方法！使用\"网络服务安装\"中的\"卸载\"命令，如果本方法没有执行成功，请千万不要删除已成功安装到系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))文件，原因请见下列警告。 [ 警告 ]如果网络服务提供者(ESPINN.dll(NN为当前版本))已经安装成功，并且\"卸载\"命令没有成功执行,(注意：只有\"卸载\"命令返回\"真\"才代表真正成功卸载了)，或根本没有使用\"卸载\"命令，系统路径下的网络服务提供者(ESPINN.dll(NN为当前版本))文件不可以改名、删除或移动路径，否则很有可能导致整个系统的WinSock瘫痪。如果上述情况真的发生了也不要紧，您可以将随本支持库附带的网络服务提供者(ESPINN.dll(NN为当前版本))文件再次复制到系统路径中(推荐使用此方法，因为后面的方法在某些特定情况下可能不保险)，或者直接执行\"卸载\"命令，并确定该命令是执行成功了",
+  "description": "离线操作 IPv4 地址和网络数据，文本按 UTF-8 编解码。不安装驱动，不拦截流量。",
   "author": "大连大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://dywt.com.cn",
@@ -10,31 +10,36 @@
       "name": "调用者信息",
       "englishName": "SockCallerInfo",
       "description": "本类型用来保存WinSock函数调用者的相关信息，包括：进程名、进程标识(ProcessID)、线程标识(ThreadID)",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycnetdata::Caller"
     },
     {
       "name": "网址信息",
       "englishName": "SockAddr",
       "description": "本类型用来保存网络IP地址和端口等信息，对应WinSock中的sockaddr_in(同时兼容sockaddr)",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycnetdata::Address"
     },
     {
       "name": "网络数据",
       "englishName": "SockData",
       "description": "本类型用来保存网络发送和接收的数据，被用于对recv/recvfrom/send/sendto函数的拦截中",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycnetdata::Data"
     },
     {
       "name": "网络服务安装",
       "englishName": "ProviderInstall",
       "description": "本类型用来安装/卸载本支持库所必须网络服务提供者网络服务提供者(ESPINN.dll(NN为当前版本))，[警告]该文件必须是随支持库一起附带的网络服务提供者(ESPINN.dll(NN为当前版本))",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycnetdata::Provider"
     },
     {
       "name": "网截",
       "englishName": "NetIntercept",
       "description": "该类型用来拦截WinSock2的socket/closesocket/bind/listen/accept/connect/send/send/recv/recvfrom函数",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycnetdata::Provider"
     },
     {
       "name": "拦截操作",

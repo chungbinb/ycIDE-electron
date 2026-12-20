@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=网络数据读写
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|网络数据读写.eyc|0

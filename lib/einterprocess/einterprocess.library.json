@@ -1,6 +1,6 @@
 {
   "guid": "FC8D8B0C3B5A44e78572B3FED401E9CA",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供进程之间通讯的几种方式",
+  "description": "Windows 消息型命名管道、邮槽及共享文件映射。管道标识在本库内有效。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "邮槽服务器",
       "englishName": "MailslotServer",
       "description": "该数据类型提供对邮槽服务器的创建，读写操作的支持",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycipc::Channel"
     },
     {
       "name": "邮槽客户机",
       "englishName": "MailslotClient",
       "description": "邮槽是一种简单的单向“进程间通信”机制，在两个进程之间建立一种不可靠的单向数据通信。在同一台计算机的不同进程之间，或在跨越整个网络的不同计算机的进程之间，协助进行消息的传输。邮槽的数据通讯方式是单向的，只能从客户机以数据报的形式广播给一个或者多个服务器。在Win9x下使用要注意一个问题:假如在一个读请求尚未完成的前提下，服务器应用突然中止运行，应用程序便会被永远地“挂起”，或者“凝结”。要想取消，唯一的办法就是重新启动Windows。为解决这个问题，可让服务器在单独一个线程中读取数据",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycipc::Channel"
     },
     {
       "name": "内存映射文件",
       "englishName": "MapFile",
       "description": "该数据类型提供对内存映射文件的创建，读写操作的支持",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycipc::Channel"
     }
   ]
 }
