@@ -35,7 +35,7 @@
       "commandId": "eapi.SimulateKey",
       "commandIndex": 1,
       "displayName": "模拟按键",
-      "summary": "模拟键盘的输入。",
+      "summary": "模拟键盘的输入。 只对本进程窗口生效。",
       "category": "系统处理",
       "params": [
         {
@@ -57,14 +57,13 @@
           "optional": true
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.SimulateMouse",
       "commandIndex": 2,
       "displayName": "模拟鼠标点击",
-      "summary": "模拟鼠标点击。",
+      "summary": "模拟鼠标点击。 只对本进程窗口生效。",
       "category": "系统处理",
       "params": [
         {
@@ -86,8 +85,7 @@
           "optional": true
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.GetHDInfo",
@@ -110,8 +108,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetDrivesNum",
@@ -152,8 +149,7 @@
       "summary": "弹出光驱门,成功仅代表命令执行成功。",
       "category": "系统处理",
       "params": [],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.CloseCdrom",
@@ -162,8 +158,7 @@
       "summary": "关闭光驱门，成功仅代表命令执行成功。",
       "category": "系统处理",
       "params": [],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetCdrom",
@@ -190,14 +185,13 @@
       "summary": "取所有正在运行的程序列表。成功返回程序列表数组；失败返回空。本命令为初级命令。",
       "category": "系统处理",
       "params": [],
-      "returnType": "进程信息数组",
-      "interfaceOnly": true
+      "returnType": "进程信息数组"
     },
     {
       "commandId": "eapi.SimulateKey_11",
       "commandIndex": 11,
       "displayName": "终止进程",
-      "summary": "模拟键盘的输入。",
+      "summary": "请求本程序创建的直接子进程正常退出。接受进程号、文件名或窗口标题，多个匹配时拒绝。不会强制结束进程。",
       "category": "系统处理",
       "params": [
         {
@@ -207,8 +201,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetDllList",
@@ -224,8 +217,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.GetHungProgramList",
@@ -234,8 +226,7 @@
       "summary": "取没有响应程序列表。成功返回程序标题数组，失败返回空。本命令为初级命令。",
       "category": "系统处理",
       "params": [],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.GetSystemInfo",
@@ -252,8 +243,7 @@
           "isVariable": true
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.GetBiosInfo",
@@ -270,8 +260,7 @@
           "isVariable": true
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.GetFileVersionInfoW",
@@ -311,8 +300,7 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetCpuUsges",
@@ -376,7 +364,7 @@
       "commandId": "eapi.AddRightMenu",
       "commandIndex": 23,
       "displayName": "添加右键菜单",
-      "summary": "向指定作用区域文件右键后的菜单内添加选项",
+      "summary": "为当前用户添加文件右键菜单。仅允许绑定当前程序，可省略命令行。首次写入前显示确认。",
       "category": "系统处理",
       "params": [
         {
@@ -416,14 +404,13 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.DeleteRightMenu",
       "commandIndex": 24,
       "displayName": "删除右键菜单",
-      "summary": "删除指定标题或作用区域右键菜单",
+      "summary": "移除当前程序注册的右键菜单。",
       "category": "系统处理",
       "params": [
         {
@@ -439,8 +426,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.SetAutoRun",
@@ -475,7 +461,7 @@
       "commandId": "eapi.DeleteTempFile",
       "commandIndex": 26,
       "displayName": "删除临时文件",
-      "summary": "删除指定位置的临时文件。成功返回真；失败返回假。",
+      "summary": "经系统确认清空回收站，或将当前用户临时目录中过期的普通临时文件送入回收站。",
       "category": "系统处理",
       "params": [
         {
@@ -485,8 +471,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.ClearHistory",
@@ -610,8 +595,7 @@
           "optional": true
         }
       ],
-      "returnType": "整数型",
-      "interfaceOnly": true
+      "returnType": "整数型"
     },
     {
       "commandId": "eapi.GetIEVersion",
@@ -620,8 +604,7 @@
       "summary": "取得IE的版本号。成功返回版本号；",
       "category": "系统处理",
       "params": [],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.AddButtonToIE",
@@ -701,8 +684,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.DeleteProgramGroupGroup",
@@ -724,8 +706,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.CreateProgramItem",
@@ -759,8 +740,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.DeleteProgramItem",
@@ -788,8 +768,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetShortCutTarget",
@@ -863,8 +842,7 @@
       "summary": "取得本地计算机的网卡信息列表。失败返回空",
       "category": "网络通信",
       "params": [],
-      "returnType": "网卡信息数组",
-      "interfaceOnly": true
+      "returnType": "网卡信息数组"
     },
     {
       "commandId": "eapi.GetLocalAdapterName",
@@ -880,8 +858,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.GetLocalMac",
@@ -897,8 +874,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.GetRemoteMac",
@@ -931,8 +907,7 @@
           "optional": false
         }
       ],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.GetRemoteName_47",
@@ -948,8 +923,7 @@
           "optional": false
         }
       ],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.RunEmailAddr",
@@ -974,8 +948,7 @@
       "summary": "取所有的网络类型。成功返回程序列表数组；失败返回空",
       "category": "网络通信",
       "params": [],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.GetGroupList",
@@ -1075,8 +1048,7 @@
           "optional": true
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.OpenURL",
@@ -1101,8 +1073,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.ShowDesktopIcon",
@@ -1111,8 +1082,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.HideTaskBar",
@@ -1121,8 +1091,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.ShowTaskBar",
@@ -1131,8 +1100,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.HideClock",
@@ -1141,8 +1109,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.ShowClock",
@@ -1151,8 +1118,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.HideStartButton",
@@ -1161,8 +1127,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.ShowStartButton",
@@ -1171,8 +1136,7 @@
       "summary": "",
       "category": "窗口操作",
       "params": [],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "eapi.SetDeskWallPaper",
@@ -1194,8 +1158,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.SetDiaphaneity",
@@ -1281,8 +1244,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.ChangeUnit",
@@ -1372,7 +1334,7 @@
       "commandId": "eapi.GetScreenBitma",
       "commandIndex": 74,
       "displayName": "截取屏幕区域",
-      "summary": "将选定的屏幕区域拷贝到位图文件、剪贴板或字节集中。如拷贝到位图文件或剪贴板，则成功返回真；失败返回假。如拷贝到字节集，则成功返回位图字节集；失败返回空。",
+      "summary": "返回 BMP 字节集。另可选择保存文件或复制到剪贴板，失败返回空字节集。",
       "category": "窗口操作",
       "params": [
         {
@@ -1394,8 +1356,7 @@
           "optional": true
         }
       ],
-      "returnType": "通用型",
-      "interfaceOnly": true
+      "returnType": "字节集"
     },
     {
       "commandId": "eapi.GetAllWindowsList",
@@ -1404,8 +1365,7 @@
       "summary": "取当前打开的所有窗口列表。成功返回窗口句柄数组，失败返回空。",
       "category": "窗口操作",
       "params": [],
-      "returnType": "整数型数组",
-      "interfaceOnly": true
+      "returnType": "整数型数组"
     },
     {
       "commandId": "eapi.GetWindowTextW",
@@ -1468,8 +1428,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.NetSendMessage",
@@ -1497,8 +1456,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetShareResourceList",
@@ -1537,8 +1495,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.CancelAutoRun",
@@ -1697,8 +1654,7 @@
       "summary": "获取硬盘的编号（出场带的）",
       "category": "系统处理",
       "params": [],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.MessageBeep",

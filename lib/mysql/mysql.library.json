@@ -1,6 +1,6 @@
 {
   "guid": "7F54B9CE8887428dBA9CEEB94CEF4C72",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现对MySQL数据库的支持，在使用本支持库前请学习MySQL相关知识，如果出错可以通过“取错误文本()”查看出错信息。从易语言5.0开始本库有内部调整，请对照命令说明检查“断开Mysql”“释放记录集”相关代码，确认代码书法无误。",
+  "description": "通过系统已注册的 64 位 MySQL Unicode ODBC 驱动访问 MySQL。记录位置和字段序号从 0 开始。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -72,7 +72,8 @@
           "description": "设置为索引的字段名可以有多个，通过“,”分割，如“fieldname1,fieldname2,fieldname3”。为#附加类型时有效，具体作用请参见MYSQL手册",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "ycmy::Field"
     },
     {
       "name": "表更改信息类型",
@@ -104,7 +105,8 @@
           "description": "当修改类型为#增加主键时本成员作为主键名使用",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "ycmy::Alter"
     }
   ]
 }

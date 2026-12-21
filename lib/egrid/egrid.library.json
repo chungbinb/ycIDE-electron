@@ -1,6 +1,6 @@
 {
   "guid": "0B4337DA651B4b619ACF61334A7E8B47",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对表格的支持。",
+  "description": "Windows 高级表格，支持区域格式、列运算、纵向求和、打印与 YCG1 文件。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "高级表格",
       "englishName": "EGrid",
       "description": "提供对表格操作的支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycgrid::Grid"
     },
     {
       "name": "表格常量",

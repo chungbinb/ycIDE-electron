@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "超文本浏览框",
+      "member": "执行命令",
+      "memberEnglishName": "Execute",
+      "call": "ychtml::browser({widget}).execute({0})"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "跳转",
+      "memberEnglishName": "Navigate",
+      "call": "ychtml::browser({widget}).navigate({0},{1|L\"\"},{2|L\"\"})"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "取文档类型",
+      "memberEnglishName": "GetType",
+      "call": "YC_TEXT(ychtml::browser({widget}).type())"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "是否正在下载",
+      "memberEnglishName": "GetBusy",
+      "call": "ychtml::browser({widget}).busy()"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "是否就绪",
+      "memberEnglishName": "IsReady",
+      "call": "ychtml::browser({widget}).ready()"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "提交数据",
+      "memberEnglishName": "HttpPost",
+      "call": "ychtml::browser({widget}).post({0},{1},{2|L\"Content-Type: application/x-www-form-urlencoded\"})"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "取浏览器对象",
+      "memberEnglishName": "GetBrowser",
+      "call": "ychtml::browser({widget}).object(false)"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "取文档对象",
+      "memberEnglishName": "GetDocument",
+      "call": "ychtml::browser({widget}).object(true)"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "超文本浏览框",
+      "member": "地址",
+      "get": "YC_TEXT(ychtml::browser((void*){h}).location(false))",
+      "set": "ychtml::browser((void*){h}).navigate({vtext},L\"\",L\"\")"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "标题",
+      "get": "YC_TEXT(ychtml::browser((void*){h}).location(true))"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "静默",
+      "get": "ychtml::browser((void*){h}).flag(true)",
+      "set": "ychtml::browser((void*){h}).flag(true,{v})"
+    },
+    {
+      "unit": "超文本浏览框",
+      "member": "离线浏览",
+      "get": "ychtml::browser((void*){h}).flag(false)",
+      "set": "ychtml::browser((void*){h}).flag(false,{v})"
+    }
+  ]
+}

@@ -1832,3 +1832,25 @@
   background: transparent;
   color: inherit;
 }
+
+.vd-preview-grid {
+  background-color: white;
+  background-image: linear-gradient(to right, #c9d1da 1px, transparent 1px),
+    linear-gradient(to bottom, #c9d1da 1px, transparent 1px);
+  border: 1px solid #98a4b1;
+}
+.vd-preview-code {
+  display: flex;
+  align-items: flex-start;
+  background: white;
+  color: #202832;
+  border: 1px solid #98a4b1;
+  font: 14px/22px Consolas, monospace;
+}
+.vd-preview-code span {
+  background: #f1f3f5;
+  color: #617084;
+  padding: 0 10px;
+  height: 100%;
+  margin-right: 6px;
+}

@@ -4,7 +4,7 @@
     {
       "name": "办公组件",
       "englishName": "OStar",
-      "description": "一个类似Microsoft Word的办公组件，实现了日常办公所需的基本文档处理功能。本组件目前可以识别并读取下列文档格式：*.txt、*.doc（部分格式）、*.rtf，并可以保存为本组件特有的文档格式*.ewd",
+      "description": "办公组件提供工作表、页面、图形、表格与修订。支持本项目 YCOA 文件及 UTF-8 文本，不能直接读取旧 EWD。",
       "properties": [
         {
           "name": "左边",
@@ -292,7 +292,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcOffice",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

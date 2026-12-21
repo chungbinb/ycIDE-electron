@@ -1,0 +1,510 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "选择像素格式",
+      "nativeCall": "ycgl::choose({0},{1})"
+    },
+    {
+      "command": "置像素格式",
+      "nativeCall": "ycgl::set({0},{1},{2})"
+    },
+    {
+      "command": "创建着色描述表",
+      "nativeCall": "ycgl::create({0})"
+    },
+    {
+      "command": "置当前着色描述表",
+      "nativeCall": "ycgl::current({0},{1})"
+    },
+    {
+      "command": "删除着色描述表",
+      "nativeCall": "ycgl::destroy({0})"
+    },
+    {
+      "command": "取任意设备句柄",
+      "nativeCall": "ycgl::dc({0})"
+    },
+    {
+      "command": "显示光标",
+      "nativeCall": "ShowCursor({0})"
+    },
+    {
+      "command": "释放设备句柄",
+      "nativeCall": "ycgl::release({0},{1})"
+    },
+    {
+      "command": "矩阵复位",
+      "nativeCall": "glLoadIdentity()"
+    },
+    {
+      "command": "选择矩阵模式",
+      "nativeCall": "glMatrixMode({0})"
+    },
+    {
+      "command": "坐标平移",
+      "nativeCall": "glTranslated({0|0},{1|0},{2|0})"
+    },
+    {
+      "command": "坐标旋转",
+      "nativeCall": "glRotated({0},{1},{2},{3})"
+    },
+    {
+      "command": "坐标缩放",
+      "nativeCall": "glScaled({0|1},{1|1},{2|1})"
+    },
+    {
+      "command": "创建透视投影",
+      "nativeCall": "glFrustum({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "创建正投影",
+      "nativeCall": "glOrtho({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "设置视口",
+      "nativeCall": "glViewport({0},{1},{2},{3})"
+    },
+    {
+      "command": "矩阵入栈",
+      "nativeCall": "glPushMatrix()"
+    },
+    {
+      "command": "矩阵出栈",
+      "nativeCall": "glPopMatrix()"
+    },
+    {
+      "command": "载入矩阵",
+      "nativeCall": "ycgl::load({0})"
+    },
+    {
+      "command": "乘入矩阵",
+      "nativeCall": "ycgl::multiply({0})"
+    },
+    {
+      "command": "创建对称透视投影",
+      "nativeCall": "gluPerspective({0},{1},{2},{3})"
+    },
+    {
+      "command": "开始画",
+      "nativeCall": "glBegin({0})"
+    },
+    {
+      "command": "停止画",
+      "nativeCall": "glEnd()"
+    },
+    {
+      "command": "设置点",
+      "nativeCall": "glVertex3d({0|0},{1|0},{2|0})"
+    },
+    {
+      "command": "画矩形",
+      "nativeCall": "glRectd({0},{1},{2},{3})"
+    },
+    {
+      "command": "设置正面",
+      "nativeCall": "glFrontFace({0})"
+    },
+    {
+      "command": "设置裁剪平面",
+      "nativeCall": "ycgl::clip({0},{1})"
+    },
+    {
+      "command": "设置多边形模式",
+      "nativeCall": "glPolygonMode({0},{1})"
+    },
+    {
+      "command": "设置线型",
+      "nativeCall": "glLineStipple({0},{1})"
+    },
+    {
+      "command": "设置图案填充",
+      "nativeCall": "ycgl::stipple({0})"
+    },
+    {
+      "command": "标记边界线",
+      "nativeCall": "glEdgeFlag({0})"
+    },
+    {
+      "command": "矩形剪切",
+      "nativeCall": "glScissor({0},{1},{2},{3})"
+    },
+    {
+      "command": "设置画面质量",
+      "nativeCall": "glHint({0},{1})"
+    },
+    {
+      "command": "通道混合测试",
+      "nativeCall": "glAlphaFunc({0},{1})"
+    },
+    {
+      "command": "混合测试",
+      "nativeCall": "glBlendFunc({0},{1})"
+    },
+    {
+      "command": "深度测试",
+      "nativeCall": "glDepthFunc({0})"
+    },
+    {
+      "command": "模板测试",
+      "nativeCall": "glStencilFunc({0},{1},{2})"
+    },
+    {
+      "command": "模板测试操作",
+      "nativeCall": "glStencilOp({0},{1},{2})"
+    },
+    {
+      "command": "交换缓存",
+      "nativeCall": "ycgl::swap({0})"
+    },
+    {
+      "command": "结束绘图操作",
+      "nativeCall": "glFinish()"
+    },
+    {
+      "command": "强制结束绘图操作",
+      "nativeCall": "glFlush()"
+    },
+    {
+      "command": "操作累积缓存",
+      "nativeCall": "glAccum({0},{1})"
+    },
+    {
+      "command": "清除缓存",
+      "nativeCall": "glClear({0})"
+    },
+    {
+      "command": "清除累积缓存",
+      "nativeCall": "glClearAccum({0|0},{1|0},{2|0},{3|0})"
+    },
+    {
+      "command": "清除颜色缓存",
+      "nativeCall": "glClearColor({0|0},{1|0},{2|0},{3|0})"
+    },
+    {
+      "command": "清除深度缓存",
+      "nativeCall": "glClearDepth({0|1})"
+    },
+    {
+      "command": "清除模板缓存",
+      "nativeCall": "glClearStencil({0|0})"
+    },
+    {
+      "command": "清除颜色索引",
+      "nativeCall": "glClearIndex({0|0})"
+    },
+    {
+      "command": "设置颜色",
+      "nativeCall": "glColor4d({0|0},{1|0},{2|0},{3|1})"
+    },
+    {
+      "command": "设置颜色索引",
+      "nativeCall": "glIndexf({0})"
+    },
+    {
+      "command": "启用功能",
+      "nativeCall": "glEnable({0})"
+    },
+    {
+      "command": "停用功能",
+      "nativeCall": "glDisable({0})"
+    },
+    {
+      "command": "设置光源参数",
+      "nativeCall": "glLightf({0},{1},{2})"
+    },
+    {
+      "command": "设置光照模式",
+      "nativeCall": "glLightModelf({0},{1})"
+    },
+    {
+      "command": "设置材质",
+      "nativeCall": "glMaterialf({0},{1},{2})"
+    },
+    {
+      "command": "设置材质颜色",
+      "nativeCall": "glColorMaterial({0},{1})"
+    },
+    {
+      "command": "设置雾",
+      "nativeCall": "glFogf({0},{1})"
+    },
+    {
+      "command": "设置法向量",
+      "nativeCall": "glNormal3d({0},{1},{2})"
+    },
+    {
+      "command": "设置明暗模式",
+      "nativeCall": "glShadeModel({0})"
+    },
+    {
+      "command": "绑定纹理号",
+      "nativeCall": "glBindTexture({0},{1})"
+    },
+    {
+      "command": "纹理控制",
+      "nativeCall": "glTexParameterf({0},{1},{2})"
+    },
+    {
+      "command": "定义一维纹理图片",
+      "nativeCall": "ycgl::tex1({0|0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "定义二维纹理图片",
+      "nativeCall": "ycgl::tex2({0|0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "设置纹理映射坐标",
+      "nativeCall": "glTexCoord2d({0},{1})"
+    },
+    {
+      "command": "设置纹理映射方式",
+      "nativeCall": "glTexEnvf(GL_TEXTURE_ENV,{0},{1})"
+    },
+    {
+      "command": "生成纹理号",
+      "nativeCall": "ycgl::textures({0},{1})"
+    },
+    {
+      "command": "生成纹理坐标",
+      "nativeCall": "glTexGend({0},{1},{2})"
+    },
+    {
+      "command": "载入位图数据",
+      "nativeCall": "ycgl::bitmap({0},{1|0})"
+    },
+    {
+      "command": "开始创建列表",
+      "nativeCall": "glNewList({0},{1})"
+    },
+    {
+      "command": "停止创建列表",
+      "nativeCall": "glEndList()"
+    },
+    {
+      "command": "生成列表号",
+      "nativeCall": "glGenLists({0})"
+    },
+    {
+      "command": "调用列表",
+      "nativeCall": "(glCallList({0}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "是否存在列表",
+      "nativeCall": "glIsList({0})"
+    },
+    {
+      "command": "删除列表列",
+      "nativeCall": "(glDeleteLists({0},{1}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "设置偏移列表数",
+      "nativeCall": "(glListBase({0}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "调用多显示列表",
+      "nativeCall": "ycgl::lists({0})"
+    },
+    {
+      "command": "设置光栅位置",
+      "nativeCall": "glRasterPos2d({0},{1})"
+    },
+    {
+      "command": "画出位图",
+      "nativeCall": "ycgl::bits({0},{1},{2},{3},{4},{5},{6})"
+    },
+    {
+      "command": "复制像素",
+      "nativeCall": "(glCopyPixels({0},{1},{2},{3},{4}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "设置像素存储字节数",
+      "nativeCall": "ycgl::align({0})"
+    },
+    {
+      "command": "像素缩放",
+      "nativeCall": "(glPixelZoom({0},{1}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "是否为双字节字符",
+      "nativeCall": "ycgl::lead({0},{1})"
+    },
+    {
+      "command": "创建文字轮廓",
+      "nativeCall": "ycgl::font({0},{1},{2},{3},{4},{5},{6|1})"
+    },
+    {
+      "command": "创建实心球",
+      "nativeCall": "ycgl::solid(83,{0},{1},{2})"
+    },
+    {
+      "command": "创建空心球",
+      "nativeCall": "ycgl::solid(84,{0},{1},{2})"
+    },
+    {
+      "command": "创建实心正方体",
+      "nativeCall": "ycgl::solid(85,{0})"
+    },
+    {
+      "command": "创建空心正方体",
+      "nativeCall": "ycgl::solid(86,{0})"
+    },
+    {
+      "command": "创建实心圆锥体",
+      "nativeCall": "ycgl::solid(87,{0},{1},{2},{3})"
+    },
+    {
+      "command": "创建空心圆锥体",
+      "nativeCall": "ycgl::solid(88,{0},{1},{2},{3})"
+    },
+    {
+      "command": "创建实心圆环",
+      "nativeCall": "ycgl::solid(89,{0},{1},{2},{3})"
+    },
+    {
+      "command": "创建空心圆环",
+      "nativeCall": "ycgl::solid(90,{0},{1},{2},{3})"
+    },
+    {
+      "command": "创建实心十二面体",
+      "nativeCall": "ycgl::solid(91)"
+    },
+    {
+      "command": "创建空心十二面体",
+      "nativeCall": "ycgl::solid(92)"
+    },
+    {
+      "command": "创建实心八面体",
+      "nativeCall": "ycgl::solid(93)"
+    },
+    {
+      "command": "创建空心八面体",
+      "nativeCall": "ycgl::solid(94)"
+    },
+    {
+      "command": "创建实心四面体",
+      "nativeCall": "ycgl::solid(95)"
+    },
+    {
+      "command": "创建空心四面体",
+      "nativeCall": "ycgl::solid(96)"
+    },
+    {
+      "command": "创建实心二十面体",
+      "nativeCall": "ycgl::solid(97)"
+    },
+    {
+      "command": "创建空心二十面体",
+      "nativeCall": "ycgl::solid(98)"
+    },
+    {
+      "command": "创建实心圆柱体",
+      "nativeCall": "ycgl::solid(99,{0},{1},{2})"
+    },
+    {
+      "command": "创建空心圆柱体",
+      "nativeCall": "ycgl::solid(100,{0},{1},{2})"
+    },
+    {
+      "command": "取错误信息文本",
+      "nativeCall": "YC_TEXT(ycgl::error())"
+    },
+    {
+      "command": "设置观察坐标",
+      "nativeCall": "gluLookAt({0},{1},{2},{3},{4},{5},{6},{7},{8})"
+    },
+    {
+      "command": "载入3DS文件",
+      "nativeCall": "ycgl::model({0},{1},{2})"
+    },
+    {
+      "command": "创建实心圆台",
+      "nativeCall": "ycgl::solid(104,{0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "创建空心圆台",
+      "nativeCall": "ycgl::solid(105,{0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "设置线宽",
+      "nativeCall": "(glLineWidth({0}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "设置点大小",
+      "nativeCall": "glPointSize({0})"
+    },
+    {
+      "command": "设置曲线控制点",
+      "nativeCall": "ycgl::curve({0},{1},{2})"
+    },
+    {
+      "command": "设置曲线点",
+      "nativeCall": "glEvalCoord1d({0})"
+    },
+    {
+      "command": "设置曲线等分点",
+      "nativeCall": "glMapGrid1d({0},{1},{2})"
+    },
+    {
+      "command": "画曲线",
+      "nativeCall": "glEvalMesh1({0},{1},{2})"
+    },
+    {
+      "command": "设置曲面控制点",
+      "nativeCall": "ycgl::surface({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "设置曲面点",
+      "nativeCall": "glEvalCoord2d({0},{1})"
+    },
+    {
+      "command": "设置曲面等分网格",
+      "nativeCall": "glMapGrid2d({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "画曲面",
+      "nativeCall": "glEvalMesh2({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "是否存在纹理号",
+      "nativeCall": "glIsTexture({0})"
+    },
+    {
+      "command": "删除纹理号",
+      "nativeCall": "ycgl::remove({0|0},{1})"
+    },
+    {
+      "command": "清空名字栈",
+      "nativeCall": "(glInitNames(),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "名字入栈",
+      "nativeCall": "glPushName({0})"
+    },
+    {
+      "command": "名字出栈",
+      "nativeCall": "glPopName()"
+    },
+    {
+      "command": "置栈顶名字",
+      "nativeCall": "(glLoadName({0}),glGetError()==GL_NO_ERROR)"
+    },
+    {
+      "command": "进入选择模式",
+      "nativeCall": "ycgl::pick({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "到屏幕坐标",
+      "nativeCall": "ycgl::project({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "到空间坐标",
+      "nativeCall": "ycgl::unproject({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "载入TGA图片",
+      "nativeCall": "ycgl::tga({0},{1|0},{2},{3})"
+    }
+  ],
+  "controlMethodBindings": []
+}

@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "mysql",
-  "libraryDisplayName": "MySQL支持库（仅接口）",
+  "libraryDisplayName": "MySQL支持库",
   "libraryVersion": "3.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "mysql.path",
@@ -25,7 +30,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "mysql.mysql_connect",
@@ -197,7 +203,8 @@
           "optional": false
         }
       ],
-      "returnType": "长整数型"
+      "returnType": "长整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "mysql.row_up",
@@ -214,7 +221,8 @@
           "optional": false
         }
       ],
-      "returnType": "长整数型"
+      "returnType": "长整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "mysql.row_next",
@@ -1020,7 +1028,7 @@
     {
       "commandId": "mysql.error_info",
       "commandIndex": 41,
-      "displayName": "取错误文本",
+      "displayName": "MySQL取错误文本",
       "summary": "有错误发生返回真，并填充错误信息，没错误发生返回假",
       "category": "MySql操作",
       "params": [
@@ -1043,7 +1051,7 @@
     {
       "commandId": "mysql.begin_trans",
       "commandIndex": 42,
-      "displayName": "开始事务",
+      "displayName": "MySQL开始事务",
       "summary": "开始一件事务。成功返回真，失败返回假。注意 事务不可以用于MyISAM数据表类型，但是返回值为真。关于数据表类型设置请参考相关MYSQL资料",
       "category": "MySql操作",
       "params": [
@@ -1075,7 +1083,7 @@
     {
       "commandId": "mysql.rollback_trans",
       "commandIndex": 44,
-      "displayName": "回滚事务",
+      "displayName": "MySQL回滚事务",
       "summary": "回滚一件事务。成功返回真，失败返回假。注意 事务不可以用于MyISAM数据表类型，但是返回值为真。关于数据表类型设置请参考相关MYSQL资料",
       "category": "MySql操作",
       "params": [
@@ -1233,7 +1241,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "mysql.affected_rows",
@@ -1273,7 +1282,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }

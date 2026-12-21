@@ -286,6 +286,11 @@
           "returnType": "",
           "args": []
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     },
     {
@@ -870,14 +875,24 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "Word图形",
       "englishName": "WordShapes",
       "description": "本对象提供了添加Word图形的相关功能",
       "properties": [],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     }
   ]
 }

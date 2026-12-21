@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=自动化绑定
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|自动化绑定.eyc|0

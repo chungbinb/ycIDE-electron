@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "egrid",
-  "libraryDisplayName": "高级表格支持库（仅接口）",
+  "libraryDisplayName": "高级表格支持库",
   "libraryVersion": "2.11.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "egrid.SetCaret",
@@ -1671,7 +1676,8 @@
           "optional": true
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "egrid.SetEditFontAndColor",

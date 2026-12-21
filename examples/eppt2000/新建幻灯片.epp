@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=新建幻灯片
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|新建幻灯片.eyc|0

@@ -1,9 +1,9 @@
 {
   "id": "ycide.htmlview",
-  "displayName": "超文本浏览框支持库（仅接口）",
+  "displayName": "超文本浏览框支持库",
   "version": "2.2.1",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对超文本浏览框窗口组件的支持。",
+  "description": "Windows WebBrowser ActiveX 组件，依赖系统 MSHTML，支持导航、CHM、POST 和文档查询。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

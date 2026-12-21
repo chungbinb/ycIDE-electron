@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "codestyleedit",
-  "libraryDisplayName": "代码编辑框支持库（仅接口）",
+  "libraryDisplayName": "代码编辑框支持库",
   "libraryVersion": "2.2.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "codestyleedit.GetText",
@@ -1888,7 +1893,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "codestyleedit.MarkerSetFore",
@@ -2201,7 +2207,7 @@
       "category": "代码编辑框",
       "ownerTypeName": "代码编辑框",
       "params": [],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "codestyleedit.SetDocPointer",
@@ -2213,7 +2219,7 @@
       "params": [
         {
           "name": "文档指针",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "文档指针。",
           "optional": false
         }
@@ -2228,7 +2234,7 @@
       "category": "代码编辑框",
       "ownerTypeName": "代码编辑框",
       "params": [],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "codestyleedit.AddrefDocument",
@@ -2240,7 +2246,7 @@
       "params": [
         {
           "name": "文档指针",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "文档指针。",
           "optional": false
         }
@@ -2257,7 +2263,7 @@
       "params": [
         {
           "name": "文档指针",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "文档指针。",
           "optional": false
         }
@@ -3066,7 +3072,7 @@
       "category": "代码编辑框",
       "ownerTypeName": "代码编辑框",
       "params": [],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "codestyleedit.UTF8PosToBytePos",

@@ -389,6 +389,11 @@
             }
           ]
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     },
     {
@@ -1036,7 +1041,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "PPT播放",
@@ -1188,7 +1198,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     }
   ]
 }

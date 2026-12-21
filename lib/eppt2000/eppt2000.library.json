@@ -1,6 +1,6 @@
 {
   "guid": "39A8BFA9AFF74dc9AC2C9ED581FB0510",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作MS PowerPoint 2000/XP/2003或以上版本,您的机器中必须装有PowerPoint2000或以上版本 ",
+  "description": "通过 IDispatch 使用本机 PowerPoint，需安装对应 Office 桌面应用。对象地址仅在绑定有效时可用。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "PPT程序",
       "englishName": "PPTApp",
       "description": "本对象用来创建并操作PowerPoint程序",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "yceppt2000::Office"
     },
     {
       "name": "PPT文稿",
       "englishName": "PPTPresentations",
       "description": "本对象用来操作PowerPoint常用对象：Presentations、Presentation、Slides、Slide、Shapes、Shape",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "yceppt2000::Office"
     },
     {
       "name": "PPT播放",
       "englishName": "PPTPlay",
       "description": "本对象用来操作PowerPoint播放相关对象：SlideShowSettings、SlideShowView、SlideShowWindow",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "yceppt2000::Office"
     },
     {
       "name": "PPT格式",

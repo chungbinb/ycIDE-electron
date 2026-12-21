@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "eppt2000",
-  "libraryDisplayName": "PowerPoint2000支持库（仅接口）",
+  "libraryDisplayName": "PowerPoint2000支持库",
   "libraryVersion": "2.0.28",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "eppt2000.Create",
@@ -38,7 +43,7 @@
       "category": "PPT程序",
       "ownerTypeName": "PPT程序",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.Quit",
@@ -120,7 +125,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetPresentation",
@@ -130,7 +135,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetSlides",
@@ -140,7 +145,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetSlide",
@@ -150,7 +155,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetShapes",
@@ -160,7 +165,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetShape",
@@ -170,7 +175,7 @@
       "category": "PPT文稿",
       "ownerTypeName": "PPT文稿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.Open",
@@ -851,7 +856,7 @@
       "category": "PPT播放",
       "ownerTypeName": "PPT播放",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetSlideShowView",
@@ -861,7 +866,7 @@
       "category": "PPT播放",
       "ownerTypeName": "PPT播放",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.GetSlideShowWindow",
@@ -871,7 +876,7 @@
       "category": "PPT播放",
       "ownerTypeName": "PPT播放",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eppt2000.Play",

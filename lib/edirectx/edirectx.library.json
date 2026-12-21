@@ -1,6 +1,6 @@
 {
   "guid": "81690053A86045bf9E362F5DE0BC4095",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对 DirectX 2D 的支持。",
+  "description": "Win32 位图页面、软件精灵和滚动绘制，输入使用 XInput，声音使用 DirectSound 和 MCI。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,37 +10,43 @@
       "name": "输入设备",
       "englishName": "CDXInput",
       "description": "管理各种输入设备，如鼠标，键盘，手柄等。",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "MIDI音乐",
       "englishName": "CDXMusic",
       "description": "本数据类型支持在游戏中打开和播放MIDI音乐。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "屏幕",
       "englishName": "CDXScreen",
       "description": "本数据类型提供控制视频显示器的所有方法",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "声音",
       "englishName": "CDXSound",
       "description": "本数据类型封装了DirectSound对象。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "WAVE声音",
       "englishName": "DirectSoundBuffer",
       "description": "本数据类型封装了DirectSoundBuffer对象，提供了在游戏中播放WAVE声音文件的支持。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "页面",
       "englishName": "CDXSurface",
       "description": "本数据类型提供对显示画面的编辑的支持",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycdx::Object"
     },
     {
       "name": "调色板单元",
@@ -72,7 +78,8 @@
           "description": "调色板单元颜色中透明值",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycdx::Color"
     },
     {
       "name": "矩形",
@@ -104,7 +111,8 @@
           "description": "矩形的底边Y坐标值",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycdx::Rect"
     },
     {
       "name": "键值常量",
@@ -1350,6 +1358,24 @@
           "value": "0x00000002"
         }
       ]
+    },
+    {
+      "name": "滚动页面",
+      "isWindowUnit": false,
+      "englishName": "DX2",
+      "nativeType": "ycdx::Object"
+    },
+    {
+      "name": "CD音乐",
+      "isWindowUnit": false,
+      "englishName": "DX203",
+      "nativeType": "ycdx::Object"
+    },
+    {
+      "name": "精灵",
+      "isWindowUnit": false,
+      "englishName": "DX247",
+      "nativeType": "ycdx::Object"
     }
   ]
 }

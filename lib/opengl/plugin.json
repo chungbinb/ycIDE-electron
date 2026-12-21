@@ -1,9 +1,9 @@
 {
   "id": "ycide.opengl",
-  "displayName": "OPenGL支持库（仅接口）",
+  "displayName": "OPenGL支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对OPenGL的支持。可以进行OPenGL的坐标变换、建模、测试运算、缓存、效果、纹理、显示列表、光栅、文字、特殊模型、载入三维模型文件、交互操作的操作。",
+  "description": "Win32 WGL、OpenGL 1.1 与 GLU。设备及绘图上下文使用长整数。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

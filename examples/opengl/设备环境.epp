@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=设备环境
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|设备环境.eyc|0

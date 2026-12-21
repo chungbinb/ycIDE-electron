@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "sqlitedb",
-  "libraryDisplayName": "Sqlite数据库支持库（仅接口）",
+  "libraryDisplayName": "Sqlite数据库支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "sqlitedb.QuanJuMingLingYi",
@@ -25,7 +30,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_1",
@@ -35,7 +41,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_2",
@@ -45,7 +52,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_3",
@@ -55,7 +63,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_4",
@@ -65,7 +74,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_5",
@@ -75,7 +85,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_6",
@@ -85,7 +96,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_7",
@@ -95,7 +107,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_8",
@@ -105,7 +118,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_9",
@@ -115,7 +129,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_10",
@@ -125,7 +140,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_11",
@@ -135,7 +151,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_12",
@@ -145,7 +162,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_13",
@@ -155,7 +173,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_14",
@@ -165,7 +184,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_15",
@@ -175,7 +195,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_16",
@@ -185,7 +206,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_17",
@@ -195,7 +217,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_18",
@@ -205,7 +228,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_19",
@@ -215,7 +239,8 @@
       "category": "数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Constructor",
@@ -226,7 +251,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.CopyConstructor",
@@ -237,7 +263,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Destructor",
@@ -248,7 +275,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_23",
@@ -259,7 +287,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_24",
@@ -270,7 +299,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_25",
@@ -281,7 +311,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_26",
@@ -292,7 +323,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_27",
@@ -303,7 +335,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_28",
@@ -314,7 +347,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.IsOpen",
@@ -402,7 +436,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_35",
@@ -413,7 +448,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.SetBusyTimeout",
@@ -478,7 +514,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_41",
@@ -489,7 +526,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_42",
@@ -500,7 +538,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_43",
@@ -511,7 +550,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.BeginTransaction",
@@ -580,7 +620,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_48",
@@ -591,7 +632,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_49",
@@ -602,7 +644,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.IsTableExist",
@@ -739,7 +782,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_56",
@@ -750,7 +794,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_57",
@@ -761,7 +806,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_58",
@@ -772,7 +818,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_59",
@@ -783,7 +830,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_60",
@@ -794,7 +842,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.CreateTable",
@@ -835,7 +884,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.DropTable",
@@ -880,7 +930,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_66",
@@ -891,7 +942,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_67",
@@ -902,7 +954,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_68",
@@ -913,7 +966,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_69",
@@ -924,7 +978,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_70",
@@ -935,7 +990,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_71",
@@ -946,7 +1002,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_72",
@@ -957,7 +1014,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_73",
@@ -968,7 +1026,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_74",
@@ -979,7 +1038,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_75",
@@ -990,7 +1050,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_76",
@@ -1001,7 +1062,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_77",
@@ -1012,7 +1074,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_78",
@@ -1023,7 +1086,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_79",
@@ -1034,7 +1098,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.ShrinkDB",
@@ -1055,7 +1120,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_82",
@@ -1066,7 +1132,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_83",
@@ -1077,7 +1144,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_84",
@@ -1088,7 +1156,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_85",
@@ -1099,7 +1168,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_86",
@@ -1110,7 +1180,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_87",
@@ -1121,7 +1192,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_88",
@@ -1132,7 +1204,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_89",
@@ -1143,7 +1216,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_90",
@@ -1154,7 +1228,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_91",
@@ -1165,7 +1240,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_92",
@@ -1176,7 +1252,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_93",
@@ -1187,7 +1264,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_94",
@@ -1198,7 +1276,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_95",
@@ -1209,7 +1288,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_96",
@@ -1220,7 +1300,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_97",
@@ -1231,7 +1312,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_98",
@@ -1242,7 +1324,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_99",
@@ -1253,7 +1336,8 @@
       "ownerTypeName": "Sqlite数据库",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Constructor_100",
@@ -1264,7 +1348,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.CopyConstructor_101",
@@ -1275,7 +1360,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Destructor_102",
@@ -1286,7 +1372,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_103",
@@ -1297,7 +1384,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.IsOpen_104",
@@ -1445,7 +1533,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_116",
@@ -1456,7 +1545,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_117",
@@ -1467,7 +1557,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_118",
@@ -1478,7 +1569,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_119",
@@ -1489,7 +1581,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Edit",
@@ -1577,7 +1670,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_128",
@@ -1588,7 +1682,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_129",
@@ -1599,7 +1694,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_130",
@@ -1610,7 +1706,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_131",
@@ -1621,7 +1718,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_132",
@@ -1632,7 +1730,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_133",
@@ -1643,7 +1742,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_134",
@@ -1654,7 +1754,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.GetFieldValue_135",
@@ -1952,7 +2053,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.GetTableName",
@@ -2031,7 +2133,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_155",
@@ -2042,7 +2145,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_156",
@@ -2053,7 +2157,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_157",
@@ -2064,7 +2169,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_158",
@@ -2075,7 +2181,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_159",
@@ -2086,7 +2193,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_160",
@@ -2097,7 +2205,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_161",
@@ -2108,7 +2217,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_162",
@@ -2119,7 +2229,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_163",
@@ -2130,7 +2241,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_164",
@@ -2141,7 +2253,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_165",
@@ -2152,7 +2265,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_166",
@@ -2163,7 +2277,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_167",
@@ -2174,7 +2289,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_168",
@@ -2185,7 +2301,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_169",
@@ -2196,7 +2313,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_170",
@@ -2207,7 +2325,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_171",
@@ -2218,7 +2337,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_172",
@@ -2229,7 +2349,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_173",
@@ -2240,7 +2361,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_174",
@@ -2251,7 +2373,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_175",
@@ -2262,7 +2385,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_176",
@@ -2273,7 +2397,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_177",
@@ -2284,7 +2409,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_178",
@@ -2295,7 +2421,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_179",
@@ -2306,7 +2433,8 @@
       "ownerTypeName": "Sqlite表",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Constructor_180",
@@ -2317,7 +2445,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.CopyConstructor_181",
@@ -2328,7 +2457,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Destructor_182",
@@ -2339,7 +2469,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_183",
@@ -2350,7 +2481,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.SetSQL",
@@ -2427,7 +2559,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.IsOpen_189",
@@ -2492,7 +2625,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_194",
@@ -2503,7 +2637,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_195",
@@ -2514,7 +2649,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_196",
@@ -2525,7 +2661,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_197",
@@ -2536,7 +2673,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Next_198",
@@ -2557,7 +2695,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.Bof_200",
@@ -2588,7 +2727,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_203",
@@ -2599,7 +2739,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_204",
@@ -2610,7 +2751,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_205",
@@ -2621,7 +2763,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_206",
@@ -2632,7 +2775,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_207",
@@ -2643,7 +2787,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.GetRecordCount_208",
@@ -2702,7 +2847,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_213",
@@ -2713,7 +2859,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_214",
@@ -2724,7 +2871,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.GetFieldTextValue_215",
@@ -2975,7 +3123,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_226",
@@ -2986,7 +3135,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_227",
@@ -2997,7 +3147,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_228",
@@ -3008,7 +3159,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "sqlitedb.command_229",
@@ -3019,7 +3171,8 @@
       "ownerTypeName": "Sqlite记录集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     }
   ]
 }

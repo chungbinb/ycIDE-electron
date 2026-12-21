@@ -6,12 +6,32 @@
       "nativeCall": "yceapi::keyLight({0|0})"
     },
     {
+      "command": "模拟按键",
+      "nativeCall": "yceapi::keys(yceapi::key({0}),yceapi::key({1|0}),yceapi::key({2|0}))"
+    },
+    {
+      "command": "模拟鼠标点击",
+      "nativeCall": "yceapi::mouse({0},{1},{2|0})"
+    },
+    {
+      "command": "取硬盘信息",
+      "nativeCall": "yceapi::disk({0},{1|0})"
+    },
+    {
       "command": "取驱动器数量",
       "nativeCall": "yceapi::driveCount({0|0})"
     },
     {
       "command": "取驱动器列表",
       "nativeCall": "yc_ary_from_text(yceapi::drives({0|0}))"
+    },
+    {
+      "command": "弹出光驱",
+      "nativeCall": "yceapi::tray(true)"
+    },
+    {
+      "command": "关闭光驱",
+      "nativeCall": "yceapi::tray(false)"
     },
     {
       "command": "取光驱盘符",
@@ -22,8 +42,36 @@
       "nativeCall": "yceapi::hasDisc()"
     },
     {
+      "command": "取系统进程列表",
+      "nativeCall": "yceapi::processes()"
+    },
+    {
+      "command": "终止进程",
+      "nativeCall": "yceapi::requestClose({0})"
+    },
+    {
+      "command": "取正在使用DLL列表",
+      "nativeCall": "yc_ary_from_text(yceapi::modules({0}))"
+    },
+    {
+      "command": "取没有响应程序列表",
+      "nativeCall": "yc_ary_from_text(yceapi::hung())"
+    },
+    {
+      "command": "取系统信息",
+      "nativeCall": "yceapi::systemInfo({0})"
+    },
+    {
+      "command": "取BIOS信息",
+      "nativeCall": "yceapi::bios({0})"
+    },
+    {
       "command": "取文件版本信息",
       "nativeCall": "yceapi::fileVersion({0}, {1})"
+    },
+    {
+      "command": "取CPU信息",
+      "nativeCall": "yceapi::cpu({0})"
     },
     {
       "command": "取CPU占用率",
@@ -54,6 +102,18 @@
       "nativeCall": "yceapi::monitor(false)"
     },
     {
+      "command": "添加右键菜单",
+      "nativeCall": "yceapi::menu({0|L\"*\"}, {1}, {2|L\"\"}, {3|L\"\"}, {4|L\"\"}, {5|false})"
+    },
+    {
+      "command": "删除右键菜单",
+      "nativeCall": "yceapi::menu({0},{1},nullptr,L\"\",L\"\",false)"
+    },
+    {
+      "command": "删除临时文件",
+      "nativeCall": "yceapi::cleanup({0|0})"
+    },
+    {
       "command": "取系统字体列表",
       "nativeCall": "yc_ary_from_text(yceapi::fonts())"
     },
@@ -74,12 +134,60 @@
       "nativeCall": "yceapi::image({0}).height"
     },
     {
+      "command": "提取资源文件图标",
+      "nativeCall": "yceapi::extract({0},{1|0},{2|L\"\"},{3|0})"
+    },
+    {
+      "command": "取IE版本号",
+      "nativeCall": "YC_TEXT(yceapi::ieVersion())"
+    },
+    {
+      "command": "创建程序组",
+      "nativeCall": "yceapi::group({0},{1|0},true)"
+    },
+    {
+      "command": "删除程序组",
+      "nativeCall": "yceapi::group({0},{1|0},false)"
+    },
+    {
+      "command": "创建程序项",
+      "nativeCall": "yceapi::link({0},{1},{2},{3|0})"
+    },
+    {
+      "command": "删除程序项",
+      "nativeCall": "yceapi::link({0},{1},nullptr,{2|0})"
+    },
+    {
       "command": "取快捷方式目标",
       "nativeCall": "YC_TEXT(yceapi::shortcut({0}, yceapi::out({1|nullptr}), yceapi::out({2|nullptr}), yceapi::out({3|nullptr}), yceapi::out({4|nullptr}), yceapi::out({5|nullptr}), yceapi::out({6|nullptr}), yceapi::out({7|nullptr})))"
     },
     {
+      "command": "取网卡信息列表",
+      "nativeCall": "yceapi::adapters()"
+    },
+    {
+      "command": "取本机网卡名",
+      "nativeCall": "YC_TEXT(yceapi::adapter({0|1},false))"
+    },
+    {
+      "command": "取本机网卡物理地址",
+      "nativeCall": "YC_TEXT(yceapi::adapter({0|1},true))"
+    },
+    {
+      "command": "取远程机器名",
+      "nativeCall": "YC_TEXT(yceapi::resolve({0},true))"
+    },
+    {
+      "command": "取IP地址",
+      "nativeCall": "YC_TEXT(yceapi::resolve({0},false))"
+    },
+    {
       "command": "撰写邮件",
       "nativeCall": "yceapi::open({0}, true)"
+    },
+    {
+      "command": "取网络类型列表",
+      "nativeCall": "yc_ary_from_text(yceapi::providers())"
     },
     {
       "command": "是否联网",
@@ -94,8 +202,48 @@
       "nativeCall": "yceapi::network()"
     },
     {
+      "command": "打开特殊系统窗口",
+      "nativeCall": "yceapi::panel({0},{1|L\"\"})"
+    },
+    {
       "command": "打开指定网址",
       "nativeCall": "yceapi::open({0|nullptr}, false)"
+    },
+    {
+      "command": "隐藏桌面图标",
+      "nativeCall": "yceapi::shellVisible(0,false)"
+    },
+    {
+      "command": "显示桌面图标",
+      "nativeCall": "yceapi::shellVisible(0,true)"
+    },
+    {
+      "command": "隐藏任务栏",
+      "nativeCall": "yceapi::shellVisible(1,false)"
+    },
+    {
+      "command": "显示任务栏",
+      "nativeCall": "yceapi::shellVisible(1,true)"
+    },
+    {
+      "command": "隐藏系统时钟",
+      "nativeCall": "yceapi::shellVisible(2,false)"
+    },
+    {
+      "command": "显示系统时钟",
+      "nativeCall": "yceapi::shellVisible(2,true)"
+    },
+    {
+      "command": "隐藏开始按钮",
+      "nativeCall": "yceapi::shellVisible(3,false)"
+    },
+    {
+      "command": "显示开始按钮",
+      "nativeCall": "yceapi::shellVisible(3,true)"
+    },
+    {
+      "command": "设置桌面墙纸",
+      "nativeCall": "yceapi::wallpaper({0},{1|0})"
     },
     {
       "command": "设置窗口透明度",
@@ -108,6 +256,10 @@
     {
       "command": "取当前显示模式",
       "nativeCall": "yceapi::mode()"
+    },
+    {
+      "command": "设置屏幕分辨率",
+      "nativeCall": "yceapi::resolution({0},{1},{2|0},{3|0})"
     },
     {
       "command": "屏幕单位转换",
@@ -126,6 +278,14 @@
       "nativeCall": "yceapi::release()"
     },
     {
+      "command": "截取屏幕区域",
+      "nativeCall": "yceapi::screenshot({0|yceapi::Rect()},{1|2},{2|L\"\"})"
+    },
+    {
+      "command": "取所有窗口列表",
+      "nativeCall": "yceapi::windows()"
+    },
+    {
       "command": "取窗口标题",
       "nativeCall": "YC_TEXT(yceapi::windowText({0},false))"
     },
@@ -136,6 +296,18 @@
     {
       "command": "取鼠标所在窗口句柄",
       "nativeCall": "yceapi::atCursor()"
+    },
+    {
+      "command": "映射网络驱动器",
+      "nativeCall": "yceapi::networkDrive({1},{0})"
+    },
+    {
+      "command": "发送局域网消息",
+      "nativeCall": "yceapi::message({0|L\"\"},{1})"
+    },
+    {
+      "command": "取消网络驱动器映射",
+      "nativeCall": "yceapi::networkDrive({0},nullptr)"
     },
     {
       "command": "格式化字符串",
@@ -176,6 +348,10 @@
     {
       "command": "取图片格式",
       "nativeCall": "YC_TEXT(yceapi::image({0}).format)"
+    },
+    {
+      "command": "取硬盘编号",
+      "nativeCall": "YC_TEXT(yceapi::diskId())"
     },
     {
       "command": "蜂鸣",

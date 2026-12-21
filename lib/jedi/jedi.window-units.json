@@ -194,7 +194,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "YcJediGesture",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "文件名编辑框",
@@ -867,7 +873,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "YcJediFile",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "目录编辑框",
@@ -1295,7 +1307,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "YcJediDir",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "每日一贴",
@@ -1553,6 +1571,11 @@
           "returnType": "",
           "args": []
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     },
     {
@@ -1766,7 +1789,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "COMBOBOX",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | CBS_DROPDOWN | WS_VSCROLL",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "带按钮编辑框",
@@ -2090,7 +2119,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "YcJediEdit",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

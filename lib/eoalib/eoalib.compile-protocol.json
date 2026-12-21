@@ -1,0 +1,1644 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "办公组件",
+      "member": "打开文件",
+      "memberEnglishName": "OpenFile",
+      "call": "ycoa::get({widget}).run(0,{(const wchar_t*)({0}),(const wchar_t*)({1|L\"\"}),(double)({2|-1}),(double)({3|-1})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "保存文件",
+      "memberEnglishName": "SaveFile",
+      "call": "ycoa::get({widget}).run(1,{(const wchar_t*)({0})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "新建文件",
+      "memberEnglishName": "NewFile",
+      "call": "ycoa::get({widget}).run(2,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "另存为",
+      "memberEnglishName": "SaveAs",
+      "call": "ycoa::get({widget}).run(3,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "另存为文本文件",
+      "memberEnglishName": "SaveAsText",
+      "call": "ycoa::get({widget}).run(4,{(const wchar_t*)({0})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "保存到FTP",
+      "memberEnglishName": "SaveToFtp",
+      "call": "ycoa::get({widget}).run(5,{(const wchar_t*)({0}),(const wchar_t*)({1|L\"\"}),(const wchar_t*)({2|L\"\"}),(const wchar_t*)({3})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "保存到临时文件",
+      "memberEnglishName": "SaveToTmpFile",
+      "call": "YC_TEXT(ycoa::get({widget}).run(6,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取文件内容",
+      "memberEnglishName": "GetFileBin",
+      "call": "ycoa::get({widget}).run(7,{}).bytes"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置文件内容",
+      "memberEnglishName": "SetFileBin",
+      "call": "YC_TEXT(ycoa::get({widget}).run(8,{{0}}).text)"
+    },
+    {
+      "unit": "办公组件",
+      "member": "保护文档",
+      "memberEnglishName": "ProtectDocument",
+      "call": "ycoa::get({widget}).run(9,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "设置密码",
+      "memberEnglishName": "SetFilePassword",
+      "call": "ycoa::get({widget}).run(10,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置修改状态",
+      "memberEnglishName": "SetModifiedFlag",
+      "call": "ycoa::get({widget}).run(11,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "是否已修改",
+      "memberEnglishName": "IsModified",
+      "call": "ycoa::get({widget}).run(12,{}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取文件路径",
+      "memberEnglishName": "GetPathName",
+      "call": "YC_TEXT(ycoa::get({widget}).run(13,{}).text)"
+    },
+    {
+      "unit": "办公组件",
+      "member": "查找",
+      "memberEnglishName": "Find",
+      "call": "ycoa::get({widget}).run(14,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "替换文本",
+      "memberEnglishName": "ReplaceTextW",
+      "call": "ycoa::get({widget}).run(15,{(const wchar_t*)({0}),(const wchar_t*)({1}),(double)({2})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "插入时间",
+      "memberEnglishName": "InsertDate",
+      "call": "ycoa::get({widget}).run(16,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "插入页码",
+      "memberEnglishName": "InsertPageNo",
+      "call": "ycoa::get({widget}).run(17,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "插入符号",
+      "memberEnglishName": "InsertSymbol",
+      "call": "ycoa::get({widget}).run(18,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "复制",
+      "memberEnglishName": "Copy",
+      "call": "ycoa::get({widget}).run(19,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "粘贴",
+      "memberEnglishName": "Paste",
+      "call": "ycoa::get({widget}).run(20,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "剪切",
+      "memberEnglishName": "Cut",
+      "call": "ycoa::get({widget}).run(21,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "撤消",
+      "memberEnglishName": "Undo",
+      "call": "ycoa::get({widget}).run(22,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "清除",
+      "memberEnglishName": "Clear",
+      "call": "ycoa::get({widget}).run(23,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "插入",
+      "memberEnglishName": "InsertObject",
+      "call": "{h}.run(24,{(double)({0})})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "是否为空",
+      "memberEnglishName": "IsEmpty",
+      "call": "{h}.run(25,{}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取页面接口",
+      "memberEnglishName": "GetIPage",
+      "call": "ycoa::get({widget}).share()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取大小",
+      "memberEnglishName": "GetSize",
+      "call": "{h}.run(27,{ycoa::output({0|nullptr}),ycoa::output({1|nullptr})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置大小",
+      "memberEnglishName": "SetSize",
+      "call": "{h}.run(28,{(double)({0|-1}),(double)({1|-1})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取边距",
+      "memberEnglishName": "GetMargin",
+      "call": "{h}.run(29,{}).margin"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置边距",
+      "memberEnglishName": "SetMargin",
+      "call": "{h}.run(30,{{0}})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取方向",
+      "memberEnglishName": "GetOrient",
+      "call": "{h}.run(31,{}).truth()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "显示边距标志",
+      "memberEnglishName": "ShowPageMargin",
+      "call": "{h}.run(33,{(double)({0|1})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "插入页眉",
+      "memberEnglishName": "InsertPageHeader",
+      "call": "{h}.run(34,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "插入页脚",
+      "memberEnglishName": "InsertPageFooter",
+      "call": "{h}.run(35,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取页眉",
+      "memberEnglishName": "GetPageHeader",
+      "call": "YC_TEXT({h}.run(36,{}).text)"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置页眉",
+      "memberEnglishName": "SetPageHeader",
+      "call": "{h}.run(37,{(const wchar_t*)({0|L\"\"}),(double)({1|0})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取页脚",
+      "memberEnglishName": "GetPageFooter",
+      "call": "YC_TEXT({h}.run(38,{}).text)"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置页脚",
+      "memberEnglishName": "SetPageFooter",
+      "call": "{h}.run(39,{(const wchar_t*)({0}),(double)({1|0})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "删除页眉",
+      "memberEnglishName": "DelPageHeader",
+      "call": "{h}.run(40,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "删除页脚",
+      "memberEnglishName": "DelPageFooter",
+      "call": "{h}.run(41,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "添加页",
+      "memberEnglishName": "AddPage",
+      "call": "{h}.run(42,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "删除尾空页",
+      "memberEnglishName": "DeleteEmptyPage",
+      "call": "{h}.run(43,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "可否删除当前页",
+      "memberEnglishName": "CanDelCurPage",
+      "call": "{h}.run(44,{}).truth()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "取页数",
+      "memberEnglishName": "GetPageCount",
+      "call": "{h}.run(45,{}).integer()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置当前页",
+      "memberEnglishName": "SetCurPage",
+      "call": "{h}.run(46,{(double)({0})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置光标位置",
+      "memberEnglishName": "SetPageCaretPos",
+      "call": "{h}.run(47,{(double)({0}),(double)({1}),(double)({2}),(double)({3})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置背景色",
+      "memberEnglishName": "SetPageBKColor",
+      "call": "{h}.run(48,{(double)({0})})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "置底图",
+      "memberEnglishName": "SetBKImg",
+      "call": "{h}.run(49,{(const wchar_t*)({0}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "输出页面图像",
+      "memberEnglishName": "ExportPageImage",
+      "call": "{h}.run(50,{(const wchar_t*)({0}),(double)({1}),(double)({2|100}),(double)({3|0})}).truth()"
+    },
+    {
+      "unit": "页面接口",
+      "member": "页面设置",
+      "memberEnglishName": "PageSetting",
+      "call": "{h}.run(51,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置文档保护类型",
+      "memberEnglishName": "ZhiWenDangBaoHuLeiXing",
+      "call": "ycoa::get({widget}).run(52,{(double)({0})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取工作表接口",
+      "memberEnglishName": "GetIWorkSheet",
+      "call": "ycoa::get({widget}).share()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "插入",
+      "memberEnglishName": "Insert",
+      "call": "{h}.run(54,{(double)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "新建",
+      "memberEnglishName": "New",
+      "call": "{h}.run(55,{(double)({0})})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "删除",
+      "memberEnglishName": "Delete",
+      "call": "{h}.run(56,{(const wchar_t*)({0})}).truth()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "重命名",
+      "memberEnglishName": "Rename",
+      "call": "{h}.run(57,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取当前",
+      "memberEnglishName": "GetCur",
+      "call": "YC_TEXT({h}.run(58,{}).text)"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "置当前",
+      "memberEnglishName": "SetCur",
+      "call": "{h}.run(59,{(const wchar_t*)({0})}).truth()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "重命名当前",
+      "memberEnglishName": "RenameCur",
+      "call": "{h}.run(60,{})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取文本",
+      "memberEnglishName": "GetCurWorkSheetText",
+      "call": "YC_TEXT({h}.run(61,{}).text)"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "清空当前",
+      "memberEnglishName": "EmptyCur",
+      "call": "{h}.run(62,{})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "删除当前",
+      "memberEnglishName": "DeleteCur",
+      "call": "{h}.run(63,{})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "复制",
+      "memberEnglishName": "Copy_64",
+      "call": "{h}.run(64,{})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "粘贴",
+      "memberEnglishName": "Paste_65",
+      "call": "{h}.run(65,{(double)({0})})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取个数",
+      "memberEnglishName": "GetCount",
+      "call": "{h}.run(67,{}).integer()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取索引",
+      "memberEnglishName": "GetIndex",
+      "call": "{h}.run(68,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取名称",
+      "memberEnglishName": "GetName",
+      "call": "YC_TEXT({h}.run(69,{(double)({0})}).text)"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取对象接口",
+      "memberEnglishName": "GetIPagey",
+      "call": "ycoa::get({widget}).share()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "重命名",
+      "memberEnglishName": "Rename_71",
+      "call": "{h}.run(71,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取当前类型",
+      "memberEnglishName": "GetCurType",
+      "call": "{h}.run(72,{}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取当前名称",
+      "memberEnglishName": "GetCurName",
+      "call": "YC_TEXT({h}.run(73,{}).text)"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取大小",
+      "memberEnglishName": "GetSize_74",
+      "call": "{h}.run(74,{(const wchar_t*)({0}),ycoa::output({1|nullptr}),ycoa::output({2|nullptr})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置大小",
+      "memberEnglishName": "SetSize_75",
+      "call": "{h}.run(75,{(const wchar_t*)({0}),(double)({1|-1}),(double)({2|-1})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取位置",
+      "memberEnglishName": "GetPos",
+      "call": "{h}.run(76,{(const wchar_t*)({0}),ycoa::output({1|nullptr}),ycoa::output({2|nullptr})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "显示别名",
+      "memberEnglishName": "ShowAlias",
+      "call": "{h}.run(78,{(double)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "别名是否显示",
+      "memberEnglishName": "IsShowAlias",
+      "call": "{h}.run(79,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否衬于文字下方",
+      "memberEnglishName": "CanBelowText",
+      "call": "{h}.run(80,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否顶对齐",
+      "memberEnglishName": "CanLayoutTop",
+      "call": "{h}.run(81,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否底对齐",
+      "memberEnglishName": "CanLayoutBottom",
+      "call": "{h}.run(82,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否左对齐",
+      "memberEnglishName": "CanLayoutLeft",
+      "call": "{h}.run(83,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否右对齐",
+      "memberEnglishName": "CanLayoutRight",
+      "call": "{h}.run(84,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否水平居中",
+      "memberEnglishName": "CanHorCenter",
+      "call": "{h}.run(85,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否垂直居中",
+      "memberEnglishName": "CanVerCenter",
+      "call": "{h}.run(86,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否置于顶层",
+      "memberEnglishName": "CanMoveToTopLayer",
+      "call": "{h}.run(87,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否置于底层",
+      "memberEnglishName": "CanMoveToBottomLayer",
+      "call": "{h}.run(88,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否上移一层",
+      "memberEnglishName": "CanMoveToPrevLayer",
+      "call": "{h}.run(89,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否下移一层",
+      "memberEnglishName": "CanMoveToNextLayer",
+      "call": "{h}.run(90,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否等宽",
+      "memberEnglishName": "CanSameWidth",
+      "call": "{h}.run(91,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否等高",
+      "memberEnglishName": "CanSameHeight",
+      "call": "{h}.run(92,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否等大小",
+      "memberEnglishName": "CanSameSize",
+      "call": "{h}.run(93,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否水平等距",
+      "memberEnglishName": "CanHorSameItv",
+      "call": "{h}.run(94,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否垂直等距",
+      "memberEnglishName": "CanVerSameItv",
+      "call": "{h}.run(95,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "衬于文字下方",
+      "memberEnglishName": "BelowText",
+      "call": "{h}.run(96,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "顶对齐",
+      "memberEnglishName": "LayoutTop",
+      "call": "{h}.run(97,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "底对齐",
+      "memberEnglishName": "LayoutBottom",
+      "call": "{h}.run(98,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "左对齐",
+      "memberEnglishName": "LayoutLeft",
+      "call": "{h}.run(99,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "右对齐",
+      "memberEnglishName": "LayoutRight",
+      "call": "{h}.run(100,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "水平居中",
+      "memberEnglishName": "HorCenter",
+      "call": "{h}.run(101,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "垂直居中",
+      "memberEnglishName": "VerCenter",
+      "call": "{h}.run(102,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置于顶层",
+      "memberEnglishName": "MoveToTopLayer",
+      "call": "{h}.run(103,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置于底层",
+      "memberEnglishName": "MoveToBottomLayer",
+      "call": "{h}.run(104,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "上移一层",
+      "memberEnglishName": "MoveToPrevLayer",
+      "call": "{h}.run(105,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "下移一层",
+      "memberEnglishName": "MoveToNextLayer",
+      "call": "{h}.run(106,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "等宽",
+      "memberEnglishName": "SameWidth",
+      "call": "{h}.run(107,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "等高",
+      "memberEnglishName": "SameHeight",
+      "call": "{h}.run(108,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "等大小",
+      "memberEnglishName": "SameSize",
+      "call": "{h}.run(109,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "水平等距",
+      "memberEnglishName": "HorSameItv",
+      "call": "{h}.run(110,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "垂直等距",
+      "memberEnglishName": "VerSameItv",
+      "call": "{h}.run(111,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "重复",
+      "memberEnglishName": "Redo",
+      "call": "ycoa::get({widget}).run(112,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否组合",
+      "memberEnglishName": "CanGroup",
+      "call": "{h}.run(113,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否取消组合",
+      "memberEnglishName": "CanCancelGroup",
+      "call": "{h}.run(114,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "可否锁定当前对象",
+      "memberEnglishName": "CanLockSelObj",
+      "call": "{h}.run(115,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "组合",
+      "memberEnglishName": "Group",
+      "call": "{h}.run(116,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取消组合",
+      "memberEnglishName": "CancelGroup",
+      "call": "{h}.run(117,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "锁定对象",
+      "memberEnglishName": "LockObj",
+      "call": "{h}.run(118,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "锁定当前对象",
+      "memberEnglishName": "LockCurObj",
+      "call": "{h}.run(119,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "全选",
+      "memberEnglishName": "SelectAll",
+      "call": "ycoa::get({widget}).run(120,{})"
+    },
+    {
+      "unit": "页面接口",
+      "member": "删除当前页",
+      "memberEnglishName": "DelCurPage",
+      "call": "{h}.run(121,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "选定对象",
+      "memberEnglishName": "SelectObj",
+      "call": "{h}.run(122,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "属性设置",
+      "memberEnglishName": "OpenObjProDlg",
+      "call": "{h}.run(123,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "替换",
+      "memberEnglishName": "Replace",
+      "call": "ycoa::get({widget}).run(124,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取消选中",
+      "memberEnglishName": "ClearSel",
+      "call": "{h}.run(125,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "绝对锁定当前对象",
+      "memberEnglishName": "AbsLockSelObj",
+      "call": "{h}.run(126,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取水印颜色",
+      "memberEnglishName": "GetWatermarkColor",
+      "call": "{h}.run(127,{}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置水印颜色",
+      "memberEnglishName": "SetWatermarkColor",
+      "call": "{h}.run(128,{(double)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取水印字体",
+      "memberEnglishName": "GetWatermarkFont",
+      "call": "{h}.run(129,{}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置水印字体",
+      "memberEnglishName": "SetWatermarkFont",
+      "call": "{h}.run(130,{(double)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取水印输出方向",
+      "memberEnglishName": "GetWatermarkOrient",
+      "call": "{h}.run(131,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置水印输出方向",
+      "memberEnglishName": "SetWatermarkOrient",
+      "call": "{h}.run(132,{(double)({0})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取水印文本",
+      "memberEnglishName": "GetWatermarkText",
+      "call": "YC_TEXT({h}.run(133,{}).text)"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置水印文本",
+      "memberEnglishName": "SetWatermarkText",
+      "call": "{h}.run(134,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取所在页",
+      "memberEnglishName": "GetBelongPage",
+      "call": "{h}.run(135,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取文本框文本",
+      "memberEnglishName": "GetTextBoxText",
+      "call": "YC_TEXT({h}.run(136,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置文本框文本",
+      "memberEnglishName": "SetTextBoxText",
+      "call": "{h}.run(137,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取表格接口",
+      "memberEnglishName": "GetIPagey_138",
+      "call": "ycoa::get({widget}).share()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "是否为表格",
+      "memberEnglishName": "IsTable",
+      "call": "{h}.run(139,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取行数",
+      "memberEnglishName": "GetRowCount",
+      "call": "{h}.run(140,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取列数",
+      "memberEnglishName": "GetColCount",
+      "call": "{h}.run(141,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取外观格式",
+      "memberEnglishName": "GetOutlookStyle",
+      "call": "{h}.run(142,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置外观格式",
+      "memberEnglishName": "SetOutlookStyle",
+      "call": "{h}.run(143,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取所在表格",
+      "memberEnglishName": "GetBelongTable",
+      "call": "YC_TEXT({h}.run(144,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "删除当前行",
+      "memberEnglishName": "DelCurRow",
+      "call": "{h}.run(145,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "删除当前列",
+      "memberEnglishName": "DelCurCol",
+      "call": "{h}.run(146,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "画表格线",
+      "memberEnglishName": "DrawTableLine",
+      "call": "{h}.run(147,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "擦除表格线",
+      "memberEnglishName": "EraseTableLine",
+      "call": "{h}.run(148,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "横向分割",
+      "memberEnglishName": "HorDivide",
+      "call": "{h}.run(149,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "纵向分割",
+      "memberEnglishName": "VerDivide",
+      "call": "{h}.run(150,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "横向合并",
+      "memberEnglishName": "HorMerge",
+      "call": "{h}.run(151,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "纵向合并",
+      "memberEnglishName": "VerMerge",
+      "call": "{h}.run(152,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "插入行",
+      "memberEnglishName": "InsertRow",
+      "call": "{h}.run(153,{(double)({0|-1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "插入列",
+      "memberEnglishName": "InsertCol",
+      "call": "{h}.run(154,{(double)({0|-1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "各行等高",
+      "memberEnglishName": "SameAllRowHeight",
+      "call": "{h}.run(155,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "各列等宽",
+      "memberEnglishName": "SameAllColWidth",
+      "call": "{h}.run(156,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "排序",
+      "memberEnglishName": "Sort",
+      "call": "{h}.run(157,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "拆分单元格",
+      "memberEnglishName": "SplitCell",
+      "call": "{h}.run(158,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "合并单元格",
+      "memberEnglishName": "UniteCell",
+      "call": "{h}.run(159,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否删除当前行",
+      "memberEnglishName": "CanDelCurRow",
+      "call": "{h}.run(160,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否删除当前列",
+      "memberEnglishName": "CanDelCurCol",
+      "call": "{h}.run(161,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否横向分割",
+      "memberEnglishName": "CanHorDiv",
+      "call": "{h}.run(162,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否纵向分割",
+      "memberEnglishName": "CanVerDiv",
+      "call": "{h}.run(163,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否向前插入行",
+      "memberEnglishName": "CanInsRowBefore",
+      "call": "{h}.run(164,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否向后插入行",
+      "memberEnglishName": "CanInsRowAfter",
+      "call": "{h}.run(165,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否向前插入列",
+      "memberEnglishName": "CanInsColBefore",
+      "call": "{h}.run(166,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否向后插入列",
+      "memberEnglishName": "CanInsColAfter",
+      "call": "{h}.run(167,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否横向合并",
+      "memberEnglishName": "CanHorMerge",
+      "call": "{h}.run(168,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否纵向合并",
+      "memberEnglishName": "CanVerMerge",
+      "call": "{h}.run(169,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否拆分单元格",
+      "memberEnglishName": "CanSplitCell",
+      "call": "{h}.run(170,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否合并单元格",
+      "memberEnglishName": "CanUniteCell",
+      "call": "{h}.run(171,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否各行等高",
+      "memberEnglishName": "CanAllRowSame",
+      "call": "{h}.run(172,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否各列等宽",
+      "memberEnglishName": "CanAllColSame",
+      "call": "{h}.run(173,{}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "外观格式设置",
+      "memberEnglishName": "OutlookStyle",
+      "call": "{h}.run(174,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "添加候选别名",
+      "memberEnglishName": "AddCandAlias",
+      "call": "{h}.run(175,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "删除所有别名",
+      "memberEnglishName": "DelAllCellAlias",
+      "call": "{h}.run(176,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取所在行",
+      "memberEnglishName": "GetBelongRow",
+      "call": "{h}.run(177,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取所在列",
+      "memberEnglishName": "GetBelongCol",
+      "call": "{h}.run(178,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格背景色",
+      "memberEnglishName": "GetCellBkColor",
+      "call": "{h}.run(179,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格数值",
+      "memberEnglishName": "GetCellValue",
+      "call": "{h}.run(180,{(const wchar_t*)({0})}).number"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格文本",
+      "memberEnglishName": "GetCellText",
+      "call": "YC_TEXT({h}.run(181,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格批注",
+      "memberEnglishName": "GetCellNote",
+      "call": "YC_TEXT({h}.run(182,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格纵向对齐方式",
+      "memberEnglishName": "GetCellVerAlign",
+      "call": "{h}.run(183,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取已选择单元格数",
+      "memberEnglishName": "GetSelCellCount",
+      "call": "{h}.run(184,{}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取候选菜单文本",
+      "memberEnglishName": "GetDropMenuText",
+      "call": "YC_TEXT({h}.run(185,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格别名",
+      "memberEnglishName": "GetCellAlias",
+      "call": "YC_TEXT({h}.run(186,{(const wchar_t*)({0}),(double)({1}),(double)({2})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "插入批注",
+      "memberEnglishName": "InsertNote",
+      "call": "{h}.run(187,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置当前单元格线形",
+      "memberEnglishName": "SetCurCellLine",
+      "call": "{h}.run(188,{(double)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格字体",
+      "memberEnglishName": "SetCellFont",
+      "call": "{h}.run(189,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格背景色",
+      "memberEnglishName": "SetCellBkColor",
+      "call": "{h}.run(190,{(const wchar_t*)({0}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格数值",
+      "memberEnglishName": "SetCellValue",
+      "call": "{h}.run(191,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格文本",
+      "memberEnglishName": "SetCellText",
+      "call": "{h}.run(192,{(const wchar_t*)({0}),(const wchar_t*)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格批注",
+      "memberEnglishName": "SetCellNote",
+      "call": "{h}.run(193,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格文本颜色",
+      "memberEnglishName": "SetCellTextColor",
+      "call": "{h}.run(194,{(const wchar_t*)({0}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格图片",
+      "memberEnglishName": "SetCellPic",
+      "call": "{h}.run(195,{(const wchar_t*)({0}),(const wchar_t*)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格纵向对齐方式",
+      "memberEnglishName": "SetCellVerAlign",
+      "call": "{h}.run(196,{(const wchar_t*)({0|L\"\"}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置当前单元格横向对齐方式",
+      "memberEnglishName": "SetCurCellHorAlign",
+      "call": "{h}.run(197,{(double)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置候选菜单文本",
+      "memberEnglishName": "SetCandMenuText",
+      "call": "{h}.run(198,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "锁定当前单元格",
+      "memberEnglishName": "LockCurCell",
+      "call": "{h}.run(199,{(double)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取单元格类型",
+      "memberEnglishName": "GetCellType",
+      "call": "{h}.run(200,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格类型",
+      "memberEnglishName": "SetCellType",
+      "call": "{h}.run(201,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置行高",
+      "memberEnglishName": "SetRowHeight",
+      "call": "{h}.run(202,{(const wchar_t*)({0}),(double)({1}),(double)({2})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置列宽",
+      "memberEnglishName": "SetColWidth",
+      "call": "{h}.run(203,{(const wchar_t*)({0}),(double)({1}),(double)({2})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取选择区字体",
+      "memberEnglishName": "GetSelFont",
+      "call": "ycoa::get({widget}).run(204,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置选择区字体",
+      "memberEnglishName": "SetSelFont",
+      "call": "ycoa::get({widget}).run(205,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取选择区文本颜色",
+      "memberEnglishName": "GetSelTextColor",
+      "call": "ycoa::get({widget}).run(207,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置选择区文本颜色",
+      "memberEnglishName": "SetSelTextColor",
+      "call": "ycoa::get({widget}).run(208,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取选择区文本底纹",
+      "memberEnglishName": "GetSelTextShading",
+      "call": "ycoa::get({widget}).run(209,{}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置选择区文本底纹",
+      "memberEnglishName": "SetSelTextShading",
+      "call": "ycoa::get({widget}).run(210,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "增大字体",
+      "memberEnglishName": "EnlargeFont",
+      "call": "ycoa::get({widget}).run(213,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "减小字体",
+      "memberEnglishName": "ReduceFont",
+      "call": "ycoa::get({widget}).run(214,{})"
+    },
+    {
+      "unit": "工作表接口",
+      "member": "取字符数",
+      "memberEnglishName": "GetCharCount",
+      "call": "{h}.run(215,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "插入文本",
+      "memberEnglishName": "InsertText",
+      "call": "ycoa::get({widget}).run(216,{(const wchar_t*)({0|L\"\"}),(double)({1}),(const wchar_t*)({2})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取段落对齐",
+      "memberEnglishName": "GetCurParaAlign",
+      "call": "ycoa::get({widget}).run(217,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置段落对齐",
+      "memberEnglishName": "SetCurParaAlign",
+      "call": "ycoa::get({widget}).run(218,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "是否首行缩进",
+      "memberEnglishName": "CurParaHasIndent",
+      "call": "ycoa::get({widget}).run(219,{}).truth()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置首行缩进",
+      "memberEnglishName": "SetCurParaIndent",
+      "call": "ycoa::get({widget}).run(220,{(double)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取文字类型",
+      "memberEnglishName": "GetSelTextType",
+      "call": "ycoa::get({widget}).run(221,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置文字类型",
+      "memberEnglishName": "SetSelTextType",
+      "call": "ycoa::get({widget}).run(222,{(double)({0})}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取当前用户",
+      "memberEnglishName": "GetCurUser",
+      "call": "YC_TEXT(ycoa::get({widget}).run(226,{}).text)"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置当前用户",
+      "memberEnglishName": "SetCurUser",
+      "call": "ycoa::get({widget}).run(227,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "禁止刷新",
+      "memberEnglishName": "DisableInvalidate",
+      "call": "ycoa::get({widget}).run(228,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "恢复刷新",
+      "memberEnglishName": "EnableInvalidate",
+      "call": "ycoa::get({widget}).run(229,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "导入数据",
+      "memberEnglishName": "ImportData",
+      "call": "ycoa::get({widget}).run(230,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "文本菜单",
+      "memberEnglishName": "TextMenu",
+      "call": "ycoa::get({widget}).run(231,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取可用字体",
+      "memberEnglishName": "GetSysFonts",
+      "call": "yc_ary_from_text(ycoa::fonts())"
+    },
+    {
+      "unit": "办公组件",
+      "member": "段落设置",
+      "memberEnglishName": "ParaSetting",
+      "call": "ycoa::get({widget}).run(234,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "输入公式",
+      "memberEnglishName": "InputFormula",
+      "call": "{h}.run(235,{})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "添加菜单项",
+      "memberEnglishName": "AddMenuItem",
+      "call": "{h}.run(236,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "删除菜单项",
+      "memberEnglishName": "DelMenuItem",
+      "call": "{h}.run(237,{(const wchar_t*)({0}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取菜单项目数",
+      "memberEnglishName": "GetMenuItemCount",
+      "call": "{h}.run(238,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "取表格单元格文本",
+      "memberEnglishName": "GetTableCellText",
+      "call": "YC_TEXT({h}.run(239,{(const wchar_t*)({0}),(double)({1}),(double)({2})}).text)"
+    },
+    {
+      "unit": "表格接口",
+      "member": "锁定单元格",
+      "memberEnglishName": "LockCell",
+      "call": "{h}.run(240,{(const wchar_t*)({0}),(double)({1})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置光标位置",
+      "memberEnglishName": "SetCaretPos",
+      "call": "{h}.run(241,{(const wchar_t*)({0}),(double)({1}),(double)({2})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取显示比例",
+      "memberEnglishName": "GetDispScale",
+      "call": "ycoa::get({widget}).run(242,{}).integer()"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置显示比例",
+      "memberEnglishName": "SeDispScale",
+      "call": "ycoa::get({widget}).run(243,{(double)({0})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取方形印章文本",
+      "memberEnglishName": "GetRectSealText",
+      "call": "YC_TEXT({h}.run(244,{(const wchar_t*)({0})}).text)"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置方形印章文本",
+      "memberEnglishName": "SetRectSealText",
+      "call": "{h}.run(245,{(const wchar_t*)({0}),(const wchar_t*)({1})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取圆形印章编号",
+      "memberEnglishName": "SetSealID",
+      "call": "{h}.run(246,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取方形印章编号",
+      "memberEnglishName": "SetRectSealID",
+      "call": "{h}.run(247,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取圆形印章密码",
+      "memberEnglishName": "SetSealPWD",
+      "call": "{h}.run(248,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "取方形印章防伪标识",
+      "memberEnglishName": "SetRectSealPWD",
+      "call": "{h}.run(249,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "画圆线",
+      "memberEnglishName": "DrewCircleLine",
+      "call": "{h}.run(250,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4}),(double)({5})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "画椭圆",
+      "memberEnglishName": "Ellipse",
+      "call": "{h}.run(251,{(double)({0}),(double)({1}),(double)({2}),(double)({3})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "画圆角矩形",
+      "memberEnglishName": "RoundRect",
+      "call": "{h}.run(252,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4}),(double)({5})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "画直线",
+      "memberEnglishName": "Line",
+      "call": "{h}.run(253,{(double)({0}),(double)({1}),(double)({2}),(double)({3})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "插入图片",
+      "memberEnglishName": "InsertImage",
+      "call": "{h}.run(254,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(const wchar_t*)({4})})"
+    },
+    {
+      "unit": "对象接口",
+      "member": "插入图表",
+      "memberEnglishName": "InsertChart",
+      "call": "{h}.run(255,{(double)({0}),(double)({1}),(const wchar_t*)({2}),(const wchar_t*)({3}),(double)({4}),(const wchar_t*)({5}),(double)({6}),(const wchar_t*)({7})}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "置图表类型",
+      "memberEnglishName": "SetChartType",
+      "call": "{h}.run(256,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "填充",
+      "memberEnglishName": "Fill",
+      "call": "{h}.run(257,{(double)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "填充表格",
+      "memberEnglishName": "FillTable",
+      "call": "{h}.run(258,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "取修订接口",
+      "memberEnglishName": "GetIEmend",
+      "call": "ycoa::get({widget}).share()"
+    },
+    {
+      "unit": "修订接口",
+      "member": "取修订状态",
+      "memberEnglishName": "GetState",
+      "call": "{h}.run(260,{}).truth()"
+    },
+    {
+      "unit": "修订接口",
+      "member": "置修订状态",
+      "memberEnglishName": "SetState",
+      "call": "{h}.run(261,{(double)({0})})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "取插入修订色",
+      "memberEnglishName": "GetInsertionColor",
+      "call": "{h}.run(262,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "修订接口",
+      "member": "置插入修订色",
+      "memberEnglishName": "SetInsColor",
+      "call": "{h}.run(263,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "取删除修订色",
+      "memberEnglishName": "GetDeletionColor",
+      "call": "{h}.run(264,{(const wchar_t*)({0})}).integer()"
+    },
+    {
+      "unit": "修订接口",
+      "member": "置删除修订色",
+      "memberEnglishName": "SetDelColor",
+      "call": "{h}.run(265,{(const wchar_t*)({0}),(double)({1})})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "向后查找",
+      "memberEnglishName": "FindNext",
+      "call": "{h}.run(266,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "向前查找",
+      "memberEnglishName": "FindPrev",
+      "call": "{h}.run(267,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "接受",
+      "memberEnglishName": "Accept",
+      "call": "{h}.run(268,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "接受所有",
+      "memberEnglishName": "AcceptAll",
+      "call": "{h}.run(269,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "拒绝",
+      "memberEnglishName": "Refuse",
+      "call": "{h}.run(270,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "拒绝所有",
+      "memberEnglishName": "RefuseAll",
+      "call": "{h}.run(271,{})"
+    },
+    {
+      "unit": "修订接口",
+      "member": "显示对话框",
+      "memberEnglishName": "ShowDialog",
+      "call": "{h}.run(272,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "打印",
+      "memberEnglishName": "Print",
+      "call": "ycoa::get({widget}).run(273,{(double)({0|-1})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "打印预览",
+      "memberEnglishName": "PrintPreview",
+      "call": "ycoa::get({widget}).run(274,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "打印设置",
+      "memberEnglishName": "PrintSetup",
+      "call": "ycoa::get({widget}).run(275,{})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "字体设置",
+      "memberEnglishName": "FontSetting",
+      "call": "ycoa::get({widget}).run(277,{})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "可否填充",
+      "memberEnglishName": "CanFill",
+      "call": "{h}.run(278,{}).truth()"
+    },
+    {
+      "unit": "对象接口",
+      "member": "画矩形",
+      "memberEnglishName": "Rectangle",
+      "call": "{h}.run(280,{(double)({0}),(double)({1}),(double)({2}),(double)({3})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置字体预览文本",
+      "memberEnglishName": "SetFontPreview",
+      "call": "ycoa::get({widget}).run(281,{(const wchar_t*)({0|L\"\"})})"
+    },
+    {
+      "unit": "办公组件",
+      "member": "置程序名称",
+      "memberEnglishName": "SetAppName",
+      "call": "ycoa::get({widget}).run(282,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置单元格别名",
+      "memberEnglishName": "SetCellAlias",
+      "call": "{h}.run(283,{(const wchar_t*)({0}),(double)({1}),(double)({2}),(const wchar_t*)({3})}).truth()"
+    },
+    {
+      "unit": "表格接口",
+      "member": "置表格单元格文本",
+      "memberEnglishName": "SetTableCellText",
+      "call": "{h}.run(284,{(const wchar_t*)({0}),(double)({1}),(double)({2}),(const wchar_t*)({3})})"
+    }
+  ]
+}

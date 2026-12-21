@@ -1,5 +1,13 @@
 #include "../include/yc_eapi.hpp"
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
+#include <iphlpapi.h>
+#include <tlhelp32.h>
+#include <lm.h>
+#include <winioctl.h>
+#include <filesystem>
+#include <fstream>
 #include <windowsx.h>
 #include <gdiplus.h>
 #include <commdlg.h>
@@ -448,3 +456,5 @@ wstring formatList(const wchar_t* pattern,const vector<Argument>& args) {
     return out;
 }
 }
+
+#include "system.inc"

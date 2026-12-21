@@ -1,0 +1,336 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "Java虚拟机",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "{h}.create({0|L\"\"},{1|L\"\"})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取版本",
+      "memberEnglishName": "GetVersionText",
+      "call": "YC_TEXT({h}.version())"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "加载类",
+      "memberEnglishName": "FindClass",
+      "call": "{h}.find({0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "字节集加载类",
+      "memberEnglishName": "DefineClass",
+      "call": "{h}.define({0},{1|0},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取父类",
+      "memberEnglishName": "GetSuperclass",
+      "call": "{h}.ref(10,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "分配对象",
+      "memberEnglishName": "AllocObject",
+      "call": "{h}.ref(27,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "创建对象",
+      "memberEnglishName": "NewObject",
+      "call": "{h}.construct({0},{1},{2|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取对象类",
+      "memberEnglishName": "GetObjectClass",
+      "call": "{h}.ref(31,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "是否为类实例",
+      "memberEnglishName": "IsInstanceOf",
+      "call": "{h}.test(32,{0},{1})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "是否相同",
+      "memberEnglishName": "IsSameObject",
+      "call": "{h}.test(24,{0},{1})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "可否强制转换",
+      "memberEnglishName": "IsAssignableFrom",
+      "call": "{h}.test(11,{0},{1})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "创建全局引用",
+      "memberEnglishName": "NewGlobalRef",
+      "call": "{h}.ref(21,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "销毁全局引用",
+      "memberEnglishName": "DeleteGlobalRef",
+      "call": "{h}.drop(22,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "销毁局部引用",
+      "memberEnglishName": "DeleteLocalRef",
+      "call": "{h}.drop(23,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取成员标志符",
+      "memberEnglishName": "GetFieldID",
+      "call": "{h}.id(94,{0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取成员",
+      "memberEnglishName": "GetField",
+      "call": "{h}.read({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置成员",
+      "memberEnglishName": "SetField",
+      "call": "{h}.write({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取对象成员",
+      "memberEnglishName": "GetObjectField",
+      "call": "{h}.read({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置对象成员",
+      "memberEnglishName": "SetObjectField",
+      "call": "{h}.write({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取静态成员标志符",
+      "memberEnglishName": "GetStaticFieldID",
+      "call": "{h}.id(144,{0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取静态成员",
+      "memberEnglishName": "GetStaticField",
+      "call": "{h}.read({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置静态成员",
+      "memberEnglishName": "SetStaticField",
+      "call": "{h}.write({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取静态对象成员",
+      "memberEnglishName": "GetStaticObjectField",
+      "call": "{h}.read({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置静态对象成员",
+      "memberEnglishName": "SetStaticObjectField",
+      "call": "{h}.write({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取方法标志符",
+      "memberEnglishName": "GetMethodID",
+      "call": "{h}.id(33,{0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "方法",
+      "memberEnglishName": "CallMethod",
+      "call": "{h}.invoke({0},0,{1},{2},{3|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "对象方法",
+      "memberEnglishName": "CallObjectMethod",
+      "call": "{h}.invoke({0},0,{1},{2},{3|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "空方法",
+      "memberEnglishName": "CallVoidMethod",
+      "call": "{h}.invoke({0},0,{1},nullptr,{2|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "非虚拟方法",
+      "memberEnglishName": "CallNonvirtualMethod",
+      "call": "{h}.invoke({0},{1},{2},{3},{4|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "非虚拟对象方法",
+      "memberEnglishName": "CallNonvirtualObjectMethod",
+      "call": "{h}.invoke({0},{1},{2},{3},{4|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "非虚拟空方法",
+      "memberEnglishName": "CallNonvirtualVoidMethod",
+      "call": "{h}.invoke({0},{1},{2},nullptr,{3|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取静态方法标志符",
+      "memberEnglishName": "GetStaticMethodID",
+      "call": "{h}.id(113,{0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "静态方法",
+      "memberEnglishName": "CallStaticMethod",
+      "call": "{h}.invoke({0},0,{1},{2},{3|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "静态对象方法",
+      "memberEnglishName": "CallStaticObjectMethod",
+      "call": "{h}.invoke({0},0,{1},{2},{3|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "静态空方法",
+      "memberEnglishName": "CallStaticVoidMethod",
+      "call": "{h}.invoke({0},0,{1},nullptr,{2|ycjava::Args()})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "创建字符串",
+      "memberEnglishName": "NewString",
+      "call": "{h}.string({0|L\"\"})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取字符串长度",
+      "memberEnglishName": "GetStringLength",
+      "call": "{h}.length({0},164)"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取字符串文本",
+      "memberEnglishName": "GetStringChars",
+      "call": "YC_TEXT({h}.text({0},ycjava::Status({1|nullptr})))"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取数组长度",
+      "memberEnglishName": "GetArrayLength",
+      "call": "{h}.length({0},171)"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "创建数组",
+      "memberEnglishName": "NewArray",
+      "call": "{h}.array({0},{1})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取数组成员",
+      "memberEnglishName": "GetArrayElement",
+      "call": "{h}.element({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置数组成员",
+      "memberEnglishName": "SetArrayElement",
+      "call": "{h}.store({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "创建对象数组",
+      "memberEnglishName": "NewObjectArray",
+      "call": "{h}.objects({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取对象数组成员",
+      "memberEnglishName": "GetObjectArrayElement",
+      "call": "{h}.at({0},{1})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "置对象数组成员",
+      "memberEnglishName": "SetObjectArrayElement",
+      "call": "{h}.assign({0},{1},{2})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "抛出异常",
+      "memberEnglishName": "Throw",
+      "call": "{h}.action(13,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "抛出新异常",
+      "memberEnglishName": "ThrowNew",
+      "call": "{h}.raise({0|0},{1|L\"\"})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "是否有异常",
+      "memberEnglishName": "IsExceptionOccurred",
+      "call": "{h}.pending()"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取异常对象",
+      "memberEnglishName": "ExceptionOccurred",
+      "call": "{h}.exception()"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "输出异常",
+      "memberEnglishName": "ExceptionDescribe",
+      "call": "{h}.clear(true)"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "取异常文本",
+      "memberEnglishName": "GetExceptionMsg",
+      "call": "YC_TEXT({h}.message())"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "清除异常",
+      "memberEnglishName": "ExceptionClear",
+      "call": "{h}.clear(false)"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "致命错误",
+      "memberEnglishName": "FatalError",
+      "call": "{h}.fatal({0|L\"\"})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "进入监视",
+      "memberEnglishName": "MonitorEnter",
+      "call": "{h}.action(217,{0})"
+    },
+    {
+      "unit": "Java本地接口",
+      "member": "退出监视",
+      "memberEnglishName": "MonitorExit",
+      "call": "{h}.action(218,{0})"
+    }
+  ]
+}

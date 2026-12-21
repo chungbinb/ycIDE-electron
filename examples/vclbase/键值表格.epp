@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=键值表格
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|键值表格.eyc|0

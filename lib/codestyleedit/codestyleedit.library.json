@@ -1,6 +1,6 @@
 {
   "guid": "{E5E6A8E356A843bd94609DDD678BD6D8}",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供了一个可以对代码进行风格处理的编辑框",
+  "description": "Scintilla 4.4.6 代码编辑框，使用 UTF-8 字节位置，文档指针及窗口句柄使用长整数型。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "代码编辑框",
       "englishName": "CodeStyleEdit",
       "description": "",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycsci::Editor"
     },
     {
       "name": "代码编辑框常量",

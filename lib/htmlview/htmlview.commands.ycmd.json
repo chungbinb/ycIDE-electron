@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "htmlview",
-  "libraryDisplayName": "超文本浏览框支持库（仅接口）",
+  "libraryDisplayName": "超文本浏览框支持库",
   "libraryVersion": "2.2.1",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "htmlview.Execute",
@@ -95,7 +100,8 @@
       "ownerTypeName": "超文本浏览框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "htmlview.command_6",
@@ -106,7 +112,8 @@
       "ownerTypeName": "超文本浏览框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "htmlview.command_7",
@@ -117,7 +124,8 @@
       "ownerTypeName": "超文本浏览框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "htmlview.HttpPost",
@@ -157,7 +165,8 @@
       "ownerTypeName": "超文本浏览框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "htmlview.command_10",
@@ -168,27 +177,28 @@
       "ownerTypeName": "超文本浏览框",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "htmlview.GetBrowser",
       "commandIndex": 11,
       "displayName": "取浏览器对象",
-      "summary": "返回IWebBrowser2对象",
+      "summary": "返回IWebBrowser2对象 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "超文本浏览框",
       "ownerTypeName": "超文本浏览框",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "htmlview.GetDocument",
       "commandIndex": 12,
       "displayName": "取文档对象",
-      "summary": "返回IHTMLDocument2对象",
+      "summary": "返回IHTMLDocument2对象 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "超文本浏览框",
       "ownerTypeName": "超文本浏览框",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     }
   ]
 }

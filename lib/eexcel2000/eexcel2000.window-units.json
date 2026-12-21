@@ -362,6 +362,11 @@
             }
           ]
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     },
     {
@@ -712,7 +717,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "Excel图表",
@@ -909,7 +919,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     }
   ]
 }

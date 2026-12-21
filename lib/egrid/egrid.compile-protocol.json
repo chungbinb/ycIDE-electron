@@ -1,0 +1,476 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "高级表格",
+      "member": "置光标",
+      "memberEnglishName": "SetCaret",
+      "call": "ycgrid::get({widget}).cursor({0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "选择区域",
+      "memberEnglishName": "Select",
+      "call": "ycgrid::get({widget}).select({0},{1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "全部选择",
+      "memberEnglishName": "SelectAll",
+      "call": "ycgrid::get({widget}).all()"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取光标行号",
+      "memberEnglishName": "CaretRow",
+      "call": "ycgrid::get({widget}).row"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取光标列号",
+      "memberEnglishName": "CaretCol",
+      "call": "ycgrid::get({widget}).col"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取选择起始行",
+      "memberEnglishName": "SelMinRow",
+      "call": "ycgrid::get({widget}).top"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取选择起始列",
+      "memberEnglishName": "SelMinCol",
+      "call": "ycgrid::get({widget}).left"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取选择终止行",
+      "memberEnglishName": "SelMaxRow",
+      "call": "ycgrid::get({widget}).bottom"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取选择终止列",
+      "memberEnglishName": "SelMaxCol",
+      "call": "ycgrid::get({widget}).right"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置数据",
+      "memberEnglishName": "SetData",
+      "call": "ycgrid::get({widget}).put({0},{1},{2},{3})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取数据",
+      "memberEnglishName": "GetData",
+      "call": "ycgrid::get({widget}).result<YC_TEXT>({0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "剪切选定文本",
+      "memberEnglishName": "CutSelectText",
+      "call": "ycgrid::get({widget}).clipboard(1)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "复制选定文本",
+      "memberEnglishName": "CopySelectText",
+      "call": "ycgrid::get({widget}).clipboard(0)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "粘贴",
+      "memberEnglishName": "PasteText",
+      "call": "ycgrid::get({widget}).clipboard(2)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "显示斑马线",
+      "memberEnglishName": "ShowZebraLine",
+      "call": "ycgrid::get({widget}).stripe({0},{1},{2})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取字体名",
+      "memberEnglishName": "GetFontName",
+      "call": "YC_TEXT(ycgrid::get({widget}).cell({0},{1}).face)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置字体名",
+      "memberEnglishName": "SetFontName",
+      "call": "ycgrid::get({widget}).font({0},{1},{2|-1},{3|-1},{4})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取字体尺寸",
+      "memberEnglishName": "GetFontSize",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[0]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置字体尺寸",
+      "memberEnglishName": "SetFontSize",
+      "call": "ycgrid::get({widget}).style(0,{0},{1},{2|-1},{3|-1},{4|10})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取字体属性",
+      "memberEnglishName": "GetFontAttr",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[1]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置字体属性",
+      "memberEnglishName": "SetFontAttr",
+      "call": "ycgrid::get({widget}).style(1,{0},{1},{2|-1},{3|-1},{4|0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取单元格文字颜色",
+      "memberEnglishName": "GetTextColor",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[2]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置单元格文字颜色",
+      "memberEnglishName": "SetTextColor",
+      "call": "ycgrid::get({widget}).style(2,{0},{1},{2|-1},{3|-1},{4|0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取单元格背景颜色",
+      "memberEnglishName": "GetBk",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[3]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置单元格背景颜色",
+      "memberEnglishName": "SetBk",
+      "call": "ycgrid::get({widget}).style(3,{0},{1},{2|-1},{3|-1},{4|16777215})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置对齐方式",
+      "memberEnglishName": "SetAlign",
+      "call": "ycgrid::get({widget}).style(4,{0},{1},{2|-1},{3|-1},{4|1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印",
+      "memberEnglishName": "Print",
+      "call": "ycgrid::get({widget}).print(0)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印预览",
+      "memberEnglishName": "PrintPreview",
+      "call": "ycgrid::get({widget}).preview()"
+    },
+    {
+      "unit": "高级表格",
+      "member": "清空下拉列表",
+      "memberEnglishName": "RemoveAll",
+      "call": "ycgrid::get({widget}).options.clear()"
+    },
+    {
+      "unit": "高级表格",
+      "member": "添加下拉列表内容",
+      "memberEnglishName": "AddItem",
+      "call": "ycgrid::get({widget}).options.emplace_back((const wchar_t*){0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置列类型",
+      "memberEnglishName": "SetColType",
+      "call": "ycgrid::get({widget}).column({0},0,{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置行高",
+      "memberEnglishName": "SetRowHeight",
+      "call": "ycgrid::get({widget}).resize(true,{0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置列宽",
+      "memberEnglishName": "SetColWidth",
+      "call": "ycgrid::get({widget}).resize(false,{0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置日期格式",
+      "memberEnglishName": "SetDateFormat",
+      "call": "ycgrid::get({widget}).column({0},1,{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置货币前缀",
+      "memberEnglishName": "SetMoneyPrefix",
+      "call": "ycgrid::get({widget}).currency({0},{1},{2|L\"\"})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置图片显示方式",
+      "memberEnglishName": "SetShowType",
+      "call": "ycgrid::get({widget}).column({0},2,{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "删除行",
+      "memberEnglishName": "DeleteRow",
+      "call": "ycgrid::get({widget}).shift(true,{0},false,L\"\")"
+    },
+    {
+      "unit": "高级表格",
+      "member": "删除列",
+      "memberEnglishName": "DeleteCol",
+      "call": "ycgrid::get({widget}).shift(false,{0},false,L\"\")"
+    },
+    {
+      "unit": "高级表格",
+      "member": "插入行",
+      "memberEnglishName": "InsertRow",
+      "call": "ycgrid::get({widget}).shift(true,{1|-1},true,{0|L\"\"})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "插入列",
+      "memberEnglishName": "InsertCol",
+      "call": "ycgrid::get({widget}).shift(false,{1|-1},true,{0|L\"\"})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置计算公式",
+      "memberEnglishName": "SetAutoCala",
+      "call": "ycgrid::get({widget}).formula({0},{1},{2},{3})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置单元格小数位数",
+      "memberEnglishName": "SetBitCount",
+      "call": "ycgrid::get({widget}).column({0},3,{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置自动换行",
+      "memberEnglishName": "SetWordBreak",
+      "call": "ycgrid::get({widget}).style(5,{0},{1},{2|-1},{3|-1},{4|1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取行高",
+      "memberEnglishName": "GetRowHeight",
+      "call": "ycgrid::get({widget}).size(true,{0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取列宽",
+      "memberEnglishName": "GetColWidth",
+      "call": "ycgrid::get({widget}).size(false,{0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "插入下拉列表项",
+      "memberEnglishName": "InsertItem",
+      "call": "ycgrid::get({widget}).option({0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置打印表头",
+      "memberEnglishName": "SetPrintHeader",
+      "call": "ycgrid::get({widget}).heading({0},{1},{2|14},{3|false},{4|2})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "加线条",
+      "memberEnglishName": "AddLine",
+      "call": "ycgrid::get({widget}).style(9,{0},{1},-1,-1,{2|1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "删线条",
+      "memberEnglishName": "RemoveLine",
+      "call": "ycgrid::get({widget}).style(9,{0},{1},-1,-1,0)"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置边距",
+      "memberEnglishName": "SetExtra",
+      "call": "ycgrid::get({widget}).style(6,{0},{1},{2|-1},{3|-1},{4|2})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取边距",
+      "memberEnglishName": "GetExtra",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[6]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置密码方式",
+      "memberEnglishName": "SetPwdMode",
+      "call": "ycgrid::get({widget}).style(7,{0},{1},{2|-1},{3|-1},{4|0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取密码方式",
+      "memberEnglishName": "GetPwdMode",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[7]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置只读方式",
+      "memberEnglishName": "SetReadOnly",
+      "call": "ycgrid::get({widget}).style(8,{0},{1},{2|-1},{3|-1},{4|0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取只读方式",
+      "memberEnglishName": "GetReadOnly",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[8]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "存到文件",
+      "memberEnglishName": "SaveToFile",
+      "call": "ycgrid::get({widget}).save({0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "从文件读",
+      "memberEnglishName": "ReadFromFile",
+      "call": "ycgrid::get({widget}).load({0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "清空数据",
+      "memberEnglishName": "ClearData",
+      "call": "ycgrid::get({widget}).clearAll()"
+    },
+    {
+      "unit": "高级表格",
+      "member": "合并",
+      "memberEnglishName": "MergeCell",
+      "call": "ycgrid::get({widget}).merge({0},{1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "分解",
+      "memberEnglishName": "BreakCell",
+      "call": "ycgrid::get({widget}).split({0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印到打印机",
+      "memberEnglishName": "PrintTo",
+      "call": "ycgrid::get({widget}).print((intptr_t){0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取列类型",
+      "memberEnglishName": "GetColType",
+      "call": "ycgrid::get({widget}).kind({0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "清空单元格数据",
+      "memberEnglishName": "ClearCellData",
+      "call": "ycgrid::get({widget}).clear({0},{1},{2|-1},{3|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取单元格行高",
+      "memberEnglishName": "GetCellHeight",
+      "call": "ycgrid::get({widget}).extent(true,{0|-1},{1|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取单元格列宽",
+      "memberEnglishName": "GetCellWidth",
+      "call": "ycgrid::get({widget}).extent(false,{0|-1},{1|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置打印页边距",
+      "memberEnglishName": "SetMargin",
+      "call": "ycgrid::get({widget}).margin({0},{1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置累加公式",
+      "memberEnglishName": "SetAddCells",
+      "call": "ycgrid::get({widget}).sum({0},{1},{2},{3|-1})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "取对齐方式",
+      "memberEnglishName": "GetAlign",
+      "call": "ycgrid::get({widget}).cell({0},{1}).style[4]"
+    },
+    {
+      "unit": "高级表格",
+      "member": "刷新单元格",
+      "memberEnglishName": "RefreshCell",
+      "call": "ycgrid::get({widget}).refresh()"
+    },
+    {
+      "unit": "高级表格",
+      "member": "删除累加公式",
+      "memberEnglishName": "DeleteAddCol",
+      "call": "ycgrid::get({widget}).removeSum({0})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "置编辑状态字体和颜色",
+      "memberEnglishName": "SetEditFontAndColor",
+      "call": "ycgrid::get({widget}).editStyle({1|-1},{2|-1})"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "高级表格",
+      "member": "行数",
+      "get": "ycgrid::get((void*){h}).settings[0]",
+      "set": "ycgrid::get((void*){h}).configure(0,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "列数",
+      "get": "ycgrid::get((void*){h}).settings[1]",
+      "set": "ycgrid::get((void*){h}).configure(1,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "行高",
+      "get": "ycgrid::get((void*){h}).settings[2]",
+      "set": "ycgrid::get((void*){h}).configure(2,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "列宽",
+      "get": "ycgrid::get((void*){h}).settings[3]",
+      "set": "ycgrid::get((void*){h}).configure(3,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "表头行数",
+      "get": "ycgrid::get((void*){h}).settings[4]",
+      "set": "ycgrid::get((void*){h}).configure(4,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "表头列数",
+      "get": "ycgrid::get((void*){h}).settings[5]",
+      "set": "ycgrid::get((void*){h}).configure(5,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "是否可编辑",
+      "get": "ycgrid::get((void*){h}).settings[6]",
+      "set": "ycgrid::get((void*){h}).configure(6,{v})"
+    }
+  ]
+}

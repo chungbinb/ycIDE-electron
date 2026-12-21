@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "ogrelib",
-  "libraryDisplayName": "DirectX3D支持库（仅接口）",
+  "libraryDisplayName": "DirectX3D支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "ogrelib.constructor",
@@ -19,7 +24,8 @@
       "ownerTypeName": "资源",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor",
@@ -30,7 +36,8 @@
       "ownerTypeName": "资源",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.FreePrivateData",
@@ -187,7 +194,8 @@
       "ownerTypeName": "基础纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_12",
@@ -198,7 +206,8 @@
       "ownerTypeName": "基础纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.FreePrivateData_13",
@@ -419,7 +428,8 @@
       "ownerTypeName": "立方体纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_28",
@@ -430,7 +440,8 @@
       "ownerTypeName": "立方体纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.AddDirtyRect",
@@ -799,7 +810,8 @@
       "ownerTypeName": "索引缓冲",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_49",
@@ -810,7 +822,8 @@
       "ownerTypeName": "索引缓冲",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.FreePrivateData_50",
@@ -982,7 +995,7 @@
         },
         {
           "name": "大小",
-          "type": "字节集",
+          "type": "整数型",
           "description": "要写入数据的大小。单位为字节。",
           "optional": false
         },
@@ -1011,7 +1024,7 @@
         },
         {
           "name": "大小",
-          "type": "字节集",
+          "type": "整数型",
           "description": "要读入数据的大小。注：此参数不能指定为0。",
           "optional": false
         },
@@ -1034,7 +1047,8 @@
       "ownerTypeName": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_62",
@@ -1045,7 +1059,8 @@
       "ownerTypeName": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.AddDirtyRect_63",
@@ -1299,7 +1314,8 @@
       "ownerTypeName": "顶点缓冲",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_78",
@@ -1310,7 +1326,8 @@
       "ownerTypeName": "顶点缓冲",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.FreePrivateData_79",
@@ -1505,7 +1522,7 @@
         },
         {
           "name": "大小",
-          "type": "字节集",
+          "type": "整数型",
           "description": "要读入数据的大小。注：此参数不能指定为0。",
           "optional": false
         },
@@ -1528,7 +1545,8 @@
       "ownerTypeName": "立体",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_91",
@@ -1539,7 +1557,8 @@
       "ownerTypeName": "立体",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.FreePrivateData_92",
@@ -1722,7 +1741,8 @@
       "ownerTypeName": "立体纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_101",
@@ -1733,7 +1753,8 @@
       "ownerTypeName": "立体纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.AddDirtyBox",
@@ -2078,7 +2099,8 @@
       "ownerTypeName": "顶点声明",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_122",
@@ -2089,7 +2111,8 @@
       "ownerTypeName": "顶点声明",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetDeclaration",
@@ -2136,7 +2159,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_126",
@@ -2146,7 +2170,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_127",
@@ -2156,7 +2181,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_128",
@@ -2166,7 +2192,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_129",
@@ -2176,7 +2203,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_130",
@@ -2186,7 +2214,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_131",
@@ -2196,7 +2225,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_132",
@@ -2206,7 +2236,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_133",
@@ -2216,7 +2247,8 @@
       "category": "其他",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.SetTexture",
@@ -2250,7 +2282,8 @@
       "ownerTypeName": "三维页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_136",
@@ -2261,7 +2294,8 @@
       "ownerTypeName": "三维页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetDC",
@@ -2271,7 +2305,7 @@
       "category": "三维页面",
       "ownerTypeName": "三维页面",
       "params": [],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "ogrelib.GetSurfaceInfo",
@@ -2339,7 +2373,7 @@
       "params": [
         {
           "name": "设备环境句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "要释放的设备环境句柄。",
           "optional": false
         }
@@ -2355,7 +2389,8 @@
       "ownerTypeName": "设备",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_143",
@@ -2366,7 +2401,8 @@
       "ownerTypeName": "设备",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.CreateDevice",
@@ -2384,7 +2420,7 @@
         },
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "设备窗口句柄。",
           "optional": false
         },
@@ -2549,7 +2585,7 @@
         },
         {
           "name": "目标窗口",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "指定显示的目标窗口，默认为设备参数中的设备窗口句柄。",
           "optional": true
         }
@@ -3628,7 +3664,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.CreateIndexBuffer",
@@ -4412,7 +4449,8 @@
       "ownerTypeName": "顶点着色器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_226",
@@ -4423,7 +4461,8 @@
       "ownerTypeName": "顶点着色器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetDevice_227",
@@ -4451,7 +4490,8 @@
       "ownerTypeName": "状态块",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_229",
@@ -4462,7 +4502,8 @@
       "ownerTypeName": "状态块",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.Apply",
@@ -4510,7 +4551,8 @@
       "ownerTypeName": "交换链",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_234",
@@ -4521,7 +4563,8 @@
       "ownerTypeName": "交换链",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetBackBuffer_235",
@@ -4636,7 +4679,7 @@
         },
         {
           "name": "目标窗口",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "指定显示的目标窗口，置空则为设备参数中的设备窗口句柄。",
           "optional": true
         }
@@ -4652,7 +4695,8 @@
       "ownerTypeName": "像素着色器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_242",
@@ -4663,7 +4707,8 @@
       "ownerTypeName": "像素着色器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetDevice_243",
@@ -4884,7 +4929,7 @@
           "type": "纹理",
           "description": "指定的目标纹理。",
           "optional": false,
-          "isVariable": true
+          "isVariable": false
         },
         {
           "name": "源纹理",
@@ -5858,7 +5903,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFillCubeTextureTX",
@@ -5868,7 +5914,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFillTexture",
@@ -5878,7 +5925,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFillTextureTX",
@@ -5888,7 +5936,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFillVolumeTexture",
@@ -5898,7 +5947,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFillVolumeTextureTX",
@@ -5908,7 +5958,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXFilterTexture",
@@ -5918,7 +5969,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXGetImageInfoFromFile",
@@ -5972,7 +6024,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadSurfaceFromFile",
@@ -6098,7 +6151,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadSurfaceFromResource",
@@ -6108,7 +6162,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadSurfaceFromSurface",
@@ -6118,7 +6173,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadVolumeFromFile",
@@ -6128,7 +6184,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadVolumeFromFileInMemory",
@@ -6138,7 +6195,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadVolumeFromMemory",
@@ -6148,7 +6206,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadVolumeFromResource",
@@ -6158,7 +6217,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadVolumeFromVolume",
@@ -6168,7 +6228,8 @@
       "category": "纹理",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXSaveSurfaceToFile",
@@ -6728,7 +6789,7 @@
         },
         {
           "name": "旋转矩阵",
-          "type": "四元数",
+          "type": "四维向量",
           "description": "如果该项为空，就用单位矩阵Mr代替",
           "optional": true
         },
@@ -7029,7 +7090,7 @@
       "params": [
         {
           "name": "轴向量",
-          "type": "三维向量",
+          "type": "四维向量",
           "description": "指向任意轴向量",
           "optional": false
         }
@@ -7336,7 +7397,8 @@
           "name": "第一个顶点地址",
           "type": "三维向量",
           "description": "顶点数组的地址，顶点的第一个向量需要是顶点的位置坐标。",
-          "optional": false
+          "optional": false,
+          "isArray": true
         },
         {
           "name": "顶点个数",
@@ -7376,7 +7438,8 @@
           "name": "第一个顶点地址",
           "type": "三维向量",
           "description": "顶点数组的地址，顶点的第一个向量需要是顶点的位置坐标。",
-          "optional": false
+          "optional": false,
+          "isArray": true
         },
         {
           "name": "顶点个数",
@@ -7803,7 +7866,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXLoadMeshFromXInMemory",
@@ -7820,7 +7884,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXSaveMeshToX",
@@ -7892,7 +7957,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXTessellateNPatches",
@@ -7909,7 +7975,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXValidMesh",
@@ -7926,7 +7993,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.D3DXWeldVertices",
@@ -7943,7 +8011,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.constructor_354",
@@ -7954,7 +8023,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.destructor_355",
@@ -7965,7 +8035,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.CloneMesh",
@@ -8048,7 +8119,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.ConvertPointRepsToAdjacency",
@@ -8059,7 +8131,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.DrawSubset",
@@ -8087,7 +8160,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.GetAttributeTable",
@@ -8360,7 +8434,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.OptimizeInplace",
@@ -8371,7 +8446,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.SetAttributeTable",
@@ -8382,7 +8458,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "ogrelib.UpdateSemantics",
@@ -8393,7 +8470,8 @@
       "ownerTypeName": "模型",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }

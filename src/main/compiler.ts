@@ -334,12 +334,29 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 72
+const TRANSPILE_CACHE_VERSION = 75
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
   ['cncalendar', ['-loleaut32', '-luser32', '-lcomctl32']],
   ['edb', ['-lole32', '-loleaut32', '-luuid']],
+  ['emmedia', ['-lwinmm']],
+  ['phonecortrol', ['-ltapi32', '-lwinmm', '-lole32', '-loleaut32', '-luuid']],
+  ['htmlview', ['-lole32', '-loleaut32', '-luuid']],
+  ['esslayer', ['-lws2_32', '-lsecur32', '-lcrypt32', '-lncrypt']],
+  ['eoalib', ['-lcrypt32', '-lwininet', '-lcomdlg32', '-lole32', '-lgdiplus', '-lgdi32']],
+  ['exmlparser', ['-lole32', '-loleaut32', '-lcrypt32', '-luuid']],
+  ['btdownload', ['-lwinhttp','-lcrypt32','-lbcrypt']],
+  ['ogrelib', ['-ld3d9','-ld3dx9_43','-ldxguid']],
+  ['edirectx', ['-lwinmm','-lgdi32','-ldsound','-ldxguid','-lxinput9_1_0','-lshell32','-lcomctl32']],
+  ['mysql', ['-lodbc32','-loleaut32']],
+  ['opengl', ['-lopengl32','-lglu32','-lgdi32']],
+  ['vclbase', ['-lcomdlg32', '-lcomctl32', '-lgdi32']],
+  ['jedi', ['-lcomdlg32', '-lshell32', '-lole32', '-lgdi32']],
+  ['eexcel2000', ['-lole32', '-loleaut32', '-luuid']],
+  ['eppt2000', ['-lole32', '-loleaut32', '-luuid']],
+  ['eword2000', ['-lole32', '-loleaut32', '-luuid']],
+  ['codestyleedit', ['-limm32', '-luuid', '-lmsimg32']],
   ['iext2', ['-lgdiplus', '-lcomctl32', '-luser32', '-lgdi32', '-lcomdlg32', '-lshell32', '-lwinmm', '-lmsimg32', '-lole32', '-loleaut32', '-luuid']],
   ['iext3', ['-luser32', '-lgdi32']],
   ['iext5', ['-luser32', '-lcomctl32']],
@@ -351,7 +368,7 @@ const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['enetintercept', ['-lws2_32']],
   ['sock', ['-lws2_32', '-liphlpapi']],
   ['pop3', ['-lws2_32', '-lsecur32', '-lcrypt32', '-loleaut32']],
-  ['eapi', ['-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid']],
+  ['eapi', ['-liphlpapi','-lws2_32','-lmpr','-lnetapi32','-lole32','-ladvapi32','-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid']],
   ['wnet', ['-lmpr']],  // 局域网操作：WNetOpenEnum/WNetAddConnection 等在 mpr.lib
   ['edroptarget', ['-lole32', '-loleaut32', '-lshell32']],  // 拖放：RegisterDragDrop / DragQueryFile
   ['shell', ['-lshell32', '-lole32', '-luuid']],  // 系统界面：IShellLink / SHFileOperation / SHBrowseForFolder
@@ -1709,6 +1726,9 @@ function nativeArguments(type: string, method: string, library: string, declarat
     })
   }
   return args.map((a, i) => {
+    if (!a.trim() && library === 'isapi' && method === '设置存根') {
+      return i === 1 || i === 2 ? 'L""' : i === 5 ? '38' : '0'
+    }
     if (!a.trim()) return ''
     const param = declaration?.params[i]
     if (library === 'iext' && type === '树型框' && method === '加入项目' && i > 0) {
@@ -1727,10 +1747,13 @@ function nativeArguments(type: string, method: string, library: string, declarat
     if (library === 'edb' && param?.type === '数据库连接' && resolveProjectControlType(a.trim()) === param.type) {
       return 'ycdb::instance<ycdb::Connection>(L"' + escapeCString(a.trim()) + '")'
     }
-    if (library === 'edatastructure' && param?.type === '通用型' && matchArrayLiteral(a.trim())) {
+    if (['eword2000','eppt2000','eexcel2000'].includes(library) && param?.type && resolveProjectControlType(a.trim()) === param.type) {
+      return (library === 'eword2000' ? 'ycword' : 'yc' + library) + '::instance(L"' + escapeCString(a.trim()) + '")'
+    }
+    if ((library === 'edatastructure' || library === 'egrid' || library === 'exmlparser') && param?.type === '通用型' && matchArrayLiteral(a.trim())) {
       return withBinLiteralContext(() => tx(a))
     }
-    if ((library === 'sock' || library === 'commobj') && param?.type === '通用型') {
+    if ((library === 'sock' || library === 'commobj' || library === 'esslayer') && param?.type === '通用型') {
       const value = a.trim()
       if (matchArrayLiteral(value)) return withBinLiteralContext(() => tx(value))
       if (arrayValueElemKind(value, buildCommandMap())) throw new Error(library === 'sock'
@@ -1764,6 +1787,10 @@ function nativeArguments(type: string, method: string, library: string, declarat
       const callbackName = a.trim().replace(/^[&＆]\s*/, '')
       const callback = currentCallbacks.get(callbackName)
       if (!callback) throw new Error(`“${type}.${method}”的参数“${param.name}”需要已定义的子程序，例如 &处理消息`)
+      if (library === 'esslayer' && (callback.returnType || callback.params.length > (type === '保密服务器' ? 0 : 1) ||
+          callback.params.some(p => p.type !== '整数型' || p.isArray || p.isByRef))) {
+        throw new Error('保密通讯回调不得返回数据，服务器回调无参数，客户端可接收一个整数型参数')
+      }
       if (library === 'exmlrpc') {
         const [message] = callback.params
         if (callback.params.length !== 1 || message.type !== '整数型' || message.isArray || message.isByRef) {
@@ -1804,6 +1831,11 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   }
   const direct = binding.call.includes('{receiver}') || binding.call.includes('{widget}')
   const cArgs = nativeArguments(type, method, binding.library, declaration, call.args, tx, !!native || direct)
+  if (binding.library === 'javalib' && declaration && declaration.params[declaration.params.length - 1]?.repeatable) {
+    const index = declaration.params.length - 1
+    const tail = cArgs.splice(index).filter(Boolean)
+    cArgs.push('ycjava::Args{' + tail.join(',') + '}')
+  }
   const hExpr = native
     ? (YC_IDENT_RE.test(objName) || objName.startsWith('yc_ary_at(') ? objName : tx(objName))
     : `yc_get_control_handle_by_name(L"${escapeCString(objName)}")`
@@ -1834,6 +1866,26 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
       return withSize
         ? '+[](const YC_BIN& b,int w,int h) { ' + name + '(b,w,h); }'
         : '+[](const YC_BIN& b) { ' + name + '(b); }'
+    })
+    .replace(/\{phoneEvents\}/g, () => {
+      const events: [string, string[]][] = [
+        ['接通', []], ['振铃', ['整数型']], ['来电显示', ['文本型']], ['断开', []],
+        ['检测按键', ['字节型']], ['收集按键完毕', ['文本型', '整数型']], ['播放完毕', ['文本型']],
+        ['录音完毕', []], ['保持', []], ['振铃之前', []],
+      ]
+      const callbacks = events.map(([event, types]) => {
+        const name = '_' + objName.replace(/^_+/, '') + '_' + event
+        const handler = currentCallbacks.get(name)
+        if (!handler || !YC_IDENT_RE.test(objName)) return 'nullptr'
+        if (handler.returnType || handler.params.length !== types.length ||
+            handler.params.some((param, i) => param.type !== types[i] || param.isArray || param.isByRef)) {
+          throw new Error('电话事件“' + name + '”的参数或返回值与支持库声明不一致')
+        }
+        const params = types.map((type, i) => (type === '文本型' ? 'const wchar_t*' : 'int') + ' a' + i)
+        const args = types.map((type, i) => type === '文本型' ? 'YC_TEXT(a' + i + ')' : 'a' + i)
+        return '+[](' + params.join(',') + ') { ' + name + '(' + args.join(',') + '); }'
+      })
+      return 'ycphone::Events{' + callbacks.join(',') + '}'
     })
     .replace(/\{textEvent:([^{}]+)\}/g, (_token, event: string) => {
       if (!YC_IDENT_RE.test(objName)) return 'nullptr'
@@ -2107,10 +2159,50 @@ interface ControlProps {
   tabOrder: number; disabled: boolean; picture: unknown; backImage: unknown
 }
 
+function phoneControlInit(name: string, props: Record<string, unknown> = {}): string {
+  const target = 'ycphone::instance(L"' + escapeCString(name) + '")'
+  const line = Math.max(1, Number(props['线路号']) | 0)
+  const type = Math.max(1, Number(props['线路类型']) | 0)
+  return '    ' + target + '.choose(' + line + '); ' + target + '.setType(' + type + ');\n'
+}
+
 function extendedControlInit(className: string, props: Record<string, unknown> = {}): string {
+  if (className === 'YcVclGrid' || className === 'YcVclKeys') {
+    const rows = Math.max(1, Number(props['行数'] ?? 10) | 0)
+    const cols = Math.max(1, Number(props['列数'] ?? (className === 'YcVclKeys' ? 2 : 5)) | 0)
+    return '    ycvcl::get(hCtrl).rows=' + rows + '; ycvcl::get(hCtrl).cols=' + cols + ';\n'
+  }
+  if (className === 'YcJediGesture') {
+    return '    ycjedi::get(hCtrl).unit=' + Math.max(1, Number(props['检测单位'] ?? 10) | 0) + ';\n'
+  }
+  if (className === 'YcHtmlView') {
+    let init = ''
+    for (const key of ['静默', '离线浏览']) {
+      if (props[key] !== undefined) init += '    ychtml::browser(hCtrl).flag(' + (key === '静默') + ', ' + ['1', 'true', '真'].includes(String(props[key])) + ');\n'
+    }
+    if (props['地址']) init += '    ychtml::browser(hCtrl).navigate(L"' + escapeCString(String(props['地址'])) + '", L"", L"");\n'
+    return init
+  }
   if (className === 'YcSprite') {
     const values = ['文本颜色', '角度', '透明度', '类型值'].map(key => Number(props[key]) | 0)
     return '    ycmedia::scene(hCtrl).initialize(L"' + escapeCString(String(props['文字'] || '')) + '", ' + values.join(', ') + ');\n'
+  }
+  if (className === 'Scintilla') {
+    const messages: Record<string, number> = {
+      只读模式: 2171, 自动换行: 2268, 显示行结束标志: 2356, 光标宽度: 2188, 光标颜色: 2069,
+      光标闪烁间隔: 2076, 显示缩进向导: 2132, 光标所在行颜色模式: 2096, 光标所在行背景颜色: 2098, 行结束标志: 2031,
+    }
+    return Object.entries(messages).map(([key, msg]) => {
+      if (props[key] === undefined) return ''
+      return '    SendMessageW(hCtrl, ' + msg + ', ' + (Number(props[key]) | 0) + ', 0);\n'
+    }).join('')
+  }
+  if (className === 'YcGrid') {
+    return ['行数', '列数', '行高', '列宽', '表头行数', '表头列数', '是否可编辑'].map((key, i) => {
+      const n = Number(props[key])
+      return Number.isInteger(n) && n >= 0 && n <= 1000000
+        ? '    ycgrid::get(hCtrl).configure(' + i + ', ' + n + ');\n' : ''
+    }).join('')
   }
   if (className === 'YcSuperBar') {
     const keys = ['类型', '方向', '风格', '页改变值', '行改变值', '最小位置', '最大位置', '位置', '允许用户调节']
@@ -3919,6 +4011,7 @@ function isTextExpression(expr: string): boolean {
   const trimmed = expr.trim()
   return /^L"(?:[^"\\]|\\.)*"$/.test(trimmed)
     || /^YC_TEXT\(/.test(trimmed)
+    || (trimmed.startsWith('ycgrid::get(') && trimmed.includes('.result<YC_TEXT>('))
     || /^yc_ctrl_get_text\(/.test(trimmed)
     || /^yc_ctrl_get_tag\(/.test(trimmed)
     || /^yc_ctrl_get_date\(/.test(trimmed)
@@ -4293,7 +4386,9 @@ function translateExpressionToCStringFallback(
   }
 
   if (commandMap) {
-    const call = parseCommandCall(trimmed)
+    // 裸标识符优先解析为已声明的变量，显式括号仍调用同名命令。
+    const call = YC_IDENT_RE.test(trimmed) && (variableTypeResolver || currentVariableTypeResolver)?.(trimmed)
+      ? null : parseCommandCall(trimmed)
     if (call && call.name) {
       const builtinName = normalizeBuiltinCallName(call.name)
       if (builtinName === '到文本') {
@@ -5945,6 +6040,20 @@ static std::vector<long long> yc_ary_from_text(const std::vector<std::wstring>& 
     a.reserve(strings.size());
     for (const auto& s : strings) a.push_back((long long)(intptr_t)yc_wcsdup_text(s.c_str()));
     return a;
+}
+struct YcTextTable : std::vector<long long> {
+    long long columns = 0;
+    void assignTo(std::vector<long long>& dest) {
+        const long long dims[] = { columns ? (long long)size() / columns : 0, columns };
+        dest = std::move(static_cast<std::vector<long long>&>(*this));
+        krnln_AryRegDims(&dest, dims, 2);
+    }
+};
+template<class Table> static YcTextTable yc_table_from_text(const Table& source) {
+    YcTextTable table;
+    table.columns = source.columns;
+    static_cast<std::vector<long long>&>(table) = yc_ary_from_text(source);
+    return table;
 }
 static std::vector<std::wstring> yc_ary_to_texts(const std::vector<long long>& values) {
     std::vector<std::wstring> result;
@@ -7717,6 +7826,15 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       if (assignMatch) {
         const left = assignMatch[1]
         const rightRaw = assignMatch[2].trim()
+        if (currentTranspileArrayVars.get(left)?.elemType === '文本型' && /\.(取表内容|取所有记录)\s*[（(]/.test(rightRaw)) {
+          const expression = translateExpressionToC(rightRaw, commandMap, directCallables, resolveVisibleVarType)
+          if (expression.startsWith('yc_table_from_text(')) {
+            const table = currentTranspileArrayVars.get(left)!
+            currentTranspileArrayVars.set(left, { ...table, dims: [0, 0] })
+            emitSubLine(`${expression}.assignTo(${left});`)
+            continue
+          }
+        }
 
         // 控件.字体.子属性 赋值（复合子对象，如 答案动画标签.字体.字体大小 ＝ 8）：走字体 set helper。
         // 必须先于 propMatch——propMatch 的控件名部分含 '.'，会把 `控件.字体` 误当控件名。
@@ -9158,7 +9276,11 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       const unitInfo = allUnits.find(u => u.name === ctrl.type || u.englishName === ctrl.type)
       const libraryFileName = unitInfo ? (libNameToFileName.get(normalizeKey(unitInfo.libraryName)) || '') : ''
       const className = resolveControlClassName(ctrl.type, unitInfo, libraryFileName, controlProtocolBindings)
-      if (unitInfo?.nonVisual) { ctrlId++; continue }
+      if (unitInfo?.nonVisual) {
+        if (unitInfo.name === '电话控制') mainCode += phoneControlInit(ctrl.name, ctrl.extraProps)
+        ctrlId++
+        continue
+      }
       // 时钟（Timer）：非可视组件，不创建窗口——用 SetTimer(定时器 id=IDC) 挂定时器，跳过其余生成。
       if (isControl(ctrl.type, 'timer')) {
         const elapse = controlProps(ctrl.extraProps).timerInterval
@@ -10177,7 +10299,10 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
             const unitInfo = allUnits.find(u => u.name === ctrl.type || u.englishName === ctrl.type)
             const libraryFileName = unitInfo ? (libNameToFileName.get(normalizeKey(unitInfo.libraryName)) || '') : ''
             const className = resolveControlClassName(ctrl.type, unitInfo, libraryFileName, controlProtocolBindings)
-            if (unitInfo?.nonVisual) return
+            if (unitInfo?.nonVisual) {
+              if (unitInfo.name === '电话控制') mainCode += phoneControlInit(ctrl.name, ctrl.extraProps)
+              return
+            }
             // 图形按钮已支持显示(style 从 json 带 BS_OWNERDRAW、四态图片并入 g_ycPicBtns、YcSubWinProc WM_DRAWITEM 绘制)；鼠标悬停/点击切换交互仍 v1 未接
             if (isControl(ctrl.type, 'previewUnsupported')) {
               const wk = `${swx.info.formName}:${ctrl.type}`
@@ -11368,6 +11493,16 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
         // 库自带头文件目录（如 webview2 的 WebView2.h）
         const libIncludeDir = join(dirname(lib.libraryPath), '..', 'include')
         if (existsSync(libIncludeDir)) args.push(`-I${libIncludeDir}`)
+        if (lib.name === 'codestyleedit' && targetPlatform === 'windows') {
+          const root = join(dirname(lib.libraryPath), '..', 'scintilla')
+          for (const dir of ['include', 'src', 'lexlib']) args.push('-I' + join(root, dir))
+          for (const dir of ['src', 'lexlib', 'lexers', 'win32']) {
+            const folder = join(root, dir)
+            for (const file of readdirSync(folder).sort()) {
+              if (file.endsWith('.cxx')) args.push(join(folder, file))
+            }
+          }
+        }
         args.push(lib.libraryPath, ...extraDeps)
         sendMessage({ type: 'info', text: `  ${lib.libName} (${lib.name}) - platform source: ${basename(lib.libraryPath)}` })
       } else {

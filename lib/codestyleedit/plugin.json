@@ -1,9 +1,9 @@
 {
   "id": "ycide.codestyleedit",
-  "displayName": "代码编辑框支持库（仅接口）",
+  "displayName": "代码编辑框支持库",
   "version": "2.2.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供了一个可以对代码进行风格处理的编辑框",
+  "description": "Scintilla 4.4.6 代码编辑框，使用 UTF-8 字节位置，文档指针及窗口句柄使用长整数型。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

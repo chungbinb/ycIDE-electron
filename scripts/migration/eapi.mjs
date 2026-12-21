@@ -2,10 +2,32 @@
 export function configureEapi(files) {
   const info = files['eapi.library.json']
   const commands = files['eapi.commands.ycmd.json']
-  const types = { 矩形数据: 'Rect', 显示模式信息: 'Mode', 文件版本信息: 'Version', 打印信息: 'PrintInfo' }
+  const types = { 系统信息:'System', 硬盘信息:'Disk', CPU信息:'Cpu', BIOS信息:'Bios', 网卡信息:'Adapter', 进程信息:'Process', 矩形数据: 'Rect', 显示模式信息: 'Mode', 文件版本信息: 'Version', 打印信息: 'PrintInfo' }
   for (const t of info.dataTypes) if (types[t.name]) t.nativeType = 'yceapi::' + types[t.name]
   const old = { 打开屏幕: '打开监视器', 关闭屏幕: '关闭监视器', 是否联网: '是否与互联网连接', 格式化字符串: '格式化文本' }
   const native = {
+    SimulateKey:'keys(yceapi::key({0}),yceapi::key({1|0}),yceapi::key({2|0}))',
+    SimulateMouse:'mouse({0},{1},{2|0})',
+    GetHDInfo:'disk({0},{1|0})',PopupCdrom:'tray(true)',CloseCdrom:'tray(false)',
+    IsDiskInside_10:'processes()',SimulateKey_11:'requestClose({0})',GetDllList:'modules({0})',GetHungProgramList:'hung()',
+    GetSystemInfo:'systemInfo({0})',GetBiosInfo:'bios({0})',GetCpuInfo:'cpu({0})',
+    AddRightMenu:'menu({0|L"*"}, {1}, {2|L""}, {3|L""}, {4|L""}, {5|false})',
+    DeleteRightMenu:'menu({0},{1},nullptr,L"",L"",false)',
+    DeleteTempFile:'cleanup({0|0})',
+    GetIconFromResource:'extract({0},{1|0},{2|L""},{3|0})',GetIEVersion:'ieVersion()',
+    CreateProgramGroup:'group({0},{1|0},true)',DeleteProgramGroupGroup:'group({0},{1|0},false)',
+    CreateProgramItem:'link({0},{1},{2},{3|0})',DeleteProgramItem:'link({0},{1},nullptr,{2|0})',
+    GetApapterList:'adapters()',GetLocalAdapterName:'adapter({0|1},false)',GetLocalMac:'adapter({0|1},true)',
+    GetRemoteName:'resolve({0},true)',GetRemoteName_47:'resolve({0},false)',GetNetList:'providers()',
+    OpenSysWindow:'panel({0},{1|L""})',
+    HideDesktopIcon:'shellVisible(0,false)',ShowDesktopIcon:'shellVisible(0,true)',
+    HideTaskBar:'shellVisible(1,false)',ShowTaskBar:'shellVisible(1,true)',
+    HideClock:'shellVisible(2,false)',ShowClock:'shellVisible(2,true)',
+    HideStartButton:'shellVisible(3,false)',ShowStartButton:'shellVisible(3,true)',
+    SetDeskWallPaper:'wallpaper({0},{1|0})',SetResolveRatio:'resolution({0},{1},{2|0},{3|0})',
+    GetScreenBitma:'screenshot({0|yceapi::Rect()},{1|2},{2|L""})',
+    GetAllWindowsList:'windows()',NetAddConnection:'networkDrive({1},{0})',CancelNetConnection:'networkDrive({0},nullptr)',
+    NetSendMessage:'message({0|L""},{1})',GetDiskNumber:'diskId()',
     GetKeyboardLockState: 'keyLight({0|0})',
     GetDrivesNum: 'driveCount({0|0})',
     GetDrivesList: 'drives({0|0})',
@@ -53,6 +75,15 @@ export function configureEapi(files) {
   const bindings = []
   for (const c of commands.commands) {
     const name = c.commandId.split('.')[1]
+    if (c.commandIndex===11) c.summary='请求本程序创建的直接子进程正常退出。接受进程号、文件名或窗口标题，多个匹配时拒绝。不会强制结束进程。'
+    if (c.commandIndex===23) c.summary='为当前用户添加文件右键菜单。仅允许绑定当前程序，可省略命令行。首次写入前显示确认。'
+    if (c.commandIndex===24) c.summary='移除当前程序注册的右键菜单。'
+    if (c.commandIndex===26) c.summary='经系统确认清空回收站，或将当前用户临时目录中过期的普通临时文件送入回收站。'
+    if (c.commandIndex===74) {
+      c.returnType='字节集'
+      c.summary='返回 BMP 字节集。另可选择保存文件或复制到剪贴板，失败返回空字节集。'
+    }
+    if ([1,2].includes(c.commandIndex)) c.summary+=' 只对本进程窗口生效。'
     if (old[c.displayName]) c.aliases = [old[c.displayName]]
     if (!native[name]) { c.interfaceOnly = true; continue }
     if (['IsDiskInside', 'IsConnectToInternet', 'IsLoginNet'].includes(name)) c.returnType = '逻辑型'

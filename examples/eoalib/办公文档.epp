@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=办公文档
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|办公文档.eyc|0

@@ -1,9 +1,9 @@
 {
   "id": "ycide.emmedia",
-  "displayName": "多媒体支持库（仅接口）",
+  "displayName": "多媒体支持库",
   "version": "3.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。",
+  "description": "Windows Mixer、MCI、MIDI、waveIn 录音与 PCM WAV 转换。需要可用的设备或媒体驱动。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

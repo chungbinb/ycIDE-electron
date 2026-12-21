@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "btdownload",
-  "libraryDisplayName": "BT下载支持库（仅接口）",
+  "libraryDisplayName": "BT下载支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "btdownload.con",
@@ -19,7 +24,8 @@
       "ownerTypeName": "BT下载",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.des",
@@ -30,7 +36,8 @@
       "ownerTypeName": "BT下载",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.AddNewTask",
@@ -149,7 +156,8 @@
       "ownerTypeName": "发布文件信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.StopTask_11",
@@ -160,7 +168,8 @@
       "ownerTypeName": "发布文件信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.StopTask_12",
@@ -171,7 +180,8 @@
       "ownerTypeName": "发布文件信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.AnalyseTorrentFile",
@@ -251,7 +261,8 @@
       "ownerTypeName": "任务信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.StopTask_16",
@@ -262,7 +273,8 @@
       "ownerTypeName": "任务信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.StopTask_17",
@@ -273,7 +285,8 @@
       "ownerTypeName": "任务信息",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "btdownload.SetDownloadRate",
@@ -475,7 +488,8 @@
       "ownerTypeName": "BT下载",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     }
   ]
 }

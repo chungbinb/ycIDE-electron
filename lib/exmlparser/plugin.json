@@ -1,9 +1,9 @@
 {
   "id": "ycide.exmlparser",
-  "displayName": "XML解析支持库（仅接口）",
+  "displayName": "XML解析支持库",
   "version": "2.2.1",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。提供对W3C标准XML文件的读写支持。目前本支持库仅支持W3C标准的XML文件，不支持DTD。支持BASE64编码文本和CDATA文本，编码方面仅支持ANSI、GB2312、GB18030。",
+  "description": "MSXML 6 解析 XML，禁用 DTD 和外部实体。支持名称、@索引、批量通配符、CDATA 和 Base64。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

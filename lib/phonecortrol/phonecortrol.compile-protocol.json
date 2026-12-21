@@ -1,0 +1,167 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "电话控制",
+      "member": "呼叫",
+      "memberEnglishName": "Call",
+      "call": "ycphone::instance({receiver}).call({0},{1|0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "断开",
+      "memberEnglishName": "Disconnect",
+      "call": "ycphone::instance({receiver}).drop()"
+    },
+    {
+      "unit": "电话控制",
+      "member": "应答",
+      "memberEnglishName": "Answer",
+      "call": "ycphone::instance({receiver}).answer()"
+    },
+    {
+      "unit": "电话控制",
+      "member": "播放",
+      "memberEnglishName": "Play",
+      "call": "ycphone::instance({receiver}).play({0},{1})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "录音",
+      "memberEnglishName": "Record",
+      "call": "ycphone::instance({receiver}).record({0},{1},{2})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "停止",
+      "memberEnglishName": "Stop",
+      "call": "ycphone::instance({receiver}).stop()"
+    },
+    {
+      "unit": "电话控制",
+      "member": "检测按键",
+      "memberEnglishName": "DetectKey",
+      "call": "ycphone::instance({receiver}).monitor({0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "产生按键",
+      "memberEnglishName": "GenerateKey",
+      "call": "ycphone::instance({receiver}).tones({0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "保持",
+      "memberEnglishName": "Hold",
+      "call": "ycphone::instance({receiver}).hold({0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "转接",
+      "memberEnglishName": "Transfer",
+      "call": "ycphone::instance({receiver}).transfer({0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "收集按键",
+      "memberEnglishName": "GatherKey",
+      "call": "ycphone::instance({receiver}).gather({0},{1},{2},{3})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "初始化",
+      "memberEnglishName": "Init",
+      "call": "ycphone::instance({receiver}).init({phoneEvents})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "清除",
+      "memberEnglishName": "Clear",
+      "call": "ycphone::instance({receiver}).close()"
+    },
+    {
+      "unit": "电话控制",
+      "member": "设置声音文件",
+      "memberEnglishName": "SetSoundFile",
+      "call": "ycphone::instance({receiver}).sound({0},{1})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "播放数字",
+      "memberEnglishName": "PlayNumber",
+      "call": "ycphone::instance({receiver}).digits({0},{1},{2},{3})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "初始化传真",
+      "memberEnglishName": "InitFax",
+      "call": "ycphone::instance({receiver}).faxInit({0|1})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "发送传真",
+      "memberEnglishName": "SendFax",
+      "call": "ycphone::instance({receiver}).faxSend({0},{1})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "开启接收传真",
+      "memberEnglishName": "SendFax_17",
+      "call": "ycphone::instance({receiver}).faxReceive({0})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "清除传真",
+      "memberEnglishName": "ClearFax",
+      "call": "ycphone::instance({receiver}).faxClose()"
+    },
+    {
+      "unit": "文件传送与接收",
+      "member": "发送文件",
+      "memberEnglishName": "ModemSendFile",
+      "call": "ycphone::instance({receiver}).send({0},{1},{2},{3})"
+    },
+    {
+      "unit": "文件传送与接收",
+      "member": "接收文件",
+      "memberEnglishName": "ModemRecvFile",
+      "call": "ycphone::instance({receiver}).receive({0},{1})"
+    },
+    {
+      "unit": "文件传送与接收",
+      "member": "获得错误",
+      "memberEnglishName": "ModemFileError",
+      "call": "YC_TEXT(ycphone::instance({receiver}).error())"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "电话控制",
+      "member": "线路总数",
+      "get": "ycphone::instance({n}).lines()"
+    },
+    {
+      "unit": "电话控制",
+      "member": "线路名称",
+      "get": "YC_TEXT(ycphone::instance({n}).lineName())"
+    },
+    {
+      "unit": "电话控制",
+      "member": "线路号",
+      "get": "ycphone::instance({n}).line()",
+      "set": "ycphone::instance({n}).choose({v})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "线路类型",
+      "get": "ycphone::instance({n}).lineType()",
+      "set": "ycphone::instance({n}).setType({v})"
+    },
+    {
+      "unit": "电话控制",
+      "member": "错误信息",
+      "get": "YC_TEXT(ycphone::instance({n}).error())"
+    }
+  ]
+}

@@ -1,0 +1,1206 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "滚动页面",
+      "member": "文件创建",
+      "memberEnglishName": "CreateWithFile",
+      "call": "{h}.run(2,{{0},(const wchar_t*)({1}),(double)({2|0})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "页面创建",
+      "memberEnglishName": "CreateWithSurface",
+      "call": "{h}.run(3,{{0}}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "向上滚动",
+      "memberEnglishName": "ScrollUp",
+      "call": "{h}.run(4,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "向下滚动",
+      "memberEnglishName": "ScrollDown",
+      "call": "{h}.run(5,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "向左滚动",
+      "memberEnglishName": "ScrollLeft",
+      "call": "{h}.run(6,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "向右滚动",
+      "memberEnglishName": "ScrollRight",
+      "call": "{h}.run(7,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "移动",
+      "memberEnglishName": "MoveTo",
+      "call": "{h}.run(8,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "绘制页面",
+      "memberEnglishName": "Draw",
+      "call": "{h}.run(9,{{0}}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "偏移绘制",
+      "memberEnglishName": "DrawWithOffset",
+      "call": "{h}.run(10,{{0},(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "滚动页面",
+      "member": "透明偏移绘制",
+      "memberEnglishName": "DrawWithOffsetTP",
+      "call": "{h}.run(11,{{0},(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "初始化",
+      "memberEnglishName": "Create",
+      "call": "ycdx::device({receiver}).run(14,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "刷新",
+      "memberEnglishName": "Update",
+      "call": "ycdx::device({receiver}).run(15,{}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置控制器边界",
+      "memberEnglishName": "SetJoystickLimits",
+      "call": "ycdx::device({receiver}).run(18,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置鼠标边界",
+      "memberEnglishName": "SetMouseLimits",
+      "call": "ycdx::device({receiver}).run(19,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置鼠标灵敏度",
+      "memberEnglishName": "SetMouseSensitivity",
+      "call": "ycdx::device({receiver}).run(20,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置控制器灵敏度",
+      "memberEnglishName": "SetJoystickSensitivity",
+      "call": "ycdx::device({receiver}).run(21,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置鼠标有界位置",
+      "memberEnglishName": "SetMousePos",
+      "call": "ycdx::device({receiver}).run(22,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置鼠标无界位置",
+      "memberEnglishName": "SetMouseFreePos",
+      "call": "ycdx::device({receiver}).run(23,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置控制器有界位置",
+      "memberEnglishName": "SetJoystickPos",
+      "call": "ycdx::device({receiver}).run(24,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置控制器无界位置",
+      "memberEnglishName": "SetJoystickFreePos",
+      "call": "ycdx::device({receiver}).run(25,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取鼠标有界位置",
+      "memberEnglishName": "GetMousePos",
+      "call": "ycdx::device({receiver}).run(26,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取鼠标无界位置",
+      "memberEnglishName": "GetMouseFreePos",
+      "call": "ycdx::device({receiver}).run(27,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取鼠标偏移位置",
+      "memberEnglishName": "GetMouseDeltas",
+      "call": "ycdx::device({receiver}).run(28,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取鼠标滚动",
+      "memberEnglishName": "GetMouseScroll",
+      "call": "ycdx::device({receiver}).run(29,{(double)({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取控制器有界位置",
+      "memberEnglishName": "GetJoystickPos",
+      "call": "ycdx::device({receiver}).run(30,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取控制器无界位置",
+      "memberEnglishName": "GetJoystickFreePos",
+      "call": "ycdx::device({receiver}).run(31,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取控制器偏移位置",
+      "memberEnglishName": "GetJoystickDeltas",
+      "call": "ycdx::device({receiver}).run(32,{ycdx::out({0}),ycdx::out({1})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "鼠标控制面板",
+      "memberEnglishName": "RunMouseControlPanel",
+      "call": "ycdx::device({receiver}).run(33,{(double)({0|0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "控制器控制面板",
+      "memberEnglishName": "RunJoystickControlPanel",
+      "call": "ycdx::device({receiver}).run(34,{(double)({0|0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "选择输入设备",
+      "memberEnglishName": "SetActiveDevices",
+      "call": "ycdx::device({receiver}).run(35,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置刷新时间",
+      "memberEnglishName": "RefreshTime",
+      "call": "ycdx::device({receiver}).run(38,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "控制器开始振动",
+      "memberEnglishName": "StartFeedback",
+      "call": "ycdx::device({receiver}).run(39,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "控制器停止振动",
+      "memberEnglishName": "EndFeedback",
+      "call": "ycdx::device({receiver}).run(40,{}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置鼠标独占",
+      "memberEnglishName": "SetMouseExclusive",
+      "call": "ycdx::device({receiver}).run(41,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置键盘独占",
+      "memberEnglishName": "SetKeyboardExclusive",
+      "call": "ycdx::device({receiver}).run(42,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "置控制器独占",
+      "memberEnglishName": "SetJoystickExclusive",
+      "call": "ycdx::device({receiver}).run(43,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取键状态",
+      "memberEnglishName": "GetKeyState",
+      "call": "ycdx::device({receiver}).run(46,{(double)({0})}).integer()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取鼠标灵敏值",
+      "memberEnglishName": "GetMouseSensitivity",
+      "call": "ycdx::device({receiver}).run(50,{}).n"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取控制器灵敏值",
+      "memberEnglishName": "GetJoystickSensitivity",
+      "call": "ycdx::device({receiver}).run(51,{}).n"
+    },
+    {
+      "unit": "输入设备",
+      "member": "是否有控制器",
+      "memberEnglishName": "HasJoystick",
+      "call": "ycdx::device({receiver}).run(52,{}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "是否有鼠标",
+      "memberEnglishName": "HasMouse",
+      "call": "ycdx::device({receiver}).run(53,{}).ok()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取控制器键数",
+      "memberEnglishName": "GetNumberOfJoystickButtons",
+      "call": "ycdx::device({receiver}).run(55,{}).integer()"
+    },
+    {
+      "unit": "输入设备",
+      "member": "取键名",
+      "memberEnglishName": "GetKeyName",
+      "call": "ycdx::device({receiver}).run(59,{(double)({0}),ycdx::output({1})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "创建全屏模式",
+      "memberEnglishName": "CreateFullScreen",
+      "call": "{h}.run(63,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "创建窗口模式",
+      "memberEnglishName": "CreateWindowed",
+      "call": "{h}.run(64,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "载入位图",
+      "memberEnglishName": "LoadBitmapW",
+      "call": "{h}.run(65,{(const wchar_t*)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "载入调色板",
+      "memberEnglishName": "LoadPalette",
+      "call": "{h}.run(66,{(const wchar_t*)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "填充",
+      "memberEnglishName": "Fill",
+      "call": "{h}.run(67,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "交换页面",
+      "memberEnglishName": "Flip",
+      "call": "{h}.run(69,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "置调色板颜色",
+      "memberEnglishName": "SetColor",
+      "call": "{h}.run(70,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取调色板",
+      "memberEnglishName": "GetPalette",
+      "call": "{h}.run(73,{(double)({0}),(double)({1}),{2}}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "填充调色板",
+      "memberEnglishName": "FillPalette",
+      "call": "{h}.run(74,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "转换调色板",
+      "memberEnglishName": "GreyScale",
+      "call": "{h}.run(75,{}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "淡入",
+      "memberEnglishName": "FadeIn",
+      "call": "{h}.run(76,{(double)({0}),{1}}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "淡出",
+      "memberEnglishName": "FadeOut",
+      "call": "{h}.run(77,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "平滑变换",
+      "memberEnglishName": "FadeTo",
+      "call": "{h}.run(78,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth",
+      "call": "{h}.run(79,{}).integer()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight",
+      "call": "{h}.run(80,{}).integer()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取色深",
+      "memberEnglishName": "GetBPP",
+      "call": "{h}.run(81,{}).integer()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取前端页面",
+      "memberEnglishName": "GetFront",
+      "call": "{h}.run(82,{}).object"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取后台页面",
+      "memberEnglishName": "GetBack",
+      "call": "{h}.run(83,{}).object"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取视频模式数",
+      "memberEnglishName": "GetNumberOfVideoModes",
+      "call": "{h}.run(85,{}).integer()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "取视频模式信息",
+      "memberEnglishName": "GetVideoModeInformation",
+      "call": "{h}.run(86,{(double)({0}),ycdx::out({1}),ycdx::out({2}),ycdx::out({3})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "测试视频模式",
+      "memberEnglishName": "CheckIfVideoModeExists",
+      "call": "{h}.run(87,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "等待空白调整",
+      "memberEnglishName": "WaitForVerticalBlank",
+      "call": "{h}.run(88,{}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "设置建缓冲位置",
+      "memberEnglishName": "CreateBackBufferInVRAM",
+      "call": "{h}.run(89,{(double)({0})})"
+    },
+    {
+      "unit": "屏幕",
+      "member": "改变显示模式",
+      "memberEnglishName": "ChangeVideoMode",
+      "call": "{h}.run(92,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "淡入到黑色",
+      "memberEnglishName": "FadeToBlack",
+      "call": "{h}.run(98,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "淡入到缓冲图片",
+      "memberEnglishName": "FadeToSource",
+      "call": "{h}.run(99,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "屏幕",
+      "member": "是否全屏",
+      "memberEnglishName": "IsFullScreen",
+      "call": "{h}.run(100,{}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "建空页面",
+      "memberEnglishName": "Create1",
+      "call": "{h}.run(110,{{0},(double)({1}),(double)({2}),(double)({3|0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "建位图页面",
+      "memberEnglishName": "Create2",
+      "call": "{h}.run(111,{{0},(const wchar_t*)({1}),(double)({2|0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "置像素颜色",
+      "memberEnglishName": "PutPixel",
+      "call": "{h}.run(112,{(double)({0}),(double)({1}),(double)({2})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "置像素透明色",
+      "memberEnglishName": "PutAAPixel",
+      "call": "{h}.run(113,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "取像素颜色",
+      "memberEnglishName": "GetPixel",
+      "call": "{h}.run(114,{(double)({0}),(double)({1})}).integer()"
+    },
+    {
+      "unit": "页面",
+      "member": "画竖直线",
+      "memberEnglishName": "VLine",
+      "call": "{h}.run(115,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画水平线",
+      "memberEnglishName": "HLine",
+      "call": "{h}.run(116,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画矩形",
+      "memberEnglishName": "Rect",
+      "call": "{h}.run(117,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "填充矩形",
+      "memberEnglishName": "FillRect",
+      "call": "{h}.run(118,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画线",
+      "memberEnglishName": "Line",
+      "call": "{h}.run(119,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画反转线",
+      "memberEnglishName": "AALine",
+      "call": "{h}.run(120,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画圆",
+      "memberEnglishName": "Circle",
+      "call": "{h}.run(121,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "填充圆",
+      "memberEnglishName": "FillCircle",
+      "call": "{h}.run(122,{(double)({0}),(double)({1}),(double)({2}),(double)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "画圆角矩形",
+      "memberEnglishName": "RoundedRect",
+      "call": "{h}.run(123,{(double)({0}),(double)({1}),(double)({2}),(double)({3}),(double)({4}),(double)({5})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "填充页面",
+      "memberEnglishName": "Fill_124",
+      "call": "{h}.run(124,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "写文字",
+      "memberEnglishName": "TextXY",
+      "call": "{h}.run(126,{(double)({0}),(double)({1}),(double)({2}),(const wchar_t*)({3})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "写区域文字",
+      "memberEnglishName": "DrawTextW",
+      "call": "{h}.run(127,{(const wchar_t*)({0}),(double)({1}),{2}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "保存",
+      "memberEnglishName": "SaveAsBMP",
+      "call": "{h}.run(128,{(const wchar_t*)({0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "块复制",
+      "memberEnglishName": "DrawBlk",
+      "call": "{h}.run(132,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "锁定块复制",
+      "memberEnglishName": "DrawBlkSW",
+      "call": "{h}.run(133,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "透空块复制",
+      "memberEnglishName": "DrawTrans",
+      "call": "{h}.run(134,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "锁定透空块复制",
+      "memberEnglishName": "DrawTransSW",
+      "call": "{h}.run(135,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "水平块复制",
+      "memberEnglishName": "DrawBlkHFlip",
+      "call": "{h}.run(136,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "水平透空块复制",
+      "memberEnglishName": "DrawTransHFlip",
+      "call": "{h}.run(137,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "垂直块复制",
+      "memberEnglishName": "DrawBlkVFlip",
+      "call": "{h}.run(138,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "垂直透空块复制",
+      "memberEnglishName": "DrawTransVFlip",
+      "call": "{h}.run(139,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "半透明块复制",
+      "memberEnglishName": "DrawBlkAlphaFast",
+      "call": "{h}.run(140,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "半透明透空块复制",
+      "memberEnglishName": "DrawTransAlphaFast",
+      "call": "{h}.run(141,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "透明块复制",
+      "memberEnglishName": "DrawBlkAlpha",
+      "call": "{h}.run(142,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|128})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "透明透空块复制",
+      "memberEnglishName": "DrawTransAlpha",
+      "call": "{h}.run(143,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|128})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "遮蔽块复制",
+      "memberEnglishName": "DrawBlkShadow",
+      "call": "{h}.run(144,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|128})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "遮蔽透空块复制",
+      "memberEnglishName": "DrawTransShadow",
+      "call": "{h}.run(145,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|128})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "半遮蔽块复制",
+      "memberEnglishName": "DrawBlkShadowFast",
+      "call": "{h}.run(146,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "半遮蔽透空块复制",
+      "memberEnglishName": "DrawTransShadowFast",
+      "call": "{h}.run(147,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "多透明透空块复制",
+      "memberEnglishName": "DrawTransAlphaMask",
+      "call": "{h}.run(148,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "缩放透空块复制",
+      "memberEnglishName": "DrawTransScaled",
+      "call": "{h}.run(149,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|1})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "缩放块复制",
+      "memberEnglishName": "DrawBlkScaled",
+      "call": "{h}.run(150,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "拉伸块复制",
+      "memberEnglishName": "DrawBlkStretched",
+      "call": "{h}.run(151,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|0}),(double)({5|0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "拉伸透空块复制",
+      "memberEnglishName": "DrawTransStretched",
+      "call": "{h}.run(152,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|0}),(double)({5|0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "淡入",
+      "memberEnglishName": "Fade",
+      "call": "{h}.run(153,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4|128})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "缩放旋转块复制",
+      "memberEnglishName": "DrawBlkRotoZoom",
+      "call": "{h}.run(154,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4}),(double)({5})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "缩放旋转透空块复制",
+      "memberEnglishName": "DrawTransRotoZoom",
+      "call": "{h}.run(155,{{0},(double)({1}),(double)({2}),{3|ycdx::Rect()},(double)({4}),(double)({5})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "置关键色",
+      "memberEnglishName": "SetColorKey1",
+      "call": "{h}.run(156,{(double)({0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "置顶点关键色",
+      "memberEnglishName": "SetColorKey2",
+      "call": "{h}.run(157,{}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "取关键色",
+      "memberEnglishName": "GetColorKey",
+      "call": "{h}.run(158,{}).integer()"
+    },
+    {
+      "unit": "页面",
+      "member": "选择字体",
+      "memberEnglishName": "ChangeFont",
+      "call": "{h}.run(160,{(const wchar_t*)({0}),(double)({1}),(double)({2}),(double)({3|0})}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "设置字体",
+      "memberEnglishName": "SetFont",
+      "call": "{h}.run(161,{}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "锁定",
+      "memberEnglishName": "Lock",
+      "call": "{h}.run(162,{}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "解锁",
+      "memberEnglishName": "UnLock",
+      "call": "{h}.run(163,{}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "取宽度",
+      "memberEnglishName": "GetWidth_168",
+      "call": "{h}.run(168,{}).integer()"
+    },
+    {
+      "unit": "页面",
+      "member": "取高度",
+      "memberEnglishName": "GetHeight_169",
+      "call": "{h}.run(169,{}).integer()"
+    },
+    {
+      "unit": "页面",
+      "member": "取透明掩体",
+      "memberEnglishName": "GetAlphaMaskPointer",
+      "call": "{h}.run(178,{}).array"
+    },
+    {
+      "unit": "页面",
+      "member": "置透明掩体",
+      "memberEnglishName": "SetAlphaMaskPointer",
+      "call": "{h}.run(179,{{0}}).ok()"
+    },
+    {
+      "unit": "页面",
+      "member": "重装入位图",
+      "memberEnglishName": "ReLoadBitmap",
+      "call": "{h}.run(186,{(const wchar_t*)({0})}).ok()"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "置窗口句柄",
+      "memberEnglishName": "SetHwnd",
+      "call": "{h}.run(195,{(double)({0})})"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "播放",
+      "memberEnglishName": "Play",
+      "call": "{h}.run(196,{(const wchar_t*)({0})}).ok()"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "停止",
+      "memberEnglishName": "Stop",
+      "call": "{h}.run(197,{}).ok()"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "暂停",
+      "memberEnglishName": "Pause",
+      "call": "{h}.run(198,{}).ok()"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "继续",
+      "memberEnglishName": "Resume",
+      "call": "{h}.run(199,{}).ok()"
+    },
+    {
+      "unit": "MIDI音乐",
+      "member": "重新播放",
+      "memberEnglishName": "Restart",
+      "call": "{h}.run(200,{}).ok()"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "取音轨数",
+      "memberEnglishName": "GetNumberOfTracks",
+      "call": "{h}.run(203,{}).integer()"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "置音轨号",
+      "memberEnglishName": "SetNumberOfTracks",
+      "call": "{h}.run(204,{(double)({0})})"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "取CD总长度",
+      "memberEnglishName": "GetTotalLength",
+      "call": "{h}.run(205,{}).integer()"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "置音轨长度",
+      "memberEnglishName": "SetTrackLength",
+      "call": "{h}.run(206,{(double)({0}),(double)({1})})"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "取音轨长度",
+      "memberEnglishName": "GetTrackLength",
+      "call": "{h}.run(207,{(double)({0})}).integer()"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "播放",
+      "memberEnglishName": "Play_208",
+      "call": "{h}.run(208,{(double)({0})})"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "停止",
+      "memberEnglishName": "Stop_209",
+      "call": "{h}.run(209,{})"
+    },
+    {
+      "unit": "CD音乐",
+      "member": "读取CD",
+      "memberEnglishName": "Read",
+      "call": "{h}.run(210,{}).integer()"
+    },
+    {
+      "unit": "声音",
+      "member": "初始化",
+      "memberEnglishName": "Create_213",
+      "call": "{h}.run(213,{(double)({0}),(double)({1|0})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "使用3D",
+      "memberEnglishName": "Enable3d",
+      "call": "{h}.run(214,{}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "取设备性能",
+      "memberEnglishName": "GetCaps",
+      "call": "{h}.run(215,{}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "连续播放",
+      "memberEnglishName": "ContinuousPlay",
+      "call": "{h}.run(217,{(double)({0|0})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "置3D听者因子",
+      "memberEnglishName": "Set3dFactors",
+      "call": "{h}.run(218,{(double)({0|0}),(double)({1|0}),(double)({2|0})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "置3D听者位置",
+      "memberEnglishName": "Place3dListener",
+      "call": "{h}.run(219,{(double)({0}),(double)({1}),(double)({2}),(double)({3|0}),(double)({4|0}),(double)({5|0}),(double)({6|0}),(double)({7|0}),(double)({8|0}),(double)({9|0})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "置MIDI输出音量",
+      "memberEnglishName": "SetMIDIVolume",
+      "call": "{h}.run(222,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "置数字输出音量",
+      "memberEnglishName": "SetDIGIVolume",
+      "call": "{h}.run(223,{(double)({0}),(double)({1})}).ok()"
+    },
+    {
+      "unit": "声音",
+      "member": "取MIDI输出音量",
+      "memberEnglishName": "GetMIDIVolume",
+      "call": "{h}.run(225,{(double)({0|0})}).integer()"
+    },
+    {
+      "unit": "声音",
+      "member": "取数字输出音量",
+      "memberEnglishName": "GetDIGIVolume",
+      "call": "{h}.run(226,{(double)({0|0})}).integer()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "载入Wave文件",
+      "memberEnglishName": "Load",
+      "call": "{h}.run(230,{{0},(const wchar_t*)({1}),(double)({2|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "播放",
+      "memberEnglishName": "Play_231",
+      "call": "{h}.run(231,{(double)({0|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "播放扩展",
+      "memberEnglishName": "PlayExtended",
+      "call": "{h}.run(232,{(double)({0|0}),(double)({1|0}),(double)({2|0}),(double)({3|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "播放扩展1",
+      "memberEnglishName": "PlayExtended_233",
+      "call": "{h}.run(233,{(double)({0}),(double)({1}),(double)({2}),(double)({3|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "停止",
+      "memberEnglishName": "Stop_234",
+      "call": "{h}.run(234,{}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "置音量",
+      "memberEnglishName": "SetVolume",
+      "call": "{h}.run(235,{(double)({0|0})})"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "取音量",
+      "memberEnglishName": "GetVolume",
+      "call": "{h}.run(236,{}).integer()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "置声道平衡",
+      "memberEnglishName": "SetPan",
+      "call": "{h}.run(237,{(double)({0|0})})"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "取声道平衡",
+      "memberEnglishName": "GetPan",
+      "call": "{h}.run(238,{}).integer()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "置频率",
+      "memberEnglishName": "SetFrequency",
+      "call": "{h}.run(239,{(double)({0|0})})"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "取频率",
+      "memberEnglishName": "GetFrequency",
+      "call": "{h}.run(240,{}).integer()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "是否正在播放",
+      "memberEnglishName": "Playing",
+      "call": "{h}.run(241,{}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "置3d投射锥",
+      "memberEnglishName": "SetCone",
+      "call": "{h}.run(242,{(double)({0|0}),(double)({1|0}),(double)({2|0}),(double)({3|0}),(double)({4|0}),(double)({5|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "置3d属性",
+      "memberEnglishName": "Set3dProperties",
+      "call": "{h}.run(243,{(double)({0|0}),(double)({1|0}),(double)({2|0}),(double)({3|0}),(double)({4|0}),(double)({5|0})}).ok()"
+    },
+    {
+      "unit": "WAVE声音",
+      "member": "打开3D模式",
+      "memberEnglishName": "Enable3D",
+      "call": "{h}.run(244,{}).ok()"
+    },
+    {
+      "unit": "精灵",
+      "member": "创建精灵对象",
+      "memberEnglishName": "Create_247",
+      "call": "{h}.run(247,{{0},(const wchar_t*)({1}),(double)({2}),(double)({3}),(double)({4}),(double)({5|0})}).ok()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵位置",
+      "memberEnglishName": "SetPos",
+      "call": "{h}.run(248,{(double)({0|0}),(double)({1|0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵横坐标",
+      "memberEnglishName": "GetPosX",
+      "call": "{h}.run(249,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵纵坐标",
+      "memberEnglishName": "GetPosY",
+      "call": "{h}.run(250,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵速度",
+      "memberEnglishName": "SetVel",
+      "call": "{h}.run(251,{(double)({0|0}),(double)({1|0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵X速度",
+      "memberEnglishName": "GetVelX",
+      "call": "{h}.run(252,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵Y速度",
+      "memberEnglishName": "GetVelY",
+      "call": "{h}.run(253,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置当前祯",
+      "memberEnglishName": "SetFrame",
+      "call": "{h}.run(254,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取当前祯",
+      "memberEnglishName": "GetFrame",
+      "call": "{h}.run(255,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "取祯数",
+      "memberEnglishName": "CountFrames",
+      "call": "{h}.run(256,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置延迟",
+      "memberEnglishName": "SetDelay",
+      "call": "{h}.run(257,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取延迟",
+      "memberEnglishName": "GetDelay",
+      "call": "{h}.run(258,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置用户定义状态",
+      "memberEnglishName": "SetState",
+      "call": "{h}.run(259,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取用户定义状态",
+      "memberEnglishName": "GetState",
+      "call": "{h}.run(260,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置用户定义类型",
+      "memberEnglishName": "SetType",
+      "call": "{h}.run(261,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取用户定义类型",
+      "memberEnglishName": "GetType",
+      "call": "{h}.run(262,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵旋转角度",
+      "memberEnglishName": "SetAngle",
+      "call": "{h}.run(263,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵旋转角度",
+      "memberEnglishName": "GetAngle",
+      "call": "{h}.run(264,{}).n"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵比例",
+      "memberEnglishName": "SetScale",
+      "call": "{h}.run(265,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵比例",
+      "memberEnglishName": "GetScale",
+      "call": "{h}.run(266,{}).n"
+    },
+    {
+      "unit": "精灵",
+      "member": "置阴影偏移量",
+      "memberEnglishName": "SetShadowOffset",
+      "call": "{h}.run(267,{(double)({0}),(double)({1})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "置阴影值",
+      "memberEnglishName": "SetShadowValue",
+      "call": "{h}.run(268,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取阴影值",
+      "memberEnglishName": "GetShadowValue",
+      "call": "{h}.run(269,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置透明度",
+      "memberEnglishName": "SetAlphaValue",
+      "call": "{h}.run(270,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取透明度",
+      "memberEnglishName": "GetAlphaValue",
+      "call": "{h}.run(271,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵拉伸宽度",
+      "memberEnglishName": "SetStretchWidth",
+      "call": "{h}.run(272,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵拉伸宽度",
+      "memberEnglishName": "GetStretchWidth",
+      "call": "{h}.run(273,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置精灵拉伸高度",
+      "memberEnglishName": "SetStretchHeight",
+      "call": "{h}.run(274,{(double)({0})})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取精灵拉伸高度",
+      "memberEnglishName": "GetStretchHeight",
+      "call": "{h}.run(275,{}).integer()"
+    },
+    {
+      "unit": "精灵",
+      "member": "置下一个精灵",
+      "memberEnglishName": "SetNext_276",
+      "call": "{h}.run(276,{{0}})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取下一个精灵",
+      "memberEnglishName": "GetNext_277",
+      "call": "{h}.run(277,{}).object"
+    },
+    {
+      "unit": "精灵",
+      "member": "置上一个精灵",
+      "memberEnglishName": "SetPrev_278",
+      "call": "{h}.run(278,{{0}})"
+    },
+    {
+      "unit": "精灵",
+      "member": "取上一个精灵",
+      "memberEnglishName": "GetPrev_279",
+      "call": "{h}.run(279,{}).object"
+    },
+    {
+      "unit": "精灵",
+      "member": "是否碰撞",
+      "memberEnglishName": "SpriteHit",
+      "call": "{h}.run(280,{{0}}).ok()"
+    },
+    {
+      "unit": "精灵",
+      "member": "SpriteHitPixel",
+      "memberEnglishName": "SpriteHitPixel",
+      "call": "{h}.run(281,{{0}}).ok()"
+    },
+    {
+      "unit": "精灵",
+      "member": "是否被攻击",
+      "memberEnglishName": "IsFlipped",
+      "call": "{h}.run(282,{}).ok()"
+    },
+    {
+      "unit": "精灵",
+      "member": "绘画",
+      "memberEnglishName": "Draw_283",
+      "call": "{h}.run(283,{{0},(double)({1}),(double)({2}),(double)({3})}).ok()"
+    }
+  ]
+}

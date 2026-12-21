@@ -50,34 +50,34 @@
 [x]   39    进程通讯支持库                einterprocess     EInterProcess.fne      已实现
 [x]   40    脚本语言支持组件              script            script.fne             可复核
 [x]   41    互联网支持库                  internet          internet.fne           已实现
-[x]   42    互联网服务支持库              isapi             isapi.fne              仅接口
-[x]   43    高级表格支持库                egrid             eGrid.fne              仅接口
+[x]   42    互联网服务支持库              isapi             isapi.fne              已实现
+[x]   43    高级表格支持库                egrid             eGrid.fne              已实现
 [x]   44    多线程支持库                  ethread           EThread.fne            已实现    备份名为“多线程支持库Ex”
-[x]   45    多媒体支持库                  emmedia           eMMedia.fne            仅接口    与 70 Windows媒体播放器分开
+[x]   45    多媒体支持库                  emmedia           eMMedia.fne            已实现    与 70 Windows媒体播放器分开
 [x]   46    端口访问支持库                portio            portio.fne             已实现
-[x]   47    电话语音支持库                phonecortrol      PhoneCortrol.fne       仅接口    文件夹原名如此
-[x]   48    代码编辑框支持库              codestyleedit     CodeStyleEdit.fne      仅接口
-[x]   49    超文本浏览框支持库            htmlview          HtmlView.fne           仅接口
+[x]   47    电话语音支持库                phonecortrol      PhoneCortrol.fne       已实现    文件夹原名如此
+[x]   48    代码编辑框支持库              codestyleedit     CodeStyleEdit.fne      已实现
+[x]   49    超文本浏览框支持库            htmlview          HtmlView.fne           已实现
 [x]   50    超级菜单支持库                extmenu           ExtMenu.fne            已实现
 [x]   51    操作系统界面功能支持库        shell             shell.fne              已实现
 [x]   52    编码转换支持库                iconv             iconv.fne              已实现    和 11 文字编码转换支持库分开
-[x]   53    保密通讯支持库                esslayer          ESSLayer.fne           仅接口
-[x]   54    办公组件支持库                eoalib            eOALib.fne             仅接口
+[x]   53    保密通讯支持库                esslayer          ESSLayer.fne           已实现
+[x]   54    办公组件支持库                eoalib            eOALib.fne             已实现
 [x]   55    XP风格界面库                  xplib             xplib.fne              已实现    安装版与备份的库标识不同
-[x]   56    XML解析支持库                 exmlparser        EXMLParser.fne         仅接口
-[x]   57    WORD2000支持库                eword2000         eWord2000.fne          仅接口
-[x]   58    VCLBase                       vclbase           vclbase.fne            仅接口
-[x]   59    Sqlite数据库支持库            sqlitedb          SqliteDB.fne           仅接口    名称不带 3
-[x]   60    Sqlite3数据库支持库           sqlite3           sqlite3.fne            仅接口    名称带 3
-[x]   61    PowerPoint2000支持库          eppt2000          ePPT2000.fne           仅接口
-[x]   62    OPenGL支持库                  opengl            OPenGL.fne             仅接口
-[x]   63    MySQL支持库                   mysql             mysql.fne              仅接口
-[x]   64    jedi                          jedi              jedi.fne               仅接口
-[x]   65    Java支持库                    javalib           Javalib.fne            仅接口
-[x]   66    EXCEL2000支持库               eexcel2000        eExcel2000.fne         仅接口
-[x]   67    DirectX3D支持库               ogrelib           ogrelib.fne            仅接口    3D 对应 ogrelib
-[x]   68    DirectX2D支持库               edirectx          EdirectX.fne           仅接口    2D 对应 edirectx
-[x]   69    BT下载支持库                  btdownload        btdownload.fne         仅接口
+[x]   56    XML解析支持库                 exmlparser        EXMLParser.fne         已实现
+[x]   57    WORD2000支持库                eword2000         eWord2000.fne          已实现
+[x]   58    VCLBase                       vclbase           vclbase.fne            已实现
+[x]   59    Sqlite数据库支持库            sqlitedb          SqliteDB.fne           已实现    名称不带 3
+[x]   60    Sqlite3数据库支持库           sqlite3           sqlite3.fne            已实现    名称带 3
+[x]   61    PowerPoint2000支持库          eppt2000          ePPT2000.fne           已实现
+[x]   62    OPenGL支持库                  opengl            OPenGL.fne             已实现
+[x]   63    MySQL支持库                   mysql             mysql.fne              已实现
+[x]   64    jedi                          jedi              jedi.fne               已实现
+[x]   65    Java支持库                    javalib           Javalib.fne            已实现
+[x]   66    EXCEL2000支持库               eexcel2000        eExcel2000.fne         已实现
+[x]   67    DirectX3D支持库               ogrelib           ogrelib.fne            已实现    3D 对应 ogrelib
+[x]   68    DirectX2D支持库               edirectx          EdirectX.fne           已实现    2D 对应 edirectx
+[x]   69    BT下载支持库                  btdownload        btdownload.fne         已实现
 [x]   70    Windows媒体播放器             无对应目录        wmp9.npk               缺源码    安装名 wmp9，备份和 ycIDE 均缺此库
 
 01 的现有文档在 lib\krnln\系统核心支持库帮助说明文件.txt。

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=代码定位
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|代码定位.eyc|0

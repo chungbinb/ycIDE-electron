@@ -88,7 +88,13 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "VCL面板",
@@ -234,7 +240,13 @@
           ]
         }
       ],
-      "events": []
+      "events": [],
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "VCL表格",
@@ -674,7 +686,13 @@
             }
           ]
         }
-      ]
+      ],
+      "className": "YcVclGrid",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "VCL高级组合框",
@@ -933,7 +951,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "COMBOBOX",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | CBS_DROPDOWN | WS_VSCROLL",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "选择颜色对话框",
@@ -1022,7 +1046,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "寻找文本对话框",
@@ -1220,6 +1249,11 @@
           "returnType": "",
           "args": []
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     },
     {
@@ -1504,7 +1538,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "EDIT",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "掩码编辑框",
@@ -1694,7 +1734,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "EDIT",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "位图按钮",
@@ -1870,7 +1916,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "BUTTON",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "单选分组框",
@@ -2020,7 +2072,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "BUTTON",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | BS_GROUPBOX",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "键值编辑器",
@@ -2780,7 +2838,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "YcVclKeys",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "热键框",
@@ -3138,7 +3202,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "msctls_hotkey32",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "打开图片文件对话框",
@@ -3263,7 +3333,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "滚动框",
@@ -3459,7 +3534,13 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "高级分隔条",
@@ -3658,7 +3739,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "VCL分割条",
@@ -3825,7 +3912,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     },
     {
       "name": "单一实例",
@@ -3923,7 +4016,12 @@
           "pickOptions": []
         }
       ],
-      "events": []
+      "events": [],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
+      ]
     },
     {
       "name": "GIF动画按钮",
@@ -4087,7 +4185,13 @@
           "returnType": "",
           "args": []
         }
-      ]
+      ],
+      "className": "BUTTON",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

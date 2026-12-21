@@ -1,0 +1,42 @@
+{
+  "name": "_启动窗口",
+  "title": "文档与浏览",
+  "width": 720,
+  "height": 450,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl0",
+      "type": "办公组件",
+      "typeId": "OStar",
+      "name": "编辑区",
+      "libraryId": "eoalib",
+      "properties": {},
+      "text": "",
+      "left": 10,
+      "top": 10,
+      "width": 335,
+      "height": 380,
+      "visible": true,
+      "enabled": true
+    },
+    {
+      "id": "ctrl1",
+      "type": "超文本浏览框",
+      "typeId": "HtmlViewer",
+      "name": "浏览区",
+      "libraryId": "htmlview",
+      "properties": {
+        "静默": true,
+        "地址": "about:blank"
+      },
+      "text": "",
+      "left": 355,
+      "top": 10,
+      "width": 335,
+      "height": 380,
+      "visible": true,
+      "enabled": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "guid": "2AF84E852855471aAFB52EB3CA85580D",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对电话的控制。需要Windows2000以上，DirectX9以上版本支持。如果使用传真功能，需安装Windows的“传真服务”附件。有些功能需要调制解调器的支持（如：语音、传真等），需要本地网络的支持（如：来电显示等）。",
+  "description": "Windows TAPI 语音线路、传真服务及串口调制解调器。收发文件需要两端使用配套协议。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,7 +10,8 @@
       "name": "电话控制",
       "englishName": "PhoneControl",
       "description": "本支持库实现了对电话的控制",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycphone::Phone"
     },
     {
       "name": "按键中断",
@@ -306,6 +307,12 @@
           "value": "0x00000002"
         }
       ]
+    },
+    {
+      "name": "文件传送与接收",
+      "englishName": "ModemFile",
+      "isWindowUnit": false,
+      "nativeType": "ycphone::Phone"
     }
   ]
 }

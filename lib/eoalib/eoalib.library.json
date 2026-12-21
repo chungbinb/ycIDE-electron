@@ -1,6 +1,6 @@
 {
   "guid": "05B2708EF81049a78EED8531D4A8DFB9",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对易语言办公组件的支持。",
+  "description": "办公组件提供工作表、页面、图形、表格与修订。支持本项目 YCOA 文件及 UTF-8 文本，不能直接读取旧 EWD。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -9,38 +9,44 @@
     {
       "name": "办公组件",
       "englishName": "OStar",
-      "description": "一个类似Microsoft Word的办公组件，实现了日常办公所需的基本文档处理功能。本组件目前可以识别并读取下列文档格式：*.txt、*.doc（部分格式）、*.rtf，并可以保存为本组件特有的文档格式*.ewd",
-      "isWindowUnit": true
+      "description": "办公组件提供工作表、页面、图形、表格与修订。支持本项目 YCOA 文件及 UTF-8 文本，不能直接读取旧 EWD。",
+      "isWindowUnit": true,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "页面接口",
       "englishName": "IPage",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "工作表接口",
       "englishName": "IWorkSheete",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "对象接口",
       "englishName": "IObject",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "表格接口",
       "englishName": "ITable",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "修订接口",
       "englishName": "IEmend",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycoa::Document"
     },
     {
       "name": "页面边距",
@@ -72,7 +78,8 @@
           "description": "以0.1毫米为单位",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycoa::Margin"
     },
     {
       "name": "中文字号",

@@ -1,0 +1,306 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "互联网扩展",
+      "member": "初始化版本信息",
+      "memberEnglishName": "InitVersionInfo",
+      "call": "{h}.version({0},{1})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "初始化互联网扩展",
+      "memberEnglishName": "InitHttp",
+      "call": "{h}.init({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "写出文本",
+      "memberEnglishName": "WriteText",
+      "call": "{h}.writeText({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "取服务器变量",
+      "memberEnglishName": "GetServerVar",
+      "call": "YC_TEXT({h}.variable({0}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取传入数据方法",
+      "memberEnglishName": "GetDataMethoed",
+      "call": "YC_TEXT({h}.field(0))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取内容类型",
+      "memberEnglishName": "GetContentType",
+      "call": "YC_TEXT({h}.field(1))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取路径信息",
+      "memberEnglishName": "GetPathInfo",
+      "call": "YC_TEXT({h}.field(2+{0}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取客户端字符串",
+      "memberEnglishName": "GetQueryString",
+      "call": "YC_TEXT({h}.field(4))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "读取文本",
+      "memberEnglishName": "ReadText",
+      "call": "YC_TEXT({h}.readText())"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "解码文本",
+      "memberEnglishName": "DecodeText",
+      "call": "YC_TEXT({h}.decode({0},{1|43}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "据关键字找文本",
+      "memberEnglishName": "GetKeyField",
+      "call": "YC_TEXT({h}.key({0},{1},{2|38}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "设置替换标志",
+      "memberEnglishName": "SetReplaceFlag",
+      "call": "{h}.marks({0|L\"\"},{1|L\"\"})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取替换标志",
+      "memberEnglishName": "GetReplaceFlag",
+      "call": "{h}.getMarks(ychttp::out({0|nullptr}),ychttp::out({1|nullptr}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "模板替换",
+      "memberEnglishName": "TemplateReplace",
+      "call": "{h}.replace({args})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "设置存根",
+      "memberEnglishName": "SetCookie",
+      "call": "{h}.cookie({args})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "获取存根",
+      "memberEnglishName": "GetCookie",
+      "call": "YC_TEXT({h}.cookieValue({0}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话开始",
+      "memberEnglishName": "SessionStart",
+      "call": "{h}.start({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话结束",
+      "memberEnglishName": "SessionEnd",
+      "call": "{h}.end()"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话注册变量和值",
+      "memberEnglishName": "SessionRegVarAndVal",
+      "call": "{h}.reg({0},{1})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话变量是否注册",
+      "memberEnglishName": "SessionIsReg",
+      "call": "{h}.has({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话取消注册变量",
+      "memberEnglishName": "SessionUnReg",
+      "call": "{h}.erase({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话获取变量值",
+      "memberEnglishName": "SessionGetVal",
+      "call": "YC_TEXT({h}.value({0}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "会话轮询时间",
+      "memberEnglishName": "SessionInTurnTime",
+      "call": "YC_TEXT({h}.interval({0}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "编码文本",
+      "memberEnglishName": "EncodeText",
+      "call": "YC_TEXT({h}.encode({0},{1|43}))"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "读取字节集",
+      "memberEnglishName": "ReadBin",
+      "call": "{h}.read({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "重定向",
+      "memberEnglishName": "Redirect",
+      "call": "{h}.redirect({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "调用扩展函数",
+      "memberEnglishName": "ServerSupportFunction",
+      "call": "{h}.support({0},{1},{2},{3|0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "写出字节集",
+      "memberEnglishName": "WriteBinary",
+      "call": "{h}.write({0})"
+    },
+    {
+      "unit": "互联网扩展",
+      "member": "写出回复头",
+      "memberEnglishName": "SendResponeHeaderEx",
+      "call": "{h}.headers({0|L\"200 OK\"},{1|L\"\"},{2|false})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "初始化版本信息",
+      "memberEnglishName": "FilterInitVersion",
+      "call": "{h}.version({0},{1},{2})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "初始化互联网筛选器",
+      "memberEnglishName": "FilterInitFilterProc",
+      "call": "{h}.init({0},{1},{2})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取事件类型",
+      "memberEnglishName": "FilterGetEventType",
+      "call": "{h}.event"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "是否为安全端口",
+      "memberEnglishName": "FilterIsSecurePort",
+      "call": "{h}.secure()"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取服务器变量",
+      "memberEnglishName": "FilterGetServerVariable",
+      "call": "YC_TEXT({h}.variable({0}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "添加回复头",
+      "memberEnglishName": "FilterAddResponseHeader",
+      "call": "{h}.add({0},{1})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "批量添加回复头",
+      "memberEnglishName": "FilterAddResponseHeaders",
+      "call": "{h}.headers({0})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "向客户端写数据",
+      "memberEnglishName": "FilterWriteClient",
+      "call": "{h}.write({0})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "申请内存",
+      "memberEnglishName": "FilterAllocMem",
+      "call": "{h}.allocate({0})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "调用扩展函数",
+      "memberEnglishName": "FilterServerSupportFunction",
+      "call": "{h}.support({0},{1},{2},{3})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取读写数据",
+      "memberEnglishName": "FilterGetRawData",
+      "call": "{h}.raw(ychttp::out({0|nullptr}),ychttp::out({1|nullptr}),ychttp::out({2|nullptr}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "HTTP状态码",
+      "memberEnglishName": "FilterGetHttpStatus",
+      "call": "{h}.status({0|-1})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取HTTP头",
+      "memberEnglishName": "FilterGetHeader",
+      "call": "YC_TEXT({h}.header({0}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "置HTTP头",
+      "memberEnglishName": "FilterSetHeader",
+      "call": "{h}.set({0},{1|L\"\"},false)"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "加HTTP头",
+      "memberEnglishName": "FilterAddHeader",
+      "call": "{h}.set({0},{1|L\"\"},true)"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取认证信息",
+      "memberEnglishName": "FilterGetAuthInfo",
+      "call": "{h}.auth(ychttp::out({0|nullptr}),ychttp::out({1|nullptr}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "置认证信息",
+      "memberEnglishName": "FilterSetAuthInfo",
+      "call": "{h}.authSet({0|nullptr},{1|nullptr})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "URL映射信息",
+      "memberEnglishName": "FilterURLMap",
+      "call": "YC_TEXT({h}.mapping({0},{1|nullptr}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取日志信息",
+      "memberEnglishName": "FilterGetLogInfo",
+      "call": "{h}.log(ychttp::out({0|nullptr}),ychttp::out({1|nullptr}),ychttp::out({2|nullptr}),ychttp::out({3|nullptr}),ychttp::out({4|nullptr}),ychttp::out({5|nullptr}),ychttp::out({6|nullptr}),ychttp::out({7|nullptr}),ychttp::out({8|nullptr}),ychttp::out({9|nullptr}),ychttp::out({10|nullptr}))"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "置日志信息",
+      "memberEnglishName": "FilterSetLogInfo",
+      "call": "{h}.logSet({0|nullptr},{1|nullptr},{2|nullptr},{3|nullptr},{4|nullptr},{5|nullptr},{6|-1},{7|-1},{8|-1},{9|-1},{10|-1})"
+    },
+    {
+      "unit": "互联网筛选器",
+      "member": "取拒绝访问信息",
+      "memberEnglishName": "FilterGetAccessDenied",
+      "call": "{h}.denied(ychttp::out({0|nullptr}),ychttp::out({1|nullptr}),ychttp::out({2|nullptr}))"
+    }
+  ]
+}

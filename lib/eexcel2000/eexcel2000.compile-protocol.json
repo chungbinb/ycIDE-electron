@@ -1,0 +1,230 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "Excel程序",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "yceexcel2000::instance({receiver}).create()"
+    },
+    {
+      "unit": "Excel程序",
+      "member": "释放",
+      "memberEnglishName": "Release",
+      "call": "yceexcel2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "Excel程序",
+      "member": "取程序对象",
+      "memberEnglishName": "GetApp",
+      "call": "yceexcel2000::instance({receiver}).object(2)"
+    },
+    {
+      "unit": "Excel程序",
+      "member": "退出",
+      "memberEnglishName": "Quit",
+      "call": "yceexcel2000::instance({receiver}).run(3,{})"
+    },
+    {
+      "unit": "Excel程序",
+      "member": "激活窗口",
+      "memberEnglishName": "ActivateApp",
+      "call": "yceexcel2000::instance({receiver}).run(4,{})"
+    },
+    {
+      "unit": "Excel程序",
+      "member": "模拟按键",
+      "memberEnglishName": "SendKeys",
+      "call": "yceexcel2000::instance({receiver}).run(5,{(const wchar_t*)({0}),bool({1|0})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "置程序",
+      "memberEnglishName": "SetExcelApp",
+      "call": "yceexcel2000::instance({receiver}).bind({0},1)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "释放",
+      "memberEnglishName": "Release_7",
+      "call": "yceexcel2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "运行宏",
+      "memberEnglishName": "RunMacro",
+      "call": "yceexcel2000::instance({receiver}).run(8,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "取工作簿集对象",
+      "memberEnglishName": "GetBooks",
+      "call": "yceexcel2000::instance({receiver}).object(9)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "取工作簿对象",
+      "memberEnglishName": "GetBook",
+      "call": "yceexcel2000::instance({receiver}).object(10)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "取表格集对象",
+      "memberEnglishName": "GetSheets",
+      "call": "yceexcel2000::instance({receiver}).object(11)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "取表格对象",
+      "memberEnglishName": "GetSheet",
+      "call": "yceexcel2000::instance({receiver}).object(12)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "取单元格对象",
+      "memberEnglishName": "GetRange",
+      "call": "yceexcel2000::instance({receiver}).object(13)"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "yceexcel2000::instance({receiver}).run(14,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "yceexcel2000::instance({receiver}).run(15,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "保存",
+      "memberEnglishName": "BaoCun",
+      "call": "yceexcel2000::instance({receiver}).run(16,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "打印预览",
+      "memberEnglishName": "PrintPreview",
+      "call": "yceexcel2000::instance({receiver}).run(17,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "打印",
+      "memberEnglishName": "PrintOut",
+      "call": "yceexcel2000::instance({receiver}).run(18,{int({0|-1}),int({1|-1}),int({2|1}),bool({3|1}),(const wchar_t*)({4|L\"\"}),bool({5|0}),bool({6|0}),(const wchar_t*)({7|L\"\"})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "激活表格",
+      "memberEnglishName": "ActivateSheet",
+      "call": "yceexcel2000::instance({receiver}).run(19,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "激活工作簿",
+      "memberEnglishName": "ActivateBook",
+      "call": "yceexcel2000::instance({receiver}).run(20,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "新增表格",
+      "memberEnglishName": "AddSheet",
+      "call": "yceexcel2000::instance({receiver}).run(21,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "删除表格",
+      "memberEnglishName": "DeleteSheet",
+      "call": "yceexcel2000::instance({receiver}).run(22,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "移动表格",
+      "memberEnglishName": "Move",
+      "call": "yceexcel2000::instance({receiver}).run(23,{yceexcel2000::arg({0|-1})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "添加图片",
+      "memberEnglishName": "AddPicture",
+      "call": "yceexcel2000::instance({receiver}).run(24,{(const wchar_t*)({0}),bool({1|0}),bool({2|1}),double({3}),double({4}),double({5}),double({6})})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "清空",
+      "memberEnglishName": "ClearRange",
+      "call": "yceexcel2000::instance({receiver}).run(25,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "合并",
+      "memberEnglishName": "Merge",
+      "call": "yceexcel2000::instance({receiver}).run(26,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "解除合并",
+      "memberEnglishName": "UnMerge",
+      "call": "yceexcel2000::instance({receiver}).run(27,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "选定",
+      "memberEnglishName": "Select",
+      "call": "yceexcel2000::instance({receiver}).run(28,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "自动调整",
+      "memberEnglishName": "AutoFit",
+      "call": "yceexcel2000::instance({receiver}).run(29,{})"
+    },
+    {
+      "unit": "Excel工作簿",
+      "member": "置单元格边框",
+      "memberEnglishName": "BorderAround",
+      "call": "yceexcel2000::instance({receiver}).run(30,{int({0|1}),int({1|2}),int({2|0})})"
+    },
+    {
+      "unit": "Excel图表",
+      "member": "置表格",
+      "memberEnglishName": "SetSheet",
+      "call": "yceexcel2000::instance({receiver}).bind({0},2)"
+    },
+    {
+      "unit": "Excel图表",
+      "member": "释放",
+      "memberEnglishName": "Release_32",
+      "call": "yceexcel2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "Excel图表",
+      "member": "取图表对象",
+      "memberEnglishName": "GetChart",
+      "call": "yceexcel2000::instance({receiver}).object(33)"
+    },
+    {
+      "unit": "Excel图表",
+      "member": "设置系列",
+      "memberEnglishName": "SetSeries",
+      "call": "yceexcel2000::instance({receiver}).run(34,{int({0}),(const wchar_t*)({1}),int({2})})"
+    },
+    {
+      "unit": "Excel图表",
+      "member": "添加",
+      "memberEnglishName": "AddChart",
+      "call": "yceexcel2000::instance({receiver}).run(35,{})"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "Excel程序",
+      "member": "显示",
+      "get": "yceexcel2000::instance({n}).visible()",
+      "set": "yceexcel2000::instance({n}).visible({v})"
+    }
+  ]
+}

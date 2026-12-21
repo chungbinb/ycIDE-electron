@@ -1,0 +1,198 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "连接MySql",
+      "nativeCall": "ycmy::connect({0|L\"localhost\"},{1|L\"\"},{2|L\"\"},{3|L\"\"},{4|3306})"
+    },
+    {
+      "command": "断开MySql",
+      "nativeCall": "ycmy::close({0})"
+    },
+    {
+      "command": "执行SQL语句",
+      "nativeCall": "ycmy::query({0},{1})"
+    },
+    {
+      "command": "取记录集",
+      "nativeCall": "ycmy::result({0})"
+    },
+    {
+      "command": "释放记录集",
+      "nativeCall": "ycmy::freeResult({0})"
+    },
+    {
+      "command": "读字段值",
+      "nativeCall": "ycmy::read({0},{1},{2})"
+    },
+    {
+      "command": "取记录集行数",
+      "nativeCall": "ycmy::count({0})"
+    },
+    {
+      "command": "到下一行",
+      "nativeCall": "ycmy::move({0},0,1)"
+    },
+    {
+      "command": "到指定行",
+      "nativeCall": "ycmy::move({0},{1},0)"
+    },
+    {
+      "command": "到首行",
+      "nativeCall": "ycmy::move({0},0,0)"
+    },
+    {
+      "command": "到尾行",
+      "nativeCall": "ycmy::move({0},0,2)"
+    },
+    {
+      "command": "取字段总数",
+      "nativeCall": "ycmy::columns({0})"
+    },
+    {
+      "command": "序号到字段名",
+      "nativeCall": "ycmy::column({0},{1},{2})"
+    },
+    {
+      "command": "字段名到序号",
+      "nativeCall": "ycmy::index({0},{1},{2})"
+    },
+    {
+      "command": "查找记录",
+      "nativeCall": "ycmy::selectRows({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "增加记录",
+      "nativeCall": "ycmy::query({0},L\"INSERT INTO \"+ycmy::name({1})+L\" SET \"+(const wchar_t*)({2}))"
+    },
+    {
+      "command": "更新记录",
+      "nativeCall": "ycmy::query({0},L\"UPDATE \"+ycmy::name({1})+L\" SET \"+(const wchar_t*)({2})+ycmy::where({3}))"
+    },
+    {
+      "command": "删除记录",
+      "nativeCall": "ycmy::query({0},L\"DELETE FROM \"+ycmy::name({1})+ycmy::where({2}))"
+    },
+    {
+      "command": "取字段宽度",
+      "nativeCall": "ycmy::width({0},{1})"
+    },
+    {
+      "command": "取字段属性",
+      "nativeCall": "ycmy::type({0},{1})"
+    },
+    {
+      "command": "取服务器版本",
+      "nativeCall": "ycmy::info({0},0,{1})"
+    },
+    {
+      "command": "取客户端版本",
+      "nativeCall": "ycmy::info(0,1,{0})"
+    },
+    {
+      "command": "创建库",
+      "nativeCall": "ycmy::query({0},L\"CREATE DATABASE \"+ycmy::name({1}))"
+    },
+    {
+      "command": "删除库",
+      "nativeCall": "ycmy::query({0},L\"DROP DATABASE \"+ycmy::name({1}))"
+    },
+    {
+      "command": "查找库",
+      "nativeCall": "ycmy::exists({0},L\"SHOW DATABASES\",{1})"
+    },
+    {
+      "command": "取库名列表",
+      "nativeCall": "ycmy::query({0},L\"SHOW DATABASES\")"
+    },
+    {
+      "command": "创建表",
+      "nativeCall": "ycmy::create({0},{1},{2})"
+    },
+    {
+      "command": "修改表",
+      "nativeCall": "ycmy::alter({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "删除表",
+      "nativeCall": "ycmy::query({0},L\"DROP TABLE \"+ycmy::name({1}))"
+    },
+    {
+      "command": "查找表",
+      "nativeCall": "ycmy::exists({0},L\"SHOW TABLES\",{1})"
+    },
+    {
+      "command": "取表名列表",
+      "nativeCall": "ycmy::query({0},L\"SHOW TABLES\")"
+    },
+    {
+      "command": "创建用户",
+      "nativeCall": "ycmy::user({0},0,{2},{1},{3},{4},{5},{6})"
+    },
+    {
+      "command": "删除用户",
+      "nativeCall": "ycmy::user({0},1,{1},{2})"
+    },
+    {
+      "command": "查找用户",
+      "nativeCall": "ycmy::user({0},2,{1},{2})"
+    },
+    {
+      "command": "取用户列表",
+      "nativeCall": "ycmy::query({0},L\"SELECT User,Host FROM mysql.user\")"
+    },
+    {
+      "command": "修改用户",
+      "nativeCall": "ycmy::user({0},3,{1},{2},L\"\",{3},{4},{5})"
+    },
+    {
+      "command": "建立索引",
+      "nativeCall": "ycmy::query({0},L\"CREATE INDEX \"+ycmy::name({3})+L\" ON \"+ycmy::name({1})+L\" (\"+ycmy::name({2})+L\")\")"
+    },
+    {
+      "command": "删除索引",
+      "nativeCall": "ycmy::query({0},L\"DROP INDEX \"+ycmy::name({2})+L\" ON \"+ycmy::name({1}))"
+    },
+    {
+      "command": "MySQL取错误文本",
+      "nativeCall": "ycmy::info({0},2,{1})"
+    },
+    {
+      "command": "MySQL开始事务",
+      "nativeCall": "ycmy::query({0},L\"START TRANSACTION\")"
+    },
+    {
+      "command": "保存事务",
+      "nativeCall": "ycmy::query({0},L\"COMMIT\")"
+    },
+    {
+      "command": "MySQL回滚事务",
+      "nativeCall": "ycmy::query({0},L\"ROLLBACK\")"
+    },
+    {
+      "command": "到MYSQL文本",
+      "nativeCall": "YC_TEXT(ycmy::literal({0},{1|12}))"
+    },
+    {
+      "command": "写字节集字段",
+      "nativeCall": "ycmy::blob({0},{1},{2},{3|L\"\"},{4|ycmy::Bytes()})"
+    },
+    {
+      "command": "字段是否为空",
+      "nativeCall": "ycmy::null({0},{1})"
+    },
+    {
+      "command": "选择库",
+      "nativeCall": "ycmy::query({0},L\"USE \"+ycmy::name({1}))"
+    },
+    {
+      "command": "关闭MySql",
+      "nativeCall": "ycmy::close({0})"
+    },
+    {
+      "command": "取影响行数",
+      "nativeCall": "ycmy::affected({0})"
+    }
+  ],
+  "controlMethodBindings": []
+}

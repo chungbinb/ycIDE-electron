@@ -226,6 +226,11 @@
           "returnType": "",
           "args": []
         }
+      ],
+      "nonVisual": true,
+      "toolboxCategory": "功能组件",
+      "supportedTargets": [
+        "windows"
       ]
     }
   ]

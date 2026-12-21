@@ -1,0 +1,498 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "Sqlite数据库",
+      "member": "是否已打开",
+      "memberEnglishName": "IsOpen",
+      "call": "{h}.alive()"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "{h}.open((const wchar_t*)({0|L\"\"}),{1|false})"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "执行SQL语句",
+      "memberEnglishName": "ExecuteSQL",
+      "call": "{h}.exec((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取记录集",
+      "memberEnglishName": "GetDataset",
+      "call": "{h}.statement((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "置最大等待时间",
+      "memberEnglishName": "SetBusyTimeout",
+      "call": "{h}.timeout({0})"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取错误码",
+      "memberEnglishName": "GetLastErrorCode",
+      "call": "{h}.error()"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取错误文本",
+      "memberEnglishName": "GetLastErrorText",
+      "call": "YC_TEXT({h}.message())"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取最新插入ID",
+      "memberEnglishName": "GetLastInsertRowId",
+      "call": "{h}.last()"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "开始事务",
+      "memberEnglishName": "BeginTransaction",
+      "call": "{h}.transaction(0,(const wchar_t*)({0|L\"\"}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "提交事务",
+      "memberEnglishName": "CommitTransaction",
+      "call": "{h}.transaction(1,(const wchar_t*)({0|L\"\"}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "回滚事务",
+      "memberEnglishName": "RollbackTransaction",
+      "call": "{h}.transaction(2,(const wchar_t*)({0|L\"\"}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "表是否存在",
+      "memberEnglishName": "IsTableExist",
+      "call": "{h}.exists((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取所有表",
+      "memberEnglishName": "GetTables",
+      "call": "yc_ary_from_text({h}.tables({0|true},{1|true},{2|false}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取表内容",
+      "memberEnglishName": "GetTableContent",
+      "call": "yc_table_from_text({h}.query(L\"SELECT * FROM \"+ycsql_sqlite3::quote((const wchar_t*)({0}))).all({1|false}))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "取表定义",
+      "memberEnglishName": "GetTableSql",
+      "call": "YC_TEXT({h}.definition((const wchar_t*)({0})))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "读字段值",
+      "memberEnglishName": "GetFieldValue",
+      "call": "{h}.first((const wchar_t*)({0}),(const wchar_t*)({2|L\"\"})).read({1},{3})"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "创建表",
+      "memberEnglishName": "CreateTable",
+      "call": "{h}.create((const wchar_t*)({0}),{1})"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "删除表",
+      "memberEnglishName": "DropTable",
+      "call": "{h}.exec(L\"DROP TABLE \"+ycsql_sqlite3::quote((const wchar_t*)({0})))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "清空表",
+      "memberEnglishName": "ClearTable",
+      "call": "{h}.exec(L\"DELETE FROM \"+ycsql_sqlite3::quote((const wchar_t*)({0})))"
+    },
+    {
+      "unit": "Sqlite数据库",
+      "member": "收缩数据库",
+      "memberEnglishName": "ShrinkDB",
+      "call": "{h}.exec(L\"VACUUM\")"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "是否已打开",
+      "memberEnglishName": "IsOpen_104",
+      "call": "{h}.opened"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "打开",
+      "memberEnglishName": "Open_105",
+      "call": "{h}.table((const wchar_t*)({0}),{1})"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "关闭",
+      "memberEnglishName": "Close_106",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "到首记录",
+      "memberEnglishName": "First",
+      "call": "{h}.go(0)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "到尾记录",
+      "memberEnglishName": "Last",
+      "call": "{h}.go(int({h}.rows.size())-1)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "到下一记录",
+      "memberEnglishName": "Next",
+      "call": "{h}.go({h}.pos+1)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "到上一记录",
+      "memberEnglishName": "Prior",
+      "call": "{h}.go({h}.pos-1)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "跳过",
+      "memberEnglishName": "Skip",
+      "call": "{h}.go({h}.pos+{0|1})"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "跳到",
+      "memberEnglishName": "Goto",
+      "call": "{h}.go({0}-1)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "首记录前",
+      "memberEnglishName": "Bof",
+      "call": "{h}.pos<0"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "尾记录后",
+      "memberEnglishName": "eof",
+      "call": "{h}.end()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "编辑",
+      "memberEnglishName": "Edit",
+      "call": "{h}.edit(false)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "插入",
+      "memberEnglishName": "Insert",
+      "call": "{h}.edit(true)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "删除",
+      "memberEnglishName": "Delete",
+      "call": "{h}.erase()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "提交",
+      "memberEnglishName": "Post",
+      "call": "{h}.submit()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取消",
+      "memberEnglishName": "Cancel",
+      "call": "{h}.cancel()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "刷新",
+      "memberEnglishName": "Refresh",
+      "call": "{h}.refresh()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "查找",
+      "memberEnglishName": "Locate",
+      "call": "{h}.find((const wchar_t*)({0}))"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段值",
+      "memberEnglishName": "GetFieldValue_135",
+      "call": "{h}.read({0},{1})"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "写字段值",
+      "memberEnglishName": "SetFieldValue",
+      "call": "{h}.write({0},ycsql_sqlite3::Value({1}))"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段文本值",
+      "memberEnglishName": "GetFieldTextValue",
+      "call": "YC_TEXT({h}.get({0},ycsql_sqlite3::Status({1|nullptr})).text)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段整数值",
+      "memberEnglishName": "GetFieldIntValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段小数值",
+      "memberEnglishName": "GetFieldFloatValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段双精度小数值",
+      "memberEnglishName": "GetFieldDoubleValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段字节集值",
+      "memberEnglishName": "GetFieldBinValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).bytes"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段逻辑值",
+      "memberEnglishName": "GetFieldBoolValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()!=0"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段日期时间值",
+      "memberEnglishName": "GetFieldDatetimeValue",
+      "call": "YC_DATE({h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real())"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段长整数值",
+      "memberEnglishName": "GetFieldInt64Value",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段短整数值",
+      "memberEnglishName": "GetFieldShortValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "读字段字节值",
+      "memberEnglishName": "GetFieldByteValue",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取表名",
+      "memberEnglishName": "GetTableName",
+      "call": "YC_TEXT({h}.name)"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取记录号",
+      "memberEnglishName": "GetRecordNO",
+      "call": "{h}.pos+1"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取记录个数",
+      "memberEnglishName": "GetRecordCount",
+      "call": "{h}.intCount()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取所有记录",
+      "memberEnglishName": "GetContent",
+      "call": "yc_table_from_text({h}.all({0|false}))"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取字段个数",
+      "memberEnglishName": "GetFieldCount",
+      "call": "{h}.columns()"
+    },
+    {
+      "unit": "Sqlite表",
+      "member": "取所有字段",
+      "memberEnglishName": "GetFields",
+      "call": "yc_ary_from_text({h}.names)"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "置SQL语句",
+      "memberEnglishName": "SetSQL",
+      "call": "{h}.prepare((const wchar_t*)({0}),{1})"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取参数个数",
+      "memberEnglishName": "GetParameterCount",
+      "call": "{h}.paramCount()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取所有参数",
+      "memberEnglishName": "GetParameters",
+      "call": "yc_ary_from_text({h}.params)"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "绑定参数",
+      "memberEnglishName": "BindParameter",
+      "call": "{h}.bind({0},ycsql_sqlite3::Value({1|nullptr}))"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "是否已打开",
+      "memberEnglishName": "IsOpen_189",
+      "call": "{h}.opened"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "打开",
+      "memberEnglishName": "Open_190",
+      "call": "{h}.open()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "关闭",
+      "memberEnglishName": "Close_191",
+      "call": "{h}.close()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段值",
+      "memberEnglishName": "GetFieldValue_192",
+      "call": "{h}.read({0},{1})"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "到下一记录",
+      "memberEnglishName": "Next_198",
+      "call": "{h}.go({h}.pos+1)"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "首记录前",
+      "memberEnglishName": "Bof_200",
+      "call": "{h}.pos<0"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "尾记录后",
+      "memberEnglishName": "Eof",
+      "call": "{h}.end()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取记录个数",
+      "memberEnglishName": "GetRecordCount_208",
+      "call": "{h}.intCount()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取所有记录",
+      "memberEnglishName": "GetContent_209",
+      "call": "yc_table_from_text({h}.all({0|false}))"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取字段个数",
+      "memberEnglishName": "GetFieldCount_210",
+      "call": "{h}.columns()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "取所有字段",
+      "memberEnglishName": "GetFields_211",
+      "call": "yc_ary_from_text({h}.names)"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段文本值",
+      "memberEnglishName": "GetFieldTextValue_215",
+      "call": "YC_TEXT({h}.get({0},ycsql_sqlite3::Status({1|nullptr})).text)"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段整数值",
+      "memberEnglishName": "GetFieldIntValue_216",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段小数值",
+      "memberEnglishName": "GetFieldFloatValue_217",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段双精度小数值",
+      "memberEnglishName": "GetFieldDoubleValue_218",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段字节集值",
+      "memberEnglishName": "GetFieldBinValue_219",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).bytes"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段逻辑值",
+      "memberEnglishName": "GetFieldBoolValue_220",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()!=0"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段日期时间值",
+      "memberEnglishName": "GetFieldDatetimeValue_221",
+      "call": "YC_DATE({h}.get({0},ycsql_sqlite3::Status({1|nullptr})).real())"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段长整数值",
+      "memberEnglishName": "GetFieldInt64Value_222",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段短整数值",
+      "memberEnglishName": "GetFieldShortValue_223",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    },
+    {
+      "unit": "Sqlite记录集",
+      "member": "读字段字节值",
+      "memberEnglishName": "GetFieldByteValue_224",
+      "call": "{h}.get({0},ycsql_sqlite3::Status({1|nullptr})).integer()"
+    }
+  ]
+}

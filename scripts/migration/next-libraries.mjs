@@ -23,7 +23,13 @@ for(let i=8;i<=12;i++) structures[i]='get({0},{1},'+(i-8)+')'
 for(const i of [37,46,55,74]) { structures[i]=structures[16]; structures[i+1]=structures[17] }
 
 import { extended } from './extended.mjs'
+import { hosts } from './host-libraries.mjs'
+import { remaining } from './remaining-libraries.mjs'
+import { documents } from './document-libraries.mjs'
 const configs = {
+  ...documents,
+  ...remaining,
+  ...hosts,
   ...extended,
   evectoraframe: {
     description:'YCVA v1 矢量时间轴。可转换未压缩 FWS 的单色矢量路径与基础文本，不支持原版 EVA、脚本或压缩 SWF。',
@@ -275,7 +281,7 @@ export function configureNext(id,files) {
   config.prepare?.(info,manifest,units)
   for(const t of info.dataTypes) if(config.types[t.name]) {
     t.nativeType=config.types[t.name]
-    if(id!=='iext2') delete t.members
+    if(id!=='iext2' && !['页面边距','Sqlite字段信息',...(config.structs||[])].includes(t.name)) delete t.members
   }
   const commandBindings=[],controlMethodBindings=[]
   for(const c of manifest.commands) {
@@ -285,7 +291,7 @@ export function configureNext(id,files) {
     if(c.ownerTypeName && !config.types[c.ownerTypeName]) throw Error('未绑定类型 '+c.ownerTypeName)
     const prefix=config.prefix?.(c) || '{h}'
     call=call.startsWith('=')?call.slice(1):prefix+'.'+call
-    if(id==='iext3'||id==='einterprocess') c.params.forEach((p,j)=>{
+    if(id==='iext3'||id==='einterprocess'||id==='sqlite3'||id==='sqlitedb') c.params.forEach((p,j)=>{
       if(p.type==='文本型') call=call.replace('{'+j+'}','(const wchar_t*)({'+j+'})').replace('{'+j+'|L""}','(const wchar_t*)({'+j+'|L""})')
     })
     if(id==='edatastructure' && c.params[0]?.type==='文本型' && !c.params[0].isArray) call=call.replace('{0}','(const wchar_t*)({0})')

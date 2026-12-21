@@ -1,9 +1,9 @@
 {
   "id": "ycide.eoalib",
-  "displayName": "办公组件支持库（仅接口）",
+  "displayName": "办公组件支持库",
   "version": "4.0.1",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。该支持库实现了对易语言办公组件的支持。",
+  "description": "办公组件提供工作表、页面、图形、表格与修订。支持本项目 YCOA 文件及 UTF-8 文本，不能直接读取旧 EWD。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

@@ -1,9 +1,9 @@
 {
   "id": "ycide.btdownload",
-  "displayName": "BT下载支持库（仅接口）",
+  "displayName": "BT下载支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供BT下载功能。",
+  "description": "本地制做、分析及校验 v1 发布文件。下载需启动本机 aria2 XML-RPC 服务（6800）并配置 YC_ARIA2_SECRET。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

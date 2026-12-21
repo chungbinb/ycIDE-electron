@@ -1,9 +1,9 @@
 {
   "id": "ycide.vclbase",
-  "displayName": "VCLBase（仅接口）",
+  "displayName": "VCLBase",
   "version": "1.0.2",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。一个用Delphi开发的含VCL窗口控件的易语言支持库。其中用到了开源组件GIFImage，在此向作者Anders Melander和Finn Tolderlund表示感谢。",
+  "description": "Win32 表格、键值编辑器、组合框、颜色与文件对话框。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

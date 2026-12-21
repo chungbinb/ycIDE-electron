@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "javalib",
-  "libraryDisplayName": "Java支持库（仅接口）",
+  "libraryDisplayName": "Java支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "javalib.TestFunction",
@@ -32,7 +37,8 @@
           "optional": false
         }
       ],
-      "returnType": "文本型"
+      "returnType": "文本型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.Create",
@@ -66,7 +72,8 @@
       "ownerTypeName": "Java虚拟机",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.AttachCurrentThread",
@@ -77,7 +84,8 @@
       "ownerTypeName": "Java虚拟机",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.DetachCurrentThread",
@@ -88,7 +96,8 @@
       "ownerTypeName": "Java虚拟机",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.GetVersionText",
@@ -109,7 +118,8 @@
       "ownerTypeName": "Java本地接口",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.FindClass",
@@ -1121,7 +1131,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.NewStringUTF",
@@ -1139,7 +1150,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.GetStringUTFLength",
@@ -1157,7 +1169,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.GetStringUTFChars",
@@ -1182,7 +1195,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "文本型"
+      "returnType": "文本型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.ReleaseStringUTFChars",
@@ -1206,7 +1220,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "javalib.GetArrayLength",
@@ -1539,7 +1554,8 @@
       "ownerTypeName": "Java本地接口",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     }
   ]
 }

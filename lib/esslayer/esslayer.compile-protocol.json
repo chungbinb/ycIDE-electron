@@ -1,0 +1,102 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "保密服务器",
+      "member": "启动",
+      "memberEnglishName": "StartServer",
+      "call": "{h}.start({0},{1})"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "停止",
+      "memberEnglishName": "StopServer",
+      "call": "{h}.stop()"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "置连接私钥",
+      "memberEnglishName": "SetLinkPrivateKey",
+      "call": "{h}.credentials({0},{1},true)"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "发送数据",
+      "memberEnglishName": "ServerSendData",
+      "call": "{h}.send({0},yctls::binary({1}))"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "取消息代码",
+      "memberEnglishName": "ServerGetMsgCode",
+      "call": "{h}.message()"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "取客户句柄",
+      "memberEnglishName": "GetClientHandle",
+      "call": "{h}.client()"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "取客户IP",
+      "memberEnglishName": "GetClientIPAddr",
+      "call": "YC_TEXT({h}.address({0}))"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "取回数据",
+      "memberEnglishName": "ServerGetMsgData",
+      "call": "{h}.read({0})"
+    },
+    {
+      "unit": "保密服务器",
+      "member": "断开连接",
+      "memberEnglishName": "CloseClient",
+      "call": "{h}.disconnect({0})"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "置连接公钥",
+      "memberEnglishName": "SetLinkPublicKey",
+      "call": "{h}.credentials({0},{1},false)"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "置加密方式",
+      "memberEnglishName": "SetEncryptStyle",
+      "call": "{h}.mode({0})"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "连接",
+      "memberEnglishName": "ClientConnect",
+      "call": "{h}.connect({0},{1},{2},{3|0})"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "断开",
+      "memberEnglishName": "DisconnectClient",
+      "call": "{h}.stop()"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "取消息代码",
+      "memberEnglishName": "ClientGetMsgCode",
+      "call": "{h}.message()"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "取回数据",
+      "memberEnglishName": "recv_client",
+      "call": "{h}.read({0})"
+    },
+    {
+      "unit": "保密客户端",
+      "member": "发送数据",
+      "memberEnglishName": "send_client",
+      "call": "{h}.send(0,yctls::binary({0}))"
+    }
+  ]
+}

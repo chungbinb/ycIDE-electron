@@ -149,6 +149,10 @@ const DEFAULT_SIZES: Record<string, [number, number]> = {
   '列表框': [120, 100], '组合框': [120, 24], '选择框': [80, 20], '单选框': [80, 20],
   '分组框': [160, 120], '进度条': [150, 20], '时钟': [32, 32], '图片组': [32, 32], '通用对话框': [32, 32], '脚本组件': [32, 32],
   '选择夹': [220, 150], '月历': [200, 160], '滑块条': [150, 30], '画板': [200, 150],
+  'VCL面板': [260, 180], 'VCL表格': [300, 180], '键值编辑器': [230, 160], 'VCL高级组合框': [165, 26],
+  '鼠标手势框': [180, 110], '目录编辑框': [200, 26], '文件名编辑框': [200, 26], '带按钮编辑框': [170, 26],
+  '超文本浏览框': [360, 220], '办公组件': [380, 280],
+  '高级表格': [330, 210], '代码编辑框': [360, 230],
   '超级按钮': [96, 32], '超级编辑框': [240, 140], '高级影像框': [180, 120], '分隔条': [200, 5],
   'IP编辑框': [160, 26], '动画框': [260, 160], '动画物体': [48, 48], '卷帘式菜单': [165, 210],
   '高级选择夹': [280, 180], '气球提示框': [44, 32], '简单超文本框': [210, 48], '多功能条': [220, 24],
@@ -2247,6 +2251,33 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
         return <div className="vd-preview vd-preview-winbar" title={ctrl.type} />
       case '透明标签':
         return <div className="vd-preview vd-preview-transparent">{ctrl.text || ctrl.name}</div>
+      case '超文本浏览框':
+        return <div className="vd-preview" style={{ background: 'white', padding: 8, color: '#586575' }}>{String(ctrl.properties?.['地址'] || 'about:blank')}</div>
+      case '办公组件':
+        return <div className="vd-preview" style={{ background: '#dde2e8', padding: 10 }}>
+          <div style={{ background: 'white', width: '75%', margin: 'auto', height: '100%' }} />
+        </div>
+      case 'Word程序': case 'Word文档集': case 'Word图形':
+        return <div className="vd-preview vd-preview-compact vd-preview-db" title={ctrl.type}>W</div>
+      case 'Excel程序': case 'Excel工作簿': case 'Excel图表':
+      case 'PPT程序': case 'PPT文稿': case 'PPT播放':
+      case '输入设备': case '每日一贴': case '选择颜色对话框': case '寻找文本对话框': case '打开图片文件对话框':
+        return <div className="vd-preview vd-preview-compact vd-preview-db" title={ctrl.type}>{ctrl.type.slice(0, 1)}</div>
+      case '文件名编辑框': case '目录编辑框': case '带按钮编辑框':
+        return <div className="vd-preview" style={{ background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>{String(ctrl.properties?.['内容'] || '')}</span><span style={{ background: '#eee', padding: '0 6px' }}>…</span>
+        </div>
+      case '键值编辑器': case 'VCL表格':
+      case '高级表格':
+        return <div className="vd-preview vd-preview-grid" style={{
+          backgroundSize: Math.min(4096, Math.max(1, Number(ctrl.properties?.['列宽']) || 96)) + 'px ' +
+            Math.min(4096, Math.max(1, Number(ctrl.properties?.['行高']) || 25)) + 'px',
+        }} />
+      case '代码编辑框':
+        return <div className="vd-preview vd-preview-code"><span>1</span>{ctrl.text || ''}</div>
+      case '系统音量': case '录音': case 'MIDI演奏': case '录音音波':
+      case 'CD播放': case '媒体播放': case '音频转换': case '电话控制':
+        return <div className="vd-preview vd-preview-compact vd-preview-db" title={ctrl.type}>{ctrl.type === '电话控制' ? '☎' : '♫'}</div>
       case '多功能条': {
         const p = ctrl.properties || {}
         const low = Number(p['最小位置'] ?? 0)

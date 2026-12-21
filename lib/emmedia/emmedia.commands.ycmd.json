@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "emmedia",
-  "libraryDisplayName": "多媒体支持库（仅接口）",
+  "libraryDisplayName": "多媒体支持库",
   "libraryVersion": "3.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "emmedia.Open",
@@ -565,7 +570,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "emmedia.GetWaveInInterval",
@@ -576,7 +582,8 @@
       "ownerTypeName": "录音音波",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "emmedia.GetUpBound",
@@ -648,7 +655,8 @@
       "ownerTypeName": "CD播放",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "emmedia.DoorOpen",
@@ -763,7 +771,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "emmedia.GetPosition_51",
@@ -882,7 +891,7 @@
       "category": "媒体播放",
       "ownerTypeName": "媒体播放",
       "params": [],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "emmedia.SetHwnd",
@@ -894,7 +903,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "要设置的窗口句柄",
           "optional": false
         }
@@ -968,7 +977,7 @@
         },
         {
           "name": "播放窗口",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "指定播放窗口的窗口句柄。如果未指定此参数，或句柄非法，则自动使用之前“置句柄”指定的窗口句柄。",
           "optional": true
         }

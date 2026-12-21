@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "edirectx",
-  "libraryDisplayName": "DirectX2D支持库（仅接口）",
+  "libraryDisplayName": "DirectX2D支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "edirectx.con",
@@ -19,7 +24,8 @@
       "ownerTypeName": "滚动页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.des",
@@ -30,7 +36,8 @@
       "ownerTypeName": "滚动页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.CreateWithFile",
@@ -253,7 +260,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.des_13",
@@ -264,7 +272,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Create",
@@ -276,7 +285,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "要获取输入设备的窗口句柄。",
           "optional": false
         }
@@ -310,7 +319,8 @@
           "defaultValue": "0"
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.FlushKeyboardData",
@@ -321,7 +331,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetJoystickLimits",
@@ -703,7 +714,7 @@
       "params": [
         {
           "name": "父窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "父窗口的句柄",
           "optional": true,
           "defaultValue": "0"
@@ -721,7 +732,7 @@
       "params": [
         {
           "name": "父窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "父窗口的句柄",
           "optional": true,
           "defaultValue": "0"
@@ -767,7 +778,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetJoystickAbs",
@@ -778,7 +790,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.RefreshTime",
@@ -884,7 +897,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetShiftedKeyState",
@@ -902,7 +916,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetKeyState",
@@ -937,7 +952,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetKeyDesc",
@@ -962,7 +978,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.RawToAscii",
@@ -980,7 +997,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetMouseSensitivity",
@@ -1031,7 +1049,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetNumberOfJoystickButtons",
@@ -1052,7 +1071,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetLastKeyChar",
@@ -1063,7 +1083,8 @@
       "ownerTypeName": "输入设备",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.CDXKEYToDIK",
@@ -1081,7 +1102,8 @@
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetKeyName",
@@ -1147,7 +1169,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ScreenConstruct",
@@ -1158,7 +1181,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ScreenDestruct",
@@ -1169,7 +1193,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.CreateFullScreen",
@@ -1181,7 +1206,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "创建全屏模式的主窗口句柄",
           "optional": false
         },
@@ -1222,7 +1247,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "创建全屏模式的主窗口句柄",
           "optional": false
         },
@@ -1301,7 +1326,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Flip",
@@ -1404,7 +1430,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetPalette",
@@ -1435,7 +1462,8 @@
           "isArray": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetPalette",
@@ -1642,7 +1670,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetNumberOfVideoModes",
@@ -1764,7 +1793,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetTripleBuffering",
@@ -1775,7 +1805,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ChangeVideoMode",
@@ -1834,7 +1865,8 @@
           "optional": true
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.AddSurfaceToList",
@@ -1852,7 +1884,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ReleaseAllSurfaces",
@@ -1863,7 +1896,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ReleaseSurfaceFromList",
@@ -1881,7 +1915,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SelectDriver",
@@ -1899,7 +1934,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.FadeToBlack",
@@ -1954,7 +1990,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ScreenCopyContruct",
@@ -1972,7 +2009,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SaveAllSurfaces",
@@ -1983,7 +2021,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ReloadAllSurfaces",
@@ -1994,7 +2033,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetNextId",
@@ -2005,7 +2045,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetFPS",
@@ -2016,7 +2057,8 @@
       "ownerTypeName": "屏幕",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SurfaceConstruct",
@@ -2027,7 +2069,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SurfaceDestruct",
@@ -2038,7 +2081,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SurfaceCopyContruct",
@@ -2056,7 +2100,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Create1",
@@ -2611,7 +2656,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.TextXY",
@@ -2731,7 +2777,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ClipRect",
@@ -2750,7 +2797,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.LoadAlphaMask",
@@ -2768,7 +2816,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.DrawBlk",
@@ -3746,7 +3795,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ChangeFont",
@@ -3822,7 +3872,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ReleaseDC",
@@ -3833,7 +3884,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetTextureEnabled",
@@ -3851,7 +3903,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetTextureEnabled",
@@ -3862,7 +3915,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetWidth_168",
@@ -3893,7 +3947,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetSurfacePointer",
@@ -3904,7 +3959,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetClipRect",
@@ -3923,7 +3979,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetClipRect",
@@ -3941,7 +3998,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetFileName",
@@ -3959,7 +4017,8 @@
           "optional": false
         }
       ],
-      "returnType": "文本型"
+      "returnType": "文本型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetScreen",
@@ -3970,7 +4029,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "屏幕"
+      "returnType": "屏幕",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetSIMDType",
@@ -3981,7 +4041,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetFontName",
@@ -3999,7 +4060,8 @@
           "optional": false
         }
       ],
-      "returnType": "文本型"
+      "returnType": "文本型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetAlphaMaskPointer",
@@ -4045,7 +4107,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetPrev",
@@ -4063,7 +4126,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetNext",
@@ -4074,7 +4138,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "页面"
+      "returnType": "页面",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetPrev",
@@ -4085,7 +4150,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "页面"
+      "returnType": "页面",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetSIMDInstrctionSet",
@@ -4096,7 +4162,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetPixelFormat",
@@ -4129,7 +4196,8 @@
           "isVariable": true
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ReLoadBitmap",
@@ -4157,7 +4225,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetCaptureFileName",
@@ -4175,7 +4244,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetCaptureFileName",
@@ -4186,7 +4256,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "文本型"
+      "returnType": "文本型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetSurfaceId",
@@ -4197,7 +4268,8 @@
       "ownerTypeName": "页面",
       "isHidden": true,
       "params": [],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Attach",
@@ -4215,7 +4287,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Copy",
@@ -4233,7 +4306,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.constructor",
@@ -4244,7 +4318,8 @@
       "ownerTypeName": "MIDI音乐",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.destructor",
@@ -4255,7 +4330,8 @@
       "ownerTypeName": "MIDI音乐",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetHwnd",
@@ -4267,7 +4343,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "要播放MIDI文件的窗口句柄。",
           "optional": false
         }
@@ -4340,7 +4416,8 @@
       "ownerTypeName": "CD音乐",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.destructor_202",
@@ -4351,7 +4428,8 @@
       "ownerTypeName": "CD音乐",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetNumberOfTracks",
@@ -4476,7 +4554,8 @@
       "ownerTypeName": "声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.destructor_212",
@@ -4487,7 +4566,8 @@
       "ownerTypeName": "声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Create_213",
@@ -4499,7 +4579,7 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         },
@@ -4560,7 +4640,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.ContinuousPlay",
@@ -4695,7 +4776,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetSoundOn",
@@ -4706,7 +4788,8 @@
       "ownerTypeName": "声音",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.SetMIDIVolume",
@@ -4776,7 +4859,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.GetMIDIVolume",
@@ -4828,7 +4912,8 @@
           "optional": true
         }
       ],
-      "returnType": "整数型"
+      "returnType": "整数型",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.constructor_228",
@@ -4839,7 +4924,8 @@
       "ownerTypeName": "WAVE声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.destructor_229",
@@ -4850,7 +4936,8 @@
       "ownerTypeName": "WAVE声音",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Load",
@@ -5182,7 +5269,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.destructor_246",
@@ -5193,7 +5281,8 @@
       "ownerTypeName": "精灵",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "edirectx.Create_247",

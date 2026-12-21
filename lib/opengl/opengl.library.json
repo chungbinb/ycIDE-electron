@@ -1,6 +1,6 @@
 {
   "guid": "F05D3E4CE9E84d0f82332D62BAF6447F",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库实现了对OPenGL的支持。可以进行OPenGL的坐标变换、建模、测试运算、缓存、效果、纹理、显示列表、光栅、文字、特殊模型、载入三维模型文件、交互操作的操作。",
+  "description": "Win32 WGL、OpenGL 1.1 与 GLU。设备及绘图上下文使用长整数。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -168,7 +168,8 @@
           "description": "",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycgl::Format"
     }
   ]
 }

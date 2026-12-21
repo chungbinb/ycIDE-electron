@@ -137,8 +137,8 @@ describe('易语言支持库转换', () => {
   }, 120000)
 
   it.skipIf(!canBuild)('未实现的命令在转译时给出明确错误', async () => {
-    libraryManager.load('mysql')
-    const result = await build(['连接MySql ()'])
+    libraryManager.load('eapi')
+    const result = await build(['程序提权 ()'])
     expect(result.success).toBe(false)
     expect(errors.join('\n')).toContain('尚无运行时实现')
   }, 90000)

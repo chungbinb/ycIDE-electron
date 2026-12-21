@@ -1,6 +1,6 @@
 {
   "guid": "F3DA9F65E55F47cb8A8DAC95A189F4B1",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库使易语言具备了访问Java类库的能力。“Java虚拟机”和“Java本地接口”是本支持库中最重要的两个数据类型。由“Java虚拟机”负责真实Java虚拟机的生命周期管理，而“Java本地接口”则提供Java类库的访问接口。使用时，可直接通过“Java本地接口”的各类方法访问Java类库（即与“Java虚拟机”通信），由支持库本身自动完成“Java虚拟机”的创建和销毁。如果需要特别指定“用户类路径”或“本地库路径”，则必需在使用“Java本地接口”之前显式调用“Java虚拟机.创建()”方法创建Java虚拟机，以传入相关路径参数。\r\n    本支持库要求目标机器中已安装“Java运行时环境”（JRE）。如果在没有配置好Java环境的情况下使用本支持库，所有对象方法都将返回空值（假，0，“”）。\r\n    本支持库安装后，将自动在易语言主菜单中添加一项工具菜单，[工具]-[JavaLib：Java类型签名查询]。这是一个查询“Java 类型签名（Type Signature）”的实用工具。",
+  "description": "Windows x64 JNI。运行时通过 JAVA_HOME 或 JDK_HOME 定位 jvm.dll。引用编号仅限当前线程。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,13 +10,15 @@
       "name": "Java虚拟机",
       "englishName": "JavaVM",
       "description": "Java虚拟机，即Java Virtual Machine（JVM）。本类型主要实现对Java虚拟机的生命周期管理。一般情况下，“Java虚拟机”会自动创建和销毁，不需要用户介入。但如需特别指定“用户类路径”或“本地库路径”，则用户必须显式调用“创建()”方法自行创建“Java虚拟机”。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycjava::Java"
     },
     {
       "name": "Java本地接口",
       "englishName": "JNIEnv",
       "description": "本类型是对JNI Environment的封装。JNI即Java Native Interface：JAVA本地接口。程序中主要使用本类型完成与Java虚拟机的交互，通过调用本类型的一系列方法，达到访问Java类库的目的。本类型的方法大致分为以下几类：类/对象操作；全局/局部引用；访问对象成员；调用对象方法；字符串操作；数组操作；异常处理；其它。这些方法基本上涵盖了访问Java类库所需的一切。对于Java领域中的“类”“对象”“成员”“方法”“字符串”“数组”“异常”等类或对象，在易语言中分别用一个“整数型”标志符来表示，相应的称为“类标志符”“对象标志符”“成员标志符”“方法标志符”“字符串对象标志符”“数组标志符”“异常对象标志符”等。此类标志符在本支持库中被广泛使用。调用相关的方法可以获得所需标志符。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycjava::Java"
     },
     {
       "name": "数组类型",

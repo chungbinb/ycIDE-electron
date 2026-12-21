@@ -1,6 +1,6 @@
 {
   "guid": "824F144B108A4bcbB966F45670D42A00",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。",
+  "description": "Windows Mixer、MCI、MIDI、waveIn 录音与 PCM WAV 转换。需要可用的设备或媒体驱动。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,37 +10,43 @@
       "name": "系统音量",
       "englishName": "SysVolume",
       "description": "本对象提供对控制Windows系统音量的支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "录音",
       "englishName": "WaveRecord",
       "description": "本对象提供对Wave格式录音的支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "MIDI演奏",
       "englishName": "MIDIPlay",
       "description": "本对象提供对MIDI演奏的基本支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "录音音波",
       "englishName": "WaveInForm",
       "description": "本对象提供对获取录音音波的支持",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "CD播放",
       "englishName": "CDPlay",
       "description": "本对象提供对CD播放的支持。注意：本对象是架构在Windows MCI基础之上的，本对象提供了\"取别名\"方法，您可以通过该方法所得的文本，通过Windows API mciSendString等命令和本对象一起控制MCI播放",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "媒体播放",
       "englishName": "MediaPlay",
       "description": "本对象提供对媒体播放的支持，注意：本对象是架构在Windows MCI基础之上的，本对象提供了\"取别名\"方法，您可以通过该方法所得的文本，通过Windows API mciSendString等命令和本对象一起控制MCI播放。如果有媒体文件不能播放，请安装相应解码器",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     },
     {
       "name": "音量类型",
@@ -104,7 +110,8 @@
       "name": "音频转换",
       "englishName": "AudioConvert",
       "description": "本对象提供了对音频格式转换的支持。目前支持wav到mp3，mp3到wav以及wav到其他支持格式的转换。部分功能需要DirectX支持，转换的成功与否依赖于您Windows系统中关于音频的编码器和解码器。",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycaudio::Media"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "id": "ycide.eexcel2000",
-  "displayName": "EXCEL2000支持库（仅接口）",
+  "displayName": "EXCEL2000支持库",
   "version": "2.0.8",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作MS EXCEL 2000/XP/2003或以上版本,您的机器中必须装有Excel2000或以上版本 ",
+  "description": "通过 IDispatch 使用本机 Excel，需安装对应 Office 桌面应用。对象地址仅在绑定有效时可用。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

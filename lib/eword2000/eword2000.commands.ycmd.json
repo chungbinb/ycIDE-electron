@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "eword2000",
-  "libraryDisplayName": "WORD2000支持库（仅接口）",
+  "libraryDisplayName": "WORD2000支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "eword2000.Create",
@@ -34,11 +39,11 @@
       "commandId": "eword2000.GetApp",
       "commandIndex": 2,
       "displayName": "取程序对象",
-      "summary": "获取Word提供的Application对象，与3.7版的\"对象\"兼容",
+      "summary": "获取Word提供的Application对象，与3.7版的\"对象\"兼容 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "Word程序",
       "ownerTypeName": "Word程序",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eword2000.Quit",
@@ -116,31 +121,31 @@
       "commandId": "eword2000.GetDocuments",
       "commandIndex": 8,
       "displayName": "取文档集对象",
-      "summary": "获取Word提供的Documents对象，与3.7版的\"对象\"兼容",
+      "summary": "获取Word提供的Documents对象，与3.7版的\"对象\"兼容 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "Word文档集",
       "ownerTypeName": "Word文档集",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eword2000.GetDocument",
       "commandIndex": 9,
       "displayName": "取文档对象",
-      "summary": "获取Word提供的Document对象，与3.7版的\"对象\"兼容",
+      "summary": "获取Word提供的Document对象，与3.7版的\"对象\"兼容 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "Word文档集",
       "ownerTypeName": "Word文档集",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eword2000.GetSelection",
       "commandIndex": 10,
       "displayName": "取选择区对象",
-      "summary": "获取Word提供的Selection对象，与3.7版的\"对象\"兼容",
+      "summary": "获取Word提供的Selection对象，与3.7版的\"对象\"兼容 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "Word文档集",
       "ownerTypeName": "Word文档集",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eword2000.Add",
@@ -332,7 +337,8 @@
       "ownerTypeName": "Word文档集",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eword2000.KeyboardInput",
@@ -562,11 +568,11 @@
       "commandId": "eword2000.GetShapes",
       "commandIndex": 27,
       "displayName": "取图形对象",
-      "summary": "获取Word提供的Shapes对象，与3.7版的\"对象\"兼容",
+      "summary": "获取Word提供的Shapes对象，与3.7版的\"对象\"兼容 返回借用的 IDispatch 地址，在组件释放或切换对象后失效。",
       "category": "Word图形",
       "ownerTypeName": "Word图形",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eword2000.AddPicture",

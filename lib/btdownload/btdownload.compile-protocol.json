@@ -1,0 +1,111 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "分析发布文件",
+      "nativeCall": "ycbt::inspect({0})"
+    },
+    {
+      "command": "制做发布文件",
+      "nativeCall": "ycbt::make({0|2},{1},{2},{3},{4},{5|L\"\"},{6|L\"ebit\"})"
+    },
+    {
+      "command": "下载设置",
+      "nativeCall": "ycbt::configure({0})"
+    },
+    {
+      "command": "重新检查完整性",
+      "nativeCall": "ycbt::verify({0},{1},{2|L\"\"},{3},{4},{5},ycbt::callback({6|nullptr}))"
+    },
+    {
+      "command": "测试代理服务器",
+      "nativeCall": "ycbt::proxy({0},{1|80})"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "BT下载",
+      "member": "增加新任务",
+      "memberEnglishName": "AddNewTask",
+      "call": "{h}.start({0})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "暂停本任务",
+      "memberEnglishName": "PauseTask",
+      "call": "{h}.action(3)"
+    },
+    {
+      "unit": "BT下载",
+      "member": "继续本任务",
+      "memberEnglishName": "ContinueTask",
+      "call": "{h}.resume({0|ycbt::Bytes()})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "停止本任务",
+      "memberEnglishName": "StopTask",
+      "call": "{h}.action(5)"
+    },
+    {
+      "unit": "BT下载",
+      "member": "增加连接",
+      "memberEnglishName": "AddConnect",
+      "call": "{h}.connections(1,{0|L\"\"},{1|0})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "减少连接",
+      "memberEnglishName": "DelConnect",
+      "call": "{h}.connections(-1,L\"\",0)"
+    },
+    {
+      "unit": "BT下载",
+      "member": "取下载速度",
+      "memberEnglishName": "GetDownloadRate",
+      "call": "{h}.speed(false)"
+    },
+    {
+      "unit": "BT下载",
+      "member": "取上传速度",
+      "memberEnglishName": "GetUploadRate",
+      "call": "{h}.speed(true)"
+    },
+    {
+      "unit": "BT下载",
+      "member": "限制下载速度",
+      "memberEnglishName": "SetDownloadRate",
+      "call": "{h}.limit(false,{0})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "限制上传速度",
+      "memberEnglishName": "SetUploadRate",
+      "call": "{h}.limit(true,{0})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "取任务内容",
+      "memberEnglishName": "GetTaskInfo",
+      "call": "{h}.snapshot({0})"
+    },
+    {
+      "unit": "BT下载",
+      "member": "取下载号",
+      "memberEnglishName": "GetDownloadNumber",
+      "call": "{h}.number()"
+    },
+    {
+      "unit": "BT下载",
+      "member": "是否停止",
+      "memberEnglishName": "IsStopTask",
+      "call": "{h}.stopped()"
+    },
+    {
+      "unit": "BT下载",
+      "member": "添加服务器",
+      "memberEnglishName": "AddTreckerServer",
+      "call": "{h}.tracker({0},{1|0})"
+    }
+  ]
+}

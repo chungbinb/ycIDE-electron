@@ -1,6 +1,6 @@
 {
   "guid": "F7FC1AE45C5C4758AF03EF19F18A395D",
-  "description": "已实现 43 个应用接口命令，其他命令标有【仅接口】。",
+  "description": "已实现 87 个应用接口命令，其他命令标有【仅接口】。",
   "author": "阿龙",
   "email": "   ",
   "homePage": "   ",
@@ -666,7 +666,8 @@
           "description": "单位：KB",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::Cpu"
     },
     {
       "name": "系统信息",
@@ -776,7 +777,8 @@
           "description": "",
           "type": "逻辑型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::System"
     },
     {
       "name": "文件版本信息",
@@ -907,7 +909,8 @@
           "description": "",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::Bios"
     },
     {
       "name": "硬盘信息",
@@ -963,7 +966,8 @@
           "description": "",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::Disk"
     },
     {
       "name": "网卡信息",
@@ -1019,7 +1023,8 @@
           "description": "",
           "type": "文本型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::Adapter"
     },
     {
       "name": "进程信息",
@@ -1063,7 +1068,8 @@
           "description": "",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yceapi::Process"
     },
     {
       "name": "显示模式信息",

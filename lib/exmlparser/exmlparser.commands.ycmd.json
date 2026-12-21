@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "exmlparser",
-  "libraryDisplayName": "XML解析支持库（仅接口）",
+  "libraryDisplayName": "XML解析支持库",
   "libraryVersion": "2.2.1",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "exmlparser.CreateNewTree",
@@ -597,7 +602,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.command_25",
@@ -607,7 +613,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.command_26",
@@ -617,7 +624,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.command_27",
@@ -627,7 +635,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.command_28",
@@ -637,7 +646,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.command_29",
@@ -647,7 +657,8 @@
       "category": "匹配通配符",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "exmlparser.GetRootNodeCaption_30",

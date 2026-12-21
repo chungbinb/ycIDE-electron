@@ -1,0 +1,248 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "VCL面板",
+      "member": "设置提示",
+      "memberEnglishName": "SetHint",
+      "call": "ycvcl::get({widget}).hint({0})"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "取单元格文本",
+      "memberEnglishName": "GetCellString",
+      "call": "YC_TEXT(ycvcl::get({widget}).cell({0},{1}).text)"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "置单元格文本",
+      "memberEnglishName": "SetCellString",
+      "call": "ycvcl::get({widget}).write({0},{1},{2})"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "取单元格附加数据",
+      "memberEnglishName": "GetCellData",
+      "call": "ycvcl::get({widget}).cell({0},{1}).data"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "置单元格附加数据",
+      "memberEnglishName": "SetCellData",
+      "call": "ycvcl::get({widget}).data({0},{1},{2})"
+    },
+    {
+      "unit": "VCL高级组合框",
+      "member": "加入项目",
+      "memberEnglishName": "AddItem",
+      "call": "ycvcl::get({widget}).add({0},{1|-1},{2|-1},{3|0},{4|0})"
+    },
+    {
+      "unit": "VCL高级组合框",
+      "member": "取项目",
+      "memberEnglishName": "GetItem",
+      "call": "ycvcl::get({widget}).get({0},{1|nullptr},{2|nullptr},{3|nullptr},{4|nullptr},{5|nullptr})"
+    },
+    {
+      "unit": "VCL高级组合框",
+      "member": "修改项目",
+      "memberEnglishName": "ModifyItem",
+      "call": "ycvcl::get({widget}).modify({0},{1|nullptr},{2|-2},{3|-2},{4|-2},{5|-2})"
+    },
+    {
+      "unit": "VCL高级组合框",
+      "member": "取项目数",
+      "memberEnglishName": "GetItemCount",
+      "call": "ycvcl::get({widget}).count()"
+    },
+    {
+      "unit": "选择颜色对话框",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "ycvcl::get({receiver}).color()"
+    },
+    {
+      "unit": "寻找文本对话框",
+      "member": "打开",
+      "memberEnglishName": "Open_10",
+      "call": "ycvcl::get({receiver}).find()"
+    },
+    {
+      "unit": "寻找文本对话框",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "ycvcl::get({receiver}).dismiss()"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置文本",
+      "memberEnglishName": "SetCells",
+      "call": "ycvcl::get({widget}).write({0},{1},{2})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取文本",
+      "memberEnglishName": "GetCells",
+      "call": "YC_TEXT(ycvcl::get({widget}).cell({0},{1}).text)"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置类型",
+      "memberEnglishName": "SetItemProps",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::type,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取类型",
+      "memberEnglishName": "GetItemProps",
+      "call": "ycvcl::get({widget}).row({0}).type"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置下拉列表文本",
+      "memberEnglishName": "SetItemPickList",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::choices,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取下拉列表文本",
+      "memberEnglishName": "GetItemPickList",
+      "call": "YC_TEXT(ycvcl::get({widget}).row({0}).choices)"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置只读",
+      "memberEnglishName": "SetItemReadOnly",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::locked,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取只读",
+      "memberEnglishName": "GetItemReadOnly",
+      "call": "ycvcl::get({widget}).row({0}).locked"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置掩码",
+      "memberEnglishName": "SetItemEditMask",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::mask,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取掩码",
+      "memberEnglishName": "GetItemEditMask",
+      "call": "YC_TEXT(ycvcl::get({widget}).row({0}).mask)"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置键名称",
+      "memberEnglishName": "SetItemKeyDesc",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::key,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取键名称",
+      "memberEnglishName": "GetItemKeyDesc",
+      "call": "YC_TEXT(ycvcl::get({widget}).row({0}).key)"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置最大输入长度",
+      "memberEnglishName": "SetItemMaxLength",
+      "call": "ycvcl::get({widget}).change({0},&ycvcl::Row::limit,{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取最大输入长度",
+      "memberEnglishName": "GetItemMaxLength",
+      "call": "ycvcl::get({widget}).row({0}).limit"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置值",
+      "memberEnglishName": "SetItemValue",
+      "call": "ycvcl::get({widget}).set({0},{1})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取值",
+      "memberEnglishName": "GetItemValue",
+      "call": "YC_TEXT(ycvcl::get({widget}).value({0}))"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "置选择区",
+      "memberEnglishName": "SetSelection",
+      "call": "ycvcl::get({widget}).select({0},{1},{2},{3})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "取选择区",
+      "memberEnglishName": "GetSelection",
+      "call": "ycvcl::get({widget}).selection({0},{1},{2},{3})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "有下拉列表",
+      "memberEnglishName": "HasPickList",
+      "call": "ycvcl::get({widget}).hasList({0})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "删除行",
+      "memberEnglishName": "DeleteRow",
+      "call": "ycvcl::get({widget}).erase({0})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "查找行",
+      "memberEnglishName": "FindRow",
+      "call": "ycvcl::get({widget}).locate({0})"
+    },
+    {
+      "unit": "键值编辑器",
+      "member": "插入行",
+      "memberEnglishName": "InsertRow",
+      "call": "ycvcl::get({widget}).insert({0},{1},{2})"
+    },
+    {
+      "unit": "打开图片文件对话框",
+      "member": "打开",
+      "memberEnglishName": "Open_34",
+      "call": "ycvcl::get({receiver}).file()"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "选择颜色对话框",
+      "member": "颜色",
+      "get": "ycvcl::get({n}).rgb",
+      "set": "ycvcl::get({n}).rgb={v}"
+    },
+    {
+      "unit": "寻找文本对话框",
+      "member": "寻找文本",
+      "get": "YC_TEXT(ycvcl::get({n}).needle)",
+      "set": "ycvcl::get({n}).needle={vtext}"
+    },
+    {
+      "unit": "打开图片文件对话框",
+      "member": "文件名",
+      "get": "YC_TEXT(ycvcl::get({n}).path)",
+      "set": "ycvcl::get({n}).path={vtext}"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "行数",
+      "get": "ycvcl::get((void*){h}).rows",
+      "set": "ycvcl::get((void*){h}).rows={v}"
+    },
+    {
+      "unit": "VCL表格",
+      "member": "列数",
+      "get": "ycvcl::get((void*){h}).cols",
+      "set": "ycvcl::get((void*){h}).cols={v}"
+    }
+  ]
+}

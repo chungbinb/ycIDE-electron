@@ -1,0 +1,1166 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "代码编辑框",
+      "member": "取文本",
+      "memberEnglishName": "GetText",
+      "call": "YC_TEXT(ycsci::editor({widget}).text({0}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置文本",
+      "memberEnglishName": "SetText",
+      "call": "ycsci::editor({widget}).sendText(2181,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行文本",
+      "memberEnglishName": "SetGetLine",
+      "call": "YC_TEXT(ycsci::editor({widget}).line({0}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "替换文本",
+      "memberEnglishName": "ReplaceSel",
+      "call": "ycsci::editor({widget}).sendText(2170,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取指定范围文本",
+      "memberEnglishName": "GetTextRange",
+      "call": "YC_TEXT(ycsci::editor({widget}).range({0},{1}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取指定范围风格文本",
+      "memberEnglishName": "GetStyledText",
+      "call": "ycsci::editor({widget}).styled({0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "保存点",
+      "memberEnglishName": "SetSavePoint",
+      "call": "ycsci::editor({widget}).send(2014)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "加入文本",
+      "memberEnglishName": "AddText",
+      "call": "ycsci::editor({widget}).add(2001,{0},{1|-1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "加入风格文本",
+      "memberEnglishName": "AddStyledText",
+      "call": "ycsci::editor({widget}).styles(2002,{0},{1|-1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "追加文本",
+      "memberEnglishName": "AppendText",
+      "call": "ycsci::editor({widget}).add(2282,{0},{1|-1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "插入文本",
+      "memberEnglishName": "InsertText",
+      "call": "ycsci::editor({widget}).sendText(2003,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "清空编辑框",
+      "memberEnglishName": "ClearAll",
+      "call": "ycsci::editor({widget}).send(2004)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "清除文档风格",
+      "memberEnglishName": "ClearDocumentStyle",
+      "call": "ycsci::editor({widget}).send(2005)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取字符",
+      "memberEnglishName": "GetCharAt",
+      "call": "YC_TEXT(ycsci::editor({widget}).character({0}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取风格字符",
+      "memberEnglishName": "GetStyleAt",
+      "call": "ycsci::editor({widget}).send(2010,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格位",
+      "memberEnglishName": "SetStyleBits",
+      "call": "ycsci::editor({widget}).send(2090,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取风格位",
+      "memberEnglishName": "GetStyleBits",
+      "call": "ycsci::editor({widget}).send(2091)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "查找文本",
+      "memberEnglishName": "FindTextW",
+      "call": "ycsci::editor({widget}).find({0},{1},{2},{3},ycsci::out({4|nullptr}),ycsci::out({5|nullptr}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "搜索标记",
+      "memberEnglishName": "SearchAnchor",
+      "call": "(ycsci::editor({widget}).send(2366),true)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "搜索下一个",
+      "memberEnglishName": "SearchNexy",
+      "call": "ycsci::editor({widget}).sendText(2367,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "搜索上一个",
+      "memberEnglishName": "SearchPrev",
+      "call": "ycsci::editor({widget}).sendText(2368,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "剪切",
+      "memberEnglishName": "Cut",
+      "call": "ycsci::editor({widget}).send(2177)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "拷贝",
+      "memberEnglishName": "Copy",
+      "call": "ycsci::editor({widget}).send(2178)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "粘贴",
+      "memberEnglishName": "Paste",
+      "call": "ycsci::editor({widget}).send(2179)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "删除",
+      "memberEnglishName": "Delete",
+      "call": "ycsci::editor({widget}).send(2180)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "是否能粘贴",
+      "memberEnglishName": "CanPaste",
+      "call": "ycsci::editor({widget}).send(2173)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "拷贝指定范围",
+      "memberEnglishName": "CopyRange",
+      "call": "ycsci::editor({widget}).send(2419,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "拷贝指定文本",
+      "memberEnglishName": "CopyText",
+      "call": "ycsci::editor({widget}).add(2420,{0},-1)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "撤消",
+      "memberEnglishName": "Undo",
+      "call": "ycsci::editor({widget}).send(2176)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "重复",
+      "memberEnglishName": "Redo",
+      "call": "ycsci::editor({widget}).send(2011)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "是否撤消",
+      "memberEnglishName": "CanUndo",
+      "call": "ycsci::editor({widget}).send(2174)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "是否重复",
+      "memberEnglishName": "CanRedo",
+      "call": "ycsci::editor({widget}).send(2016)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "清空撤消重复缓冲",
+      "memberEnglishName": "EmptyUndoBuffer",
+      "call": "ycsci::editor({widget}).send(2175)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置撤消重复操作",
+      "memberEnglishName": "SetUndoCollection",
+      "call": "ycsci::editor({widget}).send(2012,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取撤消重复操作",
+      "memberEnglishName": "GetUndoCollection",
+      "call": "ycsci::editor({widget}).send(2019)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取长度",
+      "memberEnglishName": "GetLength",
+      "call": "ycsci::editor({widget}).send(2006)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行数",
+      "memberEnglishName": "GetLineCount",
+      "call": "ycsci::editor({widget}).send(2154)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取首个可视行行号",
+      "memberEnglishName": "GetFirstVisibleLine",
+      "call": "ycsci::editor({widget}).send(2152)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取可视行行数",
+      "memberEnglishName": "LineOnScreen",
+      "call": "ycsci::editor({widget}).send(2370)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取更改模式",
+      "memberEnglishName": "GetModify",
+      "call": "ycsci::editor({widget}).send(2159)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "选择文本",
+      "memberEnglishName": "SetSel",
+      "call": "ycsci::editor({widget}).send(2160,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "到指定位置",
+      "memberEnglishName": "GotoPos",
+      "call": "ycsci::editor({widget}).send(2025,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "到指定行",
+      "memberEnglishName": "GotoLine",
+      "call": "ycsci::editor({widget}).send(2024,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取当前位置",
+      "memberEnglishName": "GetCurrentPos",
+      "call": "ycsci::editor({widget}).send(2008)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取选择位置",
+      "memberEnglishName": "GetSelectionPos",
+      "call": "ycsci::editor({widget}).selection(ycsci::out({0|nullptr}),ycsci::out({1|nullptr}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "选择所有文本",
+      "memberEnglishName": "SelectAll",
+      "call": "ycsci::editor({widget}).send(2013)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取位置所在行",
+      "memberEnglishName": "LineFromPosition",
+      "call": "ycsci::editor({widget}).send(2166,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行开始位置",
+      "memberEnglishName": "PositionFromLine",
+      "call": "ycsci::editor({widget}).send(2167,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行结束位置",
+      "memberEnglishName": "GetLineEndPosition",
+      "call": "ycsci::editor({widget}).send(2136,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行长度",
+      "memberEnglishName": "LineLength",
+      "call": "ycsci::editor({widget}).send(2350,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "移动滚动条",
+      "memberEnglishName": "LineScroll",
+      "call": "ycsci::editor({widget}).send(2168,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "转换行结束符",
+      "memberEnglishName": "ConvertEols",
+      "call": "ycsci::editor({widget}).send(2029,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏类型",
+      "memberEnglishName": "SetMarginTypen",
+      "call": "ycsci::editor({widget}).send(2240,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏类型",
+      "memberEnglishName": "GetMarginTypen",
+      "call": "ycsci::editor({widget}).send(2241,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏宽度",
+      "memberEnglishName": "SetMarginWidthn",
+      "call": "ycsci::editor({widget}).send(2242,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏宽度",
+      "memberEnglishName": "GetMarginWidthn",
+      "call": "ycsci::editor({widget}).send(2243,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏掩码",
+      "memberEnglishName": "SetMarginMaskn",
+      "call": "ycsci::editor({widget}).send(2244,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏掩码",
+      "memberEnglishName": "GetMarginMaskn",
+      "call": "ycsci::editor({widget}).send(2245,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏响应鼠标",
+      "memberEnglishName": "SetMarginSensitiven",
+      "call": "ycsci::editor({widget}).send(2246,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏响应鼠标",
+      "memberEnglishName": "GetMarginSensitiven",
+      "call": "ycsci::editor({widget}).send(2247,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏左像素长",
+      "memberEnglishName": "SetMarginLeft",
+      "call": "ycsci::editor({widget}).send(2155,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏左像素长",
+      "memberEnglishName": "GetMarginLeft",
+      "call": "ycsci::editor({widget}).send(2156)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置旁注栏右像素长",
+      "memberEnglishName": "SetMarginRight",
+      "call": "ycsci::editor({widget}).send(2157,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取旁注栏右像素长",
+      "memberEnglishName": "GetMarginRight",
+      "call": "ycsci::editor({widget}).send(2158)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置折叠旁注栏主颜色",
+      "memberEnglishName": "SetFoldMarginColour",
+      "call": "ycsci::editor({widget}).send(2290,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置折叠旁注栏加亮区颜色",
+      "memberEnglishName": "SetFoldMarginHiColour",
+      "call": "ycsci::editor({widget}).send(2291,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置默认风格",
+      "memberEnglishName": "StylereSetDefault",
+      "call": "ycsci::editor({widget}).send(2058)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "清除所有风格",
+      "memberEnglishName": "StyleClearAll",
+      "call": "ycsci::editor({widget}).send(2050)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格字体",
+      "memberEnglishName": "StyleSetFont",
+      "call": "ycsci::editor({widget}).sendText(2056,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格字体大小",
+      "memberEnglishName": "StyleSetSize",
+      "call": "ycsci::editor({widget}).send(2055,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格粗体",
+      "memberEnglishName": "StyleSetBold",
+      "call": "ycsci::editor({widget}).send(2053,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格斜体",
+      "memberEnglishName": "StyleSetItalic",
+      "call": "ycsci::editor({widget}).send(2054,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格下划线",
+      "memberEnglishName": "StyleSetUnderLine",
+      "call": "ycsci::editor({widget}).send(2059,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格前景色",
+      "memberEnglishName": "StyleSetFore",
+      "call": "ycsci::editor({widget}).send(2051,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格背景色",
+      "memberEnglishName": "StyleSetBack",
+      "call": "ycsci::editor({widget}).send(2052,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格结束符填充",
+      "memberEnglishName": "StyleSetEolFilled",
+      "call": "ycsci::editor({widget}).send(2057,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置风格字符集",
+      "memberEnglishName": "StyleSetCharacterSet",
+      "call": "ycsci::editor({widget}).send(2066,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取位置所在列",
+      "memberEnglishName": "GetColumn",
+      "call": "ycsci::editor({widget}).send(2129,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取文本宽度",
+      "memberEnglishName": "textwidth",
+      "call": "ycsci::editor({widget}).sendText(2276,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取文本高度",
+      "memberEnglishName": "textheight",
+      "call": "ycsci::editor({widget}).send(2279,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置词法分析器",
+      "memberEnglishName": "SetLexer",
+      "call": "ycsci::editor({widget}).send(4001,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取词法分析器",
+      "memberEnglishName": "GetLexer",
+      "call": "ycsci::editor({widget}).send(4002)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置关键字",
+      "memberEnglishName": "SetKeyWords",
+      "call": "ycsci::editor({widget}).sendText(4005,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取结束风格位置",
+      "memberEnglishName": "GetEndStyled",
+      "call": "ycsci::editor({widget}).send(2028)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "开始风格",
+      "memberEnglishName": "StartStyling",
+      "call": "ycsci::editor({widget}).send(2032,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置文本风格",
+      "memberEnglishName": "SetStyling",
+      "call": "ycsci::editor({widget}).send(2033,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置扩展风格文本",
+      "memberEnglishName": "SetStylingEx",
+      "call": "ycsci::editor({widget}).styles(2073,{1},{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置行状态",
+      "memberEnglishName": "SetLineState",
+      "call": "ycsci::editor({widget}).send(2092,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行状态",
+      "memberEnglishName": "GetLineState",
+      "call": "ycsci::editor({widget}).send(2093,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行状态总数",
+      "memberEnglishName": "GetMaxLineState",
+      "call": "ycsci::editor({widget}).send(2094)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置TAB宽度",
+      "memberEnglishName": "SetTabWidth",
+      "call": "ycsci::editor({widget}).send(2036,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取TAB宽度",
+      "memberEnglishName": "GetTabWidth",
+      "call": "ycsci::editor({widget}).send(2121)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置TAB类型",
+      "memberEnglishName": "SetUseTabs",
+      "call": "ycsci::editor({widget}).send(2124,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取TAB类型",
+      "memberEnglishName": "GetUseTabs",
+      "call": "ycsci::editor({widget}).send(2125)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置缩进",
+      "memberEnglishName": "SetIndent",
+      "call": "ycsci::editor({widget}).send(2122,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取缩进",
+      "memberEnglishName": "GetIndent",
+      "call": "ycsci::editor({widget}).send(2123)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置TAB缩进",
+      "memberEnglishName": "SetTabIndents",
+      "call": "ycsci::editor({widget}).send(2260,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取TAB缩进",
+      "memberEnglishName": "GetTabIndents",
+      "call": "ycsci::editor({widget}).send(2261)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置退格去缩进",
+      "memberEnglishName": "SetBackSpaceUnIndents",
+      "call": "ycsci::editor({widget}).send(2262,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取退格去缩进",
+      "memberEnglishName": "GetBackSpaceUnIndents",
+      "call": "ycsci::editor({widget}).send(2263)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置行缩进",
+      "memberEnglishName": "SetLineIndentation",
+      "call": "ycsci::editor({widget}).send(2126,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行缩进",
+      "memberEnglishName": "GetLineIndentation",
+      "call": "ycsci::editor({widget}).send(2127,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取行缩进位置",
+      "memberEnglishName": "GetLineIndentPosition",
+      "call": "ycsci::editor({widget}).send(2128,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "匹配括号加亮",
+      "memberEnglishName": "BraceHighlight",
+      "call": "ycsci::editor({widget}).send(2351,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "不匹配括号加亮",
+      "memberEnglishName": "BraceBadlight",
+      "call": "ycsci::editor({widget}).send(2352,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "查找匹配括号",
+      "memberEnglishName": "BraceMatch",
+      "call": "ycsci::editor({widget}).send(2353,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置高亮向导",
+      "memberEnglishName": "SetHighlightGuide",
+      "call": "ycsci::editor({widget}).send(2134,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取高亮向导",
+      "memberEnglishName": "GetHighlightGuide",
+      "call": "ycsci::editor({widget}).send(2135)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "定义标志",
+      "memberEnglishName": "MarkerDefine",
+      "call": "ycsci::editor({widget}).send(2040,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置标志前景色",
+      "memberEnglishName": "MarkerSetFore",
+      "call": "ycsci::editor({widget}).send(2041,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置标志背景色",
+      "memberEnglishName": "MarkerSetBack",
+      "call": "ycsci::editor({widget}).send(2042,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "增加标志",
+      "memberEnglishName": "MarkerAdd",
+      "call": "ycsci::editor({widget}).send(2043,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "删除标志",
+      "memberEnglishName": "MarkerDelete",
+      "call": "ycsci::editor({widget}).send(2044,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "删除所有标志",
+      "memberEnglishName": "MarkerDeleteAll",
+      "call": "ycsci::editor({widget}).send(2045,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取标志",
+      "memberEnglishName": "MarkerGet",
+      "call": "ycsci::editor({widget}).send(2046,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "下一个标志",
+      "memberEnglishName": "MarkerNext",
+      "call": "ycsci::editor({widget}).send(2047,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "上一个标志",
+      "memberEnglishName": "MarkerPrevious",
+      "call": "ycsci::editor({widget}).send(2048,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取指定标志行",
+      "memberEnglishName": "MarkerLineFromHandle",
+      "call": "ycsci::editor({widget}).send(2017,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "删除标志句柄",
+      "memberEnglishName": "MarkerDeleteHandle",
+      "call": "ycsci::editor({widget}).send(2018,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置指示器风格",
+      "memberEnglishName": "IndicSetStyle",
+      "call": "ycsci::editor({widget}).send(2080,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取指示器风格",
+      "memberEnglishName": "IndicGetStyle",
+      "call": "ycsci::editor({widget}).send(2081,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置指示器前景色",
+      "memberEnglishName": "IndicSetFore",
+      "call": "ycsci::editor({widget}).send(2082,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取指示器前景色",
+      "memberEnglishName": "IndicGetFore",
+      "call": "ycsci::editor({widget}).send(2083,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "右键菜单",
+      "memberEnglishName": "UsePopup",
+      "call": "ycsci::editor({widget}).send(2371,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取文档指针",
+      "memberEnglishName": "GetDocPointer",
+      "call": "ycsci::editor({widget}).send(2357)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置文档指针",
+      "memberEnglishName": "SetDocPointer",
+      "call": "ycsci::editor({widget}).send(2358,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "创建文档",
+      "memberEnglishName": "CreateDocument",
+      "call": "ycsci::editor({widget}).send(2375)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "增加文档引用",
+      "memberEnglishName": "AddrefDocument",
+      "call": "ycsci::editor({widget}).send(2376,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "释放文档引用",
+      "memberEnglishName": "ReleaseDocument",
+      "call": "ycsci::editor({widget}).send(2377,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示自动完成",
+      "memberEnglishName": "AutocShow",
+      "call": "ycsci::editor({widget}).sendText(2100,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取消自动完成",
+      "memberEnglishName": "AutocCancel",
+      "call": "ycsci::editor({widget}).send(2101)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动完成活动",
+      "memberEnglishName": "AutocActive",
+      "call": "ycsci::editor({widget}).send(2102)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动完成起点",
+      "memberEnglishName": "AutocPosstart",
+      "call": "ycsci::editor({widget}).send(2103)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动完成",
+      "memberEnglishName": "AutocComplete",
+      "call": "ycsci::editor({widget}).send(2104)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动完成停止",
+      "memberEnglishName": "AutocStops",
+      "call": "ycsci::editor({widget}).sendText(2105,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成分隔符",
+      "memberEnglishName": "AutocSetSeparator",
+      "call": "ycsci::editor({widget}).separator({0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成分隔符",
+      "memberEnglishName": "AutocGetSeparator",
+      "call": "ycsci::editor({widget}).send(2107)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动完成选择",
+      "memberEnglishName": "AutocSelect",
+      "call": "ycsci::editor({widget}).sendText(2108,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成当前项",
+      "memberEnglishName": "AutocGetCurrent",
+      "call": "ycsci::editor({widget}).send(2445)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置在开始时取消自动完成",
+      "memberEnglishName": "AutocSetCancelAtStart",
+      "call": "ycsci::editor({widget}).send(2110,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取在开始时取消自动完成",
+      "memberEnglishName": "AutocGetCancelAtStart",
+      "call": "ycsci::editor({widget}).send(2111)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成填充字符",
+      "memberEnglishName": "AutocSetFillups",
+      "call": "ycsci::editor({widget}).sendText(2112,0,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成单选",
+      "memberEnglishName": "AutocSetChooseSingle",
+      "call": "ycsci::editor({widget}).send(2113,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成单选",
+      "memberEnglishName": "AutocGetChooseSingle",
+      "call": "ycsci::editor({widget}).send(2114)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成区分大小写",
+      "memberEnglishName": "AutocSetIgnoreCase",
+      "call": "ycsci::editor({widget}).send(2115,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成区分大小写",
+      "memberEnglishName": "AutocGetIgnoreCase",
+      "call": "ycsci::editor({widget}).send(2116)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成隐藏",
+      "memberEnglishName": "AutocSetAutoHide",
+      "call": "ycsci::editor({widget}).send(2118,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成隐藏",
+      "memberEnglishName": "AutocGetAutoHide",
+      "call": "ycsci::editor({widget}).send(2119)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成最大行数",
+      "memberEnglishName": "AutocSetMaxHeight",
+      "call": "ycsci::editor({widget}).send(2210,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成最大行数",
+      "memberEnglishName": "AutocGetMaxHeight",
+      "call": "ycsci::editor({widget}).send(2211)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置自动完成最大宽度",
+      "memberEnglishName": "AutocSetMaxWidth",
+      "call": "ycsci::editor({widget}).send(2208,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取自动完成最大宽度",
+      "memberEnglishName": "AutocGetMaxWidth",
+      "call": "ycsci::editor({widget}).send(2209)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示用户列表",
+      "memberEnglishName": "UserListShow",
+      "call": "ycsci::editor({widget}).sendText(2117,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示提示块",
+      "memberEnglishName": "CallTipShow",
+      "call": "ycsci::editor({widget}).sendText(2200,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取消提示块",
+      "memberEnglishName": "CallTipCancel",
+      "call": "ycsci::editor({widget}).send(2201)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块活动",
+      "memberEnglishName": "CallTipActive",
+      "call": "ycsci::editor({widget}).send(2202)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块开始位置",
+      "memberEnglishName": "CallTipPosStart",
+      "call": "ycsci::editor({widget}).send(2203)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块高亮",
+      "memberEnglishName": "CallTipSetHlt",
+      "call": "ycsci::editor({widget}).send(2204,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块背景色",
+      "memberEnglishName": "CallTipSetBack",
+      "call": "ycsci::editor({widget}).send(2205,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块前景色",
+      "memberEnglishName": "CallTipSetFore",
+      "call": "ycsci::editor({widget}).send(2206,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "提示块高亮色",
+      "memberEnglishName": "CallTipSetForeHlt",
+      "call": "ycsci::editor({widget}).send(2207,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取可视线",
+      "memberEnglishName": "VisibleFromDocLine",
+      "call": "ycsci::editor({widget}).send(2220,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取文档线",
+      "memberEnglishName": "DocLineFromVisible",
+      "call": "ycsci::editor({widget}).send(2221,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示线",
+      "memberEnglishName": "ShowLines",
+      "call": "ycsci::editor({widget}).send(2226,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "隐藏线",
+      "memberEnglishName": "HideLines",
+      "call": "ycsci::editor({widget}).send(2227,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "行是否可视",
+      "memberEnglishName": "GetLineVisible",
+      "call": "ycsci::editor({widget}).send(2228,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置折叠层",
+      "memberEnglishName": "SetFoldLevel",
+      "call": "ycsci::editor({widget}).send(2222,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取折叠层",
+      "memberEnglishName": "GetFoldLevel",
+      "call": "ycsci::editor({widget}).send(2223,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置折叠标志",
+      "memberEnglishName": "SetFoldFlags",
+      "call": "ycsci::editor({widget}).send(2233,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取最后子行",
+      "memberEnglishName": "GetLastChild",
+      "call": "ycsci::editor({widget}).send(2224,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取父行",
+      "memberEnglishName": "GetFoldParent",
+      "call": "ycsci::editor({widget}).send(2225,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置折叠扩展",
+      "memberEnglishName": "SetFoldExpanded",
+      "call": "ycsci::editor({widget}).send(2229,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取折叠扩展",
+      "memberEnglishName": "GetFoldExpanded",
+      "call": "ycsci::editor({widget}).send(2230,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "确保可见",
+      "memberEnglishName": "EnsureVisible",
+      "call": "ycsci::editor({widget}).send(2232,{0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "着色",
+      "memberEnglishName": "Colourise",
+      "call": "ycsci::editor({widget}).send(4003,{0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置属性",
+      "memberEnglishName": "SetProperty",
+      "call": "ycsci::editor({widget}).property({0},{1})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取属性",
+      "memberEnglishName": "GetProperty",
+      "call": "YC_TEXT(ycsci::editor({widget}).property({0}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "行折叠",
+      "memberEnglishName": "ToggLeFold",
+      "call": "YC_TEXT(ycsci::editor({widget}).toggle({0}))"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取SC窗口句柄",
+      "memberEnglishName": "GetSCWindowHwnd",
+      "call": "ycsci::editor({widget}).handle()"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "UTF8位置到字节位置",
+      "memberEnglishName": "UTF8PosToBytePos",
+      "call": "ycsci::editor({widget}).bytePos({0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "字节位置到UTF8位置",
+      "memberEnglishName": "BytePosToUTF8Pos",
+      "call": "ycsci::editor({widget}).charPos({0})"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "取UTF8字符串字节长度",
+      "memberEnglishName": "GetUTF8Len",
+      "call": "int(ycsci::utf8({0}).size())"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "置行底线",
+      "memberEnglishName": "SetLineUnderline",
+      "call": "ycsci::editor({widget}).underline({0},{1})"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "代码编辑框",
+      "member": "只读模式",
+      "get": "(int)SendMessageW({h},2140,0,0)",
+      "set": "SendMessageW({h},2171,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "自动换行",
+      "get": "(int)SendMessageW({h},2269,0,0)",
+      "set": "SendMessageW({h},2268,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示行结束标志",
+      "get": "(int)SendMessageW({h},2355,0,0)",
+      "set": "SendMessageW({h},2356,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "光标宽度",
+      "get": "(int)SendMessageW({h},2189,0,0)",
+      "set": "SendMessageW({h},2188,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "光标颜色",
+      "get": "(int)SendMessageW({h},2138,0,0)",
+      "set": "SendMessageW({h},2069,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "光标闪烁间隔",
+      "get": "(int)SendMessageW({h},2075,0,0)",
+      "set": "SendMessageW({h},2076,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "显示缩进向导",
+      "get": "(int)SendMessageW({h},2133,0,0)",
+      "set": "SendMessageW({h},2132,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "光标所在行颜色模式",
+      "get": "(int)SendMessageW({h},2095,0,0)",
+      "set": "SendMessageW({h},2096,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "光标所在行背景颜色",
+      "get": "(int)SendMessageW({h},2097,0,0)",
+      "set": "SendMessageW({h},2098,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "行结束标志",
+      "get": "(int)SendMessageW({h},2030,0,0)",
+      "set": "SendMessageW({h},2031,{v},0)"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=表单处理
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|表单处理.eyc|0

@@ -1,0 +1,1791 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "纹理关联",
+      "nativeCall": "int(({0}) | (({1} & 15) << D3DFVF_TEXCOUNT_SHIFT))"
+    },
+    {
+      "command": "校验立方体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCheckCubeTextureRequirements(({0}).get(),(UINT*)&{1},(UINT*)&{2},{3},(D3DFORMAT*)&{4},(D3DPOOL)({5})))"
+    },
+    {
+      "command": "校验纹理",
+      "nativeCall": "SUCCEEDED(D3DXCheckTextureRequirements(({0}).get(),(UINT*)&{1},(UINT*)&{2},(UINT*)&{3},{4},(D3DFORMAT*)&{5},(D3DPOOL)({6})))"
+    },
+    {
+      "command": "校验立方纹理",
+      "nativeCall": "SUCCEEDED(D3DXCheckVolumeTextureRequirements(({0}).get(),(UINT*)&{1},(UINT*)&{2},(UINT*)&{3},(UINT*)&{4},{5},(D3DFORMAT*)&{6},(D3DPOOL)({7})))"
+    },
+    {
+      "command": "生成法线贴图",
+      "nativeCall": "SUCCEEDED(D3DXComputeNormalMap(({0}).get(),({1}).get(),yc3::paletteData({2}),{3},{4},{5}))"
+    },
+    {
+      "command": "创建空立方体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateCubeTexture(({0}).get(),{1},{2},{3},(D3DFORMAT)({4}),(D3DPOOL)({5}),({6}).put()))"
+    },
+    {
+      "command": "从文件创建立方体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateCubeTextureFromFileW(({0}).get(),{1},({2}).put()))"
+    },
+    {
+      "command": "从文件创建立方体纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateCubeTextureFromFileExW(({0}).get(),{1},{2},{3},{4},(D3DFORMAT)({5}),(D3DPOOL)({6}),{7},{8},{9},yc3::ptr({10}),yc3::paletteData({11}),({12}).put()))"
+    },
+    {
+      "command": "从内存文件创建立方体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateCubeTextureFromFileInMemory(({0}).get(),({1}).data(),UINT(({1}).size()),({2}).put()))"
+    },
+    {
+      "command": "从内存文件创建立方体纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateCubeTextureFromFileInMemoryEx(({0}).get(),({1}).data(),UINT(({1}).size()),{2},{3},{4},(D3DFORMAT)({5}),(D3DPOOL)({6}),{7},{8},{9},yc3::ptr({10}),yc3::paletteData({11}),({12}).put()))"
+    },
+    {
+      "command": "创建空纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateTexture(({0}).get(),{1},{2},{3},{4},(D3DFORMAT)({5}),(D3DPOOL)({6}),{7}.put()))"
+    },
+    {
+      "command": "从文件创建纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateTextureFromFileW(({0}).get(),{1},{2}.put()))"
+    },
+    {
+      "command": "从文件创建纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateTextureFromFileExW(({0}).get(),{1},{2},{3},{4},{5},(D3DFORMAT)({6}),(D3DPOOL)({7}),{8},{9},{10},yc3::ptr({11}),yc3::paletteData({12}),({13}).put()))"
+    },
+    {
+      "command": "从内存文件创建纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateTextureFromFileInMemory(({0}).get(),({1}).data(),UINT(({1}).size()),({2}).put()))"
+    },
+    {
+      "command": "从内存文件创建纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateTextureFromFileInMemoryEx(({0}).get(),({1}).data(),UINT(({1}).size()),{2},{3},{4},{5},(D3DFORMAT)({6}),(D3DPOOL)({7}),{8},{9},{10},yc3::ptr({11}),yc3::paletteData({12}),({13}).put()))"
+    },
+    {
+      "command": "创建空立体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateVolumeTexture(({0}).get(),{1},{2},{3},{4},{5},(D3DFORMAT)({6}),(D3DPOOL)({7}),({8}).put()))"
+    },
+    {
+      "command": "从文件创建立体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateVolumeTextureFromFileW(({0}).get(),{1},({2}).put()))"
+    },
+    {
+      "command": "从文件创建立体纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateVolumeTextureFromFileExW(({0}).get(),{1},{2},{3},{4},{5},{6},(D3DFORMAT)({7}),(D3DPOOL)({8}),{9},{10},{11},yc3::ptr({12}),yc3::paletteData({13}),({14}).put()))"
+    },
+    {
+      "command": "从内存文件创建立体纹理",
+      "nativeCall": "SUCCEEDED(D3DXCreateVolumeTextureFromFileInMemory(({0}).get(),({1}).data(),UINT(({1}).size()),({2}).put()))"
+    },
+    {
+      "command": "从内存文件创建立体纹理扩展",
+      "nativeCall": "SUCCEEDED(D3DXCreateVolumeTextureFromFileInMemoryEx(({0}).get(),({1}).data(),UINT(({1}).size()),{2},{3},{4},{5},{6},(D3DFORMAT)({7}),(D3DPOOL)({8}),{9},{10},{11},yc3::ptr({12}),yc3::paletteData({13}),({14}).put()))"
+    },
+    {
+      "command": "从文件中取图像",
+      "nativeCall": "SUCCEEDED(D3DXGetImageInfoFromFileW({0},yc3::ptr({1})))"
+    },
+    {
+      "command": "从资源中取图像",
+      "nativeCall": "SUCCEEDED(D3DXGetImageInfoFromFileInMemory(({0}).data(),UINT(({0}).size()),yc3::ptr({1})))"
+    },
+    {
+      "command": "从文件中加载页面",
+      "nativeCall": "SUCCEEDED(D3DXLoadSurfaceFromFileW(({0}).get(),yc3::paletteData({1|yc3::Palette()}),yc3::ptr({2|yc3::Rect()}),{3},yc3::ptr({4|yc3::Rect()}),{5},{6},yc3::ptr({7|yc3::Image()})))"
+    },
+    {
+      "command": "从内存中加载页面",
+      "nativeCall": "SUCCEEDED(D3DXLoadSurfaceFromFileInMemory(({0}).get(),yc3::paletteData({1}),yc3::ptr({2}),({3}).data(),UINT(({3}).size()),yc3::ptr({4}),{5},{6},yc3::ptr({7})))"
+    },
+    {
+      "command": "保存页面",
+      "nativeCall": "SUCCEEDED(D3DXSaveSurfaceToFileW({0},(D3DXIMAGE_FILEFORMAT)({1}),({2}).get(),nullptr,yc3::ptr({3})))"
+    },
+    {
+      "command": "保存纹理",
+      "nativeCall": "SUCCEEDED(D3DXSaveTextureToFileW({0},(D3DXIMAGE_FILEFORMAT)({1}),({2}).get(),nullptr))"
+    },
+    {
+      "command": "保存立体",
+      "nativeCall": "SUCCEEDED(D3DXSaveVolumeToFileW({0},(D3DXIMAGE_FILEFORMAT)({1}),({2}).get(),nullptr,yc3::ptr({3})))"
+    },
+    {
+      "command": "合成颜色",
+      "nativeCall": "D3DCOLOR_ARGB({0},{1},{2},{3})"
+    },
+    {
+      "command": "浮点型到整型",
+      "nativeCall": "yc3::bits({0})"
+    },
+    {
+      "command": "清空模型",
+      "nativeCall": "yc3::clean({0},{1},{2},{3})"
+    },
+    {
+      "command": "计算模型边界盒",
+      "nativeCall": "yc3::bounds({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "计算模型边界球",
+      "nativeCall": "yc3::sphere({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "计算顶点的法向量",
+      "nativeCall": "yc3::normals({0},{1|yc3::Array()})"
+    },
+    {
+      "command": "计算正切向量",
+      "nativeCall": "yc3::tangents({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "模型子集到单一三角形带",
+      "nativeCall": "yc3::strip({0},{1},{2},{3},{4})"
+    },
+    {
+      "command": "模型子集到连续带",
+      "nativeCall": "yc3::strips({0},{1},{2},{3},{4},{5},{6})"
+    },
+    {
+      "command": "创建模型",
+      "nativeCall": "yc3::mesh({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "使用灵活顶点格式创建模型",
+      "nativeCall": "yc3::meshFvf({0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "command": "是否相交",
+      "nativeCall": "yc3::intersect({0},{1},{2},{3},yc3::out({4|nullptr}),yc3::out({5|nullptr}),yc3::out({6|nullptr}),yc3::out({7|nullptr}))"
+    },
+    {
+      "command": "从文件中载入模型",
+      "nativeCall": "yc3::loadMesh({0},{1},{2},yc3::out({3|nullptr}),yc3::out({4|nullptr}),yc3::out({5|nullptr}),{6})"
+    },
+    {
+      "command": "保存模型",
+      "nativeCall": "yc3::saveMesh({0},{1},{2|yc3::Array()},{3},{4|0},{5|0},{6})"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "资源",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "资源",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "资源",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "资源",
+      "member": "取级数",
+      "memberEnglishName": "GetLevelCount",
+      "call": "yc3::levels({h})"
+    },
+    {
+      "unit": "资源",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "资源",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "资源",
+      "member": "取类型",
+      "memberEnglishName": "GetType",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "资源",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "资源",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_13",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "生成多纹理子级别",
+      "memberEnglishName": "GenerateMipSubLevels",
+      "call": "({h}.get()?{h}.get()->GenerateMipSubLevels():void())"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取过滤类型",
+      "memberEnglishName": "GetAutoGenFilterType",
+      "call": "({h}.get()?int({h}.get()->GetAutoGenFilterType()):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_16",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取级数",
+      "memberEnglishName": "GetLevelCount_17",
+      "call": "({h}.get()?int({h}.get()->GetLevelCount()):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取精细级别",
+      "memberEnglishName": "GetLOD",
+      "call": "({h}.get()?int({h}.get()->GetLOD()):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_19",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_20",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "取类型",
+      "memberEnglishName": "GetType_21",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad_22",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "置过滤类型",
+      "memberEnglishName": "SetAutoGenFilterType",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetAutoGenFilterType((D3DTEXTUREFILTERTYPE)({0}))))"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "置精细级别",
+      "memberEnglishName": "SetLOD",
+      "call": "({h}.get()?int({h}.get()->SetLOD({0})):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority_25",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "基础纹理",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_26",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "增加脏区域",
+      "memberEnglishName": "AddDirtyRect",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->AddDirtyRect((D3DCUBEMAP_FACES)({0}),yc3::ptr({1}))))"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_30",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "生成多纹理子级别",
+      "memberEnglishName": "GenerateMipSubLevels_31",
+      "call": "({h}.get()?{h}.get()->GenerateMipSubLevels():void())"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取过滤类型",
+      "memberEnglishName": "GetAutoGenFilterType_32",
+      "call": "({h}.get()?int({h}.get()->GetAutoGenFilterType()):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取立方体面页面",
+      "memberEnglishName": "GetCubeMapSurface",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetCubeMapSurface((D3DCUBEMAP_FACES)({0}),{1},({2}).put())))"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_34",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取级数",
+      "memberEnglishName": "GetLevelCount_35",
+      "call": "({h}.get()?int({h}.get()->GetLevelCount()):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取级别信息",
+      "memberEnglishName": "GetLevelDesc",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetLevelDesc({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取精细级别",
+      "memberEnglishName": "GetLOD_37",
+      "call": "({h}.get()?int({h}.get()->GetLOD()):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_38",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_39",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "取类型",
+      "memberEnglishName": "GetType_40",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad_41",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "置过滤类型",
+      "memberEnglishName": "SetAutoGenFilterType_42",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetAutoGenFilterType((D3DTEXTUREFILTERTYPE)({0}))))"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "置精细级别",
+      "memberEnglishName": "SetLOD_43",
+      "call": "({h}.get()?int({h}.get()->SetLOD({0})):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority_44",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_45",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData",
+      "call": "yc3::data({h},true,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "立方体纹理",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData",
+      "call": "yc3::data({h},false,{0},{1},{2},{3})"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_50",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "取索引信息",
+      "memberEnglishName": "GetDesc",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDesc(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_52",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_53",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_54",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "取类型",
+      "memberEnglishName": "GetType_55",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad_56",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority_57",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_58",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData_59",
+      "call": "yc3::data({h},true,{0},{1},{2})"
+    },
+    {
+      "unit": "索引缓冲",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData_60",
+      "call": "yc3::data({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "纹理",
+      "member": "增加脏区域",
+      "memberEnglishName": "AddDirtyRect_63",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->AddDirtyRect(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "纹理",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_64",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "纹理",
+      "member": "生成多纹理子级别",
+      "memberEnglishName": "GenerateMipSubLevels_65",
+      "call": "({h}.get()?{h}.get()->GenerateMipSubLevels():void())"
+    },
+    {
+      "unit": "纹理",
+      "member": "取过滤类型",
+      "memberEnglishName": "GetAutoGenFilterType_66",
+      "call": "({h}.get()?int({h}.get()->GetAutoGenFilterType()):0)"
+    },
+    {
+      "unit": "纹理",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_67",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "纹理",
+      "member": "取级数",
+      "memberEnglishName": "GetLevelCount_68",
+      "call": "({h}.get()?int({h}.get()->GetLevelCount()):0)"
+    },
+    {
+      "unit": "纹理",
+      "member": "取级别信息",
+      "memberEnglishName": "GetLevelDesc_69",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetLevelDesc({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "纹理",
+      "member": "取精细级别",
+      "memberEnglishName": "GetLOD_70",
+      "call": "({h}.get()?int({h}.get()->GetLOD()):0)"
+    },
+    {
+      "unit": "纹理",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_71",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "纹理",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_72",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "纹理",
+      "member": "取级别页面",
+      "memberEnglishName": "GetSurfaceLevel",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetSurfaceLevel({0},({1}).put())))"
+    },
+    {
+      "unit": "纹理",
+      "member": "取类型",
+      "memberEnglishName": "GetType_74",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "纹理",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData_75",
+      "call": "yc3::data({h},true,{0},{1},{2})"
+    },
+    {
+      "unit": "纹理",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData_76",
+      "call": "yc3::data({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_79",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "取缓冲信息",
+      "memberEnglishName": "GetDesc_80",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDesc(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_81",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_82",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_83",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "取类型",
+      "memberEnglishName": "GetType_84",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad_85",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority_86",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_87",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData_88",
+      "call": "yc3::data({h},true,{0},{1})"
+    },
+    {
+      "unit": "顶点缓冲",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData_89",
+      "call": "yc3::data({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "立体",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_92",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "立体",
+      "member": "取父容器",
+      "memberEnglishName": "GetContainer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetContainer(IID_IDirect3DVolumeTexture9,(void**){0}.put())))"
+    },
+    {
+      "unit": "立体",
+      "member": "取信息",
+      "memberEnglishName": "GetDesc_94",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDesc(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "立体",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_95",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "立体",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_96",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "立体",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_97",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "立体",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData_98",
+      "call": "yc3::data({h},true,{0},{1})"
+    },
+    {
+      "unit": "立体",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData_99",
+      "call": "yc3::data({h},false,{0},{1})"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "增加脏区域",
+      "memberEnglishName": "AddDirtyBox",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->AddDirtyBox(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "释放私有数据",
+      "memberEnglishName": "FreePrivateData_103",
+      "call": "yc3::freeData({h},{0})"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "生成多纹理子级别",
+      "memberEnglishName": "GenerateMipSubLevels_104",
+      "call": "({h}.get()?{h}.get()->GenerateMipSubLevels():void())"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取过滤类型",
+      "memberEnglishName": "GetAutoGenFilterType_105",
+      "call": "({h}.get()?int({h}.get()->GetAutoGenFilterType()):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_106",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取级数",
+      "memberEnglishName": "GetLevelCount_107",
+      "call": "({h}.get()?int({h}.get()->GetLevelCount()):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取级别信息",
+      "memberEnglishName": "GetLevelDesc_108",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetLevelDesc({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取精细级别",
+      "memberEnglishName": "GetLOD_109",
+      "call": "({h}.get()?int({h}.get()->GetLOD()):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取优先级",
+      "memberEnglishName": "GetPriority_110",
+      "call": "({h}.get()?int({h}.get()->GetPriority()):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取私有数据",
+      "memberEnglishName": "GetPrivateData_111",
+      "call": "yc3::getData({h},{0},{1})"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取类型",
+      "memberEnglishName": "GetType_112",
+      "call": "({h}.get()?int({h}.get()->GetType()):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "取级别立体",
+      "memberEnglishName": "GetVolumeLevel",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetVolumeLevel({0},({1}).put())))"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "预加载",
+      "memberEnglishName": "PreLoad_114",
+      "call": "({h}.get()?{h}.get()->PreLoad():void())"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "置过滤类型",
+      "memberEnglishName": "SetAutoGenFilterType_115",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetAutoGenFilterType((D3DTEXTUREFILTERTYPE)({0}))))"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "置精细级别",
+      "memberEnglishName": "SetLOD_116",
+      "call": "({h}.get()?int({h}.get()->SetLOD({0})):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "置优先级",
+      "memberEnglishName": "SetPriority_117",
+      "call": "({h}.get()?int({h}.get()->SetPriority({0})):0)"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "置私有数据",
+      "memberEnglishName": "SetPrivateData_118",
+      "call": "yc3::setData({h},{0},{1},{2|0})"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "写入数据",
+      "memberEnglishName": "WriteData_119",
+      "call": "yc3::data({h},true,{0},{1},{2})"
+    },
+    {
+      "unit": "立体纹理",
+      "member": "读出数据",
+      "memberEnglishName": "ReadData_120",
+      "call": "yc3::data({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "顶点声明",
+      "member": "取声明",
+      "memberEnglishName": "GetDeclaration",
+      "call": "yc3::elements({h},{0})"
+    },
+    {
+      "unit": "顶点声明",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_124",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "设置纹理",
+      "memberEnglishName": "SetTexture",
+      "call": "yc3::texture({h},{0},{1})"
+    },
+    {
+      "unit": "三维页面",
+      "member": "取设备环境",
+      "memberEnglishName": "GetDC",
+      "call": "yc3::dc({h})"
+    },
+    {
+      "unit": "三维页面",
+      "member": "取页面信息",
+      "memberEnglishName": "GetSurfaceInfo",
+      "call": "yc3::check({h},{0},{1|yc3::Rect()})"
+    },
+    {
+      "unit": "三维页面",
+      "member": "锁定页面",
+      "memberEnglishName": "LockRect",
+      "call": "yc3::lock({h},{0},{1|yc3::Rect()})"
+    },
+    {
+      "unit": "三维页面",
+      "member": "页面解锁",
+      "memberEnglishName": "UnlockRect",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->UnlockRect()))"
+    },
+    {
+      "unit": "三维页面",
+      "member": "释放设备环境",
+      "memberEnglishName": "ReleaseDC",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->ReleaseDC((HDC)({0}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建设备",
+      "memberEnglishName": "CreateDevice",
+      "call": "yc3::create({h},{0},{1},{2},{3})"
+    },
+    {
+      "unit": "设备",
+      "member": "设置灯光",
+      "memberEnglishName": "SetLight",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetLight({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "启用灯光",
+      "memberEnglishName": "Enablelight",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->LightEnable({0},{1})))"
+    },
+    {
+      "unit": "设备",
+      "member": "设置材质",
+      "memberEnglishName": "SetMaterial",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetMaterial(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "清除后台缓冲",
+      "memberEnglishName": "Clear",
+      "call": "yc3::clear({h},{0},{1},{2|1},{3|0},{4|yc3::Rect()})"
+    },
+    {
+      "unit": "设备",
+      "member": "开始场景",
+      "memberEnglishName": "BeginScene",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->BeginScene()))"
+    },
+    {
+      "unit": "设备",
+      "member": "结束场景",
+      "memberEnglishName": "EndScene",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->EndScene()))"
+    },
+    {
+      "unit": "设备",
+      "member": "交换页面",
+      "memberEnglishName": "Present",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->Present(yc3::ptr({0|yc3::Rect()}),yc3::ptr({1|yc3::Rect()}),(HWND)(intptr_t){2|0},nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建顶点缓冲",
+      "memberEnglishName": "CreateVertexBuffer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateVertexBuffer({0},{1},{2},(D3DPOOL)({3}),{4}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "渲染图元",
+      "memberEnglishName": "DrawPrimitive",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->DrawPrimitive((D3DPRIMITIVETYPE)({0}),{1},{2})))"
+    },
+    {
+      "unit": "设备",
+      "member": "渲染索引图元",
+      "memberEnglishName": "DrawIndexedPrimitive",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->DrawIndexedPrimitive((D3DPRIMITIVETYPE)({0}),{1},{2},{3},{4},{5})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置源数据流",
+      "memberEnglishName": "SetStreamSource",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetStreamSource({0},({1}).get(),{2},{3})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置灵活顶点格式",
+      "memberEnglishName": "SetFVF",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetFVF({0})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置渲染状态",
+      "memberEnglishName": "SetRenderState",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetRenderState((D3DRENDERSTATETYPE)({0}),{1})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置变换矩阵",
+      "memberEnglishName": "SetTransform",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetTransform((D3DTRANSFORMSTATETYPE)({0}),yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "置剪裁平面系数",
+      "memberEnglishName": "SetClipPlane",
+      "call": "yc3::clip({h},{0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "置纹理调色板",
+      "memberEnglishName": "SetCurrentTexturePalette",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetCurrentTexturePalette({0})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置光标位置",
+      "memberEnglishName": "SetCursorPosition",
+      "call": "({h}.get()?{h}.get()->SetCursorPosition({0},{1},{2|0}):void())"
+    },
+    {
+      "unit": "设备",
+      "member": "置光标属性",
+      "memberEnglishName": "SetCursorProperties",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetCursorProperties({0},{1},({2}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "置Z模板缓冲页面",
+      "memberEnglishName": "SetDepthStencilSurface",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetDepthStencilSurface(({0|yc3::Ref<IDirect3DSurface9>()}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "置对话框模式",
+      "memberEnglishName": "SetDialogBoxMode",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetDialogBoxMode({0})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置索引缓冲",
+      "memberEnglishName": "SetIndices",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetIndices(({0}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "置曲面表面模式",
+      "memberEnglishName": "SetNPatchMode",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetNPatchMode({0|0})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置调色板单元",
+      "memberEnglishName": "SetPaletteEntries",
+      "call": "yc3::palette({h},{0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "置渲染对象",
+      "memberEnglishName": "SetRenderTarget",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetRenderTarget({0},({1}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "置取样器状态",
+      "memberEnglishName": "SetSamplerState",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetSamplerState({0},(D3DSAMPLERSTATETYPE)({1}),{2})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置顶点处理模式",
+      "memberEnglishName": "SetVertexProcessing",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetSoftwareVertexProcessing({0})))"
+    },
+    {
+      "unit": "设备",
+      "member": "置纹理层状态",
+      "memberEnglishName": "SetTextureStageState",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetTextureStageState({0},(D3DTEXTURESTAGESTATETYPE)({1}),{2})))"
+    },
+    {
+      "unit": "设备",
+      "member": "取设备特性",
+      "memberEnglishName": "GetDeviceCaps",
+      "call": "yc3::caps({h},{0})"
+    },
+    {
+      "unit": "设备",
+      "member": "取后台缓冲页面",
+      "memberEnglishName": "GetBackBuffer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetBackBuffer({0},{1},D3DBACKBUFFER_TYPE_MONO,{2}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取深度缓冲页面",
+      "memberEnglishName": "GetDepthStencilSurface",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDepthStencilSurface({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取显示模式",
+      "memberEnglishName": "GetDisplayMode",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDisplayMode({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "复制前台缓冲页面",
+      "memberEnglishName": "GetFrontBufferData",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetFrontBufferData({0},({1}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取灵活顶点格式",
+      "memberEnglishName": "GetFVF",
+      "call": "yc3::state({h},0,0)"
+    },
+    {
+      "unit": "设备",
+      "member": "取灯光",
+      "memberEnglishName": "GetLight",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetLight({0},yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "取灯光状态",
+      "memberEnglishName": "GetLightEnable",
+      "call": "yc3::state({h},1,{0})"
+    },
+    {
+      "unit": "设备",
+      "member": "取材质",
+      "memberEnglishName": "GetMaterial",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetMaterial(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "取渲染状态",
+      "memberEnglishName": "GetRenderState",
+      "call": "yc3::state({h},2,{0})"
+    },
+    {
+      "unit": "设备",
+      "member": "取渲染目标页面",
+      "memberEnglishName": "GetRenderTarget",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetRenderTarget({0},{1}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取顶点处理模式",
+      "memberEnglishName": "GetVertexProcessing",
+      "call": "({h}.get()?int({h}.get()->GetSoftwareVertexProcessing()):0)"
+    },
+    {
+      "unit": "设备",
+      "member": "取变换矩阵",
+      "memberEnglishName": "GetTransform",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetTransform((D3DTRANSFORMSTATETYPE)({0}),yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "取剪裁平面系数",
+      "memberEnglishName": "GetClipPlane",
+      "call": "yc3::getClip({h},{0})"
+    },
+    {
+      "unit": "设备",
+      "member": "取视见区",
+      "memberEnglishName": "GetViewport",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetViewport(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "取纹理",
+      "memberEnglishName": "GetTexture",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetTexture({0},{1}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "显示光标",
+      "memberEnglishName": "ShowCursor",
+      "call": "(!!{h}.get()&&{h}.get()->ShowCursor({0}))"
+    },
+    {
+      "unit": "设备",
+      "member": "拉伸块复制",
+      "memberEnglishName": "StretchRect",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->StretchRect(({0}).get(),yc3::ptr({1|yc3::Rect()}),({2}).get(),yc3::ptr({3|yc3::Rect()}),(D3DTEXTUREFILTERTYPE)({4}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "测试协作等级状态",
+      "memberEnglishName": "TestCooperativeLevel",
+      "call": "({h}.get()?int({h}.get()->TestCooperativeLevel()):0)"
+    },
+    {
+      "unit": "设备",
+      "member": "块复制",
+      "memberEnglishName": "UpdateSurface",
+      "call": "yc3::update({h},{0},{1|yc3::Rect()},{2},{3|0},{4|0})"
+    },
+    {
+      "unit": "设备",
+      "member": "创建新状态块",
+      "memberEnglishName": "CreateStateBlock",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateStateBlock((D3DSTATEBLOCKTYPE)({0}),{1}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "开始记录状态块",
+      "memberEnglishName": "BeginStateBlock",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->BeginStateBlock()))"
+    },
+    {
+      "unit": "设备",
+      "member": "结束记录状态块",
+      "memberEnglishName": "EndStateBlock",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->EndStateBlock({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "填充颜色",
+      "memberEnglishName": "ColorFill",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->ColorFill(({0}).get(),yc3::ptr({2|yc3::Rect()}),{1})))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建附加交换链",
+      "memberEnglishName": "CreateAdditionalSwapChain",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateAdditionalSwapChain(yc3::ptr({0}),{1}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建索引缓冲",
+      "memberEnglishName": "CreateIndexBuffer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateIndexBuffer({0},{1},D3DFMT_INDEX16,(D3DPOOL)({2}),{3}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建离屏页面",
+      "memberEnglishName": "CreateOffscreenPlainSurface",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateOffscreenPlainSurface({0},{1},(D3DFORMAT)({2}),(D3DPOOL)({3}),{4}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建渲染目标页面",
+      "memberEnglishName": "CreateRenderTarget",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateRenderTarget({0},{1},(D3DFORMAT)({2}),(D3DMULTISAMPLE_TYPE)({3}),{4},{5},{6}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建顶点着色器声明",
+      "memberEnglishName": "CreateVertexDeclaration",
+      "call": "yc3::declaration({h},{0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "置顶点着色器声明",
+      "memberEnglishName": "SetVertexDeclaration",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetVertexDeclaration(({0}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取顶点着色器声明",
+      "memberEnglishName": "GetVertexDeclaration",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetVertexDeclaration({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "重置",
+      "memberEnglishName": "Reset",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->Reset(yc3::ptr({0|yc3::Params()}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "验证纹理和渲染状态",
+      "memberEnglishName": "ValidateDevice",
+      "call": "yc3::state({h},3,0)"
+    },
+    {
+      "unit": "设备",
+      "member": "创建纹理",
+      "memberEnglishName": "CreateTexture",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateTexture({0},{1},{2},{3},(D3DFORMAT)({4}),(D3DPOOL)({5}),{6}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建立方体纹理",
+      "memberEnglishName": "CreateCubeTexture",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateCubeTexture({0},{1},{2},(D3DFORMAT)({3}),(D3DPOOL)({4}),{5}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建立体纹理",
+      "memberEnglishName": "CreateVolumeTexture",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CreateVolumeTexture({0},{1},{2},{3},{4},(D3DFORMAT)({5}),(D3DPOOL)({6}),{7}.put(),nullptr)))"
+    },
+    {
+      "unit": "设备",
+      "member": "修改变换矩阵公式",
+      "memberEnglishName": "MultiplyTransform",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->MultiplyTransform((D3DTRANSFORMSTATETYPE)({0}),yc3::ptr({1}))))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建顶点着色器",
+      "memberEnglishName": "CreateVertexShader",
+      "call": "yc3::shader({h},{0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "置顶点着色器常量",
+      "memberEnglishName": "SetVertexShaderConstantF",
+      "call": "yc3::constants({h},true,{0},{1},{2})"
+    },
+    {
+      "unit": "设备",
+      "member": "置顶点着色器常量1",
+      "memberEnglishName": "SetVertexShaderConstantF_212",
+      "call": "yc3::constants({h},true,{0},{1},{2})"
+    },
+    {
+      "unit": "设备",
+      "member": "置顶点着色器",
+      "memberEnglishName": "SetVertexShader",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetVertexShader(({0}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取顶点着色器",
+      "memberEnglishName": "GetVertexShader",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetVertexShader({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "创建像素着色器",
+      "memberEnglishName": "CreatePixelShader",
+      "call": "yc3::shader({h},{0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "置像素着色器常量",
+      "memberEnglishName": "SetPixelShaderConstantF",
+      "call": "yc3::constants({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "设备",
+      "member": "置像素着色器常量1",
+      "memberEnglishName": "SetPixelShaderConstantF_217",
+      "call": "yc3::constants({h},false,{0},{1},{2})"
+    },
+    {
+      "unit": "设备",
+      "member": "置像素着色器",
+      "memberEnglishName": "SetPixelShader",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->SetPixelShader(({0}).get())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取像素着色器",
+      "memberEnglishName": "GetPixelShader",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetPixelShader({0}.put())))"
+    },
+    {
+      "unit": "设备",
+      "member": "取适配器数量",
+      "memberEnglishName": "GetAdapterCount",
+      "call": "yc3::adapters()"
+    },
+    {
+      "unit": "设备",
+      "member": "取适配器模式列表",
+      "memberEnglishName": "EnumAdapterModes",
+      "call": "yc3::modes({0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "取当前显示模式",
+      "memberEnglishName": "GetAdapterDisplayMode",
+      "call": "yc3::display({0|0},{1})"
+    },
+    {
+      "unit": "设备",
+      "member": "检测设备类型",
+      "memberEnglishName": "CheckDeviceType",
+      "call": "yc3::checkType({0|0},{1},{2},{3},{4})"
+    },
+    {
+      "unit": "设备",
+      "member": "检测设备页面格式",
+      "memberEnglishName": "CheckDeviceFormat",
+      "call": "yc3::checkFormat({0|0},{1},{2},{3},{4},{5})"
+    },
+    {
+      "unit": "顶点着色器",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_227",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "状态块",
+      "member": "应用状态块",
+      "memberEnglishName": "Apply",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->Apply()))"
+    },
+    {
+      "unit": "状态块",
+      "member": "捕获设备状态",
+      "memberEnglishName": "Capture",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->Capture()))"
+    },
+    {
+      "unit": "状态块",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_232",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "交换链",
+      "member": "取后台缓冲页面",
+      "memberEnglishName": "GetBackBuffer_235",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetBackBuffer({0},D3DBACKBUFFER_TYPE_MONO,{1}.put())))"
+    },
+    {
+      "unit": "交换链",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_236",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "交换链",
+      "member": "取显示模式",
+      "memberEnglishName": "GetDisplayMode_237",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDisplayMode(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "交换链",
+      "member": "复制前台缓冲页面",
+      "memberEnglishName": "GetFrontBufferData_238",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetFrontBufferData(({0}).get())))"
+    },
+    {
+      "unit": "交换链",
+      "member": "取设备参数",
+      "memberEnglishName": "GetPresentParameters",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetPresentParameters(yc3::ptr({0}))))"
+    },
+    {
+      "unit": "交换链",
+      "member": "交换页面",
+      "memberEnglishName": "Present_240",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->Present(yc3::ptr({0|yc3::Rect()}),yc3::ptr({1|yc3::Rect()}),(HWND)(intptr_t){2|0},nullptr,0)))"
+    },
+    {
+      "unit": "像素着色器",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_243",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "三维向量",
+      "member": "加上",
+      "memberEnglishName": "D3DXVec3Add",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Add(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "减去",
+      "memberEnglishName": "D3DXVec3Subtract",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Subtract(yc3::ptr(output),yc3::ptr({0}),yc3::ptr({1}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "求叉乘",
+      "memberEnglishName": "D3DXVec3Cross",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Cross(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "求点乘",
+      "memberEnglishName": "D3DXVec3Dot",
+      "call": "D3DXVec3Dot(yc3::ptr({h}),yc3::ptr({0}))"
+    },
+    {
+      "unit": "三维向量",
+      "member": "取向量长度",
+      "memberEnglishName": "D3DXVec3Length",
+      "call": "D3DXVec3Length(yc3::ptr({h}))"
+    },
+    {
+      "unit": "三维向量",
+      "member": "规格化向量",
+      "memberEnglishName": "D3DXVec3Normalize",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Normalize(yc3::ptr(output),yc3::ptr({h}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "缩放向量",
+      "memberEnglishName": "D3DXVec3Scale",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Scale(yc3::ptr(output),yc3::ptr({h}),{0});return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "变换向量",
+      "memberEnglishName": "D3DXVec3Transform",
+      "call": "([&](){yc3::V4 output{}; D3DXVec3Transform(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "变换坐标",
+      "memberEnglishName": "D3DXVec3TransformCoord",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3TransformCoord(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "标准变换向量",
+      "memberEnglishName": "D3DXVec3TransformNormal",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3TransformNormal(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "到屏幕空间",
+      "memberEnglishName": "D3DXVec3Project",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Project(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}),yc3::ptr({2}),yc3::ptr({3}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "到对象空间",
+      "memberEnglishName": "D3DXVec3Unproject",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Unproject(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}),yc3::ptr({2}),yc3::ptr({3}));return output;}())"
+    },
+    {
+      "unit": "三维向量",
+      "member": "线形内插值",
+      "memberEnglishName": "D3DXVec3Lerp",
+      "call": "([&](){yc3::V3 output{}; D3DXVec3Lerp(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}),{1});return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "加上",
+      "memberEnglishName": "D3DXVec4Add",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Add(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "减去",
+      "memberEnglishName": "D3DXVec4Subtract",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Subtract(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "求叉乘",
+      "memberEnglishName": "D3DXVec4Cross",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Cross(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}));return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "求点乘",
+      "memberEnglishName": "D3DXVec4Dot",
+      "call": "D3DXVec4Dot(yc3::ptr({h}),yc3::ptr({0}))"
+    },
+    {
+      "unit": "四维向量",
+      "member": "取向量长度",
+      "memberEnglishName": "D3DXVec4Length",
+      "call": "D3DXVec4Length(yc3::ptr({h}))"
+    },
+    {
+      "unit": "四维向量",
+      "member": "规格化向量",
+      "memberEnglishName": "D3DXVec4Normalize",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Normalize(yc3::ptr(output),yc3::ptr({h}));return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "缩放向量",
+      "memberEnglishName": "D3DXVec4Scale",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Scale(yc3::ptr(output),yc3::ptr({h}),{0});return output;}())"
+    },
+    {
+      "unit": "四维向量",
+      "member": "变换向量",
+      "memberEnglishName": "D3DXVec4Transform",
+      "call": "([&](){yc3::V4 output{}; D3DXVec4Transform(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建仿射变换矩阵",
+      "memberEnglishName": "D3DXMatrixAffineTransformation",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixAffineTransformation(yc3::ptr(output),{0},yc3::ptr({1|yc3::V3()}),(D3DXQUATERNION*)yc3::ptr({2|yc3::V4()}),yc3::ptr({3|yc3::V3()}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "求行列式值",
+      "memberEnglishName": "D3DXMatrixDeterminant",
+      "call": "D3DXMatrixDeterminant(yc3::ptr({h}))"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建单位矩阵",
+      "memberEnglishName": "D3DXMatrixIdentity",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixIdentity(yc3::ptr(output));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "求逆矩阵",
+      "memberEnglishName": "D3DXMatrixInverse",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixInverse(yc3::ptr(output),nullptr,yc3::ptr({h}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "是否为单位矩阵",
+      "memberEnglishName": "D3DXMatrixIsIdentity",
+      "call": "D3DXMatrixIsIdentity(yc3::ptr({h}))"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建观察矩阵",
+      "memberEnglishName": "D3DXMatrixLookAtLH",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixLookAtLH(yc3::ptr(output),yc3::ptr({0}),yc3::ptr({1}),yc3::ptr({2}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "矩阵相乘",
+      "memberEnglishName": "D3DXMatrixMultiply",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixMultiply(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建正交投影矩阵",
+      "memberEnglishName": "D3DXMatrixOrthoLH",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixOrthoLH(yc3::ptr(output),{0},{1},{2},{3});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "自定义正交投影矩阵",
+      "memberEnglishName": "D3DXMatrixOrthoOffCenterLH",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixOrthoOffCenterLH(yc3::ptr(output),{0},{1},{2},{3},{4},{5});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建透视投影矩阵",
+      "memberEnglishName": "D3DXMatrixPerspectiveFovLH",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixPerspectiveFovLH(yc3::ptr(output),{0},{1},{2},{3});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建透视投影矩阵扩展",
+      "memberEnglishName": "D3DXMatrixPerspectiveLH",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixPerspectiveLH(yc3::ptr(output),{0},{1},{2},{3});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建平面反射矩阵",
+      "memberEnglishName": "D3DXMatrixReflect",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixReflect(yc3::ptr(output),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建绕任意轴旋转矩阵",
+      "memberEnglishName": "D3DXMatrixRotationAxis",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixRotationAxis(yc3::ptr(output),yc3::ptr({0}),{1});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建四元数旋转矩阵",
+      "memberEnglishName": "D3DXMatrixRotationQuaternion",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixRotationQuaternion(yc3::ptr(output),(D3DXQUATERNION*)yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建X轴旋转矩阵",
+      "memberEnglishName": "D3DXMatrixRotationX",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixRotationX(yc3::ptr(output),{0});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建Y轴旋转矩阵",
+      "memberEnglishName": "D3DXMatrixRotationY",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixRotationY(yc3::ptr(output),{0});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建Z轴旋转矩阵",
+      "memberEnglishName": "D3DXMatrixRotationZ",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixRotationZ(yc3::ptr(output),{0});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建缩放矩阵",
+      "memberEnglishName": "D3DXMatrixScaling",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixScaling(yc3::ptr(output),{0},{1},{2});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "建平移矩阵",
+      "memberEnglishName": "D3DXMatrixTranslation",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixTranslation(yc3::ptr(output),{0},{1},{2});return output;}())"
+    },
+    {
+      "unit": "变换矩阵",
+      "member": "求转置矩阵",
+      "memberEnglishName": "D3DXMatrixTranspose",
+      "call": "([&](){yc3::Matrix output{}; D3DXMatrixTranspose(yc3::ptr(output),yc3::ptr({0}));return output;}())"
+    },
+    {
+      "unit": "平面",
+      "member": "创建平面",
+      "memberEnglishName": "D3DXPlaneFromPointNormal",
+      "call": "D3DXPlaneFromPointNormal(yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}))"
+    },
+    {
+      "unit": "平面",
+      "member": "创建平面扩展",
+      "memberEnglishName": "D3DXPlaneFromPoints",
+      "call": "D3DXPlaneFromPoints(yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}),yc3::ptr({2}))"
+    },
+    {
+      "unit": "平面",
+      "member": "求点乘四维向量",
+      "memberEnglishName": "D3DXPlaneDot",
+      "call": "D3DXPlaneDot(yc3::ptr({h}),yc3::ptr({0}))"
+    },
+    {
+      "unit": "平面",
+      "member": "求点乘三维向量",
+      "memberEnglishName": "D3DXPlaneDotCoord",
+      "call": "yc3::dot({h},{0},true)"
+    },
+    {
+      "unit": "平面",
+      "member": "求正规点乘三维向量",
+      "memberEnglishName": "D3DXPlaneDotNormal",
+      "call": "yc3::dot({h},{0},false)"
+    },
+    {
+      "unit": "平面",
+      "member": "求直线平面交点",
+      "memberEnglishName": "D3DXPlaneIntersectLine",
+      "call": "([&](){yc3::V3 output{}; D3DXPlaneIntersectLine(yc3::ptr(output),yc3::ptr({h}),yc3::ptr({0}),yc3::ptr({1}));return output;}())"
+    },
+    {
+      "unit": "模型",
+      "member": "克隆模型",
+      "memberEnglishName": "CloneMesh",
+      "call": "yc3::clone({h},{0},{1},{2},{3})"
+    },
+    {
+      "unit": "模型",
+      "member": "灵活顶点克隆模型",
+      "memberEnglishName": "CloneMeshFVF",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->CloneMeshFVF({0},{1},({2}).get(),{3}.put())))"
+    },
+    {
+      "unit": "模型",
+      "member": "画子模型",
+      "memberEnglishName": "DrawSubset",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->DrawSubset({0})))"
+    },
+    {
+      "unit": "模型",
+      "member": "取属性表",
+      "memberEnglishName": "GetAttributeTable",
+      "call": "yc3::attributes({h},{0})"
+    },
+    {
+      "unit": "模型",
+      "member": "取顶点定义",
+      "memberEnglishName": "GetDeclaration_363",
+      "call": "yc3::elements({h},{0})"
+    },
+    {
+      "unit": "模型",
+      "member": "取设备",
+      "memberEnglishName": "GetDevice_364",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetDevice({0}.put())))"
+    },
+    {
+      "unit": "模型",
+      "member": "取灵活顶点",
+      "memberEnglishName": "GetFVF_365",
+      "call": "({h}.get()?int({h}.get()->GetFVF()):0)"
+    },
+    {
+      "unit": "模型",
+      "member": "取索引缓冲",
+      "memberEnglishName": "GetIndexBuffer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetIndexBuffer({0}.put())))"
+    },
+    {
+      "unit": "模型",
+      "member": "取每顶点字节数",
+      "memberEnglishName": "GetNumBytesPerVertex",
+      "call": "({h}.get()?int({h}.get()->GetNumBytesPerVertex()):0)"
+    },
+    {
+      "unit": "模型",
+      "member": "取面数",
+      "memberEnglishName": "GetNumFaces",
+      "call": "({h}.get()?int({h}.get()->GetNumFaces()):0)"
+    },
+    {
+      "unit": "模型",
+      "member": "取顶点数",
+      "memberEnglishName": "GetNumVertices",
+      "call": "({h}.get()?int({h}.get()->GetNumVertices()):0)"
+    },
+    {
+      "unit": "模型",
+      "member": "取选顶",
+      "memberEnglishName": "GetOptions",
+      "call": "({h}.get()?int({h}.get()->GetOptions()):0)"
+    },
+    {
+      "unit": "模型",
+      "member": "取顶点缓冲",
+      "memberEnglishName": "GetVertexBuffer",
+      "call": "(!!{h}.get()&&SUCCEEDED({h}.get()->GetVertexBuffer({0}.put())))"
+    },
+    {
+      "unit": "模型",
+      "member": "写入属性数据",
+      "memberEnglishName": "WriteAttributeBuffer",
+      "call": "yc3::meshData({h},372,0,{0})"
+    },
+    {
+      "unit": "模型",
+      "member": "读属性数据",
+      "memberEnglishName": "ReadAttributeBuffer",
+      "call": "yc3::meshData({h},373,{0|0},{1})"
+    },
+    {
+      "unit": "模型",
+      "member": "写入顶点数据",
+      "memberEnglishName": "WriteVertexBuffer",
+      "call": "yc3::meshData({h},374,0,{0})"
+    },
+    {
+      "unit": "模型",
+      "member": "读顶点数据",
+      "memberEnglishName": "ReadVertexBuffer",
+      "call": "yc3::meshData({h},375,{0|0},{1})"
+    },
+    {
+      "unit": "模型",
+      "member": "写入索引数据",
+      "memberEnglishName": "WriteIndexBuffer",
+      "call": "yc3::meshData({h},376,0,{0})"
+    },
+    {
+      "unit": "模型",
+      "member": "读索引数据",
+      "memberEnglishName": "ReadIndexBuffer",
+      "call": "yc3::meshData({h},377,{0|0},{1})"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "guid": "32F502732D7A44809082F855618D6BD4",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库提供BT下载功能。",
+  "description": "本地制做、分析及校验 v1 发布文件。下载需启动本机 aria2 XML-RPC 服务（6800）并配置 YC_ARIA2_SECRET。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://dywt.com.cn",
@@ -10,7 +10,8 @@
       "name": "BT下载",
       "englishName": "BT download",
       "description": "",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycbt::Task"
     },
     {
       "name": "任务信息",
@@ -72,7 +73,8 @@
           "description": "本参数指定“取任务内容”方法返回的字节集,可以避免重新效验文件。如果为空字节集或传入字节集错误就会效验文件。",
           "type": "字节集"
         }
-      ]
+      ],
+      "nativeType": "ycbt::Request"
     },
     {
       "name": "服务器日志",
@@ -339,7 +341,8 @@
           "description": "本参数表示此文件建立的时间。",
           "type": "日期时间型"
         }
-      ]
+      ],
+      "nativeType": "ycbt::Info"
     },
     {
       "name": "其它日志",
@@ -463,7 +466,8 @@
           "description": "本参数表示连接其它下载者时的超时。单位为毫秒。注：本超时不能低于20秒。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycbt::Config"
     },
     {
       "name": "块大小",

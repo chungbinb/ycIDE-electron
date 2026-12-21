@@ -1,0 +1,302 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "PPT程序",
+      "member": "创建",
+      "memberEnglishName": "Create",
+      "call": "yceppt2000::instance({receiver}).create()"
+    },
+    {
+      "unit": "PPT程序",
+      "member": "释放",
+      "memberEnglishName": "Release",
+      "call": "yceppt2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "PPT程序",
+      "member": "取程序对象",
+      "memberEnglishName": "GetApp",
+      "call": "yceppt2000::instance({receiver}).object(2)"
+    },
+    {
+      "unit": "PPT程序",
+      "member": "退出",
+      "memberEnglishName": "Quit",
+      "call": "yceppt2000::instance({receiver}).run(3,{})"
+    },
+    {
+      "unit": "PPT程序",
+      "member": "激活窗口",
+      "memberEnglishName": "ActivateWindow",
+      "call": "yceppt2000::instance({receiver}).run(4,{})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "置程序",
+      "memberEnglishName": "SetApp",
+      "call": "yceppt2000::instance({receiver}).bind({0},{1|true}?1:0)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "释放",
+      "memberEnglishName": "Release_6",
+      "call": "yceppt2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "运行宏",
+      "memberEnglishName": "RunMacro",
+      "call": "yceppt2000::instance({receiver}).run(7,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取文稿集对象",
+      "memberEnglishName": "GetPresentations",
+      "call": "yceppt2000::instance({receiver}).object(8)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取文稿对象",
+      "memberEnglishName": "GetPresentation",
+      "call": "yceppt2000::instance({receiver}).object(9)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取幻灯集对象",
+      "memberEnglishName": "GetSlides",
+      "call": "yceppt2000::instance({receiver}).object(10)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取幻灯对象",
+      "memberEnglishName": "GetSlide",
+      "call": "yceppt2000::instance({receiver}).object(11)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取图形集对象",
+      "memberEnglishName": "GetShapes",
+      "call": "yceppt2000::instance({receiver}).object(12)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "取图形对象",
+      "memberEnglishName": "GetShape",
+      "call": "yceppt2000::instance({receiver}).object(13)"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "yceppt2000::instance({receiver}).run(14,{(const wchar_t*)({0}),bool({1|0}),bool({2|0}),bool({3|1})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "保存",
+      "memberEnglishName": "SaveAs",
+      "call": "yceppt2000::instance({receiver}).run(15,{(const wchar_t*)({0}),int({1|11}),bool({2|0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "yceppt2000::instance({receiver}).run(16,{})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "打印",
+      "memberEnglishName": "PrintOut",
+      "call": "yceppt2000::instance({receiver}).run(17,{int({0}),int({1}),(const wchar_t*)({2|L\"\"}),int({3|1}),bool({4|1})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "应用模板",
+      "memberEnglishName": "ApplyTemplate",
+      "call": "yceppt2000::instance({receiver}).run(18,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "插入幻灯片",
+      "memberEnglishName": "InsertNewSlide",
+      "call": "yceppt2000::instance({receiver}).run(19,{int({0|-1}),int({1|12})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "删除幻灯片",
+      "memberEnglishName": "DeleteSlide",
+      "call": "yceppt2000::instance({receiver}).run(20,{int({0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "删除全部幻灯片",
+      "memberEnglishName": "DeleteAllSlides",
+      "call": "yceppt2000::instance({receiver}).run(21,{})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加媒体",
+      "memberEnglishName": "AddMediaObject",
+      "call": "yceppt2000::instance({receiver}).run(22,{(const wchar_t*)({0}),int({1}),int({2}),int({3}),int({4})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加图片",
+      "memberEnglishName": "AddPicture",
+      "call": "yceppt2000::instance({receiver}).run(23,{(const wchar_t*)({0}),bool({1|0}),bool({2|1}),int({3}),int({4}),int({5}),int({6})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加图形",
+      "memberEnglishName": "AddShape",
+      "call": "yceppt2000::instance({receiver}).run(24,{int({0}),int({1}),int({2}),int({3}),int({4})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加艺术字",
+      "memberEnglishName": "AddTextEffect",
+      "call": "yceppt2000::instance({receiver}).run(25,{int({0}),(const wchar_t*)({1}),(const wchar_t*)({2|L\"\"}),int({3|32}),bool({4|0}),bool({5|0}),int({6}),int({7})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加文本框",
+      "memberEnglishName": "AddTextbox",
+      "call": "yceppt2000::instance({receiver}).run(26,{(const wchar_t*)({0}),int({1}),int({2}),int({3}),int({4}),int({5}),bool({6|1}),int({7}),int({8}),int({9}),int({10}),bool({11|1}),int({12}),int({13})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加单色背景",
+      "memberEnglishName": "AddSolidBkg",
+      "call": "yceppt2000::instance({receiver}).run(27,{int({0}),int({1}),int({2}),double({3})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加双色背景",
+      "memberEnglishName": "AddTwoColorGradientBkg",
+      "call": "yceppt2000::instance({receiver}).run(28,{int({0}),int({1}),int({2}),int({3})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加预设背景",
+      "memberEnglishName": "AddPresetGradientBkg",
+      "call": "yceppt2000::instance({receiver}).run(29,{int({0}),int({1}),int({2})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加图案背景",
+      "memberEnglishName": "AddPatternedBkg",
+      "call": "yceppt2000::instance({receiver}).run(30,{int({0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加预设纹理",
+      "memberEnglishName": "AddPresetTexturedBkg",
+      "call": "yceppt2000::instance({receiver}).run(31,{int({0})})"
+    },
+    {
+      "unit": "PPT文稿",
+      "member": "添加背景图",
+      "memberEnglishName": "AddPictureBkg",
+      "call": "yceppt2000::instance({receiver}).run(32,{(const wchar_t*)({0})})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "置文稿",
+      "memberEnglishName": "SetPresentation",
+      "call": "yceppt2000::instance({receiver}).bind({0},2)"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "释放",
+      "memberEnglishName": "Release_34",
+      "call": "yceppt2000::instance({receiver}).release()"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "取播放设置对象",
+      "memberEnglishName": "GetSlideShowSettings",
+      "call": "yceppt2000::instance({receiver}).object(35)"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "取播放视图对象",
+      "memberEnglishName": "GetSlideShowView",
+      "call": "yceppt2000::instance({receiver}).object(36)"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "取播放窗对象",
+      "memberEnglishName": "GetSlideShowWindow",
+      "call": "yceppt2000::instance({receiver}).object(37)"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "放映",
+      "memberEnglishName": "Play",
+      "call": "yceppt2000::instance({receiver}).run(38,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "结束",
+      "memberEnglishName": "Quit_39",
+      "call": "yceppt2000::instance({receiver}).run(39,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "切换",
+      "memberEnglishName": "GoToSlide",
+      "call": "yceppt2000::instance({receiver}).run(40,{int({0})})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "到首张",
+      "memberEnglishName": "First",
+      "call": "yceppt2000::instance({receiver}).run(41,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "到尾张",
+      "memberEnglishName": "Last",
+      "call": "yceppt2000::instance({receiver}).run(42,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "下一张",
+      "memberEnglishName": "Next",
+      "call": "yceppt2000::instance({receiver}).run(43,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "上一张",
+      "memberEnglishName": "Previous",
+      "call": "yceppt2000::instance({receiver}).run(44,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "设放映指针",
+      "memberEnglishName": "SetPointer",
+      "call": "yceppt2000::instance({receiver}).run(45,{int({0}),int({1})})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "擦除笔迹",
+      "memberEnglishName": "EraseDrawing",
+      "call": "yceppt2000::instance({receiver}).run(46,{})"
+    },
+    {
+      "unit": "PPT播放",
+      "member": "画线",
+      "memberEnglishName": "DrawLine",
+      "call": "yceppt2000::instance({receiver}).run(47,{int({0}),int({1}),int({2}),int({3}),int({4})})"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "PPT程序",
+      "member": "显示",
+      "get": "yceppt2000::instance({n}).visible()",
+      "set": "yceppt2000::instance({n}).visible({v})"
+    }
+  ]
+}

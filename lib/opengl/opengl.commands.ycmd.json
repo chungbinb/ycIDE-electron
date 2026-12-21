@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "opengl",
-  "libraryDisplayName": "OPenGL支持库（仅接口）",
+  "libraryDisplayName": "OPenGL支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "opengl.ChoosePixelFormat",
@@ -19,7 +24,7 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要取得像素格式号的设备句柄。",
           "optional": false
         },
@@ -41,7 +46,7 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要设置像素格式的设备句柄。",
           "optional": false
         },
@@ -69,12 +74,12 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要创建着色描述表的设备句柄。",
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "opengl.wglMakeCurrent",
@@ -85,13 +90,13 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要设置着色描述表的设备句柄。0表示释放当前着色描述表。",
           "optional": false
         },
         {
           "name": "着色描述表号",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要设置的着色描述表，0表示释放当前着色描述表。",
           "optional": false
         }
@@ -107,7 +112,7 @@
       "params": [
         {
           "name": "着色描述表号",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要删除的着色描述表。",
           "optional": false
         }
@@ -123,12 +128,12 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         }
       ],
-      "returnType": "整数型"
+      "returnType": "长整数型"
     },
     {
       "commandId": "opengl.ShowCursor",
@@ -155,13 +160,13 @@
       "params": [
         {
           "name": "窗口句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         },
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "需要释放的设备句柄。",
           "optional": false
         }
@@ -888,7 +893,7 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         }
@@ -1530,7 +1535,8 @@
           "type": "整数型",
           "description": "用来存放纹理号的变量，如果提供的变量为数组，那么纹理号将被依次存放在数组中。超出数组成员数的部分将无法生成。",
           "optional": false,
-          "isVariable": true
+          "isVariable": true,
+          "isArray": true
         }
       ],
       "returnType": "无返回值"
@@ -1902,7 +1908,7 @@
       "params": [
         {
           "name": "设备句柄",
-          "type": "整数型",
+          "type": "长整数型",
           "description": "",
           "optional": false
         },
@@ -2802,7 +2808,8 @@
           "name": "纹理号数组",
           "type": "整数型",
           "description": "保存了纹理号的数组。",
-          "optional": false
+          "optional": false,
+          "isArray": true
         }
       ],
       "returnType": "整数型"

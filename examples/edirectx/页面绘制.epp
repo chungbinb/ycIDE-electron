@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=页面绘制
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|页面绘制.eyc|0

@@ -229,7 +229,13 @@
           "returnType": "逻辑型",
           "args": []
         }
-      ]
+      ],
+      "className": "YcHtmlView",
+      "style": "WS_CHILD | WS_TABSTOP | WS_CLIPCHILDREN",
+      "supportedTargets": [
+        "windows"
+      ],
+      "toolboxCategory": "扩展界面控件"
     }
   ]
 }

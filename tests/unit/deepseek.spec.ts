@@ -9,6 +9,9 @@ const messages = [{ role: 'user' as const, content: '测试' }]
 afterEach(() => { vi.unstubAllGlobals() })
 
 it('旧模型迁移保留密钥及自定义模型，默认使用 V4.1 Flash', () => {
+  expect(provider.models.find(m => m.id === resolveIDESettings().aiModel)).toMatchObject({
+    label: 'DeepSeek V4.1 Flash 1214', model: 'deepseek-flash',
+  })
   expect(resolveIDESettings().aiModel).toBe('deepseek-flash')
   expect(resolveIDESettings({ aiModel: ' ' }).aiModel).toBe('deepseek-flash')
   expect(resolveIDESettings({ aiModel: 'deepseek' }).aiModel).toBe('deepseek')

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=新建工作表
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|新建工作表.eyc|0

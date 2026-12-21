@@ -1,9 +1,9 @@
 {
   "id": "ycide.edirectx",
-  "displayName": "DirectX2D支持库（仅接口）",
+  "displayName": "DirectX2D支持库",
   "version": "2.0.0",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对 DirectX 2D 的支持。",
+  "description": "Win32 位图页面、软件精灵和滚动绘制，输入使用 XInput，声音使用 DirectSound 和 MCI。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

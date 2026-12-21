@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=手势跟踪
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|手势跟踪.eyc|0

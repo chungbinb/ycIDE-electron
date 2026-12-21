@@ -1,6 +1,6 @@
 {
   "guid": "{295DD8F2-3584-4780-818D-9569AC5BC9D8}",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。Sqlite数据库是一个小型关系型文件数据库；跨平台；支持SQL语句、事务、触发器、视图；速度相当快；小巧且不依赖任何额外的驱动程序。Sqlite数据库是本地数据库，不是网络数据库。\r\n    相对于易语言数据库，Sqlite数据库的优势是支持SQL语句、事务、触发器、视图；\r\n    相对于Microsoft Access，Sqlite数据库的优势是跨平台、无需额外驱动；\r\n    相对于其它非本地数据库，如Oracle、DB2、MS SQL Server、MySQL、PostgreSQL，Sqlite数据库具有小巧、速度快的优势。\r\n    内部使用的Sqlite版本是3.2.5。本支持库将只为向后兼容而存在，不会再有版本升级，推荐使用“Sqlite3数据库支持库”。",
+  "description": "使用 Windows SQLite 3 引擎。支持事务、参数、可编辑表和记录集。两个同名接口库请择一启用。",
   "author": "大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "Sqlite数据库",
       "englishName": "SqliteDB",
       "description": "对应于一个Sqlite数据库，用于数据库的打开/关闭，执行SQL语句，查询，及其它基本操作。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsql_sqlitedb::Database"
     },
     {
       "name": "Sqlite表",
       "englishName": "SqliteTable",
       "description": "对应于Sqlite数据库中的一个表，用于读写表内容。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsql_sqlitedb::Rows"
     },
     {
       "name": "Sqlite记录集",
       "englishName": "SqliteDataset",
       "description": "主要用于处理查询，对应于一个查询结果记录集；同时也可用于执行“非查询类”SQL语句（可含“SQL参数”）",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "ycsql_sqlitedb::Rows"
     },
     {
       "name": "Sqlite字段信息",
@@ -48,7 +51,8 @@
           "description": "本成员仅当字段类型为“文本型”时才有效，用作指定文本的“最大可能长度”（数据库不对此长度不作任何限制）；如果本成员值为0，表示该字段可存储任意长度的文本。如果字段类型不为“文本型”，本成员将被忽略。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "ycsql_sqlitedb::Field"
     }
   ]
 }

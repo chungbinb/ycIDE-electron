@@ -1,0 +1,209 @@
+{
+  "version": "1.0",
+  "commandBindings": [
+    {
+      "command": "匹配通配符",
+      "nativeCall": "ycxml::Tree::match({0},{1})"
+    }
+  ],
+  "controlMethodBindings": [
+    {
+      "unit": "XML树",
+      "member": "创建",
+      "memberEnglishName": "CreateNewTree",
+      "call": "{h}.create({0})"
+    },
+    {
+      "unit": "XML树",
+      "member": "导入",
+      "memberEnglishName": "LoadFrom",
+      "call": "{h}.load({0})"
+    },
+    {
+      "unit": "XML树",
+      "member": "导出到文件",
+      "memberEnglishName": "WriteToFile",
+      "call": "{h}.save({0},{1|L\"gb18030\"},{2|L\"\\r\\n\"},{3|L\"\\t\"})"
+    },
+    {
+      "unit": "XML树",
+      "member": "释放",
+      "memberEnglishName": "Release",
+      "call": "{h}.reset()"
+    },
+    {
+      "unit": "XML树",
+      "member": "取根节点名",
+      "memberEnglishName": "GetRootNodeCaption",
+      "call": "{h}.output({0},0)"
+    },
+    {
+      "unit": "XML树",
+      "member": "取子节点数",
+      "memberEnglishName": "GetChildNodeNumber",
+      "call": "{h}.size({0},{1})"
+    },
+    {
+      "unit": "XML树",
+      "member": "取子节点名",
+      "memberEnglishName": "GetChildNodeCaption",
+      "call": "([&](){ bool ok=false; auto v={h}.list({0},0,&ok); if(ok){1}=yc_ary_from_text(v); return ok; }())"
+    },
+    {
+      "unit": "XML树",
+      "member": "取节点值",
+      "memberEnglishName": "GetChildNodeValue",
+      "call": "{h}.output({1},1,{0})"
+    },
+    {
+      "unit": "XML树",
+      "member": "取二进制值",
+      "memberEnglishName": "GetBinaryValue",
+      "call": "{h}.binary({0},{1})"
+    },
+    {
+      "unit": "XML树",
+      "member": "取全部属性名",
+      "memberEnglishName": "GetNodeAttrName",
+      "call": "([&](){ bool ok=false; auto v={h}.list({0},1,&ok); if(ok){1}=yc_ary_from_text(v); return ok; }())"
+    },
+    {
+      "unit": "XML树",
+      "member": "取属性值",
+      "memberEnglishName": "GetNodeAttrValue",
+      "call": "{h}.output({2},2,{0},{1})"
+    },
+    {
+      "unit": "XML树",
+      "member": "插入节点",
+      "memberEnglishName": "InsertNode",
+      "call": "{h}.insert({0},{1},{2},{3|false})"
+    },
+    {
+      "unit": "XML树",
+      "member": "插入属性",
+      "memberEnglishName": "InsertAttr",
+      "call": "{h}.attr({0},{1},{2},0)"
+    },
+    {
+      "unit": "XML树",
+      "member": "删除节点",
+      "memberEnglishName": "DelNode",
+      "call": "{h}.remove({0},false)"
+    },
+    {
+      "unit": "XML树",
+      "member": "删除属性",
+      "memberEnglishName": "DelAttr",
+      "call": "{h}.attr({0},{1},L\"\",1)"
+    },
+    {
+      "unit": "XML树",
+      "member": "修改节点名",
+      "memberEnglishName": "ModifyNodeCaption",
+      "call": "{h}.rename({0},{1})"
+    },
+    {
+      "unit": "XML树",
+      "member": "修改节点值",
+      "memberEnglishName": "ModifyNodeValue",
+      "call": "{h}.set({0},{1},{2|false},false)"
+    },
+    {
+      "unit": "XML树",
+      "member": "修改二进制值",
+      "memberEnglishName": "ModifyNodeBinaryValue",
+      "call": "{h}.putBinary({0},{1})"
+    },
+    {
+      "unit": "XML树",
+      "member": "修改属性名",
+      "memberEnglishName": "ModifyNodeAttrCaption",
+      "call": "{h}.attr({0},{1},{2},2)"
+    },
+    {
+      "unit": "XML树",
+      "member": "修改属性值",
+      "memberEnglishName": "ModifyNodeAttrValue",
+      "call": "{h}.attr({0},{1},{2},3)"
+    },
+    {
+      "unit": "XML树",
+      "member": "批量删除节点",
+      "memberEnglishName": "BatchDeleteNode",
+      "call": "{h}.remove({0},true)"
+    },
+    {
+      "unit": "XML树",
+      "member": "批量取节点值",
+      "memberEnglishName": "BatchGetNodeValue",
+      "call": "([&](){ bool ok=false; auto v={h}.list({0},2,&ok); if(ok){1}=yc_ary_from_text(v); return ok; }())"
+    },
+    {
+      "unit": "XML树",
+      "member": "批量修改节点值",
+      "memberEnglishName": "BatchModifyNodeValue",
+      "call": "{h}.set({0},{1},{2|false},true)"
+    },
+    {
+      "unit": "XML树",
+      "member": "取根节点名文本",
+      "memberEnglishName": "GetRootNodeCaption_30",
+      "call": "YC_TEXT({h}.get(0,L\"\",L\"\",ycxml::status({0|nullptr})))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取子节点个数",
+      "memberEnglishName": "GetChildNodeNumber_31",
+      "call": "{h}.count({0},false,ycxml::status({1|nullptr}))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取所有子节点名",
+      "memberEnglishName": "GetAllChildNodeCaption",
+      "call": "yc_ary_from_text({h}.list({0},0,ycxml::status({1|nullptr})))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取节点值文本",
+      "memberEnglishName": "GetChildNodeValue_33",
+      "call": "YC_TEXT({h}.get(1,{0},L\"\",ycxml::status({1|nullptr})))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取节点值字节集",
+      "memberEnglishName": "GetBinaryValue_34",
+      "call": "{h}.bytes({0},ycxml::status({1|nullptr}))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取属性个数",
+      "memberEnglishName": "GetNodeAttrCount",
+      "call": "{h}.count({0},true,ycxml::status({1|nullptr}))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取所有属性名",
+      "memberEnglishName": "GetNodeAllAttrName",
+      "call": "yc_ary_from_text({h}.list({0},1,ycxml::status({1|nullptr})))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取属性值文本",
+      "memberEnglishName": "GetNodeAttrValue_37",
+      "call": "YC_TEXT({h}.get(2,{0},{1},ycxml::status({2|nullptr})))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取XML数据",
+      "memberEnglishName": "GetXMLData",
+      "call": "{h}.data({0|L\"gb18030\"},{2|L\"\\r\\n\"},{3|L\"\\t\"},ycxml::status({1|nullptr}))"
+    },
+    {
+      "unit": "XML树",
+      "member": "取节点名文本",
+      "memberEnglishName": "GetNodeCaption",
+      "call": "YC_TEXT({h}.get(3,{0},L\"\",ycxml::status({1|nullptr})))"
+    }
+  ]
+}

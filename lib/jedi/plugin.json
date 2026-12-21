@@ -1,9 +1,9 @@
 {
   "id": "ycide.jedi",
-  "displayName": "jedi（仅接口）",
+  "displayName": "jedi",
   "version": "1.0.2",
   "publisher": "ycide",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本支持库封装了优秀的开源项目JEDI中的部分VCL组件，http://www.delphi-jedi.org",
+  "description": "鼠标手势跟踪、路径选择、提示文件及带按钮编辑框。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

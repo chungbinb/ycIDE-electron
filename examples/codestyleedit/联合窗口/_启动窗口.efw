@@ -1,0 +1,76 @@
+{
+  "name": "_启动窗口",
+  "title": "中文资料",
+  "width": 520,
+  "height": 420,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "ctrl0",
+      "type": "代码编辑框",
+      "typeId": "CodeStyleEdit",
+      "name": "源码",
+      "libraryId": "codestyleedit",
+      "properties": {
+        "自动换行": true
+      },
+      "text": "",
+      "left": 12,
+      "top": 16,
+      "width": 470,
+      "height": 140,
+      "visible": true,
+      "enabled": true
+    },
+    {
+      "id": "ctrl1",
+      "type": "高级表格",
+      "typeId": "EGrid",
+      "name": "清单",
+      "libraryId": "egrid",
+      "properties": {
+        "行数": 8,
+        "列数": 4
+      },
+      "text": "",
+      "left": 12,
+      "top": 165,
+      "width": 470,
+      "height": 140,
+      "visible": true,
+      "enabled": true
+    },
+    {
+      "id": "ctrl2",
+      "type": "音频转换",
+      "typeId": "AudioConvert",
+      "name": "音频",
+      "libraryId": "emmedia",
+      "properties": {},
+      "text": "",
+      "left": 12,
+      "top": 355,
+      "width": 32,
+      "height": 32,
+      "visible": true,
+      "enabled": true
+    },
+    {
+      "id": "ctrl3",
+      "type": "电话控制",
+      "typeId": "PhoneControl",
+      "name": "线路",
+      "libraryId": "phonecortrol",
+      "properties": {
+        "线路号": 3
+      },
+      "text": "",
+      "left": 12,
+      "top": 355,
+      "width": 32,
+      "height": 32,
+      "visible": true,
+      "enabled": true
+    }
+  ]
+}

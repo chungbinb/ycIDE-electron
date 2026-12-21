@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=向量变换
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|向量变换.eyc|0

@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "eexcel2000",
-  "libraryDisplayName": "EXCEL2000支持库（仅接口）",
+  "libraryDisplayName": "EXCEL2000支持库",
   "libraryVersion": "2.0.8",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "eexcel2000.Create",
@@ -38,7 +43,7 @@
       "category": "Excel程序",
       "ownerTypeName": "Excel程序",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.Quit",
@@ -137,7 +142,7 @@
       "category": "Excel工作簿",
       "ownerTypeName": "Excel工作簿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.GetBook",
@@ -147,7 +152,7 @@
       "category": "Excel工作簿",
       "ownerTypeName": "Excel工作簿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.GetSheets",
@@ -157,7 +162,7 @@
       "category": "Excel工作簿",
       "ownerTypeName": "Excel工作簿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.GetSheet",
@@ -167,7 +172,7 @@
       "category": "Excel工作簿",
       "ownerTypeName": "Excel工作簿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.GetRange",
@@ -177,7 +182,7 @@
       "category": "Excel工作簿",
       "ownerTypeName": "Excel工作簿",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.Open",
@@ -527,7 +532,7 @@
       "category": "Excel图表",
       "ownerTypeName": "Excel图表",
       "params": [],
-      "returnType": "对象"
+      "returnType": "长整数型"
     },
     {
       "commandId": "eexcel2000.SetSeries",

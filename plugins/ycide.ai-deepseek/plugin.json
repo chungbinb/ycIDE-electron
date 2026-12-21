@@ -1,9 +1,9 @@
 {
   "id": "ycide.ai-deepseek",
   "displayName": "DeepSeek 模型",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "ycide",
-  "description": "为 AI 助手提供 DeepSeek V4 Pro 和 V4.1 Flash 模型（OpenAI 兼容接口，数据插件）。",
+  "description": "为 AI 助手提供 DeepSeek V4 Pro 和 V4.1 Flash 1214 模型（OpenAI 兼容接口，数据插件）。",
   "builtin": true,
   "engines": { "ycide": ">=0.0.5" },
   "runtime": { "type": "none" },
@@ -18,7 +18,7 @@
         "apiKeySetting": "aiDeepseekApiKey",
         "models": [
           { "id": "deepseek", "label": "DeepSeek V4 Pro", "model": "deepseek-v4-pro" },
-          { "id": "deepseek-flash", "label": "DeepSeek V4.1 Flash", "model": "deepseek-flash" }
+          { "id": "deepseek-flash", "label": "DeepSeek V4.1 Flash 1214", "model": "deepseek-flash" }
         ]
       }
     ]

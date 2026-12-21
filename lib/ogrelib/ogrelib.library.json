@@ -1,6 +1,6 @@
 {
   "guid": "2EAE87405D754ad780D8FE57432002EA",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。 本支持库实现了对DirectX9 3D的支持。",
+  "description": "Direct3D 9 设备、资源、模型及 D3DX 数学库。需安装 64 位 D3DX9_43 运行时。",
   "author": "大连大有吴涛易语言软件开发有限公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -36,7 +36,8 @@
           "description": "矩形的底边Y坐标值",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Rect"
     },
     {
       "name": "三维向量",
@@ -62,7 +63,8 @@
           "description": "",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::V3"
     },
     {
       "name": "四维向量",
@@ -94,7 +96,8 @@
           "description": "",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::V4"
     },
     {
       "name": "变换矩阵",
@@ -198,7 +201,8 @@
           "description": "",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Matrix"
     },
     {
       "name": "平面",
@@ -230,7 +234,8 @@
           "description": "平面方程ax + by + cz + dw = 0的w系数",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Plane"
     },
     {
       "name": "视见区",
@@ -274,19 +279,22 @@
           "description": "剪切面Z轴的最大变换值，通常为1.0",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::View"
     },
     {
       "name": "三维页面",
       "englishName": "Direct3DSurface",
       "description": "查询和准备三维页面。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DSurface9"
     },
     {
       "name": "设备",
       "englishName": "Device",
       "description": "管理设备。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DDevice9"
     },
     {
       "name": "灯光",
@@ -372,7 +380,8 @@
           "description": "聚光灯的外径, 范围从0到pi(3.1415926...)。",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Light"
     },
     {
       "name": "材质",
@@ -410,7 +419,8 @@
           "description": "材质的反射的镜面光强度。",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Material"
     },
     {
       "name": "全局唯一标识符",
@@ -442,91 +452,50 @@
           "description": "",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Guid"
     },
     {
       "name": "资源",
       "englishName": "IDirect3DResource9",
       "description": "管理D3D中的资源。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "资源句柄",
-          "englishName": "IDirect3DResource9",
-          "description": "。",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DResource9"
     },
     {
       "name": "纹理",
       "englishName": "IDirect3DTexture9",
       "description": "管理纹理。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DTexture9"
     },
     {
       "name": "基础纹理",
       "englishName": "IDirect3DBaseTexture9",
       "description": "管理基础纹理。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "数据1",
-          "englishName": "data1",
-          "description": "",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DBaseTexture9"
     },
     {
       "name": "立体纹理",
       "englishName": "IDirect3DVolumeTexture9",
       "description": "管理立体纹理。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DVolumeTexture9"
     },
     {
       "name": "立方体纹理",
       "englishName": "IDirect3DCubeTexture9",
       "description": "管理立方体纹理。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DCubeTexture9"
     },
     {
       "name": "顶点缓冲",
       "englishName": "IDirect3DVertexBuffer9",
       "description": "管理顶点缓冲。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DVertexBuffer9"
     },
     {
       "name": "顶点缓冲描述",
@@ -570,13 +539,15 @@
           "description": "这个顶点缓冲用的是什么灵活顶点格式。",
           "type": "灵活顶点格式"
         }
-      ]
+      ],
+      "nativeType": "yc3::VertexDesc"
     },
     {
       "name": "顶点着色器",
       "englishName": "IDirect3DVertexShader9",
       "description": "顶点着色器可以控制顶点颜色和把纹理应用于顶点的方式。也可以通过使用顶点着色器指令加入光照。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DVertexShader9"
     },
     {
       "name": "顶点成员",
@@ -620,35 +591,22 @@
           "description": "用途的索引，和以上成员连用指明一个数据的用途。",
           "type": "字节型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Element"
     },
     {
       "name": "顶点声明",
       "englishName": "IDirect3DVertexDeclaration9",
       "description": "顶点声明。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DVertexDeclaration9"
     },
     {
       "name": "索引缓冲",
       "englishName": "IDirect3DIndexBuffer9",
       "description": "管理索引缓冲。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DIndexBuffer9"
     },
     {
       "name": "索引缓冲描述",
@@ -686,21 +644,15 @@
           "description": "顶点缓冲的大小，单位为字节。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::IndexDesc"
     },
     {
       "name": "模型",
       "englishName": "ID3DXMesh",
       "description": "管理模型。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RID3DXMesh"
     },
     {
       "name": "设备参数",
@@ -754,7 +706,7 @@
           "name": "设备窗口句柄",
           "englishName": "hDeviceWindow",
           "description": "与设备相关的窗口句柄，你想在哪个窗口绘制就写那个窗口的句柄。",
-          "type": "整数型"
+          "type": "长整数型"
         },
         {
           "name": "窗口模式",
@@ -792,7 +744,8 @@
           "description": "指定后台缓冲与前台缓冲的交换频率。为以下常量值之一：2147483648、#设备常量.立即交换；1、#设备常量.一个屏幕刷新周期；2、#设备常量.二个屏幕刷新周期；4、#设备常量.三个屏幕刷新周期；8、#设备常量.四个屏幕刷新周期。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Params"
     },
     {
       "name": "颜色",
@@ -824,7 +777,8 @@
           "description": "0.0为最弱，1.0为最强。",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Color"
     },
     {
       "name": "页面信息",
@@ -880,7 +834,8 @@
           "description": "页面的高度。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::SurfaceDesc"
     },
     {
       "name": "锁定矩形区域",
@@ -898,9 +853,10 @@
           "name": "锁定的数据",
           "englishName": "pBits",
           "description": "已锁定的数据。",
-          "type": "字节集"
+          "type": "长整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Locked"
     },
     {
       "name": "调色板单元",
@@ -932,19 +888,22 @@
           "description": "调色板单元颜色中透明值",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Palette"
     },
     {
       "name": "状态块",
       "englishName": "Direct3DStateBlock",
       "description": "保存和恢复管道状态，也可用于捕获当前设备状态。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DStateBlock9"
     },
     {
       "name": "交换链",
       "englishName": "Direct3DSwapChain",
       "description": "维护一个交换链表。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DSwapChain9"
     },
     {
       "name": "显示模式",
@@ -976,7 +935,8 @@
           "description": "为“页面格式”常量类型中的任一值。",
           "type": "页面格式"
         }
-      ]
+      ],
+      "nativeType": "yc3::Mode"
     },
     {
       "name": "立体空间",
@@ -1020,7 +980,8 @@
           "description": "立体空间后边的值。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Box"
     },
     {
       "name": "空间描述",
@@ -1070,21 +1031,15 @@
           "description": "描述空间的深度。单位为像素。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::VolumeDesc"
     },
     {
       "name": "立体",
       "englishName": "IDirect3DVolume9",
       "description": "管理立体。",
       "isWindowUnit": false,
-      "members": [
-        {
-          "name": "handle",
-          "englishName": "handle",
-          "description": "handle",
-          "type": "整数型"
-        }
-      ]
+      "nativeType": "yc3::RIDirect3DVolume9"
     },
     {
       "name": "设备技术特性",
@@ -1248,13 +1203,15 @@
           "description": "设备驱动的适配镶嵌特性。可以为以下值之一：1、#设备常量.流偏移；2、#设备常量.曲面表面置换贴图；4、#设备常量.适配镶嵌RT纹理碎片；8、#设备常量.适配镶嵌曲面表面；16、#设备常量.拉伸块复制纹理源；32、#设备常量.预采样曲面表面置换贴图；64、#设备常量.多顶点共享相同偏移。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Caps"
     },
     {
       "name": "像素着色器",
       "englishName": "IDirect3DPixelShader9",
       "description": "像素着色器是一些小程序，在对三角形进行光栅化操作时运行。这在渲染像素的方法上给了用户更高一级的灵活性。",
-      "isWindowUnit": false
+      "isWindowUnit": false,
+      "nativeType": "yc3::RIDirect3DPixelShader9"
     },
     {
       "name": "图像文件信息",
@@ -1304,7 +1261,8 @@
           "description": "指定图像文件格式。为“图像文件格式”常量值之一。",
           "type": "整数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Image"
     },
     {
       "name": "灯光类型",
@@ -4802,7 +4760,6 @@
       "englishName": "D3DXATTRIBUTERANGE",
       "description": "模型属性表。",
       "isWindowUnit": false,
-      "isEnum": true,
       "members": [
         {
           "name": "标识符",
@@ -4839,7 +4796,8 @@
           "type": "整数型",
           "value": "0x00000000"
         }
-      ]
+      ],
+      "nativeType": "yc3::Range"
     },
     {
       "name": "相交信息",
@@ -4871,7 +4829,8 @@
           "description": "从射线发出点到相交点的距离。",
           "type": "小数型"
         }
-      ]
+      ],
+      "nativeType": "yc3::Hit"
     }
   ]
 }

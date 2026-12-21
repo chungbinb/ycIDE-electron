@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=销售表
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|销售表.eyc|0

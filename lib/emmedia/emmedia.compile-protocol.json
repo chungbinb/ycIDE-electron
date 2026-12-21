@@ -1,0 +1,468 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "系统音量",
+      "member": "打开",
+      "memberEnglishName": "Open",
+      "call": "ycaudio::instance({receiver}).volumeOpen({0})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "是否打开",
+      "memberEnglishName": "IsOpen",
+      "call": "ycaudio::instance({receiver}).volumeReady({0|2})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "关闭",
+      "memberEnglishName": "Close",
+      "call": "ycaudio::instance({receiver}).volumeClose({0|2})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取静音",
+      "memberEnglishName": "GetMute",
+      "call": "ycaudio::instance({receiver}).mute()"
+    },
+    {
+      "unit": "系统音量",
+      "member": "置静音",
+      "memberEnglishName": "SetMute",
+      "call": "ycaudio::instance({receiver}).mute({0})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取最大音量",
+      "memberEnglishName": "GetVolumeMax",
+      "call": "ycaudio::instance({receiver}).limit(true)"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取最小音量",
+      "memberEnglishName": "GetVolumeMin",
+      "call": "ycaudio::instance({receiver}).limit(false)"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取音量",
+      "memberEnglishName": "GetVolume",
+      "call": "ycaudio::instance({receiver}).volume({0},{1})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "置音量",
+      "memberEnglishName": "SetVolume",
+      "call": "ycaudio::instance({receiver}).setVolume({0},{1})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取设备号",
+      "memberEnglishName": "GetDeviceID",
+      "call": "ycaudio::instance({receiver}).device({0|0})"
+    },
+    {
+      "unit": "系统音量",
+      "member": "取设备名",
+      "memberEnglishName": "GetDeviceName",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).deviceName({0|0}))"
+    },
+    {
+      "unit": "录音",
+      "member": "录制",
+      "memberEnglishName": "Record",
+      "call": "ycaudio::instance({receiver}).record()"
+    },
+    {
+      "unit": "录音",
+      "member": "是否在录制",
+      "memberEnglishName": "IsRecording",
+      "call": "ycaudio::instance({receiver}).recording()"
+    },
+    {
+      "unit": "录音",
+      "member": "暂停",
+      "memberEnglishName": "Pause",
+      "call": "ycaudio::instance({receiver}).audio(13)"
+    },
+    {
+      "unit": "录音",
+      "member": "继续",
+      "memberEnglishName": "Continue",
+      "call": "ycaudio::instance({receiver}).audio(14)"
+    },
+    {
+      "unit": "录音",
+      "member": "停止",
+      "memberEnglishName": "Stop",
+      "call": "ycaudio::instance({receiver}).audio(15)"
+    },
+    {
+      "unit": "录音",
+      "member": "置格式",
+      "memberEnglishName": "SetWaveFormat",
+      "call": "ycaudio::instance({receiver}).format({0|1},{1|44100},{2|16})"
+    },
+    {
+      "unit": "录音",
+      "member": "取格式",
+      "memberEnglishName": "GetWaveFormat",
+      "call": "ycaudio::instance({receiver}).getFormat({0},{1},{2})"
+    },
+    {
+      "unit": "录音",
+      "member": "保存文件",
+      "memberEnglishName": "SaveFile",
+      "call": "ycaudio::instance({receiver}).save({0},{1|false})"
+    },
+    {
+      "unit": "录音",
+      "member": "取位置",
+      "memberEnglishName": "GetPosition",
+      "call": "ycaudio::instance({receiver}).position()"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "取设备数量",
+      "memberEnglishName": "GetDeviceNum",
+      "call": "ycaudio::instance({receiver}).midiCount()"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "取设备名",
+      "memberEnglishName": "GetDeviceName_21",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).midiName({0}))"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "打开",
+      "memberEnglishName": "Open_22",
+      "call": "ycaudio::instance({receiver}).midi(22,{0})"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "是否打开",
+      "memberEnglishName": "IsOpen_23",
+      "call": "ycaudio::instance({receiver}).midi(23)"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "关闭",
+      "memberEnglishName": "Close_24",
+      "call": "ycaudio::instance({receiver}).midi(24)"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "置乐器",
+      "memberEnglishName": "SetInstrument",
+      "call": "ycaudio::instance({receiver}).midi(25,{0},{1|0})"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "取乐器序号",
+      "memberEnglishName": "GetInstrument",
+      "call": "ycaudio::instance({receiver}).midi(26,0,{0|0})"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "取乐器数量",
+      "memberEnglishName": "GetInstrumentNum",
+      "call": "ycaudio::instance({receiver}).instrumentCount()"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "取乐器名",
+      "memberEnglishName": "GetInstrumentName",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).instrument({0}))"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "奏",
+      "memberEnglishName": "NoteOn",
+      "call": "ycaudio::instance({receiver}).midi(29,{0},{1|0})"
+    },
+    {
+      "unit": "MIDI演奏",
+      "member": "停奏",
+      "memberEnglishName": "NoteOff",
+      "call": "ycaudio::instance({receiver}).midi(30,{0},{1|0})"
+    },
+    {
+      "unit": "录音音波",
+      "member": "打开",
+      "memberEnglishName": "Open_31",
+      "call": "ycaudio::instance({receiver}).waveOpen()"
+    },
+    {
+      "unit": "录音音波",
+      "member": "是否打开",
+      "memberEnglishName": "IsOpen_32",
+      "call": "ycaudio::instance({receiver}).waveReady()"
+    },
+    {
+      "unit": "录音音波",
+      "member": "关闭",
+      "memberEnglishName": "Close_33",
+      "call": "ycaudio::instance({receiver}).waveClose()"
+    },
+    {
+      "unit": "录音音波",
+      "member": "取上限",
+      "memberEnglishName": "GetUpBound",
+      "call": "ycaudio::instance({receiver}).capacity()"
+    },
+    {
+      "unit": "录音音波",
+      "member": "取声波值",
+      "memberEnglishName": "GetWaveValue",
+      "call": "ycaudio::instance({receiver}).sample({0},{1})"
+    },
+    {
+      "unit": "CD播放",
+      "member": "打开",
+      "memberEnglishName": "Open_38",
+      "call": "ycaudio::instance({receiver}).open({0},true)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "关闭",
+      "memberEnglishName": "Close_39",
+      "call": "ycaudio::instance({receiver}).command(39)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "开仓门",
+      "memberEnglishName": "DoorOpen",
+      "call": "ycaudio::instance({receiver}).command(41)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "关仓门",
+      "memberEnglishName": "DoorClose",
+      "call": "ycaudio::instance({receiver}).command(42)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "是否有CD",
+      "memberEnglishName": "HasCD",
+      "call": "ycaudio::instance({receiver}).command(43)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取状态",
+      "memberEnglishName": "GetMode",
+      "call": "ycaudio::instance({receiver}).command(44)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "播放",
+      "memberEnglishName": "Play",
+      "call": "ycaudio::instance({receiver}).command(45)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "暂停",
+      "memberEnglishName": "Pause_46",
+      "call": "ycaudio::instance({receiver}).command(46)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "恢复",
+      "memberEnglishName": "Resume",
+      "call": "ycaudio::instance({receiver}).command(47)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "停止",
+      "memberEnglishName": "Stop_48",
+      "call": "ycaudio::instance({receiver}).command(48)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "跳到",
+      "memberEnglishName": "JumpTo",
+      "call": "ycaudio::instance({receiver}).command(49,{0})"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取位置",
+      "memberEnglishName": "GetPosition_51",
+      "call": "ycaudio::instance({receiver}).track({0},{1})"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取曲目数",
+      "memberEnglishName": "GetCount",
+      "call": "ycaudio::instance({receiver}).command(52)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取长度",
+      "memberEnglishName": "GetLength",
+      "call": "ycaudio::instance({receiver}).command(53,{0})"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取总长度",
+      "memberEnglishName": "GetFullLength",
+      "call": "ycaudio::instance({receiver}).command(54)"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取别名",
+      "memberEnglishName": "GetMCIAlias",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).alias())"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "打开",
+      "memberEnglishName": "Open_56",
+      "call": "ycaudio::instance({receiver}).open({0},false)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "关闭",
+      "memberEnglishName": "Close_57",
+      "call": "ycaudio::instance({receiver}).command(57)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "是否视频",
+      "memberEnglishName": "IsVideo",
+      "call": "ycaudio::instance({receiver}).command(58)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取句柄",
+      "memberEnglishName": "GetHwnd",
+      "call": "ycaudio::instance({receiver}).handle()"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "置句柄",
+      "memberEnglishName": "SetHwnd",
+      "call": "ycaudio::instance({receiver}).attach({0})"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取状态",
+      "memberEnglishName": "GetMode_61",
+      "call": "ycaudio::instance({receiver}).command(61)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取长度",
+      "memberEnglishName": "GetLength_62",
+      "call": "ycaudio::instance({receiver}).command(62)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取位置",
+      "memberEnglishName": "GetPosition_63",
+      "call": "ycaudio::instance({receiver}).command(63)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取总时间",
+      "memberEnglishName": "GetTotalSec",
+      "call": "ycaudio::instance({receiver}).command(64)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取比率",
+      "memberEnglishName": "GetFrameRate",
+      "call": "ycaudio::instance({receiver}).command(65)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "播放",
+      "memberEnglishName": "Play_66",
+      "call": "ycaudio::instance({receiver}).play({0|-1},{1|0})"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "暂停",
+      "memberEnglishName": "Pause_67",
+      "call": "ycaudio::instance({receiver}).command(67)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "停止",
+      "memberEnglishName": "Stop_68",
+      "call": "ycaudio::instance({receiver}).command(68)"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取别名",
+      "memberEnglishName": "GetMCIAlias_69",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).alias())"
+    },
+    {
+      "unit": "CD播放",
+      "member": "取起始时间",
+      "memberEnglishName": "GetTrackBeginTime",
+      "call": "ycaudio::instance({receiver}).command(70,{0|1})"
+    },
+    {
+      "unit": "音频转换",
+      "member": "初始化",
+      "memberEnglishName": "Init",
+      "call": "ycaudio::instance({receiver}).init()"
+    },
+    {
+      "unit": "音频转换",
+      "member": "取编码数",
+      "memberEnglishName": "GetCodeCount",
+      "call": "ycaudio::instance({receiver}).formats()"
+    },
+    {
+      "unit": "音频转换",
+      "member": "取编码信息",
+      "memberEnglishName": "GetCodeInfo",
+      "call": "ycaudio::instance({receiver}).info({0},{1},{2},{3})"
+    },
+    {
+      "unit": "音频转换",
+      "member": "转换",
+      "memberEnglishName": "Convert",
+      "call": "ycaudio::instance({receiver}).convert({0},{1},{2})"
+    },
+    {
+      "unit": "音频转换",
+      "member": "取编码器数",
+      "memberEnglishName": "GetEncoderCount",
+      "call": "ycaudio::instance({receiver}).codecs()"
+    },
+    {
+      "unit": "音频转换",
+      "member": "取编码器名",
+      "memberEnglishName": "GetEncoderName",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).name({0}))"
+    },
+    {
+      "unit": "音频转换",
+      "member": "取当前编码器",
+      "memberEnglishName": "GetCurrentEncoder",
+      "call": "YC_TEXT(ycaudio::instance({receiver}).name(0))"
+    },
+    {
+      "unit": "音频转换",
+      "member": "置当前编码器",
+      "memberEnglishName": "SetCurrentEncoder",
+      "call": "ycaudio::instance({receiver}).codec({0})"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "置音量",
+      "memberEnglishName": "SetVolume_79",
+      "call": "ycaudio::instance({receiver}).levels({0|-1},{1|-1})"
+    },
+    {
+      "unit": "媒体播放",
+      "member": "取音量",
+      "memberEnglishName": "GetVolume_80",
+      "call": "ycaudio::instance({receiver}).getLevels(ycaudio::out({0|nullptr}),ycaudio::out({1|nullptr}))"
+    }
+  ]
+}

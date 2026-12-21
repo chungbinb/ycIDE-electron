@@ -1,6 +1,6 @@
 {
   "guid": "F30A56A231354a4a81AB13B54EF21665",
-  "description": "已导入接口，供查阅和代码补全，尚无运行时实现。本库用来操作Microsoft WORD 2000/XP/2003或以上版本,您的机器中必须装有WORD本支持库的设计目标是针对常用及简单的Word操作,如果您想使用更多的Word操作功能,请使用易语言3.7所提供的\"对象\"与本支持库交互操作,本支持库的各对象与核心支持库中的\"对象\"完全兼容",
+  "description": "使用本机 Microsoft Word 的 COM 自动化接口，需单独安装 Word。对象地址为长整数型。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",
@@ -10,19 +10,22 @@
       "name": "Word程序",
       "englishName": "WordApp",
       "description": "本对象用来创建并操作Word程序",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycword::Word"
     },
     {
       "name": "Word文档集",
       "englishName": "WordDocuments",
       "description": "本对象用来操作Word文档集、Word文档及Word选定",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycword::Word"
     },
     {
       "name": "Word图形",
       "englishName": "WordShapes",
       "description": "本对象提供了添加Word图形的相关功能",
-      "isWindowUnit": true
+      "isWindowUnit": true,
+      "nativeType": "ycword::Word"
     },
     {
       "name": "度量单位",

@@ -1,17 +1,26 @@
+import { compileMethods } from './helpers/compileMethods'
 import { describe, expect, it } from 'vitest'
 import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
 
 const lib = nativeLibrary('eapi', '显示与单位')
 const start = '.版本 2\n.程序集 程序集1\n.子程序 _启动子程序\n'
 
+compileMethods(lib, 'eapi')
+it.skipIf(!canBuild)('读取本机系统、处理器、进程信息', async () => {
+  expect(await lib.run(start + `.局部变量 本机, 系统信息
+.局部变量 处理器, CPU信息
+取系统信息 (本机)
+调试输出 (本机.编译版本 ＞ 0, 取CPU信息 (处理器), 处理器.线程数 ＞ 0, 取数组成员数 (取系统进程列表 ()) ＞ 0)
+`)).toEqual(['1  1  1  1'])
+}, 120000)
 describe('应用接口支持库', () => {
   it.skipIf(!canBuild)('检查隐藏测试窗口、字体、图片元数据、版本和格式化', () => {
-    lib.probe(['-lgdi32', '-luser32', '-lcomdlg32', '-lgdiplus', '-lole32', '-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid'])
+    lib.probe(['-liphlpapi','-lws2_32','-lmpr','-lnetapi32','-ladvapi32','-lgdi32', '-luser32', '-lcomdlg32', '-lgdiplus', '-lole32', '-lversion', '-lwinmm', '-lwininet', '-lwinspool', '-lshell32', '-luuid'])
   }, 140000)
   it('区分已实现命令和仅接口命令，兼容旧版中文名', () => {
     const visible = lib.info().commands.filter(c => !c.isHidden)
     expect(visible).toHaveLength(98)
-    expect(visible.filter(c => !c.interfaceOnly)).toHaveLength(43)
+    expect(visible.filter(c => !c.interfaceOnly)).toHaveLength(87)
     expect(visible.flatMap(c => c.aliases || []).sort()).toEqual(['打开监视器', '关闭监视器', '是否与互联网连接', '格式化文本'].sort())
   })
   it.skipIf(!canBuild)('运行显示模式和单位转换示例', async () => {
@@ -41,7 +50,7 @@ describe('应用接口支持库', () => {
 `)).toEqual(['2  1  0  1'])
   }, 120000)
   it.skipIf(!canBuild)('部分实现库的占位命令禁止编译', async () => {
-    const { result, errors } = await lib.build(start + '.局部变量 系统, 系统信息\n取系统信息 (系统)\n')
+    const { result, errors } = await lib.build(start + '程序提权 ()\n')
     expect(result.success).toBe(false)
     expect(errors).toContain('尚无运行时实现')
   }, 120000)

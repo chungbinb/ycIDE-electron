@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "commandBindings": [],
+  "controlMethodBindings": [
+    {
+      "unit": "鼠标手势框",
+      "member": "开始",
+      "memberEnglishName": "Start",
+      "call": "ycjedi::get({widget}).start({0},{1})"
+    },
+    {
+      "unit": "鼠标手势框",
+      "member": "结束",
+      "memberEnglishName": "End",
+      "call": "ycjedi::get({widget}).finish()"
+    },
+    {
+      "unit": "鼠标手势框",
+      "member": "跟踪",
+      "memberEnglishName": "Trail",
+      "call": "ycjedi::get({widget}).track({0},{1})"
+    },
+    {
+      "unit": "文件名编辑框",
+      "member": "按下",
+      "memberEnglishName": "DoClick",
+      "call": "ycjedi::get({widget}).press(0)"
+    },
+    {
+      "unit": "目录编辑框",
+      "member": "按下",
+      "memberEnglishName": "DoClick_4",
+      "call": "ycjedi::get({widget}).press(1)"
+    },
+    {
+      "unit": "每日一贴",
+      "member": "载入文件",
+      "memberEnglishName": "LoadFromFile",
+      "call": "ycjedi::get({receiver}).load({0})"
+    },
+    {
+      "unit": "每日一贴",
+      "member": "存入文件",
+      "memberEnglishName": "SaveToFile",
+      "call": "ycjedi::get({receiver}).save({0})"
+    },
+    {
+      "unit": "每日一贴",
+      "member": "打开",
+      "memberEnglishName": "Execute",
+      "call": "ycjedi::get({receiver}).show()"
+    },
+    {
+      "unit": "带按钮编辑框",
+      "member": "按下",
+      "memberEnglishName": "DoClick_8",
+      "call": "ycjedi::get({widget}).press(2)"
+    }
+  ],
+  "controlMemberBindings": [
+    {
+      "unit": "每日一贴",
+      "member": "提示内容",
+      "get": "YC_TEXT(ycjedi::get({n}).tips)",
+      "set": "ycjedi::get({n}).tips={vtext}"
+    },
+    {
+      "unit": "每日一贴",
+      "member": "窗口标题",
+      "get": "YC_TEXT(ycjedi::get({n}).title)",
+      "set": "ycjedi::get({n}).title={vtext}"
+    },
+    {
+      "unit": "鼠标手势框",
+      "member": "正在检测",
+      "get": "ycjedi::get((void*){h}).tracking",
+      "set": "ycjedi::get((void*){h}).tracking={v}"
+    },
+    {
+      "unit": "鼠标手势框",
+      "member": "检测单位",
+      "get": "ycjedi::get((void*){h}).unit",
+      "set": "ycjedi::get((void*){h}).unit={v}"
+    },
+    {
+      "unit": "鼠标手势框",
+      "member": "手势",
+      "get": "YC_TEXT(ycjedi::get((void*){h}).gesture)",
+      "set": "ycjedi::get((void*){h}).gesture={vtext}"
+    }
+  ]
+}

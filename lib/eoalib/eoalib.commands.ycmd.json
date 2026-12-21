@@ -1,20 +1,25 @@
 {
   "contractVersion": "1.0",
   "library": "eoalib",
-  "libraryDisplayName": "办公组件支持库（仅接口）",
+  "libraryDisplayName": "办公组件支持库",
   "libraryVersion": "4.0.1",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "eoalib.OpenFile",
       "commandIndex": 0,
       "displayName": "打开文件",
-      "summary": "打开一个该组件可识别的文档。成功返回真，失败返回假。该组件可识别的文档格式包括：*.ewd（该组件的默认保存格式）、*.txt、*.doc（部分格式）、*.rtf。可打开远程文件,如“http:\\\\www.domainname.com\\文档.ewd”",
+      "summary": "打开本地 YCOA 文档或 UTF-8 文本文件。密码保护使用当前 Windows 用户的 DPAPI。",
       "category": "办公组件",
       "ownerTypeName": "办公组件",
       "params": [
@@ -152,7 +157,7 @@
         {
           "name": "文件名",
           "type": "文本型",
-          "description": "包含全路径",
+          "description": "临时目录中的文件名，不含目录。",
           "optional": false
         }
       ],
@@ -189,7 +194,7 @@
       "commandId": "eoalib.ProtectDocument",
       "commandIndex": 9,
       "displayName": "保护文档",
-      "summary": "打开设置文档保护对话框",
+      "summary": "切换文档只读保护。",
       "category": "办公组件",
       "ownerTypeName": "办公组件",
       "params": [],
@@ -500,7 +505,8 @@
           "defaultValue": "1"
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.ShowPageMargin",
@@ -1017,7 +1023,8 @@
       "ownerTypeName": "工作表接口",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.GetCount",
@@ -1235,7 +1242,8 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.ShowAlias",
@@ -2962,7 +2970,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.GetSelTextColor",
@@ -3027,7 +3036,8 @@
       "ownerTypeName": "办公组件",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.CanReduceFont",
@@ -3038,7 +3048,8 @@
       "ownerTypeName": "办公组件",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.EnlargeFont",
@@ -3214,7 +3225,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.AddUser",
@@ -3232,7 +3244,8 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.DeleteUser",
@@ -3250,7 +3263,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.GetCurUser",
@@ -3335,7 +3349,8 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.GetSysFonts",
@@ -3616,7 +3631,7 @@
       "commandId": "eoalib.SetSealPWD",
       "commandIndex": 248,
       "displayName": "取圆形印章密码",
-      "summary": "取得印章的密码，可用于保证该印章的唯一性和完整性",
+      "summary": "返回本地印章标识，不提供旧版印章防伪认证。",
       "category": "对象接口",
       "ownerTypeName": "对象接口",
       "params": [
@@ -3633,7 +3648,7 @@
       "commandId": "eoalib.SetRectSealPWD",
       "commandIndex": 249,
       "displayName": "取方形印章防伪标识",
-      "summary": "取得印章的防伪标识，可用于防伪",
+      "summary": "返回本地印章标识，不提供旧版印章防伪认证。",
       "category": "对象接口",
       "ownerTypeName": "对象接口",
       "params": [
@@ -4201,7 +4216,8 @@
           "defaultValue": "1"
         }
       ],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.FontSetting",
@@ -4232,7 +4248,8 @@
       "ownerTypeName": "表格接口",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "eoalib.Rectangle",

@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=本地校验
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|本地校验.eyc|0

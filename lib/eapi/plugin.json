@@ -3,7 +3,7 @@
   "displayName": "应用接口支持库（部分实现）",
   "version": "3.2.0",
   "publisher": "ycide",
-  "description": "已实现 43 个应用接口命令，其他命令标有【仅接口】。",
+  "description": "已实现 87 个应用接口命令，其他命令标有【仅接口】。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

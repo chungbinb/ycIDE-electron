@@ -1,14 +1,19 @@
 {
   "contractVersion": "1.0",
   "library": "esslayer",
-  "libraryDisplayName": "保密通讯支持库（仅接口）",
+  "libraryDisplayName": "保密通讯支持库",
   "libraryVersion": "2.0.0",
-  "interfaceOnly": true,
+  "interfaceOnly": false,
   "loadByDefault": false,
   "supportedPlatforms": [
     "windows"
   ],
-  "implementations": {},
+  "implementations": {
+    "windows": {
+      "entry": "impl/windows.cpp",
+      "language": "cpp"
+    }
+  },
   "commands": [
     {
       "commandId": "esslayer.CreateServer",
@@ -19,7 +24,8 @@
       "ownerTypeName": "保密服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.StartServer",
@@ -58,20 +64,20 @@
       "commandId": "esslayer.SetLinkPrivateKey",
       "commandIndex": 3,
       "displayName": "置连接私钥",
-      "summary": "设置服务器连接的过程中使用的私钥和公共模数，公钥和公共模数是公开的。服务程序一旦定下来私钥和公钥，并把公钥公开后，这项连接密钥将不再改变，否则客户使用服务程序公开给他的公钥将不能再连接到服务程序上。加解密采用非对称的RSA加解密方法。该项设置服务器端的私钥和公共模数，客户端掌握公钥和公共模数，这样客户端和服务器端在连接成功后立刻使用该密钥进行验证，以确认通讯的双方是否可以相互信任，如果验证不成功，立刻断开连接。客户端掌握的公钥和公共模数和服务器的私钥和公共模数是相匹配的。设置成功返回真，否则返回假",
+      "summary": "使用 Windows Schannel。服务器 DER 证书文件路径。当前用户 Microsoft Software Key Storage Provider 中与证书匹配的密钥名。",
       "category": "保密服务器",
       "ownerTypeName": "保密服务器",
       "params": [
         {
-          "name": "私钥文本",
+          "name": "证书文件",
           "type": "文本型",
-          "description": "为十六进制数值文本，为了生成符合要求的随机密钥，可以下载使用 http://dywt.com.cn/RSATool2v14.rar 第三方工具软件（内有操作说明）",
+          "description": "服务器 DER 证书文件路径。",
           "optional": false
         },
         {
-          "name": "公共模数",
+          "name": "密钥名称",
           "type": "文本型",
-          "description": "为十六进制数值文本",
+          "description": "当前用户 Microsoft Software Key Storage Provider 中与证书匹配的密钥名。",
           "optional": false
         }
       ],
@@ -181,7 +187,8 @@
       "ownerTypeName": "保密服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong",
@@ -192,7 +199,8 @@
       "ownerTypeName": "保密服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong_12",
@@ -203,7 +211,8 @@
       "ownerTypeName": "保密服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong_13",
@@ -214,7 +223,8 @@
       "ownerTypeName": "保密服务器",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.CreateClient",
@@ -225,26 +235,27 @@
       "ownerTypeName": "保密客户端",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.SetLinkPublicKey",
       "commandIndex": 15,
       "displayName": "置连接公钥",
-      "summary": "设置客户端连接的过程中使用的公钥和公共模数，公钥和公共模数是公开的。加解密采用非对称的RSA加解密方法。服务程序掌握私钥和公共模数，这样客户端和服务器端在连接成功后立刻使用该密钥进行验证，以确认通讯的双方是否可以相互信任，如果验证不成功，立刻断开连接。客户端掌握的公钥和公共模数和服务器的私钥和公共模数是相匹配的。设置成功返回真，否则返回假",
+      "summary": "使用 Windows Schannel。受信任的服务器 DER 编码证书文件路径，须通过可信渠道取得。与证书匹配的服务器 DNS 名称。",
       "category": "保密客户端",
       "ownerTypeName": "保密客户端",
       "params": [
         {
-          "name": "公钥文本",
+          "name": "服务器证书",
           "type": "文本型",
-          "description": "为十六进制数值文本",
+          "description": "受信任的服务器 DER 编码证书文件路径，须通过可信渠道取得。",
           "optional": false
         },
         {
-          "name": "公共模数",
+          "name": "服务器名称",
           "type": "文本型",
-          "description": "为十六进制数值文本",
+          "description": "与证书匹配的服务器 DNS 名称。",
           "optional": false
         }
       ],
@@ -254,14 +265,14 @@
       "commandId": "esslayer.SetEncryptStyle",
       "commandIndex": 16,
       "displayName": "置加密方式",
-      "summary": "设置数据网络传输过程中的加密方式，如果没有经过该项设置默认的加密方式为des方法",
+      "summary": "使用 Windows Schannel。0 为系统强加密模式，1 为 TLS 1.2。",
       "category": "保密客户端",
       "ownerTypeName": "保密客户端",
       "params": [
         {
-          "name": "加密方式",
+          "name": "TLS模式",
           "type": "整数型",
-          "description": "该值为0代表采用rc4方法加密，该值为1代表采用des方法加密",
+          "description": "0 为系统强加密模式，1 为 TLS 1.2。",
           "optional": false
         }
       ],
@@ -366,7 +377,8 @@
       "ownerTypeName": "保密客户端",
       "isHidden": true,
       "params": [],
-      "returnType": "无返回值"
+      "returnType": "无返回值",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong_23",
@@ -377,7 +389,8 @@
       "ownerTypeName": "保密客户端",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong_24",
@@ -388,7 +401,8 @@
       "ownerTypeName": "保密客户端",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     },
     {
       "commandId": "esslayer.BeiYong_25",
@@ -399,7 +413,8 @@
       "ownerTypeName": "保密客户端",
       "isHidden": true,
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }
