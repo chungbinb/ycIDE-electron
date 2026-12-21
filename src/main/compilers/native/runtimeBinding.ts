@@ -1,3 +1,4 @@
+import type { NativeLibraries } from './libraryBinding'
 import { fail } from './diagnostic'
 import { typeName, type NativeType, type RuntimeOperation, type TypedValue } from './ir'
 
@@ -7,6 +8,9 @@ export function runtimeValue(operation: RuntimeOperation, type: NativeType, ...a
 
 const one: TypedValue = { type: 'int', value: { kind: 'literal', value: 1 } }
 const signatures = {
+  取运行目录: ['directory', 'text'],
+  取启动时间: ['tick', 'int'],
+  删除文件: ['removeFile', 'bool', 'text'],
   取文本长度: ['length', 'int', 'text'],
   取代码: ['codePoint', 'int', 'text', 'int'],
   字符: ['character', 'text', 'int'],
@@ -25,15 +29,20 @@ const signatures = {
   写到文件: ['writeFile', 'bool', 'text', 'bytes'],
 } as const satisfies Record<string, readonly [RuntimeOperation, NativeType, ...NativeType[]]>
 
-export function hasRuntimeCommand(name: string): boolean {
-  return name === '到文本' || name === '到字节集' || Object.prototype.hasOwnProperty.call(signatures, name)
+export function hasRuntimeCommand(name: string, libraries: NativeLibraries): boolean {
+  return libraries.commands.has(name) || name === '到文本' || name === '到字节集' || Object.prototype.hasOwnProperty.call(signatures, name)
 }
 
-export function bindRuntime(name: string, inputs: TypedValue[], location: string): TypedValue {
+export function bindRuntime(name: string, inputs: TypedValue[], location: string, libraries: NativeLibraries): TypedValue {
   const args = [...inputs]
   if (name === '到文本' || name === '到字节集') {
     if (args.length !== 1) fail(location, name + '需要 1 个参数', 'call.count')
     const [arg] = args
+    if (arg.type === 'object') return fail(location, '支持库对象不能直接转换', 'call.type')
+    if (arg.type === 'long' || arg.type === 'real') {
+      if (name === '到字节集') return { type: 'bytes', value: arg.value }
+      return runtimeValue('wideText', 'text', arg, { type: 'int', value: { kind: 'literal', value: Number(arg.type === 'real') } })
+    }
     if (name === '到文本') {
       if (arg.type === 'text') return arg
       const conversion = { int: 'integerText', bool: 'booleanText', bytes: 'decode' } as const
@@ -44,7 +53,7 @@ export function bindRuntime(name: string, inputs: TypedValue[], location: string
     // 文本已经按 UTF-8 保存，直接转移当前表达式拥有的引用。
     return { type: 'bytes', value: arg.value }
   }
-  const [operation, result, ...types] = signatures[name as keyof typeof signatures]
+  const [operation, result, ...types] = libraries.commands.get(name) ?? signatures[name as keyof typeof signatures]
   if ((name === '取代码' || name === '寻找文本' || name === '取字节集数据') && args.length === types.length - 1) args.push(one)
   if (args.length !== types.length && !(name === '写到文件' && args.length > types.length)) {
     fail(location, '「' + name + '」需要 ' + types.length + ' 个参数，实际传入 ' + args.length + ' 个', 'call.count')

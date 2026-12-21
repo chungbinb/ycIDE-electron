@@ -1,11 +1,12 @@
 #pragma once
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
 namespace ycspeech {
-using Feedback = void (*)(int);
-using Recognized = void (*)(const wchar_t*);
+using Feedback = std::function<void(int)>;
+using Recognized = std::function<void(const wchar_t*)>;
 
 class Voice {
     struct State;

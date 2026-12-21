@@ -9,6 +9,7 @@ export function parseSimpleCall(line: string, preserveTrailingArgument = false):
   const args: string[] = []
   let start = open + 1
   let depth = 1
+  let braces = 0
   let quote = ''
   for (let i = start; i < text.length; i++) {
     const ch = text[i]
@@ -17,14 +18,17 @@ export function parseSimpleCall(line: string, preserveTrailingArgument = false):
       continue
     }
     if (ch === '"' || ch === '“') quote = ch === '"' ? '"' : '”'
-    else if (ch === '(' || ch === '（') depth++
+    else if (ch === '{') braces++
+    else if (ch === '}') {
+      if (--braces < 0) return null
+    } else if (ch === '(' || ch === '（') depth++
     else if (ch === ')' || ch === '）') {
       if (--depth !== 0) continue
-      if (i !== text.length - 1) return null
+      if (braces || i !== text.length - 1) return null
       const last = text.slice(start, i).trim()
       if (last || (preserveTrailingArgument && args.length)) args.push(last)
       return { name, args }
-    } else if ((ch === ',' || ch === '，') && depth === 1) {
+    } else if ((ch === ',' || ch === '，') && depth === 1 && !braces) {
       args.push(text.slice(start, i).trim())
       start = i + 1
     }

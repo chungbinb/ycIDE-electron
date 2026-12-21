@@ -1,3 +1,4 @@
+import { findOwner } from './bridge'
 import { parseParamDecl } from '../../transpiler/varDeclAst'
 import { parseSourceVersion, type LanguageVersion } from '../../../shared/languageVersion'
 import { fail, NativeDiagnosticError } from './diagnostic'
@@ -40,7 +41,9 @@ export class VariableMap extends Map<string, NativeSlot & { type: NativeType; lo
 }
 
 export function nativeType(name: string): NativeType | undefined {
-  if (name === '整数型') return 'int'
+  if (name === '整数型' || name === '字节型' || name === '短整数型') return 'int'
+  if (name === '长整数型') return 'long'
+  if (name === '小数型' || name === '双精度小数型' || name === '日期时间型') return 'real'
   if (name === '逻辑型') return 'bool'
   if (name === '文本型') return 'text'
   if (name === '字节集') return 'bytes'
@@ -83,7 +86,8 @@ function windowEvents(window?: NativeWindow): Set<string> {
   if (!window) return new Set()
   return new Set([
     '_' + window.name + '_创建完毕', '_' + window.name + '_被销毁',
-    ...window.controls.filter(c => c.className === 'BUTTON').map(c => '_' + c.name + '_被单击'),
+    ...window.controls.filter(c => c.className === 'YcFigureWindow').map(c => '_' + c.name + '_图形鼠标左键被单击'),
+    ...window.controls.filter(c => ['BUTTON', 'ycButton'].includes(c.className)).map(c => '_' + c.name + '_被单击'),
   ])
 }
 
@@ -136,12 +140,20 @@ function collectRecordTypes(files: Array<[string, string]>) {
 
 export function collectDeclarations(sources: Iterable<[string, string]>, window?: NativeWindow) {
   const files = Array.from(sources)
+  const libraries = new Set<string>()
   const records = collectRecordTypes(files)
   const functions = new Map<string, SourceFunction[]>()
   const ordered: SourceFunction[] = []
   const globals = new VariableMap()
   const managedStatics: NativeSlot[] = []
   let staticCount = 0
+  for (const control of window?.controls ?? []) {
+    if (!control.adapter || control.className) continue
+    const slot = { storage: 'static' as const, slot: staticCount, type: 'object' as const, location: control.name, objectName: control.adapter.type, objectDll: control.adapter.dll }
+    globals.set(control.name, slot)
+    managedStatics.push(slot)
+    staticCount += 2
+  }
   const events = windowEvents(window)
   for (const [file, content] of files) {
     if (/\.edt$/i.test(file)) continue
@@ -154,13 +166,18 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
       const text = normalizeSourceLine(raw)
       const location = `${file}:${index + 1}`
       if (!text || index + 1 === versionLine?.line) continue
+      const library = /^\.支持库\s+([\w-]+)$/i.exec(text)
+      if (library && !current && /\.eyc$/i.test(file)) {
+        libraries.add(library[1].toLowerCase())
+        continue
+      }
       const variable = /^\.(全局变量|程序集变量)\s+(.+)$/.exec(text)
       if (/\.egv$/i.test(file) && variable?.[1] !== '全局变量') fail(location, '全局变量表中只能声明全局变量')
       if (variable) {
         const [, kind, fields] = variable
         if (current) fail(location, kind + '必须声明在子程序之前')
         const [name, declared, flag, dimensions] = fields.split(',').map(part => part.trim())
-        const type = nativeType(declared || '整数型')
+        const type = nativeType(declared || '整数型') ?? (findOwner(declared, libraries, location) ? 'object' : undefined)
         const record = records.get(declared)
         if (!identifier.test(name)) fail(location, kind + '名称无效')
         if ((!type && !record) || (flag && !(kind === '全局变量' && flag === '公开'))) {
@@ -171,11 +188,13 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         if (previous) fail(location, '重复声明' + kind + '「' + name + '」，首次声明在 ' + previous)
         const length = arrayLength(dimensions, location)
         function addStorage(key: string, type: NativeType): void {
-          const target = { storage: 'static' as const, slot: staticCount, type, length, location }
+          const target = { storage: 'static' as const, slot: staticCount, type, length, location, objectName: type === 'object' ? declared : undefined,
+            objectDll: type === 'object' ? findOwner(declared, libraries, location)?.dll : undefined }
           if (isManaged(type) || length === 0) managedStatics.push(target)
           scope.set(key, target)
           staticCount += storageSlots(type, length)
         }
+        if (type === 'object' && length !== undefined) fail(location, '暂不支持静态对象数组')
         if (record) {
           if (length !== undefined) fail(location, '暂不支持自定义类型的数组', 'record.array')
           scope.records.set(name, { ...record, location })
@@ -213,16 +232,21 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const line = { text, location, lineNo: index + 1 }
         if (/^\.参数(?:\s|$)/.test(text)) {
           if (current.name === ENTRY_NAME) fail(location, '启动子程序不接受参数')
-          if (events.has(current.name)) fail(location, '窗口事件「' + current.name + '」不接受参数')
+          if (events.has(current.name) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
           current.parameters.push(readParameter(current, line))
         } else current.lines.push(line)
       }
     }
   }
   for (const group of functions.values()) {
+    for (const fn of group) {
+      if (!events.has(fn.name) || !fn.name.endsWith('_图形鼠标左键被单击')) continue
+      const [p] = fn.parameters
+      if (fn.parameters.length !== 1 || p.type !== 'int' || p.array || p.byRef || p.optional) fail(fn.location, '图形事件需要一个整数型值参数')
+    }
     if (group.length > 1) {
       for (const fn of group) if (!fn.exported) fn.symbol = fn.module + '::' + fn.name
     }
   }
-  return { functions, ordered, globals, staticCount, managedStatics, records }
+  return { functions, ordered, globals, staticCount, managedStatics, records, libraries }
 }

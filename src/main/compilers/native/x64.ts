@@ -1,3 +1,4 @@
+import { adapters } from './bridge'
 import { ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import { createRuntime } from './x64Runtime'
 import { emitControlText } from './win32Text'
@@ -17,7 +18,7 @@ export function encodeX64(program: NativeProgram) {
   const labels = new Map<Label, number>()
   const frames: Array<{ start: number; end: number; unwind: Buffer }> = []
   const imports: Array<{ offset: number; dll: string; name: string }> = []
-  const strings: Array<{ offset: number; value: string; encoding: 'utf8' | 'utf16le' | 'managed' }> = []
+  const strings: Array<{ offset: number; value: string; encoding: 'utf8' | 'utf16le' | 'managed' | 'latin1' }> = []
   const staticRefs: Array<{ offset: number; slot: number }> = []
 
   function mark(label: Label): void {
@@ -56,9 +57,9 @@ export function encodeX64(program: NativeProgram) {
     int32(0)
   }
 
-  function loadManaged(value: string): void {
+  function loadManaged(value: string, binary = false): void {
     code.push(0x48, 0x8d, 0x05)
-    strings.push({ offset: code.length, value, encoding: 'managed' })
+    strings.push({ offset: code.length, value, encoding: binary ? 'latin1' : 'managed' })
     int32(0)
   }
 
@@ -86,6 +87,24 @@ export function encodeX64(program: NativeProgram) {
     int32(isManaged(slot.type) ? 8 : 4)
     runtime.call('resizeArray')
   }
+  function initStatics() {
+    for (const target of program.managedStatics) {
+      if (!target.objectName) continue
+      const lib = Object.values(adapters).find(l => l.dll === target.objectDll && Object.prototype.hasOwnProperty.call(l.constructors, target.objectName!))
+      if (!lib) throw new Error('缺少对象构造器 ' + target.objectName)
+      for (const [i, name] of (['alloc', 'release', 'resizeArray'] as const).entries()) {
+        runtime.address(name)
+        code.push(0x48, 0x89, 0x44, 0x24, 32 + i * 8)
+      }
+      code.push(0xb9)
+      int32(lib.constructors[target.objectName])
+      code.push(0x31, 0xd2, 0x4c, 0x8d, 0x44, 0x24, 32)
+      callImport(lib.dll, 'yc_invoke')
+      code.push(0x48, 0x89, 0x05)
+      staticRefs.push({ offset: code.length, slot: target.slot })
+      int32(0)
+    }
+  }
   function releaseStatics(): void {
     for (const target of program.managedStatics) {
       const { slot, length } = target
@@ -101,9 +120,10 @@ export function encodeX64(program: NativeProgram) {
     }
   }
   if (program.window) {
-    emitWin32Window(program.window, new Set(program.functions.map(fn => fn.name)), program.entry, asm, releaseStatics)
+    emitWin32Window(program.window, new Set(program.functions.map(fn => fn.name)), program.entry, asm, releaseStatics, initStatics)
   } else {
     const start = prologue()
+    initStatics()
     relative(program.entry, 0xe8)
     if (program.managedStatics.length) {
       code.push(0x89, 0x44, 0x24, 32)
@@ -113,7 +133,7 @@ export function encodeX64(program: NativeProgram) {
     code.push(0x89, 0xc1) // mov ecx, eax
     callImport('KERNEL32.dll', 'ExitProcess')
     code.push(0xcc)
-    frame(start, 40)
+    frame(start, program.managedStatics.some(t => t.objectName) ? 56 : 40)
   }
 
   for (const fn of program.functions) {
@@ -265,7 +285,7 @@ export function encodeX64(program: NativeProgram) {
           scratch += ARRAY_SLOTS
         } else emitValue(arg.value, scratch)
         slots.push(scratch)
-        const wide = isManaged(arg.type) || arg.value.kind === 'address' || arg.value.kind === 'arrayPointer'
+        const wide = isManaged(arg.type) || arg.value.kind === 'address' || arg.value.kind === 'arrayPointer' || arg.value.kind === 'widget' || arg.value.kind === 'callback'
         if (wide) code.push(0x48)
         stackOperand(scratch, 0x89)
         scratch += wide ? 2 : 1
@@ -334,8 +354,46 @@ export function encodeX64(program: NativeProgram) {
     function callRuntime(call: RuntimeCall, scratch: number): void {
       const slots = evaluateArgs(call.args, scratch)
       const owned: number[] = []
+      if (call.operation === 'bridge') {
+        const { dll, op, tags } = call.bridge!
+        const base = slots.length ? slots[slots.length - 1] + 2 : scratch
+        // 先保留实参的求值顺序和生命期，再打包为 Arg[] 和分配器回调。
+        const hooks = base + slots.length * 4
+        highSlot = Math.max(highSlot, hooks + 6)
+        call.args.forEach(({ type, value }, i) => {
+          const pointer = value.kind === 'widget' || value.kind === 'callback' || value.kind === 'arrayPointer' || value.kind === 'address'
+          if (!pointer && isManaged(type)) owned.push(slots[i])
+          if (pointer || isManaged(type)) stackOperand(slots[i], 0x48, 0x8b)
+          else stackOperand(slots[i], 0x8b)
+          stackOperand(base + i * 4, 0x48, 0x89)
+          code.push(0xb8)
+          int32(tags[i])
+          stackOperand(base + i * 4 + 2, 0x48, 0x89)
+        })
+        if (slots.length) {
+          code.push(0xb8)
+          int32(slots.length)
+          stackOperand(base + 3, 0x89)
+        }
+        for (const [i, name] of (['alloc', 'release', 'resizeArray'] as const).entries()) {
+          runtime.address(name)
+          stackOperand(hooks + 2 * i, 0x48, 0x89)
+        }
+        code.push(0xb9)
+        int32(op)
+        code.push(0x48, 0x8d, 0x94, 0x24)
+        int32(localBase + base * 4)
+        code.push(0x4c, 0x8d, 0x84, 0x24)
+        int32(localBase + hooks * 4)
+        callImport(dll, 'yc_invoke')
+        for (const { value } of call.args) {
+          if (value.kind === 'address' && 'array' in value.target) borrowElement(value.target, false)
+        }
+        releaseKeepingResult(owned, base)
+        return
+      }
       for (const [index, arg] of call.args.entries()) {
-        const wide = isManaged(arg.type) || arg.value.kind === 'address'
+        const wide = isManaged(arg.type) || arg.value.kind === 'address' || arg.value.kind === 'widget'
         if (isManaged(arg.type)) owned.push(slots[index])
         moveRegister(index, slots[index], false, wide)
         scratch += wide ? 2 : 1
@@ -361,6 +419,14 @@ export function encodeX64(program: NativeProgram) {
 
     function emitValue(value: NativeValue, scratch: number): void {
       switch (value.kind) {
+        case 'widget':
+          selectControl(value.control)
+          if (value.control < 0) code.push(0x48, 0x89, 0xc8)
+          else callImport('USER32.dll', 'GetDlgItem')
+          break
+        case 'callback':
+          relative(value.symbol, 0x48, 0x8d, 0x05)
+          break
         case 'arrayPointer':
           variableOperand(value.array, 0x8d)
           break
@@ -383,7 +449,7 @@ export function encodeX64(program: NativeProgram) {
           } else code.push(0x8b, 0x00)
           break
         case 'string':
-          loadManaged(value.value)
+          loadManaged(value.value, value.binary)
           break
         case 'runtime':
           callRuntime(value, scratch)
@@ -465,7 +531,16 @@ export function encodeX64(program: NativeProgram) {
         callImport('msvcrt.dll', 'printf')
       }
       for (const [index, arg] of values.entries()) {
-        if (arg.type === 'text') {
+        if (arg.type === 'long' || arg.type === 'real') {
+          moveRegister(0, slots[index], false, true)
+          code.push(0xba)
+          int32(Number(arg.type === 'real'))
+          runtime.call('wideText')
+          moveRegister(0, slots[index], false, true)
+          stackOperand(slots[index], 0x48, 0x89)
+          runtime.call('release')
+        }
+        if (arg.type === 'text' || arg.type === 'long' || arg.type === 'real') {
           if (!index) {
             loadString('* ', 'rcx')
             callImport('msvcrt.dll', 'printf')
@@ -562,6 +637,18 @@ export function encodeX64(program: NativeProgram) {
               code.push(0x48, 0x8b, 0x0a, 0x48, 0x89, 0x02)
               runtime.call('release')
             } else code.push(0x89, 0x02)
+            break
+          case 'setProgress':
+            highSlot = Math.max(highSlot, fn.localCount + 1)
+            emitValue(stmt.value, fn.localCount)
+            stackOperand(fn.localCount, 0x89)
+            selectControl(stmt.control)
+            callImport('USER32.dll', 'GetDlgItem')
+            code.push(0x48, 0x89, 0xc1, 0xba)
+            int32(0x402) // PBM_SETPOS
+            moveRegister(2, fn.localCount, false)
+            code.push(0x45, 0x31, 0xc9)
+            callImport('USER32.dll', 'SendMessageW')
             break
           case 'setText': {
             if (stmt.text.kind === 'managed') {

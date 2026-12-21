@@ -33,7 +33,7 @@ struct Node {
         if(kind==0 && (!std::is_arithmetic_v<T> || std::is_same_v<T,bool>))return check(false,L"需要数值变量");
         const Value& v=i->second;
         if constexpr(std::is_same_v<T,Bytes>) out=std::get<Bytes>(v);
-        else if constexpr(std::is_convertible_v<T,const wchar_t*>) out=std::get<Text>(v).c_str();
+        else if constexpr(std::is_convertible_v<T,const wchar_t*> || std::is_same_v<T,Text>) out=std::get<Text>(v).c_str();
         else if constexpr(std::is_same_v<T,bool>) out=std::get<bool>(v);
         else if constexpr(std::is_arithmetic_v<T>) {
             if(kind!=0) return check(false,L"需要数值变量");

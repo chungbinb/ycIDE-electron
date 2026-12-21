@@ -1,4 +1,6 @@
-import { randomUUID } from 'node:crypto'
+import { adapters } from './bridge'
+import iconv from '../../../../resources/native/iconv.json'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseEppFile } from '../project'
@@ -11,6 +13,8 @@ import { matchEditorFiles } from '../sourceSnapshot'
 import { getDiagnostic } from './diagnostic'
 import { LEGACY_WINDOW_UI_PROVIDER } from '../../../shared/plugin/windowUiProviders'
 
+// 独立 ycc0 单文件内嵌适配库，IDE 从随包资源读取同一份文件。
+declare const __YCC_LIBS__: Record<string, string>
 export interface NativeBuildOptions extends CompileOptions {
   projectFile?: string
   checkOnly?: boolean
@@ -73,13 +77,55 @@ export function buildNativeProject(
     if (isWindow && forms.length !== 1) throw new Error('自研原生窗口后端需要恰好一个 .efw 窗口文件')
     const window = isWindow ? readNativeWindow(forms[0], readProjectFile(forms[0])) : undefined
     // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
-    const image = writePeImage(encodeX64(lowerSources(sources, !isWindow, window)))
+    const program = encodeX64(lowerSources(sources, !isWindow, window))
+    const image = writePeImage(program)
+    const runtimes = new Map<string, Buffer>()
+    const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
+    if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
+    for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters)]) {
+      if (!program.imports.some(entry => entry.dll === dll)) continue
+      if (typeof __YCC_LIBS__ !== 'undefined' && __YCC_LIBS__[dll]) {
+        const data = Buffer.from(__YCC_LIBS__[dll], 'base64')
+        if (createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('内嵌运行库校验失败 ' + dll)
+        runtimes.set(dll, data)
+        continue
+      }
+      for (const root of roots) {
+        try {
+          const data = readFileSync(join(root, dll))
+          if (createHash('sha256').update(data).digest('hex') === sha256) {
+            runtimes.set(dll, data)
+            break
+          }
+        } catch { /* 开发环境和安装包的资源位置不同 */ }
+      }
+      if (!runtimes.has(dll)) throw new Error('缺少经过校验的运行库 ' + dll)
+    }
     if (options.checkOnly) {
       return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
     }
     const directory = join(options.projectDir, 'build', 'native', 'windows-x64')
     mkdirSync(directory, { recursive: true })
     const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + '.exe')
+    for (const [dll, runtime] of runtimes) {
+      const target = join(directory, dll)
+      // 同一目录的另一个程序可能正加载此 DLL。内容一致时不重写。
+      let installed = false
+      try {
+        installed = runtime.equals(readFileSync(target))
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err
+      }
+      if (!installed) {
+        const staging = join(directory, '.' + randomUUID() + '.tmp')
+        try {
+          writeFileSync(staging, runtime, { flag: 'wx' })
+          renameSync(staging, target)
+        } finally {
+          rmSync(staging, { force: true })
+        }
+      }
+    }
     const temporaryFile = join(directory, `.${randomUUID()}.tmp`)
     try {
       writeFileSync(temporaryFile, image, { flag: 'wx' })

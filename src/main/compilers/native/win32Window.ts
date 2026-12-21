@@ -22,7 +22,7 @@ const OVERLAPPED_WINDOW = 0x00cf0000
 const CW_USEDEFAULT = 0x80000000
 const WINDOW_CLASS_NAME = 'ycIDE.NativeWindow'
 
-export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<string>, entry: string, asm: WindowEmitter, releaseStatics: () => void): void {
+export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<string>, entry: string, asm: WindowEmitter, releaseStatics: () => void, initStatics: () => void): void {
   const { emit, int32, relative, mark, callImport, loadWide, prologue, frame } = asm
   const wndProc = Symbol()
   const failure = Symbol()
@@ -68,6 +68,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   }
 
   const start = prologue()
+  initStatics()
   // CreateFontW uses stack arguments through offset 104. Do this before
   // storing the instance and window handles in those same slots.
   const fonts = new Map<string, number>()
@@ -95,6 +96,15 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'GetModuleHandleW')
   stackAt(INSTANCE, 0x48, 0x89)
+  if (window.controls.some(c => c.className === 'msctls_progress32')) callImport('COMCTL32.dll', 'InitCommonControls')
+  const registered = new Set<string>()
+  for (const { adapter, className } of window.controls) {
+    if (!adapter || !className || registered.has(adapter.dll)) continue
+    registered.add(adapter.dll)
+    stackAt(INSTANCE, 0x48, 0x8b)
+    emit(0x48, 0x89, 0xc1)
+    callImport(adapter.dll, 'yc_register')
+  }
   for (let offset = 0; offset < 80; offset += 8) setStack(WINDOW_CLASS + offset, 0)
   setStack(WINDOW_CLASS, 80)
   relative(wndProc, 0x48, 0x8d, 0x05) // lea rax, [rip + wndProc]
@@ -136,6 +146,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   stackAt(HWND, 0x48, 0x89)
 
   for (const [index, control] of window.controls.entries()) {
+    if (!control.className) continue
     setStack(32, control.x)
     setStack(40, control.y)
     setStack(48, control.width)
@@ -143,10 +154,24 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     stackAt(HWND, 0x48, 0x8b)
     stackAt(64, 0x48, 0x89)
     setStack(72, index + 1)
-    const style = 0x40000000 | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
+    const style = 0x40000000 | (control.adapter?.style ?? 0) | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
       | (control.className === 'EDIT' ? (control.multiline ? 0x00a11044 : 0x00810080) :
         control.className === 'BUTTON' ? 0x00010000 : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
     createWindow(control.className, control.text, style)
+    if (control.initialProps) {
+      stackAt(CLIENT_RECT, 0x48, 0x89)
+      for (const [key, value] of control.initialProps) {
+        stackAt(CLIENT_RECT, 0x48, 0x8b)
+        emit(0x48, 0x89, 0xc1)
+        movEdx(0x8001)
+        emit(0x41, 0xb8)
+        int32(key)
+        emit(0x41, 0xb9)
+        int32(value)
+        user32('SendMessageW')
+      }
+      stackAt(CLIENT_RECT, 0x48, 0x8b)
+    }
     emit(0x48, 0x89, 0xc1) // rcx = child HWND
     movEdx(0x30) // WM_SETFONT
     stackAt(fontSlots[index], 0x4c, 0x8b) // r8 = HFONT
@@ -195,6 +220,26 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   const leave = Symbol()
   emit(0x83, 0xfa, 2) // WM_DESTROY
   relative(destroy, 0x0f, 0x84)
+  for (const [index, control] of window.controls.entries()) {
+    const event = '_' + control.name + '_图形鼠标左键被单击'
+    if (control.className !== 'YcFigureWindow' || !functions.has(event)) continue
+    const next = Symbol()
+    emit(0x83, 0xfa, 0x4e) // WM_NOTIFY
+    relative(next, 0x0f, 0x85)
+    emit(0x41, 0x81, 0xf8)
+    int32(index + 1)
+    relative(next, 0x0f, 0x85)
+    emit(0x4d, 0x85, 0xc9)
+    relative(next, 0x0f, 0x84)
+    emit(0x41, 0x81, 0x79, 16) // NMHDR.code
+    int32(0x5703)
+    relative(next, 0x0f, 0x85)
+    emit(0x41, 0x8b, 0x51, 24) // EDX = NMITEMACTIVATE.iItem
+    relative(event, 0xe8)
+    emit(0x31, 0xc0)
+    relative(leave, 0xe9)
+    mark(next)
+  }
   emit(0x81, 0xfa)
   int32(0x0111) // WM_COMMAND
   relative(fallback, 0x0f, 0x85)
@@ -202,7 +247,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   relative(fallback, 0x0f, 0x84)
   for (const [index, control] of window.controls.entries()) {
     const event = `_${control.name}_被单击`
-    if (control.className !== 'BUTTON' || !functions.has(event)) continue
+    if (!['BUTTON', 'ycButton'].includes(control.className) || !functions.has(event)) continue
     const next = Symbol()
     emit(0x41, 0x81, 0xf8) // BN_CLICKED = 0 (high word); child ID in low word.
     int32(index + 1)

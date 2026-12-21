@@ -1,9 +1,11 @@
+import { adapters } from './bridge'
 import { parseFontSpec } from '../../../shared/fontSpec'
 import { basename } from 'node:path'
 import type { NativeWindow } from './ir'
 import { NativeDiagnosticError } from './diagnostic'
 
 const controlClasses = new Map<string, NativeWindow['controls'][number]['className']>([
+  ['进度条', 'msctls_progress32'],
   ['按钮', 'BUTTON'], ['Button', 'BUTTON'],
   ['标签', 'STATIC'], ['Static', 'STATIC'],
   ['编辑框', 'EDIT'], ['Edit', 'EDIT'],
@@ -44,8 +46,11 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     const settings = record(control.properties)
     const name = text(control.name)
     const type = text(control.type)
-    const className = controlClasses.get(type)
-    if (!className || (control.libraryId && control.libraryId !== 'krnln' && control.libraryId !== 'ycide.krnln')) {
+    const id = text(control.libraryId).replace(/^ycide\./, '')
+    const lib = adapters[id]
+    const unit = lib?.units?.find(u => u.name === type)
+    const className = unit ? unit.className : controlClasses.get(type)
+    if (className === undefined || (id && id !== 'krnln' && !unit)) {
       return fail(`暂不支持控件「${name || type}」（${type || '未知类型'}）`)
     }
     if (!name || controlNames.has(name)) fail(`控件名称缺失或重复「${name}」`)
@@ -53,6 +58,9 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return {
       name,
       className,
+      adapter: unit && { id, type, dll: lib.dll, style: unit.style },
+      librarySettings: (id === 'echartbar' || id === 'figures') ? settings : undefined,
+      initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),
       y: coordinate(control.y ?? control.top, 0, -32768),

@@ -73,8 +73,8 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
     const key = stringKey(value, encoding)
     if (!readOnlyStrings.has(key)) {
       const width = encoding === 'utf16le' ? 2 : 1
-      const managed = encoding === 'managed'
-      const length = Buffer.byteLength(value, managed ? 'utf8' : encoding)
+      const managed = encoding === 'managed' || encoding === 'latin1'
+      const length = Buffer.byteLength(value, encoding === 'managed' ? 'utf8' : encoding)
       const prefix = managed ? 8 : 0
       const offset = reserve(prefix + length + width, managed ? 8 : width) + prefix
       readOnlyStrings.set(key, { offset, value, encoding })
@@ -165,9 +165,9 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
     patchDataReference(offset, readOnlyStrings.get(stringKey(value, encoding))!.offset)
   }
   for (const { value, offset, encoding } of readOnlyStrings.values()) {
-    if (encoding === 'managed') {
+    if (encoding === 'managed' || encoding === 'latin1') {
       u32(data + offset - 8, 0xffffffff) // 只读常量不修改计数
-      u32(data + offset - 4, Buffer.byteLength(value))
+      u32(data + offset - 4, Buffer.byteLength(value, encoding === 'managed' ? 'utf8' : encoding))
     }
     image.write(value, data + offset, encoding === 'managed' ? 'utf8' : encoding)
   }

@@ -1,0 +1,463 @@
+// Build adapters from repository-owned library protocols, never from user programs.
+import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import os from 'node:os'
+process.chdir(fileURLToPath(new URL('../..', import.meta.url)))
+const output='resources/native'
+const config={
+  regex:[], exmlparser:['ole32','oleaut32','crypt32','uuid'], sqlite3:[], sqlitedb:[],
+}
+const link='user32 ole32 oleaut32 gdi32 comdlg32 comctl32 shell32 uuid winmm msimg32 shlwapi advapi32 ws2_32 wininet winhttp crypt32 bcrypt secur32 odbc32 opengl32 glu32 gdiplus oleacc dwmapi urlmon'.replace(/[^\w ]/g,'').split(' ')
+for(const id of 'vclbase jedi eexcel2000 eppt2000 eword2000 commobj deelxregex edirectx egrid iext iext2 iext3 iext5 einterprocess emmedia downlib edb edatastructure phonecortrol esslayer htmlview twain javalib mysql eapi opengl ecalc eoalib evectoraframe exmlrpc sock isapi pop3 btdownload bmpoperate ogrelib cncalendar codestyleedit'.split(' ')) config[id]=link
+config.edirectx=[...link,'dsound','dxguid','xinput9_1_0']
+config.eapi=[...link,'version','winspool','iphlpapi','mpr','netapi32']
+config.sock=[...link,'iphlpapi']
+config.ogrelib=[...link,'d3d9','d3dx9_43','dxguid']
+config.esslayer=[...link,'ncrypt']
+config.twain=[...link,'avicap32','windowscodecs']
+config.phonecortrol=[...link,'tapi32']
+config.codestyleedit=[...link,'imm32']
+for(const id of ['console','edroptarget','espeechengine','ecompress','dp1','shell','eimgconverter','internet','erawsock','enetintercept'])config[id]=link
+config.internet=[...link,'rasapi32']
+config.espeechengine=[...link,'sapi']
+config.eimgconverter=[...link,'windowscodecs']
+for(const i of ['extmenu','portio','ethread','shellex'])config[i]=link
+config.iext6=link
+config.ycui=[...link,'d2d1','dwrite']
+config.wnet=[...link,'mpr']
+config.figures=link
+config.echartbar=[...link,'winspool']
+const controls=new Set(['iext2','iext3','cncalendar','egrid','evectoraframe','codestyleedit','figures','echartbar','iext','iext5','iext6','jedi','vclbase','htmlview','eoalib','ycui'])
+const legacy={
+  wnet:{GetConnectionSpeed:'ycwnet::getConnectionSpeed({0})',GetResPath:'ycwnet::getResPath({0})',GetUNCPath:'ycwnet::getUNCPath({0},&a1,f.has(3)?&a2:nullptr,f.has(4)?&a3:nullptr)',GetLastError:'ycwnet::lastError()'},
+  extmenu:{SetPic:'ycextmenu::setPic({0},{1})',SetBandPic:'ycextmenu::setBandPic({0},&a1,{2|0})',GetChildrenMenu:'std::move(*std::unique_ptr<std::vector<long long>>(ycextmenu::getChildrenMenu({0|0})))'},
+  portio:{PortIn:'portio_PortIn({0})',CheckParallelPort:'std::move(*std::unique_ptr<std::vector<long long>>(static_cast<std::vector<long long>*>(portio_CheckParallelPort())))'},
+  ethread:{
+    SuspendThread:'ethread_SuspendThread({0})',ResumeThread:'ethread_ResumeThread({0})',
+    ThreadPool_Init:'ythr::init(self,{0|0},{1|0})',ThreadPool_AddTask:'ythr::addTask(self,f.raw(1),{1|0})',
+    ThreadPool_Destroy:'ythr::destroy(self,{0|0})',ThreadPool_GetVacant:'ythr::vacant(self)',
+    ThreadPool_GetExecuteCount:'ythr::executeCount(self)',ThreadPool_GetQueueCount:'ythr::queueCount(self)',
+    ThreadPool_size:'ythr::size(self)',ThreadPool_MaxSize:'ythr::maxSize(self)',ThreadPool_IsVacant:'ythr::isVacant(self)',
+    ThreadPool_GetState:'ythr::state(self)',ThreadPool_Suspend:'ythr::suspend(self)',ThreadPool_Resume:'ythr::resume(self)',
+    ThreadPool_GetInfo:'ythr::getInfo(self,&{0})',WaitThreadEx:'ethread_WaitThreadEx({0},{1|-1},{2|false})',
+    CreateThreadEx:'ethread_CreateThreadEx(f.raw(0),{1|0},f.has(2)?&a2:nullptr,{3|0})',
+    CreateThreadMsgLoop:'ethread_CreateThreadMsgLoop(f.raw(0))',QuitThreadMsgLoop:'ethread_QuitThreadMsgLoop({0})',
+    PostThreadMsg:'ethread_PostThreadMsg({0},{1},{2|0},{3|0})',
+    CreateCriticalSection:'ethread_CreateCriticalSection()',DeleteCriticalSection:'ethread_DeleteCriticalSection({0})',EnterCriticalSection:'ethread_EnterCriticalSection({0})',LeaveCriticalSection:'ethread_LeaveCriticalSection({0})',WaitThread:'ethread_WaitThread({0},{1|-1})',CloseThreadHandle:'ethread_CloseThreadHandle({0})',CreateThread:'ethread_CreateThread(f.raw(0),{1|0},f.has(2)?&a2:nullptr)'},
+  shellex:{
+    AddTooltip:'shellex_AddTooltip({0},(const char*)f.raw(1),{2|false},{3})',
+    SetTooltipFont:'setTipFont({0},{1})',
+    DelTooltip:'(shellex_DelTooltip({0}),tipFonts.erase((HWND)(intptr_t){0}))',SetTooltipText:'shellex_SetTooltipText({0},(const char*)f.raw(1))',
+    SetTooltipBColor:'shellex_SetTooltipBColor({0})',SetTooltipTColor:'shellex_SetTooltipTColor({0})',
+    SetTooltipTime:'shellex_SetTooltipTime({0})',SetTooltipIcon:'shellex_SetTooltipIcon({0},(const char*)f.raw(1))',
+    DragFiles:'shellex_DragFiles({0},{1})',
+    GetAddr:'shellex_GetAddr((const char*)f.raw(0))',RegHotKey:'shellex_RegHotKey({0},{1},{2},{3})',UnRegHotKey:'shellex_UnRegHotKey({0},{1})',SetDelayDisplay:'shellex_SetDelayDisplay({0})'},
+  ecompress:{FolderToZip:'self.compress({0},{1})',BinToZip:'self.compressBytes({0},{1},{2})',ZipToFolder:'self.extract({0},{1})',GetZipText:'self.message()',SetUTF8Zip:'yczip::useUtf8({0})'},
+  edroptarget:{RegisterDropTarget:'ycedrop::registerDropTarget({0})',UnRegisterDropTarget:'ycedrop::unregisterDropTarget({0})'},
+  espeechengine:{AddWord:'self.phrases({0})',Speek:'self.speak({0},{1},{2|0})',SpeekToWav:'self.save({0},{1},{2})',StopSpeek:'self.stop()',PauseSpeek:'self.pause()',ResumeSpeek:'self.resume()',SetVolume:'self.volume({0})',SetRate:'self.rate({0})',EnumAllVoice:'self.voices()',SetVoice:'self.select({0})',ReleaseSR:'self.stop()',Training:'self.train()',IsValid:'self.available()',ReCreateAndInit:'self.reset()'}
+}
+const inline=new Set(['portio','shellex'])
+const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
+const ids=process.argv.slice(2)
+const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
+const catalog=fs.existsSync(output+'/catalog.json')?json(output+'/catalog.json'):{}
+const scalar={长整数型:'long long',小数型:'float',双精度小数型:'double',日期时间型:'double',整数型:'int',短整数型:'int',字节型:'int',逻辑型:'bool',文本型:'Text',字节集:'Bytes'}
+function generate(id) {
+  const root='lib/'+id+'/', base=root+id
+  const protocolFile=base+(['console','figures','echartbar'].includes(id)?'.window-units.json':'.compile-protocol.json')
+  const protocol=fs.existsSync(protocolFile)?json(protocolFile):{}
+  const data=json(base+'.library.json').dataTypes
+  if(id==='eoalib'||id==='shellex')data.push({name:'字体',nativeType:id==='eoalib'?'ycoa::Font':'ycbridge::TooltipFont',members:['字体大小','字体名称','加粗','倾斜','下划线','删除线'].map((name,i)=>({name,type:i===0?'整数型':i===1?'文本型':'逻辑型'}))})
+  const enums=new Set(data.filter(t=>t.isEnum).map(t=>t.name))
+  const constants=fs.existsSync(base+'.constants.json')?json(base+'.constants.json').constants:[]
+  for(const t of data.filter(t=>t.isEnum))for(const m of t.members||[])constants.push({name:t.name+'.'+m.name,type:'number',value:m.value})
+  const types=Object.fromEntries(data.filter(t=>t.nativeType).map(t=>[t.name,t.nativeType]))
+  const commands=json(base+'.commands.ycmd.json').commands.filter(c=>!c.isHidden&&!c.interfaceOnly)
+  const methods=[], constructors={}, unsupported=[]
+  const units=[]
+  const styles={WS_TABSTOP:65536,WS_BORDER:8388608,WS_CLIPCHILDREN:33554432,WS_CLIPSIBLINGS:67108864,CBS_DROPDOWN:2,WS_VSCROLL:2097152}
+  if(fs.existsSync(base+'.window-units.json')){
+    for(const t of json(base+'.window-units.json').windowUnits){
+      if(!controls.has(id) && (t.className || !types[t.name]))continue
+      const style=(t.style||'').split('|').reduce((v,part)=>v|(styles[part.trim()]||Number(part)),0)
+      units.push({name:t.name,className:t.className||'',style})
+    }
+  }
+  let code='#include "../scripts/native/bridge.hpp"\n#include "../'+root+'include/yc_'+id+'.hpp"\n'
+  if(cLibraries.has(id)||inline.has(id))code='#include "../scripts/native/bridge.hpp"\n#include "../'+root+'impl/windows.cpp"\n'
+  if(['ecalc','bmpoperate','opengl','iext2','mysql','edirectx','espeechengine','ogrelib','downlib'].includes(id))code+='#include "../scripts/native/numeric-array.hpp"\n'
+  if(id==='shellex')code+='#include "../scripts/native/tooltip.hpp"\n'
+  if(id==='internet')code+='#include "../scripts/native/ftp-list.hpp"\n'
+  if(id==='ycui')code='#include "../scripts/native/bridge.hpp"\n'
+  if(controls.has(id))code+='extern "C" void '+id+'_register_window_units(HINSTANCE);extern "C" __declspec(dllexport) void yc_register(HINSTANCE h){'+id+'_register_window_units(h);}\n'
+  code+='#define YC_TEXT(x) (x)\n#define yc_ary_from_text(x) (x)\n#define yc_table_from_text(x) (x)\n#define yc_ary_from_bin(x) (x)\n'
+  if(id==='eapi')code+='namespace yceapi {inline std::wstring* out(std::wstring& t){return &t;}}\n'
+  if(id==='cncalendar')code+='namespace yclunar {inline Text* text(Text& t){return &t;}}\n'
+  if(id==='downlib')code+='namespace ycdown {inline std::wstring* textOut(std::wstring& s){return &s;}}\n'
+  code+='using namespace ycbridge;\nextern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) noexcept {\ntry { Frame f{args,hooks};switch(op){\n'
+  let op=0
+  for(const [name,type] of Object.entries(types)){
+    constructors[name]=++op
+    code+='case '+op+': return f.create<'+type+'>();\n'
+  }
+  const fields = {shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
+  const properties=[]
+  if(id==='phonecortrol'){
+    const read=++op,write=++op
+    properties.push({owner:'电话控制',name:'线路号',type:'整数型',read,write})
+    code+='case '+read+':return f.object<ycphone::Phone>(0).line();case '+write+':f.object<ycphone::Phone>(0).choose(int(f.raw(1)));return 0;\n'
+  }
+  for(const t of data.filter(t=>fields[id]?.includes(t.name))){
+    for(const m of t.members||[]){
+      const type=scalar[m.type]
+      if(!type||m.isArray)continue
+      const target='f.object<'+t.nativeType+'>(0).'+m.name
+      const read=++op, write=++op
+      properties.push({owner:t.name,name:m.name,type:m.type,read,write})
+      const numeric=type==='float'||type==='double'||type==='long long'
+      const kind=type==='long long'?'long long':'double'
+      const get=numeric?'f.numeric(static_cast<'+kind+'>('+target+'))':'f.pack('+target+')'
+      const set=numeric?'f.number<'+kind+'>(f.raw(1))':type==='Text'?'wide((void*)f.raw(1))':'int(f.raw(1))'
+      code+='case '+read+':return '+get+';case '+write+':'+target+'='+set+';return 0;\n'
+    }
+  }
+  if(id==='iext6'||id==='ycui'){
+    for(const [name,type,index] of id==='iext6'?[['最大位置','整数型',6],['位置','整数型',7]]:[['圆角半径','整数型',1],['主色模式','逻辑型',2]]){
+      const read=++op, write=++op
+      properties.push({owner:units[0].name,name,type,read,write})
+      const get=id==='iext6'?'ycbar::get((void*)f.raw(0)).get('+index+')':'SendMessageW((HWND)f.raw(0),WM_APP+2,'+index+',0)'
+      const set=id==='iext6'?'ycbar::get((void*)f.raw(0)).set('+index+',int(f.raw(1)))':'SendMessageW((HWND)f.raw(0),WM_APP+1,'+index+',f.raw(1))'
+      code+='case '+read+':return '+get+';case '+write+':'+set+';return 0;\n'
+    }
+  }
+  if(id==='echartbar'||id==='figures')for(const unit of units)types[unit.name]='HWND'
+  if(id==='figures'){
+    for(const {messageIndex:index,name,typeName,access} of protocol.windowUnits[0].properties){
+      if(!index||!access?.set)continue
+      const read=++op,write=++op
+      properties.push({owner:'图形窗口',name,type:typeName==='颜色'?'整数型':typeName,read,write})
+      code+='case '+read+':return ycfig::get((HWND)f.raw(0),'+index+');case '+write+':ycfig::set((HWND)f.raw(0),'+index+',int(f.raw(1)));return 0;\n'
+    }
+    properties.push({owner:'图形窗口',name:'图形个数',type:'整数型',read:++op,write:0})
+    code+='case '+op+':return ycfig::get((HWND)f.raw(0),3);\n'
+    methods.push({owner:'图形窗口',name:'取操作接口',params:[['整数型',0,0,0]],variadic:true,ret:'图形操作接口',op:++op})
+    code+='case '+op+':{ycfig::Indices ids;for(int i=1;i<args[0].reserved;++i)ids.push_back(int(f.raw(i)));return f.box(ycfig::select((HWND)f.raw(0),ids));}\n'
+    methods.push({owner:'图形窗口',name:'$all',params:[],ret:'图形操作接口',op:++op})
+    code+='case '+op+':{auto h=(HWND)f.raw(0);return f.box(ycfig::select(h,ycfig::indices(h,false)));}\n'
+  }
+  if(id==='echartbar'){
+    methods.push({owner:'打印机',name:'$dc',params:[],ret:'长整数型',op:++op})
+    code+='case '+op+':return f.numeric(f.object<ycchart::Printer>(0).handle());\n'
+    methods.push({owner:'打印机',name:'开始打印',params:[],ret:'逻辑型',op:++op})
+    code+='case '+op+':return f.object<ycchart::Printer>(0).begin();\n'
+    methods.push({owner:'打印机',name:'结束打印',params:[],ret:'无返回值',op:++op})
+    code+='case '+op+':f.object<ycchart::Printer>(0).end();return 0;\n'
+  }
+  if(id==='echartbar')for(const {name:owner} of units){
+    for(const {messageIndex:index,name,typeName,access} of protocol.windowUnits.find(u=>u.name===owner).properties){
+      if(!access || !index || !/ycchart::(number|value|text)\(/.test(access.get))continue
+      const type=typeName==='颜色'?'整数型':typeName
+      const read=++op,write=++op,h='(HWND)f.raw(0)',args=h+','+index
+      properties.push({owner,name,type,read,write})
+      const get=index===27?'f.numeric(ycchart::value('+h+'))':type==='文本型'?'f.pack(ycchart::text('+args+'))':'ycchart::number('+args+')'
+      const set=type==='文本型'?'ycchart::setText('+args+',wide((void*)f.raw(1)).c_str())':'ycchart::setNumber('+args+','+(index===27?'f.number<double>(f.raw(1))':'int(f.raw(1))')+')'
+      code+='case '+read+':return '+get+';case '+write+':'+set+';return 0;\n'
+    }
+  }
+  for(const c of commands){
+    const owner=c.ownerTypeName||'', name=c.displayName
+    let call=owner ? protocol.controlMethodBindings?.find(x=>x.unit===owner&&x.member===name)?.call :
+      protocol.commandBindings?.find(x=>x.command===name)?.nativeCall
+    if(id==='figures'&&name==='取操作接口')continue
+    if(id==='figures'){
+      call=call?.replaceAll('ycfig::textOut','ycfig::out')
+      if(call?.includes('.SetFont('))call='(f.has(1)?{h}.SetFont({0},{1|ycfig::skip}):{h}.SetFont(nullptr,{1|ycfig::skip}))'
+    }
+    if(id==='deelxregex'&&name==='创建W')call=call.replace('{2|false}','true')
+    if(id==='ecalc'){
+      // The optional second parameter of 实矩阵逆 is reserved by the source protocol.
+      call=call?.replace(/krnln_UBound\(\(void\*\)&\{(\d+)\},2\)/g,(_,j)=>{
+        const k=Number(j)+1+(c.returnType.endsWith('数组')?2:0)
+        return '(args['+k+'].tag<0?-args['+k+'].tag:squareWidth({'+j+'}))'
+      })
+    }
+    const symbol=c.commandId.split('.')[1]
+    if(legacy[id])call=legacy[id][symbol]
+    const event=id==='ecompress'?({FolderToZip:'压缩进度',BinToZip:'压缩进度',ZipToFolder:'解压缩进度'})[symbol]:
+      id==='espeechengine'?({SetUpSR:'识别到语音',Speek:'反馈事件'})[symbol]:undefined
+    if(symbol==='SetUpSR'&&event)call='self.start({0},{1})'
+    if(event)call=call.slice(0,-1)+',notify)'
+    if(id==='internet'&&symbol==='ListFtpDir'){
+      const params=c.params.map(p=>[p.type,Number(!!p.optional),Number(!!p.isVariable),Number(!!p.isArray)])
+      methods.push({owner,name,params,op:++op,ret:c.returnType,array:false,table:false})
+      code+='case '+op+':return directoryEntries(f);\n'
+      continue
+    }
+    if(id==='egrid'&&symbol==='PrintTo'){
+      c.params[0].type='长整数型'
+      call='([&](){auto dc=(HDC)(intptr_t){0};if(dc)ycgrid::get({widget}).draw(dc,GetDeviceCaps(dc,HORZRES),GetDeviceCaps(dc,VERTRES),true);})()'
+    }
+    if(id==='extmenu'){
+      if(c.params[0])c.params[0].type='长整数型'
+      if(symbol==='GetChildrenMenu')c.returnType='整数型数组'
+      if(symbol==='SetBandPic')c.returnType='整数型'
+    }
+    if(id==='shellex'&&symbol==='CallPtr')continue // frontend resolves named subroutines directly
+    if(id==='shellex'&&symbol==='GetAddr')c.params[0].type='文本型'
+    if(id==='shellex'&&['AddTooltip','SetTooltipText','SetTooltipIcon'].includes(symbol))c.params[1].type='文本型'
+    if(id==='ethread'&&['CreateThread','CreateThreadEx','ThreadPool_AddTask'].includes(symbol)){
+      c.params[0].type='子程序指针'
+      c.params[symbol==='CreateThreadEx'?3:1].type='整数型'
+    }
+    const format=id==='eapi'&&call?.includes('format({args})')
+    const replace=id==='isapi'&&symbol==='TemplateReplace'
+    const java=id==='javalib'&&call?.includes('ycjava::Args()')
+    const cookie=id==='isapi'&&symbol==='SetCookie'
+    if(cookie)call='([&](){if((args[0].reserved-7)%2)return false;Text s;for(int i=7;i<args[0].reserved;i+=2){if(i>7)s+=wchar_t(f.has(6)?a5:38);s+=self.encode(wide((void*)f.raw(i)).c_str(),43)+L"="+self.encode(wide((void*)f.raw(i+1)).c_str(),43);}return self.setCookie(a0,s,a1,a2,a3,a4);}())'
+    if(format)call='yceapi::formatList({0},items)'
+    if(replace)call='([&](){if((args[0].reserved-2)%2||self.before.empty()||self.after.empty())return false;for(int i=2;i<args[0].reserved;i+=2){auto k=self.before+wide((void*)f.raw(i))+self.after;auto at=a0.find(k);if(at!=a0.npos)a0.replace(at,k.size(),wide((void*)f.raw(i+1)));}return true;})()'
+    if(java)call=call.replace(/\{\d+\|ycjava::Args\(\)\}/,'items')
+    if(cLibraries.has(id) && !['ListFtpDir','RasDial','RSACheck','RSAEncrypt'].includes(symbol)){
+      const args=c.params.map((p,j)=>{
+        if(p.type==='文本型')return '(const char*)f.raw('+j+')'
+        if(p.type==='字节集')return '&a'+j
+        const value=Number(p.defaultValue)
+        return '{'+j+(p.optional?'|'+(Number.isFinite(value)?value:0):'')+'}'
+      })
+      call=id+'_'+symbol+'('+args.join(',')+')'
+      if(c.returnType==='文本型')call='fromUtf8('+call+')'
+      if(c.returnType==='字节集')call='takeBytes('+call+')'
+    }
+    if(id==='eoalib'&&c.returnType==='字体')call='ycoa::fontById('+call+')'
+    if(id==='eoalib')c.params.forEach((p,i)=>{if(p.type==='字体')call=call.replace('{'+i+'}','ycoa::fontId({'+i+'})')})
+    if(enums.has(c.returnType))c.returnType='整数型'
+    if(id==='egrid'&&name==='取数据')c.returnType='文本型'
+    if(id==='btdownload')call=call?.replace('ycbt::callback({6|nullptr})','{}')
+    const array=c.returnType.endsWith('数组'), ret=c.returnType.replace(/数组$/,'')
+    const table=call?.includes('yc_table_from_text')||false
+    let prepare='', finish='', valid=!!call&&(!owner||!!types[owner])&&(scalar[ret]||types[ret]||ret==='无返回值')
+    if(!valid){unsupported.push(name);continue}
+    call=call.replaceAll('{phoneEvents}','{}').replaceAll(/\{pictureEvent:[^}]*\}/g,'{}').replaceAll('YC_DATE(','double(')
+    if(id==='ogrelib'&&call.includes('yc3::loadMesh'))call='yc3::loadMesh({0},{1},{2},f.has(3)?&a3:nullptr,f.has(4)?&a4:nullptr,f.has(5)?&a5:nullptr,{6})'
+    if(id==='ogrelib'&&call.includes('yc3::constants')&&c.params[1]?.isArray)c.params[1].isVariable=false
+    if(id==='downlib'&&call.includes('.list(')){
+      // Keep UTF-16 names separate from the legacy vector of integer slots.
+      call='self.list({0|L""},&a1,&a2,&a3,&a4,[](const ycdown::Names& names){ycdown::Array out;for(auto& n:names)out.push_back((long long)new Text(n));return out;})'
+    }
+    if(id==='exmlrpc'||id==='edb')call=call.replaceAll('}.s','}').replaceAll('}.v','}')
+    if(id==='egrid')call=call.replace('<YC_TEXT>','<Text>')
+    if(id==='egrid'&&name==='置打印表头')call='('+call+',true)'
+    if(id==='pop3'||id==='downlib')call=call.replace(/,\s*yc_ary_from_text\)/,', [](const auto& a){return a;})')
+    if(id==='iext2')call=call.replace('ycmedia::source({0|nullptr})','(f.has(1)?ycmedia::source({0}):nullptr)')
+    if(call.includes('{args}')){unsupported.push(name);continue}
+    const h=(array?2:0)
+    if(owner)call=call.replaceAll('{h}','self').replaceAll('{receiver}','self').replaceAll('{widget}','self')
+    if(owner){
+      const widget=call.match(/(\w+::\w+)\(self(,\d+)?\)/)
+      const get=controls.has(id)&&widget?'args['+h+'].tag==8?'+widget[1]+'((void*)f.raw('+h+')'+(widget[2]||'')+'):':''
+      if(types[owner]==='HWND')prepare+='HWND self=(HWND)f.raw('+h+');\n'
+      else prepare+='auto& self='+get+'f.object<'+types[owner]+'>('+h+');\n'
+    }
+    if(event){
+      const k=c.params.length+1
+      prepare+='auto form=(HWND)f.raw('+k+');auto handler=f.raw('+(k+1)+');'
+      if(id==='ecompress')prepare+='yczip::Progress notify;if(handler)notify=[=](int n){return reinterpret_cast<int(*)(HWND,int)>(handler)(form,n)!=0;};'
+      else if(symbol==='SetUpSR')prepare+='auto api=*hooks;ycspeech::Recognized notify;if(handler)notify=[=](const wchar_t* text)mutable{Frame input{nullptr,&api};reinterpret_cast<void(*)(HWND,Word)>(handler)(form,input.text(text));};'
+      else prepare+='ycspeech::Feedback notify;if(handler)notify=[=](int n){reinterpret_cast<int(*)(HWND,int,int)>(handler)(form,n,0);};'
+    }
+    if(format)prepare+='std::vector<yceapi::Argument> items;for(int i=1;i<args[0].reserved;i++){auto p=f.raw(i);switch(args[i].tag){case 3:items.emplace_back(wide((void*)p));break;case 6:items.emplace_back(f.number<long long>(p));break;case 7:items.emplace_back(f.number<double>(p));break;default:items.emplace_back(int(p));}}\n'
+    if(java)prepare+='ycjava::Args items;for(int i='+c.params.length+';i<args[0].reserved;i++)if(f.has(i))items.push_back(f.jvalue<ycjava::Value>(i));\n'
+    const params=c.params.map((p,j)=>{
+      const k=h+Number(!!owner)+j, n='a'+j, raw='f.raw('+k+')'
+      const t=enums.has(p.type)?'整数型':p.type, T=scalar[t]||types[t]
+      let expr=n
+      if((java||format||replace)&&j===c.params.length-1)return [replace?'文本型':'通用型',Number(!!p.optional),0,0]
+      if((id==='iext5'||id==='iext3')&&t==='通用型'){
+        call=call.replace('{'+j+'}','f.raw('+k+')')
+        return ['窗口句柄',0,0,0]
+      }
+      if(id==='downlib'&&t==='子程序指针'){
+        call=call.replace('{'+j+'|0}','0')
+        return [t,1,0,0]
+      }
+      if(t==='子程序指针'&&id==='opengl'){
+        call=call.replace('{'+j+'}','reinterpret_cast<void(*)()>('+raw+')')
+        return [t,0,0,0]
+      }
+      if(t==='子程序指针'&&id==='pop3'){
+        call='ycpop::setCallback(reinterpret_cast<bool(*)(int,int,int)>(f.raw(0)))'
+        return [t,0,0,0]
+      }
+      if(t==='子程序指针'&&id==='esslayer'){
+        const signature=name==='启动'?'':'int'
+        call=call.replace('{'+j+'}','reinterpret_cast<void(*)('+signature+')>('+raw+')')
+        return [t,0,0,0]
+      }
+      if(t==='子程序指针'&&id==='exmlrpc'){
+        call=call.replace('{'+j+'|nullptr}','{'+j+'}').replace('{'+j+'}','reinterpret_cast<void(*)(int)>('+raw+')')
+        return [t,Number(!!p.optional),0,0]
+      }
+      if(t==='子程序指针'&&id==='ethread')return [t,0,0,0]
+      if(id==='ogrelib'&&symbol==='D3DXLoadMeshFromX'&&j===5){
+        prepare+='yc3::Array a5;\n'
+        finish+='if(v){std::vector<Text> files;for(auto p:a5){std::unique_ptr<wchar_t,decltype(&free)> s((wchar_t*)p,free);files.emplace_back(s?s.get():L"");}f.array(5,files);}\n'
+      }else if(id==='ogrelib'&&symbol==='D3DXSaveMeshToX'&&j===6){
+        prepare+='auto paths=readValues<Text>(f,6);yc3::Array a6;for(auto& s:paths)a6.push_back((long long)s.c_str());\n'
+      }else if(id==='downlib'&&symbol==='FtpGetDirList'&&p.isArray){
+        prepare+='ycdown::Array '+n+';\n'
+        if(j===1)finish+='if(v>=0){std::vector<Text> names;for(auto x:a1){std::unique_ptr<Text> p((Text*)x);names.push_back(std::move(*p));}f.array(2,names);}\n'
+        else finish+='if(v>=0)'+(j===2?'f.array(':'writeDoubles(f,')+k+','+n+');\n'
+      }else if(p.isArray&&!p.isVariable&&['mysql','espeechengine','edirectx','ogrelib'].includes(id)&&(types[t]||T==='Text')){
+        prepare+='auto '+n+'=readValues<'+T+'>(f,'+k+');\n'
+      }else if(p.isArray&&!p.isVariable&&['ecalc','bmpoperate','opengl','iext2','edirectx','ogrelib'].includes(id)&&['int','double','float'].includes(T)){
+        prepare+='auto '+n+'=readSlots(f,'+k+','+(T!=='int')+');\n'
+        if(id==='ecalc'&&!array)finish+='writeDoubles(f,'+k+','+n+');\n'
+      }else if(p.isArray){
+        if(!p.isVariable||!T) valid=false
+        prepare+='std::vector<'+(T==='int'?'long long':T)+'> '+n+';\n'
+        finish+='f.array('+k+','+n+');\n'
+      }else if(types[t]){
+        expr='f.object<'+T+'>('+k+')'
+        if(!p.optional)prepare+='auto& '+n+'='+expr+';\n',expr=n
+      }else if(t==='通用型'){
+        if(id==='ogrelib'&&symbol==='SetTexture'){
+          call='([&](){if(args[2].tag==1)return yc3::texture(self,a0,int(f.raw(2)));auto b=(Box*)f.raw(2);if(size(b)!=-1)return false;'+
+            ['纹理','基础纹理','立体纹理','立方体纹理'].map(key=>'if(b->destroy==drop<'+types[key]+'>)return yc3::texture(self,a0,f.object<'+types[key]+'>(2));').join('')+'return false;}())'
+        }else if(id==='eapi'&&symbol==='AddFont'){
+          call='(args[0].tag==4?yceapi::installFont(bytes(f.raw(0))):yceapi::installFont(wide((void*)f.raw(0)).c_str()))'
+        }else if(id==='eapi'&&symbol==='RemoveFont'){
+          call='(args[0].tag==3?yceapi::uninstallFont(wide((void*)f.raw(0)).c_str()):yceapi::uninstallFont(int(f.raw(0))))'
+        }else if(id==='eapi'&&symbol==='GetShortCutTarget'){
+          prepare+='int key=0;Text label;\n'
+          call=call.replace('yceapi::out({6|nullptr})','(args[6].tag==3?yceapi::HotKey(&label):yceapi::HotKey(&key))')
+          finish+='if(args[6].tag==3)f.out(6,label);else f.out(6,key);\n'
+        }else if(id==='iext2'&&call.includes('yc_value_to_text')){
+          prepare+='Text '+n+';if(f.has('+k+'))switch(args['+k+'].tag){case 3:'+n+'=wide((void*)'+raw+');break;case 2:'+n+'='+raw+'?L"真":L"假";break;case 6:'+n+'=std::to_wstring(f.number<long long>('+raw+'));break;case 7:'+n+'=std::to_wstring(f.number<double>('+raw+'));break;default:'+n+'=std::to_wstring(int('+raw+'));}\n'
+          call=call.replace(/yc_value_to_text\(\{\d+(?:\|[^}]*)?\}\)/,n+'.c_str()')
+        }else if(id==='eapi'&&call.includes('yceapi::image(')){
+          call=call.replace('yceapi::image({0})','(args[0].tag==4?yceapi::image(bytes(f.raw(0))):yceapi::image(wide((void*)f.raw(0)).c_str()))')
+        }else if(id==='esslayer'){
+          call=call.replace('yctls::binary({'+j+'})','(args['+k+'].tag==4?bytes('+raw+'):yctls::binary(wide((void*)'+raw+').c_str()))')
+        }else if(id==='evectoraframe'||(id==='mysql'&&name!=='到MYSQL文本'&&!p.isVariable)){
+          const key=id==='mysql'?'ycmy::Key':'ycvector::Key'
+          expr='(args['+k+'].tag==3?'+key+'(wide((void*)'+raw+').c_str()):'+key+'(int('+raw+')))'
+        }else if(id==='mysql'&&name==='读字段值'&&p.isVariable){
+          const branches=['int','bool','Text','Bytes',null,'long long','double'].map((type,index)=>type?
+            'case '+(index+1)+':{'+type+' tmp{};bool ok='+call.replace('{'+j+'}','tmp')+';if(ok)f.'+(index>=5?'wideOut':'out')+'('+k+',tmp);return ok;}':'')
+          call='([&](){switch(args['+k+'].tag){'+branches.join('')+'default:return false;}}())'
+        }else if(id==='ecalc'&&name==='导入数字'){
+          call='(args[1].tag==3?self.number(wide((void*)f.raw(1)).c_str()):args[1].tag==7?self.number(f.number<double>(f.raw(1))):args[1].tag==6?self.number(f.number<long long>(f.raw(1))):self.number(int(f.raw(1))))'
+        }else if(id==='figures'&&name==='置填充图片'){
+          call='(args[2].tag==4?self.SetFillPic(f.has(1)?a0:ycfig::skip,bytes(f.raw(2))):self.SetFillPic(f.has(1)?a0:ycfig::skip,f.has(2)?wide((void*)f.raw(2)).c_str():nullptr))'
+        }else if(id==='exmlrpc'){
+          call=call.replace('ycrpc::Destination({'+j+'})','(args['+k+'].tag==3?ycrpc::Destination(wide((void*)'+raw+').c_str()):ycrpc::Destination(int('+raw+')))')
+        }else if(id==='javalib'){
+          if(p.isVariable){
+            const original=call
+            const branches=['int','bool','Text',null,null,'long long','double'].map((type,index)=>type?
+              'case '+(index+1)+':{'+type+' tmp{};bool ok='+original.replace('{'+j+'}','tmp')+';if(ok) f.'+(index>=5?'wideOut':'out')+'('+k+',tmp);return ok;}':'')
+            call='([&](){switch(args['+k+'].tag){'+branches.join('')+'default:return false;}}())'
+          }else expr='f.jvalue<ycjava::Value>('+k+')'
+        }else if(id==='exmlparser'){
+          call='(args['+k+'].tag==4?self.load(bytes('+raw+')):self.load(wide((void*)'+raw+').c_str()))'
+        }else if(id==='sqlite3'||id==='sqlitedb'){
+          if(p.isVariable){
+            const original=call
+            const branches=['int','bool','Text','Bytes'].map((type,index)=>
+              'case '+(index+1)+':{'+type+' tmp{};bool ok='+original.replace('{'+j+'}','tmp')+';if(ok) f.out('+k+',tmp);return ok;}')
+            call='([&](){switch(args['+k+'].tag){'+branches.join('')+'default:return false;}}())'
+          }else expr='f.any<ycsql_'+id+'::Value>('+k+')'
+        }else if(id==='sock'){
+          call=call.replace('ycsock::binary({'+j+'})','(args['+k+'].tag==4?bytes('+raw+'):ycsock::binary(wide((void*)'+raw+').c_str()))')
+        }else if(id==='edatastructure'&&p.isVariable){
+          call='([&](){if(args['+k+'].tag!=1)return false;int tmp=0;bool ok='+call.replace('{'+j+'}','tmp')+';if(ok)f.out('+k+',tmp);return ok;}())'
+        }else if(id==='edatastructure'){
+          call=call.replace('ycds::value({'+j+'})','(args['+k+'].tag==3?ycds::value(wide((void*)'+raw+')):args['+k+'].tag==4?ycds::value(bytes('+raw+')):args['+k+'].tag==2?ycds::value(bool('+raw+')):ycds::value(int('+raw+')))')
+        }else if(id==='egrid'){
+          const rawCall=call
+          call='(args['+k+'].tag==3?'+rawCall.replace('{'+j+'}','wide((void*)'+raw+').c_str()')+':args['+k+'].tag==4?'+rawCall.replace('{'+j+'}','bytes('+raw+')')+':'+rawCall.replace('{'+j+'}','int('+raw+')')+')'
+        }else if(id==='mysql'&&name==='到MYSQL文本'){
+          call='(args['+k+'].tag==3?ycmy::literal(wide((void*)'+raw+').c_str(),{1|12}):args['+k+'].tag==7?ycmy::literal(f.number<double>('+raw+'),{1|12}):ycmy::literal(int('+raw+'),{1|12}))'
+        }else if(id==='edb'){
+          expr='(args['+k+'].tag==3?ycdb::Field(wide((void*)'+raw+').c_str()):ycdb::Field(int('+raw+')))'
+        }else if(id==='commobj'){
+          call=call.replace(new RegExp('ycfast::binary\\(\\{'+j+'(?:\\|[^}]*)?\\}\\)','g'),
+            '(args['+k+'].tag==4?ycfast::binary(bytes('+raw+')):ycfast::binary(wide((void*)'+raw+').c_str()))')
+          expr='wide((void*)'+raw+').c_str()'
+        }else if(id==='deelxregex'){
+          call=call.replace(new RegExp('ycdeelx::Input\\(\\{'+j+'(?:\\|[^}]*)?\\}\\)','g'),
+            '(args['+k+'].tag==4?ycdeelx::Input(bytes('+raw+')):ycdeelx::Input(f.has('+k+')?wide((void*)'+raw+').c_str():nullptr))')
+          expr='wide((void*)'+raw+').c_str()'
+        }else if(id==='eexcel2000'){
+          call=call.replace('yceexcel2000::arg({'+j+'})','f.any<yceexcel2000::Arg>('+k+')')
+          expr='int('+raw+')'
+        }else valid=false
+      }else if(!T&&p.optional&&!call.includes('{'+j)) {
+        return [t,1,0,0]
+      }else if(!T) valid=false
+      else {
+        const big=['long long','double','float'].includes(T)
+        const num=T==='long long'?'long long':'double'
+        const value=p.isVariable?'('+raw+'?*reinterpret_cast<'+(big||T==='Text'||T==='Bytes'?'Word':'int')+'*>('+raw+'):0)':raw
+        const input=big?'f.number<'+num+'>('+value+')':T==='Text'?'wide((void*)'+value+')':T==='Bytes'?'bytes('+value+')':T+'('+value+')'
+        prepare+=T+' '+n+'='+input+';\n'
+        if(p.isVariable&&big)finish+='f.wideOut('+k+',static_cast<'+num+'>('+n+'));\n'
+        else if(p.isVariable)finish+='f.out('+k+','+n+');\n'
+        else if(T==='Text')expr=n+'.c_str()'
+      }
+      if(id==='deelxregex'&&T==='Bytes')call=call.replaceAll('ycdeelx::Input({'+j+'|nullptr})','(f.has('+k+')?ycdeelx::Input('+n+'):ycdeelx::Input())')
+      if(id==='javalib'&&call.includes('{'+j+'|ycjava::Args()}'))valid=false
+      call=call.replace(new RegExp('\\{'+j+'(?:\\|([^}]*))?\\}','g'),(_,fallback)=>{
+        if(fallback===undefined||fallback==='nullptr'&&p.isVariable)return expr
+        return '(f.has('+k+')?'+expr+':'+fallback+')'
+      })
+      return [t,Number(!!p.optional),Number(!!p.isVariable),Number(!!p.isArray)]
+    })
+    if(!valid || /\{\d+[\}|]/.test(call)){unsupported.push(name);continue}
+    methods.push({owner,name,event,aliases:c.aliases,op:++op,params,ret,array,table,variadic:format||java||replace||cookie||undefined})
+    code+='case '+op+':{\n'+prepare+(ret==='无返回值'?'':'auto v=')+call+';\n'+finish
+    if(array&&id==='ecalc')code+='writeDoubles(f,0,v);return 0;'
+    else if(array)code+='f.array(0,v);'+(table?'f.out(1,v.columns);':'')+'return 0;'
+    else if(ret==='无返回值')code+='return 0;'
+    else if(ret==='文本型')code+='return f.text(v);'
+    else if(ret==='字节集')code+='return f.bin(v);'
+    else if(ret==='长整数型')code+='return f.numeric(static_cast<long long>(v));'
+    else if(['小数型','双精度小数型','日期时间型'].includes(ret))code+='return f.numeric(double(v));'
+    else if(types[ret])code+='return f.box(std::move(v));'
+    else code+='return Word(v);'
+    code+='}\n'
+  }
+  code+='default:throw "unknown command";}}catch(...){ExitProcess(1);}}\n'
+  const temp=fs.mkdtempSync('out/bridge-')
+  try{
+    const cpp=join(temp,'library.cpp')
+    fs.writeFileSync(cpp,code.replaceAll('#include "../','#include "../../'))
+    const dll='yc-'+id+'-v1.dll'
+    const extras=['-I'+root+'include']
+    if(id==='codestyleedit'){
+      for (const dir of ['include','src','lexlib'])extras.push('-I'+root+'scintilla/'+dir)
+      for (const dir of ['src','lexlib','lexers','win32']){
+        const folder=root+'scintilla/'+dir
+        for(const file of fs.readdirSync(folder).sort())if(file.endsWith('.cxx'))extras.push(join(folder,file))
+      }
+    }
+    const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86_64-windows-gnu','-shared','-O1','-s',cpp,...(cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
+    if(result.status!==0){
+      fs.writeFileSync(join(os.tmpdir(),id+'-adapter.log'),result.stderr||String(result.error))
+      throw new Error(id+' '+result.stderr.slice(0,500))
+    }
+    const data=fs.readFileSync(join(temp,dll))
+    fs.writeFileSync(join(output,dll),data)
+    catalog[id]={dll,sha256:createHash('sha256').update(data).digest('hex'),constructors,methods,properties,units,unsupported,constants:constants.map(c=>[c.name,c.type,c.value])}
+    console.log(id,(commands.length-unsupported.length)+'/'+commands.length,[...new Set(unsupported)].join(','))
+  }finally{fs.rmSync(temp,{recursive:true,force:true})}
+}
+fs.mkdirSync('out',{recursive:true})
+for(const id of ids.length?ids:Object.keys(config)){
+  if(!Object.hasOwn(config,id))throw Error('unknown library '+id)
+  try{generate(id);fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')}catch(e){console.error(e.message);process.exitCode=1}
+}
+fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')

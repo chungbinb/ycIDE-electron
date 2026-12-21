@@ -6,6 +6,28 @@
 namespace ycoa {
 using Text=std::wstring;
 using Bytes=std::vector<unsigned char>;
+// Legacy document fields contain integer font identifiers, shared by the
+// renderer and the native adapter for the lifetime of the UI thread.
+struct Font {
+    int 字体大小=14;
+    Text 字体名称=L"微软雅黑";
+    bool 加粗=false,倾斜=false,下划线=false,删除线=false;
+};
+inline std::vector<Font>& fontTable(){static thread_local std::vector<Font> fonts;return fonts;}
+inline int fontId(const Font& f){
+    auto& all=fontTable();
+    for(size_t i=0;i<all.size();++i){
+        auto& v=all[i];
+        if(v.字体大小==f.字体大小&&v.字体名称==f.字体名称&&v.加粗==f.加粗&&v.倾斜==f.倾斜&&v.下划线==f.下划线&&v.删除线==f.删除线)return int(i)+1;
+    }
+    if(all.size()>=4096)return 0;
+    all.push_back(f);
+    return int(all.size());
+}
+inline Font fontById(int id){
+    auto& all=fontTable();
+    return id>0&&size_t(id)<=all.size()?all[id-1]:Font{};
+}
 struct Margin {int 左边距=200,上边距=200,右边距=200,下边距=200;};
 struct Value {
     Text text;

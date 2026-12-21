@@ -41,6 +41,24 @@ function invoke(...args: string[]) {
 }
 
 describe('Stage 0 独立命令行', () => {
+  it.skipIf(!canRun).each([
+    ['iconv', '编码往返', '真  3  228  184  173'],
+    ['regex', '提取价格', '铅笔￥2.50，钢笔￥18.90'],
+  ])('单文件编译器独立分发 %s，检查模式不写文件', (lib, name, output) => {
+    for (const file of [name + '.eyc', name + '.epp']) {
+      copyFileSync(resolve('examples', lib, file), join(projectDir, file))
+    }
+    const check = invoke('check', name + '.epp')
+    expect(check.status, check.stderr).toBe(0)
+    const file = 'yc-' + lib + '-v1.dll'
+    const dll = join(projectDir, 'build/native/windows-x64', file)
+    expect(existsSync(dll)).toBe(false)
+    const run = invoke('run', name + '.epp')
+    expect(run.status, run.stderr).toBe(0)
+    expect(run.stdout).toContain(output)
+    expect(hash(dll)).toBe(hash(resolve('resources/native', file)))
+  })
+
   it('相同输入重复打包的引导工具和构建记录完全一致', () => {
     const before = hash(resolve('out/ycc0/build.json'))
     const rebuild = spawnSync(process.execPath, ['scripts/build-ycc0.mjs'], { encoding: 'utf8', windowsHide: true })

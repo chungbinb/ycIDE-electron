@@ -294,6 +294,20 @@ export function parseExpr(
   // 空表达式返回字面量 0（string 形式，保持与原始逻辑一致）
   if (!expr) return '0'
 
+  if (ctx.strictScalarExpressions && /^\{\s*(?:\d+\s*(?:,\s*\d+\s*)*)?\}$/.test(expr)) {
+    const items = expr.slice(1, -1).trim()
+    return arrayLit(items ? items.split(',').map(s => numberLiteral(BigInt(s.trim()), false, s.trim())) : [], false, false, true)
+  }
+
+  if (ctx.strictScalarExpressions && expr.startsWith('{') && expr.endsWith('}')) {
+    const items = parseSimpleCall('items(' + expr.slice(1, -1) + ')', true)?.args.map(item => parseExpr(item, ctx))
+    if (items?.length && items.every((item): item is Expr => typeof item !== 'string' && item.kind === 'text')) {
+      return arrayLit(items, false, true, false)
+    }
+  }
+
+  if (ctx.strictScalarExpressions && /^&[\p{L}_][\p{L}0-9_]*$/u.test(expr)) return { kind: 'var', name: expr }
+
   // 剥外层括号
   const enclosed = matchEnclosingParens(expr)
   if (enclosed !== null) {
@@ -354,7 +368,7 @@ export function parseExpr(
   const call = parseSimpleCall(expr, ctx.strictScalarExpressions)
   if (call && call.name) {
     // 原生后端需要保留命令名称和参数个数，不能静默忽略无法解析的参数。
-    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*$/u.test(call.name) && expr !== call.name) {
+    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*(?:(?:\s*\[[^\]]+\])?\s*\.\s*[\p{L}_][\p{L}0-9_]*)?$/u.test(call.name) && expr !== call.name) {
       const args: Expr[] = []
       for (const rawArg of call.args) {
         if (!rawArg) {
@@ -419,6 +433,13 @@ export function parseExpr(
     }
   }
 
+  if (ctx.strictScalarExpressions) {
+    const table = /^([\p{L}_][\p{L}0-9_]*)\s*\[([^\[\]]+)\]\s*\[([^\[\]]+)\]$/u.exec(expr)
+    if (table) {
+      const row = parseExpr(table[2], ctx), column = parseExpr(table[3], ctx)
+      if (typeof row !== 'string' && typeof column !== 'string') return arrayIdx(table[1], [row, column])
+    }
+  }
   // 数组下标引用
   const arrayIdxMatch = ctx.strictScalarExpressions
     ? matchArrayElement(expr)

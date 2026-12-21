@@ -1,7 +1,7 @@
-export type NativeType = 'int' | 'bool' | 'text' | 'bytes'
-export const typeName = { int: '整数型', bool: '逻辑型', text: '文本型', bytes: '字节集' }
+export type NativeType = 'int' | 'bool' | 'text' | 'bytes' | 'object' | 'long' | 'real'
+export const typeName = { int: '整数型', bool: '逻辑型', text: '文本型', bytes: '字节集', object: '支持库对象', long: '长整数型', real: '双精度小数型' }
 export function isManaged(type: NativeType | undefined): boolean {
-  return type === 'text' || type === 'bytes'
+  return type === 'long' || type === 'real' || type === 'object' || type === 'text' || type === 'bytes'
 }
 /** 栈和静态区按 4 字节编号。文本、字节集各占两个槽，保存一个 64 位指针。 */
 export function slotCount(type: NativeType): number {
@@ -13,6 +13,7 @@ export function storageSlots(type: NativeType, length?: number): number {
   return length === 0 ? ARRAY_SLOTS : slotCount(type) * (length ?? 1)
 }
 export interface TypedValue {
+  objectName?: string
   type: NativeType
   value: NativeValue
 }
@@ -35,6 +36,9 @@ export interface NativeCall {
 }
 
 export type RuntimeOperation =
+  | 'closeForm' | 'directory' | 'tick' | 'removeFile'
+  | 'wideText' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
+  | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
   | 'length' | 'codePoint' | 'character' | 'mid' | 'right' | 'find'
@@ -42,7 +46,8 @@ export type RuntimeOperation =
 
 export interface RuntimeCall {
   kind: 'runtime'
-  operation: RuntimeOperation
+  operation: RuntimeOperation | 'bridge'
+  bridge?: { dll: string; op: number; tags: number[] }
   args: TypedValue[]
   resultType: NativeType
 }
@@ -53,6 +58,8 @@ export interface NativeSlot {
   type?: NativeType
   /** 未指定为标量，0 为动态数组或借入的数组描述符，正数为内联定长数组。 */
   length?: number
+  objectName?: string
+  objectDll?: string
   indirect?: boolean
 }
 
@@ -67,11 +74,13 @@ export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
 export type NativeValue =
+  | { kind: 'widget'; control: number }
+  | { kind: 'callback'; symbol: string }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
   | { kind: 'arrayPointer' | 'arrayCount'; array: NativeArray }
   | { kind: 'address'; target: NativeSlot | NativeElement }
-  | { kind: 'string'; value: string }
+  | { kind: 'string'; value: string; binary?: boolean }
   | RuntimeCall
   | { kind: 'literal'; value: number }
   | { kind: 'load'; source: NativeSlot }
@@ -92,6 +101,7 @@ export type ControlText =
   | { kind: 'format'; expression: RealExpression }
 
 export type NativeStatement =
+  | { kind: 'setProgress'; control: number; value: NativeValue }
   | { kind: 'setText'; control: number; text: ControlText }
   | { kind: 'store'; target: NativeSlot; value: NativeValue }
   | { kind: 'clear'; slot: number; bytes: number }
@@ -149,7 +159,10 @@ export interface NativeWindow {
   height: number
   controls: Array<{
     name: string
-    className: 'BUTTON' | 'STATIC' | 'EDIT'
+    className: string
+    adapter?: { id: string; type: string; dll: string; style: number }
+    librarySettings?: Record<string, unknown>
+    initialProps?: [number, number][]
     text: string
     x: number
     y: number

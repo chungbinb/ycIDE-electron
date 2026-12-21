@@ -53,6 +53,230 @@ export function createRuntime(asm: RuntimeEmitter) {
   }
 
   const bodies: Record<Helper, (end: symbol) => void> = {
+    // cncnv：前 64 字节留给八参数 Win32 调用。两个临时缓冲区归本例程所有。
+    cnConvert(end) {
+      const mode = 64, wide = 72, temp = 80, count = 88, lost = 96, page = 104, result = 112
+      const fail = Symbol(), finish = Symbol(), map = Symbol(), target = Symbol(), utf8 = Symbol()
+      const when = (n: number, label: symbol) => {
+        emit(0x83, 0x7c, 0x24, mode, n)
+        branch('eq', label)
+      }
+      function selectPage(fallback: number, choices: [number, number][]) {
+        set('rax', fallback)
+        for (const [id, code] of choices) {
+          set('rdx', code)
+          emit(0x83, 0x7c, 0x24, mode, id, 0x0f, 0x44, 0xc2) // cmove eax, edx
+        }
+        save(page, 'rax')
+      }
+      function checkedSize() {
+        emit(0x85, 0xc0)
+        branch('le', fail)
+        save(count, 'rax')
+      }
+      function encode(unicode: boolean, write: boolean) {
+        set('rax', 0)
+        save(48, 'rax')
+        save(lost, 'rax')
+        if (!unicode) emit(0x48, 0x8d, 0x44, 0x24, lost)
+        save(56, 'rax')
+        if (write) load('rax', unicode ? result : temp)
+        else set('rax', 0)
+        save(32, 'rax')
+        if (write) load('rax', count)
+        save(40, 'rax')
+        if (unicode) set('rcx', 65001)
+        else load('rcx', page)
+        set('rdx', unicode ? 0x80 : 0x400) // WC_ERR_INVALID_CHARS / WC_NO_BEST_FIT_CHARS
+        load('r8', wide)
+        set('r9', -1)
+        kernel('WideCharToMultiByte')
+        checkedSize()
+        emit(0x83, 0x7c, 0x24, lost, 0)
+        branch('ne', fail)
+      }
+      function allocateTemp(width: number) {
+        load('rcx', count)
+        set('rdx', width)
+        crt('calloc')
+        emit(0x48, 0x85, 0xc0)
+        branch('eq', fail)
+        save(temp, 'rax')
+      }
+      function replaceWide() {
+        load('rcx', wide)
+        crt('free')
+        load('rax', temp)
+        save(wide, 'rax')
+        set('rax', 0)
+        save(temp, 'rax')
+      }
+      function mapText(write: boolean) {
+        set('rcx', 0x0804)
+        set('rdx', 0x04000000) // LCMAP_TRADITIONAL_CHINESE
+        const ready = Symbol()
+        when(1, ready)
+        when(4, ready)
+        set('rdx', 0x02000000)
+        mark(ready)
+        load('r8', wide)
+        set('r9', -1)
+        load('rax', temp)
+        save(32, 'rax')
+        if (write) load('rax', count)
+        save(40, 'rax')
+        kernel('LCMapStringW')
+        checkedSize()
+      }
+      save(mode, 'rdx')
+      set('rax', 0)
+      save(temp, 'rax')
+      save(wide, 'rax')
+      save(result, 'rax')
+      emit(0x83, 0xfa, 1)
+      branch('lt', fail)
+      emit(0x83, 0xfa, 7)
+      branch('gt', fail)
+      call('wide')
+      save(wide, 'rax')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', fail)
+      when(3, map)
+      when(4, map)
+      selectPage(936, [[2, 950], [5, 950], [7, 932]])
+      encode(false, false)
+      when(1, map)
+      when(5, map)
+      jump(target)
+      mark(map)
+      mapText(false)
+      allocateTemp(2)
+      mapText(true)
+      replaceWide()
+      when(3, utf8)
+      when(4, utf8)
+      mark(target)
+      selectPage(936, [[1, 950], [6, 932]])
+      encode(false, false)
+      allocateTemp(1)
+      encode(false, true)
+      // 目标代码页往返。双字节编码的 UTF-16 单元数不会超过字节数。
+      load('rcx', wide)
+      crt('free')
+      load('rcx', count)
+      set('rdx', 2)
+      crt('calloc')
+      save(wide, 'rax')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', fail)
+      save(32, 'rax')
+      load('rax', count)
+      save(40, 'rax')
+      load('rcx', page)
+      set('rdx', 8)
+      load('r8', temp)
+      set('r9', -1)
+      kernel('MultiByteToWideChar')
+      checkedSize()
+      mark(utf8)
+      encode(true, false)
+      emit(0x8d, 0x48, 0xff) // 托管文本长度不含终止符
+      call('alloc')
+      save(result, 'rax')
+      encode(true, true)
+      jump(finish)
+      mark(fail)
+      load('rcx', result)
+      call('release')
+      loadManaged('')
+      save(result, 'rax')
+      mark(finish)
+      load('rcx', wide)
+      crt('free')
+      load('rcx', temp)
+      crt('free')
+      load('rax', result)
+    },
+    xpStyle(end) {
+      const failed = Symbol()
+      emit(0x83, 0xf9, 3)
+      branch('above', failed)
+      save(a, 'rcx')
+      set('rax', 8)
+      save(b, 'rax')
+      emit(0xc7, 0x44, 0x24, b + 4, 4, 0, 0, 0) // ICC_BAR_CLASSES
+      emit(0x48, 0x8d, 0x4c, 0x24, b)
+      callImport('COMCTL32.dll', 'InitCommonControlsEx')
+      emit(0x85, 0xc0)
+      branch('eq', failed)
+      set('rcx', 0)
+      emit(0x83, 0x7c, 0x24, a, 0, 0x0f, 0x95, 0xc1, 0x01, 0xc9) // STAP_ALLOW_CONTROLS
+      callImport('UXTHEME.dll', 'SetThemeAppProperties')
+      set('rax', 1)
+      jump(end)
+      mark(failed)
+      set('rax', 0)
+    },
+    toLong() {
+      emit(0x48, 0x63, 0xc1)
+      boxNumber()
+    },
+    toReal() {
+      emit(0xf2, 0x0f, 0x2a, 0xc1, 0x66, 0x48, 0x0f, 0x7e, 0xc0)
+      boxNumber()
+    },
+    wideText() {
+      const real = Symbol(), format = Symbol()
+      save(b, 'rdx')
+      numberBits()
+      save(a, 'rax')
+      set('rcx', 48)
+      call('alloc')
+      save(c, 'rax')
+      emit(0x48, 0x89, 0xc1)
+      load('r8', a)
+      load('rdx', b)
+      emit(0x85, 0xd2)
+      branch('ne', real)
+      loadString('%I64d', 'rdx')
+      jump(format)
+      mark(real)
+      loadString('%.15g', 'rdx')
+      emit(0x66, 0x49, 0x0f, 0x6e, 0xd0)
+      mark(format)
+      crt('sprintf')
+      load('rdx', c)
+      emit(0x89, 0x42, 0xfc, 0x48, 0x89, 0xd0)
+    },
+    wideMath() { wideOp(false) },
+    wideCompare() { wideOp(true) },
+    tableIndex(end) {
+      const bad = Symbol()
+      emit(0x85, 0xc9)
+      branch('le', bad)
+      emit(0x85, 0xd2)
+      branch('le', bad)
+      emit(0x44, 0x39, 0xc2)
+      branch('gt', bad)
+      emit(0x8d, 0x41, 0xff, 0x41, 0x0f, 0xaf, 0xc0)
+      relative(bad, 0x0f, 0x80)
+      emit(0x01, 0xd0)
+      relative(end, 0x0f, 0x81)
+      mark(bad)
+      error('二维数组下标越界')
+    },
+    byteAt() {
+      const valid = Symbol()
+      emit(0xff, 0xca, 0x3b, 0x51, 0xfc)
+      branch('below', valid)
+      error('字节集下标越界')
+      mark(valid)
+      emit(0x0f, 0xb6, 0x04, 0x11)
+    },
+    iconvConvert(end) { convertBytes('yc_convert', end) },
+    iconvRun(end) { convertBytes('yc_run', end) },
+    iconvOpen() { callImport('yc-iconv-v1.dll', 'yc_open') },
+    iconvClose() { callImport('yc-iconv-v1.dll', 'yc_close') },
     retain(end) {
       const nonNull = Symbol()
       emit(0x48, 0x89, 0xc8, 0x48, 0x85, 0xc0) // rax = rcx
@@ -62,15 +286,22 @@ export function createRuntime(asm: RuntimeEmitter) {
       mark(nonNull)
       emit(0x83, 0x78, 0xf8, 0xff) // cmp [rax-8], -1
       branch('eq', end)
-      emit(0xff, 0x40, 0xf8)
+      emit(0xf0, 0xff, 0x40, 0xf8)
     },
     release(end) {
       emit(0x48, 0x85, 0xc9)
       branch('eq', end)
       emit(0x83, 0x79, 0xf8, 0xff)
       branch('eq', end)
-      emit(0xff, 0x49, 0xf8) // dec [rcx-8]
+      emit(0xf0, 0xff, 0x49, 0xf8) // dec [rcx-8]
       branch('ne', end)
+      const free = Symbol()
+      emit(0x83, 0x79, 0xfc, 0xff) // 对象的长度标志为 -1，首字段是 DLL 的析构入口
+      branch('ne', free)
+      save(a, 'rcx')
+      emit(0xff, 0x11)
+      load('rcx', a)
+      mark(free)
       emit(0x48, 0x83, 0xe9, 16)
       crt('free')
     },
@@ -568,42 +799,56 @@ export function createRuntime(asm: RuntimeEmitter) {
       load('r8', b)
       callImport('USER32.dll', 'GetWindowTextW')
       save(d, 'rax')
-      // UTF-16 单元最多占 3 字节，先查询实际字节数再分配 UTF-8。
-      // WideCharToMultiByte 的第 7、8 个参数还需要 48、56 两个栈位置。
-      function convert(measure: boolean): void {
-        set('rcx', 65001)
-        set('rdx', 0x80) // WC_ERR_INVALID_CHARS
-        load('r8', c)
-        load('r9', d)
-        set('rax', 0)
-        save(48, 'rax')
-        save(56, 'rax')
-        if (measure) {
-          save(32, 'rax')
-          save(40, 'rax')
-        } else {
-          load('rax', e)
-          save(32, 'rax')
-          emit(0x8b, 0x40, 0xfc)
-          save(40, 'rax')
-        }
-        kernel('WideCharToMultiByte')
-        emit(0x85, 0xc0)
-        branch('eq', failed)
-      }
-      convert(true)
-      emit(0x89, 0xc1)
-      call('alloc')
-      save(e, 'rax')
-      convert(false)
-      load('rcx', c)
-      crt('free')
-      load('rax', e)
-      jump(end)
+      finishWide(end, failed)
       mark(failed)
       error('原生运行时：无法读取控件文本')
       mark(empty)
       loadManaged('')
+    },
+    closeForm() {
+      set('rdx', 16)
+      set('r8', 0)
+      set('r9', 0)
+      callImport('USER32.dll', 'PostMessageW')
+    },
+    tick() { kernel('GetTickCount') },
+    removeFile(end) {
+      call('wide')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', end)
+      save(a, 'rax')
+      load('rcx', a)
+      kernel('DeleteFileW')
+      save(b, 'rax')
+      load('rcx', a)
+      crt('free')
+      load('rax', b)
+    },
+    directory(end) {
+      const failure = Symbol()
+      set('rcx', 32768)
+      set('rdx', 2)
+      crt('calloc')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', failure)
+      save(c, 'rax')
+      set('rcx', 0)
+      load('rdx', c)
+      set('r8', 32768)
+      kernel('GetModuleFileNameW')
+      emit(0x85, 0xc0)
+      branch('eq', failure)
+      load('rcx', c)
+      set('rdx', 92)
+      crt('wcsrchr')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', failure)
+      load('rdx', c)
+      emit(0x48, 0x29, 0xd0, 0x48, 0xd1, 0xe8)
+      save(d, 'rax')
+      finishWide(end, failure)
+      mark(failure)
+      error('原生运行时：无法取得程序目录')
     },
     exists(end) {
       call('wide')
@@ -683,6 +928,113 @@ export function createRuntime(asm: RuntimeEmitter) {
     },
   }
 
+  // 宽数值使用八字节托管载荷，未初始化的空载荷按零读取。
+  function finishWide(end: symbol, failed: symbol) {
+    // UTF-16 单元最多占 3 字节，先查询实际字节数再分配 UTF-8。
+    // WideCharToMultiByte 的第 7、8 个参数还需要 48、56 两个栈位置。
+    function convert(measure: boolean): void {
+      set('rcx', 65001)
+      set('rdx', 0x80) // WC_ERR_INVALID_CHARS
+      load('r8', c)
+      load('r9', d)
+      set('rax', 0)
+      save(48, 'rax')
+      save(56, 'rax')
+      if (measure) {
+        save(32, 'rax')
+        save(40, 'rax')
+      } else {
+        load('rax', e)
+        save(32, 'rax')
+        emit(0x8b, 0x40, 0xfc)
+        save(40, 'rax')
+      }
+      kernel('WideCharToMultiByte')
+      emit(0x85, 0xc0)
+      branch('eq', failed)
+    }
+    convert(true)
+    emit(0x89, 0xc1)
+    call('alloc')
+    save(e, 'rax')
+    convert(false)
+    load('rcx', c)
+    crt('free')
+    load('rax', e)
+    jump(end)
+  }
+  function numberBits() {
+    const empty = Symbol()
+    emit(0x31, 0xc0, 0x83, 0x79, 0xfc, 8)
+    branch('ne', empty)
+    emit(0x48, 0x8b, 0x01)
+    mark(empty)
+  }
+  function boxNumber() {
+    save(a, 'rax')
+    set('rcx', 8)
+    call('alloc')
+    load('rdx', a)
+    emit(0x48, 0x89, 0x10)
+  }
+  function wideOp(compare: boolean) {
+    numberBits()
+    save(b, 'rax')
+    emit(0x48, 0x89, 0xd1)
+    numberBits()
+    emit(0x48, 0x89, 0xc2)
+    load('rax', b)
+    const real = Symbol(), done = Symbol()
+    emit(0x45, 0x85, 0xc9)
+    branch('ne', real)
+    for (const fp of [false, true]) {
+      if (fp) {
+        mark(real)
+        emit(0x66, 0x48, 0x0f, 0x6e, 0xc0, 0x66, 0x48, 0x0f, 0x6e, 0xca)
+      }
+      const codes = fp ? [0x94, 0x95, 0x92, 0x96, 0x97, 0x93] : [0x94, 0x95, 0x9c, 0x9e, 0x9f, 0x9d]
+      for (let i = 0; i < (compare ? 6 : 4); i++) {
+        const next = Symbol()
+        emit(0x41, 0x83, 0xf8, i)
+        branch('ne', next)
+        if (compare) {
+          if (fp) emit(0x66, 0x0f, 0x2e, 0xc1)
+          else emit(0x48, 0x39, 0xd0)
+          emit(0x0f, codes[i], 0xc0)
+          if (fp) {
+            emit(0x0f, i === 1 ? 0x9a : 0x9b, 0xc1, i === 1 ? 0x08 : 0x20, 0xc8)
+          }
+          emit(0x0f, 0xb6, 0xc0)
+        } else if (fp) {
+          emit(0xf2, 0x0f, [0x58, 0x5c, 0x59, 0x5e][i], 0xc1, 0x66, 0x48, 0x0f, 0x7e, 0xc0)
+        } else if (i === 2) emit(0x48, 0x0f, 0xaf, 0xc2)
+        else if (i < 2) emit(0x48, i === 0 ? 0x01 : 0x29, 0xd0)
+        else error('长整数型除法暂未支持')
+        jump(done)
+        mark(next)
+      }
+    }
+    mark(done)
+    if (!compare) boxNumber()
+  }
+
+  function convertBytes(name: string, end: symbol) {
+    const ready = Symbol()
+    callImport('yc-iconv-v1.dll', name)
+    emit(0x48, 0x85, 0xc0)
+    branch('ne', ready)
+    error('编码转换结果过大')
+    mark(ready)
+    save(a, 'rax')
+    emit(0x8b, 0x48, 8) // Result.length
+    call('alloc')
+    load('rdx', a)
+    emit(0x44, 0x8b, 0x42, 8, 0x45, 0x85, 0xc0)
+    branch('eq', end)
+    emit(0x48, 0x8b, 0x12, 0x48, 0x89, 0xc1)
+    crt('memcpy') // 返回目标指针，不跨 CRT 释放对象
+  }
+
   // 取字节集数据使用一基索引。第三个实参是可写变量时，r8 指向待更新的索引。
   function readInteger(width: 1 | 2 | 4, end: symbol): void {
     const ready = Symbol(), done = Symbol(), write = Symbol()
@@ -721,9 +1073,14 @@ export function createRuntime(asm: RuntimeEmitter) {
       const end = Symbol()
       bodies[name](end)
       mark(end)
-      emit(0x48, 0x83, 0xc4, 88, 0xc3)
-      asm.frame(start, 88)
+      const bytes = name === 'cnConvert' ? 120 : 88
+      emit(0x48, 0x83, 0xc4, bytes, 0xc3)
+      asm.frame(start, bytes)
     }
   }
-  return { call, emitUsed }
+  function address(name: 'alloc' | 'release' | 'resizeArray'): void {
+    if (!used.has(name)) used.set(name, Symbol(name))
+    relative(used.get(name)!, 0x48, 0x8d, 0x05)
+  }
+  return { call, emitUsed, address }
 }

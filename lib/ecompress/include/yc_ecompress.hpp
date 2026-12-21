@@ -1,10 +1,11 @@
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
 namespace yczip {
 using Bytes = std::vector<unsigned char>;
-using Progress = bool (*)(int);
+using Progress = std::function<bool(int)>;
 
 void useUtf8(bool enabled);
 

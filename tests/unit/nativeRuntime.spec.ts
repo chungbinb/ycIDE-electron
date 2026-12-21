@@ -405,3 +405,77 @@ i = 2
     expect(existsSync(join(projectDir, 'build'))).toBe(false)
   })
 })
+
+
+describe('原生支持库 cncnv', () => {
+  const example = readFileSync(join(process.cwd(), 'examples/cncnv/简繁与内码.eyc'), 'utf8')
+  it.skipIf(!canRun)('直接运行七种转换并验证错误输入', () => {
+    const source = example + `
+调试输出 (取文本长度 (内码转换 (“🌏”, #GBK到SJIS)))
+调试输出 (取文本长度 (内码转换 (“无效”, 8)))
+调试输出 (取文本长度 (内码转换 (“”, 4)))`
+    writeFileSync(join(projectDir, '程序.eyc'), source)
+    const result = buildNativeProject({ projectDir })
+    expect(result.error).toBeUndefined()
+    const child = spawnSync(result.outputFile, [], { cwd: projectDir, encoding: 'utf8', timeout: 5000, windowsHide: true })
+    expect(child.status, child.stdout).toBe(0)
+    expect(child.stdout.trim().split(/\r?\n/)).toEqual([
+      '* 漢語 ABC 123！🌏', '* 汉语 ABC 123！🌏', '* 漢字', '* 漢字', '* 汉语', '* 日本語', '* 日本語', '* 0', '* 0', '* 0',
+    ])
+  })
+  it('未声明的命令不可用，声明后校验参数类型', () => {
+    expect(build(entry + '调试输出 (内码转换 (“汉”, 4))').success).toBe(false)
+    const result = buildNativeProject({ projectDir }, new Map([['程序.eyc', example.replace('#GBK简体到繁体', '“4”')]]))
+    expect(result.error).toContain('整数型')
+  })
+})
+
+describe('原生库调用与分发', () => {
+  function sample(path: string, extra = '') {
+    const source = readFileSync(join(process.cwd(), 'examples', path), 'utf8')
+    writeFileSync(join(projectDir, '程序.eyc'), source + '\n' + extra)
+    const result = buildNativeProject({ projectDir })
+    expect(result.error).toBeUndefined()
+    const child = spawnSync(result.outputFile, [], { cwd: projectDir, encoding: 'utf8', timeout: 5000, windowsHide: true })
+    expect(child.status, child.stdout).toBe(0)
+    return child.stdout.trim().split(/\r?\n/)
+  }
+  it.skipIf(!canRun)('XP 风格与边界，不携带无关 DLL', () => {
+    expect(sample('xplib/XP风格切换.eyc', '调试输出 (XP风格 (#无风格), XP风格 (4), XP风格 (-1))')).toEqual(['* 真', '* 真  假  假'])
+    expect(existsSync(join(projectDir, 'build/native/windows-x64/yc-iconv-v1.dll'))).toBe(false)
+  })
+  it.skipIf(!canRun)('iconv 示例、空字节、可选输出、保留前次结果', () => {
+    expect(sample('iconv/编码往返.eyc', `
+原文 ＝ {0, 255, 65, 0}
+调试输出 (原文 [1], 原文 [2], 原文 [3], 原文 [4])
+调试输出 (到文本 (编码转换 (结果, “UTF8”, “UTF8”)))
+调试输出 (取字节集长度 (编码转换 (结果, “未知”, “UTF8”, 成功)), 成功)
+调试输出 (到文本 (结果))`)).toEqual(['* 真  3  228  184  173', '* 0  255  65  0', '* 中', '* 0  假', '* 中'])
+  })
+  it.skipIf(!canRun)('内联字节集、可省略结果及跨库嵌套调用', () => {
+    expect(run(`.支持库 iconv
+.支持库 cncnv
+.子程序 _启动子程序
+调试输出 (内码转换 (到文本 (编码转换 ({186,186}, #编码_GBK, #编码_UTF_8, )), #GBK简体到繁体))
+调试输出 (取字节集长度 (编码转换 ({65,0,66}, “UTF8”, “UTF8”)))`)).toBe('* 漢\n* 3\n')
+  })
+  it('拒绝越界字节常量和只读输出实参', () => {
+    expect(build(entry + '.局部变量 数据, 字节集\n数据 ＝ {256}').error).toContain('0 至 255')
+    expect(build('.支持库 iconv\n' + entry + '调试输出 (编码转换 (到字节集 (“文”), “GBK”, “UTF8”, 真))').error).toContain('可写')
+  })
+  it.skipIf(!canRun)('字节集越界不会读取对象头或结束符', () => {
+    for (const index of [0, 3]) {
+      expect(run(entry + '.局部变量 数据, 字节集\n数据 ＝ {1,2}\n调试输出 (数据 [' + index + '])', 1)).toContain('字节集下标越界')
+    }
+  })
+  it.skipIf(!canRun)('转换句柄关闭后不能复用', () => {
+    expect(run(`.支持库 iconv
+.子程序 _启动子程序
+.局部变量 句柄, 整数型
+.局部变量 成功, 逻辑型
+句柄 ＝ 编码转换_打开 (“UTF8”, “GBK”)
+调试输出 (取字节集长度 (编码转换_转换 (句柄, 到字节集 (“中文”), 成功)), 成功)
+调试输出 (编码转换_关闭 (句柄), 编码转换_关闭 (句柄))
+调试输出 (取字节集长度 (编码转换_转换 (句柄, 到字节集 (“中文”), 成功)), 成功)`)).toBe('* 4  真\n* 真  假\n* 0  假\n')
+  })
+})

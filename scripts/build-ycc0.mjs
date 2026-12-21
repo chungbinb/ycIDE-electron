@@ -8,8 +8,19 @@ import { execFileSync } from 'node:child_process'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const directory = resolve(root, 'out/ycc0')
+const catalog = JSON.parse(readFileSync(resolve(root, 'resources/native/catalog.json'), 'utf8'))
+const iconv = JSON.parse(readFileSync(resolve(root, 'resources/native/iconv.json'), 'utf8'))
+const runtimeEntries = [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(catalog)]
+const files = runtimeEntries.map(entry => entry.dll)
+const libraries = Object.fromEntries(runtimeEntries.map(({ dll, sha256 }) => {
+  if (!/^yc-[a-z0-9]+-v1\.dll$/.test(dll)) throw new Error('原生运行库名称无效 ' + dll)
+  const data = readFileSync(resolve(root, 'resources/native', dll))
+  if (createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('原生运行库校验失败 ' + dll)
+  return [dll, data.toString('base64')]
+}))
 const options = {
   absWorkingDir: root,
+  define: { __YCC_LIBS__: JSON.stringify(libraries) },
   entryPoints: ['src/main/compilers/native/cli.ts'],
   platform: 'node', target: 'node22', format: 'cjs', charset: 'utf8',
   bundle: true, write: false, metafile: true,
@@ -21,14 +32,14 @@ for (const output of Object.values(artifact.metafile.outputs)) {
     if (!isBuiltin(dependency.path)) throw new Error('ycc0 存在外部依赖 ' + dependency.path)
   }
 }
-const inputs = Object.keys(artifact.metafile.inputs).sort()
+const inputs = Object.keys(artifact.metafile.inputs).filter(path => path !== '<define:__YCC_LIBS__>').sort()
 if (inputs.some(path => path.includes('node_modules/') || path === 'src/main/compiler.ts')) {
   throw new Error('ycc0 不应打包 IDE 或旧编译器的运行时依赖')
 }
 const bytes = artifact.outputFiles[0].contents
 const sha256 = createHash('sha256').update(bytes).digest('hex')
 const sourceHash = createHash('sha256')
-const buildInputs = ['scripts/build-ycc0.mjs', 'package-lock.json']
+const buildInputs = ['scripts/build-ycc0.mjs', 'package-lock.json', ...files.map(file => 'resources/native/' + file)]
 for (const path of [...inputs, ...buildInputs]) {
   sourceHash.update(path + '\0').update(readFileSync(resolve(root, path))).update('\0')
 }

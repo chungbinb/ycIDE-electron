@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.45",
+  "version": "0.0.5-beta.46",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -70,6 +70,7 @@
       "out/**/*",
       "resources/**/*",
       "!resources/file-icons/**/*",
+      "!resources/native/**/*",
       "!out/**/*.map",
       "node_modules/node-pty/**/*",
       "!node_modules/node-pty/**/*.pdb",
@@ -115,6 +116,13 @@
       ],
       "icon": "resources/icon.ico",
       "extraResources": [
+        {
+          "from": "resources/native",
+          "to": "native",
+          "filter": [
+            "*.dll"
+          ]
+        },
         {
           "from": "resources/file-icons",
           "to": "file-icons"

@@ -38,7 +38,12 @@ void State::draw(HDC dc,int width,int height,int page){
     auto fill=[&](RECT r,int color){auto b=CreateSolidBrush(color);FillRect(dc,&r,b);DeleteObject(b);};
     RECT full{0,0,width,height};fill(full,book.background);picture(dc,book.backgroundFile,full);
     SetBkMode(dc,TRANSPARENT);SelectObject(dc,GetStockObject(HOLLOW_BRUSH));
-    auto font=CreateFontW(-std::clamp(book.fontSize,1,200)*4/3,0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,0,0,L"微软雅黑");
+    auto makeFont=[&](int id){
+        auto f=fontById(id);
+        return CreateFontW(-std::clamp(id?f.字体大小:book.fontSize,1,200)*4/3,0,0,0,f.加粗?700:400,
+            f.倾斜,f.下划线,f.删除线,DEFAULT_CHARSET,0,0,0,0,f.字体名称.c_str());
+    };
+    auto font=makeFont(book.font);
     SelectObject(dc,font);
     auto label=[&](Text t,RECT r,int align,int color,int flags=DT_WORDBREAK){
         SetTextColor(dc,color);DrawTextW(dc,t.c_str(),t.size(),&r,DT_NOPREFIX|flags|(align==1?DT_CENTER:align==2?DT_RIGHT:DT_LEFT));
@@ -48,7 +53,10 @@ void State::draw(HDC dc,int width,int height,int page){
     label(book.header,{0,0,width,body.top},book.headAlign,book.fg);
     label(book.footer,{0,body.bottom,width,height},book.footAlign,book.fg);
     Text mark;for(auto c:book.watermark){mark+=c;if(!book.horizontal)mark+=L"\n";}
+    auto water=book.watermarkFont?makeFont(book.watermarkFont):nullptr;
+    if(water)SelectObject(dc,water);
     label(mark,{0,height/2,width,height},1,book.watermarkColor);
+    if(water){SelectObject(dc,font);DeleteObject(water);}
     for(int layer=1;layer>=0;--layer){
         if(!layer){
             auto start=pageStart(s.text,page);
@@ -106,7 +114,10 @@ void State::draw(HDC dc,int width,int height,int page){
                     for(int a=i;a<=bottom;a++)for(int b=j;b<=right;b++)covered.insert({a,b});
                     fill(box,c.bg);picture(dc,c.image,box);
                     if(c.style>=0)FrameRect(dc,&box,(HBRUSH)GetStockObject(BLACK_BRUSH));
+                    auto cellFont=c.font?makeFont(c.font):nullptr;
+                    if(cellFont)SelectObject(dc,cellFont);
                     label(book.aliases?c.name:c.text,box,c.align,c.fg,DT_SINGLELINE|(c.vertical==1?DT_VCENTER:c.vertical==2?DT_BOTTOM:0));
+                    if(cellFont){SelectObject(dc,font);DeleteObject(cellFont);}
                 }break;
             }
             case 25:{
