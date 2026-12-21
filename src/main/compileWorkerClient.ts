@@ -103,7 +103,7 @@ async function compileInMain(options: CompileOptions, editorFiles?: Record<strin
   const ef = editorFiles ? new Map(Object.entries(editorFiles)) : undefined
   if (options.backend === 'native') {
     const { buildNativeProject } = await import('./compilers/native/build')
-    return buildNativeProject(options, ef, broadcastOutput)
+    return buildNativeProject({ ...options, sdkLibraries: libraryManager.getNativeLibraries() }, ef, broadcastOutput)
   }
   const { compileProject } = await import('./compiler')
   return compileProject(options, ef)
@@ -142,6 +142,6 @@ export async function compileViaWorker(
   const compilerSettings = compilerSettingsReader ? compilerSettingsReader() : null
   return new Promise<CompileResult>((resolve) => {
     pending.set(reqId, resolve)
-    worker.postMessage({ kind: 'compile', reqId, options, editorFiles, compilerSettings, disabledLibraries: libraryManager.getDisabledLibraries() })
+    worker.postMessage({ kind: 'compile', reqId, options, editorFiles, compilerSettings, sdkLibraries: options.backend === 'native' ? libraryManager.getNativeLibraries() : undefined, disabledLibraries: libraryManager.getDisabledLibraries() })
   })
 }

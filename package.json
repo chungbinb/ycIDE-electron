@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.46",
+  "version": "0.0.5-beta.47",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -16,6 +16,7 @@
     "predev": "node scripts/ensure-electron.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "build:native-sdk": "node scripts/build-ycc0.mjs && node scripts/build-native-sdk.mjs",
     "build:ycc0": "node scripts/build-ycc0.mjs",
     "ycc0": "node scripts/build-ycc0.mjs && node out/ycc0/ycc0.cjs",
     "preview": "electron-vite preview",
@@ -116,6 +117,14 @@
       ],
       "icon": "resources/icon.ico",
       "extraResources": [
+        {
+          "from": "sdk/native",
+          "to": "sdk/native",
+          "filter": [
+            "**/*",
+            "!**/build/**"
+          ]
+        },
         {
           "from": "resources/native",
           "to": "native",

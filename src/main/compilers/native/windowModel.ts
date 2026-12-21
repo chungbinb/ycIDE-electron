@@ -58,8 +58,8 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return {
       name,
       className,
-      adapter: unit && { id, type, dll: lib.dll, style: unit.style },
-      librarySettings: (id === 'echartbar' || id === 'figures') ? settings : undefined,
+      adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
+      librarySettings: (id === 'echartbar' || id === 'figures' || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),

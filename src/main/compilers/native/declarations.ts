@@ -87,7 +87,7 @@ function windowEvents(window?: NativeWindow): Set<string> {
   return new Set([
     '_' + window.name + '_创建完毕', '_' + window.name + '_被销毁',
     ...window.controls.filter(c => c.className === 'YcFigureWindow').map(c => '_' + c.name + '_图形鼠标左键被单击'),
-    ...window.controls.filter(c => ['BUTTON', 'ycButton'].includes(c.className)).map(c => '_' + c.name + '_被单击'),
+    ...window.controls.filter(c => c.adapter?.click || ['BUTTON', 'ycButton'].includes(c.className)).map(c => '_' + c.name + '_被单击'),
   ])
 }
 

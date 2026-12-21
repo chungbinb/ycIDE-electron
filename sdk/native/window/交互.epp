@@ -1,0 +1,10 @@
+# YiCode Project File
+Version=1
+ProjectName=交互
+OutputType=WindowsApp
+Platform=windows
+Compiler=ycide.native
+UiProvider=ycide.krnln.win32
+
+File=EFW|_启动窗口.efw|1
+File=EYC|_启动窗口.eyc|0

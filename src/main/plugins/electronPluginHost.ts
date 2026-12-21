@@ -29,6 +29,7 @@ import { PluginService, type PluginHostConnection, type PluginHostSpec, type Plu
 import { PluginInstaller, type InstallConsent } from './pluginInstaller'
 import { buildPluginUiCsp } from './pluginUiCsp'
 import { libraryManager } from '../libraryManager'
+import { isBundledId } from '../nativeSdk'
 
 const RENDERER_COMMAND_TIMEOUT_MS = 10 * 60 * 1000
 
@@ -286,7 +287,7 @@ export function getUserPluginsDir(): string {
 }
 
 function resolvePluginDirs(): string[] {
-  return [libraryManager.getLibFolder(), libraryManager.getInstalledLibrariesRoot(), getUserPluginsDir(), ...resolveDevPluginDirs()]
+  return [libraryManager.getLibFolder(), getUserPluginsDir(), ...resolveDevPluginDirs()]
 }
 
 /**
@@ -322,6 +323,8 @@ export function initPluginHost(platform: PluginHostPlatform, onDidChange: () => 
       dir: join(getBuiltinPluginsDir(), (c.manifest as { id: string }).id),
     })),
     pluginDirs: resolvePluginDirs(),
+    // Third-party library packages are data and DLLs only. Standalone plugins use their own root.
+    acceptDirectory: (root, name) => root !== libraryManager.getLibFolder() || isBundledId(name),
     // 只有随安装包发布的内置支持库目录可信（用户安装的支持库、插件、开发目录都不可信）
     trustedDirs: [libraryManager.getLibFolder()],
     devDirs: resolveDevPluginDirs(),

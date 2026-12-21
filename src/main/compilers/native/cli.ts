@@ -4,9 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, resolve, join } from 'node:path'
 import { buildNativeProject } from './build'
+import { readSdkPackage } from '../../nativeSdk'
 
 const help = [
   'ycc0  Windows x64 原生引导编译器',
+  '  ycc0 check-library 库目录     静态检查第三方支持库',
+  '  check、build 和 run 可重复追加 --library 库目录（ABI v1）',
   '  ycc0 check 工程.epp [--json]   检查源码和目标限制，不写入产物',
   '  ycc0 build 工程.epp [--json]   生成 Windows x64 程序',
   '  ycc0 run 工程.epp              构建并运行，透传程序输出和退出码',
@@ -39,6 +42,19 @@ function main(argv: string[]): number {
     return 0
   }
   if (argv.length === 1 && argv[0] === 'test') return selfTest()
+  if (argv.length === 2 && argv[0] === 'check-library') {
+    const { id, adapter } = readSdkPackage(resolve(argv[1]))
+    console.log(id + ' 通过 ABI v1 检查，命令 ' + adapter.methods.length + ' 条，控件 ' + adapter.units!.length + ' 个')
+    return 0
+  }
+  const sdkLibraries = []
+  while (argv.includes('--library')) {
+    const i = argv.indexOf('--library')
+    const directory = argv[i + 1]
+    if (!directory || directory.startsWith('--')) { console.error(help); return 2 }
+    sdkLibraries.push({ directory: resolve(directory) })
+    argv.splice(i, 2)
+  }
   const json = argv.includes('--json')
   const [command, input] = argv.filter(arg => arg !== '--json')
   if (!['check', 'build', 'run'].includes(command) || !input || !/\.epp$/i.test(input) ||
@@ -49,7 +65,7 @@ function main(argv: string[]): number {
   const path = resolve(input)
   const projectDir = dirname(path)
   const result = buildNativeProject({
-    projectDir, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
+    projectDir, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
   })
   if (json) {
     const sha256 = result.success && result.outputFile

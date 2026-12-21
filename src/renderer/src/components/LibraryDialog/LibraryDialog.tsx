@@ -330,7 +330,7 @@ function LibraryDialog({ open, onClose, targetPlatform = 'windows', detachedWind
                       <span className="lib-state-badge lib-state-update">可更新</span>
                     ) : null}
                     {lib.lastError ? (
-                      <span className="lib-state-badge lib-state-error">失败</span>
+                      <span className="lib-state-badge lib-state-error" title={lib.lastError}>失败</span>
                     ) : null}
                     <span className={`lib-state-badge ${lib.isLoaded ? 'lib-state-loaded' : ''}`}>
                       {lib.isLoaded ? '已加载' : '未加载'}

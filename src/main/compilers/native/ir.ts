@@ -160,7 +160,7 @@ export interface NativeWindow {
   controls: Array<{
     name: string
     className: string
-    adapter?: { id: string; type: string; dll: string; style: number }
+    adapter?: { id: string; type: string; dll: string; style: number; click?: boolean }
     librarySettings?: Record<string, unknown>
     initialProps?: [number, number][]
     text: string

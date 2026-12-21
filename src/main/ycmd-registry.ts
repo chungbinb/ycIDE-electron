@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'fs'
 import { dirname, extname, join, relative, resolve } from 'path'
+import { isBundledId, readSdkPackage } from './nativeSdk'
 import { getRuntimeEnv, hasRuntimeEnv } from './runtimeEnv'
 
 export interface YcmdPlatformImplementation {
@@ -50,6 +51,8 @@ export interface YcmdManifest {
   /** 仅用于浏览和补全，无可链接的运行时。 */
   interfaceOnly?: boolean
   /** 仅导出窗口组件，不提供命令。 */
+  nativeAbi?: number
+  windowUnits?: unknown[]
   windowUnitsOnly?: boolean
   loadByDefault?: boolean
   supportedPlatforms?: YcmdTargetPlatform[]
@@ -226,7 +229,7 @@ function collectYcmdFiles(folderPath: string, skipEuiBuildFiles: boolean): strin
       const childPath = join(current, child)
       let isDir = false
       try {
-        isDir = statSync(childPath).isDirectory()
+        isDir = lstatSync(childPath).isDirectory()
       } catch {
         continue
       }
@@ -275,6 +278,11 @@ function validateManifest(filePath: string, manifest: YcmdManifest): string[] {
     errors.push('缺少 contractVersion')
   }
 
+  if (manifest.nativeAbi === 1 && Array.isArray(manifest.windowUnits) && manifest.windowUnits.length &&
+      Array.isArray(manifest.commands) && !manifest.commands.length) {
+    validateImplementations(filePath, manifest.implementations, errors, '')
+    return errors
+  }
   if (manifest.windowUnitsOnly) {
     if (!Array.isArray(manifest.commands) || manifest.commands.length || manifest.commandId) {
       errors.push('纯窗口组件库的 commands 必须是空数组')
@@ -326,8 +334,11 @@ function parseManifest(filePath: string): YcmdManifestItem {
     return { filePath, manifest: null, valid: false, errors: [`JSON 解析失败: ${message}`] }
   }
 
-  const validateErrors = validateManifest(filePath, manifest)
-  errors.push(...validateErrors)
+  try {
+    errors.push(...validateManifest(filePath, manifest))
+  } catch {
+    return { filePath, manifest: null, valid: false, errors: ['清单结构无效'] }
+  }
 
   return {
     filePath,
@@ -441,8 +452,17 @@ export function scanYcmdRegistry(customRootPath?: string): YcmdRegistryScanResul
   // 缓存未命中：真正读取并解析所有 manifest。
   const libraries: YcmdLibraryItem[] = []
   const errors: string[] = []
+  const distribution = hasRuntimeEnv() && resolve(rootPath) === resolve(getLibRootPath())
+  const installed = hasRuntimeEnv() && resolve(rootPath) === resolve(getRuntimeEnv().userDataPath, 'libraries')
   for (const lib of libFolders) {
-    const manifests = lib.files.map(file => parseManifest(file))
+    let manifests: YcmdManifestItem[]
+    try {
+      if (installed || (distribution && !isBundledId(lib.name))) readSdkPackage(lib.folderPath, lib.name)
+      manifests = lib.files.map(file => parseManifest(file))
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      manifests = lib.files.map(filePath => ({ filePath, valid: false, manifest: null, errors: [message] }))
+    }
     libraries.push({ name: lib.name, folderPath: lib.folderPath, manifests })
     for (const item of manifests) {
       if (!item.valid) {

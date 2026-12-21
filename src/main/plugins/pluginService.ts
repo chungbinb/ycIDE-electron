@@ -121,6 +121,7 @@ export interface PluginSecretStore {
 }
 
 export interface PluginServiceOptions {
+  acceptDirectory?: (root: string, name: string) => boolean
   builtinCandidates: PluginCandidate[]
   /** 用户插件目录，按顺序扫描；目录下每个子目录一个插件 */
   pluginDirs: string[]
@@ -234,6 +235,7 @@ export class PluginService {
         continue
       }
       for (const name of entries.sort()) {
+        if (this.options.acceptDirectory && !this.options.acceptDirectory(dir, name)) continue
         const pluginDir = join(dir, name)
         const manifestPath = join(pluginDir, 'plugin.json')
         try {

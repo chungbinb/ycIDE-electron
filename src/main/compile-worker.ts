@@ -47,6 +47,7 @@ interface CompileRequestMessage {
   compilerSettings?: { zigPath: string; optimizeLevel: 'O0' | 'O1' | 'O2' | 'Os'; vc6Style?: boolean } | null
   /** 插件被停用的支持库：worker 有自己的支持库管理实例，随请求同步 */
   disabledLibraries?: string[]
+  sdkLibraries?: import('./nativeSdk').SdkReference[]
 }
 
 interface ReloadLibrariesMessage {
@@ -70,7 +71,7 @@ function runCompile(message: CompileRequestMessage): void {
     if (message.disabledLibraries) libraryManager.setDisabledLibraries(message.disabledLibraries)
     try {
       const result = message.options.backend === 'native'
-        ? buildNativeProject(message.options, editorFiles, msg => port.postMessage({ kind: 'output', msg }))
+        ? buildNativeProject({ ...message.options, sdkLibraries: message.sdkLibraries }, editorFiles, msg => port.postMessage({ kind: 'output', msg }))
         : await compileProject(message.options, editorFiles)
       port.postMessage({ kind: 'compileResult', reqId: message.reqId, result })
     } catch (err) {

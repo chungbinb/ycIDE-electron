@@ -811,6 +811,15 @@ function lowerFunction(
 
 export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow): NativeProgram {
   const { functions, ordered, globals, staticCount, managedStatics, records, libraries: enabled } = collectDeclarations(sources, window)
+  if (window?.controls.some(control => control.librarySettings && control.adapter && adapters[control.adapter.id]?.external)) {
+    const name = '_' + window.name + '_创建完毕'
+    if (!functions.has(name)) {
+      const init: SourceFunction = { name, symbol: name, module: window.name, version: 2, location: window.name,
+        assemblyVars: new VariableMap(), lines: [], parameters: [], exported: false }
+      functions.set(name, [init])
+      ordered.push(init)
+    }
+  }
   const libraries = bindLibraries(enabled)
   if (requireEntry && !functions.has(ENTRY_NAME)) throw new NativeDiagnosticError({ code: 'entry.missing', message: '工程缺少 ' + ENTRY_NAME })
   const publicNames = ordered.filter(fn => fn.exported).map(fn => fn.name)

@@ -1,4 +1,5 @@
-import { adapters } from './bridge'
+import { adapters, withAdapters, type Library } from './bridge'
+import { readSdkPackage, type SdkReference } from '../../nativeSdk'
 import iconv from '../../../../resources/native/iconv.json'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -18,6 +19,7 @@ declare const __YCC_LIBS__: Record<string, string>
 export interface NativeBuildOptions extends CompileOptions {
   projectFile?: string
   checkOnly?: boolean
+  sdkLibraries?: SdkReference[]
 }
 
 export function buildNativeProject(
@@ -26,6 +28,28 @@ export function buildNativeProject(
   emit?: (message: CompileMessage) => void,
 ): CompileResult & { error?: string } {
   const started = Date.now()
+  const extra: Record<string, Library> = {}
+  const binaries = new Map<string, Buffer>()
+  try {
+    for (const ref of options.sdkLibraries ?? []) {
+      const pkg = readSdkPackage(ref.directory)
+      if (ref.fingerprint && ref.fingerprint !== pkg.fingerprint) throw new Error(pkg.id + ' 清单已改变，请重新加载支持库')
+      if (Object.prototype.hasOwnProperty.call(extra, pkg.id)) throw new Error('重复的第三方支持库 ' + pkg.id)
+      extra[pkg.id] = pkg.adapter
+      binaries.set(pkg.adapter.dll, pkg.bytes)
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return { success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: Date.now() - started,
+      error: message, diagnostics: [getDiagnostic(error, new Map())] }
+  }
+  return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, started))
+}
+
+function buildWithAdapters(
+  options: NativeBuildOptions, editorFiles: Map<string, string> | undefined,
+  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, started: number,
+): CompileResult & { error?: string } {
   const sources = new Map<string, string>()
   try {
     if (options.debug || Object.values(options.breakpoints ?? {}).some(points => points.length)) {
@@ -84,6 +108,11 @@ export function buildNativeProject(
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters)]) {
       if (!program.imports.some(entry => entry.dll === dll)) continue
+      const external = binaries.get(dll)
+      if (external) {
+        runtimes.set(dll, external)
+        continue
+      }
       if (typeof __YCC_LIBS__ !== 'undefined' && __YCC_LIBS__[dll]) {
         const data = Buffer.from(__YCC_LIBS__[dll], 'base64')
         if (createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('内嵌运行库校验失败 ' + dll)

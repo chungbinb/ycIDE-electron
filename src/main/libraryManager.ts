@@ -2,12 +2,13 @@
  * 支持库管理器（ycmd 版）
  * 扫描 lib 目录中的 *.ycmd.json 清单，并补充窗口单元元数据。
  */
+import { isBundledId, readSdkPackage, type SdkReference } from './nativeSdk'
 import { getRuntimeEnv } from './runtimeEnv'
 import { parseEuiControlType, type EuiControlType } from '../shared/plugin/windowControls'
 import { createHash } from 'crypto'
 import AdmZip from 'adm-zip'
 import { dirname, join, resolve, sep } from 'path'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
 import { getYcmdCommands, scanYcmdRegistry, invalidateYcmdRegistryCache, manifestSupportsTargetPlatform, type YcmdResolvedCommand, type YcmdTargetPlatform } from './ycmd-registry'
 import { languageOfImplementation } from './compilers/compilerService'
 import {
@@ -194,6 +195,8 @@ export interface LibraryInfo {
 }
 
 export interface LibraryItem {
+  loadError?: string
+  sdkFingerprint?: string
   name: string
   interfaceOnly?: boolean
   filePath: string
@@ -538,6 +541,9 @@ class LibraryManager {
       for (const zipEntry of entries) {
         if (zipEntry.isDirectory) continue
         const relativePath = assertSafeZipEntry(zipEntry.entryName)
+        if (![libraryId + '.commands.ycmd.json', 'yc-' + libraryId + '-v1.dll'].includes(relativePath) || files.includes(relativePath)) {
+          throw new Error('第三方支持库文件不符合 ABI v1 或重复：' + relativePath)
+        }
         const outputPath = resolve(tempRoot, relativePath)
         if (!outputPath.startsWith(resolve(tempRoot))) throw new Error(`zip 内含越界路径: ${zipEntry.entryName}`)
         const data = zipEntry.getData()
@@ -553,6 +559,8 @@ class LibraryManager {
         throw new Error('支持库包中未找到 *.ycmd.json 清单')
       }
 
+      // Reject incompatible packages before touching a previously working installation.
+      readSdkPackage(tempRoot, libraryId)
       rmSync(installRoot, { recursive: true, force: true })
       mkdirSync(this.getInstalledRootPath(), { recursive: true })
       renameSync(tempRoot, installRoot)
@@ -664,15 +672,15 @@ class LibraryManager {
           contractVersion?: string
         }
 
-        if (manifest.libraryDisplayName && manifest.libraryDisplayName.trim()) {
+        if (typeof manifest.libraryDisplayName === 'string' && manifest.libraryDisplayName.trim()) {
           libName = manifest.libraryDisplayName.trim()
-        } else if (manifest.library && manifest.library.trim() && libName === lib.name) {
+        } else if (typeof manifest.library === 'string' && manifest.library.trim() && libName === lib.name) {
           libName = manifest.library.trim()
         }
 
-        if (manifest.libraryVersion && manifest.libraryVersion.trim()) {
+        if (typeof manifest.libraryVersion === 'string' && manifest.libraryVersion.trim()) {
           version = manifest.libraryVersion.trim()
-        } else if (version === '-' && manifest.contractVersion && manifest.contractVersion.trim()) {
+        } else if (version === '-' && typeof manifest.contractVersion === 'string' && manifest.contractVersion.trim()) {
           version = manifest.contractVersion.trim()
         }
       }
@@ -689,6 +697,7 @@ class LibraryManager {
   }
 
   private getMetadataFileCandidates(name: string, folderPath: string): string[] {
+    if (this.libraries.some(l => l.name === name && l.sdkFingerprint)) return [join(folderPath, name + '.commands.ycmd.json')]
     return [
       join(folderPath, `${name}.library.json`),
       join(folderPath, `${name}.metadata.json`),
@@ -1139,6 +1148,7 @@ class LibraryManager {
     if (this.libraries.length === 0) this.scan()
     const merged: ControlTraits = { traits: {}, traitNames: {}, win32ClassNames: {}, win32Styles: {} }
     for (const lib of this.libraries) {
+      if (lib.loadError || lib.sdkFingerprint) continue
       const file = join(lib.filePath, 'control-traits.json')
       if (!existsSync(file)) continue
       try {
@@ -1184,6 +1194,7 @@ class LibraryManager {
     const merged: Record<string, ControlCodegenFunction> = {}
     const trustedRoot = resolve(this.getLibFolder())
     for (const lib of this.libraries) {
+      if (lib.loadError || lib.sdkFingerprint) continue
       const dir = join(lib.filePath, 'codegen')
       if (!resolve(lib.filePath).startsWith(trustedRoot + sep) || !existsSync(dir)) continue
       for (const name of readdirSync(dir).filter(f => f.endsWith('.cjs')).sort()) {
@@ -1222,6 +1233,37 @@ class LibraryManager {
     return this.getInstalledRootPath()
   }
 
+  private bundled(item: LibraryItem): boolean {
+    return isBundledId(item.name) && item.name === item.name.toLowerCase() &&
+      resolve(item.filePath) === resolve(this.getLibFolder(), item.name) && lstatSync(item.filePath).isDirectory()
+  }
+
+  private validateForLoad(item: LibraryItem): string | undefined {
+    try {
+      if (this.bundled(item)) return
+      const { fingerprint } = readSdkPackage(item.filePath, item.name)
+      if (item.loadError && !item.sdkFingerprint) throw new Error('文件已修复，请刷新支持库清单后再加载')
+      if (item.sdkFingerprint && item.sdkFingerprint !== fingerprint) throw new Error('清单已改变，请刷新后重新加载')
+      item.sdkFingerprint = fingerprint
+      item.loadError = undefined
+    } catch (error) {
+      item.loaded = false
+      item.loadError = error instanceof Error ? error.message : String(error)
+      this.allCommandsCache.clear()
+      this.metadataCache.delete(item.name)
+      return item.loadError
+    }
+  }
+
+  getNativeLibraries(): SdkReference[] {
+    return this.getCachedList().filter(l => l.loaded && l.sdkFingerprint && !l.loadError)
+      .map(l => ({ directory: l.filePath, fingerprint: l.sdkFingerprint }))
+  }
+
+  getLoadErrors(): string[] {
+    return this.libraries.flatMap(l => l.loadError ? [l.loadError] : [])
+  }
+
   scan(customFolder?: string): LibraryItem[] {
     const roots = customFolder ? [customFolder] : [this.getLibFolder(), this.getInstalledRootPath()]
     const previousLoaded = new Map(this.libraries.map(l => [l.name, l.loaded]))
@@ -1237,16 +1279,27 @@ class LibraryManager {
     invalidateYcmdRegistryCache()
 
     for (const root of roots) {
-      if (!existsSync(root)) continue
+      if (!existsSync(root) || !statSync(root).isDirectory()) continue
       const result = scanYcmdRegistry(root)
       const metaMap = this.getLibraryDisplayMeta(root)
       const source: LibraryInstallSource = root === this.getInstalledRootPath() ? 'installed' : 'bundled'
-      for (const lib of result.libraries) {
-        if (source === 'installed' && this.isCore(lib.name)) continue
+      const candidates = [...result.libraries]
+      for (const dir of readdirSync(root, { withFileTypes: true })) {
+        if (!dir.isDirectory() || dir.name.startsWith('.') || ['x64','x86'].includes(dir.name) ||
+            candidates.some(c => c.name === dir.name)) continue
+        if (source === 'installed' || customFolder || readdirSync(join(root, dir.name)).some(f => f.endsWith('.dll'))) {
+          candidates.push({ name: dir.name, folderPath: join(root, dir.name), manifests: [] })
+        }
+      }
+      for (const lib of candidates) {
+        if (libraryMap.has(lib.name) && isBundledId(lib.name)) {
+          console.error('第三方支持库不可覆盖内置库 ' + lib.name)
+          continue
+        }
         if (this.disabledLibraries.has(lib.name)) continue
         const interfaceOnly = lib.manifests.every(item => item.manifest?.interfaceOnly === true)
         const loadByDefault = !interfaceOnly && lib.manifests.some(item => item.manifest?.loadByDefault !== false)
-        libraryMap.set(lib.name, {
+        const item: LibraryItem = {
           name: lib.name,
           interfaceOnly,
           filePath: lib.folderPath,
@@ -1261,7 +1314,9 @@ class LibraryManager {
           version: metaMap.get(lib.name)?.version || '-',
           cmdCount: metaMap.get(lib.name)?.cmdCount ?? lib.manifests.filter(item => item.valid).length,
           dtCount: 0,
-        })
+        }
+        this.validateForLoad(item)
+        libraryMap.set(lib.name, item)
       }
     }
 
@@ -1271,7 +1326,7 @@ class LibraryManager {
     })
     this.libraries = this.libraries.map(lib => ({
       ...lib,
-      dtCount: this.getLibraryMetadata(lib.name)?.dataTypes.length ?? 0,
+      dtCount: lib.loadError ? 0 : this.getLibraryMetadata(lib.name)?.dataTypes.length ?? 0,
     }))
 
     return this.libraries
@@ -1285,6 +1340,8 @@ class LibraryManager {
     if (this.libraries.length === 0) this.scan()
     const item = this.libraries.find(l => l.name === name)
     if (!item) return { success: false, info: null, error: `未找到支持库 ${name}` }
+    const error = this.validateForLoad(item)
+    if (error) return { success: false, info: null, error }
     if (!item.loaded) {
       item.loaded = true
       this.saveLoadedState()
@@ -1319,6 +1376,11 @@ class LibraryManager {
 
     for (const item of this.libraries) {
       const targetLoaded = this.isCore(item.name) ? true : selected.has(item.name)
+      const error = targetLoaded && this.validateForLoad(item)
+      if (error) {
+        failed.push({ name: item.name, error })
+        continue
+      }
       if (item.loaded === targetLoaded) continue
 
       if (!targetLoaded && this.isCore(item.name)) {
@@ -1343,6 +1405,7 @@ class LibraryManager {
     if (this.libraries.length === 0) this.scan()
     let changed = 0
     for (const item of this.libraries) {
+      if (this.validateForLoad(item)) continue
       if (!item.loaded) {
         item.loaded = true
         changed++
@@ -1428,7 +1491,7 @@ class LibraryManager {
       isCore: lib.isCore,
       source: lib.source,
       updateAvailable: !!remoteInfo && !!installInfo?.version && remoteInfo.version !== installInfo.version,
-      lastError: installInfo?.lastError || '',
+      lastError: lib.loadError || installInfo?.lastError || '',
       packageFileName: remoteInfo?.packageFileName,
       packageUrl: remoteInfo?.packageUrl,
       packageSha256: remoteInfo?.packageSha256,
@@ -1514,6 +1577,7 @@ class LibraryManager {
     if (this.libraries.length === 0) this.scan()
     const isCoreLibrary = this.isCore(name) || name === CORE_LIBRARY_NAME
     const item = this.libraries.find(lib => lib.name === name || lib.libName === name)
+    if (item?.loadError) return null
     const libraryId = item?.name || name
     const commands = (item ? getYcmdCommands(dirname(item.filePath)) : [])
       .filter(cmd => cmd.libraryFileName === libraryId)
@@ -1586,7 +1650,7 @@ class LibraryManager {
     const seen = new Set<string>()
 
     for (const lib of this.getLoadedLibrariesForTarget(platform)) {
-      if (lib.interfaceOnly) continue
+      if (lib.interfaceOnly || lib.sdkFingerprint) continue
       const registry = scanYcmdRegistry(dirname(lib.filePath))
       const scanned = registry.libraries.find(item => item.name === lib.name)
       if (!scanned) continue

@@ -15,16 +15,24 @@ export interface Method {
   variadic?: boolean
   ret: string
 }
-interface Library {
+export interface Library {
+  external?: boolean
   dll: string
   sha256: string
   constructors: Record<string, number>
   methods: Method[]
-  units?: { name: string; className: string; style: number }[]
+  units?: { name: string; className: string; style: number; click?: boolean }[]
   properties?: { owner: string; name: string; type: string; read: number; write: number }[]
   constants?: [string, string, string][]
 }
-export const adapters = catalog as unknown as Record<string, Library>
+const builtins = catalog as unknown as Record<string, Library>
+export let adapters = builtins
+// Compilation and code emission are synchronous. Restore even on failed or nested builds.
+export function withAdapters<T>(extra: Record<string, Library>, build: () => T): T {
+  const previous = adapters
+  adapters = { ...builtins, ...extra }
+  try { return build() } finally { adapters = previous }
+}
 export const tag = { int: 1, bool: 2, text: 3, bytes: 4, object: 5, long: 6, real: 7 }
 export function bridgeType(name: string): NativeType {
   if (['字节型', '短整数型', '无返回值'].includes(name)) return 'int'

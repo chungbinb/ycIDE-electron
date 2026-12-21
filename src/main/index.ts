@@ -2416,6 +2416,8 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
   ipcMain.handle('library:loadAll', async () => {
     const result = libraryManager.loadAll()
+    const failures = libraryManager.getLoadErrors()
+    if (failures.length) dialog.showErrorBox('部分支持库未加载', failures.join('\n'))
     broadcastLibrariesChanged()
     return result
   })
@@ -3305,6 +3307,8 @@ if (primaryInstance) void app.whenReady().then(() => {
 
   // 启动时自动扫描并加载上次已加载的支持库
   libraryManager.scanAndAutoLoad()
+  const libraryErrors = libraryManager.getLoadErrors()
+  if (libraryErrors.length) dialog.showErrorBox('支持库加载失败', libraryErrors.join('\n'))
 
   workbenchReady = true
   createWindow()

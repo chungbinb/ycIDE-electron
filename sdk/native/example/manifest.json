@@ -1,0 +1,126 @@
+{
+  "contractVersion": "1.0",
+  "nativeAbi": 1,
+  "target": "windows-x64",
+  "library": "democalc",
+  "libraryDisplayName": "示例计算库",
+  "libraryVersion": "1.0.0",
+  "loadByDefault": false,
+  "implementations": {
+    "windows": {
+      "language": "yc-abi-v1",
+      "entry": "yc-democalc-v1.dll"
+    }
+  },
+  "commands": [
+    {
+      "commandId": "democalc.Add",
+      "commandIndex": 0,
+      "displayName": "示例相加",
+      "category": "示例",
+      "nativeOp": 1,
+      "returnType": "整数型",
+      "params": [
+        {
+          "name": "参数1",
+          "type": "整数型",
+          "isVariable": false
+        },
+        {
+          "name": "参数2",
+          "type": "整数型",
+          "isVariable": false
+        }
+      ]
+    },
+    {
+      "commandId": "democalc.Hello",
+      "commandIndex": 1,
+      "displayName": "示例问候",
+      "category": "示例",
+      "nativeOp": 2,
+      "returnType": "文本型",
+      "params": [
+        {
+          "name": "参数1",
+          "type": "文本型",
+          "isVariable": false
+        }
+      ]
+    },
+    {
+      "commandId": "democalc.Next",
+      "commandIndex": 2,
+      "displayName": "下一项",
+      "category": "示例",
+      "nativeOp": 6,
+      "returnType": "整数型",
+      "ownerTypeName": "示例计数器",
+      "params": []
+    },
+    {
+      "commandId": "democalc.Write",
+      "commandIndex": 3,
+      "displayName": "示例写回",
+      "category": "示例",
+      "nativeOp": 7,
+      "returnType": "逻辑型",
+      "params": [
+        {
+          "name": "参数1",
+          "type": "文本型",
+          "isVariable": true
+        }
+      ]
+    }
+  ],
+  "dataTypes": [
+    {
+      "name": "示例计数器",
+      "constructorOp": 3,
+      "members": [
+        {
+          "name": "当前值",
+          "type": "整数型",
+          "readOp": 4,
+          "writeOp": 5
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "示例起点",
+      "type": "number",
+      "value": 40
+    }
+  ],
+  "windowUnits": [
+    {
+      "name": "示例按钮",
+      "englishName": "DemoButton",
+      "className": "yc_democalc_Button",
+      "style": 65536,
+      "controlAdapters": [
+        "win32"
+      ],
+      "supportedTargets": [
+        "windows"
+      ],
+      "properties": [
+        {
+          "name": "步长",
+          "typeName": "整数型",
+          "readOp": 8,
+          "writeOp": 9
+        }
+      ],
+      "events": [
+        {
+          "name": "被单击",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

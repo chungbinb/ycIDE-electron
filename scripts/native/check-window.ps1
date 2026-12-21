@@ -48,6 +48,15 @@ try {
     if ([YcNative.Probe]::GetDlgItem($h,$i) -ne [IntPtr]::Zero) { $count++ }
   }
   if ($count -lt $Expected) {throw "Found $count controls, expected $Expected. Status $($child.ExitCode)"}
+  if ($Library -eq 'native-sdk') {
+    $button = [YcNative.Probe]::GetDlgItem($h,1)
+    foreach ($expectedText in @('7','14')) {
+      [void][YcNative.Probe]::SendMessageW($button,245,[IntPtr]::Zero,[IntPtr]::Zero)
+      $value=New-Object System.Text.StringBuilder 32
+      [void][YcNative.Probe]::GetWindowTextW($button,$value,32)
+      if ($value.ToString() -ne $expectedText) {throw "Unexpected SDK button text $value"}
+    }
+  }
   if ($Library -eq 'ecompress-2') {
     $status = [YcNative.Probe]::GetDlgItem($h,5)
     $bar = [YcNative.Probe]::GetDlgItem($h,4)

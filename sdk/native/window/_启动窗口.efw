@@ -1,0 +1,26 @@
+{
+  "name": "_启动窗口",
+  "title": "SDK 控件事件",
+  "width": 320,
+  "height": 160,
+  "sourceFile": "_启动窗口.eyc",
+  "controls": [
+    {
+      "id": "demo",
+      "name": "计数按钮",
+      "type": "示例按钮",
+      "typeId": "DemoButton",
+      "libraryId": "democalc",
+      "left": 40,
+      "top": 30,
+      "width": 220,
+      "height": 55,
+      "visible": true,
+      "enabled": true,
+      "text": "点击累加",
+      "properties": {
+        "步长": 7
+      }
+    }
+  ]
+}

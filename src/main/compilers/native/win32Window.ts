@@ -247,7 +247,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   relative(fallback, 0x0f, 0x84)
   for (const [index, control] of window.controls.entries()) {
     const event = `_${control.name}_被单击`
-    if (!['BUTTON', 'ycButton'].includes(control.className) || !functions.has(event)) continue
+    if ((!control.adapter?.click && !['BUTTON', 'ycButton'].includes(control.className)) || !functions.has(event)) continue
     const next = Symbol()
     emit(0x41, 0x81, 0xf8) // BN_CLICKED = 0 (high word); child ID in low word.
     int32(index + 1)
