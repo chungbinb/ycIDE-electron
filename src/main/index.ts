@@ -55,6 +55,7 @@ import { collectAIModels } from '../shared/plugin/aiContributions'
 import { runAIChat, runAIChatStream, runAIChatWithTools, runAIEdit, runAIEditStream } from './ai-assistant'
 import type { EProjectImportRequest, OpenProjectSelectionResult, OpenWorkspaceFolderSelectionResult } from '../shared/eprojectImport'
 import { getEProjectImportTarget, importEProjectFile } from './eproject/importService'
+import { manageModules } from './moduleManager'
 import { initPathGuard, authorizeRoot, validatePath } from './security/pathGuard'
 import { OFFICIAL_STORE_INDEX_KEYS } from './security/signature'
 import { isSafeExternalUrl } from '../shared/urlSafety'
@@ -1195,6 +1196,7 @@ const builtinWindowCompiler = (entry: CompilerEntry): CompilerBackend => ({
       id: entry.id,
       displayName: entry.displayName,
       build: async request => libraryManager.getList().some(l => l.isCore) ? compileViaWorker({
+        modulesEnabled: modulesEnabled(),
         projectDir: request.projectDir,
         debug: request.debug,
         arch: request.arch,
@@ -1222,7 +1224,7 @@ const compilerService = new CompilerService({
     [NATIVE_COMPILER_ID]: entry => ({
       id: entry.id,
       displayName: entry.displayName,
-      build: ({ editorFiles, ...options }) => compileViaWorker({ ...options, backend: 'native' }, editorFiles),
+      build: ({ editorFiles, ...options }) => compileViaWorker({ ...options, modulesEnabled: modulesEnabled(), backend: 'native' }, editorFiles),
       run: async (outputFile, projectDir) => runExecutable(outputFile, projectDir),
       stop: async () => stopExecutable(),
       isRunning: async () => isRunning(),
@@ -1251,6 +1253,10 @@ const compilerService = new CompilerService({
 
 /** 核心支持库文件被篡改或缺失（启动校验失败）：视同停用 */
 let coreLibraryTampered = false
+
+function modulesEnabled(): boolean {
+  return !!getPluginService()?.getState().plugins.some(p => p.id === 'ycide.modules' && p.builtin && p.status === 'enabled')
+}
 
 function coreLibraryDisabledByPlugin(): boolean {
   return getPluginService()?.getState().plugins.some(p => p.id === 'ycide.krnln' && p.status !== 'enabled') ?? false
@@ -1541,6 +1547,19 @@ if (primaryInstance) void app.whenReady().then(() => {
     if (result.response === 0) return 'save'
     if (result.response === 1) return 'discard'
     return 'continue'
+  })
+
+  ipcMain.handle('project:modules', async (_event, dir: string, action: import('../shared/modules').ModuleAction, ref: string) => {
+    if (!modulesEnabled()) return { enabled: false, modules: [] }
+    return manageModules(validatePath(dir), action, ref, modulesEnabled, async () => {
+      const win = BrowserWindow.getFocusedWindow()
+      if (!win) return undefined
+      const result = await dialog.showOpenDialog(win, {
+        title: '选择模块并复制到当前工程', properties: ['openFile'],
+        filters: [{ name: '易语言与 ycIDE 模块', extensions: ['ec', 'e', 'ycm'] }],
+      })
+      return result.canceled ? undefined : result.filePaths[0]
+    })
   })
 
   // 项目管理 IPC

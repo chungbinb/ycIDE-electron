@@ -536,7 +536,7 @@ export function getMissingAssignmentRhsTarget(rawLine: string): string | null {
   return m ? m[1] : null
 }
 
-export function isKnownAssignmentTarget(target: string, knownVars: Set<string>): boolean {
+export function isKnownAssignmentTarget(target: string, knownVars: Pick<Set<string>, 'has'>): boolean {
   const normalized = (target || '').trim().replace(MEMBER_DELIMITER_REGEX, '.')
   if (!normalized) return false
   const base = normalized.split('.')[0]?.trim() || ''

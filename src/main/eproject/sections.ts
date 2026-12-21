@@ -1,10 +1,11 @@
-import iconv from 'iconv-lite'
 
 const MAGIC_FILE_HEADER_1 = 1415007811
 const MAGIC_FILE_HEADER_2 = 1196576837
 const MAGIC_SECTION = 353465113
 const SECTION_INFO_LENGTH = 92
 const END_SECTION_KEY = 0x07007319
+
+const gbk = new TextDecoder('gbk')
 
 export type NativeSectionSnapshot = {
   key: number
@@ -46,7 +47,7 @@ function decodeSectionName(key: number, encodedName: Uint8Array): string {
   }
   const nullIndex = nameBytes.indexOf(0)
   const sliced = nullIndex >= 0 ? nameBytes.slice(0, nullIndex) : nameBytes
-  return iconv.decode(Buffer.from(sliced), 'gbk').trim()
+  return gbk.decode(sliced).trim()
 }
 
 export function parseNativeProjectSnapshot(bytes: Uint8Array): NativeProjectSnapshot {

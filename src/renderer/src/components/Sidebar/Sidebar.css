@@ -230,6 +230,22 @@
   font: inherit;
 }
 
+.sidebar-tabs-context-menu.module-reference-menu {
+  display: grid;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(160px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+}
+
+.module-reference-menu .sidebar-tabs-context-menu-item {
+  width: auto;
+  justify-self: stretch;
+  overflow-wrap: anywhere;
+}
+
 .sidebar-tabs-context-menu-item:hover {
   background: var(--bg-hover, rgba(255, 255, 255, 0.08));
 }

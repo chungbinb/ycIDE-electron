@@ -4,10 +4,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, resolve, join } from 'node:path'
 import { buildNativeProject } from './build'
+import { inspectModule, moduleBytes } from '../../modules'
 import { readSdkPackage } from '../../nativeSdk'
 
 const help = [
   'ycc0  Windows x64 原生引导编译器',
+  '  ycc0 check-module 文件.ec|文件.e|文件.ycm [--json]   检查模块接口',
+  '  ycc0 pack-module 源码.eyc 模块.ycm   导出仅含公开子程序的源码模块',
   '  ycc0 check-library 库目录     静态检查第三方支持库',
   '  check、build 和 run 可重复追加 --library 库目录（ABI v1）',
   '  ycc0 check 工程.epp [--json]   检查源码和目标限制，不写入产物',
@@ -42,6 +45,24 @@ function main(argv: string[]): number {
     return 0
   }
   if (argv.length === 1 && argv[0] === 'test') return selfTest()
+  if (argv[0] === 'check-module' && (argv.length === 2 || (argv.length === 3 && argv[2] === '--json'))) {
+    const { info, bodies } = inspectModule(basename(argv[1]), moduleBytes(resolve(argv[1])))
+    console.log(argv[2] ? JSON.stringify(info) : info.name + ' 公开条目 ' + info.symbols.length + '，可参与原生编译 ' + bodies.size)
+    return 0
+  }
+  if (argv[0] === 'pack-module' && argv.length === 3 && /\.eyc$/i.test(argv[1]) && /\.ycm$/i.test(argv[2])) {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(moduleBytes(resolve(argv[1])))
+    const lines = text.replace(/\r\n?/g, '\n').split('\n')
+    const start = lines.findIndex(line => /^\.子程序\s/.test(line))
+    if (start < 0 || lines.slice(0, start).some(l => l.trim() && !/^(?:\.版本\s+2\s*$|\.程序集\s+[^,]+$|')/.test(l.trim()))) {
+      throw Error('只可导出包含公开子程序的单个程序集')
+    }
+    const output = Buffer.from('.模块版本 1\n' + lines.slice(start).join('\n'))
+    const { info } = inspectModule(basename(argv[2]), output)
+    writeFileSync(resolve(argv[2]), output, { flag: 'wx' })
+    console.log('已导出 ' + info.symbols.length + ' 个公开子程序到 ' + argv[2])
+    return 0
+  }
   if (argv.length === 2 && argv[0] === 'check-library') {
     const { id, adapter } = readSdkPackage(resolve(argv[1]))
     console.log(id + ' 通过 ABI v1 检查，命令 ' + adapter.methods.length + ' 条，控件 ' + adapter.units!.length + ' 个')
@@ -65,7 +86,7 @@ function main(argv: string[]): number {
   const path = resolve(input)
   const projectDir = dirname(path)
   const result = buildNativeProject({
-    projectDir, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
+    projectDir, modulesEnabled: true, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
   })
   if (json) {
     const sha256 = result.success && result.outputFile

@@ -147,6 +147,8 @@ const api = {
   },
   // 项目管理
   project: {
+    modules: (dir: string, action: import('../shared/modules').ModuleAction = 'list', ref = '') =>
+      ipcRenderer.invoke('project:modules', dir, action, ref) as Promise<import('../shared/modules').ModuleState>,
     windowUiProviders: (target: string) => ipcRenderer.invoke('project:windowUiProviders', target) as Promise<WindowUiProviderEntry[]>,
     getDefaultPath: () => ipcRenderer.invoke('project:getDefaultPath') as Promise<string>,
     selectDirectory: () => ipcRenderer.invoke('project:selectDirectory') as Promise<string | null>,

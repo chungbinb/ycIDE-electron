@@ -1,0 +1,10 @@
+{
+  "id": "ycide.modules",
+  "displayName": "模块引用表",
+  "description": "按工程管理易语言模块、源码和 ycIDE 模块，提供公开接口检索、编辑提示及原生编译适配。停用后保留引用。",
+  "publisher": "ycide",
+  "version": "1.0.0",
+  "builtin": true,
+  "engines": { "ycide": ">=0.0.5" },
+  "contributes": {}
+}

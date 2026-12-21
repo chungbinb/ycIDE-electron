@@ -8,6 +8,7 @@ import { parseFontSpec, stringifyFontSpec, formatFontSummary, fontSpecToCss, col
 import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
+import ModuleReferences, { withModuleReferences } from './ModuleReferences'
 import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
@@ -96,6 +97,8 @@ interface LibItem {
 }
 
 export interface TreeNode {
+  onActivate?: () => void
+  referenceMenu?: { label: string; run: () => void; disabled?: boolean }[]
   symbol?: SymbolName
   id: string
   label: string
@@ -172,7 +175,7 @@ function TreeItem({
   const openFileName = node.fileName || ownerFile || (isFileNode ? node.id : node.label)
   // 同一文件的声明共用 openFileId，选中状态只匹配一个节点。
   const activeItemId = activeFileId && focusedItemId?.startsWith(activeFileId + '::') ? focusedItemId : activeFileId
-  const isActiveItem = node.id === activeItemId
+  const isActiveItem = node.referenceMenu ? focusedItemId === node.id : node.id === activeItemId
   const fileKey = resolveNodeFileKey(node)
   const isModifiedFile = isFileNode && !!fileKey && !!modifiedFileKeys?.has(fileKey)
   const isModifiedCategory = node.type === 'folder' && depth > 0 && hasModifiedDescendant(node, modifiedFileKeys)
@@ -229,7 +232,13 @@ function TreeItem({
         ref={(element) => setCssVars(element, {
           '--tree-item-padding-left': `calc(${depth} * var(--tree-indent-step, 16px) + var(--tree-indent-base, 8px))`,
         })}
-        onClick={() => hasChildren && setExpanded(!expanded)}
+        onClick={(event) => {
+          if (node.referenceMenu) {
+            onFocusItem?.(node.id)
+            if (!(event.target as Element).closest('.tree-arrow')) return
+          }
+          if (hasChildren) setExpanded(!expanded)
+        }}
         onContextMenu={(event) => {
           if (isProjectRoot && node.projectDir) {
             event.preventDefault()
@@ -237,9 +246,14 @@ function TreeItem({
             onProjectContextMenu?.(event, node.projectDir, node.label)
             return
           }
+          if (node.referenceMenu) onFocusItem?.(node.id)
           onNodeContextMenu?.(event, node)
         }}
-        onDoubleClick={() => {
+        onDoubleClick={(event) => {
+          if (node.onActivate) {
+            if (!(event.target as Element).closest('.tree-arrow')) node.onActivate()
+            return
+          }
           if (isFileNode && onOpenFile) {
             onOpenFile(openFileId, openFileName, targetLine, node.type, node.label)
           } else if (!hasChildren && node.type !== 'folder' && onOpenFile) {
@@ -297,7 +311,8 @@ function TreeItem({
 
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
-            if (isFileNode && onOpenFile) onOpenFile(openFileId, openFileName, targetLine, node.type, node.label)
+            if (node.onActivate) node.onActivate()
+            else if (isFileNode && onOpenFile) onOpenFile(openFileId, openFileName, targetLine, node.type, node.label)
             else if (hasChildren) setExpanded(!expanded)
             else if (node.type !== 'folder' && onOpenFile) onOpenFile(openFileId, openFileName, targetLine, node.type, node.label)
           }
@@ -2063,7 +2078,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
   )
 }
 
-function Sidebar({ themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
+function Sidebar({ themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree: roots, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
   const SIDEBAR_MIN_WIDTH = 150
   const SIDEBAR_MAX_WIDTH = 500
   const SIDEBAR_RESIZE_STEP = 16
@@ -2204,7 +2219,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
   const [existingEventSubs, setExistingEventSubs] = useState<Set<string>>(new Set())
   const [focusedProjectItemId, setFocusedProjectItemId] = useState<string | null>(null)
   const [projectContextMenu, setProjectContextMenu] = useState<{ x: number; y: number; projectDir: string; projectName: string } | null>(null)
-  const [nodeContextMenu, setNodeContextMenu] = useState<{ x: number; y: number; nodeId: string; nodeLabel: string; kind: 'category' | 'module' | 'window'; isClassModule: boolean; categoryId: string } | null>(null)
+  const [nodeContextMenu, setNodeContextMenu] = useState<{ x: number; y: number; nodeId: string; nodeLabel: string; kind: 'category' | 'module' | 'window' | 'reference'; referenceMenu?: TreeNode['referenceMenu']; isClassModule: boolean; categoryId: string } | null>(null)
 
   const { modifiedFileKeys, aiModifiedFileKeys } = useMemo(() => {
     const keys = new Set<string>()
@@ -2275,21 +2290,22 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
 
   // 分类节点（窗口/程序集/全局变量/常量表/数据类型/DLL命令）、程序集/类模块、窗口 节点的右键菜单
   const handleNodeContextMenu = useCallback((event: React.MouseEvent<HTMLElement>, node: TreeNode) => {
-    if (!onProjectNodeAction) return
+    if (!onProjectNodeAction && !node.referenceMenu) return
     const isMenuCategory = node.type === 'folder' && node.id in CATEGORY_CONTEXT_MENU_ITEMS
     const isSourceModule = node.type === 'module' && /\.(eyc|ecc)$/i.test(node.id)
     const isWindowNode = node.type === 'window' && /\.efw$/i.test(node.id)
-    if (!isMenuCategory && !isSourceModule && !isWindowNode) return
+    if (!node.referenceMenu && !isMenuCategory && !isSourceModule && !isWindowNode) return
     event.preventDefault()
     event.stopPropagation()
     const menuWidth = 240
     const menuX = Math.min(event.clientX, window.innerWidth - menuWidth - 8)
     setNodeContextMenu({
-      x: Math.max(0, menuX),
+      x: node.referenceMenu ? event.clientX : Math.max(0, menuX),
       y: event.clientY,
+      referenceMenu: node.referenceMenu,
       nodeId: node.id,
       nodeLabel: node.label,
-      kind: isMenuCategory ? 'category' : isWindowNode ? 'window' : 'module',
+      kind: node.referenceMenu ? 'reference' : isMenuCategory ? 'category' : isWindowNode ? 'window' : 'module',
       isClassModule: /\.ecc$/i.test(node.id),
       categoryId: isMenuCategory ? node.id : '',
     })
@@ -2348,6 +2364,22 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
   }, [selection, selectedEvents.length, selectedTypeName])
 
   // 项目管理器搜索：节点多时直接按名称过滤，不用靠滚动条找
+  const [moduleNodes, setModuleNodes] = useState<Map<string, TreeNode>>(() => new Map())
+  const registerModuleNode = useCallback((dir: string, node?: TreeNode) => {
+    setModuleNodes(previous => {
+      if (previous.get(dir) === node) return previous
+      const next = new Map(previous)
+      if (node) next.set(dir, node)
+      else next.delete(dir)
+      return next
+    })
+  }, [])
+  const projectTree = useMemo(() => roots?.map(root =>
+    root.projectDir ? withModuleReferences(root, moduleNodes.get(root.projectDir)) : root
+  ), [roots, moduleNodes])
+  useEffect(() => {
+    setNodeContextMenu(prev => prev?.kind === 'reference' ? null : prev)
+  }, [moduleNodes])
   const [projectQuery, setProjectQuery] = useState('')
   const projectQueryTerms = useMemo(() => parseProjectTreeQuery(projectQuery), [projectQuery])
   const filteredProject = useMemo(
@@ -2381,6 +2413,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
   return (
     <aside id="workbench-side-panel" ref={sidebarRef} className={`sidebar ${placement === 'right' ? 'sidebar-right' : ''}`} aria-labelledby="workbench-side-panel-title">
       <div className="sidebar-header" id="workbench-side-panel-title">{tabTitle}</div>
+      {roots?.map(root => root.projectDir && <ModuleReferences key={root.projectDir} dir={root.projectDir} register={registerModuleNode} />)}
       <div className="sidebar-content">
         {activeTab === 'project' && (
           <div id="sidebar-panel-project">
@@ -2502,16 +2535,26 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
       )}
       {nodeContextMenu && (
         <div
-          className="sidebar-tabs-context-menu"
-          ref={(element) => setCssVars(element, {
-            '--sidebar-menu-x': `${nodeContextMenu.x}px`,
-            '--sidebar-menu-y': `${nodeContextMenu.y}px`,
-          })}
+          className={nodeContextMenu.kind === 'reference' ? 'sidebar-tabs-context-menu module-reference-menu' : 'sidebar-tabs-context-menu'}
+          ref={(element) => {
+            if (!element) return
+            let { x, y } = nodeContextMenu
+            if (nodeContextMenu.kind === 'reference') {
+              x = Math.max(8, Math.min(x, window.innerWidth - element.offsetWidth - 8))
+              y = Math.max(8, Math.min(y, window.innerHeight - element.offsetHeight - 8))
+            }
+            setCssVars(element, { '--sidebar-menu-x': `${x}px`, '--sidebar-menu-y': `${y}px` })
+          }}
           role="menu"
           onClick={(e) => e.stopPropagation()}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {nodeContextMenu.kind === 'category' ? (
+          {nodeContextMenu.kind === 'reference' ? nodeContextMenu.referenceMenu?.map(item => (
+            <button key={item.label} type="button" role="menuitem" className="sidebar-tabs-context-menu-item"
+              disabled={item.disabled} onClick={() => { setNodeContextMenu(null); item.run() }}>
+              {item.label}
+            </button>
+          )) : nodeContextMenu.kind === 'category' ? (
             <>
               {(CATEGORY_CONTEXT_MENU_ITEMS[nodeContextMenu.categoryId] || []).map(item => (
                 <button

@@ -1,4 +1,3 @@
-import iconv from 'iconv-lite'
 import { LIB0_COMMAND_NAME_MAP } from './lib0CommandMap'
 import { LIB_COMMAND_NAME_MAPS } from './libCommandMaps'
 
@@ -83,7 +82,7 @@ class MethodCodeReader {
     if (length <= 0) return null
     const body = this.bytes.slice(this.offset, this.offset + Math.max(0, length - 1))
     this.offset += length
-    return iconv.decode(Buffer.from(body), 'gbk')
+    return gbk.decode(body)
   }
 
   rewind(count: number): void {
@@ -485,5 +484,7 @@ export function parseMethodBodyText(codeData: MethodCodeData | undefined, resolv
     return [`' 原生子程序语句反编译失败：${error instanceof Error ? error.message : String(error)}`]
   }
 }
+
+const gbk = new TextDecoder('gbk')
 
 export type { MethodCodeData }

@@ -11205,6 +11205,11 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 
     const eppPath = join(projectDir, eppFiles[0])
     const project = parseEppFile(eppPath)
+    if (project?.modules?.length) {
+      sendMessage({ type: 'error', text: options.modulesEnabled ? '引用模块的工程需要使用自研原生编译器' : '工程引用了模块，请启用模块引用表插件' })
+      result.errorCount++
+      return result
+    }
     if (!project) {
       sendMessage({ type: 'error', text: '错误: 无法解析项目文件' })
       result.errorCount++

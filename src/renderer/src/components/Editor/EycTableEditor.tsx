@@ -97,6 +97,7 @@ import {
   resolveMemberPropertyHintTarget,
 } from './editorCoreUtils'
 import type { CompletionItem, CompletionParam } from './editorCoreUtils'
+import { useModules, moduleCommands } from '../../modules'
 import { buildCompletionCatalog } from './editorCompletionCatalogUtils'
 import {
   buildCompletionMatches,
@@ -112,7 +113,7 @@ import {
   resolveCompletionWordContext,
 } from './editorCompletionInputUtils'
 import { useEditorDiagnosticsProblems } from './editorDiagnostics'
-import { buildControlPropTypes, type DiagCommandSignature } from './editorDiagnosticsShared'
+import { buildControlPropTypes, variableNamesByLine, type DiagCommandSignature } from './editorDiagnosticsShared'
 import { useEditorBlocksModel } from './editorBlocksModel'
 
 // ========== 组件 ==========
@@ -2282,7 +2283,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const [acIndex, setAcIndex] = useState(0)
   const [acVisible, setAcVisible] = useState(false)
   const [acPos, setAcPos] = useState({ left: 0, top: 0 })
-  const [libraryDataTypes, setLibraryDataTypes] = useState<LibraryCompletionType[]>([])
+  const { modules: referencedModules } = useModules(projectDir)
+  const [installedTypes, setLibraryDataTypes] = useState<LibraryCompletionType[]>([])
+  const libraryDataTypes = useMemo(() => installedTypes.concat(referencedModules.flatMap(m =>
+    m.symbols.filter(s => s.category === '类' || s.category === '数据类型')
+      .map(s => ({ name: s.name, members: s.members })))), [installedTypes, referencedModules])
   const [libraryConstants, setLibraryConstants] = useState<Array<{ name: string; englishName: string; description: string; value: string; libraryName: string }>>([])
   const allCommandsRef = useRef<CompletionItem[]>([])
   const memberCommandsRef = useRef<CompletionItem[]>([])
@@ -2471,16 +2476,19 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [parsedLinesForCurrentText, projectDataTypes, libraryDataTypes])
 
   // 加载所有命令（用于补全），含流程关键字
+  const reloadSequence = useRef(0)
   const reloadCommands = useCallback(() => {
+    const generation = ++reloadSequence.current
     window.api.library.getAllCommands(targetPlatform).then((cmds: CompletionItem[]) => {
-      const { independentItems, memberItems, libraryConstantItems } = buildCompletionCatalog(cmds)
+      if (generation !== reloadSequence.current) return
+      const { independentItems, memberItems, libraryConstantItems } = buildCompletionCatalog([...cmds, ...moduleCommands(referencedModules)])
       allCommandsRef.current = independentItems
       memberCommandsRef.current = memberItems
       libraryConstantCompletionItemsRef.current = libraryConstantItems
 
       setCmdLoadId(n => n + 1)
     }).catch(() => {})
-  }, [targetPlatform])
+  }, [targetPlatform, referencedModules])
 
   // 初始加载 + 支持库变更时重新加载命令
   useEffect(() => {
@@ -4544,6 +4552,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [parsedLinesForCurrentText])
   const projectGlobalVarNameSet = useMemo(() => new Set(projectGlobalVars.map(v => v.name).filter(Boolean)), [projectGlobalVars])
   const windowControlNameSet = useMemo(() => new Set(windowControlNames.map(n => (n || '').trim()).filter(Boolean)), [windowControlNames])
+  const externalVariables = useMemo(() => new Set([...projectGlobalVarNameSet, ...windowControlNameSet]),
+    [projectGlobalVarNameSet, windowControlNameSet])
+  const scopedVariables = useMemo(() => variableNamesByLine(parsedLinesForCurrentText, externalVariables),
+    [parsedLinesForCurrentText, externalVariables])
   const allKnownVarNames = useMemo(() => {
     const set = new Set<string>(userVarNames)
     for (const n of projectGlobalVarNameSet) set.add(n)
@@ -4938,18 +4950,22 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     classNameCompletionItemsRef.current = classNameCompletionItems
   }, [classNameCompletionItems])
 
-  // 有效命令名集合（支持库命令 + 用户子程序 + 流程关键字 + 变量名 + 逻辑运算符别名 且/或）
+  const constantNames = useMemo(() => new Set([
+    ...constantCompletionItems.map(item => item.name),
+    ...libraryConstantCompletionItemsRef.current.map(item => item.name),
+  ]), [constantCompletionItems, cmdLoadId])
+
+  // 调用位置不接受仅有变量或常量声明的名称。
   const validCommandNames = useMemo(() => {
     const s = new Set<string>()
-    for (const c of allCommandsRef.current) s.add(c.name)
+    for (const c of allCommandsRef.current) if (!c.category.includes('常量') && !c.name.startsWith('#')) s.add(c.name)
     for (const c of dllCompletionItemsRef.current) s.add(c.name)
     for (const name of userSubCompletionNames) s.add(name)
-    for (const n of allKnownVarNames) s.add(n)
     for (const k of FLOW_KW) s.add(k)
     for (const a of LOGIC_OPERATOR_ALIASES) s.add(a)
     return s
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userSubCompletionNames, allKnownVarNames, cmdLoadId, dllCompletionItems])
+  }, [userSubCompletionNames, cmdLoadId, dllCompletionItems])
   const hasCommandCatalog = useMemo(() => allCommandsRef.current.length > 0, [cmdLoadId])
 
   const missingRhsLineSet = useMemo(() => {
@@ -4962,17 +4978,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return set
   }, [visibleBlocks])
 
-  // 保留名集合（流程关键字 + 支持库命令 + DLL 命令 + 逻辑字面量 真/假），变量名/参数名不得与之重名
-  const reservedNameSet = useMemo(() => {
-    const s = new Set<string>()
-    for (const k of FLOW_KW) s.add(k)
-    for (const c of allCommandsRef.current) s.add(c.name)
-    for (const c of dllCompletionItemsRef.current) s.add(c.name)
-    s.add('真')
-    s.add('假')
-    return s
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cmdLoadId, dllCompletionItems])
+  // 变量和命令分开解析，只有语言保留字禁止声明。
+  const reservedNameSet = useMemo(() => new Set([...FLOW_KW, '真', '假']), [])
 
   const invalidVarNameLineSet = useMemo(() => {
     const set = new Set<number>()
@@ -5012,13 +5019,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     text: diagnosticsText,
     hasCommandCatalog: allCommandsRef.current.length > 0,
     validCommandNames,
-    allKnownVarNames,
+    allKnownVarNames: externalVariables,
+    constantNames,
     reservedNameSet,
     commandSignatures: diagCommandSignatures,
     controlPropTypes: diagControlPropTypes,
   })
 
-  // 声明重复/同名类错误（局部变量在当前子程序重复定义、与程序集/全局变量同名、子程序重名等）
+  // 声明重复/同名类错误（局部变量在当前子程序重复定义、子程序重名等）
   // 的行集合 → 声明表格的名称格标红，与问题面板一致（此前只有面板报、表格行内无提示）。
   const duplicateDeclLineSet = useMemo(() => {
     const set = new Set<number>()
@@ -9192,6 +9200,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                             if (s.cls === 'eTreeLine' || (s.cls === '' && !s.text.trim())) return null
                             leadingIndentDone = true
                           }
+                          const allKnownVarNames = scopedVariables[blk.lineIndex] ?? externalVariables
                           const isFunc = s.cls === 'funccolor'
                           const isObjMethod = s.cls === 'cometwolr'
                           const isFlowKw = s.cls === 'comecolor'
@@ -9215,7 +9224,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                           // 表达式/流程条件里引用的干净标识符，非命令/子程序/变量/保留字 → 未定义变量，红标（与问题面板诊断一致）。
                           const isUndefinedVarRef = s.cls === '' && hasCommandCatalog
                             && /^[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*$/.test(s.text)
-                            && !validCommandNames.has(s.text) && !allKnownVarNames.has(s.text) && !reservedNameSet.has(s.text)
+                            && !LOGIC_OPERATOR_ALIASES.has(s.text) && !allKnownVarNames.has(s.text) && !constantNames.has(s.text) && !reservedNameSet.has(s.text)
                           // 已知变量的引用上变量色、数字字面量上数字色（主题「变量/数字」token 生效）
                           const refCls = s.cls === '' && allKnownVarNames.has(s.text) ? 'Variablescolor'
                             : s.cls === '' && /^[0-9０-９]+(?:[.．][0-9０-９]+)?$/.test(s.text.trim()) && s.text.trim() !== '' ? 'eyc-numcolor'

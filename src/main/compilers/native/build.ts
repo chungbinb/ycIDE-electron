@@ -1,3 +1,4 @@
+import { linkModules } from '../../moduleLinker'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
 import iconv from '../../../../resources/native/iconv.json'
@@ -101,6 +102,10 @@ function buildWithAdapters(
     if (isWindow && forms.length !== 1) throw new Error('自研原生窗口后端需要恰好一个 .efw 窗口文件')
     const window = isWindow ? readNativeWindow(forms[0], readProjectFile(forms[0])) : undefined
     // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
+    if (project.modules?.length) {
+      if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
+      linkModules(options.projectDir, project.modules, sources)
+    }
     const program = encodeX64(lowerSources(sources, !isWindow, window))
     const image = writePeImage(program)
     const runtimes = new Map<string, Buffer>()

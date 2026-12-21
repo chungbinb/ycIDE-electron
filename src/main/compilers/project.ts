@@ -11,6 +11,7 @@ interface ProjectFileEntry {
 
 // 项目信息
 export interface ProjectInfo {
+  modules?: string[]
   uiProvider?: string
   uiProviderApiVersion?: number
   uiProviderPluginVersion?: string
@@ -47,6 +48,7 @@ export function parseEppFile(eppPath: string): ProjectInfo | null {
     }
   }
   return {
+    modules: lines.filter(line => line.startsWith('Module=')).map(line => line.slice(7).trim()),
     projectName: info['ProjectName'] || '',
     outputType: info['OutputType'] || 'WindowsApp',
     platform: info['Platform'] || 'x64',

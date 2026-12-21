@@ -1,0 +1,20 @@
+.module-dialog button,.module-dialog input,.module-dialog select {
+  background:var(--bg-secondary);color:inherit;font:inherit;padding:5px 10px;border:1px solid var(--border-color);border-radius:4px;
+}
+.module-dialog {background:var(--bg-primary);color:var(--text-primary);width:min(900px,90vw);height:75vh;
+  margin:auto;padding:18px;border:1px solid var(--border-color);border-radius:8px;font-size:13px}
+.module-dialog[open] {display:flex;flex-direction:column;gap:12px}
+.module-dialog::backdrop {background:#0006}
+.module-dialog header,.module-dialog section,.module-dialog main {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.module-dialog header {justify-content:space-between;font-size:15px}
+.module-dialog main {align-items:stretch;flex:1;min-height:0;flex-wrap:nowrap}
+.module-dialog nav,.module-dialog article {overflow:auto;overflow-wrap:anywhere;padding:6px}
+.module-dialog nav {width:25%;border-right:1px solid var(--border-color)}
+.module-dialog article {flex:1}
+.module-dialog nav button {width:100%;text-align:left;margin-bottom:6px}
+.module-dialog button:disabled {opacity:.5}
+.module-dialog button:hover,.module-dialog [aria-pressed=true] {background:var(--accent);color:white;cursor:pointer}
+.module-dialog input {flex:1}
+.module-dialog small {display:block;opacity:.8}
+.module-symbol {padding:10px 0;line-height:1.65;border-bottom:1px solid var(--border-color)}
+.module-dialog [role=alert] {color:var(--error-color,#e56d57);overflow-wrap:anywhere}

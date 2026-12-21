@@ -15,6 +15,7 @@ self.onmessage = (event: MessageEvent<EditorDiagnosticsRequest>): void => {
     hasCommandCatalog: !!payload.hasCommandCatalog,
     validCommandNames: payload.validCommandNames || [],
     allKnownVarNames: payload.allKnownVarNames || [],
+    constantNames: payload.constantNames,
     reservedNames: payload.reservedNames || [],
     commandSignatures: payload.commandSignatures,
     controlPropTypes: payload.controlPropTypes,

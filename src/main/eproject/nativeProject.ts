@@ -1,4 +1,3 @@
-import iconv from 'iconv-lite'
 import type { NativeProjectSnapshot, NativeSectionSnapshot } from './sections'
 import { parseMethodBodyText, type MethodCodeData } from './methodCode'
 
@@ -23,6 +22,8 @@ const TYPE_FORM_SELF = 0x06000000
 const TYPE_FORM_CONTROL = 0x16000000
 const TYPE_FORM_MENU = 0x26000000
 const MASK_TYPE = 0xff000000
+
+const gbk = new TextDecoder('gbk')
 
 export type NativeVariableInfo = {
   id: number
@@ -209,7 +210,7 @@ class BinaryReader {
 }
 
 function decodeText(bytes: Uint8Array): string {
-  return iconv.decode(Buffer.from(bytes), 'gbk')
+  return gbk.decode(bytes)
 }
 
 function idType(id: number): number {
@@ -447,8 +448,18 @@ export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = fa
   const warnings: string[] = []
   const codeSection = snapshot.sections.find(section => section.key === SECTION_CODE)
   const resourceSection = snapshot.sections.find(section => section.key === SECTION_RESOURCE)
+  function readProgram(data: Uint8Array) {
+    if (!cryptEc) return readCodeSection(data, false, warnings)
+    // 部分 EC 成品沿用普通程序段格式。只接受完整解析出的记录。
+    try {
+      const issues: string[] = []
+      const regular = readCodeSection(data, false, issues)
+      if (!issues.length && (regular.methods.length || regular.classes.length)) return regular
+    } catch { /* 继续尝试 EC 专用布局 */ }
+    return readCodeSection(data, true, warnings)
+  }
   const code = codeSection?.data
-    ? readCodeSection(codeSection.data, cryptEc, warnings)
+    ? readProgram(codeSection.data)
     : { classes: [], methods: [], globalVariables: [], structs: [], dllDeclares: [], supportLibraries: [] }
   const constants = resourceSection?.data ? readResourceSection(resourceSection.data, warnings) : []
   return { ...code, constants, warnings }

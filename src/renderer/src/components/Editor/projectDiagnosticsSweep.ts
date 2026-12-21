@@ -16,6 +16,7 @@ import {
 // 「编译拦截报的问题」一致。
 
 export interface SweepCommandItem {
+  category?: string
   name: string
   isMember?: boolean
   returnType?: string
@@ -50,15 +51,13 @@ export function sweepFileDiagnostics(opts: {
 
   const parsed = parseLines(text)
   const subs = new Set<string>()
-  const vars = new Set<string>()
   const ownDllNames = new Set<string>()
   for (const ln of parsed) {
     if (ln.type === 'sub' && ln.fields[0]) subs.add(ln.fields[0])
-    if ((ln.type === 'localVar' || ln.type === 'subParam' || ln.type === 'assemblyVar' || ln.type === 'globalVar') && ln.fields[0]) vars.add(ln.fields[0])
     if ((ln.type === 'dll' || ln.type === 'ptrCmd') && ln.fields[0]) ownDllNames.add((ln.fields[0] || '').trim())
   }
 
-  const allKnownVarNames = new Set<string>(vars)
+  const allKnownVarNames = new Set<string>()
   for (const n of projectGlobalVarNames) {
     const t = (n || '').trim()
     if (t) allKnownVarNames.add(t)
@@ -69,7 +68,8 @@ export function sweepFileDiagnostics(opts: {
   }
 
   const validCommandNames = new Set<string>()
-  const reservedNames = new Set<string>()
+  const reservedNames = new Set(['真', '假'])
+  const constantNames: string[] = []
   const signatures: Record<string, DiagCommandSignature> = {}
   for (const k of FLOW_KW) {
     validCommandNames.add(k)
@@ -77,8 +77,11 @@ export function sweepFileDiagnostics(opts: {
   }
   for (const c of [...catalogCommands, ...dllCommands]) {
     if (!c.name || c.isMember) continue
+    if (c.category?.includes('常量') || c.name.startsWith('#')) {
+      constantNames.push(c.name.replace(/^#/, ''))
+      continue
+    }
     validCommandNames.add(c.name)
-    reservedNames.add(c.name)
     signatures[c.name] = {
       params: (c.params || []).map(p => ({ name: p.name, type: p.type, optional: p.optional, isArray: p.isArray, repeatable: p.repeatable })),
       returnType: c.returnType || '',
@@ -89,7 +92,6 @@ export function sweepFileDiagnostics(opts: {
   for (const n of ownDllNames) {
     if (n) validCommandNames.add(n)
   }
-  for (const n of allKnownVarNames) validCommandNames.add(n)
   for (const a of LOGIC_OPERATOR_ALIASES) validCommandNames.add(a)
 
   return buildEditorDiagnosticsProblems({
@@ -97,6 +99,7 @@ export function sweepFileDiagnostics(opts: {
     hasCommandCatalog: catalogCommands.length > 0,
     validCommandNames: Array.from(validCommandNames),
     allKnownVarNames: Array.from(allKnownVarNames),
+    constantNames,
     reservedNames: Array.from(reservedNames),
     commandSignatures: signatures,
     controlPropTypes: buildControlPropTypes(windowControls, windowUnits),

@@ -203,6 +203,12 @@ describe('插件服务：激活、命令路由、停用', () => {
 
     await expect(h.service.setEnabled('ycide.workbench', false)).rejects.toThrow(/核心插件/)
     await expect(h.service.setEnabled('ycide.project', false)).rejects.toThrow(/核心插件/)
+    await h.service.setEnabled('ycide.modules', false)
+    expect(statusOf(h, 'ycide.modules')).toMatchObject({ status: 'disabled' })
+    expect(statusOf(h, 'ycide.project')).toMatchObject({ status: 'enabled' })
+    expect(statusOf(h, 'ycide.build')).toMatchObject({ status: 'enabled' })
+    await h.service.setEnabled('ycide.modules', true)
+    expect(statusOf(h, 'ycide.modules')).toMatchObject({ status: 'enabled' })
   })
 
   it('停用内置插件 ycide.build 会连带让依赖它的 ycide.debug 不可用，菜单随之移除', async () => {

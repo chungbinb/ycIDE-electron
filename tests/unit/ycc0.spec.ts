@@ -41,6 +41,18 @@ function invoke(...args: string[]) {
 }
 
 describe('Stage 0 独立命令行', () => {
+  it('将单程序集导出为源码模块，检查签名并拒绝覆盖', () => {
+    writeFileSync(join(projectDir, '计算.eyc'), '.版本 2\n.程序集 计算\n.子程序 两倍, 整数型, 公开\n.参数 数, 整数型\n返回 (数 * 2)')
+    const pack = invoke('pack-module', '计算.eyc', '计算.ycm')
+    expect(pack.status, pack.stderr).toBe(0)
+    const report = invoke('check-module', '计算.ycm', '--json')
+    expect(report.status, report.stderr).toBe(0)
+    expect(JSON.parse(report.stdout).symbols).toMatchObject([{ name: '两倍', params: [{ name: '数', type: '整数型' }] }])
+    expect(invoke('pack-module', '计算.eyc', '计算.ycm').status).not.toBe(0)
+    expect(invoke('pack-module', '启动.eyc', '错误.ycm').status).not.toBe(0)
+    expect(existsSync(join(projectDir, '错误.ycm'))).toBe(false)
+  })
+
   it.skipIf(!canRun).each([
     ['iconv', '编码往返', '真  3  228  184  173'],
     ['regex', '提取价格', '铅笔￥2.50，钢笔￥18.90'],

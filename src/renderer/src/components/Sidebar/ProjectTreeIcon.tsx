@@ -5,6 +5,8 @@ import type { TreeNode } from './Sidebar'
 // 16px 原生尺寸。分类采用集合、表格等轮廓，单项采用对应的实体符号。
 const page = 'M2.5 1.5h7l4 4v9h-11zM9.5 2v4h3.5'
 const symbols = {
+  references: ['模块引用表', 'module', page + 'M3 8h6M7 6l2 2-2 2'],
+  reference: ['引用模块', 'module', page + 'M5 9h.5M8 9h.5M11 9h.5'],
   method: ['类方法', 'class', 'M5 3H2v10h3M11 3h3v10h-3M6 6l4 2-4 2z'],
   longConstant: ['长文本常量', 'folder', 'M2 3h12v2M2 3v2M8 3v10M5 13h6'],
   image: ['图片资源', 'sub', 'M1.5 2.5h13v11h-13zM2 12l4-5 3 3 2-2 3 4M10 5.5h.5'],
@@ -103,6 +105,10 @@ const documentIcons: Partial<Record<SymbolName, string>> = {
 export function ProjectTreeIcon({ name, node }: { name: SymbolName; node: TreeNode }): React.JSX.Element {
   const file = node.id.startsWith('ws:file:') ? fileIconKey(node.fileName || node.label) : documentIcons[name]
   if (file) return <FileIcon icon={file} symbol={name} />
+  return <TreeSymbol name={name} />
+}
+
+export function TreeSymbol({ name }: { name: SymbolName }): React.JSX.Element {
   const [, color, path] = symbols[name]
   return (
     <svg className="project-tree-icon" data-symbol={name} width="16" height="16" viewBox="0 0 16 16"

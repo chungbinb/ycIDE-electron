@@ -29,6 +29,7 @@ export interface EditorDiagnosticsRequest {
   hasCommandCatalog: boolean
   validCommandNames: string[]
   allKnownVarNames: string[]
+  constantNames?: string[]
   reservedNames: string[]
   // 命令签名表（命令名 → 参数类型/返回类型），用于参数数据类型匹配检查；缺省不检查
   commandSignatures?: Record<string, DiagCommandSignature>
@@ -220,6 +221,25 @@ function isNumericType(typeName: string): boolean {
 function isBigType(typeName: string): boolean {
   const normalized = normalizeDataTypeName(typeName)
   return normalized === '大整数型' || normalized === '大数'
+}
+
+// 同一子程序内的行共享局部名字集合，避免将其他子程序的参数带进来。
+export function variableNamesByLine(parsed: ReturnType<typeof parseLines>, external: Set<string>) {
+  const outer = new Set(external)
+  let assembly = new Set<string>()
+  let locals = new Set<string>()
+  return parsed.map(ln => {
+    if (ln.type === 'assembly') assembly = new Set()
+    if (ln.type === 'sub' || ln.type === 'assembly') locals = new Set()
+    const name = ln.fields[0]?.trim()
+    if (name) {
+      if (ln.type === 'globalVar') outer.add(name)
+      if (ln.type === 'assemblyVar') assembly.add(name)
+      if (ln.type === 'localVar' || ln.type === 'subParam') locals.add(name)
+    }
+    const localScope = locals, assemblyScope = assembly
+    return { has: (key: string) => localScope.has(key) || assemblyScope.has(key) || outer.has(key) }
+  })
 }
 
 function buildTypeScopes(parsed: ReturnType<typeof parseLines>): {
@@ -565,7 +585,11 @@ export function buildEditorDiagnosticsProblems(
   const problems: EditorDiagnosticsProblem[] = []
   const parsedForDiagnostics = parseLines(request.text)
   const validCommandNames = new Set(request.validCommandNames)
-  const allKnownVarNames = new Set(request.allKnownVarNames)
+  const variables = variableNamesByLine(parsedForDiagnostics, new Set(request.allKnownVarNames))
+  const constantNames = new Set(request.constantNames)
+  for (const line of parsedForDiagnostics) {
+    if (line.type === 'constant' || line.type === 'longConstant') constantNames.add(line.fields[0])
+  }
   const reservedNameSet = new Set(request.reservedNames)
   const typeScopes = buildTypeScopes(parsedForDiagnostics)
 
@@ -574,6 +598,7 @@ export function buildEditorDiagnosticsProblems(
       const ln = parsedForDiagnostics[i]
       if (ln.type !== 'code') continue
       const rawLine = (ln.raw || '').replace(FLOW_AUTO_TAG, '')
+      const allKnownVarNames = variables[i]
       const spans = colorize(rawLine)
       let col = 1
       for (const s of spans) {
@@ -583,10 +608,10 @@ export function buildEditorDiagnosticsProblems(
         if (s.cls === 'assignTarget' && !isKnownAssignmentTarget(s.text, allKnownVarNames)) {
           problems.push({ line: i + 1, column: col, message: `未知变量"${s.text}"`, severity: 'error' })
         }
-        // 表达式/流程条件里被引用的干净标识符（如判断条件里的变量）：既非命令/子程序/变量/流程关键字（validCommandNames 已含这些），
+        // 表达式/流程条件里被引用的干净标识符（如判断条件里的变量）：只查值作用域，命令不能当作变量，
         // 也非保留字 → 判为未定义变量。#常量走 conscolor、命令调用走 funccolor、数字不匹配标识符正则，均不会误报。
         if (s.cls === '' && /^[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*$/.test(s.text)
-          && !validCommandNames.has(s.text) && !allKnownVarNames.has(s.text) && !reservedNameSet.has(s.text)) {
+          && !LOGIC_OPERATOR_ALIASES.has(s.text) && !allKnownVarNames.has(s.text) && !constantNames.has(s.text) && !reservedNameSet.has(s.text)) {
           problems.push({ line: i + 1, column: col, message: `未定义变量"${s.text}"`, severity: 'error' })
         }
         col += s.text.length
@@ -788,16 +813,6 @@ export function buildEditorDiagnosticsProblems(
           problems.push({ line: lineIndices[k] + 1, column: 1, message: `局部变量"${name}"在当前子程序中重复定义`, severity: 'error' })
         }
       }
-      if (assemblyVars.has(name)) {
-        for (const li of lineIndices) {
-          problems.push({ line: li + 1, column: 1, message: `局部变量"${name}"与程序集变量同名`, severity: 'error' })
-        }
-      }
-      if (globalVars.has(name)) {
-        for (const li of lineIndices) {
-          problems.push({ line: li + 1, column: 1, message: `局部变量"${name}"与全局变量同名`, severity: 'error' })
-        }
-      }
     }
     localVarsByName = new Map()
   }
@@ -810,7 +825,7 @@ export function buildEditorDiagnosticsProblems(
         if (!isValidVariableLikeName(name)) {
           problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能以数字或特殊符号开头`, severity: 'error' })
         } else if (reservedNameSet.has(name)) {
-          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与关键字或命令同名`, severity: 'error' })
+          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与保留字同名`, severity: 'error' })
         }
         if (assemblyVars.has(name)) {
           problems.push({ line: i + 1, column: 1, message: `程序集变量"${name}"重复定义`, severity: 'error' })
@@ -824,7 +839,7 @@ export function buildEditorDiagnosticsProblems(
         if (!isValidVariableLikeName(name)) {
           problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能以数字或特殊符号开头`, severity: 'error' })
         } else if (reservedNameSet.has(name)) {
-          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与关键字或命令同名`, severity: 'error' })
+          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与保留字同名`, severity: 'error' })
         }
         if (globalVars.has(name)) {
           problems.push({ line: i + 1, column: 1, message: `全局变量"${name}"重复定义`, severity: 'error' })
@@ -852,7 +867,7 @@ export function buildEditorDiagnosticsProblems(
         if (!isValidVariableLikeName(name)) {
           problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能以数字或特殊符号开头`, severity: 'error' })
         } else if (reservedNameSet.has(name)) {
-          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与关键字或命令同名`, severity: 'error' })
+          problems.push({ line: i + 1, column: 1, message: `变量名"${name}"不能与保留字同名`, severity: 'error' })
         }
         const arr = localVarsByName.get(name)
         if (arr) arr.push(i)
@@ -864,8 +879,11 @@ export function buildEditorDiagnosticsProblems(
         if (!isValidVariableLikeName(name)) {
           problems.push({ line: i + 1, column: 1, message: `参数名"${name}"不能以数字或特殊符号开头`, severity: 'error' })
         } else if (reservedNameSet.has(name)) {
-          problems.push({ line: i + 1, column: 1, message: `参数名"${name}"不能与关键字或命令同名`, severity: 'error' })
+          problems.push({ line: i + 1, column: 1, message: `参数名"${name}"不能与保留字同名`, severity: 'error' })
         }
+        const declarations = localVarsByName.get(name) ?? []
+        declarations.push(i)
+        localVarsByName.set(name, declarations)
       }
     }
   }

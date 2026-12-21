@@ -12,6 +12,7 @@ interface DiagnosticsWorkerInput {
   hasCommandCatalog: boolean
   validCommandNames: Set<string>
   allKnownVarNames: Set<string>
+  constantNames?: Set<string>
   reservedNameSet: Set<string>
   // 命令签名表（命令名 → 参数/返回类型），用于实参数据类型匹配检查
   commandSignatures?: Record<string, DiagCommandSignature>
@@ -40,11 +41,12 @@ export function useEditorDiagnosticsProblems(input: DiagnosticsWorkerInput): Edi
       hasCommandCatalog: input.hasCommandCatalog,
       validCommandNames: Array.from(input.validCommandNames),
       allKnownVarNames: Array.from(input.allKnownVarNames),
+      constantNames: input.constantNames && Array.from(input.constantNames),
       reservedNames: Array.from(input.reservedNameSet),
       commandSignatures: input.commandSignatures,
       controlPropTypes: input.controlPropTypes,
     }
-  }, [input.text, input.hasCommandCatalog, input.validCommandNames, input.allKnownVarNames, input.reservedNameSet, input.commandSignatures, input.controlPropTypes])
+  }, [input.text, input.hasCommandCatalog, input.validCommandNames, input.allKnownVarNames, input.constantNames, input.reservedNameSet, input.commandSignatures, input.controlPropTypes])
 
   const [result, setResult] = useState<{ input: typeof normalized; problems: EditorDiagnosticsProblem[] }>()
   useEffect(() => {

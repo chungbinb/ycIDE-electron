@@ -46,6 +46,24 @@ describe('sweepFileDiagnostics：未打开文件的编译前扫描', () => {
     expect(problems.map(problem => problem.message)).toEqual(['未知命令"刷新"', '未知命令"私有计算"'])
   })
 
+  it('解压数据可以同时是局部变量和支持库命令，调用仍检查参数', () => {
+    const opts = { catalogCommands: [...CATALOG, { name: '解压数据', params: [{ name: '数据', type: '字节集' }], returnType: '字节集' }] }
+    const source = '.子程序 运行示例\n.局部变量 解压数据, 字节集\n解压数据 ＝ 解压数据 (解压数据)'
+    expect(run(source, opts)).toEqual([])
+    expect(run(source + '\n解压数据 (“错误类型”)', opts).length).toBeGreaterThan(0)
+  })
+
+  it('赋值和表达式使用变量，括号调用仍匹配命令，成员独立解析', () => {
+    const source = '.程序集 测试\n.程序集变量 到文本, 整数型\n.子程序 示例\n.局部变量 到文本, 整数型\n.局部变量 结果, 整数型\n到文本 = 1\n结果 = 到文本 + 1\n调试输出 (到文本 (结果))\n调试输出 (对象.到文本)'
+    expect(run(source, { projectGlobalVarNames: ['到文本', '对象'] })).toEqual([])
+    expect(run('.子程序 示例\n.参数 到文本, 整数型\n调试输出 (到文本)')).toEqual([])
+    expect(run('.子程序 示例\n.局部变量 普通变量, 整数型\n普通变量 ()').some(p => p.message.includes('未知命令'))).toBe(true)
+    expect(run('.子程序 示例\n调试输出 (到文本 + 1)').some(p => p.message.includes('未定义变量'))).toBe(true)
+    expect(run('.子程序 甲\n.局部变量 到文本, 整数型\n.子程序 乙\n调试输出 (到文本 + 1)').some(p => p.message.includes('未定义变量'))).toBe(true)
+    expect(run('.子程序 示例\n.局部变量 如果真, 整数型').some(p => p.message.includes('保留字'))).toBe(true)
+    expect(run('.子程序 示例\n.参数 到文本, 整数型\n.局部变量 到文本, 整数型').some(p => p.message.includes('重复定义'))).toBe(true)
+  })
+
   it('未知命令被扫出（用户场景：项目里有错但文件没打开）', () => {
     const problems = run('.子程序 测试子程序\n神秘命令 (1)')
     expect(problems.some(p => p.message.includes('未知命令"神秘命令"'))).toBe(true)

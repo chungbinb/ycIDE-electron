@@ -399,6 +399,10 @@ function lowerFunction(
       case 'bool':
         return { type: 'bool', value: { kind: 'literal', value: Number(expr.value) } }
       case 'var': {
+        if (!scopeOf(expr.name.split('.')[0]) &&
+            (libraries.texts.has(expr.name) || libraries.integers.has(expr.name))) {
+          return lowerValue({ kind: 'const', name: expr.name }, location)
+        }
         const source = variable(expr.name, location)
         return { type: source.type, objectName: objects.get(expr.name)?.name, value: { kind: 'load', source } }
       }

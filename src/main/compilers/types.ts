@@ -6,6 +6,7 @@ export interface CompileMessage {
 
 // 编译选项
 export interface CompileOptions {
+  modulesEnabled?: boolean
   projectDir: string
   backend?: 'native'
   debug?: boolean

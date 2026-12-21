@@ -20,6 +20,7 @@ import EycTableEditor, { type EycTableEditorHandle, type FileProblem } from './E
 import { useEditorDiagnosticsProblems } from './editorDiagnostics'
 import type { EditorDiagnosticsProblem } from './editorDiagnosticsShared'
 import { sweepFileDiagnostics, type SweepWindowControl } from './projectDiagnosticsSweep'
+import { moduleCommands, useModules } from '../../modules'
 import { buildCompletionCatalog } from './editorCompletionCatalogUtils'
 import VisualDesigner, { type DesignForm, type DesignControl, type SelectionTarget, type LibWindowUnit, type LibUnitEvent } from './VisualDesigner'
 import { eycToInternalFormat, eycToYiFormat, sanitizePastedTextForCurrent, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted } from './eycFormat'
@@ -530,6 +531,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   }, [tabs])
   // 项目语义（全局变量、常量、DLL 命令、数据类型、类、窗口与控件、窗口组件）由 ycide.lang-eyc 语言服务索引，
   // 经 EycLanguageServiceContext 提供给表格编辑器（设计稿 §6.2 eyc/symbols），不再逐个作为 props 下传
+  const { modules: referencedModules } = useModules(projectDir)
   const { shared: eycLanguageService, forSource } = useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPlatform })
   const { projectGlobalVars, projectDllCommands, windowUnits } = eycLanguageService
   const [tabBarPosition, setTabBarPosition] = useState<TabBarPosition>(() => {
@@ -1537,7 +1539,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
         if (!eppInfo?.files?.length) return []
 
         const rawCmds = await window.api.library.getAllCommands(targetPlatform).catch(() => [])
-        const { independentItems } = buildCompletionCatalog(rawCmds || [])
+        const { independentItems } = buildCompletionCatalog([...(rawCmds || []), ...moduleCommands(referencedModules)])
 
         const openTabs = new Map(tabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab]))
         const readDiskText = async (fileName: string): Promise<string> =>
@@ -1703,7 +1705,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     },
     updateFormProperty,
     navigateToEventSub,
-  }), [floating, openThemeDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
+  }), [referencedModules, floating, openThemeDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
 
   // 接收外部打开的项目文件
   useEffect(() => {
