@@ -150,13 +150,13 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     setStack(32, control.x)
     setStack(40, control.y)
     setStack(48, control.width)
-    setStack(56, control.height)
+    setStack(56, control.className === 'COMBOBOX' ? control.height + 160 : control.height)
     stackAt(HWND, 0x48, 0x8b)
     stackAt(64, 0x48, 0x89)
     setStack(72, index + 1)
     const style = 0x40000000 | (control.adapter?.style ?? 0) | (control.visible ? 0x10000000 : 0) | (control.disabled ? 0x08000000 : 0)
       | (control.className === 'EDIT' ? (control.multiline ? 0x00a11044 : 0x00810080) :
-        control.className === 'BUTTON' ? 0x00010000 : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
+        control.className === 'BUTTON' ? (control.buttonStyle===7 ? 7 : 0x00010000 | (control.buttonStyle??0)) : control.align === 2 ? 2 : control.align === 1 ? 1 : 0)
     createWindow(control.className, control.text, style)
     if (control.initialProps) {
       stackAt(CLIENT_RECT, 0x48, 0x89)
@@ -221,6 +221,21 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   emit(0x83, 0xfa, 2) // WM_DESTROY
   relative(destroy, 0x0f, 0x84)
   for (const [index, control] of window.controls.entries()) {
+    const event = '_' + control.name + '_周期事件'
+    if (control.adapter?.type !== '时钟' || !functions.has(event)) continue
+    const next = Symbol()
+    emit(0x81, 0xfa)
+    int32(0x113) // WM_TIMER
+    relative(next, 0x0f, 0x85)
+    emit(0x41, 0x81, 0xf8)
+    int32(index + 1)
+    relative(next, 0x0f, 0x85)
+    relative(event, 0xe8)
+    emit(0x31, 0xc0)
+    relative(leave, 0xe9)
+    mark(next)
+  }
+  for (const [index, control] of window.controls.entries()) {
     const event = '_' + control.name + '_图形鼠标左键被单击'
     if (control.className !== 'YcFigureWindow' || !functions.has(event)) continue
     const next = Symbol()
@@ -246,11 +261,12 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   emit(0x4d, 0x85, 0xc9) // A control notification has a non-null lParam HWND.
   relative(fallback, 0x0f, 0x84)
   for (const [index, control] of window.controls.entries()) {
-    const event = `_${control.name}_被单击`
-    if ((!control.adapter?.click && !['BUTTON', 'ycButton'].includes(control.className)) || !functions.has(event)) continue
+    const list = ['COMBOBOX','LISTBOX'].includes(control.className)
+    const event = '_' + control.name + (list ? '_列表项被选择' : '_被单击')
+    if ((!list && !control.adapter?.click && !['BUTTON', 'ycButton'].includes(control.className)) || !functions.has(event)) continue
     const next = Symbol()
-    emit(0x41, 0x81, 0xf8) // BN_CLICKED = 0 (high word); child ID in low word.
-    int32(index + 1)
+    emit(0x41, 0x81, 0xf8) // BN_CLICKED=0, CBN_SELCHANGE and LBN_SELCHANGE=1.
+    int32((index + 1) | (list ? 0x10000 : 0))
     relative(next, 0x0f, 0x85)
     relative(event, 0xe8)
     emit(0x31, 0xc0)

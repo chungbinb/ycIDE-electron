@@ -8472,7 +8472,7 @@
  },
  "iext": {
   "dll": "yc-iext-v1.dll",
-  "sha256": "ab1396a3d7a6573d8a0e13cc391e8fb10d94008f2912663fb2d0ebc20b5f60fe",
+  "sha256": "9130315588df5592c39b6f0f10f68c9a21ce25c2481308771eb69794693b5d41",
   "constructors": {
    "树型框": 1,
    "状态条": 2,
@@ -70216,7 +70216,7 @@
  },
  "krnln": {
   "dll": "yc-krnln-v1.dll",
-  "sha256": "83b452728cd8f3c619c07a7cc2a1716d995ce470fb7c8f9e421489707e87bd97",
+  "sha256": "282744c5625425c6510cc5af0e3ce9c1ea8c36950ae19ac42905c09f9e4f5e6c",
   "constructors": {
    "字体": 10006,
    "字段信息": 10019,
@@ -70234,6 +70234,8 @@
    "窗口": 10028,
    "编辑框": 10028,
    "标签": 10028,
+   "时钟": 10031,
+   "组合框": 10035,
    "列表框": 10023,
    "画板": 10020
   },
@@ -70295,27 +70297,106 @@
     "table": false
    },
    {
-    "owner": "窗口",
-    "name": "取窗口句柄",
-    "op": 5,
-    "params": [],
-    "ret": "整数型",
+    "op": 10044,
+    "name": "删除项目",
+    "owner": "组合框",
+    "params": [
+     [
+      "整数型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
     "array": false,
     "table": false
    },
    {
-    "owner": "窗口",
-    "name": "刷新显示",
-    "op": 6,
+    "op": 10036,
+    "name": "清空",
+    "owner": "组合框",
     "params": [],
     "ret": "无返回值",
     "array": false,
     "table": false
    },
    {
-    "owner": "窗口",
+    "op": 10044,
+    "name": "删除项目",
+    "owner": "列表框",
+    "params": [
+     [
+      "整数型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 10036,
+    "name": "清空",
+    "owner": "列表框",
+    "params": [],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 10025,
+    "name": "加入项目",
+    "owner": "组合框",
+    "params": [
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 10026,
+    "name": "取项目数",
+    "owner": "组合框",
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 10027,
+    "name": "取项目文本",
+    "owner": "组合框",
+    "params": [
+     [
+      "整数型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "文本型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "画板",
     "name": "移动",
-    "op": 7,
+    "op": 10030,
     "params": [
      [
       "整数型",
@@ -70347,79 +70428,45 @@
     "table": false
    },
    {
-    "owner": "编辑框",
+    "owner": "窗口",
     "name": "取窗口句柄",
-    "op": 8,
-    "params": [],
-    "ret": "整数型",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "编辑框",
-    "name": "刷新显示",
-    "op": 9,
-    "params": [],
-    "ret": "无返回值",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "编辑框",
-    "name": "移动",
-    "op": 10,
-    "params": [
-     [
-      "整数型",
-      1,
-      0,
-      0
-     ],
-     [
-      "整数型",
-      1,
-      0,
-      0
-     ],
-     [
-      "整数型",
-      1,
-      0,
-      0
-     ],
-     [
-      "整数型",
-      1,
-      0,
-      0
-     ]
-    ],
-    "ret": "无返回值",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "标签",
-    "name": "取窗口句柄",
-    "op": 11,
-    "params": [],
-    "ret": "整数型",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "标签",
-    "name": "刷新显示",
-    "op": 12,
-    "params": [],
-    "ret": "无返回值",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "标签",
-    "name": "移动",
     "op": 13,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "窗口",
+    "name": "取用户区宽度",
+    "op": 14,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "窗口",
+    "name": "取用户区高度",
+    "op": 15,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "窗口",
+    "name": "刷新显示",
+    "op": 16,
+    "params": [],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "窗口",
+    "name": "移动",
+    "op": 17,
     "params": [
      [
       "整数型",
@@ -70451,7 +70498,147 @@
     "table": false
    },
    {
-    "op": 14,
+    "owner": "编辑框",
+    "name": "取窗口句柄",
+    "op": 18,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "编辑框",
+    "name": "取用户区宽度",
+    "op": 19,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "编辑框",
+    "name": "取用户区高度",
+    "op": 20,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "编辑框",
+    "name": "刷新显示",
+    "op": 21,
+    "params": [],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "编辑框",
+    "name": "移动",
+    "op": 22,
+    "params": [
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "标签",
+    "name": "取窗口句柄",
+    "op": 23,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "标签",
+    "name": "取用户区宽度",
+    "op": 24,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "标签",
+    "name": "取用户区高度",
+    "op": 25,
+    "params": [],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "标签",
+    "name": "刷新显示",
+    "op": 26,
+    "params": [],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "标签",
+    "name": "移动",
+    "op": 27,
+    "params": [
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 28,
     "name": "取绝对值",
     "owner": "",
     "params": [
@@ -70467,7 +70654,7 @@
     "table": false
    },
    {
-    "op": 15,
+    "op": 29,
     "name": "四舍五入",
     "owner": "",
     "params": [
@@ -70489,7 +70676,7 @@
     "table": false
    },
    {
-    "op": 16,
+    "op": 30,
     "name": "求次方",
     "owner": "",
     "params": [
@@ -70511,7 +70698,7 @@
     "table": false
    },
    {
-    "op": 17,
+    "op": 31,
     "name": "求平方根",
     "owner": "",
     "params": [
@@ -70527,7 +70714,7 @@
     "table": false
    },
    {
-    "op": 18,
+    "op": 32,
     "name": "求正弦",
     "owner": "",
     "params": [
@@ -70543,7 +70730,7 @@
     "table": false
    },
    {
-    "op": 19,
+    "op": 33,
     "name": "求余弦",
     "owner": "",
     "params": [
@@ -70559,7 +70746,7 @@
     "table": false
    },
    {
-    "op": 20,
+    "op": 34,
     "name": "求正切",
     "owner": "",
     "params": [
@@ -70575,7 +70762,7 @@
     "table": false
    },
    {
-    "op": 21,
+    "op": 35,
     "name": "求反正切",
     "owner": "",
     "params": [
@@ -70591,7 +70778,7 @@
     "table": false
    },
    {
-    "op": 22,
+    "op": 36,
     "name": "近似等于",
     "owner": "",
     "params": [
@@ -70613,7 +70800,7 @@
     "table": false
    },
    {
-    "op": 23,
+    "op": 37,
     "name": "取反",
     "owner": "",
     "params": [
@@ -70629,7 +70816,7 @@
     "table": false
    },
    {
-    "op": 24,
+    "op": 38,
     "name": "取磁盘总空间",
     "owner": "",
     "params": [
@@ -70645,7 +70832,7 @@
     "table": false
    },
    {
-    "op": 25,
+    "op": 39,
     "name": "取磁盘剩余空间",
     "owner": "",
     "params": [
@@ -70661,7 +70848,7 @@
     "table": false
    },
    {
-    "op": 26,
+    "op": 40,
     "name": "取磁盘卷标",
     "owner": "",
     "params": [
@@ -70677,7 +70864,7 @@
     "table": false
    },
    {
-    "op": 27,
+    "op": 41,
     "name": "置磁盘卷标",
     "owner": "",
     "params": [
@@ -70699,7 +70886,7 @@
     "table": false
    },
    {
-    "op": 28,
+    "op": 42,
     "name": "改变驱动器",
     "owner": "",
     "params": [
@@ -70715,7 +70902,7 @@
     "table": false
    },
    {
-    "op": 29,
+    "op": 43,
     "name": "改变目录",
     "owner": "",
     "params": [
@@ -70731,7 +70918,7 @@
     "table": false
    },
    {
-    "op": 30,
+    "op": 44,
     "name": "取当前目录",
     "owner": "",
     "params": [],
@@ -70740,7 +70927,7 @@
     "table": false
    },
    {
-    "op": 31,
+    "op": 45,
     "name": "创建目录",
     "owner": "",
     "params": [
@@ -70756,7 +70943,7 @@
     "table": false
    },
    {
-    "op": 32,
+    "op": 46,
     "name": "删除目录",
     "owner": "",
     "params": [
@@ -70772,7 +70959,7 @@
     "table": false
    },
    {
-    "op": 33,
+    "op": 47,
     "name": "复制文件",
     "owner": "",
     "params": [
@@ -70794,7 +70981,7 @@
     "table": false
    },
    {
-    "op": 34,
+    "op": 48,
     "name": "移动文件",
     "owner": "",
     "params": [
@@ -70816,7 +71003,7 @@
     "table": false
    },
    {
-    "op": 35,
+    "op": 49,
     "name": "删除文件",
     "owner": "",
     "params": [
@@ -70832,7 +71019,7 @@
     "table": false
    },
    {
-    "op": 36,
+    "op": 50,
     "name": "文件更名",
     "owner": "",
     "params": [
@@ -70854,7 +71041,7 @@
     "table": false
    },
    {
-    "op": 37,
+    "op": 51,
     "name": "文件是否存在",
     "owner": "",
     "params": [
@@ -70870,7 +71057,7 @@
     "table": false
    },
    {
-    "op": 38,
+    "op": 52,
     "name": "寻找文件",
     "owner": "",
     "params": [
@@ -70892,7 +71079,7 @@
     "table": false
    },
    {
-    "op": 39,
+    "op": 53,
     "name": "取文件尺寸",
     "owner": "",
     "params": [
@@ -70908,7 +71095,7 @@
     "table": false
    },
    {
-    "op": 40,
+    "op": 54,
     "name": "取文件属性",
     "owner": "",
     "params": [
@@ -70924,7 +71111,7 @@
     "table": false
    },
    {
-    "op": 41,
+    "op": 55,
     "name": "置文件属性",
     "owner": "",
     "params": [
@@ -70946,7 +71133,7 @@
     "table": false
    },
    {
-    "op": 42,
+    "op": 56,
     "name": "取临时文件名",
     "owner": "",
     "params": [
@@ -70962,7 +71149,7 @@
     "table": false
    },
    {
-    "op": 43,
+    "op": 57,
     "name": "取字节集长度",
     "owner": "",
     "params": [
@@ -70978,7 +71165,7 @@
     "table": false
    },
    {
-    "op": 44,
+    "op": 58,
     "name": "取字节集左边",
     "owner": "",
     "params": [
@@ -71000,7 +71187,7 @@
     "table": false
    },
    {
-    "op": 45,
+    "op": 59,
     "name": "取字节集右边",
     "owner": "",
     "params": [
@@ -71022,7 +71209,7 @@
     "table": false
    },
    {
-    "op": 46,
+    "op": 60,
     "name": "取字节集中间",
     "owner": "",
     "params": [
@@ -71050,7 +71237,7 @@
     "table": false
    },
    {
-    "op": 47,
+    "op": 61,
     "name": "寻找字节集",
     "owner": "",
     "params": [
@@ -71078,7 +71265,7 @@
     "table": false
    },
    {
-    "op": 48,
+    "op": 62,
     "name": "倒找字节集",
     "owner": "",
     "params": [
@@ -71106,7 +71293,7 @@
     "table": false
    },
    {
-    "op": 49,
+    "op": 63,
     "name": "字节集替换",
     "owner": "",
     "params": [
@@ -71140,7 +71327,7 @@
     "table": false
    },
    {
-    "op": 50,
+    "op": 64,
     "name": "子字节集替换",
     "owner": "",
     "params": [
@@ -71180,7 +71367,7 @@
     "table": false
    },
    {
-    "op": 51,
+    "op": 65,
     "name": "取空白字节集",
     "owner": "",
     "params": [
@@ -71196,7 +71383,7 @@
     "table": false
    },
    {
-    "op": 52,
+    "op": 66,
     "name": "取重复字节集",
     "owner": "",
     "params": [
@@ -71218,7 +71405,7 @@
     "table": false
    },
    {
-    "op": 53,
+    "op": 67,
     "name": "指针到字节集",
     "owner": "",
     "params": [
@@ -71240,7 +71427,7 @@
     "table": false
    },
    {
-    "op": 54,
+    "op": 68,
     "name": "指针到整数",
     "owner": "",
     "params": [
@@ -71256,7 +71443,7 @@
     "table": false
    },
    {
-    "op": 55,
+    "op": 69,
     "name": "指针到长整数",
     "owner": "",
     "params": [
@@ -71272,7 +71459,7 @@
     "table": false
    },
    {
-    "op": 56,
+    "op": 70,
     "name": "指针到小数",
     "owner": "",
     "params": [
@@ -71288,7 +71475,7 @@
     "table": false
    },
    {
-    "op": 57,
+    "op": 71,
     "name": "指针到双精度小数",
     "owner": "",
     "params": [
@@ -71304,7 +71491,7 @@
     "table": false
    },
    {
-    "op": 58,
+    "op": 72,
     "name": "取字节集内整数",
     "owner": "",
     "params": [
@@ -71332,7 +71519,7 @@
     "table": false
    },
    {
-    "op": 59,
+    "op": 73,
     "name": "读入文件",
     "owner": "",
     "params": [
@@ -71348,7 +71535,7 @@
     "table": false
    },
    {
-    "op": 60,
+    "op": 74,
     "name": "负",
     "owner": "",
     "params": [
@@ -71364,7 +71551,7 @@
     "table": false
    },
    {
-    "op": 61,
+    "op": 75,
     "name": "取符号",
     "owner": "",
     "params": [
@@ -71380,7 +71567,7 @@
     "table": false
    },
    {
-    "op": 62,
+    "op": 76,
     "name": "取整",
     "owner": "",
     "params": [
@@ -71396,7 +71583,7 @@
     "table": false
    },
    {
-    "op": 63,
+    "op": 77,
     "name": "绝对取整",
     "owner": "",
     "params": [
@@ -71412,7 +71599,7 @@
     "table": false
    },
    {
-    "op": 64,
+    "op": 78,
     "name": "求自然对数",
     "owner": "",
     "params": [
@@ -71428,7 +71615,7 @@
     "table": false
    },
    {
-    "op": 65,
+    "op": 79,
     "name": "求反对数",
     "owner": "",
     "params": [
@@ -71444,7 +71631,7 @@
     "table": false
    },
    {
-    "op": 66,
+    "op": 80,
     "name": "是否运算正确",
     "owner": "",
     "params": [
@@ -71460,7 +71647,45 @@
     "table": false
    },
    {
-    "op": 67,
+    "op": 81,
+    "name": "置随机数种子",
+    "owner": "",
+    "params": [
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 82,
+    "name": "取随机数",
+    "owner": "",
+    "params": [
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 83,
     "name": "位取反",
     "owner": "",
     "params": [
@@ -71476,7 +71701,7 @@
     "table": false
    },
    {
-    "op": 68,
+    "op": 84,
     "name": "左移",
     "owner": "",
     "params": [
@@ -71498,7 +71723,7 @@
     "table": false
    },
    {
-    "op": 69,
+    "op": 85,
     "name": "右移",
     "owner": "",
     "params": [
@@ -71520,7 +71745,7 @@
     "table": false
    },
    {
-    "op": 70,
+    "op": 86,
     "name": "合并整数",
     "owner": "",
     "params": [
@@ -71542,7 +71767,7 @@
     "table": false
    },
    {
-    "op": 71,
+    "op": 87,
     "name": "合并短整数",
     "owner": "",
     "params": [
@@ -71564,7 +71789,7 @@
     "table": false
    },
    {
-    "op": 72,
+    "op": 88,
     "name": "取运行目录",
     "owner": "",
     "params": [],
@@ -71573,7 +71798,7 @@
     "table": false
    },
    {
-    "op": 73,
+    "op": 89,
     "name": "取执行文件名",
     "owner": "",
     "params": [],
@@ -71582,7 +71807,7 @@
     "table": false
    },
    {
-    "op": 74,
+    "op": 90,
     "name": "读环境变量",
     "owner": "",
     "params": [
@@ -71598,7 +71823,7 @@
     "table": false
    },
    {
-    "op": 75,
+    "op": 91,
     "name": "写环境变量",
     "owner": "",
     "params": [
@@ -71620,7 +71845,7 @@
     "table": false
    },
    {
-    "op": 76,
+    "op": 92,
     "name": "取文本长度",
     "owner": "",
     "params": [
@@ -71636,7 +71861,7 @@
     "table": false
    },
    {
-    "op": 77,
+    "op": 93,
     "name": "取文本左边",
     "owner": "",
     "params": [
@@ -71658,7 +71883,7 @@
     "table": false
    },
    {
-    "op": 78,
+    "op": 94,
     "name": "取文本右边",
     "owner": "",
     "params": [
@@ -71680,7 +71905,7 @@
     "table": false
    },
    {
-    "op": 79,
+    "op": 95,
     "name": "取文本中间",
     "owner": "",
     "params": [
@@ -71708,7 +71933,7 @@
     "table": false
    },
    {
-    "op": 80,
+    "op": 96,
     "name": "字符",
     "owner": "",
     "params": [
@@ -71724,7 +71949,7 @@
     "table": false
    },
    {
-    "op": 81,
+    "op": 97,
     "name": "到大写",
     "owner": "",
     "params": [
@@ -71740,7 +71965,7 @@
     "table": false
    },
    {
-    "op": 82,
+    "op": 98,
     "name": "到小写",
     "owner": "",
     "params": [
@@ -71756,7 +71981,7 @@
     "table": false
    },
    {
-    "op": 83,
+    "op": 99,
     "name": "到全角",
     "owner": "",
     "params": [
@@ -71772,7 +71997,7 @@
     "table": false
    },
    {
-    "op": 84,
+    "op": 100,
     "name": "到半角",
     "owner": "",
     "params": [
@@ -71788,7 +72013,7 @@
     "table": false
    },
    {
-    "op": 85,
+    "op": 101,
     "name": "删首空",
     "owner": "",
     "params": [
@@ -71804,7 +72029,7 @@
     "table": false
    },
    {
-    "op": 86,
+    "op": 102,
     "name": "删尾空",
     "owner": "",
     "params": [
@@ -71820,7 +72045,7 @@
     "table": false
    },
    {
-    "op": 87,
+    "op": 103,
     "name": "删首尾空",
     "owner": "",
     "params": [
@@ -71836,7 +72061,7 @@
     "table": false
    },
    {
-    "op": 88,
+    "op": 104,
     "name": "删全部空",
     "owner": "",
     "params": [
@@ -71852,7 +72077,7 @@
     "table": false
    },
    {
-    "op": 89,
+    "op": 105,
     "name": "子文本替换",
     "owner": "",
     "params": [
@@ -71898,7 +72123,7 @@
     "table": false
    },
    {
-    "op": 90,
+    "op": 106,
     "name": "取空白文本",
     "owner": "",
     "params": [
@@ -71914,7 +72139,7 @@
     "table": false
    },
    {
-    "op": 91,
+    "op": 107,
     "name": "取重复文本",
     "owner": "",
     "params": [
@@ -71936,7 +72161,7 @@
     "table": false
    },
    {
-    "op": 92,
+    "op": 108,
     "name": "文本比较",
     "owner": "",
     "params": [
@@ -71964,7 +72189,7 @@
     "table": false
    },
    {
-    "op": 93,
+    "op": 109,
     "name": "指针到文本",
     "owner": "",
     "params": [
@@ -71980,7 +72205,7 @@
     "table": false
    },
    {
-    "op": 94,
+    "op": 110,
     "name": "文本到UTF8",
     "owner": "",
     "params": [
@@ -71996,7 +72221,7 @@
     "table": false
    },
    {
-    "op": 95,
+    "op": 111,
     "name": "UTF8到文本",
     "owner": "",
     "params": [
@@ -72012,7 +72237,7 @@
     "table": false
    },
    {
-    "op": 96,
+    "op": 112,
     "name": "文本到UTF16",
     "owner": "",
     "params": [
@@ -72028,7 +72253,7 @@
     "table": false
    },
    {
-    "op": 97,
+    "op": 113,
     "name": "UTF16到文本",
     "owner": "",
     "params": [
@@ -72044,7 +72269,7 @@
     "table": false
    },
    {
-    "op": 98,
+    "op": 114,
     "name": "增减时间",
     "owner": "",
     "params": [
@@ -72072,7 +72297,7 @@
     "table": false
    },
    {
-    "op": 99,
+    "op": 115,
     "name": "取时间间隔",
     "owner": "",
     "params": [
@@ -72100,7 +72325,7 @@
     "table": false
    },
    {
-    "op": 100,
+    "op": 116,
     "name": "取某月天数",
     "owner": "",
     "params": [
@@ -72122,7 +72347,7 @@
     "table": false
    },
    {
-    "op": 101,
+    "op": 117,
     "name": "时间到文本",
     "owner": "",
     "params": [
@@ -72144,7 +72369,7 @@
     "table": false
    },
    {
-    "op": 102,
+    "op": 118,
     "name": "取时间部分",
     "owner": "",
     "params": [
@@ -72166,7 +72391,7 @@
     "table": false
    },
    {
-    "op": 103,
+    "op": 119,
     "name": "取年份",
     "owner": "",
     "params": [
@@ -72182,7 +72407,7 @@
     "table": false
    },
    {
-    "op": 104,
+    "op": 120,
     "name": "取月份",
     "owner": "",
     "params": [
@@ -72198,7 +72423,7 @@
     "table": false
    },
    {
-    "op": 105,
+    "op": 121,
     "name": "取日",
     "owner": "",
     "params": [
@@ -72214,7 +72439,7 @@
     "table": false
    },
    {
-    "op": 106,
+    "op": 122,
     "name": "取星期几",
     "owner": "",
     "params": [
@@ -72230,7 +72455,7 @@
     "table": false
    },
    {
-    "op": 107,
+    "op": 123,
     "name": "取小时",
     "owner": "",
     "params": [
@@ -72246,7 +72471,7 @@
     "table": false
    },
    {
-    "op": 108,
+    "op": 124,
     "name": "取分钟",
     "owner": "",
     "params": [
@@ -72262,7 +72487,7 @@
     "table": false
    },
    {
-    "op": 109,
+    "op": 125,
     "name": "取秒",
     "owner": "",
     "params": [
@@ -72278,7 +72503,7 @@
     "table": false
    },
    {
-    "op": 110,
+    "op": 126,
     "name": "指定时间",
     "owner": "",
     "params": [
@@ -72324,7 +72549,7 @@
     "table": false
    },
    {
-    "op": 111,
+    "op": 127,
     "name": "取现行时间",
     "owner": "",
     "params": [],
@@ -72333,7 +72558,7 @@
     "table": false
    },
    {
-    "op": 112,
+    "op": 128,
     "name": "置现行时间",
     "owner": "",
     "params": [
@@ -72349,7 +72574,7 @@
     "table": false
    },
    {
-    "op": 113,
+    "op": 129,
     "name": "取日期",
     "owner": "",
     "params": [
@@ -72365,7 +72590,7 @@
     "table": false
    },
    {
-    "op": 114,
+    "op": 130,
     "name": "取时间",
     "owner": "",
     "params": [
@@ -72381,7 +72606,23 @@
     "table": false
    },
    {
-    "op": 115,
+    "op": 131,
+    "name": "到数值",
+    "owner": "",
+    "params": [
+     [
+      "通用型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "双精度小数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 132,
     "name": "数值到大写",
     "owner": "",
     "params": [
@@ -72403,7 +72644,7 @@
     "table": false
    },
    {
-    "op": 116,
+    "op": 133,
     "name": "数值到金额",
     "owner": "",
     "params": [
@@ -72425,7 +72666,7 @@
     "table": false
    },
    {
-    "op": 117,
+    "op": 134,
     "name": "数值到格式文本",
     "owner": "",
     "params": [
@@ -72453,7 +72694,7 @@
     "table": false
    },
    {
-    "op": 118,
+    "op": 135,
     "name": "取十六进制文本",
     "owner": "",
     "params": [
@@ -72469,7 +72710,7 @@
     "table": false
    },
    {
-    "op": 119,
+    "op": 136,
     "name": "取八进制文本",
     "owner": "",
     "params": [
@@ -72485,7 +72726,7 @@
     "table": false
    },
    {
-    "op": 120,
+    "op": 137,
     "name": "十六进制",
     "owner": "",
     "params": [
@@ -72501,7 +72742,7 @@
     "table": false
    },
    {
-    "op": 121,
+    "op": 138,
     "name": "二进制",
     "owner": "",
     "params": [
@@ -72517,7 +72758,7 @@
     "table": false
    },
    {
-    "op": 122,
+    "op": 139,
     "name": "反转整数字节序",
     "owner": "",
     "params": [
@@ -72533,7 +72774,7 @@
     "table": false
    },
    {
-    "op": 123,
+    "op": 140,
     "name": "取文件时间",
     "owner": "",
     "params": [
@@ -72549,7 +72790,7 @@
     "table": false
    },
    {
-    "op": 124,
+    "op": 141,
     "name": "打开文件",
     "owner": "",
     "params": [
@@ -72577,7 +72818,7 @@
     "table": false
    },
    {
-    "op": 125,
+    "op": 142,
     "name": "打开内存文件",
     "owner": "",
     "params": [],
@@ -72586,7 +72827,7 @@
     "table": false
    },
    {
-    "op": 126,
+    "op": 143,
     "name": "关闭文件",
     "owner": "",
     "params": [
@@ -72602,7 +72843,7 @@
     "table": false
    },
    {
-    "op": 127,
+    "op": 144,
     "name": "关闭所有文件",
     "owner": "",
     "params": [],
@@ -72611,7 +72852,7 @@
     "table": false
    },
    {
-    "op": 128,
+    "op": 145,
     "name": "锁住文件",
     "owner": "",
     "params": [
@@ -72645,7 +72886,7 @@
     "table": false
    },
    {
-    "op": 129,
+    "op": 146,
     "name": "解锁文件",
     "owner": "",
     "params": [
@@ -72673,7 +72914,7 @@
     "table": false
    },
    {
-    "op": 130,
+    "op": 147,
     "name": "移动读写位置",
     "owner": "",
     "params": [
@@ -72701,7 +72942,7 @@
     "table": false
    },
    {
-    "op": 131,
+    "op": 148,
     "name": "移到文件首",
     "owner": "",
     "params": [
@@ -72717,7 +72958,7 @@
     "table": false
    },
    {
-    "op": 132,
+    "op": 149,
     "name": "移到文件尾",
     "owner": "",
     "params": [
@@ -72733,7 +72974,7 @@
     "table": false
    },
    {
-    "op": 133,
+    "op": 150,
     "name": "读入字节集",
     "owner": "",
     "params": [
@@ -72755,7 +72996,7 @@
     "table": false
    },
    {
-    "op": 134,
+    "op": 151,
     "name": "读入文本",
     "owner": "",
     "params": [
@@ -72777,7 +73018,7 @@
     "table": false
    },
    {
-    "op": 135,
+    "op": 152,
     "name": "读入一行",
     "owner": "",
     "params": [
@@ -72793,7 +73034,7 @@
     "table": false
    },
    {
-    "op": 136,
+    "op": 153,
     "name": "取读写位置",
     "owner": "",
     "params": [
@@ -72809,7 +73050,7 @@
     "table": false
    },
    {
-    "op": 137,
+    "op": 154,
     "name": "取文件长度",
     "owner": "",
     "params": [
@@ -72825,7 +73066,7 @@
     "table": false
    },
    {
-    "op": 138,
+    "op": 155,
     "name": "删除数据",
     "owner": "",
     "params": [
@@ -72847,7 +73088,7 @@
     "table": false
    },
    {
-    "op": 139,
+    "op": 156,
     "name": "运行",
     "owner": "",
     "params": [
@@ -72875,7 +73116,7 @@
     "table": false
    },
    {
-    "op": 140,
+    "op": 157,
     "name": "取剪辑板文本",
     "owner": "",
     "params": [],
@@ -72884,7 +73125,7 @@
     "table": false
    },
    {
-    "op": 141,
+    "op": 158,
     "name": "置剪辑板文本",
     "owner": "",
     "params": [
@@ -72900,7 +73141,7 @@
     "table": false
    },
    {
-    "op": 142,
+    "op": 159,
     "name": "剪辑板中可有文本",
     "owner": "",
     "params": [],
@@ -72909,7 +73150,7 @@
     "table": false
    },
    {
-    "op": 143,
+    "op": 160,
     "name": "清除剪辑板",
     "owner": "",
     "params": [],
@@ -72918,7 +73159,7 @@
     "table": false
    },
    {
-    "op": 144,
+    "op": 161,
     "name": "取屏幕宽度",
     "owner": "",
     "params": [],
@@ -72927,7 +73168,7 @@
     "table": false
    },
    {
-    "op": 145,
+    "op": 162,
     "name": "取屏幕高度",
     "owner": "",
     "params": [],
@@ -72936,7 +73177,7 @@
     "table": false
    },
    {
-    "op": 146,
+    "op": 163,
     "name": "取鼠标水平位置",
     "owner": "",
     "params": [],
@@ -72945,7 +73186,7 @@
     "table": false
    },
    {
-    "op": 147,
+    "op": 164,
     "name": "取鼠标垂直位置",
     "owner": "",
     "params": [],
@@ -72954,7 +73195,7 @@
     "table": false
    },
    {
-    "op": 148,
+    "op": 165,
     "name": "取颜色数",
     "owner": "",
     "params": [],
@@ -72963,7 +73204,41 @@
     "table": false
    },
    {
-    "op": 149,
+    "op": 166,
+    "name": "信息框",
+    "owner": "",
+    "params": [
+     [
+      "通用型",
+      0,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ],
+     [
+      "通用型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "整数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "op": 167,
     "name": "取启动时间",
     "owner": "",
     "params": [],
@@ -72972,7 +73247,7 @@
     "table": false
    },
    {
-    "op": 150,
+    "op": 168,
     "name": "延时",
     "owner": "",
     "params": [
@@ -72988,7 +73263,7 @@
     "table": false
    },
    {
-    "op": 151,
+    "op": 169,
     "name": "取操作系统类别",
     "owner": "",
     "params": [],
@@ -72997,7 +73272,7 @@
     "table": false
    },
    {
-    "op": 152,
+    "op": 170,
     "name": "取操作系统类别2",
     "owner": "",
     "params": [],
@@ -73006,7 +73281,7 @@
     "table": false
    },
    {
-    "op": 153,
+    "op": 171,
     "name": "取程序名称",
     "owner": "",
     "params": [
@@ -73022,7 +73297,7 @@
     "table": false
    },
    {
-    "op": 154,
+    "op": 172,
     "name": "取最后错误",
     "owner": "",
     "params": [],
@@ -73031,7 +73306,7 @@
     "table": false
    },
    {
-    "op": 155,
+    "op": 173,
     "name": "取统一文本",
     "owner": "",
     "params": [
@@ -73059,7 +73334,7 @@
     "table": false
    },
    {
-    "op": 156,
+    "op": 174,
     "name": "取统一文本长度",
     "owner": "",
     "params": [
@@ -73081,7 +73356,7 @@
     "table": false
    },
    {
-    "op": 157,
+    "op": 175,
     "name": "取数据类型尺寸",
     "owner": "",
     "params": [
@@ -73097,7 +73372,7 @@
     "table": false
    },
    {
-    "op": 158,
+    "op": 176,
     "name": "取颜色值",
     "owner": "",
     "params": [
@@ -73125,7 +73400,7 @@
     "table": false
    },
    {
-    "op": 159,
+    "op": 177,
     "name": "卸载图片",
     "owner": "",
     "params": [
@@ -73141,7 +73416,7 @@
     "table": false
    },
    {
-    "op": 160,
+    "op": 178,
     "name": "取硬盘特征字",
     "owner": "",
     "params": [],
@@ -73150,7 +73425,7 @@
     "table": false
    },
    {
-    "op": 161,
+    "op": 179,
     "name": "取系统语言",
     "owner": "",
     "params": [],
@@ -73159,7 +73434,7 @@
     "table": false
    },
    {
-    "op": 162,
+    "op": 180,
     "name": "DLL命令调用转向",
     "owner": "",
     "params": [
@@ -73181,7 +73456,7 @@
     "table": false
    },
    {
-    "op": 163,
+    "op": 181,
     "name": "置DLL装载目录",
     "owner": "",
     "params": [
@@ -73197,7 +73472,7 @@
     "table": false
    },
    {
-    "op": 164,
+    "op": 182,
     "name": "取找到组件数目",
     "owner": "",
     "params": [
@@ -73213,7 +73488,7 @@
     "table": false
    },
    {
-    "op": 165,
+    "op": 183,
     "name": "清除组件寻找句柄",
     "owner": "",
     "params": [
@@ -73229,7 +73504,7 @@
     "table": false
    },
    {
-    "op": 166,
+    "op": 184,
     "name": "取核心库版本",
     "owner": "",
     "params": [],
@@ -73238,7 +73513,7 @@
     "table": false
    },
    {
-    "op": 167,
+    "op": 185,
     "name": "条件宏是否存在",
     "owner": "",
     "params": [
@@ -73254,7 +73529,7 @@
     "table": false
    },
    {
-    "op": 168,
+    "op": 186,
     "name": "取主机名",
     "owner": "",
     "params": [],
@@ -73263,7 +73538,7 @@
     "table": false
    },
    {
-    "op": 169,
+    "op": 187,
     "name": "通信测试",
     "owner": "",
     "params": [
@@ -73285,7 +73560,7 @@
     "table": false
    },
    {
-    "op": 170,
+    "op": 188,
     "name": "转换为主机名",
     "owner": "",
     "params": [
@@ -73301,7 +73576,7 @@
     "table": false
    },
    {
-    "op": 171,
+    "op": 189,
     "name": "转换为IP地址",
     "owner": "",
     "params": [
@@ -73317,7 +73592,7 @@
     "table": false
    },
    {
-    "op": 172,
+    "op": 190,
     "name": "取发音数目",
     "owner": "",
     "params": [
@@ -73333,7 +73608,7 @@
     "table": false
    },
    {
-    "op": 173,
+    "op": 191,
     "name": "取拼音",
     "owner": "",
     "params": [
@@ -73355,7 +73630,7 @@
     "table": false
    },
    {
-    "op": 174,
+    "op": 192,
     "name": "取声母",
     "owner": "",
     "params": [
@@ -73377,7 +73652,7 @@
     "table": false
    },
    {
-    "op": 175,
+    "op": 193,
     "name": "取韵母",
     "owner": "",
     "params": [
@@ -73399,7 +73674,7 @@
     "table": false
    },
    {
-    "op": 176,
+    "op": 194,
     "name": "取文本注册项",
     "owner": "",
     "params": [
@@ -73427,7 +73702,7 @@
     "table": false
    },
    {
-    "op": 177,
+    "op": 195,
     "name": "取数值注册项",
     "owner": "",
     "params": [
@@ -73455,7 +73730,7 @@
     "table": false
    },
    {
-    "op": 178,
+    "op": 196,
     "name": "取字节集注册项",
     "owner": "",
     "params": [
@@ -73483,7 +73758,7 @@
     "table": false
    },
    {
-    "op": 179,
+    "op": 197,
     "name": "写注册项",
     "owner": "",
     "params": [
@@ -73511,7 +73786,7 @@
     "table": false
    },
    {
-    "op": 180,
+    "op": 198,
     "name": "删除注册项",
     "owner": "",
     "params": [
@@ -73533,7 +73808,7 @@
     "table": false
    },
    {
-    "op": 181,
+    "op": 199,
     "name": "注册项是否存在",
     "owner": "",
     "params": [
@@ -73555,7 +73830,7 @@
     "table": false
    },
    {
-    "op": 182,
+    "op": 200,
     "name": "读配置项",
     "owner": "",
     "params": [
@@ -73589,7 +73864,7 @@
     "table": false
    },
    {
-    "op": 183,
+    "op": 201,
     "name": "写配置项",
     "owner": "",
     "params": [
@@ -73623,7 +73898,7 @@
     "table": false
    },
    {
-    "op": 184,
+    "op": 202,
     "name": "取记录号",
     "owner": "",
     "params": [],
@@ -73634,7 +73909,7 @@
     "variadic": false
    },
    {
-    "op": 185,
+    "op": 203,
     "name": "清空",
     "owner": "",
     "params": [],
@@ -73645,7 +73920,7 @@
     "variadic": false
    },
    {
-    "op": 186,
+    "op": 204,
     "name": "跳过",
     "owner": "",
     "params": [
@@ -73663,7 +73938,7 @@
     "variadic": false
    },
    {
-    "op": 187,
+    "op": 205,
     "name": "播放音乐",
     "owner": "",
     "params": [
@@ -73685,7 +73960,7 @@
     "table": false
    },
    {
-    "op": 188,
+    "op": 206,
     "name": "停止播放",
     "owner": "",
     "params": [],
@@ -73694,7 +73969,7 @@
     "table": false
    },
    {
-    "op": 189,
+    "op": 207,
     "name": "清除",
     "owner": "画板",
     "params": [
@@ -73728,7 +74003,7 @@
     "table": false
    },
    {
-    "op": 190,
+    "op": 208,
     "name": "填充矩形",
     "owner": "画板",
     "params": [
@@ -73762,7 +74037,7 @@
     "table": false
    },
    {
-    "op": 191,
+    "op": 209,
     "name": "定位写出",
     "owner": "画板",
     "params": [
@@ -73790,7 +74065,7 @@
     "table": false
    },
    {
-    "op": 192,
+    "op": 210,
     "name": "是否支持多用户",
     "owner": "",
     "params": [],
@@ -73801,7 +74076,7 @@
     "variadic": false
    },
    {
-    "op": 193,
+    "op": 211,
     "name": "取错误码",
     "owner": "",
     "params": [],
@@ -73812,7 +74087,7 @@
     "variadic": false
    },
    {
-    "op": 194,
+    "op": 212,
     "name": "取错误信息",
     "owner": "",
     "params": [],
@@ -73823,7 +74098,7 @@
     "variadic": false
    },
    {
-    "op": 195,
+    "op": 213,
     "name": "打开",
     "owner": "",
     "params": [
@@ -73877,7 +74152,7 @@
     "variadic": true
    },
    {
-    "op": 196,
+    "op": 214,
     "name": "替换打开",
     "owner": "",
     "params": [
@@ -73931,7 +74206,7 @@
     "variadic": true
    },
    {
-    "op": 197,
+    "op": 215,
     "name": "置当前库",
     "owner": "",
     "params": [
@@ -73949,7 +74224,7 @@
     "variadic": false
    },
    {
-    "op": 198,
+    "op": 216,
     "name": "取当前库",
     "owner": "",
     "params": [],
@@ -73960,7 +74235,7 @@
     "variadic": false
    },
    {
-    "op": 199,
+    "op": 217,
     "name": "关闭",
     "owner": "",
     "params": [
@@ -73978,7 +74253,7 @@
     "variadic": false
    },
    {
-    "op": 200,
+    "op": 218,
     "name": "全部关闭",
     "owner": "",
     "params": [],
@@ -73989,7 +74264,7 @@
     "variadic": false
    },
    {
-    "op": 201,
+    "op": 219,
     "name": "取库文件名",
     "owner": "",
     "params": [],
@@ -74000,7 +74275,7 @@
     "variadic": false
    },
    {
-    "op": 202,
+    "op": 220,
     "name": "是否已打开",
     "owner": "",
     "params": [
@@ -74018,7 +74293,7 @@
     "variadic": false
    },
    {
-    "op": 203,
+    "op": 221,
     "name": "取记录数",
     "owner": "",
     "params": [],
@@ -74029,7 +74304,7 @@
     "variadic": false
    },
    {
-    "op": 204,
+    "op": 222,
     "name": "取创建时间",
     "owner": "",
     "params": [],
@@ -74040,7 +74315,7 @@
     "variadic": false
    },
    {
-    "op": 205,
+    "op": 223,
     "name": "取字段数",
     "owner": "",
     "params": [],
@@ -74051,7 +74326,7 @@
     "variadic": false
    },
    {
-    "op": 206,
+    "op": 224,
     "name": "取字段名",
     "owner": "",
     "params": [
@@ -74069,7 +74344,7 @@
     "variadic": false
    },
    {
-    "op": 207,
+    "op": 225,
     "name": "改字段名",
     "owner": "",
     "params": [
@@ -74093,7 +74368,7 @@
     "variadic": false
    },
    {
-    "op": 208,
+    "op": 226,
     "name": "取字段类型",
     "owner": "",
     "params": [
@@ -74111,7 +74386,7 @@
     "variadic": false
    },
    {
-    "op": 209,
+    "op": 227,
     "name": "取字段尺寸",
     "owner": "",
     "params": [
@@ -74129,7 +74404,7 @@
     "variadic": false
    },
    {
-    "op": 210,
+    "op": 228,
     "name": "新建索引",
     "owner": "",
     "params": [
@@ -74171,7 +74446,7 @@
     "variadic": true
    },
    {
-    "op": 211,
+    "op": 229,
     "name": "置当前索引",
     "owner": "",
     "params": [
@@ -74189,7 +74464,7 @@
     "variadic": false
    },
    {
-    "op": 212,
+    "op": 230,
     "name": "取当前索引",
     "owner": "",
     "params": [],
@@ -74200,7 +74475,7 @@
     "variadic": false
    },
    {
-    "op": 213,
+    "op": 231,
     "name": "更新索引",
     "owner": "",
     "params": [],
@@ -74211,7 +74486,7 @@
     "variadic": false
    },
    {
-    "op": 214,
+    "op": 232,
     "name": "取索引数",
     "owner": "",
     "params": [],
@@ -74222,7 +74497,7 @@
     "variadic": false
    },
    {
-    "op": 215,
+    "op": 233,
     "name": "取索引名",
     "owner": "",
     "params": [
@@ -74240,7 +74515,7 @@
     "variadic": false
    },
    {
-    "op": 216,
+    "op": 234,
     "name": "置加锁重试时间",
     "owner": "",
     "params": [
@@ -74258,7 +74533,7 @@
     "variadic": false
    },
    {
-    "op": 217,
+    "op": 235,
     "name": "锁住数据库",
     "owner": "",
     "params": [],
@@ -74269,7 +74544,7 @@
     "variadic": false
    },
    {
-    "op": 218,
+    "op": 236,
     "name": "解锁数据库",
     "owner": "",
     "params": [],
@@ -74280,7 +74555,7 @@
     "variadic": false
    },
    {
-    "op": 219,
+    "op": 237,
     "name": "锁住增删",
     "owner": "",
     "params": [],
@@ -74291,7 +74566,7 @@
     "variadic": false
    },
    {
-    "op": 220,
+    "op": 238,
     "name": "解增删锁",
     "owner": "",
     "params": [],
@@ -74302,7 +74577,7 @@
     "variadic": false
    },
    {
-    "op": 221,
+    "op": 239,
     "name": "锁住记录",
     "owner": "",
     "params": [
@@ -74320,7 +74595,7 @@
     "variadic": true
    },
    {
-    "op": 222,
+    "op": 240,
     "name": "解锁记录",
     "owner": "",
     "params": [
@@ -74338,7 +74613,7 @@
     "variadic": true
    },
    {
-    "op": 223,
+    "op": 241,
     "name": "全部解锁",
     "owner": "",
     "params": [],
@@ -74349,7 +74624,7 @@
     "variadic": false
    },
    {
-    "op": 224,
+    "op": 242,
     "name": "计算数目",
     "owner": "",
     "params": [
@@ -74366,7 +74641,7 @@
     "variadic": false
    },
    {
-    "op": 225,
+    "op": 243,
     "name": "复制结构",
     "owner": "",
     "params": [
@@ -74390,7 +74665,7 @@
     "variadic": true
    },
    {
-    "op": 226,
+    "op": 244,
     "name": "复制记录",
     "owner": "",
     "params": [
@@ -74419,7 +74694,7 @@
     "variadic": true
    },
    {
-    "op": 227,
+    "op": 245,
     "name": "排序",
     "owner": "",
     "params": [
@@ -74461,7 +74736,7 @@
     "variadic": true
    },
    {
-    "op": 228,
+    "op": 246,
     "name": "分类计算",
     "owner": "",
     "params": [
@@ -74503,7 +74778,7 @@
     "variadic": true
    },
    {
-    "op": 229,
+    "op": 247,
     "name": "添加",
     "owner": "",
     "params": [
@@ -74533,7 +74808,7 @@
     "variadic": true
    },
    {
-    "op": 230,
+    "op": 248,
     "name": "加记录",
     "owner": "",
     "params": [
@@ -74551,7 +74826,7 @@
     "variadic": true
    },
    {
-    "op": 231,
+    "op": 249,
     "name": "加空记录",
     "owner": "",
     "params": [],
@@ -74562,7 +74837,7 @@
     "variadic": false
    },
    {
-    "op": 232,
+    "op": 250,
     "name": "替换",
     "owner": "",
     "params": [
@@ -74586,7 +74861,7 @@
     "variadic": true
    },
    {
-    "op": 233,
+    "op": 251,
     "name": "修改",
     "owner": "",
     "params": [
@@ -74604,7 +74879,7 @@
     "variadic": true
    },
    {
-    "op": 234,
+    "op": 252,
     "name": "删除",
     "owner": "",
     "params": [
@@ -74622,7 +74897,7 @@
     "variadic": false
    },
    {
-    "op": 235,
+    "op": 253,
     "name": "是否已删除",
     "owner": "",
     "params": [],
@@ -74633,7 +74908,7 @@
     "variadic": false
    },
    {
-    "op": 236,
+    "op": 254,
     "name": "恢复删除",
     "owner": "",
     "params": [
@@ -74651,7 +74926,7 @@
     "variadic": false
    },
    {
-    "op": 237,
+    "op": 255,
     "name": "彻底删除",
     "owner": "",
     "params": [],
@@ -74662,7 +74937,7 @@
     "variadic": false
    },
    {
-    "op": 238,
+    "op": 256,
     "name": "读",
     "owner": "",
     "params": [
@@ -74680,7 +74955,7 @@
     "variadic": false
    },
    {
-    "op": 239,
+    "op": 257,
     "name": "写",
     "owner": "",
     "params": [
@@ -74704,7 +74979,7 @@
     "variadic": false
    },
    {
-    "op": 240,
+    "op": 258,
     "name": "读字段",
     "owner": "",
     "params": [
@@ -74728,7 +75003,7 @@
     "variadic": false
    },
    {
-    "op": 241,
+    "op": 259,
     "name": "写字段",
     "owner": "",
     "params": [
@@ -74758,7 +75033,7 @@
     "variadic": false
    },
    {
-    "op": 242,
+    "op": 260,
     "name": "附加字节集",
     "owner": "",
     "params": [
@@ -74782,7 +75057,7 @@
     "variadic": true
    },
    {
-    "op": 243,
+    "op": 261,
     "name": "附加备注",
     "owner": "",
     "params": [
@@ -74806,7 +75081,7 @@
     "variadic": true
    },
    {
-    "op": 244,
+    "op": 262,
     "name": "索引查找",
     "owner": "",
     "params": [
@@ -74824,7 +75099,7 @@
     "variadic": true
    },
    {
-    "op": 245,
+    "op": 263,
     "name": "到首记录",
     "owner": "",
     "params": [],
@@ -74835,7 +75110,7 @@
     "variadic": false
    },
    {
-    "op": 246,
+    "op": 264,
     "name": "到尾记录",
     "owner": "",
     "params": [],
@@ -74846,7 +75121,7 @@
     "variadic": false
    },
    {
-    "op": 247,
+    "op": 265,
     "name": "跳到",
     "owner": "",
     "params": [
@@ -74864,7 +75139,7 @@
     "variadic": false
    },
    {
-    "op": 248,
+    "op": 266,
     "name": "取标签",
     "owner": "",
     "params": [],
@@ -74875,7 +75150,7 @@
     "variadic": false
    },
    {
-    "op": 249,
+    "op": 267,
     "name": "记录是否存在",
     "owner": "",
     "params": [
@@ -74893,7 +75168,7 @@
     "variadic": false
    },
    {
-    "op": 250,
+    "op": 268,
     "name": "标签跳转",
     "owner": "",
     "params": [
@@ -74911,7 +75186,7 @@
     "variadic": false
    },
    {
-    "op": 251,
+    "op": 269,
     "name": "首记录前",
     "owner": "",
     "params": [],
@@ -74922,7 +75197,7 @@
     "variadic": false
    },
    {
-    "op": 252,
+    "op": 270,
     "name": "尾记录后",
     "owner": "",
     "params": [],
@@ -74933,7 +75208,7 @@
     "variadic": false
    },
    {
-    "op": 253,
+    "op": 271,
     "name": "写出缓存",
     "owner": "",
     "params": [],
@@ -74944,7 +75219,7 @@
     "variadic": false
    },
    {
-    "op": 254,
+    "op": 272,
     "name": "写出所有缓存",
     "owner": "",
     "params": [],
@@ -74955,7 +75230,7 @@
     "variadic": false
    },
    {
-    "op": 255,
+    "op": 273,
     "name": "编辑",
     "owner": "",
     "params": [
@@ -74985,7 +75260,7 @@
     "variadic": true
    },
    {
-    "op": 256,
+    "op": 274,
     "name": "播放MID",
     "owner": "",
     "params": [
@@ -75014,7 +75289,7 @@
     "variadic": true
    },
    {
-    "op": 257,
+    "op": 275,
     "name": "播放MP3",
     "owner": "",
     "params": [
@@ -75037,7 +75312,7 @@
     "variadic": true
    },
    {
-    "op": 258,
+    "op": 276,
     "name": "取图片",
     "owner": "画板",
     "params": [
@@ -75059,7 +75334,7 @@
     "table": false
    },
    {
-    "op": 259,
+    "op": 277,
     "name": "是否已加密",
     "owner": "",
     "params": [
@@ -75077,7 +75352,7 @@
     "variadic": false
    },
    {
-    "op": 260,
+    "op": 278,
     "name": "置数据库密码",
     "owner": "",
     "params": [
@@ -75095,7 +75370,7 @@
     "variadic": false
    },
    {
-    "op": 261,
+    "op": 279,
     "name": "复制密码",
     "owner": "",
     "params": [
@@ -75113,7 +75388,7 @@
     "variadic": false
    },
    {
-    "op": 262,
+    "op": 280,
     "name": "创建",
     "owner": "对象",
     "params": [
@@ -75136,7 +75411,7 @@
     "variadic": false
    },
    {
-    "op": 263,
+    "op": 281,
     "name": "获取",
     "owner": "对象",
     "params": [
@@ -75153,7 +75428,7 @@
     "variadic": false
    },
    {
-    "op": 264,
+    "op": 282,
     "name": "清除",
     "owner": "对象",
     "params": [],
@@ -75163,7 +75438,7 @@
     "variadic": false
    },
    {
-    "op": 265,
+    "op": 283,
     "name": "是否为空",
     "owner": "对象",
     "params": [],
@@ -75173,7 +75448,7 @@
     "variadic": false
    },
    {
-    "op": 266,
+    "op": 284,
     "name": "是否相等",
     "owner": "对象",
     "params": [
@@ -75190,7 +75465,7 @@
     "variadic": false
    },
    {
-    "op": 267,
+    "op": 285,
     "name": "读文本属性",
     "owner": "对象",
     "params": [
@@ -75213,7 +75488,7 @@
     "variadic": true
    },
    {
-    "op": 268,
+    "op": 286,
     "name": "读数值属性",
     "owner": "对象",
     "params": [
@@ -75236,7 +75511,7 @@
     "variadic": true
    },
    {
-    "op": 269,
+    "op": 287,
     "name": "读逻辑属性",
     "owner": "对象",
     "params": [
@@ -75259,7 +75534,7 @@
     "variadic": true
    },
    {
-    "op": 270,
+    "op": 288,
     "name": "读日期属性",
     "owner": "对象",
     "params": [
@@ -75282,7 +75557,7 @@
     "variadic": true
    },
    {
-    "op": 271,
+    "op": 289,
     "name": "读对象型属性",
     "owner": "对象",
     "params": [
@@ -75305,7 +75580,7 @@
     "variadic": true
    },
    {
-    "op": 272,
+    "op": 290,
     "name": "读属性",
     "owner": "对象",
     "params": [
@@ -75328,7 +75603,7 @@
     "variadic": true
    },
    {
-    "op": 273,
+    "op": 291,
     "name": "写属性",
     "owner": "对象",
     "params": [
@@ -75351,7 +75626,7 @@
     "variadic": true
    },
    {
-    "op": 274,
+    "op": 292,
     "name": "方法",
     "owner": "对象",
     "params": [
@@ -75374,7 +75649,7 @@
     "variadic": true
    },
    {
-    "op": 275,
+    "op": 293,
     "name": "通用方法",
     "owner": "对象",
     "params": [
@@ -75397,7 +75672,7 @@
     "variadic": true
    },
    {
-    "op": 276,
+    "op": 294,
     "name": "文本方法",
     "owner": "对象",
     "params": [
@@ -75420,7 +75695,7 @@
     "variadic": true
    },
    {
-    "op": 277,
+    "op": 295,
     "name": "数值方法",
     "owner": "对象",
     "params": [
@@ -75443,7 +75718,7 @@
     "variadic": true
    },
    {
-    "op": 278,
+    "op": 296,
     "name": "逻辑方法",
     "owner": "对象",
     "params": [
@@ -75466,7 +75741,7 @@
     "variadic": true
    },
    {
-    "op": 279,
+    "op": 297,
     "name": "日期方法",
     "owner": "对象",
     "params": [
@@ -75489,7 +75764,7 @@
     "variadic": true
    },
    {
-    "op": 280,
+    "op": 298,
     "name": "对象型方法",
     "owner": "对象",
     "params": [
@@ -75512,7 +75787,7 @@
     "variadic": true
    },
    {
-    "op": 281,
+    "op": 299,
     "name": "创建图片对象",
     "owner": "对象",
     "params": [
@@ -75529,7 +75804,7 @@
     "variadic": false
    },
    {
-    "op": 282,
+    "op": 300,
     "name": "取回图片",
     "owner": "对象",
     "params": [],
@@ -75539,7 +75814,7 @@
     "variadic": false
    },
    {
-    "op": 283,
+    "op": 301,
     "name": "取错误",
     "owner": "对象",
     "params": [],
@@ -75549,7 +75824,7 @@
     "variadic": false
    },
    {
-    "op": 284,
+    "op": 302,
     "name": "清除",
     "owner": "变体型",
     "params": [],
@@ -75559,7 +75834,7 @@
     "variadic": false
    },
    {
-    "op": 285,
+    "op": 303,
     "name": "取类型",
     "owner": "变体型",
     "params": [],
@@ -75569,7 +75844,7 @@
     "variadic": false
    },
    {
-    "op": 286,
+    "op": 304,
     "name": "取数组成员数",
     "owner": "变体型",
     "params": [],
@@ -75579,7 +75854,7 @@
     "variadic": false
    },
    {
-    "op": 287,
+    "op": 305,
     "name": "取文本",
     "owner": "变体型",
     "params": [
@@ -75596,7 +75871,7 @@
     "variadic": false
    },
    {
-    "op": 288,
+    "op": 306,
     "name": "取数值",
     "owner": "变体型",
     "params": [
@@ -75613,7 +75888,7 @@
     "variadic": false
    },
    {
-    "op": 289,
+    "op": 307,
     "name": "取逻辑值",
     "owner": "变体型",
     "params": [
@@ -75630,7 +75905,7 @@
     "variadic": false
    },
    {
-    "op": 290,
+    "op": 308,
     "name": "取日期",
     "owner": "变体型",
     "params": [
@@ -75647,7 +75922,7 @@
     "variadic": false
    },
    {
-    "op": 291,
+    "op": 309,
     "name": "取对象",
     "owner": "变体型",
     "params": [
@@ -75664,7 +75939,7 @@
     "variadic": false
    },
    {
-    "op": 292,
+    "op": 310,
     "name": "取变体型",
     "owner": "变体型",
     "params": [
@@ -75681,7 +75956,7 @@
     "variadic": false
    },
    {
-    "op": 293,
+    "op": 311,
     "name": "赋值",
     "owner": "变体型",
     "params": [
@@ -75704,7 +75979,7 @@
     "variadic": false
    },
    {
-    "op": 294,
+    "op": 312,
     "name": "创建数组",
     "owner": "变体型",
     "params": [
@@ -75727,7 +76002,7 @@
     "variadic": false
    },
    {
-    "op": 295,
+    "op": 313,
     "name": "置类型",
     "owner": "变体型",
     "params": [
@@ -75744,7 +76019,7 @@
     "variadic": false
    },
    {
-    "op": 296,
+    "op": 314,
     "name": "取字节集",
     "owner": "变体型",
     "params": [
@@ -75761,7 +76036,7 @@
     "variadic": false
    },
    {
-    "op": 297,
+    "op": 315,
     "name": "同步播放MP3",
     "owner": "",
     "params": [
@@ -75795,7 +76070,7 @@
     "table": false
    },
    {
-    "op": 298,
+    "op": 316,
     "name": "暂停播放MP3",
     "owner": "",
     "params": [],
@@ -75804,7 +76079,7 @@
     "table": false
    },
    {
-    "op": 299,
+    "op": 317,
     "name": "继续播放MP3",
     "owner": "",
     "params": [],
@@ -75813,7 +76088,7 @@
     "table": false
    },
    {
-    "op": 300,
+    "op": 318,
     "name": "取MP3播放状态",
     "owner": "",
     "params": [],
@@ -75822,7 +76097,7 @@
     "table": false
    },
    {
-    "op": 301,
+    "op": 319,
     "name": "载入易包文件",
     "owner": "",
     "params": [
@@ -75846,7 +76121,7 @@
     "variadic": false
    },
    {
-    "op": 302,
+    "op": 320,
     "name": "载入易包数据",
     "owner": "",
     "params": [
@@ -75870,7 +76145,7 @@
     "variadic": false
    },
    {
-    "op": 303,
+    "op": 321,
     "name": "卸载易包",
     "owner": "",
     "params": [
@@ -75888,7 +76163,7 @@
     "variadic": false
    },
    {
-    "op": 304,
+    "op": 322,
     "name": "易包是否被载入",
     "owner": "",
     "params": [
@@ -75906,7 +76181,7 @@
     "variadic": false
    },
    {
-    "op": 305,
+    "op": 323,
     "name": "打开",
     "owner": "外部数据库",
     "params": [
@@ -75935,7 +76210,7 @@
     "variadic": false
    },
    {
-    "op": 306,
+    "op": 324,
     "name": "关闭",
     "owner": "外部数据库",
     "params": [],
@@ -75945,7 +76220,7 @@
     "variadic": false
    },
    {
-    "op": 307,
+    "op": 325,
     "name": "取连接文本",
     "owner": "外部数据库",
     "params": [],
@@ -75955,7 +76230,7 @@
     "variadic": false
    },
    {
-    "op": 308,
+    "op": 326,
     "name": "启动事务",
     "owner": "外部数据库",
     "params": [],
@@ -75965,7 +76240,7 @@
     "variadic": false
    },
    {
-    "op": 309,
+    "op": 327,
     "name": "回滚事务",
     "owner": "外部数据库",
     "params": [],
@@ -75975,7 +76250,7 @@
     "variadic": false
    },
    {
-    "op": 310,
+    "op": 328,
     "name": "提交事务",
     "owner": "外部数据库",
     "params": [],
@@ -75985,7 +76260,7 @@
     "variadic": false
    },
    {
-    "op": 311,
+    "op": 329,
     "name": "查询",
     "owner": "外部数据库",
     "params": [
@@ -76002,7 +76277,7 @@
     "variadic": false
    },
    {
-    "op": 312,
+    "op": 330,
     "name": "重新查询",
     "owner": "外部数据库",
     "params": [
@@ -76019,7 +76294,7 @@
     "variadic": false
    },
    {
-    "op": 313,
+    "op": 331,
     "name": "关闭记录集",
     "owner": "外部数据库",
     "params": [
@@ -76036,7 +76311,7 @@
     "variadic": false
    },
    {
-    "op": 314,
+    "op": 332,
     "name": "首记录前",
     "owner": "外部数据库",
     "params": [
@@ -76053,7 +76328,7 @@
     "variadic": false
    },
    {
-    "op": 315,
+    "op": 333,
     "name": "尾记录后",
     "owner": "外部数据库",
     "params": [
@@ -76070,7 +76345,7 @@
     "variadic": false
    },
    {
-    "op": 316,
+    "op": 334,
     "name": "到首记录",
     "owner": "外部数据库",
     "params": [
@@ -76087,7 +76362,7 @@
     "variadic": false
    },
    {
-    "op": 317,
+    "op": 335,
     "name": "到尾记录",
     "owner": "外部数据库",
     "params": [
@@ -76104,7 +76379,7 @@
     "variadic": false
    },
    {
-    "op": 318,
+    "op": 336,
     "name": "到前一记录",
     "owner": "外部数据库",
     "params": [
@@ -76121,7 +76396,7 @@
     "variadic": false
    },
    {
-    "op": 319,
+    "op": 337,
     "name": "到后一记录",
     "owner": "外部数据库",
     "params": [
@@ -76138,7 +76413,7 @@
     "variadic": false
    },
    {
-    "op": 320,
+    "op": 338,
     "name": "读",
     "owner": "外部数据库",
     "params": [
@@ -76161,7 +76436,7 @@
     "variadic": false
    },
    {
-    "op": 321,
+    "op": 339,
     "name": "执行",
     "owner": "外部数据库",
     "params": [
@@ -76184,7 +76459,7 @@
     "variadic": true
    },
    {
-    "op": 322,
+    "op": 340,
     "name": "打开MDB数据库",
     "owner": "外部数据库",
     "params": [
@@ -76225,7 +76500,7 @@
     "variadic": false
    },
    {
-    "op": 323,
+    "op": 341,
     "name": "打开SQL数据库",
     "owner": "外部数据库",
     "params": [
@@ -76272,7 +76547,7 @@
     "variadic": false
    },
    {
-    "op": 324,
+    "op": 342,
     "name": "查看",
     "owner": "对象",
     "params": [],
@@ -76282,7 +76557,7 @@
     "variadic": false
    },
    {
-    "op": 325,
+    "op": 343,
     "name": "取接口",
     "owner": "对象",
     "params": [
@@ -76305,7 +76580,7 @@
     "variadic": false
    },
    {
-    "op": 326,
+    "op": 344,
     "name": "到首记录",
     "owner": "数据源",
     "params": [],
@@ -76315,7 +76590,7 @@
     "variadic": false
    },
    {
-    "op": 327,
+    "op": 345,
     "name": "到尾记录",
     "owner": "数据源",
     "params": [],
@@ -76325,7 +76600,7 @@
     "variadic": false
    },
    {
-    "op": 328,
+    "op": 346,
     "name": "跳过",
     "owner": "数据源",
     "params": [
@@ -76342,7 +76617,7 @@
     "variadic": false
    },
    {
-    "op": 329,
+    "op": 347,
     "name": "跳到",
     "owner": "数据源",
     "params": [
@@ -76359,7 +76634,7 @@
     "variadic": false
    },
    {
-    "op": 330,
+    "op": 348,
     "name": "取记录号",
     "owner": "数据源",
     "params": [],
@@ -76369,7 +76644,7 @@
     "variadic": false
    },
    {
-    "op": 331,
+    "op": 349,
     "name": "取表头行数",
     "owner": "数据源",
     "params": [],
@@ -76379,7 +76654,7 @@
     "variadic": false
    },
    {
-    "op": 332,
+    "op": 350,
     "name": "置表头行数",
     "owner": "数据源",
     "params": [
@@ -76396,7 +76671,7 @@
     "variadic": false
    },
    {
-    "op": 333,
+    "op": 351,
     "name": "取表头列数",
     "owner": "数据源",
     "params": [],
@@ -76406,7 +76681,7 @@
     "variadic": false
    },
    {
-    "op": 334,
+    "op": 352,
     "name": "置表头列数",
     "owner": "数据源",
     "params": [
@@ -76423,7 +76698,7 @@
     "variadic": false
    },
    {
-    "op": 335,
+    "op": 353,
     "name": "取行高",
     "owner": "数据源",
     "params": [
@@ -76440,7 +76715,7 @@
     "variadic": false
    },
    {
-    "op": 336,
+    "op": 354,
     "name": "置行高",
     "owner": "数据源",
     "params": [
@@ -76469,7 +76744,7 @@
     "variadic": false
    },
    {
-    "op": 337,
+    "op": 355,
     "name": "取列宽",
     "owner": "数据源",
     "params": [
@@ -76486,7 +76761,7 @@
     "variadic": false
    },
    {
-    "op": 338,
+    "op": 356,
     "name": "置列宽",
     "owner": "数据源",
     "params": [
@@ -76515,7 +76790,7 @@
     "variadic": false
    },
    {
-    "op": 339,
+    "op": 357,
     "name": "取类型",
     "owner": "数据源",
     "params": [
@@ -76538,7 +76813,7 @@
     "variadic": false
    },
    {
-    "op": 340,
+    "op": 358,
     "name": "置类型",
     "owner": "数据源",
     "params": [
@@ -76579,7 +76854,7 @@
     "variadic": false
    },
    {
-    "op": 341,
+    "op": 359,
     "name": "取文本色",
     "owner": "数据源",
     "params": [
@@ -76602,7 +76877,7 @@
     "variadic": false
    },
    {
-    "op": 342,
+    "op": 360,
     "name": "置文本色",
     "owner": "数据源",
     "params": [
@@ -76643,7 +76918,7 @@
     "variadic": false
    },
    {
-    "op": 343,
+    "op": 361,
     "name": "取背景色",
     "owner": "数据源",
     "params": [
@@ -76666,7 +76941,7 @@
     "variadic": false
    },
    {
-    "op": 344,
+    "op": 362,
     "name": "置背景色",
     "owner": "数据源",
     "params": [
@@ -76707,7 +76982,7 @@
     "variadic": false
    },
    {
-    "op": 345,
+    "op": 363,
     "name": "取字体名",
     "owner": "数据源",
     "params": [
@@ -76730,7 +77005,7 @@
     "variadic": false
    },
    {
-    "op": 346,
+    "op": 364,
     "name": "置字体名",
     "owner": "数据源",
     "params": [
@@ -76771,7 +77046,7 @@
     "variadic": false
    },
    {
-    "op": 347,
+    "op": 365,
     "name": "取字体尺寸",
     "owner": "数据源",
     "params": [
@@ -76794,7 +77069,7 @@
     "variadic": false
    },
    {
-    "op": 348,
+    "op": 366,
     "name": "置字体尺寸",
     "owner": "数据源",
     "params": [
@@ -76835,7 +77110,7 @@
     "variadic": false
    },
    {
-    "op": 349,
+    "op": 367,
     "name": "取字体属性",
     "owner": "数据源",
     "params": [
@@ -76858,7 +77133,7 @@
     "variadic": false
    },
    {
-    "op": 350,
+    "op": 368,
     "name": "置字体属性",
     "owner": "数据源",
     "params": [
@@ -76899,7 +77174,7 @@
     "variadic": false
    },
    {
-    "op": 351,
+    "op": 369,
     "name": "取边距",
     "owner": "数据源",
     "params": [
@@ -76922,7 +77197,7 @@
     "variadic": false
    },
    {
-    "op": 352,
+    "op": 370,
     "name": "置边距",
     "owner": "数据源",
     "params": [
@@ -76963,7 +77238,7 @@
     "variadic": false
    },
    {
-    "op": 353,
+    "op": 371,
     "name": "取文本输入格式",
     "owner": "数据源",
     "params": [
@@ -76986,7 +77261,7 @@
     "variadic": false
    },
    {
-    "op": 354,
+    "op": 372,
     "name": "置文本输入格式",
     "owner": "数据源",
     "params": [
@@ -77027,7 +77302,7 @@
     "variadic": false
    },
    {
-    "op": 355,
+    "op": 373,
     "name": "取对齐方式",
     "owner": "数据源",
     "params": [
@@ -77050,7 +77325,7 @@
     "variadic": false
    },
    {
-    "op": 356,
+    "op": 374,
     "name": "置对齐方式",
     "owner": "数据源",
     "params": [
@@ -77091,7 +77366,7 @@
     "variadic": false
    },
    {
-    "op": 357,
+    "op": 375,
     "name": "取密码方式",
     "owner": "数据源",
     "params": [
@@ -77114,7 +77389,7 @@
     "variadic": false
    },
    {
-    "op": 358,
+    "op": 376,
     "name": "置密码方式",
     "owner": "数据源",
     "params": [
@@ -77155,7 +77430,7 @@
     "variadic": false
    },
    {
-    "op": 359,
+    "op": 377,
     "name": "取文本",
     "owner": "数据源",
     "params": [
@@ -77178,7 +77453,7 @@
     "variadic": false
    },
    {
-    "op": 360,
+    "op": 378,
     "name": "置文本",
     "owner": "数据源",
     "params": [
@@ -77207,7 +77482,7 @@
     "variadic": false
    },
    {
-    "op": 361,
+    "op": 379,
     "name": "取数据",
     "owner": "数据源",
     "params": [
@@ -77230,7 +77505,7 @@
     "variadic": false
    },
    {
-    "op": 362,
+    "op": 380,
     "name": "置数据",
     "owner": "数据源",
     "params": [
@@ -77259,7 +77534,7 @@
     "variadic": false
    },
    {
-    "op": 363,
+    "op": 381,
     "name": "合并",
     "owner": "数据源",
     "params": [
@@ -77294,7 +77569,7 @@
     "variadic": false
    },
    {
-    "op": 364,
+    "op": 382,
     "name": "分解",
     "owner": "数据源",
     "params": [
@@ -77317,7 +77592,7 @@
     "variadic": false
    },
    {
-    "op": 365,
+    "op": 383,
     "name": "是否被合并",
     "owner": "数据源",
     "params": [
@@ -77346,7 +77621,7 @@
     "variadic": false
    },
    {
-    "op": 366,
+    "op": 384,
     "name": "加线条",
     "owner": "数据源",
     "params": [
@@ -77387,7 +77662,7 @@
     "variadic": false
    },
    {
-    "op": 367,
+    "op": 385,
     "name": "删线条",
     "owner": "数据源",
     "params": [
@@ -77428,7 +77703,7 @@
     "variadic": false
    },
    {
-    "op": 368,
+    "op": 386,
     "name": "是否有线条",
     "owner": "数据源",
     "params": [
@@ -77457,7 +77732,7 @@
     "variadic": false
    },
    {
-    "op": 369,
+    "op": 387,
     "name": "清除",
     "owner": "数据源",
     "params": [
@@ -77492,7 +77767,7 @@
     "variadic": false
    },
    {
-    "op": 370,
+    "op": 388,
     "name": "置初始属性",
     "owner": "数据源",
     "params": [
@@ -77563,7 +77838,7 @@
     "variadic": false
    },
    {
-    "op": 371,
+    "op": 389,
     "name": "初始尺寸",
     "owner": "数据源",
     "params": [
@@ -77586,7 +77861,7 @@
     "variadic": false
    },
    {
-    "op": 372,
+    "op": 390,
     "name": "取行数",
     "owner": "数据源",
     "params": [],
@@ -77596,7 +77871,7 @@
     "variadic": false
    },
    {
-    "op": 373,
+    "op": 391,
     "name": "取列数",
     "owner": "数据源",
     "params": [],
@@ -77606,7 +77881,7 @@
     "variadic": false
    },
    {
-    "op": 374,
+    "op": 392,
     "name": "插入行",
     "owner": "数据源",
     "params": [
@@ -77629,7 +77904,7 @@
     "variadic": false
    },
    {
-    "op": 375,
+    "op": 393,
     "name": "添加行",
     "owner": "数据源",
     "params": [
@@ -77646,7 +77921,7 @@
     "variadic": false
    },
    {
-    "op": 376,
+    "op": 394,
     "name": "删除行",
     "owner": "数据源",
     "params": [
@@ -77669,7 +77944,7 @@
     "variadic": false
    },
    {
-    "op": 377,
+    "op": 395,
     "name": "插入列",
     "owner": "数据源",
     "params": [
@@ -77692,7 +77967,7 @@
     "variadic": false
    },
    {
-    "op": 378,
+    "op": 396,
     "name": "删除列",
     "owner": "数据源",
     "params": [
@@ -77715,7 +77990,7 @@
     "variadic": false
    },
    {
-    "op": 379,
+    "op": 397,
     "name": "添加",
     "owner": "数据源",
     "params": [
@@ -77743,7 +78018,7 @@
     "table": false
    },
    {
-    "op": 380,
+    "op": 398,
     "name": "存到字节集",
     "owner": "数据源",
     "params": [],
@@ -77753,7 +78028,7 @@
     "variadic": false
    },
    {
-    "op": 381,
+    "op": 399,
     "name": "从字节集读",
     "owner": "数据源",
     "params": [
@@ -77770,7 +78045,7 @@
     "variadic": false
    },
    {
-    "op": 382,
+    "op": 400,
     "name": "存到文件",
     "owner": "数据源",
     "params": [
@@ -77787,7 +78062,7 @@
     "variadic": false
    },
    {
-    "op": 383,
+    "op": 401,
     "name": "从文件读",
     "owner": "数据源",
     "params": [
@@ -77804,7 +78079,7 @@
     "variadic": false
    },
    {
-    "op": 384,
+    "op": 402,
     "name": "单元格到字节集",
     "owner": "数据源",
     "params": [
@@ -77839,7 +78114,7 @@
     "variadic": false
    },
    {
-    "op": 385,
+    "op": 403,
     "name": "字节集到单元格",
     "owner": "数据源",
     "params": [
@@ -77874,7 +78149,7 @@
     "variadic": false
    },
    {
-    "op": 386,
+    "op": 404,
     "name": "单元格到文件",
     "owner": "数据源",
     "params": [
@@ -77915,7 +78190,7 @@
     "variadic": false
    },
    {
-    "op": 387,
+    "op": 405,
     "name": "文件到单元格",
     "owner": "数据源",
     "params": [
@@ -77950,7 +78225,7 @@
     "variadic": false
    },
    {
-    "op": 388,
+    "op": 406,
     "name": "取只读方式",
     "owner": "数据源",
     "params": [
@@ -77973,7 +78248,7 @@
     "variadic": false
    },
    {
-    "op": 389,
+    "op": 407,
     "name": "置只读方式",
     "owner": "数据源",
     "params": [
@@ -78014,7 +78289,7 @@
     "variadic": false
    },
    {
-    "op": 390,
+    "op": 408,
     "name": "取设备句柄",
     "owner": "打印机",
     "params": [],
@@ -78024,7 +78299,7 @@
     "variadic": false
    },
    {
-    "op": 391,
+    "op": 409,
     "name": "开始打印",
     "owner": "打印机",
     "params": [
@@ -78071,7 +78346,7 @@
     "variadic": false
    },
    {
-    "op": 392,
+    "op": 410,
     "name": "结束打印",
     "owner": "打印机",
     "params": [],
@@ -78081,7 +78356,7 @@
     "variadic": false
    },
    {
-    "op": 393,
+    "op": 411,
     "name": "取消打印",
     "owner": "打印机",
     "params": [],
@@ -78091,7 +78366,7 @@
     "variadic": false
    },
    {
-    "op": 394,
+    "op": 412,
     "name": "换页",
     "owner": "打印机",
     "params": [],
@@ -78101,7 +78376,7 @@
     "variadic": false
    },
    {
-    "op": 395,
+    "op": 413,
     "name": "开始下一份",
     "owner": "打印机",
     "params": [],
@@ -78111,7 +78386,7 @@
     "variadic": false
    },
    {
-    "op": 396,
+    "op": 414,
     "name": "画点",
     "owner": "打印机",
     "params": [
@@ -78140,7 +78415,7 @@
     "variadic": false
    },
    {
-    "op": 397,
+    "op": 415,
     "name": "画直线",
     "owner": "打印机",
     "params": [
@@ -78175,7 +78450,7 @@
     "variadic": false
    },
    {
-    "op": 398,
+    "op": 416,
     "name": "画椭圆",
     "owner": "打印机",
     "params": [
@@ -78210,7 +78485,7 @@
     "variadic": false
    },
    {
-    "op": 399,
+    "op": 417,
     "name": "画弧线",
     "owner": "打印机",
     "params": [
@@ -78269,7 +78544,7 @@
     "variadic": false
    },
    {
-    "op": 400,
+    "op": 418,
     "name": "画弦",
     "owner": "打印机",
     "params": [
@@ -78328,7 +78603,7 @@
     "variadic": false
    },
    {
-    "op": 401,
+    "op": 419,
     "name": "画饼",
     "owner": "打印机",
     "params": [
@@ -78387,7 +78662,7 @@
     "variadic": false
    },
    {
-    "op": 402,
+    "op": 420,
     "name": "画矩形",
     "owner": "打印机",
     "params": [
@@ -78422,7 +78697,7 @@
     "variadic": false
    },
    {
-    "op": 403,
+    "op": 421,
     "name": "画渐变矩形",
     "owner": "打印机",
     "params": [
@@ -78475,7 +78750,7 @@
     "variadic": true
    },
    {
-    "op": 404,
+    "op": 422,
     "name": "填充矩形",
     "owner": "打印机",
     "params": [
@@ -78510,7 +78785,7 @@
     "variadic": false
    },
    {
-    "op": 405,
+    "op": 423,
     "name": "画圆角矩形",
     "owner": "打印机",
     "params": [
@@ -78557,7 +78832,7 @@
     "variadic": false
    },
    {
-    "op": 406,
+    "op": 424,
     "name": "置写出位置",
     "owner": "打印机",
     "params": [
@@ -78580,7 +78855,7 @@
     "variadic": false
    },
    {
-    "op": 407,
+    "op": 425,
     "name": "写文本行",
     "owner": "打印机",
     "params": [
@@ -78597,7 +78872,7 @@
     "variadic": true
    },
    {
-    "op": 408,
+    "op": 426,
     "name": "写出",
     "owner": "打印机",
     "params": [
@@ -78614,7 +78889,7 @@
     "variadic": true
    },
    {
-    "op": 409,
+    "op": 427,
     "name": "定位写出",
     "owner": "打印机",
     "params": [
@@ -78643,7 +78918,7 @@
     "variadic": true
    },
    {
-    "op": 410,
+    "op": 428,
     "name": "取宽度",
     "owner": "打印机",
     "params": [
@@ -78660,7 +78935,7 @@
     "variadic": false
    },
    {
-    "op": 411,
+    "op": 429,
     "name": "取高度",
     "owner": "打印机",
     "params": [
@@ -78677,7 +78952,7 @@
     "variadic": false
    },
    {
-    "op": 412,
+    "op": 430,
     "name": "画图片",
     "owner": "打印机",
     "params": [
@@ -78730,7 +79005,7 @@
     "variadic": false
    },
    {
-    "op": 413,
+    "op": 431,
     "name": "取图片宽度",
     "owner": "打印机",
     "params": [
@@ -78747,7 +79022,7 @@
     "variadic": false
    },
    {
-    "op": 414,
+    "op": 432,
     "name": "取图片高度",
     "owner": "打印机",
     "params": [
@@ -78764,7 +79039,7 @@
     "variadic": false
    },
    {
-    "op": 415,
+    "op": 433,
     "name": "置自定义纸张类型",
     "owner": "打印机",
     "params": [
@@ -78817,7 +79092,7 @@
     "variadic": false
    },
    {
-    "op": 416,
+    "op": 434,
     "name": "删除自定义纸张类型",
     "owner": "打印机",
     "params": [
@@ -78834,7 +79109,7 @@
     "variadic": false
    },
    {
-    "op": 417,
+    "op": 435,
     "name": "单位转换",
     "owner": "打印机",
     "params": [
@@ -78857,7 +79132,7 @@
     "variadic": false
    },
    {
-    "op": 418,
+    "op": 436,
     "name": "取设备名称",
     "owner": "打印机",
     "params": [],
@@ -78867,7 +79142,7 @@
     "variadic": false
    },
    {
-    "op": 419,
+    "op": 437,
     "name": "打印设置",
     "owner": "数据源",
     "params": [],
@@ -78877,7 +79152,7 @@
     "variadic": false
    },
    {
-    "op": 420,
+    "op": 438,
     "name": "取打印设置",
     "owner": "数据源",
     "params": [],
@@ -78886,7 +79161,7 @@
     "table": false
    },
    {
-    "op": 421,
+    "op": 439,
     "name": "置打印设置",
     "owner": "数据源",
     "params": [
@@ -78902,7 +79177,7 @@
     "table": false
    },
    {
-    "op": 422,
+    "op": 440,
     "name": "取打印页宽",
     "owner": "数据源",
     "params": [],
@@ -78912,7 +79187,7 @@
     "variadic": false
    },
    {
-    "op": 423,
+    "op": 441,
     "name": "取打印页高",
     "owner": "数据源",
     "params": [],
@@ -78922,7 +79197,7 @@
     "variadic": false
    },
    {
-    "op": 424,
+    "op": 442,
     "name": "创建字体对象",
     "owner": "对象",
     "params": [
@@ -78938,7 +79213,7 @@
     "table": false
    },
    {
-    "op": 425,
+    "op": 443,
     "name": "取回字体",
     "owner": "对象",
     "params": [],
@@ -78947,7 +79222,7 @@
     "table": false
    },
    {
-    "op": 426,
+    "op": 444,
     "name": "置光标",
     "owner": "表格",
     "params": [
@@ -78970,7 +79245,7 @@
     "variadic": false
    },
    {
-    "op": 427,
+    "op": 445,
     "name": "选择",
     "owner": "表格",
     "params": [
@@ -79005,7 +79280,7 @@
     "variadic": false
    },
    {
-    "op": 428,
+    "op": 446,
     "name": "全部选择",
     "owner": "表格",
     "params": [],
@@ -79015,7 +79290,7 @@
     "variadic": false
    },
    {
-    "op": 429,
+    "op": 447,
     "name": "取光标行号",
     "owner": "表格",
     "params": [],
@@ -79025,7 +79300,7 @@
     "variadic": false
    },
    {
-    "op": 430,
+    "op": 448,
     "name": "取光标列号",
     "owner": "表格",
     "params": [],
@@ -79035,7 +79310,7 @@
     "variadic": false
    },
    {
-    "op": 431,
+    "op": 449,
     "name": "取选择行数",
     "owner": "表格",
     "params": [],
@@ -79045,7 +79320,7 @@
     "variadic": false
    },
    {
-    "op": 432,
+    "op": 450,
     "name": "取选择列数",
     "owner": "表格",
     "params": [],
@@ -79055,7 +79330,7 @@
     "variadic": false
    },
    {
-    "op": 433,
+    "op": 451,
     "name": "全部复制",
     "owner": "表格",
     "params": [],
@@ -79065,7 +79340,7 @@
     "variadic": false
    },
    {
-    "op": 434,
+    "op": 452,
     "name": "复制",
     "owner": "表格",
     "params": [
@@ -79100,7 +79375,7 @@
     "variadic": false
    },
    {
-    "op": 435,
+    "op": 453,
     "name": "粘贴到光标处",
     "owner": "表格",
     "params": [],
@@ -79110,7 +79385,7 @@
     "variadic": false
    },
    {
-    "op": 436,
+    "op": 454,
     "name": "粘贴",
     "owner": "表格",
     "params": [
@@ -79133,7 +79408,7 @@
     "variadic": false
    },
    {
-    "op": 437,
+    "op": 455,
     "name": "发送数据",
     "owner": "数据报",
     "params": [
@@ -79162,7 +79437,7 @@
     "variadic": false
    },
    {
-    "op": 438,
+    "op": 456,
     "name": "取回数据",
     "owner": "数据报",
     "params": [],
@@ -79172,7 +79447,7 @@
     "variadic": false
    },
    {
-    "op": 439,
+    "op": 457,
     "name": "连接",
     "owner": "客户",
     "params": [
@@ -79195,7 +79470,7 @@
     "variadic": false
    },
    {
-    "op": 440,
+    "op": 458,
     "name": "断开连接",
     "owner": "客户",
     "params": [],
@@ -79205,7 +79480,7 @@
     "variadic": false
    },
    {
-    "op": 441,
+    "op": 459,
     "name": "发送数据",
     "owner": "客户",
     "params": [
@@ -79222,7 +79497,7 @@
     "variadic": false
    },
    {
-    "op": 442,
+    "op": 460,
     "name": "取回数据",
     "owner": "服务器",
     "params": [],
@@ -79232,7 +79507,7 @@
     "variadic": false
    },
    {
-    "op": 443,
+    "op": 461,
     "name": "启动",
     "owner": "端口",
     "params": [],
@@ -79242,7 +79517,7 @@
     "variadic": false
    },
    {
-    "op": 444,
+    "op": 462,
     "name": "停止",
     "owner": "端口",
     "params": [],
@@ -79252,7 +79527,7 @@
     "variadic": false
    },
    {
-    "op": 445,
+    "op": 463,
     "name": "发送数据",
     "owner": "端口",
     "params": [
@@ -79269,7 +79544,7 @@
     "variadic": false
    },
    {
-    "op": 446,
+    "op": 464,
     "name": "取回客户",
     "owner": "服务器",
     "params": [],
@@ -79279,7 +79554,7 @@
     "variadic": false
    },
    {
-    "op": 447,
+    "op": 465,
     "name": "发送数据",
     "owner": "服务器",
     "params": [
@@ -79308,7 +79583,7 @@
     "variadic": false
    },
    {
-    "op": 448,
+    "op": 466,
     "name": "取回数据",
     "owner": "客户",
     "params": [],
@@ -79318,7 +79593,7 @@
     "variadic": false
    },
    {
-    "op": 449,
+    "op": 467,
     "name": "断开客户",
     "owner": "服务器",
     "params": [
@@ -79335,7 +79610,7 @@
     "variadic": false
    },
    {
-    "op": 450,
+    "op": 468,
     "name": "信号操作",
     "owner": "端口",
     "params": [
@@ -79358,7 +79633,7 @@
     "variadic": false
    },
    {
-    "op": 451,
+    "op": 469,
     "name": "刷新",
     "owner": "数据源",
     "params": [],
@@ -79368,7 +79643,7 @@
     "variadic": false
    },
    {
-    "op": 452,
+    "op": 470,
     "name": "保存更改",
     "owner": "数据源",
     "params": [],
@@ -79378,7 +79653,7 @@
     "variadic": false
    },
    {
-    "op": 453,
+    "op": 471,
     "name": "等宽缩放",
     "owner": "表格",
     "params": [],
@@ -79388,7 +79663,7 @@
     "variadic": false
    },
    {
-    "op": 454,
+    "op": 472,
     "name": "打印",
     "owner": "表格",
     "params": [
@@ -79411,7 +79686,7 @@
     "variadic": false
    },
    {
-    "op": 455,
+    "op": 473,
     "name": "打印预览",
     "owner": "表格",
     "params": [],
@@ -79421,7 +79696,7 @@
     "variadic": false
    },
    {
-    "op": 456,
+    "op": 474,
     "name": "画多边形",
     "owner": "打印机",
     "params": [
@@ -79443,7 +79718,7 @@
     "table": false
    },
    {
-    "op": 457,
+    "op": 475,
     "name": "取自定义纸张大小",
     "owner": "打印机",
     "params": [
@@ -79495,7 +79770,7 @@
     "table": false
    },
    {
-    "op": 458,
+    "op": 476,
     "name": "取所有纸张类型",
     "owner": "打印机",
     "params": [],
@@ -79504,7 +79779,7 @@
     "table": false
    },
    {
-    "op": 459,
+    "op": 477,
     "name": "取索引字段",
     "owner": "",
     "params": [
@@ -79520,7 +79795,7 @@
     "table": false
    },
    {
-    "op": 460,
+    "op": 478,
     "name": "创建",
     "owner": "",
     "params": [
@@ -79542,7 +79817,7 @@
     "table": false
    },
    {
-    "op": 461,
+    "op": 479,
     "name": "取平均值",
     "owner": "",
     "params": [
@@ -79565,7 +79840,7 @@
     "variadic": false
    },
    {
-    "op": 462,
+    "op": 480,
     "name": "求和",
     "owner": "",
     "params": [
@@ -79588,7 +79863,7 @@
     "variadic": false
    },
    {
-    "op": 463,
+    "op": 481,
     "name": "取最大值",
     "owner": "",
     "params": [
@@ -79611,7 +79886,7 @@
     "variadic": false
    },
    {
-    "op": 464,
+    "op": 482,
     "name": "取最小值",
     "owner": "",
     "params": [
@@ -79634,7 +79909,7 @@
     "variadic": false
    },
    {
-    "op": 465,
+    "op": 483,
     "name": "取最大时间",
     "owner": "",
     "params": [
@@ -79657,7 +79932,7 @@
     "variadic": false
    },
    {
-    "op": 466,
+    "op": 484,
     "name": "取最小时间",
     "owner": "",
     "params": [
@@ -79680,7 +79955,7 @@
     "variadic": false
    },
    {
-    "op": 467,
+    "op": 485,
     "name": "计算排序",
     "owner": "",
     "params": [
@@ -79721,7 +79996,7 @@
     "variadic": true
    },
    {
-    "op": 468,
+    "op": 486,
     "name": "查找",
     "owner": "",
     "params": [
@@ -79738,7 +80013,7 @@
     "variadic": false
    },
    {
-    "op": 469,
+    "op": 487,
     "name": "密码输入框",
     "owner": "",
     "params": [
@@ -79774,6 +80049,34 @@
     "type": "整数型",
     "read": 10017,
     "write": 10018
+   },
+   {
+    "owner": "组合框",
+    "name": "现行选中项",
+    "type": "整数型",
+    "read": 10037,
+    "write": 10038
+   },
+   {
+    "owner": "列表框",
+    "name": "现行选中项",
+    "type": "整数型",
+    "read": 10037,
+    "write": 10038
+   },
+   {
+    "owner": "组合框",
+    "name": "内容",
+    "type": "文本型",
+    "read": 10039,
+    "write": 10040
+   },
+   {
+    "owner": "时钟",
+    "name": "时钟周期",
+    "type": "整数型",
+    "read": 10033,
+    "write": 10034
    },
    {
     "owner": "窗口",
@@ -80233,6 +80536,16 @@
   ],
   "units": [
    {
+    "name": "时钟",
+    "className": "",
+    "style": 0
+   },
+   {
+    "name": "组合框",
+    "className": "COMBOBOX",
+    "style": 2162754
+   },
+   {
     "name": "列表框",
     "className": "LISTBOX",
     "style": 10486081
@@ -80285,8 +80598,6 @@
    "置字节集内整数",
    "写到文件",
    "整除",
-   "置随机数种子",
-   "取随机数",
    "位与",
    "位或",
    "位异或",
@@ -80308,7 +80619,6 @@
    "文本替换",
    "分割文本",
    "到时间",
-   "到数值",
    "到字节",
    "到短整数",
    "到整数",
@@ -80326,7 +80636,6 @@
    "插入文本行",
    "打开加密文件",
    "输入框",
-   "信息框",
    "鸣叫",
    "置等待鼠标",
    "恢复鼠标",

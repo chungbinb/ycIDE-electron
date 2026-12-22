@@ -42,7 +42,9 @@ void Control::sync(){
             if(state&TVIS_STATEIMAGEMASK)e.check=int(state>>12)-1;
         }
     } else if(kind==4){
-        for(int i=0;i<size();i++) items[i].selected=ListView_GetItemState(w,i,LVIS_SELECTED)!=0;
+        for(auto& item:items)item.selected=false;
+        for(int i=ListView_GetNextItem(w,-1,LVNI_SELECTED);valid(i);i=ListView_GetNextItem(w,i,LVNI_SELECTED))
+            items[i].selected=true;
     } else if(kind==3){
         for(int i=0;i<size();i++){
             auto f=SendMessageW(w,TB_GETSTATE,i+1,0);
@@ -175,7 +177,15 @@ int Control::row(int pos,const wchar_t* title,int image,int check,int indent,int
     if(pos==-1)pos=size();
     if(pos<0||pos>size())return -1;
     Item e;e.label=title;e.image=image;e.check=check;e.indent=indent;e.value=value;
-    items.insert(items.begin()+pos,e);refresh();return pos;
+    items.insert(items.begin()+pos,e);
+    if(kind==4 && window){
+        LVITEMW r{};
+        r.mask=LVIF_TEXT|LVIF_IMAGE|LVIF_PARAM|LVIF_STATE|LVIF_INDENT;
+        r.iItem=pos;r.iImage=image;r.pszText=e.label.data();r.iIndent=indent;r.lParam=value;
+        r.stateMask=LVIS_STATEIMAGEMASK;r.state=INDEXTOSTATEIMAGEMASK(check+1);
+        if(SendMessageW(hwnd(*this),LVM_INSERTITEMW,0,(LPARAM)&r)!=pos)refresh();
+    }else refresh();
+    return pos;
 }
 static void shift(Item& e,int pos,int delta){
     std::map<int,Text> text;
@@ -253,6 +263,11 @@ bool Control::caption(int i,int code,const wchar_t* s,int sub){
         if(code==33||code==45)e.tip=s;
         else if(sub)e.extra[sub]=s;
         else e.label=s;
+        if(kind==4 && window){
+            LVITEMW r{};r.iSubItem=sub;r.pszText=const_cast<wchar_t*>(s);
+            SendMessageW(hwnd(*this),LVM_SETITEMTEXTW,i,(LPARAM)&r);
+            return true;
+        }
     }
     refresh();return true;
 }

@@ -118,7 +118,30 @@ struct Unit {
     MoveWindow(h,a[0],a[1],a[2],a[3],TRUE);
   }
 };
+struct Clock {
+  HWND owner = nullptr;
+  UINT_PTR id = 0;
+  int interval = 0;
+  void set(int ms) {
+    if (owner && interval) KillTimer(owner,id);
+    interval = 0;
+    if (owner && ms > 0 && SetTimer(owner,id,UINT(ms),nullptr)) interval = ms;
+  }
+  ~Clock() { set(0); }
+};
+
 struct ListBox {
+  bool combo=false;
+  int selected=-1;
+  void clear(){
+    items.clear();selected=-1;
+    if(window)SendMessageW(window,combo?CB_RESETCONTENT:LB_RESETCONTENT,0,0);
+  }
+  int selection()const{return window?int(SendMessageW(window,combo?CB_GETCURSEL:LB_GETCURSEL,0,0)):selected;}
+  void select(int index){
+    selected=index>=0&&index<size()?index:-1;
+    if(window)SendMessageW(window,combo?CB_SETCURSEL:LB_SETCURSEL,selected,0);
+  }
   HWND window=nullptr;
   std::vector<std::pair<std::wstring,int>> items;
   int add(const std::wstring& text,int data){
@@ -126,18 +149,18 @@ struct ListBox {
       items.emplace_back(text,data);
       return int(items.size()-1);
     }
-    int index=int(SendMessageW(window,LB_ADDSTRING,0,(LPARAM)text.c_str()));
-    if(index>=0)SendMessageW(window,LB_SETITEMDATA,index,data);
+    int index=int(SendMessageW(window,combo?CB_ADDSTRING:LB_ADDSTRING,0,(LPARAM)text.c_str()));
+    if(index>=0)SendMessageW(window,combo?CB_SETITEMDATA:LB_SETITEMDATA,index,data);
     return index;
   }
-  int size() const{return window?int(SendMessageW(window,LB_GETCOUNT,0,0)):int(items.size());}
+  int size() const{return window?int(SendMessageW(window,combo?CB_GETCOUNT:LB_GETCOUNT,0,0)):int(items.size());}
   std::wstring text(int i)const{
     if(i<0||i>=size())return {};
     if(!window)return items[i].first;
-    int length=int(SendMessageW(window,LB_GETTEXTLEN,i,0));
+    int length=int(SendMessageW(window,combo?CB_GETLBTEXTLEN:LB_GETTEXTLEN,i,0));
     if(length<0)return {};
     std::wstring s(size_t(length)+1,0);
-    auto count=SendMessageW(window,LB_GETTEXT,i,(LPARAM)s.data());
+    auto count=SendMessageW(window,combo?CB_GETLBTEXT:LB_GETTEXT,i,(LPARAM)s.data());
     s.resize(count<0?0:size_t(count));return s;
   }
 };

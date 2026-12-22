@@ -6,6 +6,7 @@ import { NativeDiagnosticError } from './diagnostic'
 
 const controlClasses = new Map<string, NativeWindow['controls'][number]['className']>([
   ['进度条', 'msctls_progress32'],
+  ['图形按钮', 'BUTTON'], ['选择框','BUTTON'], ['单选框','BUTTON'], ['分组框','BUTTON'],
   ['按钮', 'BUTTON'], ['Button', 'BUTTON'],
   ['标签', 'STATIC'], ['Static', 'STATIC'],
   ['编辑框', 'EDIT'], ['Edit', 'EDIT'],
@@ -46,7 +47,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     const settings = record(control.properties)
     const name = text(control.name)
     const type = text(control.type)
-    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','列表框'].includes(type) ? 'krnln' : '')
+    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','列表框','组合框','时钟'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
     const unit = lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
@@ -58,8 +59,9 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return {
       name,
       className,
+      buttonStyle: type==='选择框'?3:type==='单选框'?9:type==='分组框'?7:undefined,
       adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
-      librarySettings: (id === 'echartbar' || id === 'figures' || type === '画板' || lib?.external) ? settings : undefined,
+      librarySettings: ((id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','列表框','组合框','时钟'].includes(type) || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),

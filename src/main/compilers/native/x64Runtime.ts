@@ -217,6 +217,15 @@ export function createRuntime(asm: RuntimeEmitter) {
       mark(failed)
       set('rax', 0)
     },
+    narrowInt() {
+      const done = Symbol()
+      numberBits()
+      emit(0x85, 0xd2)
+      branch('eq', done)
+      // MOVQ xmm0,rax followed by CVTTSD2SI eax,xmm0.
+      emit(0x66, 0x48, 0x0f, 0x6e, 0xc0, 0xf2, 0x0f, 0x2c, 0xc0)
+      mark(done)
+    },
     toLong() {
       emit(0x48, 0x63, 0xc1)
       boxNumber()

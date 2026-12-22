@@ -33,6 +33,19 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
  try { Frame f{args,hooks};switch(op){
 `
   const custom = {
+    val:`switch(args[0].tag){
+      case 3:return f.numeric(yc_core::numeric(wide((void*)f.raw(0))));
+      case 6:return f.numeric(double(f.number<long long>(f.raw(0))));
+      case 7:return f.numeric(f.number<double>(f.raw(0)));
+      default:return f.numeric(double(f.any<yc_automation::Value>(0).number()));
+    }`,
+    randomize:'krnln_randomize(int(f.raw(0)));return 0;',
+    rnd:'return krnln_rnd(int(f.raw(0)),f.has(1)?int(f.raw(1)):INT_MAX);',
+    MsgBox:`auto msg=args[0].tag==3?wide((void*)f.raw(0)):f.any<yc_automation::Value>(0).text();
+      auto title=f.has(2)?wide((void*)f.raw(2)):L"信息";
+      HWND parent=nullptr;
+      if(args[3].tag==8||args[3].tag==1)parent=(HWND)f.raw(3);
+      return MessageBoxW(parent,msg.c_str(),title.c_str(),UINT(f.raw(1)))-1;`,
     SaveRegItem: `auto path=stringArg(f,1); int root=int(f.raw(0));
       if(args[2].tag==3){auto text=stringArg(f,2);return krnln_SaveRegItem(root,path.c_str(),7,text.c_str());}
       if(args[2].tag==4){auto data=bytes(f.raw(2));return krnln_SaveRegItem(root,path.c_str(),8,&data);}
@@ -70,9 +83,48 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     {op:10025,name:'加入项目',owner:'列表框',params:[['文本型',0,0,0],['整数型',1,0,0]],ret:'整数型',array:false,table:false},
     {op:10026,name:'取项目数',owner:'列表框',params:[],ret:'整数型',array:false,table:false},
     {op:10027,name:'取项目文本',owner:'列表框',params:[['整数型',0,0,0]],ret:'文本型',array:false,table:false})
+  for (const owner of ['组合框','列表框']) {
+    methods.push({op:10044,name:'删除项目',owner,params:[['整数型',0,0,0]],ret:'无返回值',array:false,table:false})
+    methods.push({op:10036,name:'清空',owner,params:[],ret:'无返回值',array:false,table:false})
+    properties.push({owner,name:'现行选中项',type:'整数型',read:10037,write:10038})
+  }
+  for(const method of methods.filter(m=>m.owner==='列表框' && m.op>=10025 && m.op<=10027)) {
+    methods.push({...method,owner:'组合框'})
+  }
+  properties.push({owner:'组合框',name:'内容',type:'文本型',read:10039,write:10040})
+  code+=`case 10035:return f.create<yc_window::ListBox>();
+    case 10043:SetFocus((HWND)f.raw(0));return 0;
+    case 10044:{auto& o=f.object<yc_window::ListBox>(0);int i=int(f.raw(2));
+      if(i>=0 && i<o.size()){
+        if(o.window)SendMessageW(o.window,o.combo?CB_DELETESTRING:LB_DELETESTRING,i,0);
+        else o.items.erase(o.items.begin()+i);
+      }return 0;}
+    case 10036:f.object<yc_window::ListBox>(0).clear();return 0;
+    case 10037:return f.object<yc_window::ListBox>(0).selection();
+    case 10038:f.object<yc_window::ListBox>(0).select(int(f.raw(1)));return 0;
+    case 10039:{auto h=f.object<yc_window::ListBox>(0).window;std::wstring s(GetWindowTextLengthW(h)+1,0);
+      s.resize(GetWindowTextW(h,s.data(),int(s.size())));return f.text(s);}
+    case 10040:SetWindowTextW(f.object<yc_window::ListBox>(0).window,wide((void*)f.raw(1)).c_str());return 0;
+    case 10041:{auto& o=f.object<yc_window::ListBox>(0);o.window=(HWND)f.raw(1);o.combo=true;return 0;}
+    case 10042:return f.object<yc_window::ListBox>(0).add(wide((void*)f.raw(1)),0);\n`
   code+=`case 10028:return f.create<yc_window::Unit>();
     case 10029:return f.box(yc_window::Unit{(HWND)f.raw(0)});\n`
   let fieldOp=11000
+  properties.push({owner:'时钟',name:'时钟周期',type:'整数型',read:10033,write:10034})
+  code+=`case 10031:return f.create<yc_window::Clock>();
+    case 10032:{auto& t=f.object<yc_window::Clock>(0);t.owner=(HWND)f.raw(1);t.id=f.raw(2);return 0;}
+    case 10033:return f.object<yc_window::Clock>(0).interval;
+    case 10034:f.object<yc_window::Clock>(0).set(int(f.raw(1)));return 0;\n`
+  methods.push({owner:'画板',name:'移动',op:10030,params:Array.from({length:4},()=>['整数型',1,0,0]),ret:'无返回值',array:false,table:false})
+  code+=`case 10030:{
+    auto& canvas=f.object<yc_window::Canvas>(0);
+    yc_window::Unit o{(HWND)(INT_PTR)canvas.handle()};
+    int x=f.has(2)?int(f.raw(2)):o.dimension(0),y=f.has(3)?int(f.raw(3)):o.dimension(1);
+    canvas.resize(f.has(4)?int(f.raw(4)):canvas.width,f.has(5)?int(f.raw(5)):canvas.height);
+    if(o.h)SetWindowPos(o.h,nullptr,x,y,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
+    return 0;
+  }\n`
+
   for(const owner of ['窗口','编辑框','标签']){
     for(const [name,type,get,set] of [
       [owner==='编辑框'?'内容':'标题','文本型','f.text(o.title())','SetWindowTextW(o.h,wide((void*)f.raw(1)).c_str())'],
@@ -87,6 +139,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }
     for(const [name,ret,action] of [
       ['取窗口句柄','整数型','return int((INT_PTR)o.h);'],
+      ['取用户区宽度','整数型','RECT r{};GetClientRect(o.h,&r);return r.right;'],
+      ['取用户区高度','整数型','RECT r{};GetClientRect(o.h,&r);return r.bottom;'],
       ['刷新显示','无返回值','RedrawWindow(o.h,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);return 0;'],
       ['移动','无返回值','int a[4];for(int i=0;i<4;i++)a[i]=f.has(i+2)?int(f.raw(i+2)):o.dimension(i);MoveWindow(o.h,a[0],a[1],a[2],a[3],TRUE);return 0;']
     ]){
@@ -263,7 +317,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       continue
     }
     const sig=signatures.get(sym)
-    if(!sig || sig[3].includes('...'))continue
+    if(!sig || (!custom[key] && sig[3].includes('...')))continue
     let body=custom[key]
     if(!body){
       const types=sig[3].trim()?sig[3].split(',').map(t=>t.trim().replace(/\s+\w+$/,'').trim()):[]

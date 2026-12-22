@@ -446,6 +446,10 @@ function generate(id) {
     constructors['打印机']=10005
     constructors['字段信息']=10019
     for(const name of ['窗口','编辑框','标签'])constructors[name]=10028
+    constructors['时钟']=10031
+    units.push({name:'时钟',className:'',style:0})
+    constructors['组合框']=10035
+    units.push({name:'组合框',className:'COMBOBOX',style:0x00210042})
     constructors['列表框']=10023
     units.push({name:'列表框',className:'LISTBOX',style:0x00a00141})
     constructors['画板']=10020

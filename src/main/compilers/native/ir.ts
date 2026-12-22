@@ -42,7 +42,7 @@ export interface NativeCall {
 
 export type RuntimeOperation =
   | 'closeForm' | 'directory' | 'tick' | 'removeFile'
-  | 'wideText' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
+  | 'wideText' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
@@ -169,6 +169,7 @@ export interface NativeWindow {
   controls: Array<{
     name: string
     className: string
+    buttonStyle?: number
     adapter?: { id: string; type: string; dll: string; style: number; click?: boolean }
     librarySettings?: Record<string, unknown>
     initialProps?: [number, number][]

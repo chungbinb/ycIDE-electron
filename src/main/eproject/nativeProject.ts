@@ -1,6 +1,6 @@
 import { LIB0_TYPES } from './lib0CommandMap'
 import type { NativeProjectSnapshot, NativeSectionSnapshot } from './sections'
-import { parseMethodBodyText, type MethodCodeData } from './methodCode'
+import { importedLibrary, parseMethodBodyText, type MethodCodeData } from './methodCode'
 
 const SECTION_CODE = 0x03007319
 const SECTION_RESOURCE = 0x04007319
@@ -88,7 +88,19 @@ export type NativeConstantInfo = {
   resourceBytes?: Uint8Array
 }
 
+export type NativeForm = {
+  id: number; classId: number; name: string; comment: string
+  elements: Array<{
+    id: number; dataType: number; name: string; comment: string; flags: number
+    left?: number; top?: number; width?: number; height?: number; parent?: number
+    tag?: string; tabIndex?: number; extension?: Uint8Array
+    level?: number; caption?: string; hotKey?: number
+    events: Array<[number,number]>
+  }>
+}
+
 export type NativeParsedProject = {
+  forms?: NativeForm[]
   classes: NativeClassInfo[]
   methods: NativeMethodInfo[]
   globalVariables: NativeVariableInfo[]
@@ -428,16 +440,37 @@ function readConstants(reader: BinaryReader): NativeConstantInfo[] {
   })
 }
 
-function readResourceSection(data: Uint8Array, warnings: string[]): NativeConstantInfo[] {
+function readFormElement(reader: BinaryReader,id: number,length: number): NativeForm['elements'][number] {
+  const r = new BinaryReader(reader.readBytes(length))
+  const dataType = r.readI32()
+  r.skip(20)
+  const name = r.readCString(), comment = r.readCString()
+  if (dataType === 65539) {
+    const hotKey = r.readI32(), level = r.readI32(), flags = r.readI32(), caption = r.readCString()
+    return {id,dataType,name,comment,hotKey,level,flags,caption,events:[[0,r.readI32()]]}
+  }
+  r.skip(4)
+  const [left,top,width,height,,parent] = r.readI32Array(6)
+  r.skip(4*r.readI32())
+  r.readBytesWithLengthPrefix()
+  const tag = r.readCString()
+  r.skip(4)
+  const flags = r.readI32(), tabIndex = r.readI32()
+  const events: Array<[number,number]> = []
+  const count = r.readI32()
+  for (let i=0;i<count;i++) events.push([r.readI32(),r.readI32()])
+  r.skip(20)
+  return {id,dataType,name,comment,left,top,width,height,parent,tag,flags,tabIndex,events,extension:r.readBytes(length-r.position)}
+}
+
+function readResourceSection(data: Uint8Array, warnings: string[],forms: NativeForm[]): NativeConstantInfo[] {
   const reader = new BinaryReader(data)
   try {
-    // Forms use memory-address records. We only need to skip them for this import pass.
-    readBlocksWithIdAndMemoryAddress(reader, itemReader => {
-      itemReader.readI32()
-      itemReader.readI32()
-      itemReader.readStringWithLengthPrefix()
-      itemReader.readStringWithLengthPrefix()
-      return null
+    readBlocksWithIdAndMemoryAddress(reader, (r,id) => {
+      r.readI32()
+      const classId = r.readI32(), name = r.readStringWithLengthPrefix(), comment = r.readStringWithLengthPrefix()
+      const elements = readBlocksWithIdAndOffset(r,readFormElement)
+      forms.push({id,classId,name,comment,elements})
     })
     return readConstants(reader)
   } catch (error) {
@@ -463,9 +496,10 @@ export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = fa
   const code = codeSection?.data
     ? readProgram(codeSection.data)
     : { classes: [], methods: [], globalVariables: [], structs: [], dllDeclares: [], supportLibraries: [] }
-  const constants = resourceSection?.data ? readResourceSection(resourceSection.data, warnings) : []
+  const forms:NativeForm[] = []
+  const constants = resourceSection?.data ? readResourceSection(resourceSection.data, warnings,forms) : []
   if (!cryptEc) markProjectCalls(code.classes, code.methods)
-  return { ...code, constants, warnings }
+  return { ...code, constants, warnings, forms }
 }
 
 // 原生引用表保存的是调用在表达式段内的偏移。只恢复确有跨程序集引用的普通子程序，
@@ -497,7 +531,7 @@ function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[
   }
 }
 
-function createLibraryNameResolver(supportLibraries: string[]): (libraryId: number) => string | undefined {
+export function createLibraryNameResolver(supportLibraries: string[]): (libraryId: number) => string | undefined {
   const libraries = supportLibraries.map(item => item.split(/[\r\n]/, 1)[0].trim())
   const normalize = (name: string) => name.replace(/.*[\\/]/, '').replace(/\.(fne|fnr|dll)$/i, '').toLowerCase()
   const hasCoreAtFirst = libraries.length > 0 && normalize(libraries[0]) === 'krnln'
@@ -510,6 +544,11 @@ function createLibraryNameResolver(supportLibraries: string[]): (libraryId: numb
 
 export function createNameResolver(model: NativeParsedProject): (id: number) => string {
   const names = new Map<number, string>()
+  const libraryName=createLibraryNameResolver(model.supportLibraries??[])
+  for (const form of model.forms ?? []) {
+    names.set(form.id,form.name)
+    for (const e of form.elements) names.set(e.id,e.dataType===65537?form.name:e.name)
+  }
   for (const item of model.methods) names.set(item.id, item.name)
   for (const item of model.classes) names.set(item.id, item.name)
   for (const item of model.globalVariables) names.set(item.id, item.name)
@@ -525,6 +564,10 @@ export function createNameResolver(model: NativeParsedProject): (id: number) => 
   for (const item of model.dllDeclares) for (const parameter of item.parameters) names.set(parameter.id, parameter.name)
 
   return (id: number) => {
+    if((id & MASK_TYPE)===0 && id>65535){
+      const name=importedLibrary(libraryName((id>>>16)-1))?.types[(id&65535)-1]?.name
+      if(name)return name
+    }
     const name = names.get(id)
     if (name) return name
     const type = idType(id)
@@ -577,7 +620,8 @@ export function dataTypeName(id: number, resolveName: (id: number) => string): s
     const lib = (id >>> 16) - 1
     const type = (id & 0xffff) - 1
     if (lib === 0 && LIB0_TYPES[type]) return LIB0_TYPES[type].name
-    return `_Lib${lib}Type${type}`
+    const resolved=resolveName(id)
+    return resolved && !resolved.startsWith('_User_0x') ? resolved : `_Lib${lib}Type${type}`
   }
   return resolveName(id)
 }

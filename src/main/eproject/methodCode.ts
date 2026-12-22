@@ -1,3 +1,10 @@
+import libraryIndex from './libraryIndex.json'
+type LibraryEntry = {types:{name:string;members:string[]}[];constants:string[];commands:Record<number,string>}
+export function importedLibrary(name?:string): LibraryEntry | undefined {
+  const key=normalizeLibraryKey(name)
+  return Object.prototype.hasOwnProperty.call(libraryIndex,key)?(libraryIndex as Record<string,LibraryEntry>)[key]:undefined
+}
+
 import { LIB0_COMMAND_NAME_MAP, LIB0_CONSTANTS, LIB0_TYPES } from './lib0CommandMap'
 import { LIB_COMMAND_NAME_MAPS } from './libCommandMaps'
 
@@ -158,20 +165,22 @@ function libCommandName(libraryId: number, methodId: number, resolveName: Resolv
   } else if (libraryId > 0 && resolveLibraryName) {
     const libraryKey = normalizeLibraryKey(resolveLibraryName(libraryId))
     if (libraryKey) {
-      const mapped = LIB_COMMAND_NAME_MAPS.get(libraryKey)?.get(methodId)
+      const mapped = LIB_COMMAND_NAME_MAPS.get(libraryKey)?.get(methodId) ?? importedLibrary(libraryKey)?.commands[methodId]
       if (mapped) return mapped
     }
   }
   return `_Lib${libraryId}Cmd${methodId}`
 }
 
-function libConstantName(libraryId: number, constantId: number): string {
+function libConstantName(libraryId: number, constantId: number, resolve?:ResolveLibraryName): string {
+  const name=importedLibrary(resolve?.(libraryId))?.constants[constantId]
+  if(name)return name
   if (libraryId === 0 && LIB0_CONSTANTS[constantId]) return LIB0_CONSTANTS[constantId]
   return `_Lib${libraryId}Const${constantId}`
 }
 
-function libMemberName(libraryId: number, typeId: number, memberId: number): string {
-  const member = libraryId === 0 && LIB0_TYPES[typeId]?.members[memberId]
+function libMemberName(libraryId: number, typeId: number, memberId: number, resolve?:ResolveLibraryName): string {
+  const member = libraryId === 0 ? LIB0_TYPES[typeId]?.members[memberId] : importedLibrary(resolve?.(libraryId))?.types[typeId]?.members[memberId]
   if (member) return member
   return `_Lib${libraryId}Type${typeId}Mem${memberId}`
 }
@@ -232,7 +241,7 @@ function parseExpression(reader: MethodCodeReader, resolveName: ResolveName, res
       case 0x1c: {
         const libraryId = reader.readI16() - 1
         const constantId = reader.readI16() - 1
-        result = { text: `#${libConstantName(libraryId, constantId)}` }
+        result = { text: `#${libConstantName(libraryId, constantId,resolveLibraryName)}` }
         break
       }
       case 0x1d:
@@ -248,8 +257,8 @@ function parseExpression(reader: MethodCodeReader, resolveName: ResolveName, res
         const typeId = reader.readI16() - 1
         const libraryId = reader.readI16() - 1
         const memberId = reader.readI32() - 1
-        const enumType = libraryId === 0 && LIB0_TYPES[typeId]
-        const member = libMemberName(libraryId, typeId, memberId)
+        const enumType = libraryId === 0 ? LIB0_TYPES[typeId] : importedLibrary(resolveLibraryName?.(libraryId))?.types[typeId]
+        const member = libMemberName(libraryId, typeId, memberId,resolveLibraryName)
         result = { text: enumType && enumType.members[memberId] ? `#${enumType.name}.${member}` : `#${member}` }
         break
       }
@@ -297,7 +306,7 @@ function parseExpression(reader: MethodCodeReader, resolveName: ResolveName, res
         if ((structId & MASK_TYPE) === 0 && structId !== 0) {
           const libraryId = (structId >>> 16) - 1
           const typeId = (structId & 0xffff) - 1
-          memberName = libMemberName(libraryId, typeId, memberId - 1)
+          memberName = libMemberName(libraryId, typeId, memberId - 1,resolveLibraryName)
         } else if (idType(structId) === TYPE_FORM && (memberId & MASK_TYPE) === 0) {
           memberName = libMemberName(0, 0, memberId - 1)
         } else {

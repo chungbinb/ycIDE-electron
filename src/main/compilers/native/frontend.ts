@@ -44,7 +44,11 @@ function lowerFunction(
   window?.controls.forEach(({ name, adapter, className }, index) => {
     if (adapter && className && adapter.id !== 'krnln') objects.set(name, { name: adapter.type, library: adapters[adapter.id], control: index + 1 })
   })
+  if (window && !scopeOf(window.name)) objects.set(window.name,{name:'窗口',library:adapters.krnln})
   function receiver(key: string, location: string): TypedValue {
+    if (window && key===window.name && !scopeOf(key)) {
+      return {type:'object',objectName:'窗口',value:invoke(adapters.krnln,10029,[{type:'int',value:{kind:'widget',control:-1}}],'object',[8])}
+    }
     const control = objects.get(key)?.control
     return control ? { type: 'int', value: { kind: 'widget', control } } : scalar(key, location)
   }
@@ -192,7 +196,7 @@ function lowerFunction(
         }
       }
       const unsupportedType = arg.kind === 'number' && arg.isFloat && !param?.generic && param?.type !== 'real' ? '小数型' : undefined
-      const input = unsupportedType ? undefined : lowerValue(arg, location)
+      const input = unsupportedType ? undefined : coerce(lowerValue(arg, location), param?.byRef || param?.generic ? undefined : param?.type)
       const actual = input ? typeName[input.type] : unsupportedType
       if (!param) fail(location, label + '多余，期望 ' + target.parameters.length + ' 个参数，实际传入' + actual + '，声明在 ' + target.location, 'call.extra')
       if (param.objectName && input?.objectName !== param.objectName) fail(location,label + '需要' + param.objectName,'call.type')
@@ -282,6 +286,12 @@ function lowerFunction(
     if (type === 'real') return runtimeValue('toReal', type, input)
     return input
   }
+  function coerce(input: TypedValue, type?: NativeType): TypedValue {
+    if (type === 'int' && (input.type === 'long' || input.type === 'real')) {
+      return runtimeValue('narrowInt', type, input, numberArg(Number(input.type === 'real')))
+    }
+    return widen(input, type)
+  }
   function channelHooks(owner: string, location: string): TypedValue[] {
     const values: TypedValue[] = [window ? { type: 'int', value: { kind: 'widget', control: -1 } } : numberArg(0)]
     for (const event of ['数据到达', '客户进入', objects.get(owner)?.name === '客户' ? '连接断开' : '客户离开']) {
@@ -335,7 +345,7 @@ function lowerFunction(
           if (target.type !== expected) fail(location, label + ' 传址类型不匹配')
           return { type: expected, value: { kind: 'address', target } }
         }
-        const arg = widen(lowerValue(input, location), expected)
+        const arg = coerce(lowerValue(input, location), expected)
         if (arg.type !== expected) fail(location, label + ' 需要' + param.type)
         return arg
       })
@@ -441,6 +451,10 @@ function lowerFunction(
         push({ type: 'int', value: zero }, 0)
         return
       }
+      if (lib===adapters.krnln && name==='信息框' && i===3 && window && source.kind==='var' && source.name===window.name) {
+        push({type:'int',value:{kind:'widget',control:-1}},8)
+        return
+      }
       if (lib === adapters.krnln && method.coreHost && type === '条件表达式') fail(location, prefix + '暂不支持跨进程条件表达式')
       if (lib === adapters.egrid && name === '打印到打印机') {
         if (source.kind !== 'var' || objects.get(source.name)?.name !== '打印机') return fail(location, prefix + '需要打印机对象')
@@ -496,7 +510,7 @@ function lowerFunction(
         push({ type: 'int', value: { kind: 'arrayPointer', array: a } }, width ? -width : tag.int)
         return
       }
-      const arg = widen(lowerValue(source, location), ref ? undefined : bridgeType(type))
+      const arg = coerce(lowerValue(source, location), ref ? undefined : bridgeType(type))
       if (type === '通用型' && ([adapters.esslayer, adapters.figures, adapters.commobj, adapters.deelxregex, adapters.sock, adapters.exmlparser].includes(lib!) ||
           (lib === adapters.eapi && ['取图片宽度', '取图片高度', '取图片格式', '安装字体'].includes(name))) &&
           arg.type !== 'text' && arg.type !== 'bytes') fail(location, prefix + '需要文本型或字节集', 'call.type')
@@ -742,7 +756,7 @@ function lowerFunction(
   }
 
   function value(text: string, location: string, expected?: NativeType): NativeValue {
-    const result = widen(scalar(text, location), expected)
+    const result = coerce(scalar(text, location), expected)
     if (expected && result.type !== expected) fail(location, '需要' + typeName[expected] + '表达式，实际为' + typeName[result.type])
     return result.value
   }
@@ -847,7 +861,10 @@ function lowerFunction(
 
       const expectedEnd = Object.prototype.hasOwnProperty.call(ifEnd, name) ? ifEnd[name] : undefined
       if (expectedEnd) {
-        statements.push(readIf(condition(command?.args, line), name, expectedEnd, line, loopDepth))
+        const first = name === '判断开始' && !command?.args.length ? peekClosing() : undefined
+        if (first?.name === '判断') position++
+        const test = first?.name === '判断' ? condition(first.args, first.line) : condition(command?.args, line)
+        statements.push(readIf(test, name, expectedEnd, line, loopDepth))
       } else if (name === '计次循环首' || name === '变量循环首') {
         statements.push(readFor(name === '计次循环首', command?.args ?? [], line, loopDepth))
       } else if (name === '判断循环首' || name === '循环判断首') {
@@ -894,10 +911,15 @@ function lowerFunction(
         }
         if (member && objects.has(member[1]) && !(objects.get(member[1])?.control && member[2] === '标题')) {
           const obj = objects.get(member[1])!
+          if (obj.library === adapters.krnln && ['组合框','列表框'].includes(obj.name)
+              && member[2] === '列表项目' && /^\{\s*\}$/.test(member[3].trim())) {
+            statements.push(invoke(obj.library,10036,[receiver(member[1],location)],'int',[tag.object]))
+            continue
+          }
           const field = obj.library.properties?.find(p => p.owner === obj.name && p.name === member[2])
           if (!field) return fail(location, '不支持的对象属性「' + member[2] + '」')
           const type = bridgeType(field.type)
-          const input = widen(scalar(member[3], location), type)
+          const input = coerce(scalar(member[3], location), type)
           if (!field.write) return fail(location, '该属性只读')
           if (input.type !== type || (type === 'object' && input.objectName !== field.type)) return fail(location, '属性需要' + field.type)
           const extra = obj.library === adapters.krnln && field.name === '端口' ? channelHooks(member[1], location) : []
@@ -946,6 +968,29 @@ function lowerFunction(
         } else if ((identifier.test(name) || name.includes('.')) && text.endsWith(')')) {
           const call = expression(text.replace(/^\./, ''), location)
           if (call.kind !== 'call') fail(location, '此处需要子程序调用')
+          if (window && call.name.endsWith('.获取焦点') && !callableNames.has(call.name)) {
+            const index = window.controls.findIndex(c => c.name === call.name.slice(0,-5) && c.className)
+            if (index >= 0) {
+              if (call.args.length) fail(location, '获取焦点不接受参数', 'call.count')
+              statements.push(invoke(adapters.krnln,10043,[{type:'int',value:{kind:'widget',control:index+1}}],'int',[8]))
+              continue
+            }
+          }
+          if (window && call.name.endsWith('.加入文本') && !callableNames.has(call.name)) {
+            const owner = call.name.slice(0, -5)
+            if (window.controls.some(c => c.name === owner && c.className === 'EDIT')) {
+              const control = controlIndex(window, location, owner, '内容')
+              if (!call.args.length) fail(location, '加入文本需要文本参数', 'call.count')
+              let result: TypedValue = { type: 'text', value: { kind: 'control', control } }
+              for (const arg of call.args) {
+                const part = lowerValue(arg, location)
+                if (part.type !== 'text') fail(location, '加入文本需要文本参数', 'call.type')
+                result = runtimeValue('concat', 'text', result, part)
+              }
+              statements.push({ kind: 'setText', control, text: { kind: 'managed', value: result.value } })
+              continue
+            }
+          }
           const linked = bridgeCall(call, location, undefined, true)
           if (linked && (linked.value.kind === 'runtime' || linked.value.kind === 'call')) {
             statements.push(linked.value)
@@ -1043,10 +1088,34 @@ function lowerFunction(
 
   if (window && fn.name === '_' + window.name + '_创建完毕') {
     for (const control of window.controls) {
-      if (control.adapter?.id === 'krnln') {
-        initializers.push(invoke(adapters.krnln,control.adapter.type === '画板' ? 10021 : 10024,[receiver(control.name,fn.location),{type:'int',value:{kind:'widget',control:window.controls.indexOf(control)+1}}],'int',[tag.object,8]))
+      if (control.adapter?.type === '时钟' && control.adapter.id === 'krnln') {
+        initializers.push(invoke(adapters.krnln, 10032, [
+          receiver(control.name, fn.location), {type:'int',value:{kind:'widget',control:-1}},
+          numberArg(window.controls.indexOf(control) + 1)
+        ], 'int', [tag.object,8,tag.int]))
+      } else if (control.adapter?.id === 'krnln') {
+        initializers.push(invoke(adapters.krnln,control.adapter.type === '画板' ? 10021 : control.adapter.type === '组合框' ? 10041 : 10024,[receiver(control.name,fn.location),{type:'int',value:{kind:'widget',control:window.controls.indexOf(control)+1}}],'int',[tag.object,8]))
       }
       if (!control.librarySettings) continue
+      const columns = control.librarySettings.列
+      if (control.adapter?.id === 'iext' && control.adapter.type === '超级列表框' && Array.isArray(columns)) {
+        const method = adapters.iext.methods.find(m => m.owner === '超级列表框' && m.name === '插入列')
+        if (!method) fail(fn.location, '超级列表框缺少插入列方法')
+        for (const col of columns) {
+          if (!col || typeof col.title !== 'string') fail(fn.location, '超级列表框列定义无效')
+          initializers.push(invoke(adapters.iext, method.op, [
+            receiver(control.name,fn.location),numberArg(-1),{type:'text',value:{kind:'string',value:col.title}},
+            numberArg(col.width|0),numberArg(col.align|0),numberArg(col.image|0),numberArg(Number(!!col.right))
+          ],'int',[8,tag.int,tag.text,tag.int,tag.int,tag.int,tag.bool]))
+        }
+      }
+      const items = control.librarySettings.列表项目
+      if (control.adapter?.id === 'krnln' && ['列表框','组合框'].includes(control.adapter.type) && Array.isArray(items)) {
+        for (const item of items) {
+          initializers.push(invoke(adapters.krnln,10042,[receiver(control.name,fn.location),
+            {type:'text',value:{kind:'string',value:String(item)}}],'int',[tag.object,tag.text]))
+        }
+      }
       for (const field of (adapters[control.adapter!.id].properties ?? []).filter(p => p.owner === control.adapter?.type)) {
         const v = control.librarySettings[field.name]
         if (!field.write || v === undefined || field.type === '双精度小数型' || field.type === '字节集') continue
@@ -1110,7 +1179,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     else code.push(entry)
   }
   const { functions, ordered, globals, staticCount, managedStatics, records, libraries: enabled } = collectDeclarations(code, window)
-  if (window?.controls.some(control => control.librarySettings && control.adapter && adapters[control.adapter.id]?.external)) {
+  if (window?.controls.some(control => control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
     const name = '_' + window.name + '_创建完毕'
     if (!functions.has(name)) {
       const init: SourceFunction = { name, symbol: name, module: window.name, version: 2, location: window.name,

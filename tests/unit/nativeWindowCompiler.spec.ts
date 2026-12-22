@@ -86,6 +86,37 @@ it('A06 外层到文本和嵌套查询按需分配文本，栈帧容纳传出参
   expect(decoded).toBe(size)
 })
 
+it.skipIf(!canRun)('未定义创建事件时仍初始化列表和时钟，按导入语法判断并转换数值', () => {
+  const form = JSON.parse(readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
+  form.controls.push(
+    { type:'组合框', name:'选择框1', properties:{ 列表项目:['甲','乙'], 现行选中项:1 } },
+    { type:'时钟', name:'时钟1', properties:{ 时钟周期:25 } },
+  )
+  const source = `.版本 2
+.程序集 窗口程序集1
+.子程序 _时钟1_周期事件
+.局部变量 数值, 整数型
+时钟1.时钟周期 = 0
+数值 = 到数值 (“123.9”)
+编辑框1.内容 = “甲”
+编辑框1.加入文本 (选择框1.内容, “丙”)
+.判断开始
+.判断 (编辑框1.内容 = “甲乙丙”)
+    调试输出 (数值)
+.默认
+    调试输出 (-1)
+.判断结束
+销毁 ()`
+  const result = buildNativeProject({ projectDir, mode:'run' }, new Map([
+    ['_启动窗口.eyc', source], ['_启动窗口.efw', JSON.stringify(form)],
+  ]))
+  expect(result.error).toBeUndefined()
+  const run = spawnSync(result.outputFile, [], { timeout:5000, windowsHide:true, encoding:'utf8' })
+  expect(run.error).toBeUndefined()
+  expect(run.status).toBe(0)
+  expect(run.stdout.trim()).toBe('* 123')
+}, 10000)
+
 it.skipIf(!canRun).each([false, true])('在 Windows 创建实际窗口，执行创建和按钮事件，再正常关闭，A06 有参调用 %s', async useParams => {
   const form=JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
   form.controls.push({type:'列表框',name:'列表框1',left:0,top:160,width:64,height:20},

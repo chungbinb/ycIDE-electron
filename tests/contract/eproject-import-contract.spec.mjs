@@ -25,7 +25,7 @@ function loadTsModule(tsPath, mockRequire = {}) {
     if (Object.prototype.hasOwnProperty.call(mockRequire, request)) {
       return mockRequire[request]
     }
-    return runtimeRequire(request)
+    return request.endsWith('.json') ? createRequire(path.resolve(tsPath))(request) : runtimeRequire(request)
   }
 
   const context = vm.createContext({

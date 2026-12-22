@@ -4,6 +4,9 @@ import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
 import {
   classToText,
+  createLibraryNameResolver,
+  dataTypeName,
+  type NativeForm,
   constantsToText,
   createNameResolver,
   dllDeclaresToText,
@@ -65,6 +68,108 @@ function inferOutputType(snapshot: NativeProjectSnapshot, hasForms: boolean): 'W
   return hasForms ? 'WindowsApp' : 'Console'
 }
 
+function elementText(element: NativeForm['elements'][number]): string | undefined {
+  const bytes = element.extension
+  if (!bytes?.length || bytes.length<4) return undefined
+  const data = new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+  const version = data.getInt32(0,true)
+  // Standard controls serialize optional fonts and pictures before the GBK caption.
+  function afterBlocks(start:number, count:number) {
+    let offset=start
+    for (let i=0;i<count;i++) {
+      if (offset+4>bytes!.length) return -1
+      offset+=4+data.getUint32(offset,true)
+    }
+    return offset
+  }
+  const offset = element.dataType===65537 && version>=4 && version<=6 ? 68+4*version
+    : element.dataType===65547 && version===1 ? afterBlocks(20,1)
+    : element.dataType===65546 && version===2 ? afterBlocks(68,2)
+    : element.dataType===65541 && version===2 ? afterBlocks(66,1) : -1
+  if (offset<0 || offset+4>bytes.length) return undefined
+  const size = data.getUint32(offset,true)
+  if (size>bytes.length-offset-4) return undefined
+  return new TextDecoder('gbk').decode(bytes.subarray(offset+4,offset+4+size)).replace(/\0+$/,'')
+}
+
+function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:number)=>string, libraryName:ReturnType<typeof createLibraryNameResolver>) {
+  const root=form.elements.find(e=>e.dataType===65537)
+  type Menu = {name:string;caption:string;visible:boolean;disabled:boolean;checked:boolean;separator:boolean;children:Menu[]}
+  const menu:Menu[]=[]
+  const levels:Menu[][]=[menu]
+  const controls=[]
+  for(const e of form.elements){
+    if(e===root)continue
+    const name=resolveName(e.id)
+    if(e.level!==undefined){
+      const depth=Math.max(0,Math.min(e.level,levels.length-1))
+      const item:Menu={name,caption:e.caption??'',visible:!(e.flags&1),disabled:!!(e.flags&2),checked:!!(e.flags&4),separator:e.caption==='-',children:[]}
+      levels[depth].push(item)
+      levels.length=depth+1
+      levels.push(item.children)
+      continue
+    }
+    const type=dataTypeName(e.dataType,resolveName)
+    const text=elementText(e)??(['编辑框','图片框','画板','列表框'].includes(type)?'':name)
+    const properties:Record<string,unknown>={标记:e.tag??'',可视:!!(e.flags&1),禁止:!!(e.flags&2)}
+    if (type==='超级列表框' && e.extension && e.extension.length>=116) {
+      const data=Buffer.from(e.extension)
+      if (data.readInt32LE(0)===1) {
+        let pos=100
+        for(let n=0;n<3 && pos+4<=data.length;n++) pos+=4+data.readUInt32LE(pos)
+        if(pos+4<=data.length) {
+          const end=pos+4+data.readUInt32LE(pos)
+          pos+=4
+          const columns=[]
+          const decoder=new TextDecoder('gbk')
+          while(end<=data.length && pos+13<end) {
+            const stop=data.indexOf(0,pos+13)
+            if(stop<0 || stop>=end) break
+            columns.push({title:decoder.decode(data.subarray(pos+13,stop)),width:data.readInt32LE(pos+9),
+              align:data.readInt32LE(pos+5),image:data.readInt32LE(pos+1),right:!!data[pos]})
+            pos=stop+1
+          }
+          if(pos===end && columns.length) properties.列=columns
+        }
+      }
+    }
+    if ((type==='组合框' || type==='列表框') && e.extension?.length) {
+      const block=Buffer.from(e.extension)
+      if (block.length>=44 && block.readInt32LE(0)===3) {
+        const combo=type==='组合框'
+        properties.现行选中项=block.readInt32LE(combo?36:32)
+        let pos=combo?40:36
+        // Skip the serialized font and optional image/text blocks.
+        for (let n=0;n<(combo?3:2) && pos+4<=block.length;n++) pos+=4+block.readUInt32LE(pos)
+        if(pos+2<=block.length) {
+          const count=block.readUInt16LE(pos)
+          pos+=2
+          const items:string[]=[]
+          const decoder=new TextDecoder('gbk')
+          while(items.length<count && pos+4<=block.length) {
+            const size=block.readUInt32LE(pos)
+            pos+=4
+            if(size>block.length-pos) break
+            items.push(decoder.decode(block.subarray(pos,pos+size)))
+            pos+=size
+          }
+          if(items.length===count) properties.列表项目=items
+        }
+      }
+    }
+    if (type==='时钟') properties.时钟周期 = e.extension && e.extension.length >= 8 ? Buffer.from(e.extension).readInt32LE(4) : 1000
+    if (type==='编辑框') properties.内容=text
+    else if (['按钮','标签'].includes(type)) properties.标题=text
+    const libraryId=libraryName((e.dataType>>>16)-1)?.toLowerCase()
+    controls.push({id:String(e.id),name,type,libraryId,text,left:e.left,top:e.top,width:e.width,height:e.height,
+      visible:!!(e.flags&1),enabled:!(e.flags&2),parentId:e.parent?String(e.parent):undefined,properties,
+      nativeType:e.dataType,nativeEvents:e.events,nativeProperties:e.extension?.length?Buffer.from(e.extension).toString('base64'):undefined})
+  }
+  const title=root&&elementText(root)
+  return {name:form.name,title:title??form.name,width:root?.width,height:root?.height,sourceFile,controls,menu,
+    nativeEvents:root?.events,nativeProperties:root?.extension?.length?Buffer.from(root.extension).toString('base64'):undefined}
+}
+
 export function writeImportedProject(options: ImportedProjectWriteOptions): { projectDir: string; eppPath: string; warnings: string[] } {
   const warnings: string[] = []
   if (existsSync(options.projectDir)) {
@@ -86,6 +191,14 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
   const parsedProject = parseNativeProject(options.snapshot, sourceExt === '.ec')
   const resolveName = createNameResolver(parsedProject)
   const files: string[] = []
+
+  for(const form of parsedProject.forms??[]){
+    const klass=parsedProject.classes.find(c=>c.id===form.classId||c.formId===form.id)
+    const sourceFile=klass?safeFileName(resolveName(klass.id),`程序集_${klass.id.toString(16)}`)+'.eyc':''
+    const fileName=safeFileName(form.name,'窗口_'+form.id)+'.efw'
+    writeTextFile(join(options.projectDir,fileName),JSON.stringify(formDefinition(form,sourceFile,resolveName,createLibraryNameResolver(parsedProject.supportLibraries)),null,2))
+    files.push(`File=EFW|${fileName}|1`)
+  }
 
   for (const klass of parsedProject.classes) {
     const fileName = `${safeFileName(resolveName(klass.id), `程序集_${klass.id.toString(16)}`)}.eyc`
@@ -146,7 +259,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     '# YiCode Project File',
     'Version=1',
     `ProjectName=${safeProjectName}`,
-    `OutputType=${inferOutputType(options.snapshot, parsedProject.classes.some(c => c.formId > 0))}`,
+    `OutputType=${inferOutputType(options.snapshot, !!parsedProject.forms?.length || parsedProject.classes.some(c => c.formId > 0))}`,
     'Platform=x64',
     '',
     ...files,

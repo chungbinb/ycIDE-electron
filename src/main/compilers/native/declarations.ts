@@ -100,6 +100,8 @@ function windowEvents(window?: NativeWindow): Set<string> {
   if (!window) return new Set()
   return new Set([
     '_' + window.name + '_创建完毕', '_' + window.name + '_被销毁',
+    ...window.controls.filter(c => ['COMBOBOX','LISTBOX'].includes(c.className)).map(c => '_' + c.name + '_列表项被选择'),
+    ...window.controls.filter(c => c.adapter?.type === '时钟').map(c => '_' + c.name + '_周期事件'),
     ...window.controls.filter(c => c.className === 'YcFigureWindow').map(c => '_' + c.name + '_图形鼠标左键被单击'),
     ...window.controls.filter(c => c.adapter?.click || ['BUTTON', 'ycButton'].includes(c.className)).map(c => '_' + c.name + '_被单击'),
   ])
