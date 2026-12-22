@@ -56,7 +56,14 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM a,LPARAM b){
     }else if(m==WM_NCDESTROY){delete (Control*)RemovePropW(w,L"YcJedi");RemovePropW(w,L"YcKind");}
     else if(auto edit=GetDlgItem(w,1)){
         if(m==WM_SIZE){int width=std::max(0,int(LOWORD(b))-25);MoveWindow(edit,0,0,width,HIWORD(b),TRUE);MoveWindow(GetDlgItem(w,2),width,0,25,HIWORD(b),TRUE);}
-        if(m==WM_COMMAND&&LOWORD(a)==2)get(w).press(int((INT_PTR)GetPropW(w,L"YcKind"))-1);
+        if(m==WM_COMMAND&&LOWORD(a)==1&&HIWORD(a)==EN_CHANGE)
+            return SendMessageW(GetParent(w),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(w),EN_CHANGE),(LPARAM)w);
+        if(m==WM_COMMAND&&LOWORD(a)==2&&HIWORD(a)==BN_CLICKED){
+            int type=int((INT_PTR)GetPropW(w,L"YcKind"))-1;
+            if(type!=2)SendMessageW(GetParent(w),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(w),BN_CLICKED),(LPARAM)w);
+            if(IsWindow(w))get(w).press(type);
+            return 0;
+        }
         if(m==WM_GETTEXT||m==WM_SETTEXT||m==WM_GETTEXTLENGTH)return SendMessageW(edit,m,a,b);
     }else if(m==WM_LBUTTONDOWN){SetCapture(w);get(w).start((short)LOWORD(b),(short)HIWORD(b));}
     else if(m==WM_MOUSEMOVE)get(w).track((short)LOWORD(b),(short)HIWORD(b));

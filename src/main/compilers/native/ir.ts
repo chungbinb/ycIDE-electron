@@ -41,8 +41,8 @@ export interface NativeCall {
 }
 
 export type RuntimeOperation =
-  | 'closeForm' | 'directory' | 'tick' | 'removeFile'
-  | 'wideText' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
+  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'removeFile'
+  | 'wideText' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
@@ -82,6 +82,7 @@ export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
 export type NativeValue =
+  | { kind: 'select'; index: NativeValue; options: NativeValue[]; location: string }
   | { kind: 'choose'; condition: NativeValue; yes: NativeValue; no: NativeValue }
   | { kind: 'widget'; control: number }
   | { kind: 'callback'; symbol: string; slot?: number }
@@ -161,7 +162,21 @@ export interface NativeProgram {
   window?: NativeWindow
 }
 
+export interface NativeMenuItem {
+  name: string
+  caption: string
+  flags: number
+  children: NativeMenuItem[]
+}
+
 export interface NativeWindow {
+  menu?: NativeMenuItem[]
+  menuEvents?: string[]
+  sourceFile?: string
+  secondary?: NativeWindow[]
+  usesLoad?: boolean
+  loadsFromEntry?: boolean
+  handlers?: Map<string,string>
   name: string
   title: string
   width: number
@@ -169,6 +184,9 @@ export interface NativeWindow {
   controls: Array<{
     name: string
     className: string
+    standard?: { type: string; settings: Record<string,unknown> }
+    checked?: boolean
+    buttonImages?: Buffer
     buttonStyle?: number
     adapter?: { id: string; type: string; dll: string; style: number; click?: boolean }
     librarySettings?: Record<string, unknown>

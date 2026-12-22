@@ -117,6 +117,13 @@ const sectionsPath = path.resolve(process.cwd(), 'src/main/eproject/sections.ts'
 const writerPath = path.resolve(process.cwd(), 'src/main/eproject/ycProjectWriter.ts')
 const methodCodePath = path.resolve(process.cwd(), 'src/main/eproject/methodCode.ts')
 
+test('二进制类型编号保留隐藏项，易向导枚举仅用于还原名称', () => {
+  const { importedLibrary } = loadTsModule(methodCodePath, { './lib0CommandMap': coreNames, './libCommandMaps': libCommandMapsMock })
+  assert.equal(importedLibrary('edirectx').types[7].name, '声音')
+  assert.equal(importedLibrary('ewizard').types[0].members[11], '窗口组件')
+  assert.equal(Object.keys(importedLibrary('ewizard').commands).length, 0)
+})
+
 const coreNames = loadTsModule(path.resolve(process.cwd(), 'src/main/eproject/lib0CommandMap.ts'))
 
 const libCommandMapsMock = {

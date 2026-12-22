@@ -7,13 +7,29 @@ class Canvas {
   HBITMAP bitmap=nullptr;
   HGDIOBJ previous=nullptr;
   Bytes backdrop;
+  bool notifying=false;
   static LRESULT CALLBACK paint(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ptr){
     auto& self=*(Canvas*)ptr;
+    if(msg==WM_LBUTTONDOWN||msg==WM_MOUSEMOVE||msg==WM_LBUTTONUP){
+      auto event=msg==WM_LBUTTONDOWN?0x152:msg==WM_MOUSEMOVE?0x153:0x154;
+      auto handled=SendMessageW(GetParent(h),WM_APP+event,MAKEWPARAM(GetDlgCtrlID(h),w),l);
+      if(handled||!IsWindow(h))return 0;
+    }
     if(msg==WM_PAINT){
       PAINTSTRUCT ps{};
       HDC surface=BeginPaint(h,&ps);
       BitBlt(surface,0,0,self.width,self.height,self.dc,0,0,SRCCOPY);
       EndPaint(h,&ps);
+      if(!self.notifying){
+        self.notifying=true;
+        const auto& r=ps.rcPaint;
+        auto coords=WPARAM(WORD(GetDlgCtrlID(h)))|(WPARAM(WORD(r.left))<<16);
+#ifdef _WIN64
+        coords|=WPARAM(WORD(r.top))<<32;
+#endif
+        SendMessageW(GetParent(h),WM_APP+0x155,coords,MAKELPARAM(r.right,r.bottom));
+        self.notifying=false;
+      }
       return 0;
     }
     if(msg==WM_NCDESTROY){RemoveWindowSubclass(h,paint,id);self.hwnd=nullptr;}
@@ -23,6 +39,7 @@ class Canvas {
     if(hwnd){InvalidateRect(hwnd,nullptr,FALSE);if(redraw)UpdateWindow(hwnd);}
   }
 public:
+  int cursorX=0,cursorY=0;
   int width=0,height=0,background=-16777216,brush=0,pen=1;
   bool visible=true,redraw=true;
   Canvas(){resize(80,24);}
@@ -33,6 +50,7 @@ public:
     DeleteObject(bitmap);
     DeleteDC(dc);
   }
+  HWND nativeWindow()const{return hwnd;}
   int handle()const{return int((INT_PTR)hwnd);}
   void attach(HWND h){
     RECT bounds{};
@@ -82,8 +100,26 @@ public:
   }
   void setPicture(Bytes data){backdrop=std::move(data);clear(0,0,width,height);}
   const Bytes& picture()const{return backdrop;}
+  void line(int x,int y,int right,int bottom){
+    HPEN stroke=CreatePen(PS_SOLID,pen,strokeColor);
+    auto old=SelectObject(dc,stroke);
+    MoveToEx(dc,x,y,nullptr);LineTo(dc,right,bottom);
+    SelectObject(dc,old);DeleteObject(stroke);changed();
+  }
+  int strokeColor=0;
   void write(int x,int y,const std::wstring& s){
     SetBkMode(dc,TRANSPARENT);TextOutW(dc,x,y,s.c_str(),int(s.size()));changed();
+  }
+  void writeLine(const std::wstring& text){
+    TEXTMETRICW metrics{};GetTextMetricsW(dc,&metrics);
+    int step=metrics.tmHeight+metrics.tmExternalLeading;
+    if(cursorY+step>height){
+      int delta=cursorY+step-height;
+      if(delta<height)BitBlt(dc,0,0,width,height-delta,dc,0,delta,SRCCOPY);
+      cursorY=height>step?height-step:0;
+      fill(0,cursorY,width,height,background);
+    }
+    write(cursorX,cursorY,text);cursorY+=step;
   }
   Bytes snapshot(int w,int h){
     if(!w)w=width;

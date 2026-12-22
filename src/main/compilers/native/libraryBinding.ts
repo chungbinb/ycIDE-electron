@@ -12,6 +12,7 @@ type Signature = readonly [RuntimeOperation, NativeType, ...NativeType[]]
 export interface NativeLibraries {
   enabled: ReadonlySet<string>
   commands: Map<string, Signature>
+  reals: Map<string, number>
   integers: Map<string, number>
   texts: Map<string, string>
   optionalOutputs: Map<string, number>
@@ -30,7 +31,7 @@ const operations = new Map<string, Signature>([
 const catalogs = [{ commands, constants }, { commands: xp, constants: xpConstants }, { commands: iconv, constants: encodings }]
 
 export function bindLibraries(enabled: ReadonlySet<string>): NativeLibraries {
-  const result: NativeLibraries = { enabled, commands: new Map(), integers: new Map(), texts: new Map(), optionalOutputs: new Map() }
+  const result: NativeLibraries = { enabled, commands: new Map(), integers: new Map(), reals: new Map(), texts: new Map(), optionalOutputs: new Map() }
   for (const { commands, constants } of catalogs) {
     if (!enabled.has(commands.library)) continue
     for (const command of commands.commands) {
@@ -62,6 +63,7 @@ export function bindLibraries(enabled: ReadonlySet<string>): NativeLibraries {
     for (const [name, type, value] of adapter.constants ?? []) {
       if (type === 'text') result.texts.set(name, value)
       else if (Number.isInteger(Number(value))) result.integers.set(name, Number(value) | 0)
+      else if (Number.isFinite(Number(value))) result.reals.set(name,Number(value))
     }
   }
   return result

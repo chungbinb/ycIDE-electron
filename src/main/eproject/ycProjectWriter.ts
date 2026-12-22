@@ -83,6 +83,7 @@ function elementText(element: NativeForm['elements'][number]): string | undefine
     return offset
   }
   const offset = element.dataType===65537 && version>=4 && version<=6 ? 68+4*version
+    : [65548,65549].includes(element.dataType) && [1,2].includes(version) ? afterBlocks(36,2)
     : element.dataType===65547 && version===1 ? afterBlocks(20,1)
     : element.dataType===65546 && version===2 ? afterBlocks(68,2)
     : element.dataType===65541 && version===2 ? afterBlocks(66,1) : -1
@@ -110,8 +111,57 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
       continue
     }
     const type=dataTypeName(e.dataType,resolveName)
-    const text=elementText(e)??(['编辑框','图片框','画板','列表框'].includes(type)?'':name)
+    let text=elementText(e)??(['编辑框','图片框','画板','列表框'].includes(type)?'':name)
     const properties:Record<string,unknown>={标记:e.tag??'',可视:!!(e.flags&1),禁止:!!(e.flags&2)}
+    if (e.extension && e.extension.length>=4) {
+      const block=Buffer.from(e.extension)
+      if (block.readInt32LE(0)===1) {
+        const fields=type==='外形框' ? ['背景颜色','外形','线条效果','线型','线宽','线条颜色','填充颜色']
+          :type==='颜色选择器' ? ['颜色','允许透明']
+          :type==='滑块条' ? ['边框','方向','刻度类型','单位刻度值','允许选择','首选择位置','选择长度','页改变值','行改变值','最小位置','最大位置','位置']
+          :type==='超级链接框' ? ['类型','文本颜色','访问后的颜色','热点颜色','背景颜色','边框'] : []
+        fields.forEach((field,index)=>{
+          if ((index+2)*4<=block.length) properties[field]=block.readInt32LE((index+1)*4)
+        })
+        if (type==='超级链接框' && block.length>=32) {
+          let pos=32+block.readUInt32LE(28)
+          for (const field of ['标题','电子信箱地址','Internet地址']) {
+            if (pos+4>block.length) break
+            const length=block.readUInt32LE(pos)
+            pos+=4
+            if (length>block.length-pos) break
+            properties[field]=new TextDecoder('gbk').decode(block.subarray(pos,pos+length))
+            pos+=length
+          }
+          if (typeof properties.标题==='string') text=properties.标题
+        }
+      }
+    }
+    if (['单选框','选择框'].includes(type) && e.extension && e.extension.length>=36) {
+      properties.选中=!!Buffer.from(e.extension).readInt32LE(32)
+      properties.标题=text
+    }
+    if (type==='通用对话框' && e.extension && e.extension.length>=64) {
+      const data=Buffer.from(e.extension)
+      if (data.readInt32LE(0)===1) {
+        const fields=['类型','初始过滤器','创建时提示','文件必须存在','文件覆盖提示','目录必须存在','不改变目录',
+          '字体颜色','加粗','倾斜','删除线','下划线','字体大小']
+        fields.forEach((name,index)=>{
+          const value=data.readInt32LE(4+index*4)
+          properties[name]=[0,1,7,12].includes(index) ? value : !!value
+        })
+        const decoder=new TextDecoder('gbk')
+        let pos=64
+        for (const name of ['标题','文件名','过滤器','初始目录','默认文件后缀','字体名称','帮助文件名']) {
+          if (pos+4>data.length) break
+          const size=data.readUInt32LE(pos)
+          pos+=4
+          if (size>data.length-pos) break
+          properties[name]=decoder.decode(data.subarray(pos,pos+size))
+          pos+=size
+        }
+      }
+    }
     if (type==='超级列表框' && e.extension && e.extension.length>=116) {
       const data=Buffer.from(e.extension)
       if (data.readInt32LE(0)===1) {

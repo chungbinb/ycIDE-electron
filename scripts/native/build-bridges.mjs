@@ -105,7 +105,7 @@ function generate(id) {
     constructors[name]=++op
     code+='case '+op+': return f.create<'+type+'>();\n'
   }
-  const fields = {shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
+  const fields = {opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
   const properties=[]
   if(id==='phonecortrol'){
     const read=++op,write=++op
@@ -446,12 +446,16 @@ function generate(id) {
     constructors['打印机']=10005
     constructors['字段信息']=10019
     for(const name of ['窗口','编辑框','标签'])constructors[name]=10028
+    constructors['通用对话框']=10048
+    units.push({name:'通用对话框',className:'',style:0})
     constructors['时钟']=10031
     units.push({name:'时钟',className:'',style:0})
     constructors['组合框']=10035
     units.push({name:'组合框',className:'COMBOBOX',style:0x00210042})
     constructors['列表框']=10023
     units.push({name:'列表框',className:'LISTBOX',style:0x00a00141})
+    constructors['图片框']=10020
+    units.push({name:'图片框',className:'STATIC',style:0x100,click:true})
     constructors['画板']=10020
     units.push({name:'画板',className:'STATIC',style:0x100})
     constructors['字体']=10006

@@ -2,7 +2,7 @@ import { adapters } from './bridge'
 import { ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import { createRuntime } from './x64Runtime'
 import { emitControlText } from './win32Text'
-import { emitWin32Window, type WindowEmitter } from './win32Window'
+import { emitWindowHost, emitWin32Window, type WindowEmitter } from './win32Window'
 import { fail } from './diagnostic'
 
 const compareOpcode = { '==': 0x94, '!=': 0x95, '<': 0x9c, '<=': 0x9e, '>': 0x9f, '>=': 0x9d }
@@ -19,6 +19,7 @@ export function encodeX64(program: NativeProgram) {
   const frames: Array<{ start: number; end: number; unwind: Buffer }> = []
   const imports: Array<{ offset: number; dll: string; name: string }> = []
   const strings: Array<{ offset: number; value: string; encoding: 'utf8' | 'utf16le' | 'managed' | 'latin1' }> = []
+  let staticCount = program.staticCount
   const staticRefs: Array<{ offset: number; slot: number }> = []
 
   function mark(label: Label): void {
@@ -120,7 +121,24 @@ export function encodeX64(program: NativeProgram) {
     }
   }
   if (program.window) {
-    emitWin32Window(program.window, new Set(program.functions.map(fn => fn.name)), program.entry, asm, releaseStatics, initStatics)
+    const symbols = new Set(program.functions.map(fn => fn.name))
+    if (program.window.secondary?.length || program.window.usesLoad) {
+      // The host owns the message loop and the lifetime of all form instances.
+      const reserve = () => { const slot = staticCount; staticCount += 2; return slot }
+      const live = reserve()
+      const ref = (slot:number,...opcode:number[]) => {
+        code.push(...opcode)
+        staticRefs.push({offset:code.length,slot})
+        int32(0)
+      }
+      const startup=program.window.loadsFromEntry ? program.entry : undefined
+      emitWindowHost(program.window.name,asm,initStatics,releaseStatics,()=>ref(live,0x8b,0x05),startup)
+      for (const form of [program.window,...program.window.secondary ?? []]) {
+        mark('$load:'+form.name)
+        emitWin32Window(form,symbols,form === program.window && !startup ? program.entry : '',asm,releaseStatics,initStatics,
+          {live,handle:reserve(),reserve,ref})
+      }
+    } else emitWin32Window(program.window, symbols, program.entry, asm, releaseStatics, initStatics)
   } else {
     const start = prologue()
     initStatics()
@@ -640,6 +658,21 @@ export function encodeX64(program: NativeProgram) {
           if (value.operator === '%') code.push(0x89, 0xd0)
           break
         }
+        case 'select': {
+          const end = Symbol()
+          emitValue(value.index,scratch)
+          for (const [i,option] of value.options.entries()) {
+            const next = Symbol()
+            code.push(0x3d); int32(i+1)
+            relative(next,0x0f,0x85)
+            emitValue(option,scratch)
+            relative(end,0xe9)
+            mark(next)
+          }
+          runtimeError(value.location+'：多项选择索引越界')
+          mark(end)
+          break
+        }
         case 'choose': {
           const no = Symbol(), end = Symbol()
           emitValue(value.condition,scratch)
@@ -946,5 +979,5 @@ export function encodeX64(program: NativeProgram) {
     if (address === undefined) throw new Error(`找不到原生跳转目标「${String(label)}」`)
     bytes.writeInt32LE(address - (offset + 4), offset)
   }
-  return { bytes, frames, imports, strings, staticRefs, staticBytes: program.staticCount * 4, subsystem: program.window ? 2 : 3 }
+  return { bytes, frames, imports, strings, staticRefs, staticBytes: staticCount * 4, subsystem: program.window ? 2 : 3 }
 }

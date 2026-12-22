@@ -35,6 +35,9 @@ for (const eFilePath of files){
     if(warnings.some(w=>w.includes('已生成导入说明')))throw Error('无源码结构')
     const code=readdirSync(projectDir).filter(n=>/\.(eyc|ell|edt|egv)$/i.test(n)).map(n=>readFileSync(join(projectDir,n),'utf8')).join('\n')
     row.placeholders=code.match(/_Lib\d+(?:Cmd|Type|Const)\d+/g)?.length||0
+    const forms=readdirSync(projectDir).filter(n=>/\.efw$/i.test(n)).map(n=>JSON.parse(readFileSync(join(projectDir,n),'utf8')))
+    row.missingControls=forms.flatMap(f=>(f.controls??[]).filter(c=>/^_Lib\d+Type\d+$/.test(c.type)).map(c=>c.type))
+    row.missingMethods=[...new Set(code.match(/_Sub_0x[0-9a-f]+/gi)??[])]
     row.stage='compile'
     const result=buildNativeProject({projectDir,checkOnly:!emit})
     if(!result.success)throw Error(result.error)
@@ -53,8 +56,8 @@ const heading = emit ? '已生成 x64 EXE' : '通过编译检查'
 const report = [
   '# 易语言自带源码编译报告', '',
   `共 ${rows.length} 个工程，${passed} 个${heading}，其余 ${rows.length-passed} 个列出首个错误。此脚本不会运行生成的程序。`,
-  '', '编号 | 源文件 | 源码占位符数 | 编译结果', '---:|---|---:|---',
-  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',r.error||heading]
+  '', '编号 | 源文件 | 源码支持库占位符数 | 未解析的控件类型或子程序 | 编译结果', '---:|---|---:|---|---',
+  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',[...new Set([...(r.missingControls??[]),...(r.missingMethods??[])])].join('、')||'—',r.error||heading]
     .map(v=>String(v).replaceAll('|','&#124;').replace(/[\r\n]+/g,' ')).join(' | ')),
 ]
 writeFileSync(join(out,'report.md'),report.join('\n')+'\n')

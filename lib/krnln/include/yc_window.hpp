@@ -1,6 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <commctrl.h>
+#include <commdlg.h>
 #include <shellapi.h>
 #include <shlwapi.h>
 #include <gdiplus.h>
@@ -118,6 +119,194 @@ struct Unit {
     MoveWindow(h,a[0],a[1],a[2],a[3],TRUE);
   }
 };
+// Keep the native BUTTON for keyboard navigation, capture and BN_CLICKED.
+struct GraphButton {
+  HBITMAP images[4]{};
+  bool hover=false;
+  ~GraphButton(){for(auto image:images)if(image)DeleteObject(image);}
+  static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
+    auto self=reinterpret_cast<GraphButton*>(data);
+    if(msg==WM_NCDESTROY){RemoveWindowSubclass(h,proc,id);delete self;}
+    else if(msg==WM_MOUSEMOVE&&!self->hover){
+      TRACKMOUSEEVENT event{sizeof event,TME_LEAVE,h,0};
+      self->hover=TrackMouseEvent(&event)!=FALSE;
+      InvalidateRect(h,nullptr,FALSE);
+    }else if(msg==WM_MOUSELEAVE){self->hover=false;InvalidateRect(h,nullptr,FALSE);}
+    else if(msg==WM_PAINT||msg==WM_PRINTCLIENT){
+      PAINTSTRUCT ps{};
+      HDC dc=msg==WM_PAINT?BeginPaint(h,&ps):reinterpret_cast<HDC>(w);
+      auto state=SendMessageW(h,BM_GETSTATE,0,0);
+      int i=!IsWindowEnabled(h)?3:(state&BST_PUSHED)?1:self->hover?2:0;
+      auto bmp=self->images[i]?self->images[i]:self->images[0];
+      RECT area{};GetClientRect(h,&area);
+      BITMAP info{};GetObjectW(bmp,sizeof info,&info);
+      HDC src=CreateCompatibleDC(dc);
+      auto old=SelectObject(src,bmp);
+      StretchBlt(dc,0,0,area.right,area.bottom,src,0,0,info.bmWidth,info.bmHeight,SRCCOPY);
+      SelectObject(src,old);DeleteDC(src);
+      if(msg==WM_PAINT)EndPaint(h,&ps);
+      return 0;
+    }
+    return DefSubclassProc(h,msg,w,l);
+  }
+  static void attach(HWND h,const Bytes& data){
+    if(!h||data.size()<20)return;
+    Gdiplus::GdiplusStartupInput options;ULONG_PTR token;
+    if(Gdiplus::GdiplusStartup(&token,&options,nullptr)!=Gdiplus::Ok)return;
+    auto self=new GraphButton;
+    size_t pos=16;
+    for(auto& image:self->images){
+      if(data.size()-pos<4)break;
+      DWORD length;memcpy(&length,data.data()+pos,4);pos+=4;
+      if(length>data.size()-pos)break;
+      if(!length)continue;
+      auto input=SHCreateMemStream(data.data()+pos,length);pos+=length;
+      if(!input)continue;
+      {
+        Gdiplus::Bitmap bitmap(input);
+        if(bitmap.GetLastStatus()==Gdiplus::Ok&&bitmap.GetWidth()<=4096&&bitmap.GetHeight()<=4096)
+          bitmap.GetHBITMAP(Gdiplus::Color(255,255,255),&image);
+      }
+      input->Release();
+    }
+    Gdiplus::GdiplusShutdown(token);
+    if(!self->images[0]||!SetWindowSubclass(h,proc,1,(DWORD_PTR)self))delete self;
+    else InvalidateRect(h,nullptr,FALSE);
+  }
+};
+
+struct CommonDialog {
+  HWND owner=nullptr;
+  int type=0,index=0,color=0,size=0;
+  bool create=false,exists=true,overwrite=true,pathExists=true,keepDir=false;
+  bool bold=false,italic=false,strike=false,underline=false;
+  std::wstring title,file,filter,directory,extension,face;
+  bool open(){
+    if(type==2){
+      LOGFONTW font{};
+      lstrcpynW(font.lfFaceName,face.c_str(),LF_FACESIZE);
+      HDC dc=GetDC(owner);
+      font.lfHeight=-MulDiv(size,GetDeviceCaps(dc,LOGPIXELSY),72);
+      ReleaseDC(owner,dc);
+      font.lfWeight=bold?FW_BOLD:FW_NORMAL;
+      font.lfItalic=italic;font.lfStrikeOut=strike;font.lfUnderline=underline;
+      CHOOSEFONTW f{sizeof f};
+      f.hwndOwner=owner;f.lpLogFont=&font;f.rgbColors=color;
+      f.Flags=CF_SCREENFONTS|CF_EFFECTS|CF_INITTOLOGFONTSTRUCT;
+      if(!ChooseFontW(&f))return false;
+      face=font.lfFaceName;size=f.iPointSize/10;color=f.rgbColors;
+      bold=font.lfWeight>=FW_BOLD;italic=font.lfItalic;strike=font.lfStrikeOut;underline=font.lfUnderline;
+      return true;
+    }
+    if(type!=0&&type!=1)return false;
+    std::vector<wchar_t> path(32768);
+    lstrcpynW(path.data(),file.c_str(),int(path.size()));
+    std::wstring pairs=filter;
+    for(auto& c:pairs)if(c==L'|')c=0;
+    pairs.push_back(0);
+    OPENFILENAMEW ofn{sizeof ofn};
+    ofn.hwndOwner=owner;ofn.lpstrFile=path.data();ofn.nMaxFile=DWORD(path.size());
+    ofn.lpstrTitle=title.empty()?nullptr:title.c_str();
+    ofn.lpstrFilter=filter.empty()?nullptr:pairs.c_str();
+    ofn.lpstrInitialDir=directory.empty()?nullptr:directory.c_str();
+    ofn.lpstrDefExt=extension.empty()?nullptr:extension.c_str();
+    ofn.nFilterIndex=index>0?index:1;
+    ofn.Flags=OFN_EXPLORER|OFN_HIDEREADONLY|(keepDir?OFN_NOCHANGEDIR:0)|(pathExists?OFN_PATHMUSTEXIST:0)
+      |(type==1?(overwrite?OFN_OVERWRITEPROMPT:0):((exists?OFN_FILEMUSTEXIST:0)|(create?OFN_CREATEPROMPT:0)));
+    if(!(type==1?GetSaveFileNameW(&ofn):GetOpenFileNameW(&ofn)))return false;
+    file=path.data();index=ofn.nFilterIndex;return true;
+  }
+};
+
+// Native drawing and notifications for imported shape, hyperlink and color controls.
+struct Decoration {
+  enum Kind { Shape=1, Link, Color };
+  int kind, background=-16777216, shape=0, style=1, width=1, stroke=0, fill=-16777216;
+  bool hover=false,visited=false;
+  int visitedColor=0x800080,hoverColor=0xff;
+  std::wstring address;
+  static Decoration* find(HWND h){return (Decoration*)GetPropW(h,L"yc.decoration");}
+  void paint(HWND h,HDC dc){
+    RECT r{};GetClientRect(h,&r);
+    auto bg=CreateSolidBrush(background==-16777216?GetSysColor(COLOR_BTNFACE):COLORREF(background));
+    FillRect(dc,&r,bg);DeleteObject(bg);
+    if(kind==Link){
+      auto title=Unit{h}.title();
+      SetBkMode(dc,TRANSPARENT);
+      SetTextColor(dc,hover?hoverColor:visited?visitedColor:stroke);
+      auto font=(HFONT)SendMessageW(h,WM_GETFONT,0,0);
+      auto old=font?SelectObject(dc,font):nullptr;
+      DrawTextW(dc,title.c_str(),-1,&r,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+      if(old)SelectObject(dc,old);
+      return;
+    }
+    if(kind==Color){
+      DrawEdge(dc,&r,EDGE_RAISED,BF_RECT|BF_ADJUST);
+      auto color=CreateSolidBrush(COLORREF(fill));
+      FillRect(dc,&r,color);DeleteObject(color);
+      return;
+    }
+    auto pen=CreatePen(style>0&&style<=5?style-1:PS_NULL,width>0&&width<1024?width:1,stroke);
+    auto brush=fill==-16777216?(HBRUSH)GetStockObject(NULL_BRUSH):CreateSolidBrush(fill);
+    auto oldPen=SelectObject(dc,pen),oldBrush=SelectObject(dc,brush);
+    int w=r.right,b=r.bottom;
+    if(shape==1||shape==3||shape==5)w=b=w<b?w:b;
+    switch(shape){
+      case 2:case 3:Ellipse(dc,0,0,w,b);break;
+      case 4:case 5:RoundRect(dc,0,0,w,b,16,16);break;
+      case 6:MoveToEx(dc,0,b/2,nullptr);LineTo(dc,w,b/2);break;
+      case 7:MoveToEx(dc,w/2,0,nullptr);LineTo(dc,w/2,b);break;
+      default:Rectangle(dc,0,0,w,b);
+    }
+    SelectObject(dc,oldPen);SelectObject(dc,oldBrush);
+    DeleteObject(pen);if(fill!=-16777216)DeleteObject(brush);
+  }
+  static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ptr){
+    auto d=(Decoration*)ptr;
+    if(msg==WM_NCDESTROY){
+      RemovePropW(h,L"yc.decoration");RemoveWindowSubclass(h,proc,id);delete d;
+      return DefSubclassProc(h,msg,w,l);
+    }
+    if(msg==WM_PAINT){
+      PAINTSTRUCT ps{};auto dc=BeginPaint(h,&ps);d->paint(h,dc);EndPaint(h,&ps);return 0;
+    }
+    if(msg==WM_PRINTCLIENT){d->paint(h,(HDC)w);return 0;}
+    if(d->kind==Shape&&msg==WM_NCHITTEST)return HTTRANSPARENT;
+    if(d->kind==Link){
+      if(msg==WM_SETCURSOR){SetCursor(LoadCursorW(nullptr,MAKEINTRESOURCEW(32649)));return TRUE;}
+      if(msg==WM_MOUSEMOVE&&!d->hover){
+        TRACKMOUSEEVENT e{sizeof e,TME_LEAVE,h,0};d->hover=TrackMouseEvent(&e)!=FALSE;
+        InvalidateRect(h,nullptr,FALSE);
+      }else if(msg==WM_MOUSELEAVE){d->hover=false;InvalidateRect(h,nullptr,FALSE);}
+    }
+    if((msg==WM_LBUTTONUP||msg==BM_CLICK||(msg==WM_KEYUP&&w==VK_SPACE))&&d->kind!=Shape){
+      if(d->kind==Color){
+        static thread_local COLORREF custom[16]{};
+        CHOOSECOLORW cc{sizeof cc};cc.hwndOwner=GetParent(h);cc.rgbResult=d->fill;
+        cc.lpCustColors=custom;cc.Flags=CC_FULLOPEN|CC_RGBINIT;
+        if(ChooseColorW(&cc)&&find(h)==d&&cc.rgbResult!=COLORREF(d->fill)){
+          d->fill=cc.rgbResult;InvalidateRect(h,nullptr,FALSE);
+          SendMessageW(GetParent(h),WM_COMMAND,MAKEWPARAM(GetDlgCtrlID(h),1),(LPARAM)h);
+        }
+      }else{
+        auto url=d->address;
+        if(url.rfind(L"https://",0)==0||url.rfind(L"http://",0)==0||url.rfind(L"mailto:",0)==0){
+          d->visited=true;InvalidateRect(h,nullptr,FALSE);
+          ShellExecuteW(h,L"open",url.c_str(),nullptr,nullptr,SW_SHOWNORMAL);
+        }
+      }
+      return 0;
+    }
+    return DefSubclassProc(h,msg,w,l);
+  }
+  static void attach(HWND h,Decoration* d){
+    if(!h||!SetPropW(h,L"yc.decoration",d)||!SetWindowSubclass(h,proc,1,(DWORD_PTR)d)){
+      if(h)RemovePropW(h,L"yc.decoration");delete d;return;
+    }
+    InvalidateRect(h,nullptr,FALSE);
+  }
+};
+
 struct Clock {
   HWND owner = nullptr;
   UINT_PTR id = 0;

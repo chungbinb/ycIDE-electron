@@ -1,7 +1,17 @@
 import libraryIndex from './libraryIndex.json'
 type LibraryEntry = {types:{name:string;members:string[]}[];constants:string[];commands:Record<number,string>}
+// Historical .e enum references only. No plugin registration or executable commands.
+const wizardEnums: LibraryEntry = {
+  types: [
+    {name:'程序项类型', members:['程序集','子程序','全局变量','程序集变量','局部变量','子程序参数','数据类型','数据类型成员','DLL命令','DLL命令参数','窗口','窗口组件','常量或资源']},
+    {name:'程序项属性', members:['名称','备注','常量或资源值','数据类型','数组类型','静态','参考','可空','公开','收缩','DLL库文件名','DLL库命令名']},
+    {name:'程序项数据类型', members:['空白型','字节型','短整数型','整数型','长整数型','小数型','双精度小数型','逻辑型','日期时间型','文本型','字节集型']},
+  ],
+  commands:{}, constants:[],
+}
 export function importedLibrary(name?:string): LibraryEntry | undefined {
   const key=normalizeLibraryKey(name)
+  if (key === 'ewizard') return wizardEnums
   return Object.prototype.hasOwnProperty.call(libraryIndex,key)?(libraryIndex as Record<string,LibraryEntry>)[key]:undefined
 }
 
@@ -29,7 +39,7 @@ const KNOWN_STATEMENT_TYPES = new Set([0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x6a,
 
 const OPERATOR_MAP = new Map<number, { operator: string; precedence: number; type: 'unary' | 'binary' | 'multi' }>([
   [15, { operator: '*', precedence: 2, type: 'multi' }],
-  [16, { operator: '/', precedence: 2, type: 'multi' }],
+  [16, { operator: '÷', precedence: 2, type: 'multi' }],
   [17, { operator: '\\', precedence: 3, type: 'multi' }],
   [18, { operator: '%', precedence: 4, type: 'multi' }],
   [19, { operator: '+', precedence: 5, type: 'multi' }],

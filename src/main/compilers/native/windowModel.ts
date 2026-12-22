@@ -1,10 +1,11 @@
 import { adapters } from './bridge'
 import { parseFontSpec } from '../../../shared/fontSpec'
 import { basename } from 'node:path'
-import type { NativeWindow } from './ir'
+import type { NativeMenuItem, NativeWindow } from './ir'
 import { NativeDiagnosticError } from './diagnostic'
 
 const controlClasses = new Map<string, NativeWindow['controls'][number]['className']>([
+  ['外形框','STATIC'], ['超级链接框','STATIC'], ['颜色选择器','STATIC'], ['滑块条','msctls_trackbar32'],
   ['进度条', 'msctls_progress32'],
   ['图形按钮', 'BUTTON'], ['选择框','BUTTON'], ['单选框','BUTTON'], ['分组框','BUTTON'],
   ['按钮', 'BUTTON'], ['Button', 'BUTTON'],
@@ -35,7 +36,23 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return fail('无法读取窗口定义')
   }
   if (!Object.keys(form).length) fail('窗口定义为空')
-  if (Array.isArray(form.menu) && form.menu.length) fail('自研窗口后端暂不支持菜单')
+  const menuEvents:string[] = []
+  function parseMenu(items:unknown, depth=0):NativeMenuItem[] {
+    if (!items) return []
+    if (!Array.isArray(items) || depth > 32) return fail('窗口菜单结构无效或嵌套过深')
+    const rows:NativeMenuItem[] = []
+    for (const value of items) {
+      const item=record(value)
+      if (item.visible === false) continue
+      const name=text(item.name), caption=text(item.caption)
+      const separator=item.separator || caption === '-'
+      const children=separator ? [] : parseMenu(item.children,depth+1)
+      if (!separator && !children.length && name) menuEvents.push('_'+name+'_被选择')
+      rows.push({name,caption,children,flags:separator ? 0x800 : (item.checked ? 8 : 0) | (item.disabled ? 1 : 0)})
+    }
+    return rows
+  }
+  const menu=parseMenu(form.menu)
   if (form.controls !== undefined && !Array.isArray(form.controls)) fail('窗口控件定义无效')
   const name = text(form.name ?? form.formName, basename(fileName).replace(/\.efw$/i, '')) || '_启动窗口'
   const props = record(form.properties)
@@ -44,10 +61,19 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   const controlNames = new Set<string>()
   const controls = rawControls.map(raw => {
     const control = record(raw)
-    const settings = record(control.properties)
-    const name = text(control.name)
     const type = text(control.type)
-    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','列表框','组合框','时钟'].includes(type) ? 'krnln' : '')
+    const settings = record(control.properties)
+    if (type === '图片框' && typeof control.nativeProperties === 'string') {
+      const block=Buffer.from(control.nativeProperties,'base64')
+      if (block.length>=24 && [1,2].includes(block.readInt32LE(0))) {
+        const size=block.readUInt32LE(20)
+        if (size>block.length-24) fail('图片框的图片数据不完整')
+        if (size && settings.图片 === undefined) settings.图片=block.subarray(24,24+size)
+        settings.背景颜色 ??= block.readInt32LE(8)
+      }
+    }
+    const name = text(control.name)
+    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','图片框','列表框','组合框','时钟','通用对话框'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
     const unit = lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
@@ -59,9 +85,13 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return {
       name,
       className,
+      standard: ['外形框','超级链接框','颜色选择器','滑块条'].includes(type) ? {type,settings} : undefined,
+      checked: (type==='选择框'||type==='单选框') && settings.选中===true,
+      buttonImages: type==='图形按钮' && typeof control.nativeProperties==='string'
+        ? Buffer.from(control.nativeProperties,'base64') : undefined,
       buttonStyle: type==='选择框'?3:type==='单选框'?9:type==='分组框'?7:undefined,
       adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
-      librarySettings: ((id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','列表框','组合框','时钟'].includes(type) || lib?.external) ? settings : undefined,
+      librarySettings: ((id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框'].includes(type) || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),
@@ -77,6 +107,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   })
   return {
     name,
+    sourceFile: text(form.sourceFile), menu, menuEvents,
     title: text(props['标题'] ?? form.formTitle ?? form.title, name),
     width: coordinate(props['宽度'] ?? form.formWidth ?? form.width, 592, 1),
     height: coordinate(props['高度'] ?? form.formHeight ?? form.height, 384, 1),

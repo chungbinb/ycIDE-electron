@@ -11,7 +11,7 @@ const commands = new Set([...unary.keys(), '求次方', '到数值'])
 export function controlIndex(form: NativeWindow, location: string, name: string, property: string): number {
   const index = form.controls.findIndex(control => control.name === name)
   if (index < 0) failSource(location, '未知控件「' + name + '」', 'control.unknown')
-  const expected = form.controls[index].className === 'EDIT' ? '内容' : '标题'
+  const expected = ['EDIT','YcJediDir','YcJediFile','YcJediEdit'].includes(form.controls[index].className) ? '内容' : '标题'
   if (property !== expected) failSource(location, '控件「' + name + '」当前仅支持「' + expected + '」', 'control.property')
   return index + 1
 }

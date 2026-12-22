@@ -108,8 +108,15 @@ function buildWithAdapters(
       } else if (isWindow && type === 'EFW') forms.push(fileName)
       else throw new Error(`自研原生编译器暂不支持工程文件「${fileName}」（${type}）`)
     }
-    if (isWindow && forms.length !== 1) throw new Error('自研原生窗口后端需要恰好一个 .efw 窗口文件')
-    const window = isWindow ? readNativeWindow(forms[0], readProjectFile(forms[0])) : undefined
+    if (isWindow && !forms.length) throw new Error('窗口工程缺少 .efw 窗口文件')
+    const windows = forms.map(file => readNativeWindow(file, readProjectFile(file)))
+    const window = windows.find(w => w.name === '_启动窗口') ?? windows[0]
+    if (windows.length > 1) {
+      if (new Set(windows.map(w => w.name)).size !== windows.length) throw new Error('工程存在重复窗口名')
+      const bindings = windows.map(w => w.sourceFile?.toLowerCase()).filter(Boolean)
+      if (new Set(bindings).size !== bindings.length) throw new Error('多个窗口绑定到了同一程序集文件')
+      window.secondary = windows.filter(w => w !== window)
+    }
     // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
     if (project.modules?.length) {
       if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')

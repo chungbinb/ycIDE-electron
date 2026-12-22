@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync } from 'node:fs'
+import { writeFileSync, copyFileSync, mkdtempSync, readFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -33,13 +33,13 @@ it('生成 Windows GUI PE，并使用未保存的窗口标题', () => {
 })
 
 it('指出原生后端暂未支持的控件', () => {
-  const form = JSON.stringify({ name: '_启动窗口', controls: [{ name: '图片框1', type: '图片框' }] })
+  const form = JSON.stringify({ name: '_启动窗口', controls: [{ name: '未知控件1', type: '未知控件' }] })
   const result = buildNativeProject({ projectDir }, new Map([['_启动窗口.efw', form]]))
-  expect(result).toMatchObject({ success: false, error: expect.stringContaining('暂不支持控件「图片框1」') })
+  expect(result).toMatchObject({ success: false, error: expect.stringContaining('暂不支持控件「未知控件1」') })
 })
 
 it.each(['__启动窗口_创建完毕', '__启动窗口_被销毁', '_按钮1_被单击', '_启动子程序'])('A06 拒绝错误入口签名 %s', name => {
-  for (const suffix of [', 整数型\n返回 (1)', '\n.参数 值, 整数型']) {
+  for (const suffix of [name === '_启动子程序' ? ', 文本型\n返回 (“错误”)' : ', 整数型\n返回 (1)', '\n.参数 值, 整数型']) {
     const source = '.子程序 ' + name + suffix
     const result = buildNativeProject({ projectDir }, new Map([['_启动窗口.eyc', source]]))
     expect(result).toMatchObject({ success: false, outputFile: '' })
@@ -89,11 +89,18 @@ it('A06 外层到文本和嵌套查询按需分配文本，栈帧容纳传出参
 it.skipIf(!canRun)('未定义创建事件时仍初始化列表和时钟，按导入语法判断并转换数值', () => {
   const form = JSON.parse(readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
   form.controls.push(
+    { type:'颜色选择器', name:'选色1', properties:{ 颜色:123 } },
+    { type:'外形框', name:'外形1', properties:{ 填充颜色:456 } },
+    { type:'超级链接框', name:'链接1', properties:{ 标题:'示例' } },
+    { type:'滑块条', name:'滑块1', properties:{ 最小位置:10, 最大位置:80, 位置:15 } },
     { type:'组合框', name:'选择框1', properties:{ 列表项目:['甲','乙'], 现行选中项:1 } },
     { type:'时钟', name:'时钟1', properties:{ 时钟周期:25 } },
   )
   const source = `.版本 2
 .程序集 窗口程序集1
+.子程序 _启动子程序, 整数型
+载入 (_启动窗口, , 假)
+返回 (0)
 .子程序 _时钟1_周期事件
 .局部变量 数值, 整数型
 时钟1.时钟周期 = 0
@@ -101,7 +108,7 @@ it.skipIf(!canRun)('未定义创建事件时仍初始化列表和时钟，按导
 编辑框1.内容 = “甲”
 编辑框1.加入文本 (选择框1.内容, “丙”)
 .判断开始
-.判断 (编辑框1.内容 = “甲乙丙”)
+.判断 (编辑框1.内容 = “甲乙丙” 且 _启动窗口.滑块1.位置 = 15 且 选色1.颜色 = 123)
     调试输出 (数值)
 .默认
     调试输出 (-1)
@@ -117,10 +124,37 @@ it.skipIf(!canRun)('未定义创建事件时仍初始化列表和时钟，按导
   expect(run.stdout.trim()).toBe('* 123')
 }, 10000)
 
+it.skipIf(!canRun).each([false,true])('多窗口按程序集分派同名时钟事件，等待模式 %s', wait => {
+  const epp=join(projectDir,'原生窗口.epp')
+  writeFileSync(epp,readFileSync(epp,'utf8')+'\nFile=EFW|窗口2.efw|1\nFile=EYC|窗口2.eyc|0\n')
+  for (const name of ['_启动窗口','窗口2']) {
+    writeFileSync(join(projectDir,name+'.efw'),JSON.stringify({name,sourceFile:name+'.eyc',
+      controls:[{name:'时钟1',type:'时钟',properties:{时钟周期:60}}]}))
+  }
+  const body = `.版本 2
+.程序集 窗口程序集
+.子程序 _时钟1_周期事件
+时钟1.时钟周期 = 0
+`
+  writeFileSync(join(projectDir,'_启动窗口.eyc'),body+`调试输出 (10)
+载入 (窗口2, , ${wait?'真':'假'})
+调试输出 (20)
+销毁 ()`)
+  writeFileSync(join(projectDir,'窗口2.eyc'),body+'调试输出 (30)\n销毁 ()')
+  const result=buildNativeProject({projectDir,mode:'run'})
+  expect(result.error).toBeUndefined()
+  const run=spawnSync(result.outputFile,[],{timeout:4000,windowsHide:true,encoding:'utf8'})
+  expect(run.error).toBeUndefined()
+  expect(run.status).toBe(0)
+  expect(run.stdout.trim().split(/\r?\n/)).toEqual(wait?['* 10','* 30','* 20']:['* 10','* 20','* 30'])
+},10000)
+
 it.skipIf(!canRun).each([false, true])('在 Windows 创建实际窗口，执行创建和按钮事件，再正常关闭，A06 有参调用 %s', async useParams => {
   const form=JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
   form.controls.push({type:'列表框',name:'列表框1',left:0,top:160,width:64,height:20},
     {type:'画板',name:'画板1',left:70,top:160,width:64,height:20})
+  form.menu=[{name:'文件',caption:'文件',children:[{name:'测试',caption:'测试'}]}]
+  form.controls.push({type:'通用对话框',name:'文件对话框',properties:{文件名:'测试文件'}})
   const typed = withParameters.replace('调试输出 (17)', '初始化 (画板1, 列表框1, 标签1, 编辑框1, _启动窗口)')
     .replace('标签1.标题 ＝ “处理中”','显示 (标签1)') + `
 .子程序 初始化
@@ -135,7 +169,13 @@ it.skipIf(!canRun).each([false, true])('在 Windows 创建实际窗口，执行�
 .子程序 显示
 .参数 标签项, 标签
 标签项.标题 = “处理中”
-标签项.刷新显示 ()`
+标签项.刷新显示 ()
+.子程序 _测试_被选择
+.局部变量 次数, 整数型, 静态
+次数 = 次数 + 1
+.如果真 (#pi > 3 且 1 ÷ 2 > 0 且 寻找文本 (“甲Ab”, “a”, , 真) = 2 且 倒找文本 (“甲乙甲”, “甲”, , 假) = 3 且 次数 = 2 且 位或 (1, 2, 4) = 7)
+    标签1.标题 = 文件对话框.文件名
+.如果真结束`
   const files = useParams ? new Map([['_启动窗口.eyc', typed],['_启动窗口.efw',JSON.stringify(form)]]) : undefined
   const result = buildNativeProject({ projectDir, mode: 'run' }, files)
   expect(result.error).toBeUndefined()
@@ -179,6 +219,10 @@ if (${useParams ? '$true' : '$false'}) {
   if ($text.ToString() -ne '处理中') { throw "unexpected label: $text" }
   $null = [ycIDE.WindowProbe]::GetText($input, 13, 256, $text)
   if ($text.ToString() -ne '23') { throw "unexpected result: $text" }
+  $null = [ycIDE.WindowProbe]::SendMessage($window, 273, [IntPtr]1, $zero)
+  $null = [ycIDE.WindowProbe]::SendMessage($window, 273, [IntPtr]1, $zero)
+  $null = [ycIDE.WindowProbe]::GetText($label, 13, 256, $text)
+  if ($text.ToString() -ne '测试文件') { throw "unexpected menu result: $text" }
 }
 if (-not $process.CloseMainWindow()) { throw 'could not close window' }
 `

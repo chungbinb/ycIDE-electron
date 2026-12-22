@@ -638,6 +638,11 @@ export function variableToLine(variable: NativeVariableInfo, kind: '全局变量
 
 export function classToText(klass: NativeClassInfo, methods: NativeMethodInfo[], resolveName: (id: number) => string, supportLibraries: string[] = []): string {
   const lines = ['.版本 2']
+  const libraries = new Set(supportLibraries.map(item => item.split(/[\r\n]/,1)[0].trim()
+    .replace(/.*[\\/]/,'').replace(/\.(fne|fnr|dll)$/i,'').toLowerCase()))
+  for (const library of libraries) {
+    if (library !== 'krnln' && /^[\w-]+$/.test(library)) lines.push('.支持库 ' + library)
+  }
   lines.push(formatDefinition('程序集', [resolveName(klass.id), klass.baseClass === 0 || klass.baseClass === -1 ? '' : resolveName(klass.baseClass), '', klass.comment]))
   for (const variable of klass.variables) lines.push(variableToLine(variable, '程序集变量', resolveName))
   const methodMap = new Map(methods.map(method => [method.id, method]))

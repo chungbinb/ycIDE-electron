@@ -33,6 +33,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
  try { Frame f{args,hooks};switch(op){
 `
   const custom = {
+    ...Object.fromEntries(['band','bor','bxor'].map(key=>[key,
+      'int value=int(f.raw(1));for(int i=2;i<=int(f.raw(0));++i)value=krnln_'+key+'(value,int(f.raw(i)));return value;'])),
     val:`switch(args[0].tag){
       case 3:return f.numeric(yc_core::numeric(wide((void*)f.raw(0))));
       case 6:return f.numeric(double(f.number<long long>(f.raw(0))));
@@ -93,6 +95,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   }
   properties.push({owner:'组合框',name:'内容',type:'文本型',read:10039,write:10040})
   code+=`case 10035:return f.create<yc_window::ListBox>();
+    case 10047:yc_window::GraphButton::attach((HWND)f.raw(0),bytes(f.raw(1)));return 0;
     case 10043:SetFocus((HWND)f.raw(0));return 0;
     case 10044:{auto& o=f.object<yc_window::ListBox>(0);int i=int(f.raw(2));
       if(i>=0 && i<o.size()){
@@ -109,6 +112,87 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 10042:return f.object<yc_window::ListBox>(0).add(wide((void*)f.raw(1)),0);\n`
   code+=`case 10028:return f.create<yc_window::Unit>();
     case 10029:return f.box(yc_window::Unit{(HWND)f.raw(0)});\n`
+  methods.push({op:10045,name:'置写出位置',owner:'画板',params:[['整数型',0,0,0],['整数型',0,0,0]],ret:'无返回值',array:false,table:false})
+  methods.push({op:10046,name:'滚动写行',owner:'画板',params:[['通用型',1,0,0]],variadic:true,ret:'无返回值',array:false,table:false})
+  code+=`case 10045:{auto& o=f.object<yc_window::Canvas>(0);o.cursorX=int(f.raw(2));o.cursorY=int(f.raw(3));return 0;}
+    case 10046:{std::wstring s;for(int i=2;i<2+int(f.raw(1));++i)if(f.has(i))s+=f.any<yc_automation::Value>(i).text();
+      f.object<yc_window::Canvas>(0).writeLine(s);return 0;}\n`
+  methods.push({op:10050,name:'打开',owner:'通用对话框',params:[],ret:'逻辑型',array:false,table:false})
+  code+=`case 10048:return f.create<yc_window::CommonDialog>();
+    case 10049:f.object<yc_window::CommonDialog>(0).owner=(HWND)f.raw(1);return 0;
+    case 10050:return f.object<yc_window::CommonDialog>(0).open();\n`
+  let dialogOp=10500
+  for (const [type,fields] of Object.entries({
+    整数型:{类型:'type',初始过滤器:'index',字体颜色:'color',字体大小:'size'},
+    逻辑型:{创建时提示:'create',文件必须存在:'exists',文件覆盖提示:'overwrite',目录必须存在:'pathExists',不改变目录:'keepDir',加粗:'bold',倾斜:'italic',删除线:'strike',下划线:'underline'},
+    文本型:{标题:'title',文件名:'file',过滤器:'filter',初始目录:'directory',默认文件后缀:'extension',字体名称:'face'}
+  })) for(const [name,key] of Object.entries(fields)){
+    const read=dialogOp++,write=dialogOp++,field='f.object<yc_window::CommonDialog>(0).'+key
+    properties.push({owner:'通用对话框',name,type,read,write})
+    code+='case '+read+':return '+(type==='文本型'?'f.text('+field+')':field)+';\n'
+    code+='case '+write+':'+field+'='+(type==='文本型'?'wide((void*)f.raw(1))':'int(f.raw(1))')+';return 0;\n'
+  }
+  for (const [op,name] of [[10051,'重画'],[10052,'允许重画'],[10053,'禁止重画']]){
+    methods.push({op,name,owner:'画板',params:[],ret:'无返回值',array:false,table:false})
+  }
+  code+=`case 10051:case 10052:case 10053:{
+    auto& o=f.object<yc_window::Canvas>(0);HWND h=o.nativeWindow();
+    if(!h)return 0;
+    if(op!=10051){o.redraw=op==10052;SendMessageW(h,WM_SETREDRAW,o.redraw,0);}
+    if(op!=10053)RedrawWindow(h,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);
+    return 0;}\n`
+  code+=`case 10057:{
+    auto d=new yc_window::Decoration{};
+    d->kind=int(f.raw(1));d->background=int(f.raw(2));d->shape=int(f.raw(3));d->style=int(f.raw(4));
+    d->width=int(f.raw(5));d->stroke=int(f.raw(6));d->fill=int(f.raw(7));d->visitedColor=int(f.raw(8));
+    d->hoverColor=int(f.raw(9));d->address=wide((void*)f.raw(10));
+    yc_window::Decoration::attach((HWND)f.raw(0),d);return 0;}
+    case 10058:{
+      HWND h=(HWND)f.raw(0);
+      SendMessageW(h,TBM_SETRANGEMIN,FALSE,int(f.raw(1)));
+      SendMessageW(h,TBM_SETRANGEMAX,FALSE,int(f.raw(2)));
+      SendMessageW(h,TBM_SETPAGESIZE,0,int(f.raw(3)));
+      SendMessageW(h,TBM_SETLINESIZE,0,int(f.raw(4)));
+      SendMessageW(h,TBM_SETTICFREQ,int(f.raw(5)),0);
+      SendMessageW(h,TBM_SETPOS,TRUE,int(f.raw(6)));return 0;}
+    case 10059:{MSG m{};while(PeekMessageW(&m,nullptr,0,0,PM_REMOVE)){
+      if(m.message==WM_QUIT){PostQuitMessage(int(m.wParam));break;}
+      TranslateMessage(&m);DispatchMessageW(&m);
+    }return 0;}\n`
+  methods.push({op:10059,name:'处理事件',owner:'',params:[],ret:'无返回值',array:false,table:false})
+  let standardOp=10600
+  for(const [owner,name,member] of [['外形框','填充颜色','fill'],['外形框','背景颜色','background'],['外形框','线条颜色','stroke'],
+      ['超级链接框','Internet地址','address'],['超级链接框','背景颜色','background'],['颜色选择器','颜色','fill']]){
+    const read=standardOp++,write=standardOp++,str=member==='address'
+    properties.push({owner,name,type:str?'文本型':'整数型',read,write})
+    const get='auto h=f.object<yc_window::Unit>(0).h;auto d=yc_window::Decoration::find(h);'
+    code+=`case ${read}:{${get}return ${str?'f.text(d?d->address:L"")':'d?d->'+member+':0'};}
+      case ${write}:{${get}if(d){d->${member}=${str?'wide((void*)f.raw(1))':'int(f.raw(1))'};InvalidateRect(h,nullptr,FALSE);}return 0;}\n`
+  }
+  for(const [owner,name,type,get,set] of [
+    ['选择框','选中','逻辑型','return SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;', 'SendMessageW(h,BM_SETCHECK,v?BST_CHECKED:BST_UNCHECKED,0);'],
+    ['编辑框','起始选择位置','整数型','DWORD a=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,0);return a;', 'SendMessageW(h,EM_SETSEL,v,v);'],
+    ['编辑框','被选择字符数','整数型','DWORD a=0,b=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,(LPARAM)&b);return b-a;', 'DWORD a=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,0);SendMessageW(h,EM_SETSEL,a,v<0?-1:a+v);'],
+    ['滑块条','最小位置','整数型','return SendMessageW(h,TBM_GETRANGEMIN,0,0);','SendMessageW(h,TBM_SETRANGEMIN,TRUE,v);'],
+    ['滑块条','最大位置','整数型','return SendMessageW(h,TBM_GETRANGEMAX,0,0);','SendMessageW(h,TBM_SETRANGEMAX,TRUE,v);'],
+    ['滑块条','位置','整数型','return SendMessageW(h,TBM_GETPOS,0,0);','SendMessageW(h,TBM_SETPOS,TRUE,v);'],
+    ['进度条','最小位置','整数型','return SendMessageW(h,PBM_GETRANGE,TRUE,0);','SendMessageW(h,PBM_SETRANGE32,v,SendMessageW(h,PBM_GETRANGE,FALSE,0));'],
+    ['进度条','最大位置','整数型','return SendMessageW(h,PBM_GETRANGE,FALSE,0);','SendMessageW(h,PBM_SETRANGE32,SendMessageW(h,PBM_GETRANGE,TRUE,0),v);'],
+    ['进度条','位置','整数型','return SendMessageW(h,PBM_GETPOS,0,0);','SendMessageW(h,PBM_SETPOS,v,0);'],
+    ['超级列表框','现行选中项','整数型','return ListView_GetNextItem(h,-1,LVNI_SELECTED);','ListView_SetItemState(h,-1,0,LVIS_SELECTED);if(v>=0)ListView_SetItemState(h,v,LVIS_SELECTED|LVIS_FOCUSED,LVIS_SELECTED|LVIS_FOCUSED);'],
+    ['窗口','禁止','逻辑型','return !IsWindowEnabled(h);','EnableWindow(h,!v);']
+  ]){
+    const read=standardOp++,write=standardOp++
+    properties.push({owner,name,type,read,write})
+    code+=`case ${read}:{auto h=f.object<yc_window::Unit>(0).h;${get}}
+      case ${write}:{auto h=f.object<yc_window::Unit>(0).h;int v=int(f.raw(1));${set}return 0;}\n`
+  }
+  for (const [op,name,fn] of [[10054,'寻找文本','krnln_InStr'],[10055,'倒找文本','krnln_InStrRev']]){
+    methods.push({op,name,owner:'',params:[['文本型',0,0,0],['文本型',0,0,0],['整数型',1,0,0],['逻辑型',1,0,0]],ret:'整数型',array:false,table:false})
+    code+=`case ${op}:return ${fn}(stringArg(f,0).c_str(),stringArg(f,1).c_str(),int(f.raw(2)),int(f.raw(3)));\n`
+  }
+  methods.push({op:10056,name:'画直线',owner:'画板',params:Array.from({length:4},()=>['整数型',0,0,0]),ret:'无返回值',array:false,table:false})
+  code+='case 10056:f.object<yc_window::Canvas>(0).line(int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)));return 0;\n'
   let fieldOp=11000
   properties.push({owner:'时钟',name:'时钟周期',type:'整数型',read:10033,write:10034})
   code+=`case 10031:return f.create<yc_window::Clock>();
@@ -118,7 +202,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   methods.push({owner:'画板',name:'移动',op:10030,params:Array.from({length:4},()=>['整数型',1,0,0]),ret:'无返回值',array:false,table:false})
   code+=`case 10030:{
     auto& canvas=f.object<yc_window::Canvas>(0);
-    yc_window::Unit o{(HWND)(INT_PTR)canvas.handle()};
+    yc_window::Unit o{canvas.nativeWindow()};
     int x=f.has(2)?int(f.raw(2)):o.dimension(0),y=f.has(3)?int(f.raw(3)):o.dimension(1);
     canvas.resize(f.has(4)?int(f.raw(4)):canvas.width,f.has(5)?int(f.raw(5)):canvas.height);
     if(o.h)SetWindowPos(o.h,nullptr,x,y,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
@@ -141,6 +225,9 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       ['取窗口句柄','整数型','return int((INT_PTR)o.h);'],
       ['取用户区宽度','整数型','RECT r{};GetClientRect(o.h,&r);return r.right;'],
       ['取用户区高度','整数型','RECT r{};GetClientRect(o.h,&r);return r.bottom;'],
+      ['允许重画','无返回值','SendMessageW(o.h,WM_SETREDRAW,TRUE,0);return 0;'],
+      ['禁止重画','无返回值','SendMessageW(o.h,WM_SETREDRAW,FALSE,0);return 0;'],
+      ['重画','无返回值','RedrawWindow(o.h,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);return 0;'],
       ['刷新显示','无返回值','RedrawWindow(o.h,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);return 0;'],
       ['移动','无返回值','int a[4];for(int i=0;i<4;i++)a[i]=f.has(i+2)?int(f.raw(i+2)):o.dimension(i);MoveWindow(o.h,a[0],a[1],a[2],a[3],TRUE);return 0;']
     ]){
@@ -153,6 +240,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     ['宽度','整数型','o.width','o.resize(v,o.height)'],
     ['高度','整数型','o.height','o.resize(o.width,v)'],
     ['画板背景色','整数型','o.background','o.background=v;o.clear(0,0,o.width,o.height)'],
+    ['画笔颜色','整数型','o.strokeColor','o.strokeColor=v'],
     ['画笔粗细','整数型','o.pen','o.pen=v'],
     ['刷子颜色','整数型','o.brush','o.brush=v'],
     ['可视','逻辑型','o.visible','o.show(v)'],
@@ -163,6 +251,18 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     properties.push({owner:'画板',name,type,read,write})
     code+=`case ${read}:{auto& o=f.object<yc_window::Canvas>(0);return ${get};}
     case ${write}:{auto& o=f.object<yc_window::Canvas>(0);int v=int(f.raw(1));${set};return 0;}\n`
+  }
+  for(const field of properties.filter(p=>p.owner==='画板' && ['底图','宽度','高度','可视','画板背景色'].includes(p.name))) {
+    properties.push({...field,owner:'图片框',name:field.name==='底图'?'图片':field.name==='画板背景色'?'背景颜色':field.name})
+  }
+  for(const method of methods.filter(m=>m.owner==='画板' && ['移动','取窗口句柄'].includes(m.name))) {
+    methods.push({...method,owner:'图片框'})
+  }
+  for(const [index,name] of ['左边','顶边'].entries()){
+    const read=fieldOp++,write=fieldOp++
+    properties.push({owner:'图片框',name,type:'整数型',read,write})
+    code+=`case ${read}:return yc_window::Unit{f.object<yc_window::Canvas>(0).nativeWindow()}.dimension(${index});
+      case ${write}:yc_window::Unit{f.object<yc_window::Canvas>(0).nativeWindow()}.set(${index},int(f.raw(1)));return 0;\n`
   }
   for(const item of load('library').dataTypes.filter(t=>['字体','打印设置信息','端口','字段信息'].includes(t.name))){
     for(const {name,type} of item.members){

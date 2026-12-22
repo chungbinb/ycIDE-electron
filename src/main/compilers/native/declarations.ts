@@ -14,6 +14,7 @@ export interface SourceLine {
 }
 
 export interface SourceFunction {
+  form?: NativeWindow
   name: string
   symbol: string
   version: LanguageVersion
@@ -99,6 +100,11 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
 function windowEvents(window?: NativeWindow): Set<string> {
   if (!window) return new Set()
   return new Set([
+    ...window.menuEvents ?? [],
+    ...window.controls.filter(c=>c.standard?.type==='颜色选择器').map(c=>'_'+c.name+'_颜色被改变'),
+    ...window.controls.filter(c=>c.standard?.type==='滑块条').map(c=>'_'+c.name+'_位置被改变'),
+    ...window.controls.filter(c=>['YcJediEdit','YcJediDir','YcJediFile'].includes(c.className)).flatMap(c=>['_'+c.name+'_按钮被单击','_'+c.name+'_内容被改变']),
+    '_' + window.name + '_尺寸被改变', '_' + window.name + '_将被销毁',
     '_' + window.name + '_创建完毕', '_' + window.name + '_被销毁',
     ...window.controls.filter(c => ['COMBOBOX','LISTBOX'].includes(c.className)).map(c => '_' + c.name + '_列表项被选择'),
     ...window.controls.filter(c => c.adapter?.type === '时钟').map(c => '_' + c.name + '_周期事件'),
@@ -196,21 +202,36 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   const globals = new VariableMap()
   const managedStatics: NativeSlot[] = []
   let staticCount = 0
-  for (const control of window?.controls ?? []) {
+  const forms = window ? [window, ...window.secondary ?? []] : []
+  const scopes = new Map<NativeWindow, VariableMap>()
+  for (const form of forms) {
+    const scope = forms.length === 1 ? globals : new VariableMap()
+    scopes.set(form, scope)
+    for (const control of form.controls) {
     if (!control.adapter || (control.className && control.adapter.id !== 'krnln')) continue
     const slot = { storage: 'static' as const, slot: staticCount, type: 'object' as const, location: control.name, objectName: control.adapter.type, objectDll: control.adapter.dll }
-    globals.set(control.name, slot)
+    scope.set(control.name, slot)
     managedStatics.push(slot)
     staticCount += 2
   }
-  const events = windowEvents(window)
+  }
+  const keyEvents = new Set(forms.flatMap(form=>['按下某键','放开某键'].map(event=>'_'+form.name+'_'+event)))
+  const mouseEvents = new Set(forms.flatMap(form=>form.controls.filter(c=>['画板','图片框'].includes(c.adapter?.type??'')).flatMap(c=>['鼠标左键被按下','鼠标左键被放开','鼠标位置被移动'].map(event=>'_'+c.name+'_'+event))))
+  const paintEvents = new Set(forms.flatMap(form=>form.controls.filter(c=>c.adapter?.type==='画板').map(c=>'_'+c.name+'_绘画')))
+  const events = new Set(forms.flatMap(form => [...windowEvents(form)]))
   for (const [file, content] of files) {
     if (/\.edt$/i.test(file)) continue
     const { version, diagnostics, declaration: versionLine } = parseSourceVersion(content)
     if (!version || diagnostics.length) throw new NativeDiagnosticError({ file, ...diagnostics[0] })
+    const form = forms.find(w => w.sourceFile?.toLowerCase() === file.toLowerCase()) ?? window
+    const newScope = () => {
+      const vars = new VariableMap()
+      if (form && forms.length > 1) for (const [name,slot] of scopes.get(form)!) vars.set(name,slot)
+      return vars
+    }
     let current: SourceFunction | undefined
     let module = file
-    let assemblyVars = new VariableMap()
+    let assemblyVars = newScope()
     for (const [index, raw] of content.split(/\r\n?|\n/).entries()) {
       const text = normalizeSourceLine(raw)
       const location = `${file}:${index + 1}`
@@ -255,7 +276,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
       }
       if (/^\.程序集\s+[^,]+(?:,\s*,\s*,.*)?$/.test(text)) {
         module = location
-        assemblyVars = new VariableMap()
+        assemblyVars = newScope()
         current = undefined
         continue
       }
@@ -273,13 +294,12 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const group = functions.get(name) ?? []
         const exported = attributes[0] === '公开'
         const projectInternal = attributes[0] === '工程内'
-        const previous = group.find(fn => fn.module === module || ((fn.exported || fn.projectInternal) && (exported || projectInternal)) || name === ENTRY_NAME || events.has(name))
+        const previous = group.find(fn => fn.module === module || ((fn.exported || fn.projectInternal) && (exported || projectInternal)) || name === ENTRY_NAME || (events.has(name) && fn.form === form))
         if (previous) fail(location, '重复定义子程序「' + name + '」，首次声明在 ' + previous.location)
-        if (window && name === ENTRY_NAME && resultType) fail(location,'窗口工程启动子程序必须为无返回值')
         if (name === ENTRY_NAME && resultType && resultType !== 'int') fail(location, '启动子程序仅支持整数型或无返回值')
         if (events.has(name) && resultType) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
         // 同名私有子程序只在各自程序集内绑定。公开名称和唯一名称沿用原符号。
-        current = { name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
+        current = { form, name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
         group.push(current)
         functions.set(name, group)
         ordered.push(current)
@@ -296,6 +316,9 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   }
   for (const group of functions.values()) {
     for (const fn of group) {
+      if (keyEvents.has(fn.name) && (fn.parameters.length!==2 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional) || (fn.resultType && fn.resultType!=='bool'))) fail(fn.location,'键盘事件需要两个整数型值参数和逻辑型或空返回值')
+      if (paintEvents.has(fn.name) && (fn.resultType || fn.parameters.length!==4 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional))) fail(fn.location,'画板绘画事件需要四个整数型值参数和空返回值')
+      if (mouseEvents.has(fn.name) && (fn.parameters.length!==3 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional) || (fn.resultType && fn.resultType!=='bool'))) fail(fn.location,'鼠标事件需要三个整数型值参数和逻辑型或空返回值')
       if (!events.has(fn.name) || !fn.name.endsWith('_图形鼠标左键被单击')) continue
       const [p] = fn.parameters
       if (fn.parameters.length !== 1 || p.type !== 'int' || p.array || p.byRef || p.optional) fail(fn.location, '图形事件需要一个整数型值参数')
@@ -304,5 +327,5 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
       for (const fn of group) if (!fn.exported) fn.symbol = fn.module + '::' + fn.name
     }
   }
-  return { functions, ordered, globals, staticCount, managedStatics, records, libraries }
+  return { functions, ordered, globals, scopes, staticCount, managedStatics, records, libraries }
 }
