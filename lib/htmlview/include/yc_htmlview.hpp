@@ -11,6 +11,8 @@ struct Browser {
     void execute(int);
     void navigate(const wchar_t*,const wchar_t*,const wchar_t*);
     bool post(const wchar_t*,const std::vector<unsigned char>&,const wchar_t*);
+    std::wstring status()const;
+    int zoom(int value=-1);
     std::wstring type();
     std::wstring location(bool);
     bool busy();

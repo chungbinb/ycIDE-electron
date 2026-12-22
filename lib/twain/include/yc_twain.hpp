@@ -22,6 +22,10 @@ class Video {
     std::shared_ptr<State> state;
     bool open();
 public:
+    int source=1;
+    std::wstring lastError;
+    static int sources(int desired=0,std::wstring* name=nullptr);
+    void selectSource(int index);
     bool dialog(int kind);
     bool preview(bool enable,int rate);
     bool overlay(bool enable);

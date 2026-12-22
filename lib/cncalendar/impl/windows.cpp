@@ -137,6 +137,28 @@ Text format(double v,const wchar_t* fmt){
     }
     return result;
 }
+static LRESULT CALLBACK hideHeader(HWND h,UINT msg,WPARAM w,LPARAM p,UINT_PTR key,DWORD_PTR){
+    auto result=DefSubclassProc(h,msg,w,p);
+    if(msg==WM_PAINT || msg==WM_PRINTCLIENT){
+        MCGRIDINFO info{};
+        info.cbSize=sizeof info; info.dwPart=MCGIP_CALENDARHEADER; info.dwFlags=MCGIF_RECT;
+        if(SendMessageW(h,MCM_GETCALENDARGRIDINFO,0,(LPARAM)&info)){
+            auto dc=msg==WM_PAINT?GetDC(h):(HDC)w;
+            FillRect(dc,&info.rc,GetSysColorBrush(COLOR_WINDOW));
+            if(msg==WM_PAINT)ReleaseDC(h,dc);
+        }
+    }
+    if(msg==WM_NCDESTROY)RemoveWindowSubclass(h,hideHeader,key);
+    return result;
+}
+void Control::showHeader(bool visible){
+    header=visible;
+    auto h=(HWND)hwnd;
+    if(!h)return;
+    if(visible)RemoveWindowSubclass(h,hideHeader,1);
+    else SetWindowSubclass(h,hideHeader,1,0);
+    InvalidateRect(h,nullptr,TRUE);
+}
 Control::Control(){SYSTEMTIME t;GetLocalTime(&t);date=greg(t.wYear,t.wMonth,t.wDay);}
 Control& control(void* handle){
     static thread_local std::map<void*,Control> controls;

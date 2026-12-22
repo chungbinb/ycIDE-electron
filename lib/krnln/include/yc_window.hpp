@@ -126,7 +126,7 @@ struct GraphButton {
   ~GraphButton(){for(auto image:images)if(image)DeleteObject(image);}
   static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
     auto self=reinterpret_cast<GraphButton*>(data);
-    if(msg==WM_NCDESTROY){RemoveWindowSubclass(h,proc,id);delete self;}
+    if(msg==WM_NCDESTROY){RemoveWindowSubclass(h,proc,id);RemovePropW(h,L"ycGraphButton");delete self;}
     else if(msg==WM_MOUSEMOVE&&!self->hover){
       TRACKMOUSEEVENT event{sizeof event,TME_LEAVE,h,0};
       self->hover=TrackMouseEvent(&event)!=FALSE;
@@ -170,8 +170,12 @@ struct GraphButton {
       input->Release();
     }
     Gdiplus::GdiplusShutdown(token);
+    if(self->images[0]&&GetPropW(h,L"ycGraphButton")){
+      auto old=(GraphButton*)GetPropW(h,L"ycGraphButton");
+      std::swap(old->images[0],self->images[0]);delete self;InvalidateRect(h,nullptr,FALSE);return;
+    }
     if(!self->images[0]||!SetWindowSubclass(h,proc,1,(DWORD_PTR)self))delete self;
-    else InvalidateRect(h,nullptr,FALSE);
+    else {SetPropW(h,L"ycGraphButton",self);InvalidateRect(h,nullptr,FALSE);}
   }
 };
 
@@ -353,20 +357,21 @@ struct ListBox {
     s.resize(count<0?0:size_t(count));return s;
   }
 };
-struct Password{std::wstring value;int retries;};
+struct Password{std::wstring value;int retries;std::wstring label,title;int mode=4;};
 inline INT_PTR CALLBACK prompt(HWND h,UINT msg,WPARAM wp,LPARAM lp){
   if(msg==WM_INITDIALOG){
     auto p=(Password*)lp;
     SetWindowLongPtrW(h,DWLP_USER,lp);
-    SetWindowTextW(h,L"数据库密码");
+    SetWindowTextW(h,p->retries>=0?L"数据库密码":p->title.c_str());
     auto add=[&](const wchar_t* cls,const wchar_t* title,int style,int x,int y,int w,int id){
       HWND item=CreateWindowExW(0,cls,title,WS_CHILD|WS_VISIBLE|style,x,y,w,26,h,(HMENU)(INT_PTR)id,GetModuleHandleW(nullptr),nullptr);
       SendMessageW(item,WM_SETFONT,(WPARAM)GetStockObject(DEFAULT_GUI_FONT),TRUE);
       return item;
     };
     auto label=L"输入密码，剩余 "+std::to_wstring(3-p->retries)+L" 次机会";
+    if(p->retries<0)label=p->label;
     add(L"STATIC",label.c_str(),0,12,10,270,0);
-    auto input=add(L"EDIT",L"",WS_TABSTOP|WS_BORDER|ES_PASSWORD|ES_AUTOHSCROLL,12,38,260,10);
+    auto input=add(L"EDIT",p->value.c_str(),WS_TABSTOP|WS_BORDER|(p->mode==4?ES_PASSWORD:0)|ES_AUTOHSCROLL,12,38,260,10);
     SendMessageW(input,EM_SETLIMITTEXT,255,0);
     add(L"BUTTON",L"确认",WS_TABSTOP|BS_DEFPUSHBUTTON,103,78,80,IDOK);
     add(L"BUTTON",L"取消",WS_TABSTOP,192,78,80,IDCANCEL);
@@ -382,6 +387,12 @@ inline INT_PTR CALLBACK prompt(HWND h,UINT msg,WPARAM wp,LPARAM lp){
     EndDialog(h,LOWORD(wp));return TRUE;
   }
   return FALSE;
+}
+inline bool inputBox(Password& p,HWND owner){
+  struct alignas(4) {DLGTEMPLATE dlg;WORD menu,cls,title;} data{};
+  data.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_CENTER|DS_MODALFRAME;
+  data.dlg.cx=200;data.dlg.cy=80;
+  return DialogBoxIndirectParamW(GetModuleHandleW(nullptr),&data.dlg,owner,prompt,(LPARAM)&p)==IDOK;
 }
 template<class T> bool password(T& output,int retries=0){
   struct alignas(4) {DLGTEMPLATE dlg;WORD menu,cls,title;} data{};

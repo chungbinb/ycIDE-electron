@@ -50,6 +50,8 @@ bool Control::find(){
     lstrcpynW(d.buffer,needle.c_str(),1024);d.fr.lStructSize=sizeof d.fr;d.fr.hwndOwner=GetActiveWindow();d.fr.lpstrFindWhat=d.buffer;
     d.fr.wFindWhatLen=1024;d.fr.Flags=FR_DOWN;d.window=FindTextW(&d.fr);return d.window!=nullptr;
 }
+bool Control::findFlag(unsigned flag)const{return dialog && (dialog->fr.Flags & flag);}
+Text Control::findText()const{return dialog?Text(dialog->buffer):needle;}
 void Control::dismiss(){if(dialog){needle=dialog->buffer;dialog.reset();}}
 bool Control::file(){
     wchar_t buf[4096]{};OPENFILENAMEW f{sizeof f};f.hwndOwner=GetActiveWindow();f.lpstrFile=buf;f.nMaxFile=4096;

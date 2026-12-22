@@ -13,6 +13,8 @@ struct Control{
     void* hwnd=nullptr;
     int rows=10,cols=5,rgb=0,l=0,t=0,r=0,b=0;
     Text needle,path,tip;
+    bool findFlag(unsigned flag)const;
+    Text findText()const;
     std::shared_ptr<Dialog> dialog;
     std::map<std::pair<int,int>,Cell> cells;
     std::map<int,Row> meta;

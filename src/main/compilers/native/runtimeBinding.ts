@@ -60,6 +60,10 @@ export function bindRuntime(name: string, inputs: TypedValue[], location: string
   }
   for (const [index, input] of args.entries()) {
     const expected = types[Math.min(index, types.length - 1)]
+    if (expected==='int' && (input.type==='real'||input.type==='long') && ['字符','取文本中间','取文本左边','取文本右边'].includes(name)) {
+      args[index]=runtimeValue('narrowInt','int',input,{type:'int',value:{kind:'literal',value:Number(input.type==='real')}})
+      continue
+    }
     if (input.type !== expected) {
       fail(location, '「' + name + '」第 ' + (index + 1) + ' 个参数需要' + typeName[expected] + '，实际为' + typeName[input.type], 'call.type')
     }

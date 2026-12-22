@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { constantsToText } from '../../src/main/eproject/nativeProject'
+import { createNameResolver, parseNativeProject, constantsToText } from '../../src/main/eproject/nativeProject'
 import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -30,11 +30,82 @@ function run(main: string, library = '', globals = '', exit = 0): string {
   expect(result.error).toBeUndefined()
   const child = spawnSync(result.outputFile, [], { encoding: 'utf8', timeout: 3000, windowsHide: true })
   expect(child.error).toBeUndefined()
-  expect(child.status).toBe(exit)
+  expect(child.status,child.stdout).toBe(exit)
   return child.stdout.replace(/\r\n/g, '\n')
 }
 
 const entry = '.子程序 _启动子程序\n'
+
+it('可丢失程序段按偏移解析旧名称，并拒绝越界及未终止的字符串',()=>{
+  const data=Buffer.alloc(12+4*12+10)
+  data.writeUInt32LE(4,4)
+  data.writeUInt32LE(data.length-12,8)
+  for(const [i,offset] of [5,0,0xffffffff,9].entries()){
+    data.writeUInt32LE(0x16010000+i,12+4*i)
+    data.writeUInt32LE(offset,44+4*i)
+  }
+  data.write('left\0one\0x',60,'ascii')
+  const project=parseNativeProject({hasProgramSection:false,hasResourceSection:false,sections:[
+    {key:0x05007319,name:'可丢失程序段',optional:true,dataLength:data.length,data}
+  ]})
+  const resolve=createNameResolver(project)
+  expect(resolve(0x16010000)).toBe('one')
+  expect(resolve(0x16010001)).toBe('left')
+  expect(resolve(0x16010002)).toBe('_Control_0x010002')
+  expect(resolve(0x16010003)).toBe('_Control_0x010003')
+})
+
+it.skipIf(!canRun)('自追加先保存原长度，定长复制保留文本值，比较按字典序执行',()=>{
+  expect(run(entry+`.局部变量 甲, 文本型, , "0"
+.局部变量 乙, 文本型, , "2"
+.局部变量 丙, 文本型, , "2"
+乙 = {“a”, “b”}
+丙 = 乙
+乙 [1] = “z”
+加入成员 (甲, 丙)
+加入成员 (甲, 甲)
+调试输出 (取数组成员数 (甲))
+调试输出 (甲 [3])
+调试输出 (甲 [4] > 甲 [3])`)).toBe('* 4\n* a\n* 真\n')
+})
+
+it.skipIf(!canRun)('数值数组默认升序，也能对双精度数组降序排序', () => {
+  expect(run(entry+`.局部变量 整数表, 整数型, , "3"
+.局部变量 小数表, 双精度小数型, , "0"
+整数表 = {9, -1, 2}
+小数表 = {3.5, 8.25, 1.25}
+数组排序 (整数表, )
+数组排序 (小数表, 假)
+调试输出 (整数表[1], 整数表[3], 小数表[1])`)).toBe('* -1  9  8.25\n')
+})
+
+it.skipIf(!canRun)('静态画板数组分别构造，图片复制后可读回像素', () => {
+  expect(run(`.程序集 测试
+.程序集变量 画布, 画板, , "2"
+.子程序 _启动子程序
+.局部变量 编号, 整数型
+画布[1].宽度 = 8
+画布[1].高度 = 8
+画布[1].刷子颜色 = 255
+画布[1].填充矩形 (0,0,8,8)
+编号 = 载入图片 (画布[1].取图片 (, ))
+画布[2].画图片 (编号,0,0,,,)
+调试输出 (画布[2].取点 (1,1))
+卸载图片 (编号)`)).toBe('* 255\n')
+})
+
+it.skipIf(!canRun)('程序集数组保留初始长度，插入后按值复制', () => {
+  expect(run(`.程序集 测试
+.程序集变量 来源, 整数型, , "2"
+.子程序 _启动子程序
+.局部变量 副本, 整数型, , "0"
+来源[1] = 7
+来源[2] = 9
+插入成员 (来源, 2, 8)
+副本 = 来源
+来源[2] = 0
+调试输出 (取数组成员数 (副本), 副本[1], 副本[2], 副本[3])`)).toBe('* 3  7  8  9\n')
+})
 describe('P1 控制流、整数与作用域', () => {
   it.skipIf(!canRun)('嵌套结构允许向后引用、成员数组和整数启动结果', () => {
     appendFileSync(join(projectDir, '基础.epp'), '\nFile=EDT|类型.edt|1\n')
@@ -54,6 +125,108 @@ describe('P1 控制流、整数与作用域', () => {
 .参数 副本, 布局
 副本.缓存 [2] = 99
 调试输出 (副本.缓存 [2])`, '', '', 7)).toBe('* 99\n* 42\n')
+  })
+
+  it.skipIf(!canRun)('程序集和局部定长矩阵作为参数保留列宽',()=>{
+    expect(run(`.程序集 测试
+.程序集变量 表, 整数型, , "3,2", 示例
+.子程序 _启动子程序
+.局部变量 小表, 整数型, , "2,3", 示例
+表 [3][2] = 12
+小表 [2][3] = 34
+输出 (表)
+输出 (小表)
+.子程序 输出
+.参数 数据, 整数型, 数组
+调试输出 (取数组下标 (数据, 1), 取数组下标 (数据, 2), 数据 [取数组下标 (数据, 1)][取数组下标 (数据, 2)])`)).toBe('* 3  2  12\n* 2  3  34\n')
+  })
+  it.skipIf(!canRun)('字节数组打包后逐段读取文本和移动游标',()=>{
+    expect(run(entry+`.局部变量 数据, 字节型, , "4"
+.局部变量 位置, 整数型
+.局部变量 缓存, 字节集
+数据 = {65, 0, 66, 0}
+缓存 = 到字节集 (数据)
+位置 = 1
+调试输出 (取字节集长度 (缓存), 取字节集数据 (缓存, #文本型, 位置), 位置)
+调试输出 (取字节集数据 (缓存, #文本型, 位置), 位置)
+调试输出 (取字节集数据 ({214, 208, 206, 196}, #文本型))
+调试输出 (取字节集数据 (到字节集 (“中文”), #文本型))`)).toBe('* 4  A  3\n* B  -1\n* 中文\n* 中文\n')
+  })
+  it.skipIf(!canRun)('双精度转长整数并对超出三十二位范围的负数取余',()=>{
+    expect(run(entry+`.局部变量 数, 长整数型
+数 = 到数值 (“-4294967297.9”)
+调试输出 (数, 数 % 3)
+调试输出 (取文本中间 (“ABCDE”, 到数值 (“2”), 2))`)).toBe('* -4294967297  -2\n* BC\n')
+  })
+
+  it.skipIf(!canRun)('二维数组重排保留原顺序，子程序读取维度并连续赋值',()=>{
+    expect(run(entry+`.局部变量 表, 整数型, , "0"
+表 = {1, 2, 3, 4, 5, 6}
+重定义数组 (表, 真, 2, 3)
+改表 (表)
+调试输出 (表 [2][3])
+重定义数组 (表, 真, 6)
+调试输出 (取数组下标 (表, 1))
+.子程序 改表
+.参数 数据, 整数型, 数组
+调试输出 (取数组下标 (数据, 1), 取数组下标 (数据, 2), 数据 [2][1])
+连续赋值 (42, 数据 [1][2], 数据 [2][3])`)).toBe('* 2  3  4\n* 42\n* 6\n')
+  })
+  it.skipIf(!canRun)('小数数组常量每次调用独立初始化',()=>{
+    expect(run(entry+`.计次循环首 (2, )
+    测试 ({-1.5, 2, 3})
+.计次循环尾 ()
+.子程序 测试
+.参数 数组值, 双精度小数型, 数组
+重定义数组 (数组值, 真, 1, 3)
+调试输出 (数组值 [1][1] + 数组值 [1][2])
+数组值 [1][1] = 12.5`)).toBe('* 0.5\n* 0.5\n')
+  })
+  it.skipIf(!canRun)('二维数组拒绝跨行下标及维度乘积溢出',()=>{
+    const source=entry+'.局部变量 表, 整数型, , "0"\n'
+    expect(run(source+'重定义数组 (表, 假, 2, 3)\n调试输出 (表 [1][4])','','',1)).toContain('二维数组下标越界')
+    expect(run(source+'重定义数组 (表, 假, 65536, 65536)','','',1)).toContain('二维数组维度无效')
+  })
+
+  it.skipIf(!canRun)('分割文本保留空项和剩余文本，发布版检查不执行副作用',()=>{
+    expect(run(entry+`.局部变量 表, 文本型, , "0"
+表 = 分割文本 (“甲,,乙,丙”, , 3)
+调试输出 (表 [1] + “|” + 表 [2] + “|” + 表 [3])
+表 = 分割文本 (“甲,乙”, “”)
+调试输出 (表 [1])
+表 = 分割文本 (“”)
+调试输出 (取数组成员数 (表))
+检查 (有副作用 ())
+.子程序 有副作用, 逻辑型
+调试输出 (99)
+返回 (假)`)).toBe('* 甲||乙,丙\n* 甲,乙\n* 0\n')
+    expect(build(entry+'检查 (1)').error).toContain('逻辑型')
+  })
+
+  it.skipIf(!canRun)('标准输入逐行读取，标准输出区分普通与错误设备',()=>{
+    const result=build(entry+`标准输出 (, 标准输入 (), “/”, 42, 真)
+标准输出 (#标准错误设备, 标准输入 (假))`)
+    expect(result.error).toBeUndefined()
+    const child=spawnSync(result.outputFile,[],{encoding:'utf8',input:'中文 空格\r\n下一行\n',timeout:3000,windowsHide:true})
+    expect(child.status).toBe(0)
+    expect(child.stdout).toBe('中文 空格/42真')
+    expect(child.stderr).toBe('下一行')
+  })
+
+  it.skipIf(!canRun)('取命令行覆盖旧数组并保留空参数、空格和中文',()=>{
+    const result=build(entry+`.局部变量 参数表, 文本型, , "0"
+加入成员 (参数表, “旧数据”)
+取命令行 (参数表)
+调试输出 (取数组成员数 (参数表))
+.如果真 (取数组成员数 (参数表) = 3)
+    调试输出 (参数表 [1] + “|” + 参数表 [2] + “|” + 参数表 [3])
+.如果真结束`)
+    expect(result.error).toBeUndefined()
+    for (const args of [[],['中文 路径','','abc']]) {
+      const child=spawnSync(result.outputFile,args,{encoding:'utf8',timeout:3000,windowsHide:true})
+      expect(child.status).toBe(0)
+      expect(child.stdout.replace(/\r/g,'')).toBe(args.length?'* 3\n* 中文 路径||abc\n':'* 0\n')
+    }
   })
 
   it.skipIf(!canRun)('多项选择只计算一次索引和命中项',()=>{
@@ -122,6 +295,41 @@ describe('P1 控制流、整数与作用域', () => {
 原.横 = 42
 原.名称 = “原点”
 返回 (原)`)).toBe('* 假\n* 原点\n* 43\n* 原点甲\n* 真\n* 原点甲\n')
+  })
+
+  it.skipIf(!canRun)('核心扩展命令验证拼音、前缀和二进制插入',()=>{
+    const file=join(projectDir,'数据.bin')
+    writeFileSync(file,Buffer.from([8,0,9]))
+    expect(run(entry+`.局部变量 号, 整数型
+号 = 打开文件 (“${file}”, #读写, )
+移到文件首 (号)
+调试输出 (插入字节集 (号, {1, 0}, {2}))
+关闭文件 (号)
+调试输出 (发音比较 (“计算”, “计蒜机”, 假, 真))
+调试输出 (输入字比较 (“jsj”, “计算机”, 假, ))
+调试输出 (输入字比较 (“:jisrji”, “计算机”, 假, ))
+调试输出 (输入字比较 (“;j算jA”, “计算机a”, 假, ))
+调试输出 (“易语言” ?= “易”)
+调试输出 (“易语言” ?= “语”)`)).toBe('* 真\n* 真\n* 真\n* 真\n* 真\n* 真\n* 假\n')
+    expect(readFileSync(file)).toEqual(Buffer.from([1,0,2,8,0,9]))
+  })
+
+  it.skipIf(!canRun)('DLL 定长短整数数组及文本缓冲区回写', () => {
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\n')
+    writeFileSync(join(projectDir,'接口.ell'),`.版本 2
+.DLL命令 读取时间, 无返回值, kernel32.dll, GetSystemTime
+.参数 时间, 短整数型, 数组
+.DLL命令 读取目录, 整数型, kernel32.dll, GetCurrentDirectoryW
+.参数 长度, 整数型
+.参数 路径, 文本型, 参考`)
+    expect(run(entry + `.局部变量 时间, 短整数型, , "8"
+.局部变量 目录, 文本型
+读取时间 (时间)
+目录 = 取空白文本 (1024)
+调试输出 (时间 [1] > 2000)
+调试输出 (读取目录 (1024, 目录) > 0)
+调试输出 (取文本长度 (目录) > 0)
+返回 ()`)).toBe('* 真\n* 真\n* 真\n')
   })
 
   it.skipIf(!canRun)('DLL 命令按 Win64 ABI 传递字符串、参考参数、浮点数及栈参数', () => {

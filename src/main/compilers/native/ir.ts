@@ -8,7 +8,8 @@ export function slotCount(type: NativeType): number {
   return isManaged(type) ? 2 : 1
 }
 // 动态数组描述符由数据指针、成员数、容量和元素地址借用计数组成。
-export const ARRAY_SLOTS = 5
+// Native descriptors extend the bridge prefix with a column count at offset 20.
+export const ARRAY_SLOTS = 6
 export function storageSlots(type: NativeType, length?: number): number {
   return length === 0 ? ARRAY_SLOTS : slotCount(type) * (length ?? 1)
 }
@@ -32,6 +33,7 @@ export interface NativeParameter {
 }
 
 export interface NativeCall {
+  form?: string
   callbackSlot?: number
   kind: 'call'
   name: string
@@ -42,7 +44,7 @@ export interface NativeCall {
 
 export type RuntimeOperation =
   | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'removeFile'
-  | 'wideText' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex'
+  | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
@@ -61,11 +63,16 @@ export interface RuntimeCall {
 }
 
 export interface NativeSlot {
+  menu?: boolean
   storage: 'local' | 'static'
   slot: number
   type?: NativeType
   /** 未指定为标量，0 为动态数组或借入的数组描述符，正数为内联定长数组。 */
   length?: number
+  initialLength?: number
+  initialWidth?: number
+  integerBytes?: number
+  columns?: number
   objectName?: string
   objectDll?: string
   indirect?: boolean
@@ -84,11 +91,12 @@ export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 export type NativeValue =
   | { kind: 'select'; index: NativeValue; options: NativeValue[]; location: string }
   | { kind: 'choose'; condition: NativeValue; yes: NativeValue; no: NativeValue }
-  | { kind: 'widget'; control: number }
+  | { kind: 'widget'; control: number; form?: string }
   | { kind: 'callback'; symbol: string; slot?: number }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
-  | { kind: 'arrayPointer' | 'arrayCount'; array: NativeArray }
+  | { kind: 'arrayPointer'; array: NativeArray; literal?: {items:TypedValue[];location:string} }
+  | { kind: 'arrayCount' | 'arrayWidth'; array: NativeArray }
   | { kind: 'address'; target: NativeSlot | NativeElement }
   | { kind: 'string'; value: string; binary?: boolean }
   | RuntimeCall
@@ -117,7 +125,7 @@ export type NativeStatement =
   | { kind: 'clear'; slot: number; bytes: number }
   | { kind: 'defaultReference'; slot: number; fallback: number; omitted: NativeSlot }
   | { kind: 'storeElement'; target: NativeElement; value: NativeValue }
-  | { kind: 'resize'; array: NativeArray; preserve: NativeValue; count: NativeValue; location: string }
+  | { kind: 'resize'; array: NativeArray; width?: NativeSlot; preserve: NativeValue; count: NativeValue; location: string }
   | { kind: 'append'; array: NativeArray; values: TypedValue[]; location: string }
   | NativeCall
   | RuntimeCall
@@ -163,6 +171,7 @@ export interface NativeProgram {
 }
 
 export interface NativeMenuItem {
+  hidden?: boolean
   name: string
   caption: string
   flags: number
@@ -184,9 +193,11 @@ export interface NativeWindow {
   controls: Array<{
     name: string
     className: string
+    markText?: string
     standard?: { type: string; settings: Record<string,unknown> }
     checked?: boolean
     buttonImages?: Buffer
+    nativeSlot?: NativeSlot & {type:'object'}
     buttonStyle?: number
     adapter?: { id: string; type: string; dll: string; style: number; click?: boolean }
     librarySettings?: Record<string, unknown>

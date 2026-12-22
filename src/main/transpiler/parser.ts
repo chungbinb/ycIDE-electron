@@ -284,6 +284,16 @@ function findTopLevelMultiplicative(expr: string): { left: string; operator: str
  * 解析易语言表达式为 AST。
  * 返回 Expr | string（string 表示"未处理，委托给上层"）。
  */
+export function parseDateLiteral(text: string): number | undefined {
+  const match = /^\[(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s*(\d{1,2})时(\d{1,2})分(\d{1,2})秒)?\]$/.exec(text)
+  if (!match) return
+  const [year,month,day,hour=0,minute=0,second=0] = match.slice(1).map(v=>Number(v || 0))
+  const date = new Date(Date.UTC(year,month-1,day))
+  if (year<100 || date.getUTCMonth()!==month-1 || date.getUTCDate()!==day || hour>23 || minute>59 || second>59) return
+  const days = date.getTime()/86400000 + 25569
+  return days + (days<0 ? -1 : 1)*(hour*3600+minute*60+second)/86400
+}
+
 export function parseExpr(
   raw: string,
   ctx: TranspileContext,
@@ -291,6 +301,10 @@ export function parseExpr(
   const { commandMap, directCallables, variableTypeResolver, preferBigIntLiteral = false } = ctx
   // 全角运算符 → C 运算符（字符串字面量内不改写，与 fallback 逻辑一致）
   const expr = convertFullWidthOps(raw || '', ctx.strictScalarExpressions).trim()
+  if (ctx.strictScalarExpressions && expr.startsWith('[')) {
+    const date = parseDateLiteral(expr)
+    if (date !== undefined) return numberLiteral(0n,true,String(date))
+  }
   // 空表达式返回字面量 0（string 形式，保持与原始逻辑一致）
   if (!expr) return '0'
 
@@ -303,6 +317,9 @@ export function parseExpr(
     const items = parseSimpleCall('items(' + expr.slice(1, -1) + ')', true)?.args.map(item => parseExpr(item, ctx))
     if (items?.length && items.every((item): item is Expr => typeof item !== 'string' && item.kind === 'text')) {
       return arrayLit(items, false, true, false)
+    }
+    if (items?.length && items.every((item): item is Expr => typeof item !== 'string' && item.kind !== 'text' && item.kind !== 'arrayLit')) {
+      return arrayLit(items, items.some(item=>item.kind === 'number' && item.isFloat), false, false)
     }
   }
 
@@ -441,10 +458,15 @@ export function parseExpr(
       const index = parseExpr(member[2],ctx)
       if (typeof index !== 'string') return arrayIdx(member[1]+'.'+member[3],[index])
     }
-    const table = /^([\p{L}_][\p{L}0-9_]*)\s*\[([^\[\]]+)\]\s*\[([^\[\]]+)\]$/u.exec(expr)
-    if (table) {
-      const row = parseExpr(table[2], ctx), column = parseExpr(table[3], ctx)
-      if (typeof row !== 'string' && typeof column !== 'string') return arrayIdx(table[1], [row, column])
+    if (expr.endsWith(']')) {
+      for (const boundary of expr.matchAll(/\]\s*\[/g)) {
+        const first = matchArrayElement(expr.slice(0,boundary.index!+1))
+        if (!first) continue
+        const second = matchArrayElement('col'+expr.slice(boundary.index!+boundary[0].length-1))
+        if (!second) break
+        const row = parseExpr(first[2], ctx), column = parseExpr(second[2], ctx)
+        if (typeof row !== 'string' && typeof column !== 'string') return arrayIdx(first[1], [row, column])
+      }
     }
   }
   // 数组下标引用

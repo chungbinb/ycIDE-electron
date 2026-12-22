@@ -97,6 +97,8 @@ function generate(id) {
   if(controls.has(id))code+='extern "C" void '+id+'_register_window_units(HINSTANCE);extern "C" __declspec(dllexport) void yc_register(HINSTANCE h){'+id+'_register_window_units(h);}\n'
   code+='#define YC_TEXT(x) (x)\n#define yc_ary_from_text(x) (x)\n#define yc_table_from_text(x) (x)\n#define yc_ary_from_bin(x) (x)\n'
   if(id==='eapi')code+='namespace yceapi {inline std::wstring* out(std::wstring& t){return &t;}}\n'
+  if(id==='vclbase')code+='#include "../scripts/native/vcl-controls.hpp"\n'
+  if(id==='iext')code+='#include <commctrl.h>\n'
   if(id==='cncalendar')code+='namespace yclunar {inline Text* text(Text& t){return &t;}}\n'
   if(id==='downlib')code+='namespace ycdown {inline std::wstring* textOut(std::wstring& s){return &s;}}\n'
   code+='using namespace ycbridge;\nextern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) noexcept {\ntry { Frame f{args,hooks};switch(op){\n'
@@ -105,8 +107,123 @@ function generate(id) {
     constructors[name]=++op
     code+='case '+op+': return f.create<'+type+'>();\n'
   }
-  const fields = {opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
+  const fields = {opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
   const properties=[]
+  if(id==='htmlview'){
+    properties.push({owner:'超文本浏览框',name:'状态条文本',type:'文本型',read:++op,write:0})
+    code+='case '+op+':return f.text(ychtml::browser((void*)f.raw(0)).status());\n'
+    const read=++op,write=++op
+    properties.push({owner:'超文本浏览框',name:'字体大小',type:'整数型',read,write})
+    code+='case '+read+':return ychtml::browser((void*)f.raw(0)).zoom();case '+write+':return ychtml::browser((void*)f.raw(0)).zoom(int(f.raw(1)));\n'
+  }
+  if(id==='iext'){
+    for(const [owner,kind] of [['树型框',1],['超级列表框',4]]){
+      const read=++op,write=++op
+      properties.push({owner,name:'现行选中项',type:'整数型',read,write})
+      code+=`case ${read}:case ${write}:{
+        auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),${kind}):f.object<ycext::Control>(0);
+        HWND h=(HWND)c.window;
+        if(op==${read}){
+          auto tree=h && ${kind}==1?TreeView_GetSelection(h):nullptr;
+          for(int i=0;i<c.size();i++)if(h && ${kind}==1?tree && c.items[i].handle==tree:c.items[i].selected)return i;
+          return -1;
+        }
+        int n=int(f.raw(1));
+        for(int i=0;i<c.size();i++)c.items[i].selected=i==n;
+        if(h && ${kind}==1)TreeView_SelectItem(h,c.valid(n)?(HTREEITEM)c.items[n].handle:nullptr);
+        else if(h){ListView_SetItemState(h,-1,0,LVIS_SELECTED);if(c.valid(n))ListView_SetItemState(h,n,LVIS_SELECTED|LVIS_FOCUSED,LVIS_SELECTED|LVIS_FOCUSED);}
+        return 0;
+      }\n`
+    }
+  }
+  if(id==='cncalendar'){
+    const current='auto& c=args[0].tag==8?yclunar::control((void*)f.raw(0)):f.object<yclunar::Control>(0); HWND h=(HWND)c.hwnd;'
+    for(const owner of ['农历日期框','农历月历'])for(const [name,type,get,set] of [
+      ['公历日期','日期时间型','return f.numeric(c.date);','c.set(f.number<double>(f.raw(1)));'],
+      ...Object.entries({农历年份:'%Y',农历月份:'%M',农历日份:'%D',属相:'%S'}).map(([k,v])=>[k,'文本型','return f.text(yclunar::format(c.date,L"'+v+'"));']),
+      ['农历年','整数型','return l.year;'],['农历月','整数型','return l.month;'],['农历日','整数型','return l.day;'],
+      ['格式化文本','文本型','return f.text(c.formatMask);','c.formatMask=wide((void*)f.raw(1));'],
+      ['日期文本','文本型','return f.text(yclunar::format(c.date,c.formatMask.c_str()));'],
+      ['是否闰月','逻辑型','return l.leap;','auto l=yclunar::lunar(c.date);auto d=yclunar::solar(l.year,l.month,l.day,!!f.raw(1));if(d>=-10000)c.set(d);'],['星期','整数型','return st.wDayOfWeek?st.wDayOfWeek:7;'],
+      ['农历本月天数','整数型','return yclunar::days(l.year,l.month,l.leap);'],
+      ['农历本年天数','整数型','return yclunar::yearDays(l.year);'],
+      ['节气','文本型','const wchar_t* names=L"立春雨水惊蛰春分清明谷雨立夏小满芒种夏至小暑大暑立秋处暑白露秋分寒露霜降立冬小雪大雪冬至小寒大寒";for(int i=1;i<=24;i++)if(int(yclunar::term(st.wYear,i))==int(c.date))return f.text(Text(names+2*(i-1),2));return f.text(Text{});'],
+      ['主视图','整数型','return SendMessageW(h,0x1016,0,0);','SendMessageW(h,0x1020,0,f.raw(1));'],
+      ['是否显示表头','逻辑型','return c.header;','c.showHeader(!!f.raw(1));']
+    ]){
+      if(owner==='农历日期框' && ['主视图','是否显示表头'].includes(name))continue
+      const read=++op,write=set?++op:0
+      properties.push({owner,name,type,read,write})
+      code+='case '+read+':{'+current+'SYSTEMTIME st{};if(h && SendMessageW(h,0x1001,0,(LPARAM)&st)=='+(owner==='农历日期框'?0:1)+')SystemTimeToVariantTime(&st,&c.date);VariantTimeToSystemTime(c.date,&st);auto l=yclunar::lunar(c.date);'+get+'}\n'
+      if(set)code+='case '+write+':{'+current+set+'return 0;}\n'
+    }
+  }
+  if(id==='pop3')code+='case 20002:{ycpop::Integers values;bool ok=ycpop::sizes(int(f.raw(0)),values,int(f.raw(2)));if(ok)f.array(1,values);return ok;}\n'
+  if(id==='twain'){
+    for(const [name,type,body] of [
+      ['来源总数','整数型','return ycvideo::Video::sources();'],
+      ['当前来源','整数型','return o.source;'],
+      ['来源名称','文本型','Text s;ycvideo::Video::sources(o.source,&s);return f.text(s);'],
+      ['错误信息','文本型','return f.text(o.lastError);']
+    ]){
+      const read=++op,write=name==='当前来源'?++op:0
+      properties.push({owner:'视频设备',name,type,read,write})
+      code+='case '+read+':{auto& o=f.object<ycvideo::Video>(0);'+body+'}\n'
+      if(write)code+='case '+write+':f.object<ycvideo::Video>(0).selectSource(int(f.raw(1)));return 0;\n'
+    }
+  }
+  if(id==='vclbase'){
+    const state='auto h=(HWND)f.raw(0);auto& s=ycvclnative::State::get(h);'
+    function member(owner,name,type,get,set){
+      const read=++op,write=++op
+      properties.push({owner,name,type,read,write})
+      code+='case '+read+':{'+state+'return '+get+';}case '+write+':{'+state+set+'InvalidateRect(h,nullptr,TRUE);return 0;}\n'
+    }
+    member('掩码编辑框','掩码','文本型','f.text(s.mask)','s.mask=wide((void*)f.raw(1));')
+    member('位图按钮','类型','整数型','s.kind',`s.kind=int(f.raw(1));
+      static const wchar_t* titles[]={L"",L"确认",L"取消",L"帮助",L"是",L"否",L"关闭",L"中止",L"重试",L"忽略",L"全部"};
+      if(s.kind>0&&s.kind<11)SetWindowTextW(h,titles[s.kind]);`)
+    for(const owner of ['位图按钮','GIF动画按钮']){
+      member(owner,'图片位置','整数型','s.align','s.align=int(f.raw(1));')
+      for(const [i,name] of (owner==='位图按钮'?['图片']:['图片1','图片2']).entries())
+        member(owner,name,'字节集','f.bin(s.pictures['+i+'].data)','s.load('+i+',bytes(f.raw(1)));')
+    }
+    properties.push({owner:'单一实例',name:'实例已存在',type:'逻辑型',read:++op,write:0})
+    code+='case '+op+':{struct Instance{HANDLE h;bool exists;Instance(){wchar_t path[32768]{};GetModuleFileNameW(nullptr,path,32768);Text key(path);for(auto& c:key)if(c==92)c=95;h=CreateMutexW(nullptr,FALSE,key.c_str());exists=h&&GetLastError()==ERROR_ALREADY_EXISTS;}~Instance(){if(h)CloseHandle(h);}};static Instance instance;return instance.exists;}\n'
+    for(const [name,type,body] of [['向下查找','逻辑型','o.findFlag(FR_DOWN)'],['区分大小写','逻辑型','o.findFlag(FR_MATCHCASE)'],['寻找文本','文本型','f.text(o.findText())']]){
+      properties.push({owner:'寻找文本对话框',name,type,read:++op,write:0})
+      code+='case '+op+':{auto& o=f.object<ycvcl::Control>(0);return '+body+';}\n'
+    }
+  }
+  if(['egrid','htmlview','vclbase','iext3'].includes(id)){
+    for(const {unit:owner,member:name,get,set} of protocol.controlMemberBindings??[]){
+      if(!get || properties.some(p=>p.owner===owner&&p.name===name))continue
+      const type=get.startsWith('YC_TEXT(')?'文本型':['静默','离线浏览','是否可编辑'].includes(name)?'逻辑型':'整数型'
+      const read=++op,write=set?++op:0
+      const bind=s=>s.replaceAll('{h}','f.raw(0)').replaceAll('ycvcl::get({n})','f.object<ycvcl::Control>(0)')
+        .replaceAll('{vtext}','wide((void*)f.raw(1)).c_str()').replaceAll('{v}','int(f.raw(1))').replace('YC_TEXT(','f.text(')
+      properties.push({owner,name,type,read,write})
+      code+='case '+read+':return '+bind(get)+';\n'
+      if(set)code+='case '+write+':'+bind(set)+';return 0;\n'
+    }
+  }
+  if(id==='iext2'){
+    const scene='auto& s=args[0].tag==8?ycmedia::scene((void*)f.raw(0)):f.object<ycmedia::Scene>(0);'
+    for(const [name,type,get,set] of [
+      ['文字','文本型','f.text(s.base.text)','s.base.text=wide((void*)f.raw(1));HDC dc=GetDC((HWND)s.window);SIZE size{};GetTextExtentPoint32W(dc,s.base.text.c_str(),int(s.base.text.size()),&size);ReleaseDC((HWND)s.window,dc);s.base.w=size.cx;s.base.h=size.cy;s.base.frames.clear();'],
+      ['文本颜色','整数型','s.base.color','s.base.color=int(f.raw(1));']
+    ]){
+      const read=++op,write=++op
+      properties.push({owner:'动画物体',name,type,read,write})
+      code+='case '+read+':{'+scene+'return '+get+';}case '+write+':{'+scene+set+'s.refresh();return 0;}\n'
+    }
+    const read=++op,write=++op
+    const getBrush=++op,setBrush=++op
+    properties.push({owner:'动画框',name:'刷子颜色',type:'整数型',read:getBrush,write:setBrush})
+    code+='case '+getBrush+':{'+scene+'return s.brushColor;}case '+setBrush+':{'+scene+'s.brushColor=int(f.raw(1));return 0;}\n'
+    properties.push({owner:'超级编辑框',name:'被选择文本',type:'文本型',read,write})
+    code+='case '+read+':{auto h=(HWND)f.raw(0);DWORD a=0,b=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,(LPARAM)&b);Text t(GetWindowTextLengthW(h)+1,0);t.resize(GetWindowTextW(h,t.data(),int(t.size())));return f.text(t.substr(std::min<size_t>(a,t.size()),b-a));}case '+write+':SendMessageW((HWND)f.raw(0),EM_REPLACESEL,TRUE,(LPARAM)wide((void*)f.raw(1)).c_str());return 0;\n'
+  }
   if(id==='phonecortrol'){
     const read=++op,write=++op
     properties.push({owner:'电话控制',name:'线路号',type:'整数型',read,write})
@@ -323,6 +440,7 @@ function generate(id) {
         finish+='f.array('+k+','+n+');\n'
       }else if(types[t]){
         expr='f.object<'+T+'>('+k+')'
+        if(id==='iext2'&&t==='动画物体')expr='(args['+k+'].tag==8?ycmedia::scene((void*)'+raw+'):'+expr+')'
         if(!p.optional)prepare+='auto& '+n+'='+expr+';\n',expr=n
       }else if(t==='通用型'){
         if(id==='ogrelib'&&symbol==='SetTexture'){
@@ -390,6 +508,11 @@ function generate(id) {
             '(args['+k+'].tag==4?ycfast::binary(bytes('+raw+')):ycfast::binary(wide((void*)'+raw+').c_str()))')
           expr='wide((void*)'+raw+').c_str()'
         }else if(id==='deelxregex'){
+          if(call.includes('ycdeelx::group({0})')){
+            const sub='self.GetSubMatchText'
+            const selected='(args['+k+'].tag==1?'+sub+'(int('+raw+')):args['+k+'].tag==4?'+sub+'(ycdeelx::group(bytes('+raw+'))):'+sub+'(ycdeelx::group(wide((void*)'+raw+').c_str())))'
+            call=call.replace('self.GetSubMatchText(ycdeelx::group({0}))',selected)
+          }
           call=call.replace(new RegExp('ycdeelx::Input\\(\\{'+j+'(?:\\|[^}]*)?\\}\\)','g'),
             '(args['+k+'].tag==4?ycdeelx::Input(bytes('+raw+')):ycdeelx::Input(f.has('+k+')?wide((void*)'+raw+').c_str():nullptr))')
           expr='wide((void*)'+raw+').c_str()'
@@ -419,7 +542,17 @@ function generate(id) {
       return [t,Number(!!p.optional),Number(!!p.isVariable),Number(!!p.isArray)]
     })
     if(!valid || /\{\d+[\}|]/.test(call)){unsupported.push(name);continue}
-    methods.push({owner,name,event,aliases:c.aliases,op:++op,params,ret,array,table,variadic:format||java||replace||cookie||undefined})
+    if(id==='opengl' && /^gl(?:(?:Light|LightModel|Material|Fog)f|TexGend)\(/.test(call)){
+      const last=params.length-1
+      const api=call.split('(')[0]+'v'
+      const precision=api.endsWith('dv')?'GLdouble':'GLfloat'
+      const prefix=params.slice(0,last).map((_,i)=>'int(f.raw('+i+'))').join(',')
+      methods.push({owner,name:'$vector'+name,op:++op,params:[...params.slice(0,last),[params[last][0],0,0,1]],ret,array:false,table:false})
+      code+='case '+op+':{auto a=(Array*)f.raw('+last+');'+precision+' v[4]{};'+
+        'if(!a||a->size<1||a->size>4)throw "invalid GL vector";'+
+        'for(int i=0;i<a->size;i++)v[i]='+precision+'(f.number<double>(((Word*)a->data)[i]));'+api+'('+prefix+',v);return 0;}\n'
+    }
+    methods.push({owner,name,event,aliases:id==='mysql'&&['MySQL取错误文本','MySQL开始事务','MySQL回滚事务'].includes(name)?[...(c.aliases??[]),name.slice(5)]:c.aliases,op:++op,params,ret,array,table,variadic:format||java||replace||cookie||undefined})
     code+='case '+op+':{\n'+prepare+(ret==='无返回值'?'':'auto v=')+call+';\n'+finish
     if(array&&id==='ecalc')code+='writeDoubles(f,0,v);return 0;'
     else if(array)code+='f.array(0,v);'+(table?'f.out(1,v.columns);':'')+'return 0;'
@@ -431,6 +564,27 @@ function generate(id) {
     else if(types[ret])code+='return f.box(std::move(v));'
     else code+='return Word(v);'
     code+='}\n'
+  }
+  // Sprites share the display element ABI with vector buttons.
+  if(id==='evectoraframe'){
+    for(const owner of ['矢量图形','精灵','矢量按钮','矢量编辑框']){
+      if(!methods.some(m=>m.owner===owner && m.name==='取索引'))methods.push({...methods.find(m=>m.name==='取索引'),owner})
+    }
+    for(const method of methods.filter(m=>m.owner==='矢量按钮' && /^(取是否可视|置可视|[取置][宽高]度|[取置][横纵]向位置)$/.test(m.name))){
+      for(const owner of ['精灵','矢量图形','矢量编辑框'])if(!methods.some(m=>m.owner===owner&&m.name===method.name))methods.push({...method,owner})
+    }
+  }
+  if(['cncalendar','iext','egrid'].includes(id)){
+    // Unwrap a borrowed HWND only for operations with a receiver. Arguments
+    // are per-call copies, and the managed box stays owned by the caller.
+    const cases=new Map()
+    for(const m of methods)if(m.owner)cases.set(m.op,m.array?2:0)
+    for(const p of properties)for(const n of [p.read,p.write])if(n)cases.set(n,0)
+    const unwrap=[0,2].map(i=>{
+      const labels=[...cases].filter(([,index])=>index===i).map(([n])=>'case '+n+':').join('')
+      return labels?labels+'{auto& a=args['+i+'];if(a.tag==5 && a.raw && ((Box*)a.raw)->destroy==drop<HWND>){a.raw=Word(f.object<HWND>('+i+'));a.tag=8;}break;}':''
+    }).join('')
+    code=code.replace('switch(op){','switch(op){'+unwrap+'}switch(op){case 20001:return f.box((HWND)f.raw(0));')
   }
   code+='default:throw "unknown command";}}catch(...){ExitProcess(1);}}\n'
   if(id==='krnln'){
@@ -452,6 +606,14 @@ function generate(id) {
     units.push({name:'时钟',className:'',style:0})
     constructors['组合框']=10035
     units.push({name:'组合框',className:'COMBOBOX',style:0x00210042})
+    for(const name of ['驱动器框','目录框','文件框']){
+      constructors[name]=10200
+      units.push({name,className:name==='驱动器框'?'COMBOBOX':'LISTBOX',style:name==='驱动器框'?0x00210043:name==='目录框'?0x00a00141:0x00a00941})
+    }
+    constructors['选择列表框']=10023
+    units.push({name:'选择列表框',className:'LISTBOX',style:0x00a00149})
+    constructors['月历']=constructors['日期框']=constructors['选择夹']=10028
+    units.push({name:'月历',className:'SysMonthCal32',style:0},{name:'日期框',className:'SysDateTimePick32',style:0},{name:'选择夹',className:'SysTabControl32',style:0},{name:'外部数据库',className:'',style:0})
     constructors['列表框']=10023
     units.push({name:'列表框',className:'LISTBOX',style:0x00a00141})
     constructors['图片框']=10020
@@ -492,7 +654,7 @@ function generate(id) {
     }
     const data=fs.readFileSync(join(temp,dll))
     fs.writeFileSync(join(output,dll),data)
-    catalog[id]={dll,sha256:createHash('sha256').update(data).digest('hex'),constructors,methods,properties,units,unsupported,constants:constants.map(c=>[c.name,c.type,c.value])}
+    catalog[id]={dll,...(enums.size?{enums:[...enums]}:{}),sha256:createHash('sha256').update(data).digest('hex'),constructors,methods,properties,units,unsupported,constants:constants.map(c=>[c.name,c.type,c.value])}
     console.log(id,(commands.length-unsupported.length)+'/'+commands.length,[...new Set(unsupported)].join(','))
   }finally{fs.rmSync(temp,{recursive:true,force:true})}
 }

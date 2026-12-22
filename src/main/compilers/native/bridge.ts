@@ -17,6 +17,7 @@ export interface Method {
   ret: string
 }
 export interface Library {
+  enums?: string[]
   external?: boolean
   dll: string
   sha256: string

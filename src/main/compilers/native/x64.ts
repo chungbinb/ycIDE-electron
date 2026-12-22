@@ -20,6 +20,7 @@ export function encodeX64(program: NativeProgram) {
   const imports: Array<{ offset: number; dll: string; name: string }> = []
   const strings: Array<{ offset: number; value: string; encoding: 'utf8' | 'utf16le' | 'managed' | 'latin1' }> = []
   let staticCount = program.staticCount
+  const formSlots=new Map<string,number>()
   const staticRefs: Array<{ offset: number; slot: number }> = []
 
   function mark(label: Label): void {
@@ -90,9 +91,27 @@ export function encodeX64(program: NativeProgram) {
   }
   function initStatics() {
     for (const target of program.managedStatics) {
-      if (!target.objectName) continue
+      if(target.initialLength && target.length===0){
+        code.push(0x48,0x8d,0x0d)
+        staticRefs.push({offset:code.length,slot:target.slot});int32(0)
+        code.push(0xba);int32(target.initialLength)
+        code.push(0x45,0x31,0xc0,0x41,0xb9);int32(slotCount(target.type!)*4)
+        runtime.call('resizeArray')
+        if(target.initialWidth){
+          code.push(0xb8);int32(target.initialWidth)
+          code.push(0x89,0x05)
+          staticRefs.push({offset:code.length,slot:target.slot+5});int32(0)
+        }
+      }
+      if (!target.objectName || target.length === 0) continue
       const lib = Object.values(adapters).find(l => l.dll === target.objectDll && Object.prototype.hasOwnProperty.call(l.constructors, target.objectName!))
       if (!lib) throw new Error('缺少对象构造器 ' + target.objectName)
+      // Construct each fixed array element independently, with a private loop counter.
+      if (target.length) {
+        code.push(0x48,0x83,0xec,0x40,0xc7,0x44,0x24,56)
+        int32(target.length)
+      }
+      const construct = code.length
       for (const [i, name] of (['alloc', 'release', 'resizeArray'] as const).entries()) {
         runtime.address(name)
         code.push(0x48, 0x89, 0x44, 0x24, 32 + i * 8)
@@ -101,9 +120,18 @@ export function encodeX64(program: NativeProgram) {
       int32(lib.constructors[target.objectName])
       code.push(0x31, 0xd2, 0x4c, 0x8d, 0x44, 0x24, 32)
       callImport(lib.dll, 'yc_invoke')
-      code.push(0x48, 0x89, 0x05)
-      staticRefs.push({ offset: code.length, slot: target.slot })
-      int32(0)
+      if (target.length) {
+        code.push(0x48,0x8d,0x0d)
+        staticRefs.push({ offset: code.length, slot: target.slot })
+        int32(0)
+        code.push(0x8b,0x54,0x24,56,0xff,0xca,0x48,0x89,0x04,0xd1,0x89,0x54,0x24,56,0x0f,0x85)
+        int32(construct-code.length-4)
+        code.push(0x48,0x83,0xc4,0x40)
+      } else {
+        code.push(0x48, 0x89, 0x05)
+        staticRefs.push({ offset: code.length, slot: target.slot })
+        int32(0)
+      }
     }
   }
   function releaseStatics(): void {
@@ -134,9 +162,11 @@ export function encodeX64(program: NativeProgram) {
       const startup=program.window.loadsFromEntry ? program.entry : undefined
       emitWindowHost(program.window.name,asm,initStatics,releaseStatics,()=>ref(live,0x8b,0x05),startup)
       for (const form of [program.window,...program.window.secondary ?? []]) {
+        const handle=reserve()
+        formSlots.set(form.name,handle)
         mark('$load:'+form.name)
         emitWin32Window(form,symbols,form === program.window && !startup ? program.entry : '',asm,releaseStatics,initStatics,
-          {live,handle:reserve(),reserve,ref})
+          {live,handle,reserve,ref})
       }
     } else emitWin32Window(program.window, symbols, program.entry, asm, releaseStatics, initStatics)
   } else {
@@ -264,6 +294,8 @@ export function encodeX64(program: NativeProgram) {
       code.push(0x41, 0xb9)
       int32(slotCount(array.type) * 4)
       runtime.call('resizeArray')
+      variableOperand(array,0x8d,true)
+      code.push(0xc7,0x41,20); int32(0)
     }
 
     if (program.window) {
@@ -295,7 +327,7 @@ export function encodeX64(program: NativeProgram) {
           // 内联定长数组构造临时视图，容量为 -1。被调方可以读写成员，不能变更大小。
           variableOperand(arg.value.array, 0x8d)
           stackOperand(scratch, 0x48, 0x89)
-          for (const [i, value] of [arg.value.array.length, -1, 0].entries()) {
+          for (const [i, value] of [arg.value.array.length, -1, 0, arg.value.array.columns ?? 0].entries()) {
             stackOperand(scratch + 2 + i, 0xc7)
             int32(value)
           }
@@ -326,7 +358,12 @@ export function encodeX64(program: NativeProgram) {
           int32(position * 8)
         }
       }
-      if (program.window) {
+      if(call.form){
+        const slot=formSlots.get(call.form)
+        if(slot===undefined)throw new Error('窗口句柄未分配 '+call.form)
+        code.push(0x48,0x8b,0x0d)
+        staticRefs.push({offset:code.length,slot});int32(0)
+      }else if (program.window) {
         code.push(0x48, 0x8b, 0x8c, 0x24)
         int32(formHandle)
       }
@@ -414,7 +451,26 @@ export function encodeX64(program: NativeProgram) {
         }
         // Finish all allocations before loading Win64 argument registers.
         call.args.forEach(({ type }, i) => {
+          if(call.args[i].value.kind==='arrayPointer'){
+            moveRegister(0,slots[i],false,true)
+            code.push(0x48,0x8b,0x01)
+            stackOperand(slots[i],0x48,0x89)
+            return
+          }
           if (!isManaged(type)) return
+          if (call.args[i].value.kind === 'address' && type==='text'){
+            moveRegister(0,slots[i],false,true)
+            const empty=Symbol()
+            code.push(0x48,0x8b,0x09,0x31,0xc0,0x48,0x85,0xc9)
+            relative(empty,0x0f,0x84)
+            runtime.call(dll.entry.endsWith('W')?'wide':'dllAnsi')
+            mark(empty)
+            values[i]=next
+            temporary.push(next)
+            stackOperand(next,0x48,0x89)
+            next+=2
+            return
+          }
           if (call.args[i].value.kind === 'address') {
             // Give a by-reference wide scalar its own writable payload.
             moveRegister(0,slots[i],false,true)
@@ -456,7 +512,7 @@ export function encodeX64(program: NativeProgram) {
         })
         highSlot = Math.max(highSlot, next + 2)
         call.args.forEach(({ type, value }, i) => {
-          const wide = buffers.has(i) || isManaged(type) || value.kind === 'address'
+          const wide = buffers.has(i) || isManaged(type) || value.kind === 'address' || value.kind==='arrayPointer'
           if (i < 4) {
             if (type === 'real' && value.kind !== 'address') {
               code.push(0xf3, 0x0f, 0x7e, 0x84 + 8 * i, 0x24)
@@ -483,7 +539,7 @@ export function encodeX64(program: NativeProgram) {
         }
         stackOperand(next, 0x48, 0x89)
         for (const [index,record] of call.dllRecords ?? []) {
-          if (!dll.params[index].ref) continue
+          if (!dll.params[index].ref && !dll.params[index].array) continue
           for (const {offset,width,slot} of record.fields) {
             if (width === 4) code.push(0x8b)
             else code.push(0x0f,width === 1 ? 0xb6 : 0xbf)
@@ -497,6 +553,13 @@ export function encodeX64(program: NativeProgram) {
           moveRegister(0,slots[i],false,true)
           code.push(0x48,0x8b,0x09)
           runtime.call('release')
+          if(type==='text'){
+            moveRegister(0,values[i],false,true)
+            runtime.call(dll.entry.endsWith('W')?'dllTextW':'dllTextA')
+            moveRegister(0,slots[i],false,true)
+            code.push(0x48,0x89,0x01)
+            return
+          }
           code.push(0xb9)
           int32(8)
           runtime.call('alloc')
@@ -587,7 +650,13 @@ export function encodeX64(program: NativeProgram) {
     function emitValue(value: NativeValue, scratch: number): void {
       switch (value.kind) {
         case 'widget':
-          selectControl(value.control)
+          if(value.form){
+            const slot=formSlots.get(value.form)
+            if(slot===undefined)throw new Error('窗口句柄未分配 '+value.form)
+            code.push(0x48,0x8b,0x0d)
+            staticRefs.push({offset:code.length,slot});int32(0)
+            code.push(0xba);int32(value.control)
+          }else selectControl(value.control)
           if (value.control < 0) code.push(0x48, 0x89, 0xc8)
           else callImport('USER32.dll', 'GetDlgItem')
           break
@@ -596,7 +665,27 @@ export function encodeX64(program: NativeProgram) {
           else relative(value.symbol, 0x48, 0x8d, 0x05)
           break
         case 'arrayPointer':
+          if (value.literal) {
+            // Recreate literal arguments on each call, even when the callee mutated them.
+            const slots=evaluateArgs(value.literal.items,scratch)
+            code.push(0xba); int32(slots.length)
+            code.push(0x45,0x31,0xc0)
+            resizeArray(value.array,value.literal.location)
+            variableOperand(value.array,0x8d,true)
+            code.push(0x48,0x8b,0x09)
+            const managed=isManaged(value.array.type)
+            for(const [i,slot] of slots.entries()){
+              if(managed)code.push(0x48)
+              stackOperand(slot,0x8b)
+              if(managed)code.push(0x48)
+              code.push(0x89,0x81);int32(i*(managed?8:4))
+            }
+          }
           variableOperand(value.array, 0x8d)
+          break
+        case 'arrayWidth':
+          variableOperand(value.array,0x8d,true)
+          code.push(0x8b,0x41,20)
           break
         case 'arrayCount':
           variableOperand(value.array, 0x8d, true)
@@ -797,6 +886,10 @@ export function encodeX64(program: NativeProgram) {
             code.push(0x89, 0xc2)
             moveRegister(2, fn.localCount, false)
             resizeArray(stmt.array, stmt.location)
+            if(stmt.width){
+              variableOperand(stmt.width,0x8b)
+              code.push(0x89,0x41,20)
+            }
             break
           case 'append': {
             // 先求完全部实参，再扩一次容量。文本引用随写入移交给数组。

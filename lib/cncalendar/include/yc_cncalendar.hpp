@@ -35,6 +35,9 @@ bool labels(double,Text*,Text*,Text*,Text*);
 struct Control {
     void* hwnd=nullptr;
     double date;
+    Text formatMask;
+    bool header=true;
+    void showHeader(bool);
     Control();
     bool set(double);
     bool gregorian(int,int,int);

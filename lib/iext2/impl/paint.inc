@@ -29,7 +29,13 @@ static int paintOp(Scene& s,int k,int a,int b,int c,int d,int e,int f,int g,int 
     case 101:return Arc(dc,a,b,c,d,e,f,g,h);
     case 102:return Chord(dc,a,b,c,d,e,f,g,h);
     case 103:return Pie(dc,a,b,c,d,e,f,g,h);
-    case 104:return Rectangle(dc,a,b,c,d);
+    case 104:{
+        auto old=SelectObject(dc,GetStockObject(DC_BRUSH));
+        auto color=SetDCBrushColor(dc,s.brushColor);
+        int result=Rectangle(dc,a,b,c,d);
+        SetDCBrushColor(dc,color);SelectObject(dc,old);
+        return result;
+    }
     case 105:return PatBlt(dc,a,b,c-a,d-b,BLACKNESS);
     case 106:return RoundRect(dc,a,b,c,d,e,f<0?e:f);
     case 107:return PatBlt(dc,a,b,c-a,d-b,DSTINVERT);

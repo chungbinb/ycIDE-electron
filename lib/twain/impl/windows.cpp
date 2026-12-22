@@ -25,11 +25,26 @@ struct Video::State {
         }
     }
 };
+int Video::sources(int desired,std::wstring* name){
+    int n=0;
+    wchar_t label[256]{},version[256]{};
+    for(int i=0;i<10;i++){
+        if(!capGetDriverDescriptionW(i,label,256,version,256))continue;
+        if(++n==desired){if(name)*name=label;return i;}
+    }
+    return desired?-1:n;
+}
+void Video::selectSource(int index){
+    if(index!=source && index>0){state.reset();source=index;}
+}
 bool Video::open() {
     if (state && IsWindow(state->window)) return true;
     auto next=state ? state : std::make_shared<State>();
     HWND w=capCreateCaptureWindowW(L"视频预览",WS_OVERLAPPEDWINDOW,100,100,640,480,nullptr,0);
-    if (!w || !capDriverConnect(w,0)) {
+    int driver=sources(source);
+    lastError.clear();
+    if (!w || driver<0 || !capDriverConnect(w,driver)) {
+        lastError=L"无法打开视频来源";
         if (w) DestroyWindow(w);
         return false;
     }

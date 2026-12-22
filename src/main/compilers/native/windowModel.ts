@@ -43,12 +43,12 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     const rows:NativeMenuItem[] = []
     for (const value of items) {
       const item=record(value)
-      if (item.visible === false) continue
+      const hidden = item.visible === false
       const name=text(item.name), caption=text(item.caption)
       const separator=item.separator || caption === '-'
       const children=separator ? [] : parseMenu(item.children,depth+1)
       if (!separator && !children.length && name) menuEvents.push('_'+name+'_被选择')
-      rows.push({name,caption,children,flags:separator ? 0x800 : (item.checked ? 8 : 0) | (item.disabled ? 1 : 0)})
+      rows.push({name,caption,children,hidden,flags:separator ? 0x800 : (item.checked ? 8 : 0) | (item.disabled ? 1 : 0)})
     }
     return rows
   }
@@ -61,8 +61,11 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   const controlNames = new Set<string>()
   const controls = rawControls.map(raw => {
     const control = record(raw)
-    const type = text(control.type)
+    const originalType = text(control.type)
+    const scroll = originalType==='横向滚动条'||originalType==='纵向滚动条'
+    const type = scroll ? '滑块条' : originalType
     const settings = record(control.properties)
+    if (scroll) Object.assign(settings,{方向:originalType==='纵向滚动条',刻度类型:3})
     if (type === '图片框' && typeof control.nativeProperties === 'string') {
       const block=Buffer.from(control.nativeProperties,'base64')
       if (block.length>=24 && [1,2].includes(block.readInt32LE(0))) {
@@ -72,10 +75,28 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
         settings.背景颜色 ??= block.readInt32LE(8)
       }
     }
+    if (type === '选择夹' && typeof control.nativeProperties === 'string') {
+      const data = Buffer.from(control.nativeProperties, 'base64')
+      if (data.length >= 26 && data.readUInt32LE() === 2) {
+        const titles: string[] = []
+        const count = data.readUInt16LE(24)
+        let offset = 26
+        const decoder = new TextDecoder('gbk')
+        for (let i=0; i<count && offset+4<=data.length; i++) {
+          const length = data.readUInt32LE(offset)
+          offset += 4
+          if (offset+length>data.length) break
+          titles.push(decoder.decode(data.subarray(offset,offset+length)))
+          offset += length
+        }
+        if (titles.length === count) settings.子夹名称 = titles
+      }
+    }
     const name = text(control.name)
-    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','图片框','列表框','组合框','时钟','通用对话框'].includes(type) ? 'krnln' : '')
+    const nonvisual = ['打印机','数据源','客户','服务器','数据报','端口'].includes(type)
+    const id = (['驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
-    const unit = lib?.units?.find(u => u.name === type)
+    const unit = nonvisual && id === 'krnln' ? {name:type,className:'',style:0,click:false} : lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
     if (className === undefined || (id && id !== 'krnln' && !unit)) {
       return fail(`暂不支持控件「${name || type}」（${type || '未知类型'}）`)
@@ -90,8 +111,9 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       buttonImages: type==='图形按钮' && typeof control.nativeProperties==='string'
         ? Buffer.from(control.nativeProperties,'base64') : undefined,
       buttonStyle: type==='选择框'?3:type==='单选框'?9:type==='分组框'?7:undefined,
+      markText: text(settings.标记),
       adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
-      librarySettings: ((id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框'].includes(type) || lib?.external) ? settings : undefined,
+      librarySettings: (['驱动器框','文件框','目录框'].includes(type) || nonvisual || (id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),

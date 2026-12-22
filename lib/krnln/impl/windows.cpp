@@ -3640,7 +3640,21 @@ extern "C" int krnln_lof(int fileNo) {
 }
 
 extern "C" int krnln_InsBin(int fileNo, const void* binData) {
-  return krnln_WriteBin(fileNo, binData);
+  FILE* fp=getFileById(fileNo);
+  if (!fp || !binData) return 0;
+  const auto& data=ycBinArg(binData);
+  auto start=_ftelli64(fp);
+  if(start<0 || _fseeki64(fp,0,SEEK_END)) return 0;
+  auto end=_ftelli64(fp);
+  if(end<start || _fseeki64(fp,start,SEEK_SET)) return 0;
+  // Read the tail before modifying the file, so a read failure leaves it intact.
+  YcBin tail(static_cast<size_t>(end-start));
+  if(!tail.empty() && std::fread(tail.data(),1,tail.size(),fp)!=tail.size()) {
+    _fseeki64(fp,start,SEEK_SET);
+    return 0;
+  }
+  if(_fseeki64(fp,start,SEEK_SET) || !krnln_WriteBin(fileNo,binData)) return 0;
+  return krnln_WriteBin(fileNo,&tail) && !_fseeki64(fp,start+data.size(),SEEK_SET);
 }
 
 extern "C" int krnln_InsText(int fileNo, const char* text) {
@@ -4052,6 +4066,73 @@ extern "C" const char* krnln_GetYM(const char* text, int index1) {
   std::wstring py = ycPinyinAt(text, index1);
   if (py.empty()) return keepUtf8("");
   return keepUtf8(wideToUtf8(py.substr(ycShengmuLen(py)).c_str()));
+}
+
+// Keep alternative readings separate, so a polyphonic character never
+// forces us to enumerate all pronunciation combinations of the whole word.
+static bool ycComparePinyin(std::wstring a,const std::wstring& b,bool south,bool prefix,int mode) {
+  auto readings=[south](wchar_t c){
+    auto r=ycPinyinOf(wideToUtf8(std::wstring(1,c).c_str()).c_str());
+    if(south) for(auto& s:r){
+      if(s.size()>1 && s[1]=='h' && (s[0]=='z'||s[0]=='c'||s[0]=='s')) s.erase(1,1);
+      if(s[0]=='n')s[0]='l';
+      if(s.size()>=2 && s.substr(s.size()-2)==L"ue")s[s.size()-2]='i';
+      if(s.size()>=3 && s.substr(s.size()-2)==L"ng" && s[s.size()-3]!='o')s.pop_back();
+    }
+    return r;
+  };
+  if(!mode){
+    if(a.size()>b.size()||(!prefix && a.size()!=b.size()))return false;
+    for(size_t i=0;i<a.size();++i)if(a[i]!=b[i]){
+      auto x=readings(a[i]),y=readings(b[i]);
+      bool hit=false;
+      for(auto& p:x)if(std::find(y.begin(),y.end(),p)!=y.end()){hit=true;break;}
+      if(!hit)return false;
+    }
+    return true;
+  }
+  if(mode==3 && !a.empty() && (a.front()==';'||a.front()==':')){
+    mode=a.front()==':'?2:1;
+    a.erase(0,1);
+  }
+  auto doubleCode=[](const std::wstring& syllable){
+    static const std::unordered_map<std::wstring,wchar_t> finals={
+      {L"ai",'l'},{L"an",'j'},{L"ang",'h'},{L"ao",'k'},{L"ei",'z'},{L"en",'f'},
+      {L"eng",'g'},{L"er",'r'},{L"ia",'w'},{L"ian",'m'},{L"iang",'d'},{L"iao",'c'},
+      {L"ie",'x'},{L"in",'n'},{L"ing",';'},{L"iong",'s'},{L"iu",'q'},{L"ong",'s'},
+      {L"ou",'b'},{L"ua",'w'},{L"uai",'y'},{L"uan",'r'},{L"uang",'d'},{L"ue",'t'},
+      {L"ui",'v'},{L"un",'p'},{L"uo",'o'},{L"ve",'t'}
+    };
+    size_t n=ycShengmuLen(syllable);
+    if(!n && (syllable[0]=='y'||syllable[0]=='w'))n=1;
+    auto tail=syllable.substr(n);
+    auto it=finals.find(tail);
+    if(tail.size()!=1 && it==finals.end())return std::wstring{};
+    wchar_t first=n==0?'o':n==1?syllable[0]:syllable[0]=='z'?'v':syllable[0]=='c'?'i':'u';
+    return std::wstring{first,tail.size()==1?tail[0]:it->second};
+  };
+  std::vector<size_t> starts{0};
+  for(auto c:b){
+    auto r=readings(c);
+    std::vector<size_t> next;
+    for(auto i:starts)if(i<a.size()){
+      if(a[i]==c || (iswupper(a[i]) && a[i]==towupper(c)))next.push_back(i+1);
+    }
+    for(auto i:starts)for(auto& s:r){
+      if(mode==2){
+        auto key=doubleCode(s);
+        if(!key.empty() && a.compare(i,key.size(),key)==0)next.push_back(i+key.size());
+        continue;
+      }
+      if(i<a.size() && (a[i]==s[0] || (south && a[i]=='n' && s[0]=='l')))next.push_back(i+1);
+      if(a.compare(i,s.size(),s)==0)next.push_back(i+s.size());
+    }
+    if(next.empty())return false;
+    std::sort(next.begin(),next.end());
+    next.erase(std::unique(next.begin(),next.end()),next.end());
+    starts.swap(next);
+  }
+  return std::find(starts.begin(),starts.end(),a.size())!=starts.end();
 }
 
 extern "C" int krnln_CompPY(...) {

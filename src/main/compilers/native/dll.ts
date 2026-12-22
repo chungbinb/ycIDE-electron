@@ -8,6 +8,25 @@ export interface DllCommand {
   params: { type: string; ref: boolean; optional: boolean; array: boolean }[]
 }
 
+// Some legacy declarations omit the module for standard Win32 drawing APIs.
+// Only fill known imports. Never probe arbitrary DLLs or override explicit paths.
+const implicitGdiExports = new Set([
+  'CreateFontA', 'CreateFontW', 'SelectObject', 'DeleteObject',
+  'CreateCompatibleDC', 'DeleteDC', 'CreateCompatibleBitmap', 'BitBlt',
+  'CreateSolidBrush', 'CreatePen', 'SetTextColor', 'SetBkMode', 'GetStockObject',
+])
+
+const implicitModules=new Map<string,string>()
+for(const [moduleName,exports] of Object.entries({
+  gdi32:[...implicitGdiExports,'PolyBezier','EnumFontsA','EnumFontsW'],
+  user32:['FindWindowExA','FindWindowExW','PostMessageA','PostMessageW','IsWindow','SendMessageA','SendMessageW','SetWindowTextA','GetWindowTextA','GetParent','SetWindowLongA','GetWindowLongA','CallWindowProcA','GetWindowRect','MoveWindow','GetClientRect','GetCursorPos','SetForegroundWindow','ShowWindow','GetPropA','GetPropW','MessageBoxA','MessageBoxW','SetCursorPos','GetDC','ReleaseDC','EnumDisplayDevicesA','EnumDisplaySettingsA'],
+  shell32:['SHGetSpecialFolderPathA','SHGetSpecialFolderPathW'],
+  kernel32:['GetWindowsDirectoryA','GetWindowsDirectoryW','GetShortPathNameA','MultiByteToWideChar','WideCharToMultiByte','WritePrivateProfileStringA','GetPrivateProfileIntA','GetPrivateProfileStringA','GlobalFindAtomA','GlobalAddAtomA','GlobalDeleteAtom','CreateEventA','CreateEventW','OpenEventA','OpenEventW','CloseHandle'],
+  ole32:['CoCreateGuid'],
+})){
+  for(const name of exports)implicitModules.set(name,moduleName)
+}
+
 // Keep unused declarations out of the PE import table. Only a bound call
 // needs a compatible ABI and a resolvable export on the target machine.
 export function readDllCommands(file: string, source: string, commands: Map<string, DllCommand>) {
@@ -21,8 +40,10 @@ export function readDllCommands(file: string, source: string, commands: Map<stri
     const [name, type = '', third = '', fourth = ''] = match[2].split(/[,，]/, 4).map(v => v.trim().replace(/^"(.*)"$/, '$1'))
     if (/^DLL/i.test(match[1])) {
       if (!identifier.test(name) || commands.has(name)) fail(location, '无效或重复的 DLL 命令名「' + name + '」')
-      const dll = third && !third.includes('.') ? third + '.dll' : third
-      current = { dll, entry: fourth || name, result: type === '无返回值' ? '' : type, params: [] }
+      const entry = fourth || name
+      const moduleName = third || implicitModules.get(entry) || ''
+      const dll = moduleName && !moduleName.includes('.') ? moduleName + '.dll' : moduleName
+      current = { dll, entry, result: type === '无返回值' ? '' : type, params: [] }
       commands.set(name, current)
     } else {
       if (!current) fail(location, '参数缺少所属 DLL 命令')

@@ -196,6 +196,9 @@ function libMemberName(libraryId: number, typeId: number, memberId: number, reso
 }
 
 function callToText(call: ExpressionText, resolveName: ResolveName, resolveLibraryName?: ResolveLibraryName, expectedLowestPrecedence = Number.MAX_SAFE_INTEGER): string {
+  // Empty nested call records encode an omitted optional argument.
+  if(call.libraryId===-1 && call.methodId===0 && !call.target && !call.params?.length)
+    return (call as CallText).unexaminedCode ?? ''
   const operatorInfo = call.target == null && call.libraryId === 0 && call.methodId != null ? OPERATOR_MAP.get(call.methodId) : undefined
   if (operatorInfo) {
     const params = call.params || []
@@ -462,7 +465,7 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
       if (!reader.eof) endCall = parseCallWithoutType(reader, resolveName, resolveLibraryName)
       const endName = endCall ? libCommandName(0, endCall.methodId, resolveName, resolveLibraryName) : loopName.replace('首', '尾')
       const endParams = endCall?.params.map(param => expressionToText(param, resolveName, resolveLibraryName)).join(', ') || ''
-      lines.push(indentLine(indent, appendComment(`${endCall?.mask ? "' " : ''}.${endName} (${endParams})`, endCall?.comment)))
+      lines.push(indentLine(indent, appendComment(`${(call.mask || endCall?.mask) ? "' " : ''}.${endName} (${endParams})`, endCall?.comment)))
       continue
     }
 
@@ -470,7 +473,7 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
       lines.push(indentLine(indent, appendComment(`${call.mask ? "' " : ''}.如果真 (${expressionToText(call.params[0], resolveName, resolveLibraryName)})`, call.comment)))
       lines.push(...parseBlock(reader, resolveName, resolveLibraryName, indent + 1, new Set([0x52])))
       if (!reader.eof && reader.readU8() === 0x52 && !reader.eof) reader.readU8()
-      lines.push(indentLine(indent, '.如果真结束'))
+      lines.push(indentLine(indent, call.mask ? "' .如果真结束" : '.如果真结束'))
       continue
     }
 
@@ -478,11 +481,11 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
       lines.push(indentLine(indent, appendComment(`${call.mask ? "' " : ''}.如果 (${expressionToText(call.params[0], resolveName, resolveLibraryName)})`, call.comment)))
       lines.push(...parseBlock(reader, resolveName, resolveLibraryName, indent + 1, new Set([0x50])))
       if (!reader.eof && reader.readU8() === 0x50) {
-        lines.push(indentLine(indent, '.否则'))
+        lines.push(indentLine(indent, call.mask ? "' .否则" : '.否则'))
         lines.push(...parseBlock(reader, resolveName, resolveLibraryName, indent + 1, new Set([0x51])))
         if (!reader.eof && reader.readU8() === 0x51 && !reader.eof) reader.readU8()
       }
-      lines.push(indentLine(indent, '.如果结束'))
+      lines.push(indentLine(indent, call.mask ? "' .如果结束" : '.如果结束'))
       continue
     }
 

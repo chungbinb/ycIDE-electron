@@ -60,6 +60,7 @@ struct Sprite:Props {
 };
 struct Background;
 struct Scene {
+    int brushColor=0xffffff;
     void* window=nullptr;
     std::shared_ptr<Background> bg;
     std::map<int,Sprite> objects;

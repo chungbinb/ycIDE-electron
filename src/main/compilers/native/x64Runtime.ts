@@ -230,6 +230,11 @@ export function createRuntime(asm: RuntimeEmitter) {
       emit(0x48, 0x63, 0xc1)
       boxNumber()
     },
+    realToLong() {
+      numberBits()
+      emit(0x66,0x48,0x0f,0x6e,0xc0,0xf2,0x48,0x0f,0x2c,0xc0)
+      boxNumber()
+    },
     longToReal() {
       numberBits()
       emit(0xf2,0x48,0x0f,0x2a,0xc0,0x66,0x48,0x0f,0x7e,0xc0)
@@ -264,6 +269,20 @@ export function createRuntime(asm: RuntimeEmitter) {
     },
     wideMath() { wideOp(false) },
     wideCompare() { wideOp(true) },
+    matrixSize(end) {
+      const bad=Symbol()
+      emit(0x85,0xc9)
+      branch('lt',bad)
+      emit(0x85,0xd2)
+      branch('le',bad)
+      emit(0x89,0xc8,0x0f,0xaf,0xc2)
+      relative(bad,0x0f,0x80)
+      emit(0x3d); int32(0xfffffff)
+      branch('above',bad)
+      jump(end)
+      mark(bad)
+      error('二维数组维度无效或成员数超出范围')
+    },
     tableIndex(end) {
       const bad = Symbol()
       emit(0x85, 0xc9)
@@ -1110,7 +1129,7 @@ export function createRuntime(asm: RuntimeEmitter) {
         emit(0x66, 0x48, 0x0f, 0x6e, 0xc0, 0x66, 0x48, 0x0f, 0x6e, 0xca)
       }
       const codes = fp ? [0x94, 0x95, 0x92, 0x96, 0x97, 0x93] : [0x94, 0x95, 0x9c, 0x9e, 0x9f, 0x9d]
-      for (let i = 0; i < (compare ? 6 : fp ? 5 : 4); i++) {
+      for (let i = 0; i < (compare ? 6 : 5); i++) {
         const next = Symbol()
         emit(0x41, 0x83, 0xf8, i)
         branch('ne', next)
@@ -1128,7 +1147,22 @@ export function createRuntime(asm: RuntimeEmitter) {
           emit(0x66, 0x48, 0x0f, 0x7e, 0xc0)
         } else if (i === 2) emit(0x48, 0x0f, 0xaf, 0xc2)
         else if (i < 2) emit(0x48, i === 0 ? 0x01 : 0x29, 0xd0)
-        else error('长整数型除法暂未支持')
+        else {
+          const valid=Symbol(), divide=Symbol()
+          emit(0x48,0x85,0xd2)
+          branch('ne',valid)
+          error('长整数型除数不能为 0')
+          mark(valid)
+          // Special-case -1 to avoid IDIV overflow for INT64_MIN.
+          emit(0x48,0x83,0xfa,0xff)
+          branch('ne',divide)
+          if(i===3)emit(0x48,0xf7,0xd8)
+          else emit(0x31,0xc0)
+          jump(done)
+          mark(divide)
+          emit(0x48,0x89,0xd1,0x48,0x99,0x48,0xf7,0xf9)
+          if(i===4)emit(0x48,0x89,0xd0)
+        }
         jump(done)
         mark(next)
       }

@@ -27,6 +27,7 @@ const MASK_TYPE = 0xff000000
 const gbk = new TextDecoder('gbk')
 
 export type NativeVariableInfo = {
+  separator?: boolean
   id: number
   dataType: number
   flags: number
@@ -100,6 +101,7 @@ export type NativeForm = {
 }
 
 export type NativeParsedProject = {
+  referenceNames?: Map<number,string>
   forms?: NativeForm[]
   classes: NativeClassInfo[]
   methods: NativeMethodInfo[]
@@ -479,6 +481,30 @@ function readResourceSection(data: Uint8Array, warnings: string[],forms: NativeF
   }
 }
 
+// 可丢失程序段的名称按字节偏移索引，字符串顺序与旧 ID 的顺序可以不同。
+function readReferenceNames(bytes?:Uint8Array):Map<number,string>{
+  const result=new Map<number,string>()
+  if(!bytes || bytes.length<12)return result
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const word=(offset:number)=>view.getUint32(offset,true)
+  const start=4+word(0)
+  if(start+8>bytes.length)return result
+  const count=word(start), base=start+8, end=base+word(start+4)
+  const strings=base+12*count
+  if(end>bytes.length || strings>end)return result
+  for(let i=0;i<count;i++){
+    const id=word(base+4*i)
+    const pos=strings+word(base+8*count+4*i)
+    if(pos>=end || (pos>strings && bytes[pos-1]!==0))continue
+    const text=bytes.subarray(pos,Math.min(end,pos+1024))
+    const length=text.indexOf(0)
+    if(length<=0)continue
+    const name=decodeText(text.subarray(0,length))
+    if(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name))result.set(id,name)
+  }
+  return result
+}
+
 export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = false): NativeParsedProject {
   const warnings: string[] = []
   const codeSection = snapshot.sections.find(section => section.key === SECTION_CODE)
@@ -498,14 +524,30 @@ export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = fa
     : { classes: [], methods: [], globalVariables: [], structs: [], dllDeclares: [], supportLibraries: [] }
   const forms:NativeForm[] = []
   const constants = resourceSection?.data ? readResourceSection(resourceSection.data, warnings,forms) : []
-  if (!cryptEc) markProjectCalls(code.classes, code.methods)
-  return { ...code, constants, warnings, forms }
+  const referenceNames=readReferenceNames(snapshot.sections.find(s=>s.key===0x05007319)?.data)
+  if (!cryptEc) {
+    markProjectCalls(code.classes, code.methods, referenceNames)
+    // Blank rows in the variable editor can be used as section headings.
+    // Preserve an anonymous slot if its ID still occurs in any expression.
+    const blank=new Map<number,NativeVariableInfo>()
+    for(const owner of [...code.classes,...code.methods])for(const v of owner.variables){
+      if(!v.name && !v.flags && !v.dataType && !v.uBound.length && !referenceNames.has(v.id))blank.set(v.id,v)
+    }
+    for(const method of code.methods){
+      if(!blank.size)break
+      const b=method.codeData.expressionData
+      const data=new DataView(b.buffer,b.byteOffset,b.byteLength)
+      for(let i=3;i<b.length;i++)if(b[i]===0x15 || b[i]===0x25)blank.delete(data.getInt32(i-3,true))
+    }
+    for(const v of blank.values())v.separator=true
+  }
+  return { ...code, constants, warnings, forms, referenceNames }
 }
 
 // 原生引用表保存的是调用在表达式段内的偏移。只恢复确有跨程序集引用的普通子程序，
 // 类方法、DLL 命令及重名目标不能直接提升为全工程名称。
-function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[]): void {
-  const assemblies = new Set(classes.filter(c => !c.baseClass && !c.formId).map(c => c.id))
+function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[], referenceNames:Map<number,string>): void {
+  const assemblies = new Set(classes.filter(c => !c.baseClass || c.formId).map(c => c.id))
   const targets = new Map(methods.map(m => [m.id, m]))
   const seen = new Set<string>()
   const ambiguous = new Set<string>()
@@ -514,6 +556,7 @@ function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[
     if (seen.has(m.name)) ambiguous.add(m.name)
     seen.add(m.name)
   }
+  const named=new Map(methods.filter(m=>assemblies.has(m.classId) && !ambiguous.has(m.name)).map(m=>[m.name,m]))
   for (const caller of methods) {
     const { methodReference, expressionData } = caller.codeData
     const refs = new DataView(methodReference.buffer, methodReference.byteOffset, methodReference.byteLength)
@@ -524,7 +567,8 @@ function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[
       const tag = data.getUint8(pos)
       const isCall = (tag === 0x21 || tag === 0x6a) && pos + 7 <= data.byteLength && data.getInt16(pos + 5, true) === -2
       if (tag !== 0x1e && !isCall) continue
-      const target = targets.get(data.getInt32(pos + 1, true))
+      const id=data.getInt32(pos+1,true)
+      const target = targets.get(id) ?? (idType(id)===TYPE_METHOD ? named.get(referenceNames.get(id)??'') : undefined)
       if (!target || target.classId === caller.classId || (target.flags & 8)) continue
       if (assemblies.has(target.classId) && !ambiguous.has(target.name)) target.projectInternal = true
     }
@@ -563,6 +607,14 @@ export function createNameResolver(model: NativeParsedProject): (id: number) => 
   for (const item of model.structs) for (const member of item.members) names.set(member.id, member.name)
   for (const item of model.dllDeclares) for (const parameter of item.parameters) names.set(parameter.id, parameter.name)
 
+  if(model.referenceNames?.size){
+    const canonical=new Map<string,string>()
+    const key=(id:number,name:string)=>idType(id)+'/'+name.toLowerCase()
+    for(const [id,name] of names)if(name)canonical.set(key(id,name),name)
+    for(const [id,name] of model.referenceNames){
+      if(!names.has(id) && TYPE_FALLBACK_NAMES.has(idType(id)))names.set(id,canonical.get(key(id,name))??name)
+    }
+  }
   return (id: number) => {
     if((id & MASK_TYPE)===0 && id>65535){
       const name=importedLibrary(libraryName((id>>>16)-1))?.types[(id&65535)-1]?.name
@@ -627,6 +679,7 @@ export function dataTypeName(id: number, resolveName: (id: number) => string): s
 }
 
 export function variableToLine(variable: NativeVariableInfo, kind: '全局变量' | '程序集变量' | '局部变量' | '参数' | '成员', resolveName: (id: number) => string): string {
+  if(variable.separator)return variable.comment?"' "+variable.comment.replace(/[\r\n]+/g,' '):''
   const publicFlag = kind === '全局变量' && (variable.flags & 0x100) !== 0 ? '公开' : ''
   const staticFlag = kind === '局部变量' && (variable.flags & 0x1) !== 0 ? '静态' : ''
   const byRefFlag = kind === '参数' && (variable.flags & 0x2) !== 0 ? '参考' : kind === '成员' && (variable.flags & 0x2) !== 0 ? '传址' : ''
@@ -649,7 +702,8 @@ export function classToText(klass: NativeClassInfo, methods: NativeMethodInfo[],
   for (const methodId of klass.methods) {
     const method = methodMap.get(methodId)
     if (!method) continue
-    lines.push('', methodToText(method, resolveName, supportLibraries))
+    const resolveMember=(id:number)=>resolveName(id) || (klass.formId && idType(id)===TYPE_FORM_SELF ? resolveName(klass.formId) : '')
+    lines.push('', methodToText(method, resolveMember, supportLibraries))
   }
   return `${lines.join('\n')}\n`
 }

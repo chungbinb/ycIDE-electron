@@ -1,4 +1,4 @@
-import { findOwner } from './bridge'
+import { adapters, findOwner } from './bridge'
 import { parseParamDecl } from '../../transpiler/varDeclAst'
 import { parseSourceVersion, type LanguageVersion } from '../../../shared/languageVersion'
 import { fail, NativeDiagnosticError } from './diagnostic'
@@ -49,8 +49,8 @@ export class VariableMap extends Map<string, NativeSlot & { type: NativeType; lo
 }
 
 export function nativeType(name: string): NativeType | undefined {
-  if (name === '整数型' || name === '字节型' || name === '短整数型') return 'int'
-  if (name === '长整数型') return 'long'
+  if (name === '菜单' || name === '整数型' || name === '字节型' || name === '短整数型') return 'int'
+  if (name === '长整数型' || name === '子程序指针') return 'long'
   if (name === '小数型' || name === '双精度小数型' || name === '日期时间型') return 'real'
   if (name === '逻辑型') return 'bool'
   if (name === '文本型') return 'text'
@@ -79,7 +79,8 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
   const record = records.get(param.type)
   const procedure = param.type === '子程序指针'
   const generic = param.type === '通用型'
-  const scalar = procedure || generic ? 'int' : nativeType(param.type)
+  const isEnum=[...libraries].some(id=>adapters[id]?.enums?.includes(param.type))
+  const scalar = procedure || generic || isEnum ? 'int' : nativeType(param.type)
   const objectName = !record && !scalar && findOwner(param.type,libraries,location) ? param.type : undefined
   const type = scalar ?? (record || objectName ? 'object' : undefined)
   if (!type) fail(location, label + '暂不支持「' + param.type + '」')
@@ -210,6 +211,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
     for (const control of form.controls) {
     if (!control.adapter || (control.className && control.adapter.id !== 'krnln')) continue
     const slot = { storage: 'static' as const, slot: staticCount, type: 'object' as const, location: control.name, objectName: control.adapter.type, objectDll: control.adapter.dll }
+    control.nativeSlot=slot
     scope.set(control.name, slot)
     managedStatics.push(slot)
     staticCount += 2
@@ -247,7 +249,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const [, kind, fields] = variable
         if (current) fail(location, kind + '必须声明在子程序之前')
         const [name, declared, flag, dimensions] = fields.split(',').map(part => part.trim())
-        const type = nativeType(declared || '整数型') ?? (findOwner(declared, libraries, location) ? 'object' : undefined)
+        const type = nativeType(declared || '整数型') ?? (!records.has(declared) && findOwner(declared, libraries, location) ? 'object' : undefined)
         const record = records.get(declared)
         if (!identifier.test(name)) fail(location, kind + '名称无效')
         if ((!type && !record) || (flag && !(kind === '全局变量' && flag === '公开'))) {
@@ -256,16 +258,19 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const scope = kind === '全局变量' ? globals : assemblyVars
         const previous = scope.declaration(name)
         if (previous) fail(location, '重复声明' + kind + '「' + name + '」，首次声明在 ' + previous)
-        const length = arrayLength(dimensions, location)
+        const matrix = type && type!=='object' && /^["“]([1-9]\d*),\s*([1-9]\d*)["”](?:,|$)/.exec(fields.split(',').slice(3).join(',').trim())
+        const length = arrayLength(matrix ? String(Number(matrix[1])*Number(matrix[2])) : dimensions, location)
+        // An assembly array can have both an initial size and later resize calls.
+        const resizable=!!length && !record && type!=='object' && content.split(/\r?\n/).some(line=>
+          /^\s*(?:加入成员|删除成员|插入成员|重定义数组|清除数组|复制数组)\s*[(（]\s*([^,，)）\s]+)/.exec(line)?.[1]===name)
         function addStorage(key: string, type: NativeType, count = length): void {
-          const length = count
-          const target = { storage: 'static' as const, slot: staticCount, type, length, location, objectName: type === 'object' ? declared : undefined,
+          const length = resizable ? 0 : count
+          const target = { storage: 'static' as const, slot: staticCount, type, length, menu:declared==='菜单',integerBytes:declared==='字节型'?1:declared==='短整数型'?2:4, initialLength:resizable?count:undefined,initialWidth:resizable&&matrix?Number(matrix[2]):undefined,columns:!resizable&&matrix?Number(matrix[2]):undefined, location, objectName: type === 'object' ? declared : undefined,
             objectDll: type === 'object' ? findOwner(declared, libraries, location)?.dll : undefined }
           if (isManaged(type) || length === 0) managedStatics.push(target)
           scope.set(key, target)
           staticCount += storageSlots(type, length)
         }
-        if (type === 'object' && length !== undefined) fail(location, '暂不支持静态对象数组')
         if (record) {
           if (length !== undefined && (record.lengths.size || record.refs.size)) fail(location, '暂不支持含数组或指针的结构数组', 'record.array')
           scope.records.set(name, { ...record, location, arrayLength:length })
@@ -297,7 +302,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const previous = group.find(fn => fn.module === module || ((fn.exported || fn.projectInternal) && (exported || projectInternal)) || name === ENTRY_NAME || (events.has(name) && fn.form === form))
         if (previous) fail(location, '重复定义子程序「' + name + '」，首次声明在 ' + previous.location)
         if (name === ENTRY_NAME && resultType && resultType !== 'int') fail(location, '启动子程序仅支持整数型或无返回值')
-        if (events.has(name) && resultType) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
+        if (events.has(name) && resultType && !(name.endsWith('_被选择') && resultType==='bool' && version===2)) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
         // 同名私有子程序只在各自程序集内绑定。公开名称和唯一名称沿用原符号。
         current = { form, name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
         group.push(current)
@@ -308,7 +313,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const line = { text, location, lineNo: index + 1 }
         if (/^\.参数(?:\s|$)/.test(text)) {
           if (current.name === ENTRY_NAME) fail(location, '启动子程序不接受参数')
-          if (events.has(current.name) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
+          if (events.has(current.name) && !(current.version===2 && current.name.endsWith('_被选择')) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
           current.parameters.push(readParameter(current, line, records, libraries))
         } else current.lines.push(line)
       }
@@ -316,6 +321,9 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   }
   for (const group of functions.values()) {
     for (const fn of group) {
+      if (forms.some(form=>['鼠标位置被移动','鼠标左键被按下','鼠标左键被放开','鼠标右键被按下','鼠标右键被放开'].some(event=>fn.name==='_'+form.name+'_'+event)) && (fn.parameters.length!==3||fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional)||(fn.resultType&&fn.resultType!=='bool')))fail(fn.location,'窗口鼠标位置事件需要三个整数型值参数')
+      if(events.has(fn.name) && fn.name.endsWith('_被选择') && (fn.parameters.length>1 || fn.parameters.some(p=>!p.optional||p.byRef||p.array||p.type!=='text')))
+        fail(fn.location,'菜单事件只接受一个可空文本参数')
       if (keyEvents.has(fn.name) && (fn.parameters.length!==2 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional) || (fn.resultType && fn.resultType!=='bool'))) fail(fn.location,'键盘事件需要两个整数型值参数和逻辑型或空返回值')
       if (paintEvents.has(fn.name) && (fn.resultType || fn.parameters.length!==4 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional))) fail(fn.location,'画板绘画事件需要四个整数型值参数和空返回值')
       if (mouseEvents.has(fn.name) && (fn.parameters.length!==3 || fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional) || (fn.resultType && fn.resultType!=='bool'))) fail(fn.location,'鼠标事件需要三个整数型值参数和逻辑型或空返回值')

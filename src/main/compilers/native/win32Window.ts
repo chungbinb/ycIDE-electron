@@ -156,7 +156,13 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'GetModuleHandleW')
   stackAt(INSTANCE, 0x48, 0x89)
-  if (window.controls.some(c => ['msctls_progress32','msctls_trackbar32'].includes(c.className))) callImport('COMCTL32.dll', 'InitCommonControls')
+  if (window.controls.some(c => ['msctls_progress32','msctls_trackbar32','SysTabControl32','SysDateTimePick32'].includes(c.className))) callImport('COMCTL32.dll', 'InitCommonControls')
+  if (window.controls.some(c=>['SysMonthCal32','SysDateTimePick32'].includes(c.className))) {
+    setStack(40,8,false)
+    setStack(44,0x100,false) // ICC_DATE_CLASSES
+    leaRcx(40)
+    callImport('COMCTL32.dll','InitCommonControlsEx')
+  }
   const registered = new Set<string>()
   for (const { adapter, className } of window.controls) {
     if (!adapter || adapter.id === 'krnln' || !className || registered.has(adapter.dll)) continue
@@ -416,6 +422,33 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     relative(leave,0xe9)
     mark(skip)
   }
+  for(const [message,suffix] of [[0x200,'鼠标位置被移动'],[0x201,'鼠标左键被按下'],[0x202,'鼠标左键被放开'],[0x204,'鼠标右键被按下'],[0x205,'鼠标右键被放开']] as const){
+    if(!handles(eventPrefix+suffix))continue
+    const skip=Symbol()
+    emit(0x81,0xfa);int32(message)
+    relative(skip,0x0f,0x85)
+    // WM_MOUSEMOVE carries signed x and y in the two halves of LPARAM.
+    emit(0x41,0x0f,0xbf,0xd1,0x44,0x89,0xc0,0xc1,0xe8,2,0x83,0xe0,3)
+    emit(0x45,0x89,0xc8,0x41,0xc1,0xf8,16,0x41,0x89,0xc1)
+    relative(handler(eventPrefix+suffix),0xe8)
+    emit(0x31,0xc0)
+    relative(leave,0xe9)
+    mark(skip)
+  }
+  if(handles(eventPrefix+'可否被关闭')){
+    const skip=Symbol(),allow=Symbol()
+    emit(0x83,0xfa,16)
+    relative(skip,0x0f,0x85)
+    emit(0x48,0x89,0x4c,0x24,32)
+    relative(handler(eventPrefix+'可否被关闭'),0xe8)
+    emit(0x85,0xc0)
+    relative(allow,0x0f,0x85)
+    relative(leave,0xe9)
+    mark(allow)
+    emit(0x48,0x8b,0x4c,0x24,32,0x45,0x31,0xc0,0x45,0x31,0xc9)
+    movEdx(16)
+    mark(skip)
+  }
   for (const [message,suffix] of [[5,'尺寸被改变'],[16,'将被销毁']] as const) {
     const event=eventPrefix+suffix
     if (!handles(event)) continue
@@ -534,6 +567,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     const next=Symbol()
     emit(0x41,0x81,0xf8); int32(id)
     relative(next,0x0f,0x85)
+    emit(0x31,0xd2,0x41,0xb8);int32(1) // omitted optional text and its absence flag
     relative(handler(event),0xe8)
     emit(0x31,0xc0)
     relative(leave,0xe9)
@@ -558,7 +592,8 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     }
     const color=control.standard?.type==='颜色选择器'
     const list = color || ['COMBOBOX','LISTBOX'].includes(control.className)
-    const event = '_' + control.name + (color ? '_颜色被改变' : list ? '_列表项被选择' : '_被单击')
+    const selection = control.adapter?.type==='驱动器框' ? '_驱动器被改变' : control.adapter?.type==='目录框' ? '_目录被改变' : control.adapter?.type==='文件框' ? '_选择文件被改变' : '_列表项被选择'
+    const event = '_' + control.name + (color ? '_颜色被改变' : list ? selection : '_被单击')
     if ((!list && !control.adapter?.click && !['BUTTON', 'ycButton'].includes(control.className)) || !handles(event)) continue
     const next = Symbol()
     emit(0x41, 0x81, 0xf8) // BN_CLICKED=0, CBN_SELCHANGE and LBN_SELCHANGE=1.

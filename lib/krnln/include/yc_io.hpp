@@ -181,6 +181,7 @@ struct Serial {
     ~Handle(){close();}
   };
   std::shared_ptr<Handle> device=std::make_shared<Handle>();
+  std::wstring eventChar;
   int 端口号=1,波特率=9600,数据位数=8,停止位数=1,奇偶校验=0,等待时间=1000;
   Value call(int op,const std::vector<Value>& args){
     auto& handle=device->file;
@@ -193,6 +194,7 @@ struct Serial {
       if(handle==INVALID_HANDLE_VALUE)return false;
       DCB d{};d.DCBlength=sizeof(d);
       if(!GetCommState(handle,&d)){device->close();return false;}
+      if(!eventChar.empty())d.EvtChar=char(eventChar.front());
       d.BaudRate=波特率;d.ByteSize=BYTE(数据位数);d.StopBits=BYTE(停止位数-1);d.Parity=BYTE(奇偶校验);d.fParity=奇偶校验!=0;
       COMMTIMEOUTS timeouts{MAXDWORD,0,0,0,DWORD((std::max)(0,等待时间))};
       if(!SetCommState(handle,&d)||!SetCommTimeouts(handle,&timeouts)){device->close();return false;}

@@ -12,6 +12,7 @@ struct Ole {
 static bool ole(){static thread_local Ole apartment;return SUCCEEDED(apartment.hr);}
 struct Host:IOleClientSite,IOleInPlaceSite,IOleInPlaceFrame {
     HWND window=nullptr;
+    Text status;
     ULONG refs=1;
     IOleObject* obj=nullptr;
     IWebBrowser2* web=nullptr;
@@ -58,7 +59,7 @@ struct Host:IOleClientSite,IOleInPlaceSite,IOleInPlaceFrame {
     HRESULT STDMETHODCALLTYPE InsertMenus(HMENU,OLEMENUGROUPWIDTHS*) override{return E_NOTIMPL;}
     HRESULT STDMETHODCALLTYPE SetMenu(HMENU,HOLEMENU,HWND) override{return S_OK;}
     HRESULT STDMETHODCALLTYPE RemoveMenus(HMENU) override{return S_OK;}
-    HRESULT STDMETHODCALLTYPE SetStatusText(LPCOLESTR) override{return S_OK;}
+    HRESULT STDMETHODCALLTYPE SetStatusText(LPCOLESTR s) override{status=s?s:L"";return S_OK;}
     HRESULT STDMETHODCALLTYPE EnableModeless(BOOL) override{return S_OK;}
     HRESULT STDMETHODCALLTYPE TranslateAccelerator(MSG*,WORD) override{return S_FALSE;}
     void close(){
@@ -116,6 +117,14 @@ Text Browser::type(){
     auto doc=(IDispatch*)object(true);IHTMLDocument2* html=nullptr;BSTR t=nullptr;
     if(doc&&SUCCEEDED(doc->QueryInterface(IID_IHTMLDocument2,(void**)&html))){html->get_mimeType(&t);html->Release();}
     return take(t);
+}
+Text Browser::status()const{return p?p->status:Text();}
+int Browser::zoom(int value){
+    if(!p||!p->web)return 0;
+    VARIANT v{};v.vt=VT_I4;v.lVal=value;
+    if(value>=0)p->web->ExecWB(OLECMDID_ZOOM,OLECMDEXECOPT_DONTPROMPTUSER,&v,nullptr);
+    else p->web->ExecWB(OLECMDID_ZOOM,OLECMDEXECOPT_DONTPROMPTUSER,nullptr,&v);
+    int result=v.vt==VT_I4?v.lVal:0;VariantClear(&v);return result;
 }
 Text Browser::location(bool title){
     if(!p||!p->web)return {};BSTR s=nullptr;

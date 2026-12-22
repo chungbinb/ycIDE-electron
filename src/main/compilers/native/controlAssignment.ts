@@ -11,7 +11,7 @@ const commands = new Set([...unary.keys(), '求次方', '到数值'])
 export function controlIndex(form: NativeWindow, location: string, name: string, property: string): number {
   const index = form.controls.findIndex(control => control.name === name)
   if (index < 0) failSource(location, '未知控件「' + name + '」', 'control.unknown')
-  const expected = ['EDIT','YcJediDir','YcJediFile','YcJediEdit'].includes(form.controls[index].className) ? '内容' : '标题'
+  const expected = ['EDIT','RICHEDIT50W','YcJediDir','YcJediFile','YcJediEdit'].includes(form.controls[index].className) ? '内容' : '标题'
   if (property !== expected) failSource(location, '控件「' + name + '」当前仅支持「' + expected + '」', 'control.property')
   return index + 1
 }
@@ -78,13 +78,17 @@ export function lowerControlAssignment(
     return expr.kind === 'call' && !userFunctions.has(expr.name) && commands.has(expr.name)
   }
 
+  function hasProperty(expr:Expr):boolean {
+    if(expr.kind==='var')return lowerValue(expr).type!=='int'
+    if(expr.kind==='ctrlProp')return !['内容','标题'].includes(expr.propertyName)
+    if(expr.kind==='binop')return hasProperty(expr.left)||hasProperty(expr.right)
+    if(expr.kind==='unop')return hasProperty(expr.operand)
+    return expr.kind==='call' && expr.args.some(hasProperty)
+  }
   const control = controlId(match[1], match[2])
   const expr = parseExpr(match[3], { strictScalarExpressions: true, keepOmittedArguments: true })
   if (typeof expr === 'string') return fail('无法解析控件赋值「' + match[3] + '」')
-  if (expr.kind === 'call' && expr.args.some(arg => arg.kind === 'omitted') && !userFunctions.has(expr.name)) {
-    fail('无法解析控件赋值中缺少的实参')
-  }
-  if (expr.kind === 'call' && expr.name === '到文本' && !userFunctions.has(expr.name) && expr.args.length === 1 && needsReal(expr.args[0])) {
+  if (expr.kind === 'call' && expr.name === '到文本' && !userFunctions.has(expr.name) && expr.args.length === 1 && needsReal(expr.args[0]) && !hasProperty(expr.args[0])) {
     return { kind: 'setText', control, text: { kind: 'format', expression: real(expr.args[0]) } }
   }
   const result = lowerValue(expr)
