@@ -5,5 +5,351 @@
   "qq": "641548913",
   "email": "support@ycide.dev",
   "homePage": "https://ycide.dev",
-  "otherInfo": "第三方支持库可在 lib/<id>/<id>.library.json 中提供 guid、description、author、qq、email、homePage、otherInfo 等标识信息。"
+  "otherInfo": "第三方支持库可在 lib/<id>/<id>.library.json 中提供 guid、description、author、qq、email、homePage、otherInfo 等标识信息。",
+  "dataTypes": [
+    {
+      "name": "字体",
+      "nativeType": "yc_automation::Font",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "角度",
+          "type": "整数型"
+        },
+        {
+          "name": "加粗",
+          "type": "逻辑型"
+        },
+        {
+          "name": "倾斜",
+          "type": "逻辑型"
+        },
+        {
+          "name": "删除线",
+          "type": "逻辑型"
+        },
+        {
+          "name": "下划线",
+          "type": "逻辑型"
+        },
+        {
+          "name": "字体大小",
+          "type": "整数型"
+        },
+        {
+          "name": "字体名称",
+          "type": "文本型"
+        }
+      ]
+    },
+    {
+      "name": "字段信息",
+      "nativeType": "yc_automation::Field",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "名称",
+          "type": "文本型"
+        },
+        {
+          "name": "类型",
+          "type": "整数型"
+        },
+        {
+          "name": "最大文本长度",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "打印设置信息",
+      "nativeType": "yc_automation::PrintSettings",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "纸张类型",
+          "type": "整数型"
+        },
+        {
+          "name": "纸张方向",
+          "type": "整数型"
+        },
+        {
+          "name": "左边距",
+          "type": "整数型"
+        },
+        {
+          "name": "上边距",
+          "type": "整数型"
+        },
+        {
+          "name": "右边距",
+          "type": "整数型"
+        },
+        {
+          "name": "下边距",
+          "type": "整数型"
+        },
+        {
+          "name": "页号位置",
+          "type": "整数型"
+        },
+        {
+          "name": "打印份数",
+          "type": "整数型"
+        },
+        {
+          "name": "首页打印页号",
+          "type": "整数型"
+        },
+        {
+          "name": "是否打印到文件",
+          "type": "逻辑型"
+        },
+        {
+          "name": "打印文件名",
+          "type": "文本型"
+        },
+        {
+          "name": "自动填充",
+          "type": "逻辑型"
+        },
+        {
+          "name": "自动添加表格线",
+          "type": "逻辑型"
+        },
+        {
+          "name": "奇偶页方式",
+          "type": "整数型"
+        },
+        {
+          "name": "打印范围方式",
+          "type": "整数型"
+        },
+        {
+          "name": "起始打印位置",
+          "type": "整数型"
+        },
+        {
+          "name": "结束打印位置",
+          "type": "整数型"
+        },
+        {
+          "name": "每页打印行数",
+          "type": "整数型"
+        },
+        {
+          "name": "打印缩放比",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "打印机",
+      "isEnum": false,
+      "members": [],
+      "nativeType": "yc_automation::Printer"
+    },
+    {
+      "name": "表格",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "数据源",
+          "type": "数据源"
+        }
+      ],
+      "nativeType": "yc_automation::Table"
+    },
+    {
+      "name": "数据源",
+      "isEnum": false,
+      "members": [],
+      "nativeType": "yc_automation::Grid"
+    },
+    {
+      "name": "外部数据库",
+      "isEnum": false,
+      "members": [],
+      "nativeType": "yc_automation::Database"
+    },
+    {
+      "name": "对象",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "指针",
+          "type": "整数型"
+        },
+        {
+          "name": "辅助数据",
+          "type": "整数型"
+        }
+      ],
+      "nativeType": "yc_automation::Value"
+    },
+    {
+      "name": "变体型",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "数据1",
+          "type": "整数型"
+        },
+        {
+          "name": "数据2",
+          "type": "整数型"
+        },
+        {
+          "name": "数据3",
+          "type": "整数型"
+        },
+        {
+          "name": "数据4",
+          "type": "整数型"
+        }
+      ],
+      "nativeType": "yc_automation::Value"
+    },
+    {
+      "name": "变体类型",
+      "isEnum": true,
+      "members": [
+        {
+          "name": "未知",
+          "type": "整数型",
+          "value": -1
+        },
+        {
+          "name": "空",
+          "type": "整数型",
+          "value": 0
+        },
+        {
+          "name": "数值型",
+          "type": "整数型",
+          "value": 1
+        },
+        {
+          "name": "文本型",
+          "type": "整数型",
+          "value": 2
+        },
+        {
+          "name": "逻辑型",
+          "type": "整数型",
+          "value": 3
+        },
+        {
+          "name": "日期型",
+          "type": "整数型",
+          "value": 4
+        },
+        {
+          "name": "对象型",
+          "type": "整数型",
+          "value": 5
+        },
+        {
+          "name": "错误值型",
+          "type": "整数型",
+          "value": 6
+        },
+        {
+          "name": "数值型数组",
+          "type": "整数型",
+          "value": 7
+        },
+        {
+          "name": "文本型数组",
+          "type": "整数型",
+          "value": 8
+        },
+        {
+          "name": "逻辑型数组",
+          "type": "整数型",
+          "value": 9
+        },
+        {
+          "name": "日期型数组",
+          "type": "整数型",
+          "value": 10
+        },
+        {
+          "name": "对象型数组",
+          "type": "整数型",
+          "value": 11
+        },
+        {
+          "name": "错误值型数组",
+          "type": "整数型",
+          "value": 12
+        },
+        {
+          "name": "变体型数组",
+          "type": "整数型",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "name": "客户",
+      "nativeType": "yc_automation::Channel",
+      "isEnum": false,
+      "members": []
+    },
+    {
+      "name": "服务器",
+      "nativeType": "yc_automation::Channel",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "端口",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "数据报",
+      "nativeType": "yc_automation::Channel",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "端口",
+          "type": "整数型"
+        }
+      ]
+    },
+    {
+      "name": "端口",
+      "nativeType": "yc_automation::Serial",
+      "isEnum": false,
+      "members": [
+        {
+          "name": "端口号",
+          "type": "整数型"
+        },
+        {
+          "name": "波特率",
+          "type": "整数型"
+        },
+        {
+          "name": "数据位数",
+          "type": "整数型"
+        },
+        {
+          "name": "停止位数",
+          "type": "整数型"
+        },
+        {
+          "name": "奇偶校验",
+          "type": "整数型"
+        },
+        {
+          "name": "等待时间",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
 }

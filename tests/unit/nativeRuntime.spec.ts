@@ -61,7 +61,7 @@ describe('P2 文本、字节集和文件', () => {
     ['.数据类型 点\n.成员 值, 点', '', 'record.type'],
     ['.数据类型 点\n.成员 值', '.局部变量 甲, 点\n甲.错误 ＝ 1', 'record.member'],
     ['.数据类型 点\n.成员 值\n.数据类型 乙\n.成员 值', '.局部变量 甲, 点\n.局部变量 丙, 乙\n甲 ＝ 丙', 'record.assignment'],
-    ['.数据类型 点\n.成员 值', '.局部变量 甲, 点, , "3"', 'record.array'],
+    ['.数据类型 点\n.成员 值, 整数型, , "2"', '.局部变量 甲, 点, , "3"', 'record.array'],
   ])('拒绝类型表和成员使用错误 %s', (types, main, code) => {
     writeFileSync(join(projectDir, '运行时.epp'), 'OutputType=Console\nPlatform=x64\nFile=EYC|程序.eyc|1\nFile=EDT|类型.edt|0')
     const result = buildNativeProject({ projectDir }, new Map([['类型.edt', types], ['程序.eyc', entry + main]]))

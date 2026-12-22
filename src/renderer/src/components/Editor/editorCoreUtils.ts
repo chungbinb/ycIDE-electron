@@ -392,7 +392,8 @@ export function colorize(raw: string): Span[] {
         const nextText = exprSpans[nextIdx]?.text || ''
         const isAssignTargetByRest = /^\s*[=＝]/.test(rest)
         const isAssignTargetByNext = /^\s*$/.test(rest) && /^\s*[=＝]/.test(nextText)
-        if (isAssignTargetByRest || isAssignTargetByNext) {
+        const isIndexed = /^\s*[\[［]/.test(rest || nextText)
+        if (isAssignTargetByRest || isAssignTargetByNext || isIndexed) {
           exprSpans.splice(0, 1, { text: ident, cls: 'assignTarget' }, ...(rest ? colorExpr(rest) : []))
         } else {
           exprSpans.splice(0, 1, { text: ident, cls: ident.includes('.') ? 'cometwolr' : 'funccolor' }, ...(rest ? colorExpr(rest) : []))

@@ -245,7 +245,7 @@ export function buildBlocks(text: string, isClassModule = false, isResourceTable
         tbl.rows.push({ lineIndex: i, cells: [
           { text: f[0] || '', cls: 'eProcolor', fieldIdx: 0 },
           { text: f[1] || '\u00A0', cls: 'eTypecolor', fieldIdx: 1 },
-          { text: f[2] === '公开' ? '√' : '\u00A0', cls: 'eTickcolor', align: 'center' },
+          { text: f[2] === '公开' ? '√' : f[2] === '工程内' ? '内' : '\u00A0', cls: 'eTickcolor', align: 'center' },
           { text: f.length > 3 ? f.slice(3).join(', ') : '', cls: 'Remarkscolor', colSpan: 3, fieldIdx: 3, sliceField: true },
         ] })
       }

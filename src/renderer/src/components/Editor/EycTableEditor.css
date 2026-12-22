@@ -46,23 +46,10 @@
   min-height: 0;
 }
 
-.eyc-scrollbar-mask {
-  position: absolute;
-  bottom: 0;
-  height: var(--eyc-scrollbar-height, 0px);
-  background: var(--table-bg, var(--bg-primary, #1e1e1e));
-  z-index: 5;
-  pointer-events: auto;
-}
-
-.eyc-scrollbar-mask-left {
-  left: 0;
-  width: var(--eyc-gutter-width);
-}
-
-.eyc-scrollbar-mask-right {
-  right: 0;
-  width: calc(var(--eyc-minimap-width) + var(--eyc-scrollbar-width, 0px) + 2px);
+/* 超长行的滑块可能比行号栏还短。直接缩进轨道，避免遮罩挡住两端的滑块。 */
+.eyc-table-wrapper::-webkit-scrollbar-track:horizontal {
+  margin-left: var(--eyc-gutter-width);
+  margin-right: var(--eyc-minimap-width);
 }
 
 .eyc-scrollbar-status-lane {
@@ -392,7 +379,7 @@
 }
 
 /* 大文档滚动性能：离屏行使用浏览器原生可视区裁剪，减少布局/绘制开销 */
-.eyc-table-wrapper > .eyc-block-row {
+.eyc-table-wrapper > .eyc-block-row:not(.eyc-long-line) {
   content-visibility: auto;
   contain-intrinsic-size: 24px;
 }

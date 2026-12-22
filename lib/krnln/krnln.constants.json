@@ -160,8 +160,8 @@
       "name": "#发送或置位",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "2"
     },
     {
       "name": "#法律用纸",
@@ -237,15 +237,15 @@
       "name": "#横向绘画单位",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "1"
     },
     {
       "name": "#横向像素单位",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "3"
     },
     {
       "name": "#忽略钮",
@@ -370,8 +370,8 @@
       "name": "#默认色",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "-16777216"
     },
     {
       "name": "#默认纸",
@@ -412,8 +412,8 @@
       "name": "#清除信号",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "1"
     },
     {
       "name": "#取消钮",
@@ -664,8 +664,8 @@
       "name": "#缩放到纸宽",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "-1"
     },
     {
       "name": "#缩放居中图片",
@@ -706,8 +706,8 @@
       "name": "#透明",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "-16777216"
     },
     {
       "name": "#图片数据",
@@ -895,8 +895,8 @@
       "name": "#限定到纸宽",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "-2"
     },
     {
       "name": "#小报",
@@ -1161,15 +1161,15 @@
       "name": "#纵向绘画单位",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "2"
     },
     {
       "name": "#纵向像素单位",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "4"
     },
     {
       "name": "#最大化激活",
@@ -1252,15 +1252,15 @@
       "name": "#Break信号",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "3"
     },
     {
       "name": "#DTR信号",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "1"
     },
     {
       "name": "#e",
@@ -1280,8 +1280,8 @@
       "name": "#RTS信号",
       "englishName": "",
       "description": "系统核心常量",
-      "type": "null",
-      "value": ""
+      "type": "number",
+      "value": "2"
     },
     {
       "name": "#换行符",

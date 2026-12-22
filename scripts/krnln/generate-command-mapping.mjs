@@ -110,6 +110,9 @@ function groupCount(items, field) {
 
 const commandJson = JSON.parse(readFileSync(cmdPath, 'utf-8'))
 const commands = commandJson.commands || []
+const pending = JSON.parse(readFileSync(resolve(root, 'lib/krnln/generated/pending-windows.json'), 'utf8')).commands
+const known = new Set(commands.map(cmd => cmd.commandId))
+if (pending.some(cmd => !cmd.interfaceOnly || known.has(cmd.commandId))) throw new Error('待实现命令与已启用命令冲突')
 const source = readFileSync(winImplPath, 'utf-8')
 const symbols = parseSymbols(source)
 
@@ -125,7 +128,13 @@ const mapping = []
 for (const cmd of commands) {
   if (!cmd.commandId) continue
   const nativeSymbol = idToNativeSymbol(cmd.commandId)
+  const route = cmd.commandId === 'krnln.DestroyWin' ? 'window-codegen'
+    : !cmd.commandId.startsWith('krnln.Core') ? 'symbol'
+    : [569,662].includes(cmd.commandIndex) ? 'compiler' : !cmd.ownerTypeName ? 'core-host'
+    : ['画板', '窗口', '标签'].includes(cmd.ownerTypeName) ? 'window-codegen'
+    : ['对象', '变体型', '外部数据库', '数据源', '打印机', '表格', '客户', '服务器', '数据报', '端口'].includes(cmd.ownerTypeName) ? 'automation' : 'symbol'
   const item = {
+    route,
     commandId: cmd.commandId,
     displayName: cmd.displayName || '',
     nativeSymbol,
@@ -151,6 +160,8 @@ for (const item of mapping) {
 
 const summary = {
   totalCommands: mapping.length,
+  pending: pending.length,
+  routes: groupCount(mapping, 'route'),
   declared: mapping.filter((x) => x.declared).length,
   implemented: mapping.filter((x) => x.implemented).length,
   stubbed: mapping.filter((x) => x.stubbed).length,
@@ -197,9 +208,14 @@ lines.push(`- ABI 契约版本: ${abiSpecVersion}`)
 lines.push(`- ABI 契约文档: ${abiContractRef}`)
 lines.push(`- 总命令数: ${summary.totalCommands}`)
 lines.push(`- 已声明: ${summary.declared}`)
-lines.push(`- 已实现（非自动桩区）: ${summary.implemented}`)
+lines.push(`- windows.cpp 非自动桩区符号数为 ${summary.implemented}，不代表运行验证通过数`)
+lines.push(`- 兼容进程、窗口代码生成、自动化接口分别路由 ${summary.routes['core-host']}、${summary.routes['window-codegen']}、${summary.routes.automation} 条，另有 ${summary.routes.compiler} 条由编译器处理`)
+lines.push(`- 另有 ${pending.length} 条待接入签名，详见 [清单](../lib/krnln/generated/pending-windows.json)`)
+lines.push('- 兼容进程依赖本机 krnln.fne 5.7#64，使用 YCIDE_KRNLN_FNE 可指定完整文件路径。原库文件不随应用分发。')
+lines.push('- 求和、平均值、极值、查找与计算排序在调用端逐条计算表达式。建库和取索引字段使用专用数组格式。其他跨进程条件表达式和任意指针不支持，读命令的通用型结果按文本传回。')
+lines.push('- 外部数据库使用 Windows ADO，实际连接需要相应的 ODBC 驱动和数据源。')
 lines.push(`- 自动桩覆盖: ${summary.stubbed}`)
-lines.push(`- 未声明: ${summary.undeclared}`)
+lines.push(`- windows.cpp 中未直接声明的符号数为 ${summary.undeclared}`)
 lines.push('')
 lines.push('## ABI 风险分布')
 lines.push('')

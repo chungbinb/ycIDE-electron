@@ -135,7 +135,7 @@ function maskQuotedText(line: string): string {
 }
 
 function findOutOfRangeInt64Literals(line: string): Array<{ literal: string; column: number }> {
-  const masked = maskQuotedText(line)
+  const masked = maskQuotedText(line).split("'", 1)[0]
   const hits: Array<{ literal: string; column: number }> = []
   const isDigit = (ch: string): boolean => ch >= '0' && ch <= '9'
 
@@ -440,6 +440,16 @@ function isInvalidDigitStartToken(arg: string): boolean {
 }
 
 /** 推断实参类型族；'' = 无法可靠推断（跳过检查） */
+function isWholeCall(text: string, head: RegExpMatchArray): boolean {
+  const masked = maskQuotedText(text)
+  let depth = 1
+  for (let i = head[0].length; i < masked.length; i++) {
+    if (masked[i] === '(' || masked[i] === '（') depth++
+    if ((masked[i] === ')' || masked[i] === '）') && --depth === 0) return i === masked.length - 1
+  }
+  return false
+}
+
 function inferArgTypeFamily(
   arg: string,
   lineIndex: number,
@@ -462,7 +472,7 @@ function inferArgTypeFamily(
   }
   // 嵌套命令调用：取返回类型（要求整个实参就是一次调用，如 到字节集(...)）
   const callHead = t.match(CALL_HEAD_RE)
-  if (callHead && (t.endsWith(')') || t.endsWith('）'))) {
+  if (callHead && isWholeCall(t, callHead)) {
     const sig = signatures[callHead[1]]
     const ret = sig?.returnType || ''
     if (!ret) return { family: '', typeName: '' }
@@ -591,6 +601,19 @@ export function buildEditorDiagnosticsProblems(
     if (line.type === 'constant' || line.type === 'longConstant') constantNames.add(line.fields[0])
   }
   const reservedNameSet = new Set(request.reservedNames)
+  // 返回 (...) 是命令调用，易语言允许将“返回”用作局部变量名。
+  reservedNameSet.delete('返回')
+  const signatures: Record<string, DiagCommandSignature> = Object.assign(Object.create(null), request.commandSignatures)
+  let local: DiagCommandSignature | undefined
+  for (const ln of parsedForDiagnostics) {
+    if (ln.type === 'sub' && ln.fields[0]) {
+      local = { params: [], returnType: ln.fields[1] }
+      signatures[ln.fields[0].trim()] = local
+    } else if (ln.type === 'subParam' && local) {
+      const [name, type, flags] = ln.fields
+      local.params.push({ name, type: type || '整数型', isArray: flags?.includes('数组') })
+    } else if (ln.type === 'assembly') local = undefined
+  }
   const typeScopes = buildTypeScopes(parsedForDiagnostics)
 
   if (request.hasCommandCatalog) {
@@ -628,11 +651,12 @@ export function buildEditorDiagnosticsProblems(
       //（控件名已并入 allKnownVarNames）、也非已知变量/参数/命令 → 报未定义
       //（如设计器没放置 编辑框1 时写 编辑框1.内容）。链式 a.b.c 只查首段（后段无类型信息）。
       {
-        const masked = maskQuotedText(rawLine)
+        const masked = maskQuotedText(rawLine).split("'", 1)[0]
         const memberHeadRe = /(^|[^一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_.．。])([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)[.．。](?=[一-龥㐀-䶿가-힣぀-ヿA-Za-z_])/g
         let mm: RegExpExecArray | null
         while ((mm = memberHeadRe.exec(masked)) !== null) {
           const head = mm[2]
+          if (mm[1] === '#' || mm[1] === '＃') continue
           if (validCommandNames.has(head) || allKnownVarNames.has(head) || reservedNameSet.has(head)) continue
           problems.push({
             line: i + 1,
@@ -645,7 +669,7 @@ export function buildEditorDiagnosticsProblems(
 
       // 命令实参数据类型匹配检查（含嵌套调用）
       if (request.commandSignatures) {
-        checkCommandArgTypes(rawLine, 0, i, typeScopes, request.commandSignatures, problems)
+        checkCommandArgTypes(rawLine, 0, i, typeScopes, signatures, problems)
       }
     }
   }
@@ -705,7 +729,7 @@ export function buildEditorDiagnosticsProblems(
       const propType = pm ? request.controlPropTypes[pm[1]]?.[pm[2]] : undefined
       if (pm && propType) {
         const propFam = classifyTypeFamily(propType)
-        const rhs = inferArgTypeFamily(assign.rhs, i, typeScopes, request.commandSignatures || {})
+        const rhs = inferArgTypeFamily(assign.rhs, i, typeScopes, signatures)
         if (propFam && rhs.family && rhs.family !== propFam) {
           problems.push({
             line: i + 1,
@@ -723,7 +747,7 @@ export function buildEditorDiagnosticsProblems(
     if (assign && targetType && targetType !== '长整数型') {
       const rhsTrim = assign.rhs.trim()
       const head = rhsTrim.match(CALL_HEAD_RE)
-      if (head && ADDRESS_RETURN_COMMANDS.has(head[1]) && (rhsTrim.endsWith(')') || rhsTrim.endsWith('）'))) {
+      if (head && ADDRESS_RETURN_COMMANDS.has(head[1]) && isWholeCall(rhsTrim, head)) {
         problems.push({
           line: i + 1,
           column: assign.targetColumn,
@@ -787,12 +811,16 @@ export function buildEditorDiagnosticsProblems(
   // 对声明行也做同样的长整数范围检查（如 .常量、.局部变量 默认值等）。
   for (let i = 0; i < parsedForDiagnostics.length; i++) {
     const ln = parsedForDiagnostics[i]
-    if (ln.type === 'comment' || ln.type === 'blank' || ln.type === 'code') continue
+    // 只检查常量值和数组维度，备注中可包含任意长度的数字。
+    const index = ln.type === 'constant' ? 1 :
+      ln.type === 'localVar' || ln.type === 'subParam' || ln.type === 'assemblyVar' || ln.type === 'globalVar' ? 3 : -1
+    if (index < 0 || !ln.fields[index]) continue
     const rawLine = (ln.raw || '').replace(FLOW_AUTO_TAG, '')
-    for (const overflow of findOutOfRangeInt64Literals(rawLine)) {
+    const offset = rawLine.indexOf(ln.fields[index], rawLine.indexOf(',') + 1)
+    for (const overflow of findOutOfRangeInt64Literals(ln.fields[index])) {
       problems.push({
         line: i + 1,
-        column: overflow.column,
+        column: overflow.column + Math.max(0, offset),
         message: buildOverflowMessage(ln.type, rawLine, ln.fields),
         severity: 'error',
       })

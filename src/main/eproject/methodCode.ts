@@ -1,4 +1,4 @@
-import { LIB0_COMMAND_NAME_MAP } from './lib0CommandMap'
+import { LIB0_COMMAND_NAME_MAP, LIB0_CONSTANTS, LIB0_TYPES } from './lib0CommandMap'
 import { LIB_COMMAND_NAME_MAPS } from './libCommandMaps'
 
 type MethodCodeData = {
@@ -153,24 +153,6 @@ function formatOleDate(value: number): string {
 function libCommandName(libraryId: number, methodId: number, resolveName: ResolveName, resolveLibraryName?: ResolveLibraryName): string {
   if (libraryId === -2 || libraryId === -3) return resolveName(methodId)
   if (libraryId === 0) {
-    if (methodId === 0) return '如果'
-    if (methodId === 1) return '如果真'
-    if (methodId === 2) return '判断'
-    if (methodId === 3) return '判断循环首'
-    if (methodId === 4) return '判断循环尾'
-    if (methodId === 5) return '循环判断首'
-    if (methodId === 6) return '循环判断尾'
-    if (methodId === 7) return '计次循环首'
-    if (methodId === 8) return '计次循环尾'
-    if (methodId === 9) return '变量循环首'
-    if (methodId === 10) return '变量循环尾'
-    if (methodId === 13) return '返回'
-
-    // 兼容部分旧工程中常见的核心命令编号差异。
-    if (methodId === 181) return '取屏幕宽度'
-    if (methodId === 182) return '取屏幕高度'
-    if (methodId === 203) return '是否为空'
-
     const mapped = LIB0_COMMAND_NAME_MAP.get(methodId)
     if (mapped) return mapped
   } else if (libraryId > 0 && resolveLibraryName) {
@@ -184,10 +166,13 @@ function libCommandName(libraryId: number, methodId: number, resolveName: Resolv
 }
 
 function libConstantName(libraryId: number, constantId: number): string {
+  if (libraryId === 0 && LIB0_CONSTANTS[constantId]) return LIB0_CONSTANTS[constantId]
   return `_Lib${libraryId}Const${constantId}`
 }
 
 function libMemberName(libraryId: number, typeId: number, memberId: number): string {
+  const member = libraryId === 0 && LIB0_TYPES[typeId]?.members[memberId]
+  if (member) return member
   return `_Lib${libraryId}Type${typeId}Mem${memberId}`
 }
 
@@ -263,7 +248,9 @@ function parseExpression(reader: MethodCodeReader, resolveName: ResolveName, res
         const typeId = reader.readI16() - 1
         const libraryId = reader.readI16() - 1
         const memberId = reader.readI32() - 1
-        result = { text: `#${libMemberName(libraryId, typeId, memberId)}` }
+        const enumType = libraryId === 0 && LIB0_TYPES[typeId]
+        const member = libMemberName(libraryId, typeId, memberId)
+        result = { text: enumType && enumType.members[memberId] ? `#${enumType.name}.${member}` : `#${member}` }
         break
       }
       case 0x1f: {
@@ -346,7 +333,8 @@ function parseCallWithoutType(reader: MethodCodeReader, resolveName: ResolveName
   const libraryId = reader.readI16()
   const flag = reader.readI16()
   const unexaminedCode = normalizeNativeText(reader.readBStr())
-  const comment = normalizeNativeText(reader.readBStr())
+  // 原生备注可包含换行，导出时保持在同一逻辑行，避免后续内容成为可执行语句。
+  const comment = normalizeNativeText(reader.readBStr())?.replace(/[\r\n]+/g, ' ')
   const call: CallText = {
     text: '',
     kind: 'call',
@@ -409,12 +397,16 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
     if (type === 0x55) continue
 
     if (type === 0x6d) {
+      const start = lines.length
+      let masked = 0, active = 0
       lines.push(indentLine(indent, '.判断开始'))
       while (!reader.eof) {
         const nextType = reader.readU8()
         if (nextType === 0x6e) {
           const call = parseCallWithoutType(reader, resolveName, resolveLibraryName)
-          lines.push(indentLine(indent, `.判断 (${expressionToText(call.params[0], resolveName, resolveLibraryName)})${call.comment ? `  ' ${call.comment}` : ''}`))
+          if (call.mask) masked++
+          else active++
+          lines.push(indentLine(indent, `${call.mask ? "' " : ''}.判断 (${expressionToText(call.params[0], resolveName, resolveLibraryName)})${call.comment ? `  ' ${call.comment}` : ''}`))
           lines.push(...parseBlock(reader, resolveName, resolveLibraryName, indent + 1, new Set([0x53])))
           if (!reader.eof && reader.readU8() !== 0x53) break
           continue
@@ -429,6 +421,12 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
         break
       }
       lines.push(indentLine(indent, '.判断结束'))
+      // 全部条件被屏蔽且没有活动语句时，结构行也应保持注释状态。
+      if (masked && !active && lines.slice(start).every(line => /^(?:'|\.(判断开始|默认|判断结束)$|$)/.test(line.trim()))) {
+        for (let i = start; i < lines.length; i++) {
+          if (lines[i].trimStart().startsWith('.')) lines[i] = indentLine(indent, "' " + lines[i].trimStart())
+        }
+      }
       continue
     }
 

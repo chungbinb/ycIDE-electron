@@ -207,11 +207,6 @@ void touchNonStub() {
   (void)marker;
 }
 
-bool& fakeRegItemExists() {
-  static bool exists = false;
-  return exists;
-}
-
 struct RuntimeDbState {
   bool connected = false;
   bool inTransaction = false;
@@ -3798,6 +3793,14 @@ extern "C" int krnln_CopyWinUnit(void* srcUnit, void* outUnitPtr) {
   return 1;
 }
 
+extern "C" const wchar_t* yc_core_picture_path(int handle) {
+  static thread_local std::wstring path;
+  auto it=imageHandleTable().find(handle);
+  if(it==imageHandleTable().end())return nullptr;
+  path=utf8ToWide(it->second.c_str());
+  return path.c_str();
+}
+
 extern "C" int krnln_LoadPic(const char* imagePath) {
   std::string p = imagePath ? imagePath : "";
   if (p.empty()) return 0;
@@ -4059,34 +4062,87 @@ extern "C" int krnln_CompPYCode(...) {
   return 1;
 }
 
-extern "C" const char* krnln_GetTextRegItem(...) {
-  return fakeRegItemExists() ? keepUtf8("1") : keepUtf8("");
+namespace {
+using RegBytes = std::vector<unsigned char>;
+struct RegEntry {
+  HKEY key = nullptr;
+  std::wstring value;
+  RegEntry(int root, const char* path, bool create = false) {
+    HKEY roots[] = {nullptr, HKEY_CLASSES_ROOT, HKEY_CURRENT_CONFIG, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_USERS};
+    if (root < 1 || root > 5) return;
+    auto full = utf8ToWide(path);
+    auto cut = full.rfind(L'\\');
+    if (cut == std::wstring::npos || cut == 0) return;
+    value = full.substr(cut + 1);
+    full.resize(cut);
+    if (create) RegCreateKeyExW(roots[root], full.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr);
+    else RegOpenKeyExW(roots[root], full.c_str(), 0, KEY_QUERY_VALUE, &key);
+  }
+  ~RegEntry() { if (key) RegCloseKey(key); }
+  bool read(DWORD typeMask, RegBytes& data) {
+    DWORD n = 0;
+    if (!key || RegGetValueW(key, nullptr, value.c_str(), typeMask, nullptr, nullptr, &n)) return false;
+    data.resize(n + sizeof(wchar_t));
+    if (RegGetValueW(key, nullptr, value.c_str(), typeMask, nullptr, data.data(), &n)) return false;
+    data.resize(n);
+    return true;
+  }
+};
+std::wstring iniPath(const char* file) {
+  auto path = utf8ToWide(file);
+  if (path.empty()) return {};
+  std::error_code error;
+  auto full = std::filesystem::absolute(path, error);
+  return error ? std::wstring() : full.wstring();
 }
-
-extern "C" int krnln_GetNumRegItem(...) {
-  return fakeRegItemExists() ? 1 : -1;
 }
-
-// 【字节集返回的占位桩】本命令尚未实现。签名按字节集 ABI v2 给（void*），与生成侧声明一致；
-// 返回 nullptr 时 yc_bin_take 得到空字节集。**绝不能沿用旧桩的 keepUtf8(...)/long long**：
-// 那会被 yc_bin_take 当 YC_BIN* 解引用并 delete —— 直接崩。
-extern "C" void* krnln_GetBinRegItem(...) {
-  return nullptr;
+extern "C" const char* krnln_GetTextRegItem(int root, const char* path, const char* fallback) {
+  RegBytes data;
+  if (!RegEntry(root,path).read(RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, data) || data.size()<2)
+    return keepUtf8(fallback ? fallback : "");
+  return keepWideAsUtf8(reinterpret_cast<const wchar_t*>(data.data()));
 }
-
-extern "C" int krnln_SaveRegItem(...) {
-  fakeRegItemExists() = true;
-  return 1;
+extern "C" int krnln_GetNumRegItem(int root, const char* path, int fallback) {
+  RegBytes data;
+  if (RegEntry(root,path).read(RRF_RT_REG_DWORD, data) && data.size()==4) memcpy(&fallback,data.data(),4);
+  return fallback;
 }
-
-extern "C" int krnln_DeleteRegItem(...) {
-  bool was = fakeRegItemExists();
-  fakeRegItemExists() = false;
-  return was ? 1 : 0;
+extern "C" void* krnln_GetBinRegItem(int root, const char* path, const void* fallback) {
+  auto data = new RegBytes;
+  if (!RegEntry(root,path).read(RRF_RT_REG_BINARY,*data))
+    *data = fallback ? *static_cast<const RegBytes*>(fallback) : RegBytes{};
+  return data;
 }
-
-extern "C" int krnln_IsRegItemExist(...) {
-  return fakeRegItemExists() ? 1 : 0;
+extern "C" int krnln_SaveRegItem(int root, const char* path, int kind, const void* value) {
+  if (!value) return 0;
+  RegEntry entry(root,path,true);
+  if (!entry.key) return 0;
+  auto write = [&](DWORD type, const void* p, size_t n) {
+    return n<=MAXDWORD && RegSetValueExW(entry.key,entry.value.c_str(),0,type,static_cast<const BYTE*>(p),DWORD(n))==ERROR_SUCCESS;
+  };
+  if (kind==7) {
+    auto text = utf8ToWide(static_cast<const char*>(value));
+    return write(REG_SZ,text.c_str(),(text.size()+1)*sizeof(wchar_t));
+  }
+  if (kind==8) {
+    auto& bytes = *static_cast<const RegBytes*>(value);
+    return write(REG_BINARY,bytes.data(),bytes.size());
+  }
+  return kind==1 && write(REG_DWORD,value,sizeof(DWORD));
+}
+extern "C" int krnln_DeleteRegItem(int root, const char* path) {
+  HKEY roots[] = {nullptr,HKEY_CLASSES_ROOT,HKEY_CURRENT_CONFIG,HKEY_CURRENT_USER,HKEY_LOCAL_MACHINE,HKEY_USERS};
+  if (root<1 || root>5) return 0;
+  auto full=utf8ToWide(path);
+  auto cut=full.rfind(L'\\');
+  if (cut==std::wstring::npos || !cut) return 0;
+  auto result=RegDeleteKeyValueW(roots[root],full.substr(0,cut).c_str(),full.c_str()+cut+1);
+  if (result==ERROR_FILE_NOT_FOUND && cut+1<full.size()) return RegDeleteKeyW(roots[root],full.c_str())==ERROR_SUCCESS;
+  return result==ERROR_SUCCESS;
+}
+extern "C" int krnln_IsRegItemExist(int root, const char* path) {
+  RegEntry entry(root,path);
+  return entry.key && RegQueryValueExW(entry.key,entry.value.c_str(),nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
 }
 
 extern "C" int krnln_GetBackColor(...) {
@@ -4097,14 +4153,19 @@ extern "C" void* krnln_GetWinPic(...) {   // 快照〈字节集〉——占位�
   return nullptr;
 }
 
-extern "C" const char* krnln_GetKeyText(...) {
-  return keepUtf8("");
+extern "C" const char* krnln_GetKeyText(const char* file, const char* section, const char* key, const char* fallback) {
+  auto path=iniPath(file);
+  if (path.empty()) return keepUtf8(fallback ? fallback : "");
+  std::vector<wchar_t> buf(32768);
+  GetPrivateProfileStringW(utf8ToWide(section).c_str(),utf8ToWide(key).c_str(),utf8ToWide(fallback).c_str(),buf.data(),DWORD(buf.size()),path.c_str());
+  return keepWideAsUtf8(buf.data());
 }
 
-extern "C" int krnln_SetKeyText(...) {
-  RuntimeEditorState& editor = runtimeEditorState();
-  editor.textProperty = "key-text-set";
-  return 1;
+extern "C" int krnln_SetKeyText(const char* file, const char* section, const char* key, const char* value) {
+  auto path=iniPath(file);
+  if (path.empty() || !section || !*section) return 0;
+  return WritePrivateProfileStringW(utf8ToWide(section).c_str(),key ? utf8ToWide(key).c_str() : nullptr,
+      key && value ? utf8ToWide(value).c_str() : nullptr,path.c_str())!=0;
 }
 
 // 取配置节名〈文本型数组〉（文本型 配置文件名）——返回 ini 中所有已有节名
@@ -5556,3 +5617,143 @@ extern "C" long long krnln_window(...) {
   return nonStubLongValue();
 }
 // --- AUTO-GENERATED KRLN STUBS END ---
+
+#include <mmsystem.h>
+#include <thread>
+#include <mutex>
+#include <atomic>
+#include <future>
+
+// MCI devices belong to the thread that opened them. All playback operations
+// including close run on that thread; callers only publish control requests.
+namespace {
+struct MusicTrack {
+  std::wstring path;
+  bool temporary=false;
+};
+using MusicFeedback=void(*)(int);
+struct MusicPlayer {
+  std::atomic<int> percent{0};
+  std::atomic<unsigned> generation{0};
+  std::mutex gate;
+  std::thread worker;
+  std::atomic<int> state{0};
+  void finish(){
+    state=0;
+    if(worker.joinable())worker.join();
+  }
+  ~MusicPlayer(){finish();}
+  void stop(){std::lock_guard<std::mutex> lock(gate);finish();}
+  bool play(std::vector<MusicTrack> tracks,int times,int interval,int start=0){
+    std::lock_guard<std::mutex> lock(gate);
+    finish();
+    ++generation;
+    percent=0;
+    std::promise<bool> ready;
+    auto opened=ready.get_future();
+    state=1;
+    worker=std::thread([this,tracks=std::move(tracks),times,interval,start,ready=std::move(ready)]() mutable {
+      bool announced=false;
+      for(int pass=0;state && (times==-1 || pass<times);++pass){
+        bool played=false;
+        for(auto& track:tracks){
+          if(!state) break;
+          MCI_OPEN_PARMSW open{};
+          open.lpstrElementName=track.path.c_str();
+          if(mciSendCommandW(0,MCI_OPEN,MCI_OPEN_ELEMENT|MCI_WAIT,(DWORD_PTR)&open))continue;
+          auto dev=open.wDeviceID;
+          MCI_PLAY_PARMS play{};
+          MCI_STATUS_PARMS length{};
+          length.dwItem=MCI_STATUS_LENGTH;
+          mciSendCommandW(dev,MCI_STATUS,MCI_STATUS_ITEM|MCI_WAIT,(DWORD_PTR)&length);
+          const auto duration=static_cast<unsigned long long>(length.dwReturn);
+          play.dwFrom=DWORD(duration*(start<=0?0:start>100?100:start)/100);
+          if(!mciSendCommandW(dev,MCI_PLAY,start>0?MCI_FROM:0,(DWORD_PTR)&play)){
+            played=true;
+            if(!announced){announced=true;ready.set_value(true);}
+            bool paused=false;
+            while(state){
+              if((state<0)!=paused){
+                paused=!paused;
+                if(mciSendCommandW(dev,paused?MCI_PAUSE:MCI_RESUME,MCI_WAIT,0))break;
+              }
+              MCI_STATUS_PARMS status{};
+              status.dwItem=MCI_STATUS_MODE;
+              if(mciSendCommandW(dev,MCI_STATUS,MCI_STATUS_ITEM|MCI_WAIT,(DWORD_PTR)&status) ||
+                (status.dwReturn!=MCI_MODE_PLAY && status.dwReturn!=MCI_MODE_PAUSE))break;
+              if(duration){
+                status.dwItem=MCI_STATUS_POSITION;
+                if(!mciSendCommandW(dev,MCI_STATUS,MCI_STATUS_ITEM|MCI_WAIT,(DWORD_PTR)&status))
+                  percent=int(100ULL*status.dwReturn/duration);
+              }
+              Sleep(20);
+            }
+            if(state)percent=100;
+          }
+          mciSendCommandW(dev,MCI_CLOSE,MCI_WAIT,0);
+          for(int left=interval;left>0&&state;left-=20) Sleep(left<20?left:20);
+        }
+        if(!played)break;
+      }
+      state=0;
+      for(auto& t:tracks)if(t.temporary)DeleteFileW(t.path.c_str());
+      if(!announced)ready.set_value(false);
+    });
+    return opened.get();
+  }
+};
+MusicPlayer& songs(){static MusicPlayer s;return s;}
+MusicPlayer& music(){static MusicPlayer s;return s;}
+MusicTrack makeTrack(const char* path,const void* bin){
+  if(!bin)return {utf8ToWide(path),false};
+  const auto& bytes=ycBinArg(bin);
+  if(bytes.empty()||bytes.size()>MAXDWORD)return {};
+  wchar_t folder[MAX_PATH+1]{},file[MAX_PATH+1]{};
+  auto len=GetTempPathW(MAX_PATH,folder);
+  if(!len||len>=MAX_PATH||!GetTempFileNameW(folder,L"ycm",0,file))return {};
+  auto dst=std::wstring(file)+(bytes.size()>=4 && !memcmp(bytes.data(),"MThd",4)?L".mid":L".wav");
+  HANDLE out=CreateFileW(file,GENERIC_WRITE,0,nullptr,TRUNCATE_EXISTING,FILE_ATTRIBUTE_TEMPORARY,nullptr);
+  DWORD size=0;
+  if(out!=INVALID_HANDLE_VALUE){WriteFile(out,bytes.data(),DWORD(bytes.size()),&size,nullptr);CloseHandle(out);}
+  if(size!=bytes.size()||!MoveFileW(file,dst.c_str())){DeleteFileW(file);return {};}
+  return {dst,true};
+}
+}
+extern "C" int krnln_PlayMusic(const char* path,const void* bin,int loop){
+  return music().play({makeTrack(path,bin)},loop?-1:1,0);
+}
+extern "C" void krnln_PlayStop(){music().stop();songs().stop();}
+extern "C" void krnln_PlayMID(int times,int gap,int n,const char* const* paths,const void* const* bins){
+  std::vector<MusicTrack> tracks;
+  for(int i=0;i<n;i++)tracks.push_back(makeTrack(paths[i],bins[i]));
+  music().play(std::move(tracks),times,gap);
+}
+extern "C" void krnln_PlayMP3(int times,int n,const char* const* paths){
+  std::vector<MusicTrack> tracks;
+  for(int i=0;i<n;i++)tracks.push_back({utf8ToWide(paths[i]),false});
+  songs().play(std::move(tracks),times,0);
+}
+// Deliver UI callbacks on the initiating message loop, never on the MCI worker.
+struct ProgressTimer { UINT_PTR id=0; unsigned generation=0; MusicFeedback notify=nullptr; int last=-1; };
+static thread_local ProgressTimer progressTimer;
+static void CALLBACK reportMusicProgress(HWND,UINT,UINT_PTR id,DWORD){
+  auto& t=progressTimer;
+  if(id!=t.id)return;
+  auto& player=songs();
+  auto notify=t.notify;
+  bool current=t.generation==player.generation.load();
+  int value=player.percent.load();
+  bool changed=value!=t.last;
+  t.last=value;
+  if(!current||!player.state){KillTimer(nullptr,id);t={};}
+  if(current&&changed&&notify)notify(value);
+}
+extern "C" void krnln_SyncPlayMP3(const char* path,int start,MusicFeedback notify,const char*){
+  if(progressTimer.id)KillTimer(nullptr,progressTimer.id);
+  progressTimer={};
+  if(songs().play({{utf8ToWide(path),false}},1,0,start)&&notify)
+    progressTimer={SetTimer(nullptr,0,50,reportMusicProgress),songs().generation.load(),notify,-1};
+}
+extern "C" void krnln_PauseMP3Play(){int playing=1;songs().state.compare_exchange_strong(playing,-1);}
+extern "C" void krnln_UnPauseMP3Play(){int paused=-1;songs().state.compare_exchange_strong(paused,1);}
+extern "C" int krnln_GetMP3PlayState(){return songs().state.load();}

@@ -35,6 +35,7 @@ function loadTsModule(tsPath, mockRequire = {}) {
     console,
     Buffer,
     Uint8Array,
+    TextDecoder,
   })
 
   const script = new vm.Script(compiled, { filename: tsPath })
@@ -116,13 +117,7 @@ const sectionsPath = path.resolve(process.cwd(), 'src/main/eproject/sections.ts'
 const writerPath = path.resolve(process.cwd(), 'src/main/eproject/ycProjectWriter.ts')
 const methodCodePath = path.resolve(process.cwd(), 'src/main/eproject/methodCode.ts')
 
-const lib0CommandMapMock = {
-  LIB0_COMMAND_NAME_MAP: new Map([
-    [13, '返回'],
-    [175, '取文件尺寸'],
-    [203, '是否为空'],
-  ]),
-}
+const coreNames = loadTsModule(path.resolve(process.cwd(), 'src/main/eproject/lib0CommandMap.ts'))
 
 const libCommandMapsMock = {
   LIB_COMMAND_NAME_MAPS: new Map(),
@@ -210,7 +205,7 @@ test('eproject writer: writes parsed structure files instead of import summary o
 
 test('eproject method code: decompiles basic return statement', () => {
   const { parseMethodBodyText } = loadTsModule(methodCodePath, {
-    './lib0CommandMap': lib0CommandMapMock,
+    './lib0CommandMap': coreNames,
     './libCommandMaps': libCommandMapsMock,
   })
   const expressionData = Buffer.alloc(1 + 4 + 2 + 2 + 4 + 4 + 1 + 1 + 4 + 1)
@@ -240,7 +235,7 @@ test('eproject method code: decompiles basic return statement', () => {
 
 test('eproject method code: emits E language logical and equality operators', () => {
   const { parseMethodBodyText } = loadTsModule(methodCodePath, {
-    './lib0CommandMap': lib0CommandMapMock,
+    './lib0CommandMap': coreNames,
     './libCommandMaps': libCommandMapsMock,
   })
   const variableId = 0x04000001
@@ -267,7 +262,7 @@ test('eproject method code: emits E language logical and equality operators', ()
 
 test('eproject method code: maps legacy core command ids 181/182 to screen size commands', () => {
   const { parseMethodBodyText } = loadTsModule(methodCodePath, {
-    './lib0CommandMap': lib0CommandMapMock,
+    './lib0CommandMap': coreNames,
     './libCommandMaps': libCommandMapsMock,
   })
 
@@ -290,15 +285,21 @@ test('eproject method code: maps legacy core command ids 181/182 to screen size 
   assert.deepEqual(Array.from(lines), ['取屏幕宽度 ()', '取屏幕高度 ()'])
 })
 
-test('eproject method code: still uses lib0 fallback map for non-overridden ids', () => {
+test('eproject method code: restores core array commands, loop break and canvas property', () => {
   const { parseMethodBodyText } = loadTsModule(methodCodePath, {
-    './lib0CommandMap': lib0CommandMapMock,
+    './lib0CommandMap': coreNames,
     './libCommandMaps': libCommandMapsMock,
   })
 
   const expressionData = Buffer.concat([
     Buffer.from([0x6a]),
-    nativeCall(175, 0),
+    nativeCall(63, 0),
+    Buffer.from([0x6a]), nativeCall(56, 0),
+    Buffer.from([0x6a]), nativeCall(12, 0),
+    Buffer.from([0x6a]), nativeCall(55, 0),
+    Buffer.from([0x6a]), nativeCall(13, 0, [
+      Buffer.concat([nativeVariable(1), Buffer.from([0x39]), nativeI32(10), nativeI32(0x10008)]),
+    ]),
   ])
 
   const lines = parseMethodBodyText({
@@ -308,7 +309,21 @@ test('eproject method code: still uses lib0 fallback map for non-overridden ids'
     variableReference: Buffer.alloc(0),
     constantReference: Buffer.alloc(0),
     expressionData,
-  }, () => '')
+  }, () => '画板')
 
-  assert.deepEqual(Array.from(lines), ['取文件尺寸 ()'])
+  assert.deepEqual(Array.from(lines), ['数组排序 ()', '取数组成员数 ()', '跳出循环 ()', '重定义数组 ()', '返回 (画板.画板背景色)'])
+})
+
+test('eproject import keeps multiline remarks on one commented line', () => {
+  const { parseMethodBodyText } = loadTsModule(methodCodePath, {
+    './lib0CommandMap': coreNames,
+    './libCommandMaps': libCommandMapsMock,
+  })
+  const note = Buffer.from('unsigned offset;\r\n\r\nif (c1)\nreturn -1;\0')
+  const expressionData = Buffer.concat([
+    Buffer.from([0x6a]), nativeI32(0), nativeI16(-1), nativeI16(0), nativeI32(0),
+    nativeI32(note.length), note, Buffer.from([0x36, 0x01, 0x6a]), nativeCall(13, 0),
+  ])
+  const lines = parseMethodBodyText({ expressionData }, () => '')
+  assert.deepEqual(Array.from(lines), ["' unsigned offset; if (c1) return -1;", '返回 ()'])
 })

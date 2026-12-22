@@ -12,6 +12,7 @@ export interface Method {
   params: [string, number, number, number][]
   array: boolean
   table: boolean
+  coreHost?: boolean
   variadic?: boolean
   ret: string
 }
@@ -41,6 +42,7 @@ export function bridgeType(name: string): NativeType {
 export function findOwner(name: string, enabled: ReadonlySet<string>, location: string): Library | undefined {
   const candidates = Object.entries(adapters).filter(([, lib]) => Object.prototype.hasOwnProperty.call(lib.constructors, name))
   const selected = candidates.filter(([id]) => enabled.has(id))
+  if (!selected.length && candidates.some(([id]) => id === 'krnln')) return adapters.krnln
   if (selected.length > 1 || (!selected.length && candidates.length > 1)) {
     fail(location, '「' + name + '」存在同名类型，请仅声明一个支持库：' + candidates.map(([id]) => id).join('、'))
   }

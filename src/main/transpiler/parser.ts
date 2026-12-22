@@ -417,7 +417,7 @@ export function parseExpr(
   }
 
   // 常量引用
-  if (expr.startsWith('#')) {
+  if (/^#[\p{L}\d_]+(?:[.．][\p{L}\d_]+)*$/u.test(expr)) {
     const name = expr.slice(1)
     return constRef(name)
   }
@@ -427,6 +427,8 @@ export function parseExpr(
   if (dotAt > 0) {
     const objName = expr.slice(0, dotAt).trim()
     const rest = expr.slice(dotAt + 1).trim()
+    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*$/u.test(objName) &&
+        /^[\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)+$/u.test(rest)) return ctrlPropRead(objName, rest)
     if (/^[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*$/.test(objName) &&
         /^[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*$/.test(rest)) {
       return ctrlPropRead(objName, rest)
@@ -434,6 +436,11 @@ export function parseExpr(
   }
 
   if (ctx.strictScalarExpressions) {
+    const member = /^([\p{L}_][\p{L}0-9_]*)\s*\[(.+)\]\s*\.\s*([\p{L}_][\p{L}0-9_.]*)$/u.exec(expr)
+    if (member) {
+      const index = parseExpr(member[2],ctx)
+      if (typeof index !== 'string') return arrayIdx(member[1]+'.'+member[3],[index])
+    }
     const table = /^([\p{L}_][\p{L}0-9_]*)\s*\[([^\[\]]+)\]\s*\[([^\[\]]+)\]$/u.exec(expr)
     if (table) {
       const row = parseExpr(table[2], ctx), column = parseExpr(table[3], ctx)
@@ -720,7 +727,7 @@ function isTextRawOperand(raw: Expr, variableTypeResolver?: (name: string) => st
 
 
 function matchArrayElement(expr: string): [string, string, string] | null {
-  const match = /^([\p{L}_][\p{L}0-9_]*)\s*\[(.+)\]$/u.exec(expr)
+  const match = /^([\p{L}_][\p{L}0-9_.]*)\s*\[(.+)\]$/u.exec(expr)
   if (!match) return null
   let depth = 0
   let quote = ''

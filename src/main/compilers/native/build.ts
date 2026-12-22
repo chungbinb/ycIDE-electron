@@ -1,6 +1,7 @@
 import { linkModules } from '../../moduleLinker'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
+import coreHost from '../../../../resources/native/core-host.json'
 import iconv from '../../../../resources/native/iconv.json'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -91,11 +92,19 @@ function buildWithAdapters(
       return buffers.get(fileName) ?? readFileSync(sourcePath, 'utf8')
     }
     const forms: string[] = []
+    const resources = new Map<string, Buffer>()
     for (const { type, fileName } of project.files) {
       if ((type === 'EYC' && /\.eyc$/i.test(fileName)) || (type === 'EGV' && /\.egv$/i.test(fileName)) ||
-          (type === 'EDT' && /\.edt$/i.test(fileName))) {
+          (type === 'ELL' && /\.ell$/i.test(fileName)) || (type === 'ECS' && /\.ecs$/i.test(fileName)) || (type === 'EDT' && /\.edt$/i.test(fileName))) {
         if (sources.has(fileName)) throw new Error('工程重复引用源码「' + fileName + '」')
         sources.set(fileName, readProjectFile(fileName))
+      } else if (type === 'ERC' && /\.erc$/i.test(fileName)) {
+        // Import report, not executable source.
+        continue
+      } else if (type === 'RES' && /^资源_[^/\\]+\.bin$/i.test(fileName)) {
+        const name = fileName.slice(3, -4)
+        if (resources.has(name)) throw new Error('重复资源名「' + name + '」')
+        resources.set(name, readFileSync(resolve(options.projectDir, fileName)))
       } else if (isWindow && type === 'EFW') forms.push(fileName)
       else throw new Error(`自研原生编译器暂不支持工程文件「${fileName}」（${type}）`)
     }
@@ -106,13 +115,14 @@ function buildWithAdapters(
       if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
       linkModules(options.projectDir, project.modules, sources)
     }
-    const program = encodeX64(lowerSources(sources, !isWindow, window))
+    const program = encodeX64(lowerSources(sources, !isWindow, window, resources))
     const image = writePeImage(program)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
-    for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters)]) {
-      if (!program.imports.some(entry => entry.dll === dll)) continue
+    for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
+      const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
+      if (!program.imports.some(entry => entry.dll === dependency)) continue
       const external = binaries.get(dll)
       if (external) {
         runtimes.set(dll, external)

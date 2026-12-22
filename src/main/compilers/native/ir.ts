@@ -19,6 +19,10 @@ export interface TypedValue {
 }
 
 export interface NativeParameter {
+  procedure?: boolean
+  generic?: boolean
+  objectName?: string
+  recordName?: string
   name: string
   type: NativeType
   location: string
@@ -28,6 +32,7 @@ export interface NativeParameter {
 }
 
 export interface NativeCall {
+  callbackSlot?: number
   kind: 'call'
   name: string
   args: TypedValue[]
@@ -45,8 +50,11 @@ export type RuntimeOperation =
   | 'integerText' | 'booleanText' | 'readFile' | 'writeFile' | 'exists'
 
 export interface RuntimeCall {
+  scan?: { begin: RuntimeCall; condition: NativeValue; accept: RuntimeCall; next: RuntimeCall }
   kind: 'runtime'
-  operation: RuntimeOperation | 'bridge'
+  operation: RuntimeOperation | 'bridge' | 'dll'
+  dll?: import('./dll').DllCommand
+  dllRecords?: Map<number, { size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
   bridge?: { dll: string; op: number; tags: number[] }
   args: TypedValue[]
   resultType: NativeType
@@ -74,8 +82,9 @@ export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
 export type NativeValue =
+  | { kind: 'choose'; condition: NativeValue; yes: NativeValue; no: NativeValue }
   | { kind: 'widget'; control: number }
-  | { kind: 'callback'; symbol: string }
+  | { kind: 'callback'; symbol: string; slot?: number }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
   | { kind: 'arrayPointer' | 'arrayCount'; array: NativeArray }

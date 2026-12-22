@@ -59,10 +59,10 @@ function writeTextFile(filePath: string, content: string): void {
   writeFileSync(filePath, content.replace(/\n/g, '\r\n'), 'utf-8')
 }
 
-function inferOutputType(snapshot: NativeProjectSnapshot): 'WindowsApp' | 'Console' | 'DynamicLibrary' {
+function inferOutputType(snapshot: NativeProjectSnapshot, hasForms: boolean): 'WindowsApp' | 'Console' | 'DynamicLibrary' {
   if (snapshot.fileType === 3) return 'DynamicLibrary'
   if (snapshot.projectType === 2) return 'DynamicLibrary'
-  return snapshot.hasResourceSection ? 'WindowsApp' : 'Console'
+  return hasForms ? 'WindowsApp' : 'Console'
 }
 
 export function writeImportedProject(options: ImportedProjectWriteOptions): { projectDir: string; eppPath: string; warnings: string[] } {
@@ -146,7 +146,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     '# YiCode Project File',
     'Version=1',
     `ProjectName=${safeProjectName}`,
-    `OutputType=${inferOutputType(options.snapshot)}`,
+    `OutputType=${inferOutputType(options.snapshot, parsedProject.classes.some(c => c.formId > 0))}`,
     'Platform=x64',
     '',
     ...files,

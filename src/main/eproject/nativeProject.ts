@@ -1,3 +1,4 @@
+import { LIB0_TYPES } from './lib0CommandMap'
 import type { NativeProjectSnapshot, NativeSectionSnapshot } from './sections'
 import { parseMethodBodyText, type MethodCodeData } from './methodCode'
 
@@ -37,6 +38,7 @@ export type NativeVariableInfo = {
 export type NativeMethodInfo = {
   id: number
   classId: number
+  projectInternal?: boolean
   flags: number
   returnDataType: number
   name: string
@@ -462,17 +464,47 @@ export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = fa
     ? readProgram(codeSection.data)
     : { classes: [], methods: [], globalVariables: [], structs: [], dllDeclares: [], supportLibraries: [] }
   const constants = resourceSection?.data ? readResourceSection(resourceSection.data, warnings) : []
+  if (!cryptEc) markProjectCalls(code.classes, code.methods)
   return { ...code, constants, warnings }
 }
 
+// 原生引用表保存的是调用在表达式段内的偏移。只恢复确有跨程序集引用的普通子程序，
+// 类方法、DLL 命令及重名目标不能直接提升为全工程名称。
+function markProjectCalls(classes: NativeClassInfo[], methods: NativeMethodInfo[]): void {
+  const assemblies = new Set(classes.filter(c => !c.baseClass && !c.formId).map(c => c.id))
+  const targets = new Map(methods.map(m => [m.id, m]))
+  const seen = new Set<string>()
+  const ambiguous = new Set<string>()
+  for (const m of methods) {
+    if (!assemblies.has(m.classId)) continue
+    if (seen.has(m.name)) ambiguous.add(m.name)
+    seen.add(m.name)
+  }
+  for (const caller of methods) {
+    const { methodReference, expressionData } = caller.codeData
+    const refs = new DataView(methodReference.buffer, methodReference.byteOffset, methodReference.byteLength)
+    const data = new DataView(expressionData.buffer, expressionData.byteOffset, expressionData.byteLength)
+    for (let i = 0; i + 4 <= refs.byteLength; i += 4) {
+      const pos = refs.getUint32(i, true)
+      if (pos + 5 > data.byteLength) continue
+      const tag = data.getUint8(pos)
+      const isCall = (tag === 0x21 || tag === 0x6a) && pos + 7 <= data.byteLength && data.getInt16(pos + 5, true) === -2
+      if (tag !== 0x1e && !isCall) continue
+      const target = targets.get(data.getInt32(pos + 1, true))
+      if (!target || target.classId === caller.classId || (target.flags & 8)) continue
+      if (assemblies.has(target.classId) && !ambiguous.has(target.name)) target.projectInternal = true
+    }
+  }
+}
+
 function createLibraryNameResolver(supportLibraries: string[]): (libraryId: number) => string | undefined {
-  const libraries = supportLibraries.map(item => item.trim()).filter(Boolean)
+  const libraries = supportLibraries.map(item => item.split(/[\r\n]/, 1)[0].trim())
   const normalize = (name: string) => name.replace(/.*[\\/]/, '').replace(/\.(fne|fnr|dll)$/i, '').toLowerCase()
   const hasCoreAtFirst = libraries.length > 0 && normalize(libraries[0]) === 'krnln'
   return (libraryId: number) => {
     if (libraryId <= 0 || libraries.length === 0) return undefined
     const primaryIndex = hasCoreAtFirst ? libraryId : libraryId - 1
-    return libraries[primaryIndex] || libraries[libraryId - 1] || libraries[libraryId] || undefined
+    return libraries[primaryIndex] || undefined
   }
 }
 
@@ -544,6 +576,7 @@ export function dataTypeName(id: number, resolveName: (id: number) => string): s
   if ((id & MASK_TYPE) === 0 && id !== 0) {
     const lib = (id >>> 16) - 1
     const type = (id & 0xffff) - 1
+    if (lib === 0 && LIB0_TYPES[type]) return LIB0_TYPES[type].name
     return `_Lib${lib}Type${type}`
   }
   return resolveName(id)
@@ -574,7 +607,7 @@ export function classToText(klass: NativeClassInfo, methods: NativeMethodInfo[],
 
 export function methodToText(method: NativeMethodInfo, resolveName: (id: number) => string, supportLibraries: string[] = []): string {
   const lines: string[] = []
-  lines.push(formatDefinition('子程序', [resolveName(method.id), dataTypeName(method.returnDataType, resolveName), (method.flags & 0x8) !== 0 ? '公开' : '', method.comment]))
+  lines.push(formatDefinition('子程序', [resolveName(method.id), dataTypeName(method.returnDataType, resolveName), (method.flags & 0x8) !== 0 ? '公开' : method.projectInternal ? '工程内' : '', method.comment]))
   for (const parameter of method.parameters) lines.push(variableToLine(parameter, '参数', resolveName))
   for (const variable of method.variables) lines.push(variableToLine(variable, '局部变量', resolveName))
   lines.push(...parseMethodBodyText(method.codeData, resolveName, createLibraryNameResolver(supportLibraries)))
@@ -608,7 +641,15 @@ export function dllDeclaresToText(dllDeclares: NativeDllDeclareInfo[], resolveNa
 export function constantsToText(constants: NativeConstantInfo[], resolveName: (id: number) => string): string {
   const lines = ['.版本 2']
   for (const item of constants.filter(constant => !constant.resourceKind)) {
-    lines.push(formatDefinition('常量', [resolveName(item.id), item.valueCode ? `"${item.valueCode}"` : '', (item.flags & 0x2) !== 0 ? '公开' : '', item.comment]))
+    if (!item.name && !item.valueCode) {
+      if (item.comment) lines.push("' " + item.comment.replace(/[\r\n]+/g, ' '))
+      continue
+    }
+    const text = item.valueCode.startsWith('“') && item.valueCode.endsWith('”')
+    const value = text ? JSON.stringify(item.valueCode.slice(1, -1)) : item.valueCode
+    lines.push(formatDefinition(text ? '长文本常量' : '常量', [
+      resolveName(item.id), value, (item.flags & 0x2) !== 0 ? '公开' : '', item.comment.replace(/[\r\n]+/g, ' '),
+    ]))
   }
   return `${lines.join('\n')}\n`
 }

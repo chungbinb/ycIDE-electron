@@ -58,7 +58,7 @@ export function bindLibraries(enabled: ReadonlySet<string>): NativeLibraries {
     }
   }
   for (const [id, adapter] of Object.entries(adapters)) {
-    if (!enabled.has(id)) continue
+    if (id !== 'krnln' && !enabled.has(id)) continue
     for (const [name, type, value] of adapter.constants ?? []) {
       if (type === 'text') result.texts.set(name, value)
       else if (Number.isInteger(Number(value))) result.integers.set(name, Number(value) | 0)

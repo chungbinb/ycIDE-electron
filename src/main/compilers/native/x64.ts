@@ -256,7 +256,7 @@ export function encodeX64(program: NativeProgram) {
     const flags = fn.parameters.filter(param => param.optional).map(() => ({ type: 'bool' as const, byRef: false, array: false }))
     for (const [index, param] of [...fn.parameters, ...flags].entries()) {
       const position = index + hiddenArgs
-      const wide = param.byRef || param.array || isManaged(param.type)
+      const wide = ('procedure' in param && !!param.procedure) || param.byRef || param.array || isManaged(param.type)
       if (position < 4) moveRegister(position, paramSlot, true, wide)
       else {
         // 传入栈参数在调用者的帧内。等本帧临时区大小确定后回填偏移。
@@ -298,7 +298,7 @@ export function encodeX64(program: NativeProgram) {
       const slots = evaluateArgs(call.args, scratch)
       for (let index = 0; index < call.args.length; index++) {
         const position = index + hiddenArgs
-        const wide = isManaged(call.args[index].type) || call.args[index].value.kind === 'address' || call.args[index].value.kind === 'arrayPointer'
+        const wide = call.args[index].value.kind === 'callback' || isManaged(call.args[index].type) || call.args[index].value.kind === 'address' || call.args[index].value.kind === 'arrayPointer'
         if (position < 4) moveRegister(position, slots[index], false, wide)
         else {
           if (wide) code.push(0x48)
@@ -312,7 +312,10 @@ export function encodeX64(program: NativeProgram) {
         code.push(0x48, 0x8b, 0x8c, 0x24)
         int32(formHandle)
       }
-      relative(call.name, 0xe8)
+      if (call.callbackSlot !== undefined) {
+        stackOperand(call.callbackSlot,0x48,0x8b)
+        code.push(0x48,0x85,0xc0,0x74,0x02,0xff,0xd0)
+      } else relative(call.name, 0xe8)
       for (const { value } of call.args) {
         if (value.kind === 'address' && 'array' in value.target) borrowElement(value.target, false)
       }
@@ -352,8 +355,154 @@ export function encodeX64(program: NativeProgram) {
     }
 
     function callRuntime(call: RuntimeCall, scratch: number): void {
+      if (call.scan) {
+        const head = Symbol(), skip = Symbol(), end = Symbol()
+        callRuntime(call.scan.begin, scratch)
+        mark(head)
+        code.push(0x85,0xc0)
+        relative(end,0x0f,0x84)
+        emitValue(call.scan.condition,scratch)
+        code.push(0x85,0xc0)
+        relative(skip,0x0f,0x84)
+        callRuntime(call.scan.accept,scratch)
+        mark(skip)
+        callRuntime(call.scan.next,scratch)
+        relative(head,0xe9)
+        mark(end)
+      }
       const slots = evaluateArgs(call.args, scratch)
       const owned: number[] = []
+      if (call.operation === 'dll') {
+        const dll = call.dll!
+        let next = slots.length ? slots[slots.length - 1] + 2 : scratch
+        const temporary: number[] = []
+        const values = slots.slice()
+        const buffers = new Map<number,number>()
+        for (const [index,record] of call.dllRecords ?? []) {
+          const base = next
+          buffers.set(index,base)
+          next += Math.ceil(record.size/4)
+          for (let j=base;j<next;j++){stackOperand(j,0xc7);int32(0)}
+          for (const {offset,width,slot} of record.fields) {
+            variableOperand(slot,0x8b)
+            if (width === 2) code.push(0x66)
+            code.push(width === 1 ? 0x88 : 0x89,0x84,0x24)
+            int32(localBase+base*4+offset)
+          }
+          stackOperand(base,0x48,0x8d)
+          stackOperand(next,0x48,0x89)
+          values[index]=next
+          next+=2
+        }
+        // Finish all allocations before loading Win64 argument registers.
+        call.args.forEach(({ type }, i) => {
+          if (!isManaged(type)) return
+          if (call.args[i].value.kind === 'address') {
+            // Give a by-reference wide scalar its own writable payload.
+            moveRegister(0,slots[i],false,true)
+            code.push(0x48,0x8b,0x09,0x31,0xc0,0x48,0x85,0xc9)
+            const empty = Symbol()
+            relative(empty,0x0f,0x84)
+            code.push(0x83,0x79,0xfc,8)
+            relative(empty,0x0f,0x85)
+            code.push(0x48,0x8b,0x01)
+            mark(empty)
+            if (dll.params[i].type === '小数型')
+              code.push(0x66,0x48,0x0f,0x6e,0xc0,0xf2,0x0f,0x5a,0xc0,0x66,0x0f,0x7e,0xc0)
+            stackOperand(next,0x48,0x89)
+            stackOperand(next,0x48,0x8d)
+            values[i]=next+2
+            stackOperand(next+2,0x48,0x89)
+            next+=4
+            return
+          }
+          owned.push(slots[i])
+          if (type === 'bytes') return
+          moveRegister(0, slots[i], false, true)
+          if (type === 'text') {
+            runtime.call(dll.entry.endsWith('W') ? 'wide' : 'dllAnsi')
+            temporary.push(next)
+          } else {
+            const empty = Symbol()
+            code.push(0x31, 0xc0, 0x83, 0x79, 0xfc, 8)
+            relative(empty, 0x0f, 0x85)
+            code.push(0x48, 0x8b, 0x01)
+            mark(empty)
+            if (dll.params[i].type === '小数型') {
+              code.push(0x66, 0x48, 0x0f, 0x6e, 0xc0, 0xf2, 0x0f, 0x5a, 0xc0, 0x66, 0x0f, 0x7e, 0xc0)
+            }
+          }
+          values[i] = next
+          stackOperand(next, 0x48, 0x89)
+          next += 2
+        })
+        highSlot = Math.max(highSlot, next + 2)
+        call.args.forEach(({ type, value }, i) => {
+          const wide = buffers.has(i) || isManaged(type) || value.kind === 'address'
+          if (i < 4) {
+            if (type === 'real' && value.kind !== 'address') {
+              code.push(0xf3, 0x0f, 0x7e, 0x84 + 8 * i, 0x24)
+              int32(localBase + 4 * values[i])
+            } else moveRegister(i, values[i], false, wide)
+          } else {
+            if (wide) code.push(0x48)
+            stackOperand(values[i], 0x8b)
+            code.push(0x48, 0x89, 0x84, 0x24)
+            int32(8 * i)
+          }
+        })
+        callImport(dll.dll, dll.entry)
+        if (call.resultType === 'bool') code.push(0x85, 0xc0, 0x0f, 0x95, 0xc0, 0x0f, 0xb6, 0xc0)
+        if (dll.result === '字节型') code.push(0x0f, 0xb6, 0xc0)
+        if (dll.result === '短整数型') code.push(0x0f, 0xbf, 0xc0)
+        if (call.resultType === 'real') {
+          if (dll.result === '小数型') code.push(0xf3, 0x0f, 0x5a, 0xc0)
+          code.push(0x66, 0x48, 0x0f, 0x7e, 0xc0)
+        }
+        if (call.resultType === 'text') {
+          code.push(0x48,0x89,0xc1)
+          runtime.call(dll.entry.endsWith('W') ? 'dllTextW' : 'dllTextA')
+        }
+        stackOperand(next, 0x48, 0x89)
+        for (const [index,record] of call.dllRecords ?? []) {
+          if (!dll.params[index].ref) continue
+          for (const {offset,width,slot} of record.fields) {
+            if (width === 4) code.push(0x8b)
+            else code.push(0x0f,width === 1 ? 0xb6 : 0xbf)
+            code.push(0x84,0x24)
+            int32(localBase+buffers.get(index)!*4+offset)
+            variableOperand(slot,0x89)
+          }
+        }
+        call.args.forEach(({type,value},i)=>{
+          if (value.kind !== 'address' || !isManaged(type)) return
+          moveRegister(0,slots[i],false,true)
+          code.push(0x48,0x8b,0x09)
+          runtime.call('release')
+          code.push(0xb9)
+          int32(8)
+          runtime.call('alloc')
+          moveRegister(1,values[i]-2,false,true)
+          if (dll.params[i].type === '小数型')
+            code.push(0x66,0x0f,0x6e,0xc2,0xf3,0x0f,0x5a,0xc0,0x66,0x48,0x0f,0x7e,0xc2)
+          code.push(0x48,0x89,0x10)
+          moveRegister(0,slots[i],false,true)
+          code.push(0x48,0x89,0x01)
+        })
+        for (const slot of temporary) {
+          moveRegister(0, slot, false, true)
+          callImport('msvcrt.dll', 'free')
+        }
+        releaseSlots(owned)
+        if (call.resultType === 'real' || call.resultType === 'long') {
+          code.push(0xb9)
+          int32(8)
+          runtime.call('alloc')
+          moveRegister(1, next, false, true)
+          code.push(0x48, 0x89, 0x10)
+        } else stackOperand(next, 0x48, 0x8b)
+        return
+      }
       if (call.operation === 'bridge') {
         const { dll, op, tags } = call.bridge!
         const base = slots.length ? slots[slots.length - 1] + 2 : scratch
@@ -425,7 +574,8 @@ export function encodeX64(program: NativeProgram) {
           else callImport('USER32.dll', 'GetDlgItem')
           break
         case 'callback':
-          relative(value.symbol, 0x48, 0x8d, 0x05)
+          if (value.slot !== undefined) stackOperand(value.slot,0x48,0x8b)
+          else relative(value.symbol, 0x48, 0x8d, 0x05)
           break
         case 'arrayPointer':
           variableOperand(value.array, 0x8d)
@@ -488,6 +638,18 @@ export function encodeX64(program: NativeProgram) {
           stackOperand(scratch, 0x48, 0x63)
           code.push(0x48, 0x99, 0x48, 0xf7, 0xf9) // cqo, idiv rcx
           if (value.operator === '%') code.push(0x89, 0xd0)
+          break
+        }
+        case 'choose': {
+          const no = Symbol(), end = Symbol()
+          emitValue(value.condition,scratch)
+          code.push(0x85,0xc0)
+          relative(no,0x0f,0x84)
+          emitValue(value.yes,scratch)
+          relative(end,0xe9)
+          mark(no)
+          emitValue(value.no,scratch)
+          mark(end)
           break
         }
         case 'binary': {

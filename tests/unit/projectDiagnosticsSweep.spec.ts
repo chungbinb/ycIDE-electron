@@ -33,6 +33,43 @@ function run(text: string, extra?: Partial<Parameters<typeof sweepFileDiagnostic
 }
 
 describe('sweepFileDiagnostics：未打开文件的编译前扫描', () => {
+  it('忽略注释中的大整数，枚举常量不按组件检查，返回可作变量', () => {
+    expect(run(".子程序 示例\n.局部变量 返回, 整数型\n返回 = 1 ' 01111111111111111111111111111111\n调试输出 (#变体类型.数值型数组)")).toEqual([])
+    expect(run(".子程序 示例\n调试输出 (9223372036854775808)").some(p => p.message.includes('超出范围'))).toBe(true)
+  })
+
+  it('当前程序集的同名子程序覆盖核心库参数签名', () => {
+    const source = '.子程序 排序\n.参数 升序, 逻辑型\n.子程序 示例\n排序 (真)'
+    const catalogCommands = [...CATALOG, { name: '排序', params: [{ name: '文件名', type: '文本型' }], returnType: '' }]
+    expect(run(source, { catalogCommands })).toEqual([])
+    expect(run(source.replace('(真)', '(“错”)'), { catalogCommands }).some(p => p.message.includes('升序'))).toBe(true)
+  })
+
+  it('只检查行尾注释之前的成员访问', () => {
+    expect(run(".子程序 测试\n调试输出 (1)  ' 不区分就都算大写好了.因为大小写相邻")).toHaveLength(0)
+    const problems = run(".子程序 测试\n未知对象.内容 = 1  ' 备注.内容")
+    expect(problems.some(p => p.message.includes('未知对象'))).toBe(true)
+    expect(problems.some(p => p.message.includes('备注'))).toBe(false)
+  })
+
+  it('比较两个调用结果时不沿用左侧调用的返回类型', () => {
+    const catalogCommands = [...CATALOG, { name: '检查', params: [{ name: '条件', type: '逻辑型' }], returnType: '' }]
+    expect(run('.子程序 测试\n检查 (到文本 (1) != 到文本 (2))', { catalogCommands })).toHaveLength(0)
+    expect(run('.子程序 测试\n检查 (到文本 (1))', { catalogCommands })).toHaveLength(1)
+  })
+
+  it('数组下标赋值不会把数组名当作命令', () => {
+    expect(run('.子程序 测试\n.参数 整数数组, 整数型, 数组\n.局部变量 i, 整数型\n整数数组[i] = 整数数组[i]')).toHaveLength(0)
+  })
+
+  it('工程内调用可索引，私有子程序和类方法不进入全局命令', () => {
+    const { subprograms } = collectProjectCallables([
+      { filePath: '工具.eyc', text: '.程序集 工具\n.子程序 __make_list, 整数型, 工程内\n.子程序 私有' },
+      { filePath: '对象.ecc', text: '.程序集 对象\n.子程序 方法, 整数型, 工程内' },
+    ])
+    expect(subprograms.map(s => s.name)).toEqual(['__make_list'])
+  })
+
   it('索引跨程序集公开子程序，类方法保持在所属类下', () => {
     const { subprograms, classes } = collectProjectCallables([
       { filePath: '计算.eyc', text: '.程序集 计算\n.子程序 取结果, 整数型, 公开\n.参数 输入, 整数型\n.子程序 私有计算' },

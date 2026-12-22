@@ -46,7 +46,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     const settings = record(control.properties)
     const name = text(control.name)
     const type = text(control.type)
-    const id = text(control.libraryId).replace(/^ycide\./, '')
+    const id = text(control.libraryId).replace(/^ycide\./, '') || (['画板','列表框'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
     const unit = lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
@@ -59,7 +59,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       name,
       className,
       adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
-      librarySettings: (id === 'echartbar' || id === 'figures' || lib?.external) ? settings : undefined,
+      librarySettings: (id === 'echartbar' || id === 'figures' || type === '画板' || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),

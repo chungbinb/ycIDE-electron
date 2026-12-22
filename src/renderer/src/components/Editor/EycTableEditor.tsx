@@ -4670,7 +4670,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       items.push({
         name: sub.name,
         englishName: '',
-        description: sub.description || (sub.assembly ? `程序集「${sub.assembly}」的公开子程序` : '项目公开子程序'),
+        description: sub.description || (sub.assembly ? `程序集「${sub.assembly}」的${sub.projectInternal ? '工程内' : '公开'}子程序` : '项目公开子程序'),
         returnType: sub.returnType,
         category: '子程序',
         libraryName: '用户定义',
@@ -9023,7 +9023,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           return (
             <Fragment key={bi}>
             <div
-              className={`eyc-block-row eyc-block-row-wrap${isLineSelected ? ' eyc-line-selected' : ''}${editCell && editCell.lineIndex === blk.lineIndex && editCell.isVirtual === blk.isVirtual ? ' eyc-line-editing' : ''}${isDebugLine ? ' eyc-debug-line' : ''}${diffClassSuffixFor(blk.lineIndex)}`}
+              className={`eyc-block-row eyc-block-row-wrap${codeLineRaw.length > 256 ? ' eyc-long-line' : ''}${isLineSelected ? ' eyc-line-selected' : ''}${editCell && editCell.lineIndex === blk.lineIndex && editCell.isVirtual === blk.isVirtual ? ' eyc-line-editing' : ''}${isDebugLine ? ' eyc-debug-line' : ''}${diffClassSuffixFor(blk.lineIndex)}`}
               data-line-index={blk.lineIndex}
               onMouseDown={(e) => handleCodeBlockMouseDown(e, blk.lineIndex, blk.isVirtual)}
             >
@@ -9677,8 +9677,6 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           />
         ))}
       </div>
-      <div className="eyc-scrollbar-mask eyc-scrollbar-mask-left" aria-hidden="true" />
-      <div className="eyc-scrollbar-mask eyc-scrollbar-mask-right" aria-hidden="true" />
       </div>
       {showVarSummaryPanel && !isResourceTableDoc && (varPanelOpen ? (
         <div className="eyc-var-panel">

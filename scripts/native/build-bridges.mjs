@@ -1,4 +1,5 @@
 // Build adapters from repository-owned library protocols, never from user programs.
+import { coreAdapter } from './krnln.mjs'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -25,6 +26,7 @@ config.internet=[...link,'rasapi32']
 config.espeechengine=[...link,'sapi']
 config.eimgconverter=[...link,'windowscodecs']
 for(const i of ['extmenu','portio','ethread','shellex'])config[i]=link
+config.krnln=[...link,'winspool']
 config.iext6=link
 config.ycui=[...link,'d2d1','dwrite']
 config.wnet=[...link,'mpr']
@@ -431,6 +433,37 @@ function generate(id) {
     code+='}\n'
   }
   code+='default:throw "unknown command";}}catch(...){ExitProcess(1);}}\n'
+  if(id==='krnln'){
+    const host=spawnSync('compiler/zig/zig.exe',['cc','-target','x86-windows-gnu','-Os','-s','scripts/native/core-host.c','-lbcrypt','-o',join(output,'yc-core-host.exe')],{encoding:'utf8',windowsHide:true})
+    if(host.status!==0)throw Error(host.stderr)
+    const hostHash=createHash('sha256').update(fs.readFileSync(join(output,'yc-core-host.exe'))).digest('hex')
+    fs.writeFileSync(join(output,'core-host.json'),JSON.stringify({dll:'yc-core-host.exe',sha256:hostHash})+'\n')
+    const core=coreAdapter()
+    constructors['对象']=10001
+    constructors['变体型']=10002
+    constructors['外部数据库']=10003
+    constructors['数据源']=10004
+    constructors['打印机']=10005
+    constructors['字段信息']=10019
+    for(const name of ['窗口','编辑框','标签'])constructors[name]=10028
+    constructors['列表框']=10023
+    units.push({name:'列表框',className:'LISTBOX',style:0x00a00141})
+    constructors['画板']=10020
+    units.push({name:'画板',className:'STATIC',style:0x100})
+    constructors['字体']=10006
+    constructors['打印设置信息']=10007
+    constructors['表格']=10008
+    constructors['数据报']=10011
+    constructors['客户']=10012
+    constructors['服务器']=10013
+    constructors['端口']=10014
+    core.properties.push({owner:'表格',name:'数据源',type:'数据源',read:10009,write:10010})
+    properties.splice(0,properties.length,...core.properties)
+    code=core.code
+    methods.splice(0,methods.length,...core.methods)
+    constants.splice(0,constants.length,...core.constants.map(([name,type,value])=>({name,type,value})))
+    unsupported.splice(0,unsupported.length,...commands.filter(c=>!methods.some(m=>m.name===c.displayName)).map(c=>c.displayName))
+  }
   const temp=fs.mkdtempSync('out/bridge-')
   try{
     const cpp=join(temp,'library.cpp')
@@ -444,7 +477,7 @@ function generate(id) {
         for(const file of fs.readdirSync(folder).sort())if(file.endsWith('.cxx'))extras.push(join(folder,file))
       }
     }
-    const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86_64-windows-gnu','-shared','-O1','-s',cpp,...(cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
+    const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86_64-windows-gnu','-shared','-O1','-s',cpp,...(id==='krnln'||cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
     if(result.status!==0){
       fs.writeFileSync(join(os.tmpdir(),id+'-adapter.log'),result.stderr||String(result.error))
       throw new Error(id+' '+result.stderr.slice(0,500))

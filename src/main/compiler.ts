@@ -1,3 +1,4 @@
+import coreHostBinary from '../../resources/native/core-host.json'
 import { join, dirname, basename, extname } from 'path'
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, copyFileSync, rmSync } from 'fs'
 import { execFile, ChildProcess } from 'child_process'
@@ -334,7 +335,7 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 75
+const TRANSPILE_CACHE_VERSION = 76
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
@@ -1820,7 +1821,64 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   const native = nativeValueTypes.get(valueType)
   const type = native ? valueType : resolveProjectControlType(objName)
   if (!type) return null
+  if (call.hasParens && !native && ['弹出菜单','弹出托盘菜单','置托盘图标','取标记组件','置外形图片'].includes(method)) {
+    const h = `GetAncestor(yc_get_control_handle_by_name(L"${escapeCString(objName)}"),GA_ROOT)`
+    const arg = (i: number, fallback: string) => call.args[i]?.trim() ? tx(call.args[i]) : fallback
+    const first = call.args[0]?.trim()
+    if (!first && method !== '置托盘图标') throw new Error(method + ' 缺少参数')
+    if (method === '置托盘图标') return first ? `yc_window::tray(${h},${tx(first)},YC_TEXT(${arg(1,'L""')}).c_str())` : `yc_window::remove(${h})`
+    if (method === '置外形图片') return `yc_window::shape(${h},${tx(first)},${arg(1,'0xffffff')})`
+    if (method === '取标记组件') return `yc_window::tagged(${h},${tx(first)})`
+    return `yc_window::popup(${h},L"yc.menu.${escapeCString(first)}",${arg(1,'INT_MIN')},${arg(2,'INT_MIN')})`
+  }
+  if (method === '置父窗口' && call.hasParens) {
+    const parent = call.args[0]?.trim()
+    if (!parent || !resolveProjectControlType(parent)) throw new Error('置父窗口需要已声明的窗口或组件')
+    return `SetParent(yc_get_control_handle_by_name(L"${escapeCString(objName)}"), yc_get_control_handle_by_name(L"${escapeCString(parent)}"))`
+  }
+  if (method === '调用反馈事件' && call.hasParens && isControl(type, 'label')) {
+    const arg = (i: number, fallback = '0') => call.args[i]?.trim() ? tx(call.args[i]) : fallback
+    return `[&](){ HWND h=GetAncestor(yc_get_control_handle_by_name(L"${escapeCString(objName)}"), GA_ROOT); UINT msg=RegisterWindowMessageW(L"ycide.feedback.${escapeCString(objName)}"); int a=${arg(0)}, b=${arg(1)}; if(!h || !msg)return 0; if(${arg(2,'1')})return int(SendMessageW(h,msg,a,b)); PostMessageW(h,msg,a,b); return 0; }()`
+  }
   const declaration = libraryMembers.get(type + '.' + method)
+  if (native?.library === 'krnln' && declaration && !declaration.interfaceOnly && call.hasParens &&
+      (type === '对象' || type === '变体型' || type === '外部数据库' || type === '数据源' || type === '打印机' || type === '表格' || ['客户','服务器','端口','数据报'].includes(type))) {
+    if (declaration.commandIndex === 322) return `(${tx(objName)}).polygon(${tx(call.args[0])},${call.args[1]?.trim() ? tx(call.args[1]) : '-1'})`
+    if (declaration.commandIndex === 637) return 'yc_ary_from_text(yc_automation::Printer::papers())'
+    if (declaration.commandIndex === 636) {
+      const outputs = Array.from({length:6}, (_, i) => call.args[i+1]?.trim() ? '&(' + tx(call.args[i+1]) + ')' : 'nullptr')
+      return `!yc_automation::Printer::papers(YC_TEXT(${tx(call.args[0])}).c_str(),{${outputs.join(',')}}).empty()`
+    }
+    if (declaration.commandIndex === 603) return `(${tx(objName)}).createFont(${tx(call.args[0])})`
+    if (declaration.commandIndex === 605) return `(${tx(objName)}).getFont()`
+    if (declaration.commandIndex === 521) return `(${tx(objName)}).state->settings`
+    if (declaration.commandIndex === 522) return `(${tx(objName)}).apply(${tx(call.args[0])})`
+    if (type === '数据源' && declaration.commandIndex === 509) {
+      if (!call.args[0]?.trim()) throw new Error('添加需要源数据')
+      return `(${tx(objName)}).append(${tx(call.args[0])},${call.args[1]?.trim() ? tx(call.args[1]) : '1'},${call.args[2]?.trim() ? tx(call.args[2]) : '-1'})`
+    }
+    const values = call.args.map(arg => arg.trim() ? `yc_automation::Value(${tx(arg)})` : 'yc_automation::Value{}')
+    const result = `(${tx(objName)}).call(${declaration.commandIndex},{${values.join(',')}})`
+    if (type === '客户' && declaration.commandIndex === 438) {
+      const hooks: string[] = []
+      for (const [event, key] of [['数据到达','onData'],['连接断开','onLeave']]) {
+        const name = '_' + objName + '_' + event
+        const handler = currentCallbacks.get(name)
+        if (!handler) continue
+        if (handler.params.length) throw new Error(name + ' 不接受参数')
+        hooks.push(tx(objName) + '.state->' + key + ' = [](){ ' + name + '(); };')
+      }
+      if (hooks.length) return '[&](){ ' + hooks.join(' ') + ' return ' + result + '.truth(); }()'
+    }
+    switch (declaration.returnType) {
+      case '通用型': case '文本型': return `YC_TEXT(${result}.text())`
+      case '逻辑型': return result + '.truth()'
+      case '字节集': return result + '.bytes()'
+      case '日期时间型': case '双精度小数型': return result + '.number()'
+      case '变体类型': case '整数型': return result + '.integer()'
+      default: return result
+    }
+  }
   if (declaration?.interfaceOnly && call.hasParens) {
     throw new Error('“' + type + '.' + method + '”尚无运行时实现，暂不能编译调用')
   }
@@ -4285,6 +4343,8 @@ function translateExpressionToC(
   variableTypeResolver?: VariableTypeResolver,
   preferBigIntLiteral = false,
 ): string {
+  const channel = /^([\p{L}_][\p{L}\d_]*)\.端口$/u.exec(expr.trim())
+  if (channel && ['服务器','数据报'].includes(memberObjectType(channel[1]))) return channel[1] + '.port()'
   // AST 模块仍保留并由其专属测试覆盖；在完整的字节等价覆盖前，
   // 编译主路径以经过生产验证的字符串转译器为准，避免未覆盖的命令
   // 和数组表达式在 AST 发射阶段产生不兼容的 C++。
@@ -4998,6 +5058,7 @@ function assertYcmdArrayReturnSupported(cmd: ResolvedCommand, symbol: string): v
 // 按 符号→形参序号→省略时发的 C 表达式 显式给定。
 const YCMD_OMITTED_PARAM_EXPRS: Record<string, Record<number, string>> = {
   // 分割文本 的「用作分割的文本」：省略→默认半角逗号；显式空文本→整段不分割。impl 靠 nullptr 区分。
+  krnln_SetKeyText: { 2: '(const char*)nullptr', 3: '(const char*)nullptr' },
   krnln_split: { 1: '(const char*)nullptr' },
   // 取统一文本 的「转换到宽文本」「添加结束零字符」：帮助明说省略时**默认均为真**（通用映射会给 0=假）
   krnln_GetUTextBin: { 1: '1', 2: '1' },
@@ -5124,8 +5185,48 @@ function libraryNativeCall(cmd: ResolvedCommand, args: string[], commandMap?: Ma
   return applyMemberTemplate(template, '', '', params)
 }
 
+function coreHostCall(cmd: ResolvedCommand, args: string[], map?: Map<string, ResolvedCommand>, direct?: DirectCallableNames): string | undefined {
+  if (cmd.interfaceOnly || !/^krnln_Core\d+_/.test(cmd.nativeSymbol || '')) return
+  if (cmd.commandIndex === 569) return `yc_window::password(${formatArgForC(args[0],map,direct)},${args[1]?.trim()?formatArgForC(args[1],map,direct):'0'})`
+  if (cmd.commandIndex === 662) return `[&](){auto copy=${formatArgForC(args[0],map,direct)};return copy;}()`
+  if ([370,371,372,373,374,375,376,378,379,399].includes(cmd.commandIndex!)) {
+    const sort = cmd.commandIndex === 379, find = cmd.commandIndex === 399, count = cmd.commandIndex === 376, copy = cmd.commandIndex === 378
+    const arg = (i: number, fallback = '') => {
+      if (args[i]?.trim()) return formatArgForC(args[i], map, direct)
+      if (fallback) return fallback
+      throw new Error(cmd.name + ' 缺少参数 ' + (i+1))
+    }
+    const start = copy ? 2 : 4
+    const fields = args.slice(start).map((s,i)=>s.trim() ? 'scan.fields.emplace_back(YC_TEXT(' + arg(i+start) + ').c_str());' : '').join('')
+    const setup = sort || copy ? `scan.path=yc_core::Value(YC_TEXT(${arg(0)}).c_str()); scan.ascending=${copy?'true':arg(2,'true')};${fields}` : ''
+    const condition = find ? arg(0) : arg(count ? 0 : sort ? 3 : 1, 'true')
+    const item = find || count || copy ? '1' : arg(sort ? 1 : 0)
+    return `[&](){yc_core::Scan scan(${cmd.commandIndex});${setup} if(scan.begin())do{if(${condition})scan.accept(yc_core::numeric(${item}));}while(scan.next());return ${sort || find || copy ? 'bool(scan.finish())' : count ? 'int(scan.finish())' : 'scan.finish()'};}()`
+  }
+  const values = Array.from({length: Math.max(cmd.params.length, args.length)}, (_, i) => {
+    const p = cmd.params[Math.min(i, cmd.params.length - 1)]
+    if (!p || (i >= cmd.params.length && !p.repeatable)) throw new Error(cmd.name + ' 参数过多')
+    if (!args[i]?.trim()) {
+      if (!p.optional) throw new Error(cmd.name + ' 缺少参数 ' + p.name)
+      return 'yc_core::Value{}'
+    }
+    if (p.type === '条件表达式') throw new Error(cmd.name + ' 暂不支持跨进程条件表达式')
+    const value = formatArgForC(args[i], map, direct)
+    if (p.type === '字段信息') return `yc_core::Value::fields(${value})`
+    if (p.type === '文本型') return `yc_core::Value(YC_TEXT(${value}).c_str())`
+    if (p.type === '整数型') return `yc_core::Value(int(${value}))`
+    if (p.type === '逻辑型') return `yc_core::Value(bool(${value}))`
+    return `yc_core::Value(${value})`
+  })
+  const call = `yc_core::call(${cmd.commandIndex}, {${values.join(',')}})`
+  if (cmd.commandIndex === 361) return `yc_ary_from_text(${call}.texts())`
+  if (cmd.returnType === '文本型' || cmd.returnType === '通用型') return `YC_TEXT(${call}.text())`
+  if (cmd.returnType === '日期时间型') return call + '.date()'
+  return call + '.integer()'
+}
+
 function generateYcmdNativeCommandExpr(cmd: ResolvedCommand, args: string[], commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames): string {
-  const nativeCall = libraryNativeCall(cmd, args, commandMap, directCallables)
+  const nativeCall = coreHostCall(cmd, args, commandMap, directCallables) ?? libraryNativeCall(cmd, args, commandMap, directCallables)
   if (nativeCall) return nativeCall
   const arrayExpr = objectArrayCall(cmd, args, commandMap, directCallables)
   if (arrayExpr) return arrayExpr
@@ -5250,6 +5351,60 @@ function ycmdCallbackArg(arg: string, cmdName: string): string {
 }
 
 const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames) => string> = {
+  krnln_SaveRegItem: (args, _name, map, direct) => {
+    const fc = (i: number) => formatArgForC(args[i], map, direct)
+    return `([&]() { auto root = ${fc(0)}; YC_TEXT path = ${fc(1)}; return [&](auto v) {
+      using V = std::decay_t<decltype(v)>;
+      if constexpr (std::is_same_v<V,YC_BIN>) return krnln_SaveRegItem(root,yc_wide_to_utf8(path),8,&v);
+      else if constexpr (std::is_arithmetic_v<V>) { int n = int(v); return krnln_SaveRegItem(root,yc_wide_to_utf8(path),1,&n); }
+      else return krnln_SaveRegItem(root,yc_wide_to_utf8(path),7,yc_wide_to_utf8(v));
+    }(${fc(2)}); })()`
+  },
+  krnln_PlayMusic: (args, _name, map, direct) => {
+    const fc = (i: number) => formatArgForC(args[i], map, direct)
+    return `[&](auto v) {
+      if constexpr (std::is_same_v<std::decay_t<decltype(v)>,YC_BIN>) return krnln_PlayMusic(nullptr,&v,${args[1]?.trim() ? fc(1) : '0'});
+      else return krnln_PlayMusic(yc_wide_to_utf8(v),nullptr,${args[1]?.trim() ? fc(1) : '0'});
+    }(${fc(0)})`
+  },
+  krnln_SyncPlayMP3: (args, _name, map, direct) => {
+    const fc = (arg: string) => formatArgForC(arg, map, direct)
+    const label = args[2]?.trim()
+    let callback = 'nullptr'
+    if (label) {
+      if (!isControl(resolveProjectControlType(label), 'label')) throw new Error('同步播放MP3 需要标签组件')
+      const name = '_' + label.replace(/^_+/, '') + '_反馈事件'
+      const handler = currentCallbacks.get(name)
+      if (handler) {
+        if (handler.params.length !== 2 || handler.params.some(p => p.type !== '整数型' || p.isArray || p.isByRef)) {
+          throw new Error('标签反馈事件“' + name + '”需要两个整数型参数')
+        }
+        callback = '+[](int percent) { ' + name + '(percent, 0); }'
+      }
+    }
+    return `krnln_SyncPlayMP3(yc_wide_to_utf8(${fc(args[0])}), ${args[1]?.trim() ? fc(args[1]) : '0'}, ${callback}, nullptr)`
+  },
+  krnln_PlayMP3: (args, _name, map, direct) => {
+    const fc = (arg: string) => formatArgForC(arg, map, direct)
+    const files = args.slice(1).map(s => `std::string(yc_wide_to_utf8(${fc(s)}))`)
+    if (!files.length) throw new Error('播放MP3 需要文件名')
+    return `[&]() { std::vector<std::string> files{${files.join(',')}}; std::vector<const char*> paths;
+      for (auto& file: files) paths.push_back(file.c_str());
+      krnln_PlayMP3(${args[0]?.trim() ? fc(args[0]) : '1'}, int(paths.size()), paths.data()); }()`
+  },
+  krnln_PlayMID: (args, _name, map, direct) => {
+    const fc = (arg: string) => formatArgForC(arg, map, direct)
+    const files = args.slice(2).map(s => `add(${fc(s)});`)
+    if (!files.length) throw new Error('播放MID 需要 MIDI 文件名或字节集')
+    return `[&]() { std::vector<std::string> names; std::vector<YC_BIN> data; std::vector<const char*> paths; std::vector<const void*> bins;
+      names.reserve(${files.length}); data.reserve(${files.length});
+      auto add=[&](auto v) {
+        if constexpr(std::is_same_v<std::decay_t<decltype(v)>,YC_BIN>) {data.push_back(v);bins.push_back(&data.back());paths.push_back(nullptr);}
+        else {names.emplace_back(yc_wide_to_utf8(v));paths.push_back(names.back().c_str());bins.push_back(nullptr);}
+      };
+      ${files.join(' ')}
+      krnln_PlayMID(${args[0]?.trim() ? fc(args[0]) : '1'},${args[1]?.trim() ? fc(args[1]) : '0'},int(paths.size()),paths.data(),bins.data()); }()`
+  },
   // 取变量地址(变量)：变量本身的内存地址
   spec_GetVarAddress: (args, name) => `spec_GetVarAddress((const void*)&${requireVarArg(args[0] || '', name)})`,
   // 取变量数据地址(变量)：文本/字节集/数组给数据缓冲区地址（空则 0），其余同 取变量地址
@@ -5411,6 +5566,11 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
 // （通用映射译不出 &输出变量 / 字节集 ABI 的真实签名），故按符号给出声明，仅在加载对应库时注入，
 // 不污染未使用该库的程序。字节集 ABI v2：入参 const void*(指向 YC_BIN)，返回 void*(堆 YC_BIN*)。
 const YCMD_CUSTOM_EXTERN_DECLS: Record<string, string> = {
+  krnln_SaveRegItem: 'extern "C" int krnln_SaveRegItem(int,const char*,int,const void*);',
+  krnln_PlayMusic: 'extern "C" int krnln_PlayMusic(const char*,const void*,int);',
+  krnln_PlayMID: 'extern "C" void krnln_PlayMID(int,int,int,const char* const*,const void* const*);',
+  krnln_SyncPlayMP3: 'extern "C" void krnln_SyncPlayMP3(const char*,int,void(*)(int),const char*);',
+  krnln_PlayMP3: 'extern "C" void krnln_PlayMP3(int,int,const char* const*);',
   iconv_iconv: 'extern "C" void* iconv_iconv(const void* data, const char* from, const char* to, int* result);',
   iconv_iconv_iconv: 'extern "C" void* iconv_iconv_iconv(int handle, const void* data, int* result);',
   cnvpe_cnvpe: 'extern "C" void* cnvpe_cnvpe(const void* data, int code, int* result);',
@@ -5424,7 +5584,7 @@ const YCMD_CUSTOM_EXTERN_DECLS: Record<string, string> = {
 const ADDRESS_RETURN_COMMAND_NAMES = new Set(['取变量地址', '取变量数据地址'])
 
 function generateYcmdNativeCommandCall(cmd: ResolvedCommand, args: string[], commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames): string {
-  const nativeCall = libraryNativeCall(cmd, args, commandMap, directCallables)
+  const nativeCall = coreHostCall(cmd, args, commandMap, directCallables) ?? libraryNativeCall(cmd, args, commandMap, directCallables)
   if (nativeCall) return `{ (void)${nativeCall}; }`
   const arrayExpr = objectArrayCall(cmd, args, commandMap, directCallables)
   if (arrayExpr) return `{ (void)${arrayExpr}; }`
@@ -5478,6 +5638,7 @@ function generateYcmdNativeDeclarations(targetPlatform: TargetPlatform): string 
     // 变量操作族/定制表达式族的声明是手写的或不需要（通用映射译不出它们的真实签名）。
     // 有真实签名登记的定制符号（如带 &输出变量的库命令）按其声明发出，仅加载该库时注入。
     const symbol = getYcmdNativeSymbol(cmd)
+    if (/^krnln_Core\d+_/.test(symbol)) continue
     const customDecl = YCMD_CUSTOM_EXTERN_DECLS[symbol]
     if (customDecl) {
       if (!seen.has(symbol)) { seen.add(symbol); declarations.push(customDecl) }
@@ -6457,7 +6618,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += 'extern void yc_dp_drawpic(const wchar_t* n, const std::vector<unsigned char>& img, int x, int y, int w, int h, int mode);\n'
   result += 'extern int yc_dp_getpicwidth(const wchar_t* n, const std::vector<unsigned char>& img);\n'
   result += 'extern int yc_dp_getpicheight(const wchar_t* n, const std::vector<unsigned char>& img);\n'
-  result += 'extern void yc_dp_copy(const wchar_t* n);\n'
+  result += 'extern void yc_dp_copy(const wchar_t*,int,int,int,int,const wchar_t*,int,int,int);\n'
   result += 'extern YC_BIN yc_dp_getpic(const wchar_t* n, int ow, int oh);\n'
   result += 'extern int yc_dp_unitcnv(const wchar_t* n, int v, int type);\n'
   result += 'extern int yc_dp_get_prop(const wchar_t* n, int prop);\n'
@@ -7764,6 +7925,19 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
 
       // 数组下标赋值：数组 [i] ＝ 右值 / 矩阵 [i] [j] ＝ 右值 → yc_ary_at 引用做左值（一基，
       // 多维链式下标折算行主序线性下标；浮点族元素经 yc_f64_bits 存位模式）
+      const port = /^([\p{L}_][\p{L}\d_]*)\.端口\s*[=＝]\s*(.+)$/u.exec(line)
+      if (port && ['服务器','数据报'].includes(memberObjectType(port[1]))) {
+        const target = port[1], udp = memberObjectType(target) === '数据报'
+        for (const [event, key] of [['数据到达','onData'],['客户进入','onEnter'],['客户离开','onLeave']]) {
+          const name = '_' + target + '_' + event
+          const handler = currentCallbacks.get(name)
+          if (!handler) continue
+          if (handler.params.length) throwSourceError(lineIndex + 1, name + ' 不接受参数')
+          emitSubLine(target + '.state->' + key + ' = [](){ ' + name + '(); };')
+        }
+        emitSubLine(target + '.bindPort(' + translateExpressionToC(port[2], commandMap, directCallables, resolveVisibleVarType) + ', ' + udp + ');')
+        continue
+      }
       const idxAssignTarget = parseIndexedAssignTarget(line)
       if (idxAssignTarget && !currentTranspileArrayVars.has(idxAssignTarget.name) && (resolveVisibleVarType(idxAssignTarget.name) || '').trim() === '字节集') {
         if (idxAssignTarget.indexExprs.length !== 1) throwSourceError(lineIndex + 1, `字节集“${idxAssignTarget.name}”只有一维下标`)
@@ -8146,7 +8320,7 @@ function generateMainC(
     }
 
     sendMessage({ type: 'info', text: `正在转换源文件: ${fileName}` })
-    const cCode = transpileEycContent(
+    let cCode = transpileEycContent(
       content,
       fileName,
       projectGlobals,
@@ -8161,7 +8335,8 @@ function generateMainC(
       targetPlatform,
       projectClassModules,
     )
-    writeFileSync(cFilePath, cCode, 'utf-8')
+    if (cCode.includes('yc_window::')) cCode = '#include "yc_window.hpp"\n' + cCode
+    writeFileSync(cFilePath, cCode.includes('yc_core::') ? '#include "core-session.hpp"\n' + cCode : cCode, 'utf-8')
     additionalCFiles.push(cFilePath)
     nextTranspileEntries[fileName] = { fingerprint, cFileName }
     sendMessage({ type: 'info', text: `已生成: ${cFileName}` })
@@ -9159,7 +9334,18 @@ int yc_dp_getheight(const wchar_t* n, const wchar_t* text){ YC_DP_R(n,0); const 
 void yc_dp_drawpic(const wchar_t* n, const std::vector<unsigned char>& img, int x, int y, int w, int h, int mode){ (void)mode; YC_DP_V(n); Gdiplus::Image* im=yc_dp_decode(img); if(!im) return; { Gdiplus::Graphics g(st.memDC); int dw=(w>0)?yc_dp_u2px(st,w,1):(int)im->GetWidth(); int dh=(h>0)?yc_dp_u2px(st,h,0):(int)im->GetHeight(); g.DrawImage(im,yc_dp_u2px(st,x,1),yc_dp_u2px(st,y,0),dw,dh); } delete im; InvalidateRect(_h,NULL,FALSE); }
 int yc_dp_getpicwidth(const wchar_t* n, const std::vector<unsigned char>& img){ YC_DP_R(n,0); Gdiplus::Image* im=yc_dp_decode(img); if(!im) return 0; int wv=(int)im->GetWidth(); delete im; return yc_dp_px2u(st,wv,1); }
 int yc_dp_getpicheight(const wchar_t* n, const std::vector<unsigned char>& img){ YC_DP_R(n,0); Gdiplus::Image* im=yc_dp_decode(img); if(!im) return 0; int hv=(int)im->GetHeight(); delete im; return yc_dp_px2u(st,hv,0); }
-void yc_dp_copy(const wchar_t* n){ (void)n; /* v1 未实现：跨画板复制需以画板对象作参数，待后续 */ }
+void yc_dp_copy(const wchar_t* n,int x,int y,int w,int h,const wchar_t* dest,int dx,int dy,int mode){
+  YC_DP_V(n);
+  HWND target=yc_get_control_handle_by_name(dest);
+  auto found=g_ycDrawPanels.find(target);
+  if(found==g_ycDrawPanels.end() || !found->second.memDC) return;
+  auto& dst=found->second;
+  int sx=yc_dp_u2px(st,x,1), sy=yc_dp_u2px(st,y,0);
+  int width=w>0?yc_dp_u2px(st,w,1):st.cw-sx, height=h>0?yc_dp_u2px(st,h,0):st.ch-sy;
+  const DWORD ops[]={SRCCOPY,SRCCOPY,NOTSRCCOPY,SRCINVERT,SRCPAINT,SRCAND};
+  if(width>0 && height>0 && BitBlt(dst.memDC,yc_dp_u2px(dst,dx,1),yc_dp_u2px(dst,dy,0),width,height,st.memDC,sx,sy,
+      mode>=0 && mode<=5?ops[mode]:(DWORD)mode)) InvalidateRect(target,NULL,FALSE);
+}
 std::vector<unsigned char> yc_dp_getpic(const wchar_t* n, int ow, int oh){ (void)ow; (void)oh; std::vector<unsigned char> out; HWND _h=yc_get_control_handle_by_name(n); std::map<HWND,YcDrawPanelState>::iterator _it=g_ycDrawPanels.find(_h); if(_it==g_ycDrawPanels.end()||!_it->second.memBmp) return out; YcDrawPanelState& st=_it->second; Gdiplus::Bitmap* bmp=Gdiplus::Bitmap::FromHBITMAP(st.memBmp,NULL); if(!bmp) return out; IStream* ps=NULL; if(CreateStreamOnHGlobal(NULL,TRUE,&ps)==S_OK&&ps){ CLSID pngClsid={0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0x00,0x00,0xf8,0x1e,0xf3,0x2e}}; if(bmp->Save(ps,&pngClsid,NULL)==Gdiplus::Ok){ HGLOBAL hg=NULL; GetHGlobalFromStream(ps,&hg); if(hg){ SIZE_T sz=GlobalSize(hg); void* pd=GlobalLock(hg); if(pd&&sz>0){ out.assign((unsigned char*)pd,(unsigned char*)pd+sz); GlobalUnlock(hg); } } } ps->Release(); } delete bmp; return out; }
 int yc_dp_unitcnv(const wchar_t* n, int v, int type){ YC_DP_R(n,v); if(type==1) return yc_dp_u2px(st,v,1); if(type==2) return yc_dp_u2px(st,v,0); if(type==3) return yc_dp_px2u(st,v,1); if(type==4) return yc_dp_px2u(st,v,0); return v; }
 /* 画板 GDI 状态属性运行时读写：state 存原始枚举值、笔刷每次绘图现建，故直接改字段即对下一次绘图生效。
@@ -9431,6 +9617,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       mainCode += `        ${style},\n`
       mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
       mainCode += `        hWndParent, (HMENU)${ctrlId++}, g_hInstance, NULL);\n`
+      if (ctrl.extraProps?.['标记']) mainCode += `    SetPropW(hCtrl,L"yc.tag",(HANDLE)(INT_PTR)${Number(ctrl.extraProps['标记']) | 0});\n`
       mainCode += extendedControlInit(className, ctrl.extraProps)
       // 标签底图：创建后即挂 YcLblBgProc 子类（WM_ERASEBKGND 画底图），ref 传表项指针
       if (lblBgEntryIdx >= 0) {
@@ -9776,6 +9963,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
           if (kids.length > 0) {
             const sub = `hSub${++menuHandleSeq}`
             menuCreateBody += `    HMENU ${sub} = CreatePopupMenu();\n`
+            if (it.name) menuCreateBody += `    SetPropW(hWnd,L"yc.menu.${escapeCString(it.name)}",(HANDLE)${sub});\n`
             emitMenuItems(kids, sub)
             let flags = 'MF_POPUP'
             if (it.disabled) flags += ' | MF_GRAYED'
@@ -9806,7 +9994,22 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
 
     // 窗口过程
     mainCode += '/* 窗口过程函数 */\n'
+    function feedbackDispatch(): string {
+      let source = ''
+      for (const [name, type] of currentProjectControls) {
+        if (!isControl(type, 'label')) continue
+        const callback = '_' + name.replace(/^_+/, '') + '_反馈事件'
+        const handler = currentCallbacks.get(callback)
+        if (!handler) continue
+        if (handler.params.length !== 2 || handler.params.some(p => p.type !== '整数型' || p.isArray || p.isByRef) ||
+            (handler.returnType && !['整数型', '无返回值'].includes(handler.returnType))) throw new Error(callback + ' 需要两个整数型参数，返回整数型或无返回值')
+        const result = handler.returnType === '整数型'
+        source += `    if (message >= 0xc000 && message == RegisterWindowMessageW(L"ycide.feedback.${escapeCString(name)}")) { extern ${result ? 'int' : 'void'} ${callback}(int,int); ${result ? 'return ' : ''}${callback}((int)wParam,(int)lParam); return 0; }\n`
+      }
+      return source
+    }
     mainCode += 'LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {\n'
+    mainCode += feedbackDispatch()
     mainCode += '    switch (message) {\n'
     mainCode += '    case WM_CREATE:\n'
     // 创建完毕事件里会按名操作控件（krnln_ctrl_set_text 等经 yc_get_control_handle_by_name 依赖 g_hMainWnd），
@@ -10351,6 +10554,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
             mainCode += `        ${baseStyle}${visFlag}${disFlag},\n`
             mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
             mainCode += `        hWndParent, (HMENU)${cid}, g_hInstance, NULL);\n`
+            if (ctrl.extraProps?.['标记']) mainCode += `    SetPropW(hCtrl,L"yc.tag",(HANDLE)(INT_PTR)${Number(ctrl.extraProps['标记']) | 0});\n`
             mainCode += extendedControlInit(className, ctrl.extraProps)
             const ctrlFont = parseControlFont(controlProps(ctrl.extraProps).font)
             if (ctrlFont) {
@@ -10512,6 +10716,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
 
         // 通用子窗过程：事件分发前设 g_ycCurEventWin（控件跨窗重名时按名解析取本窗的）
         mainCode += 'static LRESULT CALLBACK YcSubWinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {\n'
+        mainCode += feedbackDispatch()
         mainCode += '    int wi = (int)GetWindowLongPtrW(hWnd, GWLP_USERDATA);\n'
         mainCode += '    switch (message) {\n'
         if (hasAnySubBackImage || windowBackImageCodeAssign) {
@@ -11335,6 +11540,16 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     compileLogMark('开始生成C++代码')
     await yieldToEventLoop()
     const additionalCFiles = generateMainC(project, tempDir, editorFiles, libsToLink, staticCmdDispatchLibs, !!options.debug, options.breakpoints || {}, targetPlatform, options.previewWindow)
+    if (targetPlatform === 'windows' && additionalCFiles.some(file => readFileSync(file, 'utf8').includes('yc_window::'))) {
+      copyFileSync(join(getAppDirectory(), 'lib/krnln/include/yc_window.hpp'), join(tempDir,'yc_window.hpp'))
+    }
+    if (targetPlatform === 'windows' && additionalCFiles.some(file => readFileSync(file, 'utf8').includes('yc_core::'))) {
+      const appDir = getAppDirectory()
+      copyFileSync(join(appDir, 'lib/krnln/impl/core-session.hpp'), join(tempDir, 'core-session.hpp'))
+      const host = readFileSync(join(getRuntimeEnv().isPackaged ? process.resourcesPath : join(appDir, 'resources'), 'native', coreHostBinary.dll))
+      if (createHash('sha256').update(host).digest('hex') !== coreHostBinary.sha256) throw new Error('核心库兼容进程校验失败')
+      writeFileSync(join(outputDir, coreHostBinary.dll), host)
+    }
     compileLogMark('C++代码生成完成')
     await yieldToEventLoop()
     const outputName = project.projectName
@@ -11477,7 +11692,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     // 平台系统库（advapi32=注册表、ole32=COM 初始化，webview2 等支持库需要；
     // comdlg32=通用对话框 GetOpenFileNameW，多文件对话框 用）
     if (targetPlatform === 'windows') {
-      args.push('-lkernel32', '-luser32', '-lgdi32', '-lcomctl32', '-loleaut32', '-ladvapi32', '-lole32', '-lgdiplus', '-lcomdlg32')
+      args.push('-lkernel32', '-luser32', '-lgdi32', '-lcomctl32', '-loleaut32', '-lwinmm', '-ladvapi32', '-lole32', '-lgdiplus', '-lcomdlg32', '-lwinspool', '-lmsimg32', '-lws2_32', '-lshlwapi', '-lshell32')
     }
 
     // ========== 支持库链接 ==========

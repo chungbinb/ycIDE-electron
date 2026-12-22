@@ -86,6 +86,37 @@ describe('模块引用表', () => {
 
 const samples = '易语言模块和源码'
 const files = existsSync(samples) ? readdirSync(samples, { recursive: true, encoding: 'utf8' }).filter(f => /精易模块.*10\.3\.5.*\.ec?$/.test(f)) : []
+for (const f of files.filter(name => name.endsWith('.e'))) it('逐项核对精易源码的子程序及 DLL 引用 ' + f, async () => {
+  const { parseNativeProjectSnapshot } = await import('../../src/main/eproject/sections')
+  const { parseNativeProject, createNameResolver, methodToText } = await import('../../src/main/eproject/nativeProject')
+  const project = parseNativeProject(parseNativeProjectSnapshot(readFileSync(join(samples, f))), false)
+  const resolve = createNameResolver(project)
+  const targets = new Map([...project.methods, ...project.dllDeclares].map(m => [m.id, m.name]))
+  const missing: string[] = []
+  let checked = 0
+  for (const method of project.methods) {
+    const text = methodToText(method, resolve, project.supportLibraries)
+    const body = Buffer.from(method.codeData.expressionData)
+    const refs = Buffer.from(method.codeData.methodReference)
+    for (let i = 0; i < refs.length; i += 4) {
+      const pos = refs.readUInt32LE(i)
+      const id = body.readInt32LE(pos + 1)
+      const name = targets.get(id)
+      if (!name || !text.includes(name)) missing.push(method.name + ' -> ' + (name || id))
+      checked++
+    }
+    if (/_Lib\d+|未识别表达式|反编译失败/.test(text)) missing.push(method.name)
+    if (method.name === '系统_创建桌面快捷方式W') expect(text).toContain('#IShellLinkW_SetPath')
+    if (method.name === '系统_取桌面快捷方式W') expect(text).toContain('#IShellLinkW_GetPath')
+  }
+  expect(checked).toBe(9665)
+  expect(missing).toEqual([])
+  const internal = project.methods.filter(m => m.projectInternal)
+  expect(internal).toHaveLength(67)
+  expect(internal.every(m => !(m.flags & 8))).toBe(true)
+  expect(internal.map(m => m.name)).toEqual(expect.arrayContaining(['__make_list', '取变量地址_短整数']))
+})
+
 for (const f of files) it('精易 10.3.5 引用及原生运行 ' + f, async () => {
   file = join(samples, f)
   const { modules: [item] } = await manage('add')

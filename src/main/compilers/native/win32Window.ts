@@ -99,7 +99,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   if (window.controls.some(c => c.className === 'msctls_progress32')) callImport('COMCTL32.dll', 'InitCommonControls')
   const registered = new Set<string>()
   for (const { adapter, className } of window.controls) {
-    if (!adapter || !className || registered.has(adapter.dll)) continue
+    if (!adapter || adapter.id === 'krnln' || !className || registered.has(adapter.dll)) continue
     registered.add(adapter.dll)
     stackAt(INSTANCE, 0x48, 0x8b)
     emit(0x48, 0x89, 0xc1)

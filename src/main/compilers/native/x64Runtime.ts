@@ -6,7 +6,7 @@ interface RuntimeEmitter extends WindowEmitter {
   loadString: (value: string, register: 'rcx' | 'rdx') => void
 }
 
-type Helper = RuntimeOperation | 'alloc' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'readControl' | 'writeControl'
+type Helper = RuntimeOperation | 'alloc' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
 type Register = 'rax' | 'rcx' | 'rdx' | 'r8' | 'r9'
 const registers = { rax: 0, rcx: 1, rdx: 2, r8: 8, r9: 9 }
 const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f, below: 0x82, above: 0x87, sign: 0x88 }
@@ -706,6 +706,103 @@ export function createRuntime(asm: RuntimeEmitter) {
       set('rax', -1)
     },
     // 从 UTF-8 转为 UTF-16。返回缓冲区由调用方释放。
+    dllTextA(end) {
+      // A DLL can return a pointer into an input buffer. Copy it before freeing inputs.
+      const empty = Symbol(), failed = Symbol()
+      emit(0x48,0x85,0xc9)
+      branch('eq',empty)
+      save(c,'rcx')
+      for (const write of [false,true]) {
+        set('rcx',0)
+        set('rdx',0)
+        load('r8',c)
+        set('r9',-1)
+        set('rax',0)
+        if (write) load('rax',e)
+        save(32,'rax')
+        if (write) load('rax',d)
+        save(40,'rax')
+        kernel('MultiByteToWideChar')
+        emit(0x85,0xc0)
+        branch('le',failed)
+        if (!write) {
+          save(d,'rax')
+          load('rcx',d)
+          set('rdx',2)
+          crt('calloc')
+          save(e,'rax')
+          emit(0x48,0x85,0xc0)
+          branch('eq',failed)
+        }
+      }
+      load('rcx',e)
+      call('dllTextW')
+      save(c,'rax')
+      load('rcx',e)
+      crt('free')
+      load('rax',c)
+      jump(end)
+      mark(failed)
+      error('DLL 返回文本转换失败')
+      mark(empty)
+      set('rcx',0)
+      call('alloc')
+    },
+    dllTextW(end) {
+      const empty = Symbol(), failed = Symbol()
+      emit(0x48,0x85,0xc9)
+      branch('eq',empty)
+      save(c,'rcx')
+      kernel('lstrlenW')
+      emit(0x85,0xc0)
+      branch('eq',empty)
+      save(d,'rax')
+      finishWide(end,failed,false)
+      mark(failed)
+      error('DLL 返回宽文本转换失败')
+      mark(empty)
+      set('rcx',0)
+      call('alloc')
+    },
+    dllAnsi(end) {
+      // Return a temporary CRT buffer just like wide(). The caller frees it.
+      const failed = Symbol(), source = 64, output = 72, length = 80
+      call('wide')
+      save(source, 'rax')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', failed)
+      for (const write of [false, true]) {
+        set('rax', 0)
+        save(48, 'rax')
+        save(56, 'rax')
+        if (write) load('rax', output)
+        save(32, 'rax')
+        if (write) load('rax', length)
+        save(40, 'rax')
+        set('rcx', 0)
+        set('rdx', 0)
+        load('r8', source)
+        set('r9', -1)
+        kernel('WideCharToMultiByte')
+        emit(0x85, 0xc0)
+        branch('le', failed)
+        if (!write) {
+          save(length, 'rax')
+          load('rcx', length)
+          set('rdx', 1)
+          crt('calloc')
+          save(output, 'rax')
+          emit(0x48, 0x85, 0xc0)
+          branch('eq', failed)
+        }
+      }
+      load('rcx', source)
+      crt('free')
+      load('rax', output)
+      jump(end)
+      mark(failed)
+      error('DLL 文本参数转换失败')
+    },
     wide(end) {
       const failed = Symbol(), allocate = Symbol()
       save(a, 'rcx')
@@ -929,7 +1026,7 @@ export function createRuntime(asm: RuntimeEmitter) {
   }
 
   // 宽数值使用八字节托管载荷，未初始化的空载荷按零读取。
-  function finishWide(end: symbol, failed: symbol) {
+  function finishWide(end: symbol, failed: symbol, owned = true) {
     // UTF-16 单元最多占 3 字节，先查询实际字节数再分配 UTF-8。
     // WideCharToMultiByte 的第 7、8 个参数还需要 48、56 两个栈位置。
     function convert(measure: boolean): void {
@@ -958,8 +1055,10 @@ export function createRuntime(asm: RuntimeEmitter) {
     call('alloc')
     save(e, 'rax')
     convert(false)
-    load('rcx', c)
-    crt('free')
+    if (owned) {
+      load('rcx', c)
+      crt('free')
+    }
     load('rax', e)
     jump(end)
   }

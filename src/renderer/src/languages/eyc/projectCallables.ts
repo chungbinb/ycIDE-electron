@@ -2,6 +2,7 @@ import { parseLines, splitCSV } from '../../components/Editor/eycBlocks'
 
 export interface ProjectSubprogram {
   name: string
+  projectInternal?: boolean
   assembly: string
   filePath: string
   line: number
@@ -37,8 +38,9 @@ export function collectProjectCallables(sources: Array<{ filePath: string; text:
       } else if (line.type === 'sub') {
         const [name, returnType = '', visibility, description = ''] = fields
         current = undefined
-        if (name && visibility === '公开' && (!isClass || assembly)) {
-          current = { name, assembly, filePath, line: index + 1, returnType, description, params: [] }
+        const projectInternal = !isClass && visibility === '工程内'
+        if (name && (visibility === '公开' || projectInternal) && (!isClass || assembly)) {
+          current = { name, projectInternal, assembly, filePath, line: index + 1, returnType, description, params: [] }
           if (isClass) classes.get(assembly)!.push(current)
           else subprograms.push(current)
         }

@@ -10,10 +10,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const directory = resolve(root, 'out/ycc0')
 const catalog = JSON.parse(readFileSync(resolve(root, 'resources/native/catalog.json'), 'utf8'))
 const iconv = JSON.parse(readFileSync(resolve(root, 'resources/native/iconv.json'), 'utf8'))
-const runtimeEntries = [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(catalog)]
+const host = JSON.parse(readFileSync(resolve(root, 'resources/native/core-host.json'), 'utf8'))
+const runtimeEntries = [host, { dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(catalog)]
 const files = runtimeEntries.map(entry => entry.dll)
 const libraries = Object.fromEntries(runtimeEntries.map(({ dll, sha256 }) => {
-  if (!/^yc-[a-z0-9]+-v1\.dll$/.test(dll)) throw new Error('原生运行库名称无效 ' + dll)
+  if (dll !== 'yc-core-host.exe' && !/^yc-[a-z0-9]+-v1\.dll$/.test(dll)) throw new Error('原生运行库名称无效 ' + dll)
   const data = readFileSync(resolve(root, 'resources/native', dll))
   if (createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('原生运行库校验失败 ' + dll)
   return [dll, data.toString('base64')]

@@ -21,15 +21,22 @@ export interface SourceFunction {
   module: string
   assemblyVars: VariableMap
   exported: boolean
+  projectInternal?: boolean
   parameters: NativeParameter[]
   resultType?: NativeType
+  resultRecord?: RecordType
+  resultObject?: string
   lines: SourceLine[]
 }
 
 export interface RecordType {
+  arrayLength?: number
   name: string
   location: string
   fields: Map<string, NativeType>
+  widths: Map<string, number>
+  lengths: Map<string, number>
+  refs: Set<string>
 }
 
 export class VariableMap extends Map<string, NativeSlot & { type: NativeType; location: string }> {
@@ -59,7 +66,7 @@ export function arrayLength(field: string | undefined, location: string): number
   return length
 }
 
-function readParameter(fn: SourceFunction, line: SourceLine): NativeParameter {
+function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string,RecordType>, libraries: Set<string>): NativeParameter {
   const { text, lineNo, location } = line
   const index = fn.parameters.length
   const label = '子程序「' + fn.name + '」的第 ' + (index + 1) + ' 个参数'
@@ -68,8 +75,13 @@ function readParameter(fn: SourceFunction, line: SourceLine): NativeParameter {
   if (!param || !identifier.test(param.name)) fail(location, label + '需要有效的参数名')
   const previous = fn.parameters.find(p => p.name === param.name)
   if (previous) fail(location, label + '「' + param.name + '」重复声明，首次声明在 ' + previous.location)
-  const type = nativeType(param.type)
-  if (!type) fail(location, label + '暂不支持「' + param.type + '」，仅支持整数型、逻辑型、文本型和字节集')
+  const record = records.get(param.type)
+  const procedure = param.type === '子程序指针'
+  const generic = param.type === '通用型'
+  const scalar = procedure || generic ? 'int' : nativeType(param.type)
+  const objectName = !record && !scalar && findOwner(param.type,libraries,location) ? param.type : undefined
+  const type = scalar ?? (record || objectName ? 'object' : undefined)
+  if (!type) fail(location, label + '暂不支持「' + param.type + '」')
   const fields = text.split(',').map(part => part.trim())
   const flags = (fields[2] ?? '').replace(/\s+/g, '')
   const byRef = /参考|传址/.test(flags)
@@ -79,7 +91,9 @@ function readParameter(fn: SourceFunction, line: SourceLine): NativeParameter {
     fail(location, label + '暂不支持重复或未知的标志「' + flags + '」，当前可用参考、可空、数组')
   }
   if (index >= 1000) fail(location, '参数超过当前原生后端支持的数量')
-  return { name: param.name, type, location, byRef, optional, array }
+  if (procedure && (array || byRef)) fail(location,label + '暂不支持子程序指针数组或传址')
+  if (record && (record.refs.size || (array && record.lengths.size))) fail(location,label + '暂不支持指针成员或嵌套结构数组')
+  return { name: param.name, type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
 }
 
 function windowEvents(window?: NativeWindow): Set<string> {
@@ -104,6 +118,7 @@ function normalizeSourceLine(raw: string): string {
 
 function collectRecordTypes(files: Array<[string, string]>) {
   const types = new Map<string, RecordType>()
+  const members = new Map<RecordType, Map<string, { type: string; length?: number; ref: boolean; location: string }>>()
   for (const [file, content] of files) {
     if (!/\.edt$/i.test(file)) continue
     const version = parseSourceVersion(content)
@@ -121,20 +136,52 @@ function collectRecordTypes(files: Array<[string, string]>) {
         const previous = types.get(name)
         if (previous) fail(location, '重复定义数据类型「' + name + '」，首次声明在 ' + previous.location, 'record.duplicate')
         if (nativeType(name) || (type && type !== '公开')) fail(location, '无效的数据类型声明「' + name + '」')
-        current = { name, location, fields: new Map() }
+        current = { name, location, fields: new Map(), widths: new Map(), lengths: new Map(), refs: new Set() }
+        members.set(current, new Map())
         types.set(name, current)
       } else {
         if (!current) fail(location, '成员之前需要数据类型声明', 'record.declaration')
-        if (current.fields.has(name)) fail(location, '重复声明成员「' + name + '」', 'record.duplicate')
-        const member = nativeType(type || '整数型')
-        if (!member || flag || length) fail(location, '成员仅支持整数型、逻辑型、文本型和字节集，暂不支持指针或数组', 'record.type')
-        current.fields.set(name, member)
+        if (members.get(current)!.has(name)) fail(location, '重复声明成员「' + name + '」', 'record.duplicate')
+        if (flag && flag !== '传址') fail(location, '无效的成员标志「' + flag + '」', 'record.type')
+        members.get(current)!.set(name, { type: type || '整数型', length: arrayLength(length, location), ref: flag === '传址', location })
       }
     }
   }
-  for (const type of types.values()) {
+  // Resolve after reading all tables: SDK structures often refer to later definitions.
+  const resolving = new Set<RecordType>()
+  function expand(type: RecordType) {
+    if (resolving.has(type) || resolving.size > 64) fail(type.location, '数据类型循环嵌套或层数过多「' + type.name + '」', 'record.type')
+    if (type.fields.size) return
+    resolving.add(type)
+    for (const [name, field] of members.get(type)!) {
+      const nested = types.get(field.type)
+      if (field.ref) type.refs.add(name)
+      if (nested && !(field.ref && resolving.has(nested))) {
+        expand(nested)
+        if (nested.fields.size + type.fields.size > 65536) fail(field.location, '数据类型成员过多', 'record.type')
+        for (const [key, value] of nested.fields) {
+          const path = name + '.' + key
+          type.fields.set(path, value)
+          const inner = nested.lengths.get(key)
+          // Each leaf occupies one contiguous array in outer-index order.
+          const count = field.length !== undefined && inner !== undefined ? field.length * inner : field.length ?? inner
+          if (count !== undefined && count > 0xfffffff) fail(field.location, '嵌套数组成员过大', 'record.type')
+          if (count !== undefined) type.lengths.set(path, count)
+          if (nested.refs.has(key)) type.refs.add(path)
+        }
+      } else {
+        const scalar = nativeType(field.type) ?? (field.type === '对象' ? 'object' :
+          field.type === '子程序指针' || nested ? 'long' : undefined)
+        if (!scalar) fail(field.location, '未知的成员类型「' + field.type + '」', 'record.type')
+        type.fields.set(name, scalar)
+        if (scalar === 'int' || scalar === 'bool') type.widths.set(name, field.type === '字节型' ? 1 : field.type === '短整数型' ? 2 : 4)
+        if (field.length !== undefined) type.lengths.set(name, field.length)
+      }
+    }
+    resolving.delete(type)
     if (!type.fields.size) fail(type.location, '数据类型「' + type.name + '」没有成员', 'record.empty')
   }
+  for (const type of types.values()) expand(type)
   return types
 }
 
@@ -148,7 +195,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   const managedStatics: NativeSlot[] = []
   let staticCount = 0
   for (const control of window?.controls ?? []) {
-    if (!control.adapter || control.className) continue
+    if (!control.adapter || (control.className && control.adapter.id !== 'krnln')) continue
     const slot = { storage: 'static' as const, slot: staticCount, type: 'object' as const, location: control.name, objectName: control.adapter.type, objectDll: control.adapter.dll }
     globals.set(control.name, slot)
     managedStatics.push(slot)
@@ -187,7 +234,8 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const previous = scope.declaration(name)
         if (previous) fail(location, '重复声明' + kind + '「' + name + '」，首次声明在 ' + previous)
         const length = arrayLength(dimensions, location)
-        function addStorage(key: string, type: NativeType): void {
+        function addStorage(key: string, type: NativeType, count = length): void {
+          const length = count
           const target = { storage: 'static' as const, slot: staticCount, type, length, location, objectName: type === 'object' ? declared : undefined,
             objectDll: type === 'object' ? findOwner(declared, libraries, location)?.dll : undefined }
           if (isManaged(type) || length === 0) managedStatics.push(target)
@@ -196,9 +244,9 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         }
         if (type === 'object' && length !== undefined) fail(location, '暂不支持静态对象数组')
         if (record) {
-          if (length !== undefined) fail(location, '暂不支持自定义类型的数组', 'record.array')
-          scope.records.set(name, { ...record, location })
-          for (const [key, member] of record.fields) addStorage(name + '.' + key, member)
+          if (length !== undefined && (record.lengths.size || record.refs.size)) fail(location, '暂不支持含数组或指针的结构数组', 'record.array')
+          scope.records.set(name, { ...record, location, arrayLength:length })
+          for (const [key, member] of record.fields) addStorage(name + '.' + key, member, record.lengths.get(key))
         } else if (type) addStorage(name, type)
         if (staticCount > 0x1fffffff) fail(location, '静态存储区超过当前原生后端的寻址范围')
         continue
@@ -212,18 +260,24 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
       const declaration = /^\.子程序\s+(.+)$/.exec(text)
       if (declaration) {
         const [name, returnType = '', ...attributes] = declaration[1].split(',').map(part => part.trim())
-        const resultType = nativeType(returnType)
-        if (!identifier.test(name) || (returnType && !resultType) || (attributes[0] && attributes[0] !== '公开')) {
-          fail(location, '原生编译器仅支持整数型、逻辑型、文本型、字节集或无返回值子程序，可声明为公开')
+        const resultRecord = records.get(returnType)
+        if (resultRecord && (resultRecord.lengths.size || resultRecord.refs.size)) fail(location,'暂不支持含数组或指针的结构返回值「'+returnType+'」')
+        const scalar = nativeType(returnType)
+        const resultObject = returnType && !scalar && !resultRecord && findOwner(returnType,libraries,location) ? returnType : undefined
+        const resultType = scalar ?? (resultRecord || resultObject ? 'object' : undefined)
+        if (!identifier.test(name) || (returnType && !resultType) || (attributes[0] && attributes[0] !== '公开' && attributes[0] !== '工程内')) {
+          fail(location, '子程序名称、公开标志或返回类型无效「' + returnType + '」')
         }
         const group = functions.get(name) ?? []
         const exported = attributes[0] === '公开'
-        const previous = group.find(fn => fn.module === module || (fn.exported && exported) || name === ENTRY_NAME || events.has(name))
+        const projectInternal = attributes[0] === '工程内'
+        const previous = group.find(fn => fn.module === module || ((fn.exported || fn.projectInternal) && (exported || projectInternal)) || name === ENTRY_NAME || events.has(name))
         if (previous) fail(location, '重复定义子程序「' + name + '」，首次声明在 ' + previous.location)
-        if (name === ENTRY_NAME && resultType) fail(location, '启动子程序必须为无返回值子程序')
+        if (window && name === ENTRY_NAME && resultType) fail(location,'窗口工程启动子程序必须为无返回值')
+        if (name === ENTRY_NAME && resultType && resultType !== 'int') fail(location, '启动子程序仅支持整数型或无返回值')
         if (events.has(name) && resultType) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
         // 同名私有子程序只在各自程序集内绑定。公开名称和唯一名称沿用原符号。
-        current = { name, symbol: name, version, location, module, assemblyVars, exported, resultType, parameters: [], lines: [] }
+        current = { name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
         group.push(current)
         functions.set(name, group)
         ordered.push(current)
@@ -233,7 +287,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         if (/^\.参数(?:\s|$)/.test(text)) {
           if (current.name === ENTRY_NAME) fail(location, '启动子程序不接受参数')
           if (events.has(current.name) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
-          current.parameters.push(readParameter(current, line))
+          current.parameters.push(readParameter(current, line, records, libraries))
         } else current.lines.push(line)
       }
     }

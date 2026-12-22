@@ -87,7 +87,25 @@ it('A06 外层到文本和嵌套查询按需分配文本，栈帧容纳传出参
 })
 
 it.skipIf(!canRun).each([false, true])('在 Windows 创建实际窗口，执行创建和按钮事件，再正常关闭，A06 有参调用 %s', async useParams => {
-  const files = useParams ? new Map([['_启动窗口.eyc', withParameters]]) : undefined
+  const form=JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
+  form.controls.push({type:'列表框',name:'列表框1',left:0,top:160,width:64,height:20},
+    {type:'画板',name:'画板1',left:70,top:160,width:64,height:20})
+  const typed = withParameters.replace('调试输出 (17)', '初始化 (画板1, 列表框1, 标签1, 编辑框1, _启动窗口)')
+    .replace('标签1.标题 ＝ “处理中”','显示 (标签1)') + `
+.子程序 初始化
+.参数 板, 画板
+.参数 项目, 列表框
+.参数 标签项, 标签
+.参数 输入, 编辑框
+.参数 主窗, 窗口
+板.清除 (, , , )
+项目.加入项目 (“甲”, )
+调试输出 (项目.取项目数 () + 16)
+.子程序 显示
+.参数 标签项, 标签
+标签项.标题 = “处理中”
+标签项.刷新显示 ()`
+  const files = useParams ? new Map([['_启动窗口.eyc', typed],['_启动窗口.efw',JSON.stringify(form)]]) : undefined
   const result = buildNativeProject({ projectDir, mode: 'run' }, files)
   expect(result.error).toBeUndefined()
   const child = spawn(result.outputFile, [], { stdio: ['ignore', 'pipe', 'pipe'] })
