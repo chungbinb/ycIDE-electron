@@ -53,7 +53,9 @@ void Control::sync(){
     }
 }
 void Control::refresh(){
-    HWND w=hwnd(*this);if(!w)return;
+    HWND w=hwnd(*this);if(!w||refreshing)return;
+    refreshing=true;
+    struct Guard {bool& flag;~Guard(){flag=false;}} guard{refreshing};
     SendMessageW(w,WM_SETREDRAW,FALSE,0);
     if(kind==1){
         TreeView_DeleteAllItems(w);
@@ -210,6 +212,7 @@ void Control::dropColumn(int i){
     refresh();
 }
 int Control::number(int i,int code,int sub) const {
+    if(kind==1&&code==1)return valid(i)?items[i].indent+1:0;
     bool col=code>=72&&code<=75;
     if(col?(i<0||i>=cols()):!valid(i))return -1;
     auto& e=col?columns[i]:items[i];

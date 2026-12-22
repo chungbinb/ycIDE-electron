@@ -2,6 +2,104 @@
 namespace yc_automation {
 struct Table {
   Grid 数据源;
+  std::shared_ptr<int> zoom=std::make_shared<int>(100);
+  static auto& bindings(){
+    static thread_local std::map<HWND,Table*> windows;
+    return windows;
+  }
+  void bind(HWND h,const Grid& grid){
+    auto& old=数据源.state->views;
+    old.erase(std::remove(old.begin(),old.end(),h),old.end());
+    数据源=grid;
+    数据源.state->views.push_back(h);
+    page=0;
+    InvalidateRect(h,nullptr,TRUE);
+  }
+  HWND viewHandle=nullptr;
+  Table& active(){
+    auto it=bindings().find(viewHandle);
+    return it==bindings().end()||it->second->zoom!=zoom?*this:*it->second;
+  }
+  // Screen coordinates use logical grid dimensions (tenths of a millimetre).
+  int options[8]={0x909090,0xffffff,1,1,1,0,0,1};
+  HWND form=nullptr;
+  uintptr_t events[5]{};
+  int anchorRow=1,anchorCol=1,resizeRow=0,resizeCol=0,origin=0,original=0,topRow=1;
+  int pixels(int units)const{return (std::max)(4,MulDiv(units,*zoom*96,25400));}
+  int locate(int n,const std::vector<int>& sizes,int first,int& edge){
+    if(n<edge)return 0;
+    for(int i=first;i<=int(sizes.size());i++){
+      edge+=pixels(sizes[i-1]);
+      if(n<edge)return i;
+    }
+    return 0;
+  }
+  void drawSheet(HDC dc,RECT bounds){
+    auto& s=*数据源.state;
+    auto brush=CreateSolidBrush(options[1]<0?GetSysColor(COLOR_WINDOW):options[1]);
+    FillRect(dc,&bounds,brush);DeleteObject(brush);
+    int left=options[3]?36:0,top=options[3]?20:0;
+    SetBkMode(dc,TRANSPARENT);
+    auto old=SelectObject(dc,GetStockObject(DEFAULT_GUI_FONT));
+    auto line=CreateSolidBrush(options[0]);
+    auto cell=[&](RECT r,const std::wstring& text,bool header,bool selected,COLORREF color,int bg){
+      if(header||selected)FillRect(dc,&r,GetSysColorBrush(header?COLOR_BTNFACE:COLOR_HIGHLIGHT));
+      else if(bg>=0){auto b=CreateSolidBrush(bg);FillRect(dc,&r,b);DeleteObject(b);}
+      if(header||options[4]||!text.empty())FrameRect(dc,&r,line);
+      SetTextColor(dc,selected?GetSysColor(COLOR_HIGHLIGHTTEXT):color);
+      r.left+=3;
+      DrawTextW(dc,text.c_str(),int(text.size()),&r,DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);
+    };
+    topRow=std::clamp(topRow,1,(std::max)(1,s.rows()));
+    int y=top;
+    for(int i=topRow;i<=s.rows()&&y<bounds.bottom;i++){
+      int bottom=y+pixels(s.heights[i-1]);
+      if(left)cell({0,y,left,bottom},std::to_wstring(i),true,false,0,-1);
+      int x=left;
+      for(int j=1;j<=s.cols()&&x<bounds.right;j++){
+        int right=x+pixels(s.widths[j-1]);
+        if(top&&i==topRow)cell({x,0,right,top},std::to_wstring(j),true,false,0,-1);
+        auto& item=s.cell(i,j);
+        cell({x,y,right,bottom},item.style[9]?std::wstring(item.text.size(),L'*'):item.text,false,
+          i>=row&&i<row+rows&&j>=col&&j<col+cols,item.style[1],item.style[2]);
+        x=right;
+      }
+      y=bottom;
+    }
+    DeleteObject(line);SelectObject(dc,old);
+  }
+  void mouse(HWND h,UINT msg,int x,int y){
+    auto& s=*数据源.state;
+    int edgeX=options[3]?36:0,edgeY=options[3]?20:0;
+    int c=locate(x,s.widths,1,edgeX),r=locate(y,s.heights,topRow,edgeY);
+    if(msg==WM_LBUTTONDOWN){
+      SetFocus(h);SetCapture(h);resizeRow=resizeCol=0;
+      if(!c&&r&&!options[5]&&edgeY-y<=4){resizeRow=r;origin=y;original=s.heights[r-1];return;}
+      if(!r&&c&&!options[6]&&edgeX-x<=4){resizeCol=c;origin=x;original=s.widths[c-1];return;}
+      if(!r||!c)return;
+      anchorRow=r;anchorCol=c;
+    }else if(resizeRow||resizeCol){
+      auto& sizes=resizeRow?s.heights:s.widths;
+      int i=resizeRow?resizeRow:resizeCol;
+      if(i<=int(sizes.size()))sizes[i-1]=(std::max)(10,original+MulDiv((resizeRow?y:x)-origin,25400,*zoom*96));
+      InvalidateRect(h,nullptr,TRUE);
+      if(msg==WM_LBUTTONUP){
+        auto cb=events[resizeRow?3:4];resizeRow=resizeCol=0;ReleaseCapture();
+        if(cb)((void(*)(HWND,int))cb)(form,i);
+      }
+      return;
+    }
+    if(msg==WM_LBUTTONUP)ReleaseCapture();
+    if(!r||!c)return;
+    if(!options[2]){anchorRow=r;anchorCol=c;}
+    int prevRow=row,prevCol=col,prevRows=rows,prevCols=cols;
+    row=(std::min)(anchorRow,r);col=(std::min)(anchorCol,c);
+    rows=abs(r-anchorRow)+1;cols=abs(c-anchorCol)+1;
+    s.row=row;InvalidateRect(h,nullptr,TRUE);
+    auto callback=events[1],selection=events[2];auto owner=form;
+    if(callback&&(row!=prevRow||col!=prevCol))((void(*)(HWND))callback)(owner);
+    if(selection&&IsWindow(h)&&(rows!=prevRows||cols!=prevCols))((void(*)(HWND))selection)(owner);
+  }
   int row=1,col=1,rows=1,cols=1;
   struct Clipboard {
     HWND owner=nullptr;
@@ -82,7 +180,9 @@ struct Table {
         else if(ch!=L'\r')block.cell(i,j).text+=ch;
       }
     }
-    return 数据源.state->paste(block,r,c,true);
+    bool pasted=数据源.state->paste(block,r,c,options[7]!=0);
+    if(pasted&&events[0])((void(*)(HWND,int,int,int,int))events[0])(form,r,c,block.rows(),block.cols());
+    return pasted;
   }
   int page=0;
   bool fitWidth=false;
@@ -184,6 +284,11 @@ struct Table {
     job.close(false);return L"";
   }
   Value call(int op,const std::vector<Value>& args) try {
+    auto& target=active();
+    if(&target!=this){
+      if(viewHandle)InvalidateRect(viewHandle,nullptr,TRUE);
+      return target.call(op,args);
+    }
     auto& s=*数据源.state;
     auto num=[&](size_t i){return i<args.size()&&args[i].v.vt!=VT_EMPTY?args[i].integer():1;};
     int r=num(0),c=num(1),h=num(2),w=num(3);

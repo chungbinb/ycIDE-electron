@@ -4274,7 +4274,7 @@ extern "C" void* krnln_GetSectionNames(const char* fileName) {
 
 // 多文件对话框〈文本型数组〉（［标题］，［过滤器］，［初始过滤器］，［初始目录］，［保持本目录］，［父窗口］）
 // 用户取消/未选 → 返回空数组（帮助原话：成员数为 0 的空文本数组）
-extern "C" void* krnln_OpenManyFileDialog(const char* title, const char* filter, int filterIndex,
+static std::vector<std::wstring> ycSelectFiles(const char* title, const char* filter, int filterIndex,
                                           const char* initDir, int keepDir, const char* parent) {
   std::vector<std::wstring> results;
   std::wstring wTitle = utf8ToWide(title);
@@ -4308,7 +4308,7 @@ extern "C" void* krnln_OpenManyFileDialog(const char* title, const char* filter,
   ofn.lpstrInitialDir = wInit.empty() ? nullptr : wInit.c_str();
   ofn.Flags = OFN_ALLOWMULTISELECT | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY;
   if (keepDir) ofn.Flags |= OFN_NOCHANGEDIR;
-  if (!GetOpenFileNameW(&ofn)) return ycMakeTextArray(results);
+  if (!GetOpenFileNameW(&ofn)) return results;
 
   const wchar_t* p = buf.data();
   std::wstring first(p);
@@ -4319,7 +4319,12 @@ extern "C" void* krnln_OpenManyFileDialog(const char* title, const char* filter,
     std::filesystem::path dir(first);    // 多选：first 是目录，其后逐个文件名
     for (; *p; p += wcslen(p) + 1) results.push_back((dir / std::wstring(p)).wstring());
   }
-  return ycMakeTextArray(results);
+  return results;
+}
+
+extern "C" void* krnln_OpenManyFileDialog(const char* title, const char* filter, int filterIndex,
+                                          const char* initDir, int keepDir, const char* parent) {
+  return ycMakeTextArray(ycSelectFiles(title,filter,filterIndex,initDir,keepDir,parent));
 }
 
 extern "C" int krnln_LoadWin(...) {

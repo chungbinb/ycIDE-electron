@@ -1,10 +1,4 @@
-// 拖放支持库（edroptarget）Windows 原生实现。
-//
-// 命令层提供 OLE 拖放目标的实际注册/撤销：RegisterDropTarget(hwnd) 用 RegisterDragDrop
-// 注册一个最小 IDropTarget，接收 CF_UNICODETEXT / CF_HDROP 并把内容缓存到全局槽；
-// UnRegisterDropTarget(hwnd) 用 RevokeDragDrop 撤销。
-// 【框架限制】将拖放内容回调到易语言“得到文本/得到文件”等事件，需要 IDE 运行时的
-// 窗口单元事件桥接；当前框架版本尚未提供该桥接，故事件不会被触发——命令层本身完整可用。
+#include "../include/yc_edroptarget.hpp"
 #include <windows.h>
 #include <ole2.h>
 #include <shlobj.h>
@@ -16,10 +10,34 @@ namespace {
 std::wstring g_text;                 // 最近一次拖入的文本/URL
 std::vector<std::wstring> g_files;   // 最近一次拖入的文件路径
 
-// 最小 IDropTarget：只实现拖入数据的接收与缓存，不负责事件回调。
-class DropTarget : public IDropTarget {
+class OleTarget : public IDropTarget {
     LONG refs = 1;
 public:
+    ycedrop::DropTarget* owner = nullptr;
+    ycedrop::DropTarget::Handler handler;
+    static std::wstring read(IDataObject* data, CLIPFORMAT type, bool narrow=false) {
+        FORMATETC format{type,nullptr,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+        STGMEDIUM m{};
+        if(!type || FAILED(data->GetData(&format,&m))) return {};
+        struct Medium {
+            STGMEDIUM& value;
+            void* ptr;
+            ~Medium(){if(ptr)GlobalUnlock(value.hGlobal);ReleaseStgMedium(&value);}
+        } mem{m,GlobalLock(m.hGlobal)};
+        if(!mem.ptr)return {};
+        size_t n=GlobalSize(m.hGlobal);
+        if(!narrow){
+            auto p=static_cast<const wchar_t*>(mem.ptr);
+            return std::wstring(p,wcsnlen(p,n/sizeof(wchar_t)));
+        }
+        auto p=static_cast<const char*>(mem.ptr);
+        size_t length=strnlen(p,n);
+        if(!length||length>INT_MAX)return {};
+        int count=MultiByteToWideChar(CP_UTF8,0,p,int(length),nullptr,0);
+        std::wstring result(count,0);
+        MultiByteToWideChar(CP_UTF8,0,p,int(length),result.data(),count);
+        return result;
+    }
     STDMETHODIMP QueryInterface(REFIID riid, void** ppv) override {
         if (riid == IID_IUnknown || riid == IID_IDropTarget) { *ppv = static_cast<IDropTarget*>(this); AddRef(); return S_OK; }
         *ppv = nullptr; return E_NOINTERFACE;
@@ -35,39 +53,72 @@ public:
     }
     STDMETHODIMP DragLeave() override { return S_OK; }
     STDMETHODIMP Drop(IDataObject* pData, DWORD, POINTL, DWORD* pdwEffect) override {
-        g_text.clear(); g_files.clear();
-        // 文本/URL
-        FORMATETC fe{ CF_UNICODETEXT, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
-        STGMEDIUM stm{};
-        if (SUCCEEDED(pData->GetData(&fe, &stm))) {
-            auto* p = (wchar_t*)GlobalLock(stm.hGlobal);
-            if (p) { g_text = p; GlobalUnlock(stm.hGlobal); }
-            ReleaseStgMedium(&stm);
-        }
-        // 文件列表
-        FORMATETC fh{ CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
-        STGMEDIUM sh{};
-        if (SUCCEEDED(pData->GetData(&fh, &sh))) {
-            HDROP hdrop = (HDROP)sh.hGlobal;
-            UINT n = DragQueryFileW(hdrop, 0xFFFFFFFF, nullptr, 0);
-            for (UINT i = 0; i < n; ++i) {
-                wchar_t buf[MAX_PATH]{};
-                DragQueryFileW(hdrop, i, buf, MAX_PATH);
-                g_files.push_back(buf);
+        *pdwEffect=DROPEFFECT_NONE;
+        if(!pData)return E_INVALIDARG;
+        AddRef();
+        struct Guard { OleTarget* p; ~Guard(){p->Release();} } guard{this};
+        try {
+            std::wstring values[4];
+            values[0]=read(pData,CF_UNICODETEXT);
+            values[1]=read(pData,RegisterClipboardFormatW(L"HTML Format"),true);
+            values[2]=read(pData,RegisterClipboardFormatW(L"UniformResourceLocatorW"));
+            if(values[2].empty())values[2]=read(pData,RegisterClipboardFormatW(L"UniformResourceLocator"),true);
+            g_text=values[0];
+            g_files.clear();
+            FORMATETC format{CF_HDROP,nullptr,DVASPECT_CONTENT,-1,TYMED_HGLOBAL};
+            STGMEDIUM medium{};
+            if(SUCCEEDED(pData->GetData(&format,&medium))){
+                struct ReleaseMedium { STGMEDIUM* m; ~ReleaseMedium(){ReleaseStgMedium(m);} } release{&medium};
+                HDROP files=(HDROP)medium.hGlobal;
+                UINT count=DragQueryFileW(files,0xFFFFFFFF,nullptr,0);
+                for(UINT i=0;i<count;i++){
+                    auto size=DragQueryFileW(files,i,nullptr,0);
+                    std::vector<wchar_t> name(size+1);
+                    if(!DragQueryFileW(files,i,name.data(),size+1))continue;
+                    if(!values[3].empty())values[3]+=L"\r\n";
+                    values[3]+=name.data();
+                    g_files.emplace_back(name.data());
+                }
             }
-            ReleaseStgMedium(&sh);
-        }
-        *pdwEffect = DROPEFFECT_COPY;
-        return S_OK;
+            for(int i=0;i<4;i++){
+                if(values[i].empty()||(owner&&!owner->enabled[i]))continue;
+                if(handler&&!owner)break;
+                *pdwEffect=DROPEFFECT_COPY;
+                if(handler)handler(i,values[i].c_str());
+            }
+            return S_OK;
+        } catch(...){return E_FAIL;}
     }
 };
 
-std::vector<std::pair<HWND, DropTarget*>> g_targets;
+std::vector<std::pair<HWND, OleTarget*>> g_targets;
 
 } // namespace
 
 namespace ycedrop {
 
+DropTarget::~DropTarget(){
+    detach(window);
+    if(initialized)OleUninitialize();
+}
+bool DropTarget::attach(long long hwnd, Handler handler){
+    if(!initialized)initialized=SUCCEEDED(OleInitialize(nullptr));
+    if(!initialized||!IsWindow((HWND)hwnd))return false;
+    if(window==hwnd)return true;
+    for(auto& pair:g_targets)if(pair.first==(HWND)hwnd)return false;
+    if(!registerDropTarget(hwnd))return false;
+    auto target=g_targets.back().second;
+    target->owner=this;
+    target->handler=std::move(handler);
+    detach(window);
+    window=hwnd;
+    return true;
+}
+void DropTarget::detach(long long hwnd){
+    if(!window||window!=hwnd)return;
+    unregisterDropTarget(window);
+    window=0;
+}
 void construct() { OleInitialize(nullptr); }
 void release() {
     for (auto& kv : g_targets) { RevokeDragDrop(kv.first); kv.second->Release(); }
@@ -80,7 +131,7 @@ int registerDropTarget(long long hwnd) {
     HWND h = reinterpret_cast<HWND>(hwnd);
     if (!h || !IsWindow(h)) return 0;
     for (auto& kv : g_targets) if (kv.first == h) return 1; // 已注册视为成功（原库一控件仅一实例）
-    auto* target = new DropTarget();
+    auto* target = new OleTarget();
     HRESULT hr = RegisterDragDrop(h, target);
     if (FAILED(hr)) { target->Release(); return 0; }
     g_targets.push_back({ h, target });
@@ -91,7 +142,7 @@ int registerDropTarget(long long hwnd) {
 void unregisterDropTarget(long long hwnd) {
     HWND h = reinterpret_cast<HWND>(hwnd);
     for (auto it = g_targets.begin(); it != g_targets.end(); ++it) {
-        if (it->first == h) { RevokeDragDrop(h); it->second->Release(); g_targets.erase(it); return; }
+        if (it->first == h) { it->second->owner=nullptr; RevokeDragDrop(h); it->second->Release(); g_targets.erase(it); return; }
     }
 }
 

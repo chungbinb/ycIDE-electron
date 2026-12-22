@@ -9,6 +9,33 @@ struct Background {
     }
     ~Background(){SelectObject(dc,old);DeleteObject(bmp);DeleteDC(dc);}
 };
+void Scene::setBackdrop(const Bytes& data){
+    init();
+    auto dc=(HDC)canvas();
+    if(data.empty())PatBlt(dc,0,0,bg->w,bg->h,WHITENESS);
+    else{
+        Stream stream(data);gd::Bitmap image(stream.p);
+        if(image.GetLastStatus()!=gd::Ok)return;
+        gd::Graphics g(dc);
+        g.Clear(gd::Color::White);
+        g.DrawImage(&image,0,0,int(image.GetWidth()),int(image.GetHeight()));
+    }
+    backdrop=data;refresh();
+}
+void Scene::measureBase(){
+    if(!base.frames.empty())return;
+    init();
+    HDC dc=GetDC((HWND)window);
+    {
+        gd::Graphics g(dc);
+        gd::Font font(base.fontName.c_str(),float(base.fontSize),base.fontStyle,gd::UnitPoint);
+        gd::RectF area{};
+        g.MeasureString(base.text.c_str(),-1,&font,gd::PointF(0,0),&area);
+        base.w=int(area.Width+0.99f);base.h=int(area.Height+0.99f);
+    }
+    ReleaseDC((HWND)window,dc);
+    if(objects.count(0))objects[0]=base;
+}
 void* Scene::canvas(){
     RECT r{0,0,640,480};if(window)GetClientRect((HWND)window,&r);
     int w=std::clamp(int(r.right),1,4096),h=std::clamp(int(r.bottom),1,4096);
@@ -81,7 +108,7 @@ void Scene::draw(void* target,int x,int y){
             if(frame.key>=0){gd::Color key;key.SetFromCOLORREF(frame.key);attrs.SetColorKey(key,key);}
             g.DrawImage(&src,gd::Rect(-w/2,-h/2,w,h),0,0,src.GetWidth(),src.GetHeight(),gd::UnitPixel,&attrs);
         }else if(!s.text.empty()){
-            gd::Font font(L"Microsoft YaHei",float(std::max(1,h-2)),gd::FontStyleRegular,gd::UnitPixel);
+            gd::Font font(s.fontName.c_str(),float(std::max(1,h-2)),s.fontStyle,gd::UnitPixel);
             gd::SolidBrush brush(gd::Color(255*(100-s.alpha)/100,GetRValue(s.color),GetGValue(s.color),GetBValue(s.color)));
             g.DrawString(s.text.c_str(),-1,&font,gd::PointF(-w*.5f,-h*.5f),&brush);
         }

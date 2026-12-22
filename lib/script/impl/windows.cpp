@@ -336,7 +336,7 @@ extern "C" void script_dispose(const wchar_t* name) {
 }
 
 // 运行指定过程/函数，args 每项为一个宽字符串参数（以 VT_BSTR 传入脚本）；返回结果文本（UTF-8）。
-const char* script_run(const wchar_t* name, const wchar_t* proc, std::initializer_list<const wchar_t*> args) {
+static const char* script_run_list(const wchar_t* name, const wchar_t* proc, const std::vector<const wchar_t*>& args) {
     ScriptState& s = stateOf(name);
     s.errorInfo.clear();
     if (!ensureEngine(s)) return keepUtf8(std::string());
@@ -390,6 +390,10 @@ const char* script_run(const wchar_t* name, const wchar_t* proc, std::initialize
     freeExcepInfo(ei);
     disp->Release();
     return keepUtf8(out);
+}
+
+const char* script_run(const wchar_t* name, const wchar_t* proc, std::initializer_list<const wchar_t*> args) {
+    return script_run_list(name, proc, std::vector<const wchar_t*>(args));
 }
 
 // 属性读写：propId 0=语言 1=错误信息(只读) 2=超时

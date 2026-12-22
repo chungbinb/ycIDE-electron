@@ -156,7 +156,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   emit(0x31, 0xc9)
   callImport('KERNEL32.dll', 'GetModuleHandleW')
   stackAt(INSTANCE, 0x48, 0x89)
-  if (window.controls.some(c => ['msctls_progress32','msctls_trackbar32','SysTabControl32','SysDateTimePick32'].includes(c.className))) callImport('COMCTL32.dll', 'InitCommonControls')
+  if (window.controls.some(c => ['msctls_progress32','msctls_updown32','msctls_trackbar32','SysTabControl32','SysDateTimePick32'].includes(c.className))) callImport('COMCTL32.dll', 'InitCommonControls')
   if (window.controls.some(c=>['SysMonthCal32','SysDateTimePick32'].includes(c.className))) {
     setStack(40,8,false)
     setStack(44,0x100,false) // ICC_DATE_CLASSES
@@ -173,6 +173,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   }
   for (let offset = 0; offset < 80; offset += 8) setStack(WINDOW_CLASS + offset, 0)
   setStack(WINDOW_CLASS, 80)
+  setStack(WINDOW_CLASS + 4, 8, false) // CS_DBLCLKS
   relative(wndProc, 0x48, 0x8d, 0x05) // lea rax, [rip + wndProc]
   stackAt(WINDOW_CLASS + 8, 0x48, 0x89)
   stackAt(INSTANCE, 0x48, 0x8b)
@@ -422,7 +423,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     relative(leave,0xe9)
     mark(skip)
   }
-  for(const [message,suffix] of [[0x200,'鼠标位置被移动'],[0x201,'鼠标左键被按下'],[0x202,'鼠标左键被放开'],[0x204,'鼠标右键被按下'],[0x205,'鼠标右键被放开']] as const){
+  for(const [message,suffix] of [[0x200,'鼠标位置被移动'],[0x201,'鼠标左键被按下'],[0x202,'鼠标左键被放开'],[0x203,'被双击'],[0x204,'鼠标右键被按下'],[0x205,'鼠标右键被放开']] as const){
     if(!handles(eventPrefix+suffix))continue
     const skip=Symbol()
     emit(0x81,0xfa);int32(message)
@@ -592,7 +593,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     }
     const color=control.standard?.type==='颜色选择器'
     const list = color || ['COMBOBOX','LISTBOX'].includes(control.className)
-    const selection = control.adapter?.type==='驱动器框' ? '_驱动器被改变' : control.adapter?.type==='目录框' ? '_目录被改变' : control.adapter?.type==='文件框' ? '_选择文件被改变' : '_列表项被选择'
+    const selection = control.adapter?.type==='字体选择框' ? '_字体被选择' : control.adapter?.type==='驱动器框' ? '_驱动器被改变' : control.adapter?.type==='目录框' ? '_目录被改变' : control.adapter?.type==='文件框' ? '_选择文件被改变' : '_列表项被选择'
     const event = '_' + control.name + (color ? '_颜色被改变' : list ? selection : '_被单击')
     if ((!list && !control.adapter?.click && !['BUTTON', 'ycButton'].includes(control.className)) || !handles(event)) continue
     const next = Symbol()

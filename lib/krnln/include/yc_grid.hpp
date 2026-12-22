@@ -21,6 +21,8 @@ struct Grid {
     Cell defaults;
     PrintSettings settings;
     std::vector<HWND> views;
+    std::wstring database;
+    std::vector<std::wstring> names;
     int row=1, heads=0, frozen=0, group=0;
     int rows()const{return int(heights.size());}
     int cols()const{return int(widths.size());}
@@ -127,6 +129,7 @@ struct Grid {
     }
   };
   std::shared_ptr<State> state=std::make_shared<State>();
+  std::wstring provider,password;
   Grid(){state->reset(1,1);}
   bool apply(const PrintSettings& settings){
     if(!settings.valid())return false;

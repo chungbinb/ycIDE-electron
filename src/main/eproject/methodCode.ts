@@ -153,7 +153,12 @@ function normalizeLibraryKey(name: string | undefined): string {
 }
 
 function escapeStringLiteral(value: string): string {
-  return `“${value.replace(/”/g, '””')}”`
+  const quoted=(s:string)=>`“${s.replace(/”/g, '””')}”`
+  if(!/[\r\n]/.test(value))return quoted(value)
+  // Keep one source statement per editor line, including lone CR and LF bytes.
+  const parts=value.split(/(\r\n|\r|\n)/).map((s,i)=>i%2===0?quoted(s)
+    :s==='\r\n'?'#换行符':s==='\r'?'字符 (13)':'字符 (10)')
+  return '('+parts.join(' + ')+')'
 }
 
 function formatOleDate(value: number): string {
@@ -216,7 +221,8 @@ function callToText(call: ExpressionText, resolveName: ResolveName, resolveLibra
   const target = call.target ? `${expressionToText(call.target, resolveName, resolveLibraryName)}.` : ''
   const prefix = call.invokeSpecial && call.libraryId === -2 ? '' : ''
   const params = `(${(call.params || []).map(param => expressionToText(param, resolveName, resolveLibraryName)).join(', ')})`
-  return `${target}${prefix}${libCommandName(call.libraryId ?? -1, call.methodId ?? 0, resolveName, resolveLibraryName)} ${params}`
+  const command=libCommandName(call.libraryId ?? -1, call.methodId ?? 0, resolveName, resolveLibraryName)
+  return `${target}${prefix}${target && command.startsWith(target)?command.slice(target.length):command} ${params}`
 }
 
 function expressionToText(expression: ExpressionText | undefined, resolveName: ResolveName, resolveLibraryName?: ResolveLibraryName, expectedLowestPrecedence = Number.MAX_SAFE_INTEGER): string {
@@ -365,7 +371,9 @@ function parseCallWithoutType(reader: MethodCodeReader, resolveName: ResolveName
     params: [],
     unexaminedCode,
     comment,
-    mask: (flag & 0x20) !== 0,
+    // UnexaminedStatement.WriteTo uses 0x40 for live source and zero for
+    // masked source. Parsed calls instead have a positive 0x20 mask bit.
+    mask: (flag & 0x20) !== 0 || (!!unexaminedCode && libraryId === -1 && methodId === 0 && !(flag & 0x40)),
     invokeSpecial: (flag & 0x10) !== 0,
   }
   if (!reader.eof) {
@@ -394,7 +402,9 @@ function appendComment(text: string, comment?: string): string {
 }
 
 function statementFromCall(call: CallText, resolveName: ResolveName, resolveLibraryName: ResolveLibraryName | undefined, indent: number): string {
-  if (call.unexaminedCode) return indentLine(indent, `${call.mask ? "' " : ''}${call.unexaminedCode}`)
+  if (call.unexaminedCode) return indentLine(indent, call.mask
+    ? "' " + call.unexaminedCode.replace(/\r\n?|\n/g, "\n" + '    '.repeat(indent) + "' ")
+    : call.unexaminedCode)
   if (call.libraryId === -1) return indentLine(indent, appendComment('', call.comment))
   return indentLine(indent, appendComment(`${call.mask ? "' " : ''}${callToText(call, resolveName, resolveLibraryName)}`, call.comment))
 }

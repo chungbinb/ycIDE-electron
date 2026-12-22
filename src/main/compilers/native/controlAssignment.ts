@@ -79,10 +79,12 @@ export function lowerControlAssignment(
   }
 
   function hasProperty(expr:Expr):boolean {
+    if(expr.kind==='const')return true
     if(expr.kind==='var')return lowerValue(expr).type!=='int'
     if(expr.kind==='ctrlProp')return !['内容','标题'].includes(expr.propertyName)
     if(expr.kind==='binop')return hasProperty(expr.left)||hasProperty(expr.right)
     if(expr.kind==='unop')return hasProperty(expr.operand)
+    if(expr.kind==='call' && (!commands.has(expr.name)||userFunctions.has(expr.name)))return lowerValue(expr).type!=='int'
     return expr.kind==='call' && expr.args.some(hasProperty)
   }
   const control = controlId(match[1], match[2])

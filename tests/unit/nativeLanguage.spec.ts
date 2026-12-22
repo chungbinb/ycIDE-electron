@@ -1,6 +1,7 @@
+import { generateKeyPairSync } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { createNameResolver, parseNativeProject, constantsToText } from '../../src/main/eproject/nativeProject'
-import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,6 +37,336 @@ function run(main: string, library = '', globals = '', exit = 0): string {
 
 const entry = '.子程序 _启动子程序\n'
 
+it.skipIf(!canRun)('旧工程按字节和短整数宽度截断，普通工程保留字节集范围检查', () => {
+  const source = entry + `.局部变量 n, 短整数型
+.局部变量 b, 字节集
+n = 40000
+b = {256,257,258}
+标准输出 (, n, 取字节集数据 (b, 1, 3))`
+  expect(build(source).error).toContain('0 至 255')
+  writeFileSync(join(projectDir, '基础.epp'), 'LegacyReferenceTemps=1\nOutputType=Console\nPlatform=x64\nFile=EYC|启动.eyc|1\n')
+  expect(run(source)).toBe('-255362')
+})
+
+it.skipIf(!canRun)('交换变量保留文本所有权，强制换回后清空整数引用', () => {
+  expect(run(entry + `.局部变量 n, 整数型
+.局部变量 a, 文本型
+.局部变量 b, 文本型
+a = “甲”
+b = “乙”
+交换变量 (a,b)
+强制交换变量 (n,a)
+标准输出 (, n != 0,a,b)
+强制交换变量 (n,a)
+标准输出 (, n,a,b)`)).toBe('真甲0乙甲')
+})
+
+it.skipIf(!canRun)('多项选择仅分派到已绑定的工程子程序并保留局部数据引用',()=>{
+  expect(run(`.版本 2
+.支持库 shellex
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 过程, 子程序指针
+.局部变量 来源, 文本型
+.局部变量 句柄, 整数型
+.局部变量 数据句柄, 整数型
+.局部变量 数据, 字节集
+.局部变量 副本, 字节集
+来源 = “测试”
+句柄 = 取指针地址 (来源)
+数据 = {1, 2, 3}
+数据句柄 = 取指针地址 (数据)
+副本 = 指针到字节集 (数据句柄, 2)
+过程 = 多项选择 (2, &一, &二)
+执行子程序 (过程, 指针到文本 (句柄))
+标准输出 (, 副本[2])
+返回 (0)
+.子程序 一
+.参数 文本, 文本型
+标准输出 (, “错”)
+.子程序 二, 整数型
+.参数 文本, 文本型
+标准输出 (, 文本)
+返回 (0)`)).toBe('测试2')
+})
+
+it.skipIf(!canRun)('类数组逐项构造，保留扩容只初始化新增对象',()=>{
+  expect(run(`.版本 2
+.程序集 主程序集
+.程序集变量 列表, 项, , "2"
+.子程序 _启动子程序, 整数型
+列表[1].加 ()
+重定义数组 (列表, 真, 3)
+标准输出 (, 列表[1].读 (), 列表[2].读 (), 列表[3].读 ())
+重定义数组 (列表, 假, 1)
+标准输出 (, 列表[1].读 ())
+返回 (0)`,`.版本 2
+.程序集 项
+.程序集变量 数, 整数型
+.子程序 _初始化
+数 = 3
+.子程序 加, , 公开
+数 = 数 + 1
+.子程序 读, 整数型, 公开
+返回 (数)`)).toBe('4333')
+})
+
+it.skipIf(!canRun)('基类数组保留派生类型并调用覆盖方法',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=EYC|派生.eyc|0\n')
+  writeFileSync(join(projectDir,'派生.eyc'),`.版本 2
+.程序集 派生, 基类
+.子程序 显示, , 公开
+标准输出 (, 数 + 10)`)
+  expect(run(`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 列表, 基类, , "0"
+.局部变量 甲, 基类
+.局部变量 乙, 派生
+.局部变量 i, 整数型
+加入成员 (列表, 甲, 乙)
+.计次循环首 (取数组成员数 (列表), i)
+列表[i].显示 ()
+.计次循环尾 ()
+返回 (0)`,`.版本 2
+.程序集 基类
+.程序集变量 数, 整数型
+.子程序 _初始化
+数 = 3
+.子程序 显示, , 公开
+标准输出 (, 数)`)).toBe('313')
+})
+
+it.skipIf(!canRun)('类实例各自初始化并在提前返回时逆序销毁',()=>{
+  expect(run(`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 甲, 计数类
+.局部变量 乙, 计数类
+甲.增 ()
+标准输出 (, 甲.读 (), 乙.读 ())
+返回 (0)`,`.版本 2
+.程序集 计数类
+.程序集变量 计数, 整数型
+.子程序 _初始化
+计数 = 1
+.子程序 增, , 公开
+计数 = 计数 + 1
+.子程序 读, 整数型, 公开
+返回 (计数)
+.子程序 _销毁
+标准输出 (, 计数)`)).toBe('2112')
+})
+
+it.skipIf(!canRun)('导入工程每次调用前求值并初始化参考临时变量',()=>{
+  writeFileSync(join(projectDir,'基础.epp'),'OutputType=Console\nPlatform=x64\nLegacyReferenceTemps=1\nFile=EYC|启动.eyc|1')
+  expect(run(`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 i, 整数型
+.计次循环首 (3, i)
+测试 (i + 10, 到文本 (i))
+.计次循环尾 ()
+.子程序 测试
+.参数 数, 整数型, 参考
+.参数 文, 文本型, 参考
+标准输出 (, 数, 文)
+文 = “改”
+数 = 0`)).toBe('111122133')
+})
+
+it.skipIf(!canRun)('脚本组件执行脚本并返回方法结果',()=>{
+  expect(run(`.版本 2
+.支持库 script
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 脚本, 脚本组件
+脚本.执行 (“function add(a,b){return Number(a)+Number(b)}”)
+标准输出 (, 脚本.运行 (“add”, “15”, “9”), 脚本.错误信息)
+返回 (0)`)).toBe('24')
+})
+
+it.skipIf(!canRun)('取字节集数据按单精度宽度读值并更新位置',()=>{
+  expect(run(entry+`.局部变量 i, 整数型
+.局部变量 数, 小数型
+i = 1
+数 = 取字节集数据 ({0, 0, 192, 63, 0, 0, 0, 64}, 5, i)
+标准输出 (, 到文本 (数), “/”, i)
+数 = 取字节集数据 ({0, 0, 192, 63, 0, 0, 0, 64}, 5, i)
+标准输出 (, 到文本 (数), “/”, i)`)).toBe('1.5/52/-1')
+})
+
+const hasCoreHost = canRun && [process.env.YCIDE_KRNLN_FNE,
+  ...'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(drive=>drive+':/Program Files (x86)/e/lib/krnln.fne')
+].some(path=>path && existsSync(path))
+
+const hasSignatureHost = hasCoreHost && [process.env.YCIDE_DP1_FNE,
+  ...'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(drive=>drive+':/Program Files (x86)/e/lib/dp1.fne')
+].some(path=>path && existsSync(path))
+
+it.skipIf(!hasSignatureHost)('自研后端通过原版 dp1 验证签名和消息内容',()=>{
+  const k=generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({format:'jwk'})
+  const hex=(x:string)=>Buffer.from(x,'base64url').toString('hex').toUpperCase()
+  expect(run(`.版本 2
+.支持库 dp1
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 文, 文本型
+文 = 数字签名 ({1,2,3}, “${hex(k.d!)}”, “${hex(k.n!)}”)
+标准输出 (, 签名验证 ({1,2,3}, 文, “${hex(k.e!)}”, “${hex(k.n!)}”), 签名验证 ({1,2,4}, 文, “${hex(k.e!)}”, “${hex(k.n!)}”))
+返回 (0)`)).toBe('真假')
+})
+
+it.skipIf(!hasCoreHost)('兼容进程按声明保留明文前缀并往返加密文件',()=>{
+  const path=join(projectDir,'加密.dat')
+  const source=entry+`.局部变量 文件号, 整数型
+.局部变量 标记, 整数型
+.局部变量 数据, 字节集
+文件号 = 打开加密文件 (“${path}”, 4, , “测试密码”, 4)
+调试输出 (文件号)
+调试输出 (写出数据 (文件号, 1234))
+调试输出 (写出文本 (文件号, “hello”))
+调试输出 (写出数据 (文件号, {1, 2, 3}))
+关闭文件 (文件号)
+文件号 = 打开加密文件 (“${path}”, 1, , “测试密码”, 4)
+调试输出 (文件号, 取文件长度 (文件号))
+调试输出 (读入数据 (文件号, 标记), 标记)
+调试输出 (读入文本 (文件号, 5))
+调试输出 (读入数据 (文件号, 数据), 取字节集长度 (数据))
+关闭文件 (文件号)`
+  const output=run(source).trim().split('\n')
+  expect(output[0]).toMatch(/^\* [1-9]\d*$/)
+  expect(output.slice(1,4)).toEqual(['* 真','* 真','* 真'])
+  expect(output.slice(-3)).toEqual(['* 真  1234','* hello','* 真  3'])
+  const bytes=readFileSync(path)
+  expect(bytes.readInt32LE()).toBe(1234)
+  expect(bytes.includes(Buffer.from('hello'))).toBe(false)
+})
+
+it.skipIf(!canRun)('连续赋值在条件块未执行时也正确释放文本临时变量',()=>{
+  expect(run(entry+`.局部变量 甲, 文本型
+.局部变量 乙, 文本型
+.如果真 (假)
+    连续赋值 (“无”, 甲, 乙)
+.如果真结束
+连续赋值 (“测试”, 甲, 乙)
+调试输出 (甲, 乙)`)).toBe('* 测试  测试\n')
+})
+
+it.skipIf(!canRun).each(['sqlite3','sqlitedb'])('%s 用字段数组创建多列内存表并验证读写',id=>{
+  const source=`.版本 2
+.支持库 ${id}
+.程序集 程序集1
+.子程序 _启动子程序
+.局部变量 数据库, Sqlite数据库
+.局部变量 字段, Sqlite字段信息, , "2"
+.局部变量 记录, Sqlite记录集
+字段[1].名称 = “id”
+字段[1].类型 = -1
+字段[2].名称 = “title”
+字段[2].类型 = 10
+数据库.打开 (“”, 真)
+调试输出 (数据库.创建表 (“demo”, 字段))
+数据库.执行SQL语句 (“INSERT INTO demo(title) VALUES ('实际写入')”)
+记录.置SQL语句 (“SELECT title FROM demo WHERE id=1”, 数据库)
+记录.打开 ()
+记录.到下一记录 ()
+调试输出 (记录.读字段文本值 (1))`
+  expect(run(source)).toBe('* 真\n* 实际写入\n')
+})
+
+it.skipIf(!canRun)('定长与动态三维数组跨子程序传递时保持各维长度及下标',()=>{
+  const source=entry+`.局部变量 固定, 整数型, , "2,3,4"
+.局部变量 动态, 整数型, , "0"
+重定义数组 (动态, 假, 2, 3, 4)
+固定[2][3][4] = 25
+动态[2][3][4] = 36
+检查尺寸 (固定)
+检查尺寸 (动态)
+.子程序 检查尺寸
+.参数 数据, 整数型, 参考 数组
+调试输出 (取数组下标 (数据, 1), 取数组下标 (数据, 2), 取数组下标 (数据, 3), 数据[2][3][4])`
+  expect(run(source)).toBe('* 2  3  4  25\n* 2  3  4  36\n')
+})
+
+it.skipIf(!canRun)('结构数组整行复制和嵌套成员保留值且仅计算一次下标',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+  writeFileSync(join(projectDir,'类型.edt'),'.数据类型 坐标\n.成员 横, 整数型\n.成员 纵, 整数型\n.数据类型 记录行\n.成员 点, 坐标\n.成员 名称, 文本型')
+  expect(run(entry+`.局部变量 表, 记录行, , "2"
+.局部变量 临时, 记录行
+.局部变量 副本, 坐标
+表[下标 ()] = 生成 ()
+表[2] = 表[1]
+表[1].名称 = “新”
+临时 = 表[2]
+副本 = 表[2].点
+输出 (临时.点)
+调试输出 (副本.横, 临时.名称)
+.子程序 下标, 整数型
+调试输出 (99)
+返回 (1)
+.子程序 生成, 记录行
+.局部变量 行, 记录行
+.局部变量 值, 坐标
+值.横 = 12
+值.纵 = 34
+行.点 = 值
+行.名称 = “原”
+返回 (行)
+.子程序 输出
+.参数 项, 坐标
+调试输出 (项.横, 项.纵)`)).toBe('* 99\n* 12  34\n* 12  原\n')
+})
+
+it.skipIf(!canRun)('在结构数组中间插入记录时各字段一起移动',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+  writeFileSync(join(projectDir,'类型.edt'),'.数据类型 行数据\n.成员 编号, 整数型\n.成员 名字, 文本型')
+  const source=entry+`.局部变量 表, 行数据, , "0"
+.局部变量 行, 行数据
+重定义数组 (表, 假, 2)
+表[1].编号 = 10
+表[2].编号 = 30
+表[2].名字 = “原值”
+行.编号 = 20
+行.名字 = “新值”
+插入成员 (表, 2, 行)
+调试输出 (表[1].编号, 表[2].编号, 表[2].名字, 表[3].编号, 表[3].名字)`
+  expect(run(source)).toBe('* 10  20  新值  30  原值\n')
+})
+
+it.skipIf(!canRun)('快速对象混合追加、数组临时结果和缓冲区边界',()=>{
+  const source=`.版本 2
+.支持库 commobj
+.程序集 启动
+.子程序 _启动子程序
+.局部变量 文, 快速文本对象
+.局部变量 数据, 快速字节集对象
+.局部变量 内容, 文本型, , "0"
+.局部变量 编号, 整数型
+内容 = 分割文本 (“a,b,c”, , )
+文.添加 (“X”, 到字节 (256), 到短整数 (65536), 123, 到小数 (7.8), 真, 内容)
+调试输出 (文.取文本 (, ))
+数据.添加 (到短整数 (8), {1,2}, 内容)
+调试输出 (数据.取字节集 (, ))
+编号 = 文.取缓冲区 (4)
+调试输出 (写到内存 (“ABCD”, 编号, ), 写到内存 (“ABC”, 编号, ))
+文.释放缓冲区 ()
+调试输出 (文.取文本 (, ), 写到内存 (“A”, 编号, ))
+打印 (分割文本 (“1,2,3”, , ))
+.子程序 打印
+.参数 值, 文本型, 数组
+调试输出 (值)`
+  expect(run(source)).toBe('* X001237.8真abc\n* {8, 0, 1, 2, 97, 0, 98, 0, 99, 0}\n* 假  真\n* ABC  假\n* {1, 2, 3}\n')
+})
+
+it('PE 导入表保留中文 DLL 导出名的 GBK 字节',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\n')
+  writeFileSync(join(projectDir,'接口.ell'),'.DLL命令 提示符, , TClib.dll, 命令行')
+  const result=build(entry+'提示符 ()')
+  expect(result.error).toBeUndefined()
+  expect(readFileSync(result.outputFile).includes(Buffer.from('c3fcc1eed0d000','hex'))).toBe(true)
+})
+
 it('可丢失程序段按偏移解析旧名称，并拒绝越界及未终止的字符串',()=>{
   const data=Buffer.alloc(12+4*12+10)
   data.writeUInt32LE(4,4)
@@ -53,6 +384,26 @@ it('可丢失程序段按偏移解析旧名称，并拒绝越界及未终止的�
   expect(resolve(0x16010001)).toBe('left')
   expect(resolve(0x16010002)).toBe('_Control_0x010002')
   expect(resolve(0x16010003)).toBe('_Control_0x010003')
+})
+
+it.skipIf(!canRun)('字节集调试输出保留零字节和无符号数值',()=>{
+  expect(run(entry+'调试输出 ({0, 128, 255})')).toBe('* {0, 128, 255}\n')
+})
+
+it.skipIf(!canRun)('全局二维数组在其他程序集重定义后按新宽度读写',()=>{
+  expect(run(entry+'重定义数组 (方格, 假, 3, 4)\n方格[3][4] = 77\n调试输出 (方格[3][4])','','.全局变量 方格, 整数型, , "1,1"')).toBe('* 77\n')
+})
+
+it.skipIf(!canRun)('分割字节集保留空段与末段中的零字节',()=>{
+  expect(run(entry+'.局部变量 段, 字节集, , "0"\n段 = 分割字节集 ({1,0,0,3,0,4}, , 3)\n调试输出 (段[1], 段[2], 段[3])')).toBe('* {1}  {}  {3, 0, 4}\n')
+})
+
+it.skipIf(!canRun)('字段信息数组初始化各个成员，扩容时保留已有字段',()=>{
+  expect(run(entry+`.局部变量 表项, 字段信息, , "2"
+表项[1].名称 = “甲”
+重定义数组 (表项, 真, 3)
+表项[3].名称 = “丙”
+调试输出 (表项[1].名称, 表项[3].名称)`)).toBe('* 甲  丙\n')
 })
 
 it.skipIf(!canRun)('自追加先保存原长度，定长复制保留文本值，比较按字典序执行',()=>{
@@ -254,6 +605,28 @@ describe('P1 控制流、整数与作用域', () => {
 调试输出 (取数组成员数 (副本))`)).toBe('* 丁\n* 1\n* 乙\n* 0\n')
   })
 
+  it.skipIf(!canRun)('结构数组存储独立副本，参考传参写回数组字段并保留外层表达式',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 条目\n.成员 编号, 整数型\n.成员 列表, 整数型, , "1"')
+    expect(run(entry+`.局部变量 集合, 条目, , "0"
+.局部变量 原, 条目
+.局部变量 副本, 条目
+重定义数组 (原.列表, 假, 0)
+加入成员 (原.列表, 123)
+加入成员 (原.列表, 456)
+加入成员 (集合, 原)
+原.列表[1] = 5
+标准输出 (, 3 + 变更 (集合[1]), 7)
+标准输出 (, 集合[1].列表[2])
+副本 = 集合[1]
+标准输出 (, 副本.列表[1], 副本.列表[2])
+返回 ()
+.子程序 变更, 整数型
+.参数 项, 条目, 参考
+项.列表[2] = 8
+返回 (2)`)).toBe('5781238')
+  })
+
   it.skipIf(!canRun)('结构数组支持传参、添加、扩容、索引访问和清空',()=>{
     appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
     writeFileSync(join(projectDir,'类型.edt'),'.数据类型 项目\n.成员 序号, 整数型\n.成员 名称, 文本型')
@@ -312,6 +685,20 @@ describe('P1 控制流、整数与作用域', () => {
 调试输出 (“易语言” ?= “易”)
 调试输出 (“易语言” ?= “语”)`)).toBe('* 真\n* 真\n* 真\n* 真\n* 真\n* 真\n* 假\n')
     expect(readFileSync(file)).toEqual(Buffer.from([1,0,2,8,0,9]))
+  })
+
+  it.skipIf(!canRun)('DLL 回写结构内嵌的短整数数组及尾部标量',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 时刻\n.成员 年月, 短整数型, , "2"\n.成员 星期, 短整数型\n.成员 其他, 短整数型, , "5"')
+    writeFileSync(join(projectDir,'接口.ell'),'.DLL命令 读取时间, 无返回值, kernel32.dll, GetSystemTime\n.参数 时间, 时刻, 参考')
+    expect(run(entry+'.局部变量 当前, 时刻\n读取时间 (当前)\n调试输出 (当前.年月[1] > 2000, 当前.年月[2] > 0, 当前.星期 < 7, 当前.其他[1] > 0)')).toBe('* 真  真  真  真\n')
+  })
+
+  it.skipIf(!canRun)('整数结构数组在 DLL 边界按行排列和回写',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 双项\n.成员 甲, 短整数型\n.成员 乙, 短整数型')
+    writeFileSync(join(projectDir,'接口.ell'),'.DLL命令 读取时间, 无返回值, kernel32.dll, GetSystemTime\n.参数 时间, 双项, 参考 数组')
+    expect(run(entry+'.局部变量 数据, 双项, , "4"\n读取时间 (数据)\n调试输出 (数据[1].甲 > 2000, 数据[1].乙 > 0, 数据[2].甲 < 7, 数据[2].乙 > 0)')).toBe('* 真  真  真  真\n')
   })
 
   it.skipIf(!canRun)('DLL 定长短整数数组及文本缓冲区回写', () => {

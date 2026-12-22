@@ -1,7 +1,14 @@
 /** 语句和表达式共用。字符串中的括号和分隔符都属于原文。 */
 export function parseSimpleCall(line: string, preserveTrailingArgument = false): { name: string; args: string[] } | null {
   const text = line.trim()
-  const open = text.search(/[(（]/)
+  // Parentheses inside an indexed receiver belong to its index expression.
+  let open=-1, brackets=0
+  for(let i=0;i<text.length;i++){
+    const ch=text[i]
+    if(ch==='[')brackets++
+    else if(ch===']')brackets--
+    else if(!brackets&&(ch==='('||ch==='（')){open=i;break}
+  }
   if (open < 0) return { name: text, args: [] }
   const name = text.slice(0, open).trim()
   if (!name) return null

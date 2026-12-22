@@ -11,7 +11,7 @@ describe('互联网支持库', () => {
   })
 
   it.skipIf(!canBuild)('直接编译运行 probe，验证 WinINet/Ras ABI 与安全降级', () => {
-    lib.probe(['-lwininet', '-lrasapi32'])
+    lib.probe(['-lwininet', '-lrasapi32', '-lcomctl32', '-luser32'])
   }, 140000)
 
   it.skipIf(!canBuild)('经 IDE 编译链验证在线检测与拨号枚举', async () => {

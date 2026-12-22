@@ -1,13 +1,19 @@
 #pragma once
 #include <memory>
+#include <functional>
 #include <string>
 #include <vector>
 namespace ycvideo {
 using Bytes=std::vector<unsigned char>;
-using PictureEvent=void(*)(const Bytes&,int,int);
+using PictureEvent=std::function<void(const Bytes&,int,int)>;
 using FrameEvent=void(*)(const Bytes&);
 struct Scanner {
+    int source=1,pixel=-1,dx=0,dy=0;
+    double left=0,top=0,right=0,bottom=0;
+    int count() const;
+    std::wstring name() const;
     std::wstring id;
+    mutable std::wstring lastError;
     Bytes picture;
     bool init();
     int select(bool,int);

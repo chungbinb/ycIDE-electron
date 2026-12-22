@@ -12,16 +12,16 @@ export interface DllCommand {
 // Only fill known imports. Never probe arbitrary DLLs or override explicit paths.
 const implicitGdiExports = new Set([
   'CreateFontA', 'CreateFontW', 'SelectObject', 'DeleteObject',
-  'CreateCompatibleDC', 'DeleteDC', 'CreateCompatibleBitmap', 'BitBlt',
+  'CreateDCA', 'CreateDCW', 'PatBlt', 'CreateCompatibleDC', 'DeleteDC', 'CreateCompatibleBitmap', 'BitBlt',
   'CreateSolidBrush', 'CreatePen', 'SetTextColor', 'SetBkMode', 'GetStockObject',
 ])
 
 const implicitModules=new Map<string,string>()
 for(const [moduleName,exports] of Object.entries({
   gdi32:[...implicitGdiExports,'PolyBezier','EnumFontsA','EnumFontsW'],
-  user32:['FindWindowExA','FindWindowExW','PostMessageA','PostMessageW','IsWindow','SendMessageA','SendMessageW','SetWindowTextA','GetWindowTextA','GetParent','SetWindowLongA','GetWindowLongA','CallWindowProcA','GetWindowRect','MoveWindow','GetClientRect','GetCursorPos','SetForegroundWindow','ShowWindow','GetPropA','GetPropW','MessageBoxA','MessageBoxW','SetCursorPos','GetDC','ReleaseDC','EnumDisplayDevicesA','EnumDisplaySettingsA'],
-  shell32:['SHGetSpecialFolderPathA','SHGetSpecialFolderPathW'],
-  kernel32:['GetWindowsDirectoryA','GetWindowsDirectoryW','GetShortPathNameA','MultiByteToWideChar','WideCharToMultiByte','WritePrivateProfileStringA','GetPrivateProfileIntA','GetPrivateProfileStringA','GlobalFindAtomA','GlobalAddAtomA','GlobalDeleteAtom','CreateEventA','CreateEventW','OpenEventA','OpenEventW','CloseHandle'],
+  user32:['SetParent','SetWindowRgn','BringWindowToTop','IsRectEmpty','GetWindowWord','LoadIconA','LoadIconW','keybd_event','SetCapture','ReleaseCapture','ShowCursor','GetMenu','GetSubMenu','InsertMenuA','GetMenuItemID','GetSystemMenu','EnumChildWindows','SetTimer','KillTimer','GetKeyState','ClipCursor','ClientToScreen','ScreenToClient','GetWindowLongA','GetWindowLongW','SetWindowLongW','CallWindowProcW','FindWindowA','FindWindowW','IsIconic','IsWindowVisible','FindWindowExA','FindWindowExW','PostMessageA','PostMessageW','IsWindow','SendMessageA','SendMessageW','SetWindowTextA','GetWindowTextA','GetParent','SetWindowLongA','GetWindowLongA','CallWindowProcA','GetWindowRect','MoveWindow','GetClientRect','GetCursorPos','SetForegroundWindow','ShowWindow','GetPropA','GetPropW','MessageBoxA','MessageBoxW','SetCursorPos','GetDC','ReleaseDC','EnumDisplayDevicesA','EnumDisplaySettingsA'],
+  shell32:['DragAcceptFiles','DragQueryFileA','DragQueryFileW','DragFinish','ShellAboutA','ShellAboutW','ShellExecuteA','ShellExecuteW','ShellExecuteExA','ShellExecuteExW','SHBrowseForFolderA','SHGetPathFromIDListA','SHGetSpecialFolderPathA','SHGetSpecialFolderPathW'],
+  kernel32:['GetModuleFileNameA','GetModuleFileNameW','GetModuleHandleA','GetModuleHandleW','GetWindowsDirectoryA','GetWindowsDirectoryW','GetShortPathNameA','MultiByteToWideChar','WideCharToMultiByte','WritePrivateProfileStringA','GetPrivateProfileIntA','GetPrivateProfileStringA','GlobalFindAtomA','GlobalAddAtomA','GlobalDeleteAtom','CreateEventA','CreateEventW','OpenEventA','OpenEventW','CloseHandle'],
   ole32:['CoCreateGuid'],
 })){
   for(const name of exports)implicitModules.set(name,moduleName)
@@ -40,7 +40,7 @@ export function readDllCommands(file: string, source: string, commands: Map<stri
     const [name, type = '', third = '', fourth = ''] = match[2].split(/[,，]/, 4).map(v => v.trim().replace(/^"(.*)"$/, '$1'))
     if (/^DLL/i.test(match[1])) {
       if (!identifier.test(name) || commands.has(name)) fail(location, '无效或重复的 DLL 命令名「' + name + '」')
-      const entry = fourth || name
+      const entry = !third&&!fourth&&name==='DragQueryFile'?'DragQueryFileA':!third && fourth==='ShellExecuteEx' ? 'ShellExecuteExW' : fourth || name
       const moduleName = third || implicitModules.get(entry) || ''
       const dll = moduleName && !moduleName.includes('.') ? moduleName + '.dll' : moduleName
       current = { dll, entry, result: type === '无返回值' ? '' : type, params: [] }

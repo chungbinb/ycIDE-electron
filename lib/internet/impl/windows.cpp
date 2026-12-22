@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <wininet.h>
 #include <ras.h>
+#include <commctrl.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -42,6 +43,25 @@ HINTERNET inet() {
 HINTERNET g_ftp = nullptr;
 int g_smtpReady = 0;
 HRASCONN g_ras = nullptr;
+HWND dialMonitor=nullptr;
+static LRESULT CALLBACK onDial(HWND h,UINT msg,WPARAM state,LPARAM error,UINT_PTR,DWORD_PTR data){
+    if(msg!=WM_RASDIALEVENT)return DefSubclassProc(h,msg,state,error);
+    auto label=(HWND)data;
+    if(label&&GetPropW(label,L"YcDialMonitor")==h){
+        const wchar_t* status=error?L"拨号失败":state==RASCS_Connected?L"已连接":
+            state==RASCS_Disconnected?L"已断开":state==RASCS_Authenticate?L"正在验证帐号":L"正在拨号...";
+        SetWindowTextW(label,status);
+    }
+    if(error||state==RASCS_Disconnected){
+        if(h==dialMonitor){
+            dialMonitor=nullptr;
+            if(g_ras){RasHangUpW(g_ras);g_ras=nullptr;}
+        }
+        if(label&&GetPropW(label,L"YcDialMonitor")==h)RemovePropW(label,L"YcDialMonitor");
+        DestroyWindow(h);
+    }
+    return 0;
+}
 } // namespace
 
 extern "C" {
@@ -169,11 +189,12 @@ int internet_GetEntriesCount() {
 const char* internet_GetEntryName(int index) {
     DWORD needed = 0, count = 0;
     RasEnumEntriesW(nullptr, nullptr, nullptr, &needed, &count);
-    if (needed == 0 || index < 0 || (DWORD)index >= count) return wideRet(L"");
+    if (needed < sizeof(RASENTRYNAMEW) || index < 0) return wideRet(L"");
     std::vector<unsigned char> buf(needed);
     auto* names = reinterpret_cast<RASENTRYNAMEW*>(buf.data());
     names[0].dwSize = sizeof(RASENTRYNAMEW);
     if (RasEnumEntriesW(nullptr, nullptr, names, &needed, &count) != 0) return wideRet(L"");
+    if ((DWORD)index >= count) return wideRet(L"");
     return wideRet(names[index].szEntryName);
 }
 const char* internet_GetUserNameW(int index) {
@@ -182,14 +203,38 @@ const char* internet_GetUserNameW(int index) {
     return internet_GetEntryName(index);
 }
 int internet_RasDial(const char* phone, const char* user, const char* pwd, int wait, const char* label) {
-    (void)wait; (void)label;
-    if (!phone || !*phone) return 0;
+    if (!phone || !*phone || g_ras) return 0;
     RASDIALPARAMSW p = {};
     p.dwSize = sizeof(p);
-    wcsncpy(p.szEntryName, u8ToWide(phone).c_str(), 256);
-    wcsncpy(p.szUserName, u8ToWide(user ? user : "").c_str(), 256);
-    wcsncpy(p.szPassword, u8ToWide(pwd ? pwd : "").c_str(), 256);
-    return RasDialW(nullptr, nullptr, &p, 0, nullptr, &g_ras) == 0 ? 1 : 0;
+    if(*phone=='@'){
+        char* end=nullptr;long i=strtol(phone+1,&end,10);
+        if(end==phone+1||*end||i<0||i>=internet_GetEntriesCount())return 0;
+        auto entry=u8ToWide(internet_GetEntryName(int(i)));
+        if(entry.empty()||entry.size()>=_countof(p.szEntryName))return 0;
+        wcscpy(p.szEntryName,entry.c_str());
+    }else{
+        auto number=u8ToWide(phone);
+        if(number.empty()||number.size()>=_countof(p.szPhoneNumber))return 0;
+        wcscpy(p.szPhoneNumber,number.c_str());
+    }
+    if(!MultiByteToWideChar(CP_UTF8,0,user?user:"",-1,p.szUserName,_countof(p.szUserName))||
+       !MultiByteToWideChar(CP_UTF8,0,pwd?pwd:"",-1,p.szPassword,_countof(p.szPassword)))return 0;
+    HWND target=(HWND)label;
+    if(!wait){
+        dialMonitor=CreateWindowW(L"STATIC",L"",0,0,0,0,0,HWND_MESSAGE,nullptr,GetModuleHandleW(nullptr),nullptr);
+        if(!dialMonitor||!SetWindowSubclass(dialMonitor,onDial,1,(DWORD_PTR)target)){
+            if(dialMonitor)DestroyWindow(dialMonitor);
+            dialMonitor=nullptr;SecureZeroMemory(&p,sizeof p);return 0;
+        }
+        if(target)SetPropW(target,L"YcDialMonitor",dialMonitor);
+    }
+    DWORD result=RasDialW(nullptr,nullptr,&p,wait?0:0xffffffff,wait?nullptr:dialMonitor,&g_ras);
+    SecureZeroMemory(&p,sizeof p);
+    if(result){
+        if(g_ras){RasHangUpW(g_ras);g_ras=nullptr;}
+        if(dialMonitor){if(target)RemovePropW(target,L"YcDialMonitor");DestroyWindow(dialMonitor);dialMonitor=nullptr;}
+    }
+    return result==0;
 }
 void internet_RasHangUp() { if (g_ras) { RasHangUpW(g_ras); g_ras = nullptr; } }
 

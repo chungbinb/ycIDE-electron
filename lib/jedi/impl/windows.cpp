@@ -1,11 +1,90 @@
 #include "../include/yc_jedi.hpp"
 #include <windows.h>
 #include <commdlg.h>
+#include <commctrl.h>
 #include <shlobj.h>
 #include <fstream>
 #include <filesystem>
 #include <map>
 namespace ycjedi{
+namespace {
+struct FontOptions {
+    int value[8]={int(GetSysColor(COLOR_HIGHLIGHT)),int(GetSysColor(COLOR_HIGHLIGHTTEXT)),0,0,0,0,0,0};
+    HWND combo=nullptr;
+    static int CALLBACK list(const LOGFONTW* font,const TEXTMETRICW* metrics,DWORD type,LPARAM data){
+        auto& options=*reinterpret_cast<FontOptions*>(data);
+        const auto v=options.value;
+        if(font->lfFaceName[0]=='@'||(v[3]&&font->lfCharSet!=ANSI_CHARSET)||
+           (v[4]&&!(type&TRUETYPE_FONTTYPE))||(v[5]&&(metrics->tmPitchAndFamily&TMPF_FIXED_PITCH))||
+           (v[6]&&font->lfCharSet==OEM_CHARSET)||(v[7]&&font->lfCharSet!=OEM_CHARSET))return 1;
+        if(SendMessageW(options.combo,CB_FINDSTRINGEXACT,-1,(LPARAM)font->lfFaceName)==CB_ERR)
+            SendMessageW(options.combo,CB_ADDSTRING,0,(LPARAM)font->lfFaceName);
+        return 1;
+    }
+    void reload(){
+        Text selected(GetWindowTextLengthW(combo)+1,0);
+        GetWindowTextW(combo,selected.data(),int(selected.size()));
+        SendMessageW(combo,CB_RESETCONTENT,0,0);
+        LOGFONTW font{};font.lfCharSet=DEFAULT_CHARSET;
+        HDC dc=GetDC(combo);
+        EnumFontFamiliesExW(dc,&font,list,(LPARAM)this,0);
+        ReleaseDC(combo,dc);
+        auto i=SendMessageW(combo,CB_FINDSTRINGEXACT,-1,(LPARAM)selected.c_str());
+        SendMessageW(combo,CB_SETCURSEL,i,0);
+    }
+    static LRESULT CALLBACK draw(HWND parent,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
+        auto self=(FontOptions*)data;
+        if(msg==WM_NCDESTROY){
+            RemoveWindowSubclass(parent,draw,id);
+            delete self;
+        }else if(msg==WM_DRAWITEM&&l){
+            auto& item=*(DRAWITEMSTRUCT*)l;
+            if(item.hwndItem==self->combo&&item.itemID!=UINT(-1)){
+                auto len=SendMessageW(item.hwndItem,CB_GETLBTEXTLEN,item.itemID,0);
+                if(len<0)return FALSE;
+                Text label(len+1,0);
+                SendMessageW(item.hwndItem,CB_GETLBTEXT,item.itemID,(LPARAM)label.data());
+                HDC dc=item.hDC;
+                int saved=SaveDC(dc);
+                bool selected=item.itemState&ODS_SELECTED;
+                SetBkColor(dc,selected?self->value[0]:GetSysColor(COLOR_WINDOW));
+                SetTextColor(dc,selected?self->value[1]:GetSysColor(COLOR_WINDOWTEXT));
+                HFONT font=nullptr;
+                if(self->value[2]){
+                    font=CreateFontW(-16,0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,0,0,label.c_str());
+                    if(font)SelectObject(dc,font);
+                }
+                ExtTextOutW(dc,item.rcItem.left+3,item.rcItem.top,ETO_OPAQUE|ETO_CLIPPED,&item.rcItem,label.c_str(),UINT(len),nullptr);
+                RestoreDC(dc,saved);
+                if(font)DeleteObject(font);
+                return TRUE;
+            }
+        }
+        return DefSubclassProc(parent,msg,w,l);
+    }
+};
+}
+int fontOption(void* window,int key,bool write,int value){
+    HWND h=(HWND)window,parent=GetParent(h);
+    if(!parent||key<0||key>=8)return 0;
+    auto id=UINT_PTR(h);
+    auto state=(FontOptions*)GetPropW(h,L"ycFontOptions");
+    if(!state){
+        state=new FontOptions;
+        state->combo=h;
+        if(!SetPropW(h,L"ycFontOptions",state)||!SetWindowSubclass(parent,FontOptions::draw,id,(DWORD_PTR)state)){
+            RemovePropW(h,L"ycFontOptions");delete state;return 0;
+        }
+        SendMessageW(h,CB_SETITEMHEIGHT,0,20);
+        state->reload();
+    }
+    if(write&&state->value[key]!=value){
+        state->value[key]=value;
+        if(key>=3)state->reload();
+        InvalidateRect(h,nullptr,TRUE);
+    }
+    return state->value[key];
+}
 Control& get(const wchar_t* n){static thread_local std::map<Text,Control> registry;return registry[n];}
 Control& get(void* w){auto p=(Control*)GetPropW((HWND)w,L"YcJedi");return p?*p:get(L"");}
 void Control::start(int a,int b){gesture.clear();tracking=true;x=a;y=b;}

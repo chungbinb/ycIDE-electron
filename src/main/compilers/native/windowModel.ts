@@ -5,7 +5,7 @@ import type { NativeMenuItem, NativeWindow } from './ir'
 import { NativeDiagnosticError } from './diagnostic'
 
 const controlClasses = new Map<string, NativeWindow['controls'][number]['className']>([
-  ['外形框','STATIC'], ['超级链接框','STATIC'], ['颜色选择器','STATIC'], ['滑块条','msctls_trackbar32'],
+  ['外形框','STATIC'], ['超级链接框','STATIC'], ['颜色选择器','STATIC'], ['滑块条','msctls_trackbar32'], ['调节器','msctls_updown32'],
   ['进度条', 'msctls_progress32'],
   ['图形按钮', 'BUTTON'], ['选择框','BUTTON'], ['单选框','BUTTON'], ['分组框','BUTTON'],
   ['按钮', 'BUTTON'], ['Button', 'BUTTON'],
@@ -93,27 +93,133 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       }
     }
     const name = text(control.name)
-    const nonvisual = ['打印机','数据源','客户','服务器','数据报','端口'].includes(type)
-    const id = (['驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
+    const nonvisual = ['数据库提供者','通用提供者','打印机','数据源','客户','服务器','数据报','端口'].includes(type)
+    const id = (['表格','驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
-    const unit = nonvisual && id === 'krnln' ? {name:type,className:'',style:0,click:false} : lib?.units?.find(u => u.name === type)
+    if(typeof control.nativeProperties==='string'&&['表格','通用提供者','数据源'].includes(type)){
+      const data=Buffer.from(control.nativeProperties,'base64')
+      if(type==='通用提供者'&&data.length>=12){
+        settings.初始行数=data.readInt32LE(4)
+        settings.初始列数=data.readInt32LE(8)
+      }else if(type!=='通用提供者'){
+        const pos=type==='表格'?40:16
+        if(data.length>=pos+4&&data.readUInt32LE(pos)===data.length-pos-4)
+          settings[type==='表格'?'数据源':'数据提供者']=new TextDecoder('gbk').decode(data.subarray(pos+4))
+      }
+    }
+    if(type==='数据库提供者'&&typeof control.nativeProperties==='string'){
+      const data=Buffer.from(control.nativeProperties,'base64')
+      if(data.length>=12){
+        const size=data.readUInt32LE(8)
+        if(size>0&&size<=data.length-12)settings.数据库文件名=new TextDecoder('gbk').decode(data.subarray(12,12+size))
+      }
+    }
+    let binding:{source:string,column:string}|undefined
+    if(['图片框','编辑框','选择框','日期框'].includes(type)&&typeof control.nativeProperties==='string'){
+      const data=Buffer.from(control.nativeProperties,'base64')
+      const decode=new TextDecoder('gbk')
+      for(let at=Math.max(0,data.length-520);at+10<=data.length;at++){
+        const n=data.readUInt32LE(at),end=at+4+n
+        if(!n||end+4>=data.length||data.readUInt32LE(end)!==data.length-end-4)continue
+        const source=decode.decode(data.subarray(at+4,end))
+        if(rawControls.some(raw=>record(raw).name===source&&record(raw).type==='数据源')){
+          binding={source,column:decode.decode(data.subarray(end+4))}
+          break
+        }
+      }
+    }
+    const unit = type==='表格'?{name:type,className:'STATIC',style:0x100,click:false}:nonvisual && id === 'krnln' ? {name:type,className:'',style:0,click:false} : lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
     if (className === undefined || (id && id !== 'krnln' && !unit)) {
       return fail(`暂不支持控件「${name || type}」（${type || '未知类型'}）`)
     }
     if (!name || controlNames.has(name)) fail(`控件名称缺失或重复「${name}」`)
     controlNames.add(name)
+    let spriteRotation: {angle:number;follow:boolean}|undefined
+    const nativeLists=new Map<string,Buffer>()
+    if(type==='卷帘式菜单' && typeof control.nativeProperties==='string'){
+      const block=Buffer.from(control.nativeProperties,'base64')
+      const first=block.indexOf('MITL')
+      if(first>=4){
+        const end=first+block.readUInt32LE(first-4)
+        if(end+8<=block.length){
+          nativeLists.set('项目图标图片组',block.subarray(first,end))
+          const size=block.readUInt32LE(end+4)
+          if(size>=4 && end+8+size<=block.length)nativeLists.set('项目',block.subarray(end+8,end+8+size))
+          const second=block.indexOf('MITL',end+8+size)
+          if(second>=4 && second+block.readUInt32LE(second-4)<=block.length)
+            nativeLists.set('项目列表图片组',block.subarray(second,second+block.readUInt32LE(second-4)))
+        }
+      }
+    }
+    if(type==='高级选择夹' && typeof control.nativeProperties==='string'){
+      const block=Buffer.from(control.nativeProperties,'base64')
+      if(block.length>=92 && block.readUInt32LE(0)===2){
+        const length=block.readUInt32LE(80)
+        if(length>=8 && length<=block.length-84)nativeLists.set('子夹数据',block.subarray(84,84+length))
+      }
+    }
+    if((type==='动画框'||type==='动画物体')&&typeof control.nativeProperties==='string'){
+      const block=Buffer.from(control.nativeProperties,'base64')
+      const offset=type==='动画框'?20:80
+      if(block.length>=offset && block.readUInt32LE(0)===1){
+        if(type==='动画物体')spriteRotation={angle:block.readInt32LE(52),follow:!!block.readInt32LE(56)}
+        const size=block.readUInt32LE(offset-4)
+        if(size && size<=block.length-offset)
+          nativeLists.set(type==='动画框'?'背景图片':'图片',block.subarray(offset,offset+size))
+      }
+    }
+    if(['工具条','树型框','超级列表框'].includes(type)&&typeof control.nativeProperties==='string'){
+      const block=Buffer.from(control.nativeProperties,'base64')
+      const start=block.indexOf('MITL')
+      if(start>=4){
+        const size=block.readUInt32LE(start-4)
+        if(size>=10 && start+size<=block.length && block.toString('ascii',start+8,start+10)==='IL')
+          nativeLists.set('图片组',block.subarray(start,start+size))
+      }
+      if(type==='树型框'){
+        // Native .e stores one-based levels, the adapter expects parent indices.
+        for(let pos=Math.max(0,start);pos+25<=block.length;pos++){
+          if(block.readUInt32LE(pos)!==block.length-pos-4)continue
+          const rows=Buffer.from(block.subarray(pos+4)),parents:number[]=[]
+          let cursor=0,count=0
+          while(cursor<rows.length){
+            const end=rows.indexOf(0,cursor)
+            if(end<0||end+21>rows.length)break
+            const depth=rows.readInt32LE(end+17)
+            if(depth<1||depth>parents.length+1)break
+            rows.writeInt32LE(depth===1?-1:parents[depth-2],end+17)
+            parents.length=depth
+            parents[depth-1]=count++
+            cursor=end+21
+          }
+          if(cursor===rows.length){nativeLists.set('项目',rows);break}
+        }
+      }
+      if(type==='工具条'){
+        // The last length-prefixed field contains the byte count and button records.
+        for(let i=Math.max(0,start);i+8<=block.length;i++){
+          if(block.readUInt32LE(i)!==block.length-i-4 || block.readUInt32LE(i+4)>(block.length-i-8)/8)continue
+          nativeLists.set('工具条按钮',block.subarray(i+4))
+          break
+        }
+      }
+    }
     return {
       name,
       className,
       standard: ['外形框','超级链接框','颜色选择器','滑块条'].includes(type) ? {type,settings} : undefined,
       checked: (type==='选择框'||type==='单选框') && settings.选中===true,
+      spriteRotation,
+      nativeLists:nativeLists.size?nativeLists:undefined,
       buttonImages: type==='图形按钮' && typeof control.nativeProperties==='string'
         ? Buffer.from(control.nativeProperties,'base64') : undefined,
       buttonStyle: type==='选择框'?3:type==='单选框'?9:type==='分组框'?7:undefined,
+      originalType,binding,
+      parentIndex:control.parentId ? rawControls.findIndex(c=>record(c).id===control.parentId)+1 : 0,
       markText: text(settings.标记),
       adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
-      librarySettings: (['驱动器框','文件框','目录框'].includes(type) || nonvisual || (id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) || lib?.external) ? settings : undefined,
+      librarySettings: (['表格','驱动器框','文件框','目录框'].includes(type) || nonvisual || (id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),
       x: coordinate(control.x ?? control.left, 0, -32768),
@@ -127,8 +233,16 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       multiline: className === 'EDIT' && settings['是否允许多行'] === true,
     }
   })
+  // Old v4 window property block stores the sound after a length prefix.
+  const block=typeof form.nativeProperties==='string'?Buffer.from(form.nativeProperties,'base64'):undefined
+  let backgroundMusic:Buffer|undefined
+  if(block && block.length>=88 && block.readUInt32LE(0)===4){
+    const size=block.readUInt32LE(80)
+    if(size>=12 && size<=block.length-84 && ['MThd','RIFF'].includes(block.toString('ascii',84,88)))
+      backgroundMusic=block.subarray(84,84+size)
+  }
   return {
-    name,
+    name,backgroundMusic,
     sourceFile: text(form.sourceFile), menu, menuEvents,
     title: text(props['标题'] ?? form.formTitle ?? form.title, name),
     width: coordinate(props['宽度'] ?? form.formWidth ?? form.width, 592, 1),

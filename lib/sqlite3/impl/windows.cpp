@@ -109,10 +109,19 @@ Text Database::definition(Text table){
 }
 bool Database::exists(Text table){return !definition(table).empty();}
 bool Database::create(Text n,const Field& f){
-    if(n.empty()||f.名称.empty())return false;
+    return createFields(n,{f});
+}
+bool Database::createFields(Text n,const std::vector<Field>& fields){
+    if(n.empty()||fields.empty())return false;
+    Text sql=L"CREATE TABLE "+quote(n)+L" (";
+    for(const auto& f:fields){
+    if(f.名称.empty())return false;
     int k=f.类型;Text type=k<0?L"INTEGER PRIMARY KEY AUTOINCREMENT":k==0?L"":k==5||k==6||k==8?L"REAL":k==11?L"BLOB":k>=10?L"TEXT":L"INTEGER";
     if(k==10&&f.最大文本长度>0)type+=L"("+std::to_wstring(f.最大文本长度)+L")";
-    return exec(L"CREATE TABLE "+quote(n)+L" ("+quote(f.名称)+L" "+type+L")");
+    sql+=quote(f.名称)+L" "+type+L",";
+    }
+    sql.back()=L')';
+    return exec(sql);
 }
 bool Rows::prepare(Text text,const Database& d){
     close();database=d;name.clear();sql=text;bindings.clear();params.clear();

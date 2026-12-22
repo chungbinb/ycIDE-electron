@@ -88,6 +88,7 @@ export interface ControlPropertyRead extends LiteralBase {
 // -- 集合节点 --
 export interface ArrayIndexRef extends LiteralBase {
   kind: 'arrayIdx'
+  memberIndex?: Expr
   arrayName: string
   indexExprs: Expr[]
 }

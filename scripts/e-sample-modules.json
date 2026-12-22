@@ -1,0 +1,20 @@
+{
+  "samples/常用工具/易容大师/ecom_src/trackbar/example.e": [
+    "samples/常用工具/易容大师/ecom_src/trackbar/trackbar_ec_free.e",
+    "samples/常用工具/易容大师/ecom_src/anchors/anchors_ec.e"
+  ],
+  "lib/krnln/samples/调用易模块.e": "lib/krnln/samples/testecom.e",
+  "samples/易包/易包与易模块配合使用/ec_epk_test.e": "samples/易包/易包与易模块配合使用/ec_epk.e",
+  "tutorial/硬件操作精解-精简版_v1/单片机/代码/串口通信.e": "samples/易模块/进制转换_模块.e",
+  "samples/易包/使用易包输出类/my_ec20.e": "samples/易包/使用易包输出类/my_epk20.e",
+  "samples/易包/使用易包输出类/test.e": [
+    "samples/易包/使用易包输出类/my_ec20.e",
+    "samples/易包/使用易包输出类/my_epk20.e"
+  ],
+  "samples/易包/易包与易模块配合使用/ec_epk_declare.e": "samples/易包/易包与易模块配合使用/ec_epk.e",
+  "samples/易包/易包及易包之间相互调用/myepk1.e": "samples/易包/易包及易包之间相互调用/myepk2.e",
+  "samples/易包/易包及易包之间相互调用/test_epk1.e": [
+    "samples/易包/易包及易包之间相互调用/myepk1.e",
+    "samples/易包/易包及易包之间相互调用/myepk2.e"
+  ]
+}

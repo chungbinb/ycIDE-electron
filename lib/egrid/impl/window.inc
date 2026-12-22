@@ -97,6 +97,7 @@ Bytes Grid::preview(){
 void Grid::print(intptr_t printer){
     PRINTDLGW dlg{sizeof(dlg)};dlg.hwndOwner=(HWND)window;dlg.Flags=PD_RETURNDC|PD_NOSELECTION;
     HDC dc=(HDC)printer;
+    if(dc){draw(dc,GetDeviceCaps(dc,HORZRES)-margins[2],GetDeviceCaps(dc,VERTRES)-margins[4],true);return;}
     if(!dc){if(!PrintDlgW(&dlg))return;dc=dlg.hDC;}
     if(GetObjectType(dc)==OBJ_DC){
         DOCINFOW doc{sizeof(doc)};doc.lpszDocName=title.empty()?L"高级表格":title.c_str();

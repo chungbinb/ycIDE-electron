@@ -147,16 +147,48 @@ inline Value call(unsigned op,const std::vector<Value>& args){
   return session.run(op,args);
 }
 
+inline std::vector<std::wstring> fieldNames(const std::wstring& name,int cols){
+    std::vector<std::wstring> names;
+    for(int j=1;j<=cols;j++)names.push_back(call(351,{j}).text());
+    // Older hosts accept field names but may return an empty name by ordinal.
+    // The v1 EDB schema starts at byte 116 and stores fixed 72-byte descriptors.
+    if(!names.empty()&&names.front().empty()&&cols<=1024){
+      auto schema=CreateFileW(name.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,0,nullptr);
+      if(schema!=INVALID_HANDLE_VALUE){
+        std::vector<unsigned char> data(116+72*cols);
+        DWORD got=0;
+        if(GetFileType(schema)==FILE_TYPE_DISK&&ReadFile(schema,data.data(),DWORD(data.size()),&got,nullptr)&&
+           got==data.size()&&!memcmp(data.data(),"WEDB",4)&&data[6]==1&&!memcmp(data.data()+112,&cols,4)){
+          for(int i=0;i<cols;i++){
+            auto begin=data.begin()+116+72*i;
+            Value field;field.type=0x80000004;
+            field.data.assign(begin,std::find(begin,begin+16,0));
+            names[i]=field.text();
+          }
+        }
+        CloseHandle(schema);
+      }
+    }
+    return names;
+}
+
 // Expressions run in the caller's frame, never as pointers passed to the x86 host.
 struct Scan {
   int op,original=call(403,{}).integer(),selected=0,count=0;
   double result=0;
   bool ascending=true;
-  Value path;
+  Value path,destination,source;
+  int sourcePos=0;
   std::vector<Value> fields;
   std::vector<std::pair<double,int>> order;
   explicit Scan(int id):op(id){}
   bool begin(){
+    if(op==382){
+      destination=call(343,{});
+      if(destination.data.empty()||path.data.empty()||!call(342,{path}).integer())return false;
+      source=call(343,{});
+      sourcePos=call(403,{}).integer();
+    }
     if(!call(348,{}).integer())return false;
     if(op!=399)call(400,{});
     return !call(409,{}).integer();
@@ -164,7 +196,7 @@ struct Scan {
   void accept(double value){
     int row=call(403,{}).integer();
     if(op==376)result++;
-    else if(op==379||op==378)order.emplace_back(value,row);
+    else if(op==379||op==378||op==382)order.emplace_back(value,row);
     else if(op==399)selected=row;
     else if(op<=371)result+=value;
     else if(!count||(op%2==0?value>result:value<result)){result=value;selected=row;}
@@ -195,7 +227,38 @@ struct Scan {
     call(344,{dest});
     return call(342,{source}).integer()&&ok;
   }
+  bool append(){
+    if(source.data.empty()||source.data==destination.data)return false;
+    auto names=fieldNames(call(346,{}).text(),call(350,{}).integer());
+    if(!call(342,{destination}).integer())return false;
+    auto target=fieldNames(call(346,{}).text(),call(350,{}).integer());
+    if(target.empty()||target.size()>256)return false;
+    std::vector<int> positions;
+    bool matched=false;
+    for(auto& name:target){
+      if(name.empty())return false;
+      int pos=0;
+      if(fields.empty()||std::any_of(fields.begin(),fields.end(),[&](const Value& f){return !_wcsicmp(f.text().c_str(),name.c_str());})){
+        for(size_t i=0;i<names.size();++i)if(!_wcsicmp(names[i].c_str(),name.c_str())){pos=int(i+1);matched=true;break;}
+      }
+      positions.push_back(pos);
+    }
+    if(!matched)return false;
+    for(auto row:order){
+      if(!call(342,{source}).integer()||!call(404,{row.second}).integer())return false;
+      std::vector<Value> data;
+      for(auto i:positions)data.push_back(i?call(392,{i}):Value{});
+      if(!call(342,{destination}).integer()||!call(383,data).integer())return false;
+    }
+    return true;
+  }
   double finish(){
+    if(op==382){
+      result=append();
+      if(!source.data.empty()&&call(342,{source}).integer())call(404,{sourcePos});
+      if(!destination.data.empty()&&call(342,{destination}).integer())call(404,{original});
+      return result;
+    }
     if(op==379||op==378)result=copy();
     if(op==399)result=selected!=0;
     call(404,{selected?selected:original});

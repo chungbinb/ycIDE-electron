@@ -1,4 +1,13 @@
+import iconv from 'iconv-lite'
 import type { encodeX64 } from './x64'
+
+// Legacy Chinese DLLs use GBK byte strings in their export tables.
+function importNameBytes(name: string) {
+  if (/^[\x00-\x7f]+$/.test(name)) return Buffer.from(name,'ascii')
+  const bytes=iconv.encode(name,'gbk')
+  if(iconv.decode(bytes,'gbk')!==name)throw Error('DLL 导出名无法编码为 GBK「'+name+'」')
+  return bytes
+}
 
 const FILE_ALIGNMENT = 0x200
 const SECTION_ALIGNMENT = 0x1000
@@ -64,7 +73,7 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
     for (const [index, name] of group.names.entries()) {
       const key = importKey(group.dll, name)
       importSlots.set(key, group.iat + index * 8)
-      hintNames.set(key, reserve(2 + Buffer.byteLength(name, 'ascii') + 1, 2))
+      hintNames.set(key, reserve(2 + importNameBytes(name).length + 1, 2))
     }
   }
   const readOnlyStrings = new Map<string, (typeof strings)[number]>()
@@ -181,7 +190,7 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
       const hintName = hintNames.get(importKey(group.dll, name))!
       u32(data + group.lookup + thunk * 8, dataRva + hintName)
       u32(data + group.iat + thunk * 8, dataRva + hintName)
-      image.write(name, data + hintName + 2, 'ascii')
+      importNameBytes(name).copy(image, data + hintName + 2)
     }
   }
   let unwindOffset = unwind

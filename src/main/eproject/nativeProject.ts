@@ -328,6 +328,16 @@ function readMethods(reader: BinaryReader): NativeMethodInfo[] {
       constantReference: itemReader.readBytesWithLengthPrefix(),
       expressionData: itemReader.readBytesWithLengthPrefix(),
     }
+    // The classic editor can serialize a blank row after the last parameter.
+    // Retain unnamed parameters with metadata or an actual reference in code.
+    while(parameters.length){
+      const last=parameters[parameters.length-1]
+      if(last.name||last.comment||last.flags||last.dataType||last.uBound.length)break
+      const key=Buffer.alloc(4)
+      key.writeInt32LE(last.id)
+      if(Buffer.from(codeData.expressionData).includes(key))break
+      parameters.pop()
+    }
     const hasCode = Object.values(codeData).some(chunk => chunk.length > 0)
     return { id, classId, flags, returnDataType, name, comment, variables, parameters, hasCode, codeData }
   })
@@ -703,7 +713,23 @@ export function classToText(klass: NativeClassInfo, methods: NativeMethodInfo[],
     const method = methodMap.get(methodId)
     if (!method) continue
     const resolveMember=(id:number)=>resolveName(id) || (klass.formId && idType(id)===TYPE_FORM_SELF ? resolveName(klass.formId) : '')
-    lines.push('', methodToText(method, resolveMember, supportLibraries))
+    // Binary references carry IDs. Preserve both bindings when an outer variable
+    // is referenced in a method whose local declaration shadows its name.
+    const used = new Set<number>()
+    const body = methodToText(method, id => { used.add(id); return resolveMember(id) }, supportLibraries)
+    const outer = new Set(klass.variables.filter(v => used.has(v.id)).map(v => resolveName(v.id)))
+    const locals = [...method.parameters, ...method.variables]
+    const taken = new Set([...klass.variables,...locals].map(v => resolveName(v.id)))
+    const aliases = new Map<number,string>()
+    for (const v of locals) {
+      const name = resolveName(v.id)
+      if (!name || !outer.has(name)) continue
+      let alias = name + '_局部'
+      while (taken.has(alias)) alias += '_'
+      taken.add(alias)
+      aliases.set(v.id,alias)
+    }
+    lines.push('', aliases.size ? methodToText(method, id => aliases.get(id) ?? resolveMember(id), supportLibraries) : body)
   }
   return `${lines.join('\n')}\n`
 }

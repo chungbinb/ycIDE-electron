@@ -61,7 +61,7 @@ describe('P2 文本、字节集和文件', () => {
     ['.数据类型 点\n.成员 值, 点', '', 'record.type'],
     ['.数据类型 点\n.成员 值', '.局部变量 甲, 点\n甲.错误 ＝ 1', 'record.member'],
     ['.数据类型 点\n.成员 值\n.数据类型 乙\n.成员 值', '.局部变量 甲, 点\n.局部变量 丙, 乙\n甲 ＝ 丙', 'record.assignment'],
-    ['.数据类型 点\n.成员 值, 整数型, , "2"', '.局部变量 甲, 点, , "3"', 'record.array'],
+    ['.数据类型 点\n.成员 值, 整数型, 传址', '.局部变量 甲, 点, , "3"', 'record.array'],
   ])('拒绝类型表和成员使用错误 %s', (types, main, code) => {
     writeFileSync(join(projectDir, '运行时.epp'), 'OutputType=Console\nPlatform=x64\nFile=EYC|程序.eyc|1\nFile=EDT|类型.edt|0')
     const result = buildNativeProject({ projectDir }, new Map([['类型.edt', types], ['程序.eyc', entry + main]]))
@@ -268,13 +268,17 @@ i = 2
     expect(output).toContain('下标越界')
   })
 
+  it.skipIf(!canRun)('调试输出接受整个整数数组并按下标输出成员', () => {
+    expect(run(entry + '.局部变量 数据, 整数型, , "3"\n数据 [2] = 42\n调试输出 (数据)')).toBe('* {0, 42, 0}\n')
+  })
+
   it.each([
     ['调试输出 (数据 [0])', '下标越界'],
     ['数据 [4] = 42', '下标越界'],
     ['数据 [真] = 1', '整数型'],
     ['数据 [1] = “abc”', '整数型'],
     ['数据 ＝ 3', '下标'],
-    ['调试输出 (数据)', '下标'],
+    ['调试输出 (数据 + 1)', '下标'],
     ['调试输出 (取数组成员数 (数据 [1]))', '数组变量'],
   ])('编译时拒绝数组错误 %s', (statement, error) => {
     const result = build(entry + '.局部变量 数据, 整数型, , "3"\n' + statement)

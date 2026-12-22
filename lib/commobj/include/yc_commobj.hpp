@@ -39,8 +39,13 @@ struct Store {
         return true;
     }
     long long buffer(int size);
+    int legacyBuffer(int size);
+    static bool writeLegacy(int id,const Buffer& input);
+    void closeLegacy();
+    ~Store(){closeLegacy();}
     bool release(int length);
     bool finishText() {
+        closeLegacy();
         auto end=data.find(char(0));
         if (end!=Buffer::npos) data.resize(end);
         return true;

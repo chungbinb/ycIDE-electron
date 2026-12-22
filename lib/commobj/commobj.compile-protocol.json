@@ -35,7 +35,7 @@
       "unit": "快速文本对象",
       "member": "插入",
       "memberEnglishName": "Insert",
-      "call": "{h}.replace({0},0,ycfast::text({1}))"
+      "call": "{h}.replace({0|1},0,ycfast::text({1}))"
     },
     {
       "unit": "快速文本对象",

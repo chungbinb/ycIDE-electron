@@ -1791,7 +1791,7 @@
         }
       ],
       "className": "COMBOBOX",
-      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | CBS_DROPDOWN | WS_VSCROLL",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | CBS_DROPDOWN | WS_VSCROLL | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS",
       "supportedTargets": [
         "windows"
       ],

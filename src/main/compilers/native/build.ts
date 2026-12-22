@@ -122,14 +122,15 @@ function buildWithAdapters(
       if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
       linkModules(options.projectDir, project.modules, sources)
     }
-    const program = encodeX64(lowerSources(sources, !isWindow, window, resources))
+    if(window&&project.startFromEntry){window.usesLoad=true;window.loadsFromEntry=true}
+    const program = encodeX64(lowerSources(sources, !isWindow||!!project.startFromEntry, window, resources, project.legacyReferenceTemps))
     const image = writePeImage(program)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
-      if (!program.imports.some(entry => entry.dll === dependency)) continue
+      if (!program.imports.some(entry => entry.dll === dependency || (dll===coreHost.dll&&entry.dll===adapters.dp1.dll))) continue
       const external = binaries.get(dll)
       if (external) {
         runtimes.set(dll, external)

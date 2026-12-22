@@ -100,7 +100,12 @@ public:
         if(count>1)image.SelectActiveFrame(&Gdiplus::FrameDimensionTime,frame%count);
         Gdiplus::Graphics graphics(dc);
         graphics.SetClip(Gdiplus::Rect(x,y,r-x,b-y));
-        graphics.DrawImage(&image,0,0,(int)image.GetWidth(),(int)image.GetHeight());
+        int iw=int(image.GetWidth()),ih=int(image.GetHeight());
+        if(backdropMode==2)graphics.DrawImage(&image,0,0,width,height);
+        else if(backdropMode==1 && iw>0 && ih>0){
+          Gdiplus::TextureBrush tile(&image);
+          graphics.FillRectangle(&tile,x,y,r-x,b-y);
+        }else graphics.DrawImage(&image,0,0,iw,ih);
       }
       streamData->Release();
     }
@@ -160,16 +165,24 @@ public:
     if(!hwnd)return;
     if(on)SetTimer(hwnd,(UINT_PTR)this,100,nullptr);else KillTimer(hwnd,(UINT_PTR)this);
   }
+  int backdropMode=0;
   void setPicture(Bytes data){frame=0;backdrop=std::move(data);clear(0,0,width,height);}
   const Bytes& picture()const{return backdrop;}
   void line(int x,int y,int right,int bottom){
-    HPEN stroke=CreatePen(PS_SOLID,pen,strokeColor);
+    int oldMode=SetROP2(dc,drawMode+1);
+    HPEN stroke=CreatePen(strokeStyle>=0&&strokeStyle<=5?strokeStyle:PS_SOLID,pen,strokeColor);
     auto old=SelectObject(dc,stroke);
     MoveToEx(dc,x,y,nullptr);LineTo(dc,right,bottom);
-    SelectObject(dc,old);DeleteObject(stroke);changed();
+    SelectObject(dc,old);DeleteObject(stroke);SetROP2(dc,oldMode);changed();
   }
+  void invert(int x,int y,int right,int bottom){
+    RECT region{x,y,right,bottom};
+    if(InvertRect(dc,&region))changed();
+  }
+  int drawMode=12;
   int strokeColor=0,strokeStyle=0,brushStyle=0,textColor=0;
   int measure(const std::wstring& s,bool height){
+    CanvasFont font(dc,hwnd);
     SIZE sz{};GetTextExtentPoint32W(dc,s.c_str(),int(s.size()),&sz);
     return height?sz.cy:sz.cx;
   }
@@ -177,18 +190,31 @@ public:
     auto p=CreatePen(strokeStyle>=0&&strokeStyle<=5?strokeStyle:PS_SOLID,pen,strokeColor);
     HBRUSH br=brushStyle==1?(HBRUSH)GetStockObject(NULL_BRUSH):
       (brushStyle>=2&&brushStyle<=7?CreateHatchBrush(brushStyle-2,brush):CreateSolidBrush(brush));
+    int oldMode=SetROP2(dc,drawMode+1);
     auto prevP=SelectObject(dc,p),prevB=SelectObject(dc,br);
     if(kind==0)Rectangle(dc,x,y,r,b);
     else if(kind==1)Ellipse(dc,x,y,r,b);
     else RoundRect(dc,x,y,r,b,rx,ry);
     SelectObject(dc,prevP);SelectObject(dc,prevB);
     DeleteObject(p);if(brushStyle!=1)DeleteObject(br);
+    SetROP2(dc,oldMode);
     changed();
   }
+  struct CanvasFont {
+    HDC dc;
+    HGDIOBJ previous=nullptr;
+    CanvasFont(HDC dc,HWND window):dc(dc){
+      if(window)if(auto font=SendMessageW(window,WM_GETFONT,0,0))
+        previous=SelectObject(dc,(HFONT)font);
+    }
+    ~CanvasFont(){if(previous)SelectObject(dc,previous);}
+  };
   void write(int x,int y,const std::wstring& s){
+    CanvasFont font(dc,hwnd);
     SetTextColor(dc,textColor);SetBkMode(dc,TRANSPARENT);TextOutW(dc,x,y,s.c_str(),int(s.size()));changed();
   }
   void writeLine(const std::wstring& text){
+    CanvasFont font(dc,hwnd);
     TEXTMETRICW metrics{};GetTextMetricsW(dc,&metrics);
     int step=metrics.tmHeight+metrics.tmExternalLeading;
     if(cursorY+step>height){

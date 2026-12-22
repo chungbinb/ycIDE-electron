@@ -8,6 +8,10 @@ namespace ycmedia {
 using Text=std::wstring;
 using Bytes=std::vector<unsigned char>;
 using Path=std::vector<long long>;
+Text videoFile(void*,const wchar_t*);
+int videoControl(void*,int,bool,int);
+void setTip(void*,const wchar_t*);
+Text getTip(void*);
 struct Chars {Text 字体名称;int 字体大小=10,纵向偏移=0,效果=0,文本颜色=-1;};
 struct Para {bool 项目符引导=false;int 首行缩进=0,非首行缩进=0,右边缩进=0,对齐方式=0;};
 struct Editor {
@@ -46,7 +50,8 @@ struct Props {
     int angle=0,follow=0,sx=1000,sy=1000,type=0,flip=0,collide=1;
 };
 struct Sprite:Props {
-    Text text,extra;
+    Text text,extra,fontName=L"Microsoft YaHei";
+    int fontSize=10,fontStyle=0;
     Bytes sound,bump;
     std::vector<Frame> frames;
     int frame=0,loops=-1,gap=0,pause=0,stopEdge=0,repeats=0;
@@ -60,6 +65,9 @@ struct Sprite:Props {
 };
 struct Background;
 struct Scene {
+    Bytes backdrop;
+    void setBackdrop(const Bytes&);
+    void measureBase();
     int brushColor=0xffffff;
     void* window=nullptr;
     std::shared_ptr<Background> bg;

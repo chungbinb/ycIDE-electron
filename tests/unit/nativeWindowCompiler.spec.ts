@@ -124,7 +124,7 @@ it.skipIf(!canRun)('未定义创建事件时仍初始化列表和时钟，按导
   expect(run.stdout.trim()).toBe('* 123')
 }, 10000)
 
-it.skipIf(!canRun).each([false,true])('多窗口按程序集分派同名时钟事件，等待模式 %s', wait => {
+it.skipIf(!canRun).each([[false,false],[true,false],[true,true]])('多窗口按程序集分派同名时钟事件，等待模式 %s，父窗口变量 %s', (wait,withOwner) => {
   const epp=join(projectDir,'原生窗口.epp')
   writeFileSync(epp,readFileSync(epp,'utf8')+'\nFile=EFW|窗口2.efw|1\nFile=EYC|窗口2.eyc|0\n')
   for (const name of ['_启动窗口','窗口2']) {
@@ -137,9 +137,10 @@ it.skipIf(!canRun).each([false,true])('多窗口按程序集分派同名时钟�
 时钟1.时钟周期 = 0
 `
   writeFileSync(join(projectDir,'_启动窗口.eyc'),body+`调试输出 (10)
-载入 (窗口2, , ${wait?'真':'假'})
+${withOwner?'打开子窗口 (_启动窗口)':'载入 (窗口2, , '+(wait?'真':'假')+')'}
 调试输出 (20)
-销毁 ()`)
+销毁 ()
+${withOwner?'.子程序 打开子窗口\n.参数 父窗, 窗口\n.局部变量 目标, 窗口\n目标 = 窗口2\n载入 (目标, 父窗, 真)':''}`)
   writeFileSync(join(projectDir,'窗口2.eyc'),body+'调试输出 (30)\n销毁 ()')
   const result=buildNativeProject({projectDir,mode:'run'})
   expect(result.error).toBeUndefined()

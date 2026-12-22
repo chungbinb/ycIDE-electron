@@ -8,8 +8,8 @@ export function slotCount(type: NativeType): number {
   return isManaged(type) ? 2 : 1
 }
 // 动态数组描述符由数据指针、成员数、容量和元素地址借用计数组成。
-// Native descriptors extend the bridge prefix with a column count at offset 20.
-export const ARRAY_SLOTS = 6
+// 列数和第三维长度分别位于偏移 20、24，结尾保留 4 字节对齐。
+export const ARRAY_SLOTS = 8
 export function storageSlots(type: NativeType, length?: number): number {
   return length === 0 ? ARRAY_SLOTS : slotCount(type) * (length ?? 1)
 }
@@ -20,6 +20,7 @@ export interface TypedValue {
 }
 
 export interface NativeParameter {
+  menu?: boolean
   procedure?: boolean
   generic?: boolean
   objectName?: string
@@ -33,6 +34,9 @@ export interface NativeParameter {
 }
 
 export interface NativeCall {
+  prepareRow?: NativeStatement[]
+  writeRow?: NativeStatement[]
+  ownerHandle?: NativeValue
   form?: string
   callbackSlot?: number
   kind: 'call'
@@ -73,7 +77,10 @@ export interface NativeSlot {
   initialWidth?: number
   integerBytes?: number
   columns?: number
+  depth?: number
+  initialDepth?: number
   objectName?: string
+  windowProc?: { symbol?: string }
   objectDll?: string
   indirect?: boolean
 }
@@ -95,9 +102,9 @@ export type NativeValue =
   | { kind: 'callback'; symbol: string; slot?: number }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
-  | { kind: 'arrayPointer'; array: NativeArray; literal?: {items:TypedValue[];location:string} }
-  | { kind: 'arrayCount' | 'arrayWidth'; array: NativeArray }
-  | { kind: 'address'; target: NativeSlot | NativeElement }
+  | { kind: 'arrayPointer'; array: NativeArray; populate?: NativeValue; literal?: {items:TypedValue[];location:string} }
+  | { kind: 'arrayCount' | 'arrayWidth' | 'arrayDepth'; array: NativeArray }
+  | { kind: 'address'; target: NativeSlot | NativeElement; initialValue?: NativeValue }
   | { kind: 'string'; value: string; binary?: boolean }
   | RuntimeCall
   | { kind: 'literal'; value: number }
@@ -121,11 +128,12 @@ export type ControlText =
 export type NativeStatement =
   | { kind: 'setProgress'; control: number; value: NativeValue }
   | { kind: 'setText'; control: number; text: ControlText }
+  | { kind: 'invalidSwap'; location: string }
   | { kind: 'store'; target: NativeSlot; value: NativeValue }
   | { kind: 'clear'; slot: number; bytes: number }
   | { kind: 'defaultReference'; slot: number; fallback: number; omitted: NativeSlot }
   | { kind: 'storeElement'; target: NativeElement; value: NativeValue }
-  | { kind: 'resize'; array: NativeArray; width?: NativeSlot; preserve: NativeValue; count: NativeValue; location: string }
+  | { kind: 'resize'; array: NativeArray; width?: NativeSlot; depth?: NativeSlot; preserve: NativeValue; count: NativeValue; location: string }
   | { kind: 'append'; array: NativeArray; values: TypedValue[]; location: string }
   | NativeCall
   | RuntimeCall
@@ -156,6 +164,7 @@ export interface NativeFunction {
   parameters: NativeParameter[]
   resultType?: NativeType
   maxCallArgs: number
+  finalizers?: NativeCall[]
   managedLocals: NativeSlot[]
   /** 形参占用最前面的槽，随后为清零的局部变量。 */
   localCount: number
@@ -179,6 +188,7 @@ export interface NativeMenuItem {
 }
 
 export interface NativeWindow {
+  backgroundMusic?: Buffer
   menu?: NativeMenuItem[]
   menuEvents?: string[]
   sourceFile?: string
@@ -192,11 +202,16 @@ export interface NativeWindow {
   height: number
   controls: Array<{
     name: string
+    binding?: {source:string;column:string}
     className: string
+    originalType?: string
+    parentIndex?: number
     markText?: string
     standard?: { type: string; settings: Record<string,unknown> }
     checked?: boolean
     buttonImages?: Buffer
+    spriteRotation?: {angle:number; follow:boolean}
+    nativeLists?: Map<string,Buffer>
     nativeSlot?: NativeSlot & {type:'object'}
     buttonStyle?: number
     adapter?: { id: string; type: string; dll: string; style: number; click?: boolean }

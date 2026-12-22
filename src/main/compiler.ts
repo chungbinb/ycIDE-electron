@@ -359,7 +359,7 @@ const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['eword2000', ['-lole32', '-loleaut32', '-luuid']],
   ['codestyleedit', ['-limm32', '-luuid', '-lmsimg32']],
   ['iext2', ['-lgdiplus', '-lcomctl32', '-luser32', '-lgdi32', '-lcomdlg32', '-lshell32', '-lwinmm', '-lmsimg32', '-lole32', '-loleaut32', '-luuid']],
-  ['iext3', ['-luser32', '-lgdi32']],
+  ['iext3', ['-luser32', '-lgdi32', '-lcomctl32', '-lole32']],
   ['iext5', ['-luser32', '-lcomctl32']],
   ['iext6', ['-luser32', '-lgdi32']],
   ['iext', ['-lcomctl32', '-luser32', '-lgdi32']],
@@ -373,7 +373,7 @@ const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['wnet', ['-lmpr']],  // 局域网操作：WNetOpenEnum/WNetAddConnection 等在 mpr.lib
   ['edroptarget', ['-lole32', '-loleaut32', '-lshell32']],  // 拖放：RegisterDragDrop / DragQueryFile
   ['shell', ['-lshell32', '-lole32', '-luuid']],  // 系统界面：IShellLink / SHFileOperation / SHBrowseForFolder
-  ['internet', ['-lwininet', '-lrasapi32']],  // 互联网：WinINet(HTTP/FTP) / RasApi32(拨号枚举)
+  ['internet', ['-lwininet', '-lrasapi32', '-lcomctl32', '-luser32']],  // 互联网：WinINet(HTTP/FTP) / RasApi32(拨号枚举)
   ['shellex', ['-lcomctl32', '-lshell32']],  // 扩展功能：Tooltip 公共控件 + 文件拖放
   ['xplib', ['-lcomctl32', '-luxtheme']],  // XP风格：公共控件 + 视觉样式
   ['ethread', ['-lwinpthread']],  // 多线程：std::thread 需要 winpthread
@@ -1732,6 +1732,7 @@ function nativeArguments(type: string, method: string, library: string, declarat
     }
     if (!a.trim()) return ''
     const param = declaration?.params[i]
+    if (library === 'eoalib' && param?.type === '字体') return 'ycoa::externalFontId(' + tx(a) + ')'
     if (library === 'iext' && type === '树型框' && method === '加入项目' && i > 0) {
       const kind = arrayValueElemKind(a.trim(), buildCommandMap())
       if (kind && (i === 1 ? kind !== 'text' : kind !== 'int')) throw new Error('加入项目需要文本型标题数组和整数型属性数组')

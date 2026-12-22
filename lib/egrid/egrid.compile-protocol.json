@@ -366,7 +366,7 @@
       "unit": "高级表格",
       "member": "打印到打印机",
       "memberEnglishName": "PrintTo",
-      "call": "ycgrid::get({widget}).print((intptr_t){0})"
+      "call": "ycgrid::get({widget}).print((intptr_t)({0}).job->dc)"
     },
     {
       "unit": "高级表格",

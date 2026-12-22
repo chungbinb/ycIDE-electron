@@ -67,6 +67,7 @@ void State::draw(HDC dc,int width,int height,int page){
         for(auto& o:s.items)if(o.page==page&&!!o.behind==layer){
             int x=o.x,y=o.y,w=o.w,h=o.h,u=x+w,v=y+h;RECT r{x,y,u,v};
             switch(o.kind){
+            case 0:DrawFrameControl(dc,&r,DFC_BUTTON,DFCS_BUTTONPUSH);break;
             case 1:{
                 double a=o.rx*0.017453293,b=o.ry*0.017453293;
                 (o.style==1?Pie:o.style==2?Chord:Arc)(dc,x,y,u,v,x+w*(1+cos(a))/2,y+h*(1-sin(a))/2,x+w*(1+cos(b))/2,y+h*(1-sin(b))/2);break;
@@ -184,9 +185,32 @@ static LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
         else if(msg==WM_PAINT){
             PAINTSTRUCT ps;auto dc=BeginPaint(w,&ps);RECT r;GetClientRect(w,&r);
             SetMapMode(dc,MM_ANISOTROPIC);SetWindowExtEx(dc,100,100,nullptr);SetViewportExtEx(dc,zoom,zoom,nullptr);
-            st.draw(dc,r.right*100/zoom,r.bottom*100/zoom,s.page);EndPaint(w,&ps);return 0;
+            int x=GetPropW(w,L"YcVerticalRuler")?20:0,y=GetPropW(w,L"YcHorizontalRuler")?20:0;
+            SetViewportOrgEx(dc,x,y,nullptr);
+            st.draw(dc,(r.right-x)*100/zoom,(r.bottom-y)*100/zoom,s.page);
+            SetMapMode(dc,MM_TEXT);SetViewportOrgEx(dc,0,0,nullptr);
+            SelectObject(dc,GetStockObject(DEFAULT_GUI_FONT));SetBkMode(dc,TRANSPARENT);
+            for(int axis=0;axis<2;axis++){
+                if(!(axis?x:y))continue;
+                RECT strip{0,0,axis?x:r.right,axis?r.bottom:y};
+                FillRect(dc,&strip,GetSysColorBrush(COLOR_BTNFACE));
+                int length=axis?r.bottom:r.right;
+                for(int n=0;;n++){
+                    int at=(axis?y:x)+MulDiv(n,GetDeviceCaps(dc,axis?LOGPIXELSY:LOGPIXELSX)*zoom,2540);
+                    if(at>=length)break;
+                    int tick=n%10?4:9;
+                    MoveToEx(dc,axis?20-tick:at,axis?at:20-tick,nullptr);
+                    LineTo(dc,axis?20:at,axis?at:20);
+                    if(n%10==0){auto label=std::to_wstring(n/10);TextOutW(dc,axis?0:at+1,axis?at:0,label.c_str(),int(label.size()));}
+                }
+            }
+            EndPaint(w,&ps);return 0;
         }else if(msg==WM_LBUTTONDOWN){
-            SetFocus(w);int x=LOWORD(lp)*100/zoom,y=HIWORD(lp)*100/zoom;
+            SetFocus(w);
+            int x=int(LOWORD(lp))-(GetPropW(w,L"YcVerticalRuler")?20:0);
+            int y=int(HIWORD(lp))-(GetPropW(w,L"YcHorizontalRuler")?20:0);
+            if(x<0||y<0)return 0;
+            x=x*100/zoom;y=y*100/zoom;
             if(!(wp&MK_CONTROL))s.unselect();
             for(auto it=s.items.rbegin();it!=s.items.rend();++it){
                 auto& o=*it;if(o.page!=s.page||x<o.x||y<o.y||x>=o.x+o.w||y>=o.y+o.h)continue;

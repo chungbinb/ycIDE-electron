@@ -143,16 +143,12 @@ describe('版本 2 标量值传递', () => {
     expect(run(source)).toBe('* ' + expected + '\n')
   })
 
-  it('不允许传出参数区越过栈页，check 与 build 均拒绝生成产物', () => {
+  it.skipIf(!canRun)('传出参数区跨页仍能读取首尾参数', () => {
     const args = Array.from({ length: 360 }, (_, i) => String(i))
     const source = [
       '.子程序 _启动子程序', '过大 (' + args.join(',') + ')',
       '.子程序 过大', ...args.map(n => '.参数 数' + n + ', 整数型'),
     ].join('\n')
-    for (const checkOnly of [true, false]) {
-      const result = buildNativeProject({ projectDir, checkOnly }, new Map([['启动.eyc', source]]))
-      expect(result.diagnostics?.[0]).toMatchObject({ code: 'x64.stack', file: '启动.eyc', line: 1 })
-      expect(existsSync(join(projectDir, 'build'))).toBe(false)
-    }
+    expect(run(source+'\n调试输出 (数0, 数1, 数3, 数4, 数359)')).toBe('* 0  1  3  4  359\n')
   })
 })

@@ -19,6 +19,8 @@ struct Connection {
     std::shared_ptr<Dispatch> db;
     bool disk=false;
     Connection();
+    std::wstring property(const wchar_t*) const;
+    std::wstring lastError() const;
     bool connect(const wchar_t*);
     bool access(const wchar_t*,const wchar_t*);
     bool sql(const wchar_t*,const wchar_t*,const wchar_t*,const wchar_t*);
@@ -35,6 +37,9 @@ struct Records {
     std::shared_ptr<Dispatch> rows;
     std::wstring condition;
     int direction=1;
+    int count() const;
+    int fieldCount() const;
+    int status(const wchar_t* key,int fallback) const;
     bool bind(Connection c);
     bool open(const wchar_t*,int,int=3);
     bool filtered(const wchar_t*,const wchar_t*,bool);

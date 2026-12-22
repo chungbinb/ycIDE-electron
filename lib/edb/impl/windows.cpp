@@ -94,6 +94,15 @@ bool Connection::close(){
     return db->call(L"Close").ok();
 }
 bool Connection::set(const wchar_t* s,int v){return v>=0 && db->set(s,v);}
+std::wstring Connection::property(const wchar_t* key) const {return db->get(key).text();}
+std::wstring Connection::lastError() const {
+    auto errors=db->get(L"Errors");
+    int count=errors.get(L"Count").number(0);
+    return count>0?errors.invoke(L"Item",DISPATCH_PROPERTYGET,{count-1}).get(L"Description").text():L"";
+}
+int Records::status(const wchar_t* key,int fallback) const {return rows?rows->get(key).number(fallback):fallback;}
+int Records::fieldCount() const {return rows?rows->get(L"Fields").get(L"Count").number(0):0;}
+int Records::count() const {return rows?rows->get(L"RecordCount").number():-1;}
 int Connection::get(const wchar_t* s) const {return db->get(s).number();}
 bool Connection::execute(const wchar_t* s,int timeout){
     if(!s||!*s||!get(L"State"))return false;

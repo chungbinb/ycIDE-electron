@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <memory>
 namespace ycext {
 using Text=std::wstring;
 struct Item {
@@ -20,8 +21,13 @@ struct ColumnArg {
     int at(size_t i) const {return values?int((*values)[i]):constant;}
 };
 struct Control {
+    void* form=nullptr;
+    uintptr_t beginEdit=0,endEdit=0,beforeExpand=0,beforeCollapse=0;
+    bool refreshing=false;
     void* window=nullptr;
     int kind=0;
+    std::vector<unsigned char> imageBytes;
+    std::shared_ptr<void> imageList;
     std::vector<Item> items,columns;
     int size() const {return int(items.size());}
     int selectedCount() const {return int(selection().size());}

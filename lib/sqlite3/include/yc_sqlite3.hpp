@@ -52,6 +52,7 @@ struct Database{
     Text definition(Text);
     std::vector<Text> tables(bool,bool,bool);
     bool create(Text,const Field&);
+    bool createFields(Text,const std::vector<Field>&);
     Rows first(Text,Text);
     Rows statement(Text);
     Rows query(Text);

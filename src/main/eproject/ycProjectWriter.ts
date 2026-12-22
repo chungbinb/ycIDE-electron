@@ -4,6 +4,7 @@ import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
 import {
   classToText,
+  methodToText,
   createLibraryNameResolver,
   dataTypeName,
   type NativeForm,
@@ -22,6 +23,7 @@ export type ImportedProjectWriteOptions = {
   projectName: string
   conflictAction?: EProjectImportConflictAction
   snapshot: NativeProjectSnapshot
+  moduleSource?: { name:string; snapshot:NativeProjectSnapshot; additional?:{ name:string; snapshot:NativeProjectSnapshot }[] }
 }
 
 function sanitizeFileStem(stem: string): string {
@@ -207,7 +209,7 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
         }
       }
     }
-    if (type==='时钟') properties.时钟周期 = e.extension && e.extension.length >= 8 ? Buffer.from(e.extension).readInt32LE(4) : 1000
+    if (type==='时钟') properties.时钟周期 = e.extension && e.extension.length >= 8 ? Buffer.from(e.extension).readInt32LE(4) : 0
     if (type==='编辑框') properties.内容=text
     else if (['按钮','标签'].includes(type)) properties.标题=text
     const libraryId=libraryName((e.dataType>>>16)-1)?.toLowerCase()
@@ -218,6 +220,22 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
   const title=root&&elementText(root)
   return {name:form.name,title:title??form.name,width:root?.width,height:root?.height,sourceFile,controls,menu,
     nativeEvents:root?.events,nativeProperties:root?.extension?.length?Buffer.from(root.extension).toString('base64'):undefined}
+}
+
+// 只接受调用方明确提供的源码；不根据 .ec 内部记录的外部路径读取依赖。
+function publicSignatures(source:string,visibility?:string):string[]{
+  const result:string[]=[]
+  for(const block of source.split(/^\.子程序\s+/m).slice(1)){
+    const [head,...lines]=block.split(/\r?\n/)
+    const [name,ret='',scope]=head.split(',').map(x=>x.trim())
+    if(visibility!==undefined&&scope!==visibility)continue
+    const params=lines.filter(x=>x.startsWith('.参数 ')).map(line=>{
+      const [,type='',flags='']=line.split(',').map(x=>x.trim())
+      return [type||'整数型',flags.split(/\s+/).sort()]
+    })
+    result.push(JSON.stringify([name,ret,params]))
+  }
+  return result.sort()
 }
 
 export function writeImportedProject(options: ImportedProjectWriteOptions): { projectDir: string; eppPath: string; warnings: string[] } {
@@ -250,10 +268,126 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     files.push(`File=EFW|${fileName}|1`)
   }
 
-  for (const klass of parsedProject.classes) {
-    const fileName = `${safeFileName(resolveName(klass.id), `程序集_${klass.id.toString(16)}`)}.eyc`
-    writeTextFile(join(options.projectDir, fileName), classToText(klass, parsedProject.methods, resolveName, parsedProject.supportLibraries))
-    files.push(`File=EYC|${fileName}|1`)
+  const modules=options.moduleSource?[options.moduleSource,...(options.moduleSource.additional??[])]:[]
+  const dependencies=modules.map(source=>({source,project:parseNativeProject(source.snapshot,false)}))
+  const signatures=new Map<string,string[]>()
+  const packageName=(file:string)=>basename(file,extname(file)).toLowerCase()
+  // The EPK section is indexed by method table order, not by assembly order.
+  // Bind declarations only to a named source supplied explicitly by the caller.
+  function bindPackages(project:typeof parsedProject,snapshot:NativeProjectSnapshot){
+    const section=snapshot.sections.find(s=>s.name==='易包信息段1')
+    if(!section||!dependencies.length)return
+    const bytes=Buffer.from(section.data)
+    const resolve=createNameResolver(project)
+    const skip=new Set<number>()
+    let pos=0
+    for(const method of project.methods){
+      if(pos+4>bytes.length)throw Error('易包方法目录不完整')
+      const size=bytes.readUInt32LE(pos)
+      pos+=4
+      if(pos+size>bytes.length)throw Error('易包名称长度无效')
+      const name=new TextDecoder('gbk').decode(bytes.subarray(pos,pos+size)).replace(/\0+$/,'').toLowerCase()
+      pos+=size
+      if(!name)continue
+      if(!dependencies.some(m=>packageName(m.source.name)===name))continue
+      const list=signatures.get(name)??[]
+      list.push(...publicSignatures(methodToText(method,resolve,project.supportLibraries)))
+      signatures.set(name,list)
+      skip.add(method.id)
+    }
+    if(skip.size)for(const klass of project.classes)klass.methods=klass.methods.filter(id=>!skip.has(id))
+  }
+  bindPackages(parsedProject,options.snapshot)
+  for(const {project,source} of dependencies)bindPackages(project,source.snapshot)
+  // Preserve the originating window for an unqualified binary event call.
+  // Different forms often use the same default name for a button.
+  const eventOwners=new Map<number,{owner:number;name:string}>()
+  for(const form of parsedProject.forms??[]){
+    const owner=parsedProject.classes.find(c=>c.id===form.classId||c.formId===form.id)
+    if(!owner)continue
+    for(const id of owner.methods){
+      const event=resolveName(id)
+      if(/^_.+_.+/.test(event))eventOwners.set(id,{owner:owner.id,name:resolveName(form.id)+'.'+event})
+    }
+  }
+  const units=parsedProject.classes.map(klass=>({
+    fileName:safeFileName(resolveName(klass.id),'程序集_'+klass.id.toString(16))+'.eyc',
+    text:classToText(klass,parsedProject.methods,id=>{
+      const event=eventOwners.get(id)
+      return event&&event.owner!==klass.id?event.name:resolveName(id)
+    },parsedProject.supportLibraries)
+  }))
+  for(const [index,{source,project:module}] of dependencies.entries()){
+    const required=signatures.get(packageName(source.name))
+    const resolve=createNameResolver(module)
+    const prefix=modules.length>1?'模块'+(index+1)+'_':''
+    const localIds=new Set([...module.dllDeclares,...module.structs,...module.globalVariables,...module.constants,...module.classes,
+      ...module.methods.filter(m=>module.classes.some(c=>c.methods.includes(m.id))&&!(m.flags&8)&&!resolve(m.id).startsWith('_'))].map(m=>m.id))
+    const classStubs=units.filter(unit=>module.classes.some(c=>c.baseClass===-1&&unit.text.split(/\r?\n/).includes('.程序集 '+resolve(c.id)) &&
+      parsedProject.classes.some(k=>resolveName(k.id)===resolve(c.id)&&k.methods.length>0&&k.methods.every(id=>parsedProject.methods.some(m=>m.id===id&&(m.flags&0x80)))) ))
+    for(const c of module.classes)if(c.baseClass===-1&&classStubs.length)localIds.delete(c.id)
+    const names=(id:number)=>localIds.has(id)?prefix+resolve(id):resolve(id)
+    const bodies=module.classes.map(c=>classToText(c,module.methods,names,module.supportLibraries))
+    const exported=publicSignatures(bodies.join('\n'),'公开')
+    const placeholders=units.filter(unit=>(/^\.程序集 __HIDDEN_TEMP_MOD__\s*$/m.test(unit.text) ||
+      (/^\.程序集 _模块_/m.test(unit.text) && unit.text.includes('本子程序功能由系统自动转交对应模块实现'))) &&
+      unit.text.split(/\r?\n/).every(line=>!line.trim()||/^(?:'|\.(?:版本|支持库|程序集|子程序|参数)\s)/.test(line.trim())) &&
+      (modules.length>1
+        ? publicSignatures(unit.text).every(signature=>exported.includes(signature))&&/^\.子程序 /m.test(unit.text)
+        : JSON.stringify(publicSignatures(unit.text,'工程内'))===JSON.stringify(exported)))
+    for(const stub of classStubs){
+      const impl=bodies.find(body=>body.split(/\r?\n/).find(s=>s.startsWith('.程序集 '))===stub.text.split(/\r?\n/).find(s=>s.startsWith('.程序集 ')))
+      if(!impl||!publicSignatures(stub.text,'公开').every(s=>publicSignatures(impl,'公开').includes(s)))throw Error('模块公开类签名不匹配')
+      placeholders.push(stub)
+    }
+    if(required){
+      if(!required.every(signature=>exported.includes(signature)))throw Error('易包源码与声明不匹配 '+source.name)
+    }else if(!exported.length || !placeholders.length || (modules.length===1&&(placeholders.length!==1||module.forms?.length)))throw Error('模块源码与工程声明不匹配')
+    const entry=units.find(u=>/^\.子程序 _启动子程序(?:,|$)/m.test(u.text))
+    const initialize=entry && bodies.some(body=>/^\.子程序 _启动子程序(?:,|$)/m.test(body))
+    const initializer='_yc模块初始化'+prefix
+    if(initialize){
+      if([...units.map(u=>u.text),...bodies].some(text=>text.includes(initializer)))throw Error('模块初始化过程重名')
+      entry.text=entry.text.replace(/^\.子程序 _启动子程序[^\n]*\n(?:^\.(?:参数|局部变量) [^\n]*\n)*/m,head=>head+initializer+' ()\r\n')
+    }
+    for(const stub of placeholders)units.splice(units.indexOf(stub),1)
+    const add=(file:string,value:string|Buffer,kind:string)=>{
+      if(existsSync(join(options.projectDir,file)))throw Error('模块文件重名 '+file)
+      if(typeof value==='string')writeTextFile(join(options.projectDir,file),value)
+      else writeFileSync(join(options.projectDir,file),value)
+      files.push('File='+kind+'|'+file+'|'+(kind==='RES'?0:1))
+    }
+    bodies.forEach((body,i)=>{
+      // 模块初始化仍由窗口启动过程调用，模块测试入口不随例程执行。
+      let text=body.replace(/^\.子程序 _启动子程序(?:,|$)[\s\S]*?(?=^\.子程序 |(?![\s\S]))/m,
+        startup=>startup.replace(/^_临时子程序[ \t]*\([ \t]*\)[ \t]*(?:'.*)?$/gm,''))
+      if(initialize)text=text.replace(/^\.子程序 _启动子程序[^\r\n]*/m,'.子程序 '+initializer+', 整数型, 工程内')
+      const fileName=prefix+'引用模块_'+(i+1)+'.eyc'
+      const klass=module.classes[i]
+      const form=module.forms?.find(f=>f.classId===klass.id||klass.formId===f.id)
+      if(form)add(safeFileName(form.name,'窗口_'+form.id)+'.efw',JSON.stringify(formDefinition(form,fileName,names,createLibraryNameResolver(module.supportLibraries)),null,2),'EFW')
+      units.push({fileName,text})
+    })
+    for(const form of module.forms??[]){
+      if(module.classes.some(c=>form.classId===c.id||c.formId===form.id))continue
+      add(safeFileName(form.name,'窗口_'+form.id)+'.efw',JSON.stringify(formDefinition(form,'',names,createLibraryNameResolver(module.supportLibraries)),null,2),'EFW')
+    }
+    if(module.globalVariables.length)add(prefix+'引用模块.egv',globalsToText(module.globalVariables,names),'EGV')
+    if(module.dllDeclares.length)add(prefix+'引用模块.ell',dllDeclaresToText(prefix?module.dllDeclares.map(d=>({...d,entryPoint:d.entryPoint||resolve(d.id)})):module.dllDeclares,names),'ELL')
+    if(module.structs.length)add(prefix+'引用模块.edt',structsToText(module.structs,names),'EDT')
+    const constants=module.constants.filter(c=>!c.resourceKind)
+    if(constants.length)add(prefix+'引用模块.ecs',constantsToText(constants,names),'ECS')
+    for(const resource of module.constants)if(resource.resourceKind&&resource.resourceBytes){
+      const file='资源_'+safeFileName(names(resource.id),resource.resourceKind)+'.bin'
+      if(parsedProject.constants.some(c=>c.resourceKind && resolveName(c.id)===names(resource.id)))throw Error('模块资源重名 '+file)
+      add(file,Buffer.from(resource.resourceBytes),'RES')
+    }
+    warnings.push('已按公开签名链接模块源码 '+source.name,...module.warnings)
+  }
+  for(const {fileName,text} of units){
+    if(options.moduleSource && existsSync(join(options.projectDir,fileName)))throw Error('程序集重名 '+fileName)
+    writeTextFile(join(options.projectDir,fileName),text)
+    files.push('File=EYC|'+fileName+'|1')
   }
 
   if (parsedProject.globalVariables.length > 0) {
@@ -309,8 +443,10 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     '# YiCode Project File',
     'Version=1',
     `ProjectName=${safeProjectName}`,
-    `OutputType=${inferOutputType(options.snapshot, !!parsedProject.forms?.length || parsedProject.classes.some(c => c.formId > 0))}`,
+    `OutputType=${inferOutputType(options.snapshot, files.some(line=>line.startsWith('File=EFW|')) || parsedProject.classes.some(c => c.formId > 0))}`,
+    ...(!parsedProject.forms?.length&&files.some(line=>line.startsWith('File=EFW|'))?['StartFromEntry=1']:[]),
     'Platform=x64',
+    'LegacyReferenceTemps=1',
     '',
     ...files,
     `File=ERC|${reportFileName}|0`,

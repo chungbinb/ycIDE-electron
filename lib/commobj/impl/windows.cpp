@@ -1,6 +1,7 @@
 #include "../include/yc_commobj.hpp"
 #include <windows.h>
 #include <cstdio>
+#include <map>
 namespace ycfast {
 // 按原接口用 GBK 字节位置取子串，负数从末尾倒数。
 Buffer encode(const wchar_t* s) {
@@ -58,9 +59,14 @@ bool Store::changeCase(int start,int count,bool upper) {
     return replace(start,count,s);
 }
 bool Store::trim(int mode) {
-    if (mode&1) data.erase(0,data.find_first_not_of(" \t"));
-    if (mode&2) data.erase(data.find_last_not_of(" \t")+1);
-    if (mode==4) data.erase(std::remove_if(data.begin(),data.end(),[](char c){return c==' ' || c=='\t';}),data.end());
+    auto text=decode(data);
+    const wchar_t* blanks=L" \t\u3000";
+    if (mode&1) text.erase(0,text.find_first_not_of(blanks));
+    if (mode&2) text.erase(text.find_last_not_of(blanks)+1);
+    if (mode==4) text.erase(std::remove_if(text.begin(),text.end(),[](wchar_t c){
+        return c==L' '||c==L'\t'||c==L'\u3000';
+    }),text.end());
+    data=encode(text.c_str());
     return true;
 }
 bool Store::reserve(size_t n) {
@@ -77,13 +83,39 @@ bool Store::limits(int low,int high) {
     maximum=high;
     return true;
 }
+// Integer-only legacy programs receive a scoped token. Writes can only
+// target the currently borrowed store, within the size requested by it.
+struct Borrow { Store* owner; size_t count; };
+static thread_local std::map<int,Borrow> borrowed;
+void Store::closeLegacy(){
+    for(auto it=borrowed.begin();it!=borrowed.end();){
+        if(it->second.owner==this)it=borrowed.erase(it);else ++it;
+    }
+}
+int Store::legacyBuffer(int count){
+    if(!buffer(count))return 0;
+    static thread_local unsigned serial=0;
+    do{serial=serial%2147483647+1;}while(borrowed.count(int(serial)));
+    borrowed.emplace(int(serial),Borrow{this,count==-1?data.size():size_t(count)});
+    return int(serial);
+}
+bool Store::writeLegacy(int id,const Buffer& input){
+    auto it=borrowed.find(id);
+    if(it==borrowed.end()||input.size()>it->second.count)return false;
+    auto& data=it->second.owner->data;
+    if(input.size()>data.size())return false;
+    std::copy(input.begin(),input.end(),data.begin());
+    return true;
+}
 long long Store::buffer(int size) {
+    closeLegacy();
     if (size==-1) size=int(data.size());
     if (size<=0 || !reserve(size)) return 0;
     if (size_t(size)>data.size()) data.resize(size,0);
     return reinterpret_cast<long long>(data.data());
 }
 bool Store::release(int length) {
+    closeLegacy();
     if (length<0 || size_t(length)>data.size()) return false;
     data.resize(length);
     return true;
@@ -93,7 +125,7 @@ static std::vector<T> split(const Buffer& data,const Buffer& sep,int limit,Conve
     std::vector<T> result;
     size_t start=0;
     while (limit<0 || int(result.size())<limit) {
-        auto end=sep.empty() ? Buffer::npos : data.find(sep,start);
+        auto end=sep.empty() || int(result.size())+1==limit ? Buffer::npos : data.find(sep,start);
         result.push_back(convert(data.substr(start,end-start)));
         if (end==Buffer::npos) break;
         start=end+sep.size();

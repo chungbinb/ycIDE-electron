@@ -46,7 +46,19 @@ struct Printer {
   struct Job {
     HDC dc=nullptr;
     int page=0,copy=0,x=0,y=0;
-    std::wstring device;
+    std::wstring device,title=L"ycIDE";
+    int units=0,leftMargin=0,rightMargin=0,topMargin=0,bottomMargin=0;
+    Font font;
+    int perInch(int axis)const{
+      static constexpr int scales[]={0,254,2540,100,1000,1440};
+      return units>=1&&units<=5?scales[units]:GetDeviceCaps(dc,axis);
+    }
+    void applyUnits(){
+      if(!dc)return;
+      SetMapMode(dc,MM_ANISOTROPIC);
+      SetWindowExtEx(dc,perInch(LOGPIXELSX),perInch(LOGPIXELSY),nullptr);
+      SetViewportExtEx(dc,GetDeviceCaps(dc,LOGPIXELSX),GetDeviceCaps(dc,LOGPIXELSY),nullptr);
+    }
     void close(bool abort){
       if(!dc)return;
       if(abort||EndPage(dc)<=0)AbortDoc(dc);
@@ -87,7 +99,7 @@ struct Printer {
       DOCINFOW doc{sizeof(DOCINFOW)};doc.lpszDocName=title;doc.lpszOutput=output;
       if(ok&&cfg.hDC&&StartDocW(cfg.hDC,&doc)>0){
         if(StartPage(cfg.hDC)>0){
-          dc=cfg.hDC;page=copy=1;x=y=0;return true;
+          dc=cfg.hDC;page=copy=1;x=y=0;applyUnits();return true;
         }
         AbortDoc(cfg.hDC);
       }
@@ -97,6 +109,7 @@ struct Printer {
     bool next(bool newCopy){
       if(!dc)return false;
       if(EndPage(dc)<=0||StartPage(dc)<=0){close(true);return false;}
+      applyUnits();
       if(newCopy){++copy;page=1;}else ++page;
       x=y=0;return true;
     }
@@ -163,7 +176,7 @@ struct Printer {
     int a=num(0),b=num(1),c=num(2),d=num(3),e=num(4),f=num(5),g=num(6),h=num(7);
     switch(op){
       case 306:return int(INT_PTR(dc));
-      case 307:return j.start(num(0,1)!=0,c,num(3,-1),e,f);
+      case 307:return j.start(num(0,1)!=0,c,num(3,-1),e,f,j.title.c_str());
       case 308:case 309:j.close(op==309);return {};
       case 310:case 311:return j.next(op==311);
       case 634:case 635:return has(0)&&paper(op==635,args[0].text(),b,c,d,e,f,g);
@@ -218,10 +231,22 @@ struct Printer {
         if(op==326){j.x=num(0,j.x);j.y=num(1,j.y);}
         std::wstring text;
         for(size_t i=op==326?2:0;i<args.size();i++)text+=args[i].text();
+        const auto& font=j.font;
+        auto face=CreateFontW(-MulDiv(font.字体大小,j.perInch(LOGPIXELSY),72),0,font.角度,font.角度,
+          font.加粗?FW_BOLD:FW_NORMAL,font.倾斜,font.下划线,font.删除线,DEFAULT_CHARSET,0,0,0,0,font.字体名称.c_str());
+        struct RestoreFont {
+          HDC dc;HFONT face;HGDIOBJ old;
+          ~RestoreFont(){if(face){if(old)SelectObject(dc,old);DeleteObject(face);}}
+        } restore{dc,face,face?SelectObject(dc,face):nullptr};
         SIZE size{};GetTextExtentPoint32W(dc,text.c_str(),int(text.size()),&size);
         if(op==327)return int(size.cx);
         if(op==328)return int(size.cy);
-        TextOutW(dc,j.x,j.y,text.c_str(),int(text.size()));
+        if(j.leftMargin||j.rightMargin||j.topMargin||j.bottomMargin){
+          RECT box{j.x+j.leftMargin,j.y+j.topMargin,
+            MulDiv(GetDeviceCaps(dc,HORZRES),j.perInch(LOGPIXELSX),GetDeviceCaps(dc,LOGPIXELSX))-j.rightMargin,
+            MulDiv(GetDeviceCaps(dc,VERTRES),j.perInch(LOGPIXELSY),GetDeviceCaps(dc,LOGPIXELSY))-j.bottomMargin};
+          size.cy=DrawTextW(dc,text.c_str(),int(text.size()),&box,DT_WORDBREAK|DT_NOPREFIX);
+        }else TextOutW(dc,j.x,j.y,text.c_str(),int(text.size()));
         if(op==324){TEXTMETRICW tm{};GetTextMetricsW(dc,&tm);j.y+=tm.tmHeight+tm.tmExternalLeading;j.x=0;}
         else j.x+=size.cx;
         break;

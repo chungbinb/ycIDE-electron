@@ -24,6 +24,9 @@ inline int fontId(const Font& f){
     all.push_back(f);
     return int(all.size());
 }
+template<class F> inline int externalFontId(const F& f){
+    return fontId(Font{f.字体大小,f.字体名称,f.加粗,f.倾斜,f.下划线,f.删除线});
+}
 inline Font fontById(int id){
     auto& all=fontTable();
     return id>0&&size_t(id)<=all.size()?all[id-1]:Font{};
@@ -51,7 +54,8 @@ struct State;
 struct Document {
     std::shared_ptr<State> p;
     Document();
-    Document share(){return *this;}
+    bool attached=false;
+    Document share(){auto copy=*this;copy.attached=true;return copy;}
     Value run(int,std::initializer_list<Value>);
 };
 std::vector<Text> fonts();

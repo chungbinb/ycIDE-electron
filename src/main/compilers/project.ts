@@ -17,6 +17,8 @@ export interface ProjectInfo {
   uiProviderPluginVersion?: string
   projectName: string
   outputType: string
+  startFromEntry?: boolean
+  legacyReferenceTemps?: boolean
   platform: string
   files: ProjectFileEntry[]
   projectDir: string
@@ -51,6 +53,8 @@ export function parseEppFile(eppPath: string): ProjectInfo | null {
     modules: lines.filter(line => line.startsWith('Module=')).map(line => line.slice(7).trim()),
     projectName: info['ProjectName'] || '',
     outputType: info['OutputType'] || 'WindowsApp',
+    startFromEntry:info['StartFromEntry']==='1',
+    legacyReferenceTemps: info['LegacyReferenceTemps']==='1',
     platform: info['Platform'] || 'x64',
     ...readWindowUiProject(content),
     files,

@@ -149,7 +149,7 @@ it.skipIf(process.platform !== 'win32')('Zig 窗口编译菜单、标记、外�
 },120000)
 
 const samples = process.env.YCIDE_CORE_SAMPLES || 'F:/Program Files (x86)/e/lib/krnln/samples'
-it.skipIf(process.platform !== 'win32' || !existsSync(join(samples,'地理.edb')))('用原生核心库样例核对跨位数读取及定位', () => {
+it.skipIf(process.platform !== 'win32' || !existsSync(join(samples,'地理.edb'))).each([false,true])('用原生核心库样例核对跨位数读取及定位，数组索引参数 %s', arrayKeys => {
   const projectDir = mkdtempSync(join(tmpdir(),'yc-core-db-'))
   try {
     for(const ext of ['edb','edt']) copyFileSync(join(samples,'地理.'+ext),join(projectDir,'示例.'+ext))
@@ -169,18 +169,21 @@ it.skipIf(process.platform !== 'win32' || !existsSync(join(samples,'地理.edb')
       '调试输出 (计算数目 (取记录号 () > 1))',
       '调试输出 (复制记录 (“部分.edb”, 取记录号 () > 1, “学号”))',
       '调试输出 (计算排序 (“排序.edb”, 读 (2)))',
-      '调试输出 (新建索引 (“测试.edx”, , , , “学号”, “期中成绩”))',
+      '加入成员 (索引字段, “学号”, “期中成绩”)',
+      arrayKeys?'调试输出 (新建索引 (“测试.edx”, , , , 索引字段))':'调试输出 (新建索引 (“测试.edx”, , , , “学号”, “期中成绩”))',
       '索引字段 = 取索引字段 (1)', '索引字段 = 复制易包常量 (索引字段)','调试输出 (复制易包常量 (索引字段 [1]))','调试输出 (索引字段 [2])','关闭 (“成绩”)',
       '打开 (“部分.edb”, “部分”)','调试输出 (取记录数 ())','调试输出 (取字段数 ())','关闭 (“部分”)',
       '打开 (“排序.edb”)','调试输出 (取记录数 ())','到首记录 ()','调试输出 (读 (2))',
       '调试输出 (取平均值 (读 (2), 取记录号 () > 1))','调试输出 (取最大值 (读 (2)))',
       '调试输出 (取记录号 ())','调试输出 (取最小值 (读 (2)))','调试输出 (取记录号 ())',
+      '调试输出 (替换 (取记录号 () = 2, “期中成绩”, 77))','调试输出 (取记录号 ())',
+      '调试输出 (读 (2))','跳过 (1)','调试输出 (读 (2))',
     ].join('\n'))
     const result=buildNativeProject({projectDir})
     expect(result.error).toBeUndefined()
     const run=spawnSync(result.outputFile,[],{cwd:projectDir,timeout:10000,encoding:'utf8',windowsHide:true})
     expect(run.status,run.stderr).toBe(0)
-    expect(run.stdout.replace(/\r/g,'')).toBe('* 真\n* 0\n* 0\n* 成绩\n* 3\n* 010101\n* 98\n* 3\n* 176\n* 3\n* 真\n* 2\n* 2\n* 真\n* 真\n* 真\n* 学号\n* 期中成绩\n* 2\n* 1\n* 3\n* 0\n* 88\n* 98\n* 3\n* 0\n* 1\n')
+    expect(run.stdout.replace(/\r/g,'')).toBe('* 真\n* 0\n* 0\n* 成绩\n* 3\n* 010101\n* 98\n* 3\n* 176\n* 3\n* 真\n* 2\n* 2\n* 真\n* 真\n* 真\n* 学号\n* 期中成绩\n* 2\n* 1\n* 3\n* 0\n* 88\n* 98\n* 3\n* 0\n* 1\n* 真\n* 1\n* 0\n* 77\n')
   } finally {
     rmSync(projectDir,{recursive:true,force:true,maxRetries:5})
   }

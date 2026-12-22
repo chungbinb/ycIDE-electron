@@ -101,6 +101,7 @@ template<class T> void tray(HWND h,const T& source,const wchar_t* tip){
 struct Unit {
   HWND h=nullptr;
   int position=0;
+  int formId=0;
   std::wstring title()const{
     std::wstring s(GetWindowTextLengthW(h)+1,0);
     int n=GetWindowTextW(h,s.data(),int(s.size()));
@@ -122,6 +123,18 @@ struct Unit {
 // Keep the native BUTTON for keyboard navigation, capture and BN_CLICKED.
 struct GraphButton {
   HBITMAP images[4]{};
+  Bytes raw[4];
+  int transparent=-1;
+  Bytes serialize()const{
+    Bytes data(16,0);
+    for(auto& image:raw){
+      DWORD size=DWORD(image.size());
+      auto pos=data.size();data.resize(pos+4);
+      memcpy(data.data()+pos,&size,4);
+      data.insert(data.end(),image.begin(),image.end());
+    }
+    return data;
+  }
   bool hover=false;
   ~GraphButton(){for(auto image:images)if(image)DeleteObject(image);}
   static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR data){
@@ -142,7 +155,8 @@ struct GraphButton {
       BITMAP info{};GetObjectW(bmp,sizeof info,&info);
       HDC src=CreateCompatibleDC(dc);
       auto old=SelectObject(src,bmp);
-      StretchBlt(dc,0,0,area.right,area.bottom,src,0,0,info.bmWidth,info.bmHeight,SRCCOPY);
+      if(self->transparent!=-1)TransparentBlt(dc,0,0,area.right,area.bottom,src,0,0,info.bmWidth,info.bmHeight,self->transparent);
+      else StretchBlt(dc,0,0,area.right,area.bottom,src,0,0,info.bmWidth,info.bmHeight,SRCCOPY);
       SelectObject(src,old);DeleteDC(src);
       if(msg==WM_PAINT)EndPaint(h,&ps);
       return 0;
@@ -160,6 +174,7 @@ struct GraphButton {
       DWORD length;memcpy(&length,data.data()+pos,4);pos+=4;
       if(length>data.size()-pos)break;
       if(!length)continue;
+      self->raw[&image-self->images].assign(data.data()+pos,data.data()+pos+length);
       auto input=SHCreateMemStream(data.data()+pos,length);pos+=length;
       if(!input)continue;
       {
@@ -172,7 +187,7 @@ struct GraphButton {
     Gdiplus::GdiplusShutdown(token);
     if(self->images[0]&&GetPropW(h,L"ycGraphButton")){
       auto old=(GraphButton*)GetPropW(h,L"ycGraphButton");
-      std::swap(old->images[0],self->images[0]);delete self;InvalidateRect(h,nullptr,FALSE);return;
+      std::swap(old->images,self->images);std::swap(old->raw,self->raw);delete self;InvalidateRect(h,nullptr,FALSE);return;
     }
     if(!self->images[0]||!SetWindowSubclass(h,proc,1,(DWORD_PTR)self))delete self;
     else {SetPropW(h,L"ycGraphButton",self);InvalidateRect(h,nullptr,FALSE);}
@@ -312,6 +327,7 @@ struct Decoration {
 };
 
 struct Clock {
+  std::wstring note;
   HWND owner = nullptr;
   UINT_PTR id = 0;
   int interval = 0;
@@ -325,7 +341,24 @@ struct Clock {
 
 struct ListBox {
   bool combo=false;
+  bool sorted=false;
   int selected=-1;
+  void sortItems(bool enabled){
+    if(sorted==enabled)return;
+    sorted=enabled;
+    if(!enabled)return;
+    const int current=selection(),count=size();
+    std::vector<std::pair<std::wstring,int>> old;
+    for(int i=0;i<count;++i)old.emplace_back(text(i),window?int(SendMessageW(window,combo?CB_GETITEMDATA:LB_GETITEMDATA,i,0)):items[i].second);
+    clear();
+    int next=-1;
+    for(int i=0;i<count;++i){
+      int pos=add(old[i].first,old[i].second);
+      if(current==i)next=pos;
+      else if(pos>=0&&pos<=next)++next;
+    }
+    select(next);
+  }
   void clear(){
     items.clear();selected=-1;
     if(window)SendMessageW(window,combo?CB_RESETCONTENT:LB_RESETCONTENT,0,0);
@@ -338,6 +371,22 @@ struct ListBox {
   HWND window=nullptr;
   std::vector<std::pair<std::wstring,int>> items;
   int add(const std::wstring& text,int data){
+    if(sorted){
+      int lo=0,hi=size();
+      while(lo<hi){
+        int mid=lo+(hi-lo)/2;
+        if(CompareStringW(LOCALE_USER_DEFAULT,NORM_IGNORECASE,this->text(mid).c_str(),-1,text.c_str(),-1)==CSTR_GREATER_THAN)hi=mid;
+        else lo=mid+1;
+      }
+      if(!window){
+        items.emplace(items.begin()+lo,text,data);
+        if(selected>=lo)++selected;
+        return lo;
+      }
+      int index=int(SendMessageW(window,combo?CB_INSERTSTRING:LB_INSERTSTRING,lo,(LPARAM)text.c_str()));
+      if(index>=0)SendMessageW(window,combo?CB_SETITEMDATA:LB_SETITEMDATA,index,data);
+      return index;
+    }
     if(!window){
       items.emplace_back(text,data);
       return int(items.size()-1);

@@ -145,6 +145,7 @@ function findTopLevelLogical(expr: string): { left: string; operator: '&&' | '||
 
 /** 查找顶层比较运算符 */
 function findTopLevelComparison(expr: string): { left: string; operator: string; right: string } | null {
+  let last: { left: string; operator: string; right: string } | null = null
   let depth = 0
   let inString = false
   let stringChar = ''
@@ -172,15 +173,17 @@ function findTopLevelComparison(expr: string): { left: string; operator: string;
 
     const twoChars = expr.slice(i, i + 2)
     if (twoChars === '==' || twoChars === '!=' || twoChars === '<=' || twoChars === '>=') {
-      return {
+      last = {
         left: expr.slice(0, i).trim(),
         operator: twoChars,
         right: expr.slice(i + 2).trim(),
       }
+      i++
+      continue
     }
 
     if (ch === '=' || ch === '<' || ch === '>' || ch === APPROX_EQ_OP) {
-      return {
+      last = {
         left: expr.slice(0, i).trim(),
         operator: ch,
         right: expr.slice(i + 1).trim(),
@@ -188,7 +191,7 @@ function findTopLevelComparison(expr: string): { left: string; operator: string;
     }
   }
 
-  return null
+  return last
 }
 
 /** 查找顶层加减运算符（从右向左扫描，处理一元符号） */
@@ -218,6 +221,8 @@ function findTopLevelAdditive(expr: string): { left: string; operator: string; r
     }
     if (depth !== 0) continue
     if (ch !== '+' && ch !== '-') continue
+    if (/[eE]/.test(expr[i-1]) && /^\d+/.test(expr.slice(i+1)) &&
+        /(?:^|[^\p{L}\d_])\d+(?:\.\d+)?[eE]$/u.test(expr.slice(0,i))) continue
 
     let j = i - 1
     while (j >= 0 && /\s/.test(expr[j])) j--
@@ -361,7 +366,7 @@ export function parseExpr(
   }
 
   // 浮点数字面量
-  if (/^-?\d+\.\d+$/.test(expr)) {
+  if (/^-?\d+\.\d+$/.test(expr) || (ctx.strictScalarExpressions && /^-?\d+(?:\.\d+)?[eE][+-]?\d+$/.test(expr))) {
     if (ctx.strictScalarExpressions) return numberLiteral(0n, true, expr)
     // 直接返回字符串，不经过 AST（保留原始格式）
     return expr
@@ -385,7 +390,19 @@ export function parseExpr(
   const call = parseSimpleCall(expr, ctx.strictScalarExpressions)
   if (call && call.name) {
     // 原生后端需要保留命令名称和参数个数，不能静默忽略无法解析的参数。
-    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*(?:(?:\s*\[[^\]]+\])?\s*\.\s*[\p{L}_][\p{L}0-9_]*)?$/u.test(call.name) && expr !== call.name) {
+    let receiver=call.name
+    if(ctx.strictScalarExpressions && receiver.includes('[')){
+      const start=receiver.indexOf('[')
+      let depth=0
+      for(let i=start;i<receiver.length;i++){
+        if(receiver[i]==='[')depth++
+        if(receiver[i]===']' && --depth===0){
+          if(i>start+1)receiver=receiver.slice(0,start)+'[]'+receiver.slice(i+1)
+          break
+        }
+      }
+    }
+    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*(?:\s*\[\])?(?:\s*\.\s*[\p{L}_][\p{L}0-9_]*)*$/u.test(receiver) && expr !== call.name) {
       const args: Expr[] = []
       for (const rawArg of call.args) {
         if (!rawArg) {
@@ -453,17 +470,34 @@ export function parseExpr(
   }
 
   if (ctx.strictScalarExpressions) {
-    const member = /^([\p{L}_][\p{L}0-9_]*)\s*\[(.+)\]\s*\.\s*([\p{L}_][\p{L}0-9_.]*)$/u.exec(expr)
+    if (expr.includes('].') && expr.includes('[')) {
+      for(const split of expr.matchAll(/\]\s*\.\s*/g)){
+        const tail=expr.slice(split.index!+split[0].length)
+        if(!/^[\p{L}_][\p{L}0-9_]*\s*\[/u.test(tail))continue
+        const base=parseExpr(expr.slice(0,split.index!+1),ctx)
+        if(typeof base==='string'||base.kind!=='arrayIdx'||base.memberIndex)continue
+        const field=parseExpr(tail,ctx)
+        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.memberIndex&&field.indexExprs.length===1)
+          return {...arrayIdx(base.arrayName+'.'+field.arrayName,base.indexExprs),memberIndex:field.indexExprs[0]}
+      }
+    }
+    const member = /^([\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)*)\s*\[(.+)\]\s*\.\s*([\p{L}_][\p{L}0-9_.]*)$/u.exec(expr)
     if (member) {
-      const index = parseExpr(member[2],ctx)
-      if (typeof index !== 'string') return arrayIdx(member[1]+'.'+member[3],[index])
+      const base = parseExpr(member[1]+'['+member[2]+']',ctx)
+      if (typeof base !== 'string' && base.kind==='arrayIdx') return arrayIdx(member[1]+'.'+member[3],base.indexExprs)
     }
     if (expr.endsWith(']')) {
       for (const boundary of expr.matchAll(/\]\s*\[/g)) {
         const first = matchArrayElement(expr.slice(0,boundary.index!+1))
         if (!first) continue
         const second = matchArrayElement('col'+expr.slice(boundary.index!+boundary[0].length-1))
-        if (!second) break
+        if (!second) {
+          const tail=parseExpr('col'+expr.slice(boundary.index!+boundary[0].length-1),ctx)
+          const row=parseExpr(first[2],ctx)
+          if(typeof row!=='string' && typeof tail!=='string' && tail.kind==='arrayIdx' && tail.arrayName==='col' && tail.indexExprs.length===2)
+            return arrayIdx(first[1],[row,...tail.indexExprs])
+          break
+        }
         const row = parseExpr(first[2], ctx), column = parseExpr(second[2], ctx)
         if (typeof row !== 'string' && typeof column !== 'string') return arrayIdx(first[1], [row, column])
       }

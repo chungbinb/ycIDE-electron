@@ -217,6 +217,13 @@
           "value": "0x00000000"
         },
         {
+          "name": "之前",
+          "englishName": "Before",
+          "description": "当前项目之前",
+          "type": "整数型",
+          "value": "0x00000001"
+        },
+        {
           "name": "之后",
           "englishName": "After",
           "description": "当前项目项目之后",
@@ -232,6 +239,13 @@
       "isWindowUnit": false,
       "isEnum": true,
       "members": [
+        {
+          "name": "按钮",
+          "englishName": "Button",
+          "description": "按钮对象",
+          "type": "整数型",
+          "value": "0x00000000"
+        },
         {
           "name": "圆",
           "englishName": "Circle",

@@ -13,6 +13,7 @@ const config={
 }
 const link='user32 ole32 oleaut32 gdi32 comdlg32 comctl32 shell32 uuid winmm msimg32 shlwapi advapi32 ws2_32 wininet winhttp crypt32 bcrypt secur32 odbc32 opengl32 glu32 gdiplus oleacc dwmapi urlmon'.replace(/[^\w ]/g,'').split(' ')
 for(const id of 'vclbase jedi eexcel2000 eppt2000 eword2000 commobj deelxregex edirectx egrid iext iext2 iext3 iext5 einterprocess emmedia downlib edb edatastructure phonecortrol esslayer htmlview twain javalib mysql eapi opengl ecalc eoalib evectoraframe exmlrpc sock isapi pop3 btdownload bmpoperate ogrelib cncalendar codestyleedit'.split(' ')) config[id]=link
+config.script=link
 config.edirectx=[...link,'dsound','dxguid','xinput9_1_0']
 config.eapi=[...link,'version','winspool','iphlpapi','mpr','netapi32']
 config.sock=[...link,'iphlpapi']
@@ -58,10 +59,10 @@ const legacy={
     DragFiles:'shellex_DragFiles({0},{1})',
     GetAddr:'shellex_GetAddr((const char*)f.raw(0))',RegHotKey:'shellex_RegHotKey({0},{1},{2},{3})',UnRegHotKey:'shellex_UnRegHotKey({0},{1})',SetDelayDisplay:'shellex_SetDelayDisplay({0})'},
   ecompress:{FolderToZip:'self.compress({0},{1})',BinToZip:'self.compressBytes({0},{1},{2})',ZipToFolder:'self.extract({0},{1})',GetZipText:'self.message()',SetUTF8Zip:'yczip::useUtf8({0})'},
-  edroptarget:{RegisterDropTarget:'ycedrop::registerDropTarget({0})',UnRegisterDropTarget:'ycedrop::unregisterDropTarget({0})'},
+  edroptarget:{RegisterDropTarget:'ycedrop::registerDropTarget({0})',UnRegisterDropTarget:'self.detach({0})'},
   espeechengine:{AddWord:'self.phrases({0})',Speek:'self.speak({0},{1},{2|0})',SpeekToWav:'self.save({0},{1},{2})',StopSpeek:'self.stop()',PauseSpeek:'self.pause()',ResumeSpeek:'self.resume()',SetVolume:'self.volume({0})',SetRate:'self.rate({0})',EnumAllVoice:'self.voices()',SetVoice:'self.select({0})',ReleaseSR:'self.stop()',Training:'self.train()',IsValid:'self.available()',ReCreateAndInit:'self.reset()'}
 }
-const inline=new Set(['portio','shellex'])
+const inline=new Set(['portio','shellex','script'])
 const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
 const ids=process.argv.slice(2)
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
@@ -71,7 +72,8 @@ function generate(id) {
   const root='lib/'+id+'/', base=root+id
   const protocolFile=base+(['console','figures','echartbar'].includes(id)?'.window-units.json':'.compile-protocol.json')
   const protocol=fs.existsSync(protocolFile)?json(protocolFile):{}
-  const data=json(base+'.library.json').dataTypes
+  const data=json(base+'.library.json').dataTypes??[]
+  if(id==='script')data.push({name:'脚本组件',nativeType:'YcScript'})
   if(id==='eoalib'||id==='shellex')data.push({name:'字体',nativeType:id==='eoalib'?'ycoa::Font':'ycbridge::TooltipFont',members:['字体大小','字体名称','加粗','倾斜','下划线','删除线'].map((name,i)=>({name,type:i===0?'整数型':i===1?'文本型':'逻辑型'}))})
   const enums=new Set(data.filter(t=>t.isEnum).map(t=>t.name))
   const constants=fs.existsSync(base+'.constants.json')?json(base+'.constants.json').constants:[]
@@ -80,7 +82,7 @@ function generate(id) {
   const commands=json(base+'.commands.ycmd.json').commands.filter(c=>!c.isHidden&&!c.interfaceOnly)
   const methods=[], constructors={}, unsupported=[]
   const units=[]
-  const styles={WS_TABSTOP:65536,WS_BORDER:8388608,WS_CLIPCHILDREN:33554432,WS_CLIPSIBLINGS:67108864,CBS_DROPDOWN:2,WS_VSCROLL:2097152}
+  const styles={CBS_OWNERDRAWFIXED:16,CBS_HASSTRINGS:512,WS_TABSTOP:65536,WS_BORDER:8388608,WS_CLIPCHILDREN:33554432,WS_CLIPSIBLINGS:67108864,CBS_DROPDOWN:2,WS_VSCROLL:2097152}
   if(fs.existsSync(base+'.window-units.json')){
     for(const t of json(base+'.window-units.json').windowUnits){
       if(!controls.has(id) && (t.className || !types[t.name]))continue
@@ -91,11 +93,18 @@ function generate(id) {
   let code='#include "../scripts/native/bridge.hpp"\n#include "../'+root+'include/yc_'+id+'.hpp"\n'
   if(cLibraries.has(id)||inline.has(id))code='#include "../scripts/native/bridge.hpp"\n#include "../'+root+'impl/windows.cpp"\n'
   if(['ecalc','bmpoperate','opengl','iext2','mysql','edirectx','espeechengine','ogrelib','downlib'].includes(id))code+='#include "../scripts/native/numeric-array.hpp"\n'
+  if(id==='dp1')code+='#include "../lib/krnln/impl/core-session.hpp"\n'
   if(id==='shellex')code+='#include "../scripts/native/tooltip.hpp"\n'
   if(id==='internet')code+='#include "../scripts/native/ftp-list.hpp"\n'
   if(id==='ycui')code='#include "../scripts/native/bridge.hpp"\n'
   if(controls.has(id))code+='extern "C" void '+id+'_register_window_units(HINSTANCE);extern "C" __declspec(dllexport) void yc_register(HINSTANCE h){'+id+'_register_window_units(h);}\n'
   code+='#define YC_TEXT(x) (x)\n#define yc_ary_from_text(x) (x)\n#define yc_table_from_text(x) (x)\n#define yc_ary_from_bin(x) (x)\n'
+  if(id==='script')code+=`
+    struct YcScript {
+      std::wstring id=std::to_wstring((uintptr_t)this);
+      ~YcScript(){script_dispose(id.c_str());}
+    };
+  `
   if(id==='eapi')code+='namespace yceapi {inline std::wstring* out(std::wstring& t){return &t;}}\n'
   if(id==='vclbase')code+='#include "../scripts/native/vcl-controls.hpp"\n'
   if(id==='iext')code+='#include <commctrl.h>\n'
@@ -107,8 +116,77 @@ function generate(id) {
     constructors[name]=++op
     code+='case '+op+': return f.create<'+type+'>();\n'
   }
-  const fields = {opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息'],eapi:['显示模式信息'],erawsock:['IP报头','ICMP报头']}
+  const fields = {sqlite3:['Sqlite字段信息'],sqlitedb:['Sqlite字段信息'],iext2:['字符格式'],opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['平面','变换矩阵','设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息','下载设置信息','任务信息'],downlib:['任务参数'],eapi:['显示模式信息','网卡信息','文件版本信息','矩形数据','打印信息'],erawsock:['IP报头','ICMP报头']}
   const properties=[]
+  if(id==='script'){
+    const owner='脚本组件'
+    for(const [name,type,idx] of [['语言','文本型',0],['错误信息','文本型',1],['超时','整数型',2]]){
+      const read=++op,write=idx===1?0:++op
+      properties.push({owner,name,type,read,write})
+      const key='f.object<YcScript>(0).id.c_str()'
+      code+='case '+read+':return '+(idx===2?'script_get_int('+key+',2)':'f.text(utf8ToWide(script_get_text('+key+','+idx+')))')+';\n'
+      if(write)code+='case '+write+':'+(idx===2?'script_set_int('+key+',2,int(f.raw(1)))':'script_set_text('+key+',0,wide((void*)f.raw(1)).c_str())')+';return 0;\n'
+    }
+    for(const [name,ret,action] of [
+      ['执行','逻辑型','return script_execute(key,wide((void*)f.raw(1)).c_str());'],
+      ['清除','无返回值','script_reset(key);return 0;'],
+      ['计算表达式','文本型','return f.text(utf8ToWide(script_calc_exp(key,wide((void*)f.raw(1)).c_str())));']
+    ]){
+      methods.push({op:++op,owner,name,ret,params:name==='清除'?[]:[['文本型',0,0,0]]})
+      code+='case '+op+':{auto key=f.object<YcScript>(0).id.c_str();'+action+'}\n'
+    }
+    methods.push({op:++op,owner,name:'运行',ret:'文本型',variadic:true,params:[['文本型',0,0,0],['文本型',1,0,0]]})
+    code+=`case ${op}:{
+      std::vector<Text> values;
+      for(int i=1;i<int(f.raw(1));i++)values.push_back(wide((void*)f.raw(i+2)));
+      std::vector<const wchar_t*> argv;
+      for(auto& s:values)argv.push_back(s.c_str());
+      auto key=f.object<YcScript>(0).id.c_str();
+      return f.text(utf8ToWide(script_run_list(key,wide((void*)f.raw(2)).c_str(),argv)));}
+    `
+    methods.push({op:++op,owner:'',name:'执行脚本表达式',ret:'文本型',params:[['文本型',0,0,0],['文本型',1,0,0]]})
+    code+='case '+op+':return f.text(utf8ToWide(script_Eval((const char*)f.raw(0),f.has(1)?(const char*)f.raw(1):"JScript")));\n'
+  }
+  if(id==='ogrelib'){
+    function component(owner,cpp,name,type='小数型'){
+      const read=++op,write=++op
+      properties.push({owner,name,type,read,write})
+      const target='f.object<yc3::'+cpp+'>(0).'+name
+      const integer=type==='整数型'
+      code+='case '+read+':return '+(integer?target:'f.numeric(double('+target+'))')+';case '+write+':'+target+'='+(integer?'int(f.raw(1))':'float(f.number<double>(f.raw(1)))')+';return 0;\n'
+    }
+    for(const [owner,cpp] of [['灯光','Light'],['材质','Material']]){
+      for(const color of ['漫射光颜色','环境光颜色','镜面光颜色',...(cpp==='Material'?['自发光颜色']:[])])
+        {
+          const read=++op,write=++op,target='f.object<yc3::'+cpp+'>(0).'+color
+          properties.push({owner,name:color,type:'颜色',read,write})
+          code+='case '+read+':return f.box('+target+');case '+write+':'+target+'=f.object<yc3::Color>(1);return 0;\n'
+          for(const channel of ['红色','绿色','蓝色','透明'])component(owner,cpp,color+'.'+channel)
+        }
+    }
+    component('灯光','Light','灯光类型','整数型')
+    component('灯光','Light','距离')
+    for(const key of ['方向','位置']){
+      for(const axis of ['X','Y','Z'])component('灯光','Light',key+'.'+axis)
+      methods.push({owner:'灯光',name:key+'.规格化向量',params:[['三维向量',0,0,0]],ret:'无返回值',op:++op})
+      code+='case '+op+':D3DXVec3Normalize(yc3::ptr(f.object<yc3::Light>(0).'+key+'),yc3::ptr(f.object<yc3::V3>(1)));return 0;\n'
+    }
+    component('材质','Material','强度')
+  }
+  if(id==='edroptarget'){
+    for(const [i,name] of ['接收文本','接收超文本','接收URL','接收文件'].entries()){
+      const read=++op,write=++op
+      properties.push({owner:'拖放对象',name,type:'逻辑型',read,write})
+      code+='case '+read+':return f.object<ycedrop::DropTarget>(0).enabled['+i+'];case '+write+':f.object<ycedrop::DropTarget>(0).enabled['+i+']=!!f.raw(1);return 0;\n'
+    }
+    code+=`case 20001:{
+      Word callbacks[]={f.raw(3),f.raw(4),f.raw(5),f.raw(6)};
+      auto api=*hooks;auto form=(HWND)f.raw(2);
+      return f.object<ycedrop::DropTarget>(0).attach(f.raw(1),[=](int i,const wchar_t* text)mutable{
+        if(callbacks[i]){Frame input{nullptr,&api};reinterpret_cast<void(*)(HWND,Word)>(callbacks[i])(form,input.text(text));}
+      });
+    }\n`
+  }
   if(id==='htmlview'){
     properties.push({owner:'超文本浏览框',name:'状态条文本',type:'文本型',read:++op,write:0})
     code+='case '+op+':return f.text(ychtml::browser((void*)f.raw(0)).status());\n'
@@ -116,7 +194,352 @@ function generate(id) {
     properties.push({owner:'超文本浏览框',name:'字体大小',type:'整数型',read,write})
     code+='case '+read+':return ychtml::browser((void*)f.raw(0)).zoom();case '+write+':return ychtml::browser((void*)f.raw(0)).zoom(int(f.raw(1)));\n'
   }
+  if(id==='commobj')code+=`case 20003:return f.object<ycfast::Store>(0).legacyBuffer(int(f.raw(1)));
+  case 20004:{
+    ycfast::Buffer data;
+    if(args[0].tag==3){data=ycfast::encode(wide((void*)f.raw(0)).c_str());data.push_back(0);}
+    else data=ycfast::binary(bytes(f.raw(0)));
+    return ycfast::Store::writeLegacy(int(f.raw(1)),data);
+  }
+  case 20001:case 20002:{
+    bool binary=op==20002;
+    ycfast::Buffer data;
+    auto add=[&](int type,Word raw){
+      auto put=[&](auto v){data+=binary?ycfast::binary(v):ycfast::text(v);};
+      switch(type){
+      case 1:put(int(raw));break;
+      case 2:if(binary)put(int(!!raw));else put(bool(raw));break;
+      case 3:data+=ycfast::encode(wide((void*)raw).c_str());if(binary)data.push_back(0);break;
+      case 4:data+=ycfast::binary(bytes(raw));break;
+      case 6:put(f.number<long long>(raw));break;
+      case 7:put(f.number<double>(raw));break;
+      case 9:put((unsigned char)raw);break;
+      case 10:put(short(raw));break;
+      case 11:put(float(f.number<double>(raw)));break;
+      default:throw "unsupported buffer argument";
+      }
+    };
+    for(int i=1;i<args[0].reserved;i++){
+      int type=args[i].tag;
+      if(type>0)add(type,f.raw(i));
+      else{
+        auto a=(Array*)f.raw(i);
+        bool scalar=type==-1||type==-2||type==-9||type==-10;
+        for(int j=0;j<a->size;j++)add(-type,scalar?Word(((int*)a->data)[j]):((Word*)a->data)[j]);
+      }
+    }
+    return f.object<ycfast::Store>(0).append(data);
+  }\n`
+  if(id==='sqlite3'||id==='sqlitedb'){
+    code+=`case 20003:{
+      using namespace ycsql_${id};
+      auto a=(Array*)f.raw(2);
+      if(!a||a->size<1||a->size>32767)return 0;
+      std::vector<Field> fields;
+      for(int i=0;i<a->size;i++){
+        auto b=((Box**)a->data)[i];
+        if(!b||b->destroy!=drop<Field>)return 0;
+        fields.push_back(*(Field*)b->pointer);
+      }
+      return f.object<Database>(0).createFields(wide((void*)f.raw(1)),fields);
+    }\n`
+  }
   if(id==='iext'){
+    code+=`case 20014:{
+      struct Drag {
+        HWND form;Word handler;int from=-1,over=-1;
+        bool scroll;int edge,step,delay;
+        DWORD since=0;
+        int notify(int stage,int index){
+          return ((int(*)(HWND,int,int))handler)(form,stage,index);
+        }
+        static int hit(HWND h,LPARAM l){
+          TVHITTESTINFO test{};test.pt={short(LOWORD(l)),short(HIWORD(l))};
+          TreeView_HitTest(h,&test);
+          auto& c=ycext::control(h,1);
+          if(test.hItem)for(int i=0;i<c.size();i++)if(c.items[i].handle==test.hItem)return i;
+          return -1;
+        }
+        static void move(HWND h,int from,int to){
+          auto& c=ycext::control(h,1);
+          if(!c.valid(from)||!c.valid(to)||from==to)return;
+          c.sync();
+          int last=from+1;
+          while(c.valid(last)&&c.items[last].indent>c.items[from].indent)++last;
+          if(to>=from&&to<last)return;
+          int delta=c.items[to].indent+1-c.items[from].indent;
+          std::vector<int> order,remap(c.size());
+          for(int i=0;i<c.size();i++){
+            if(i>=from&&i<last)continue;
+            order.push_back(i);
+            if(i==to)for(int j=from;j<last;j++)order.push_back(j);
+          }
+          for(int i=0;i<c.size();i++)remap[order[i]]=i;
+          auto old=c.items;
+          for(int i=0;i<c.size();i++){
+            int prev=order[i];auto& item=c.items[i];item=old[prev];
+            if(prev==from)item.parent=to;
+            if(prev==to)item.expanded=true;
+            if(prev>=from&&prev<last)item.indent+=delta;
+            if(item.parent>=0)item.parent=remap[item.parent];
+          }
+          c.refresh();
+        }
+        static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){
+          auto self=(Drag*)ref;
+          if(m==WM_NCDESTROY){
+            RemoveWindowSubclass(h,proc,id);delete self;
+          }else if(m==WM_LBUTTONDOWN){
+            int i=hit(h,l);
+            if(i>=0){
+              self->from=i;self->over=-1;SetCapture(h);return 0;
+            }
+          }else if(m==WM_CAPTURECHANGED){
+            self->from=-1;TreeView_SelectDropTarget(h,nullptr);
+          }else if(m==WM_MOUSEMOVE&&self->from>=0&&(w&MK_LBUTTON)){
+            if(self->over==-1){
+              int stop=self->notify(0,self->from);
+              if(!IsWindow(h))return 0;
+              if(stop){ReleaseCapture();return 0;}
+              self->over=-2;
+            }
+            RECT r{};GetClientRect(h,&r);int y=short(HIWORD(l));
+            if(self->scroll&&(y<self->edge||y>r.bottom-self->edge))
+              for(int n=0;n<self->step;n++)SendMessageW(h,WM_VSCROLL,y<self->edge?SB_LINEUP:SB_LINEDOWN,0);
+            int i=hit(h,l);auto& c=ycext::control(h,1);
+            if(i>=0&&i!=self->over){
+              self->over=i;self->since=GetTickCount();
+              TreeView_SelectDropTarget(h,(HTREEITEM)c.items[i].handle);
+              self->notify(1,i);
+            }else if(i>=0&&GetTickCount()-self->since>=DWORD(self->delay))
+              TreeView_Expand(h,(HTREEITEM)c.items[i].handle,TVE_EXPAND);
+            return 0;
+          }else if(m==WM_LBUTTONUP&&self->from>=0){
+            int i=hit(h,l),from=self->from;
+            bool moved=self->over!=-1;ReleaseCapture();
+            if(!moved){
+              auto& c=ycext::control(h,1);
+              if(c.valid(i))TreeView_SelectItem(h,(HTREEITEM)c.items[i].handle);
+            }else if(i>=0){
+              int stop=self->notify(3,i);
+              if(!stop&&IsWindow(h))move(h,from,i);
+              if(IsWindow(h))self->notify(2,i);
+            }
+            return 0;
+          }
+          return DefSubclassProc(h,m,w,l);
+        }
+      };
+      auto tree=(HWND)f.raw(0);DWORD_PTR existing=0;
+      if(GetWindowSubclass(tree,Drag::proc,20014,&existing))return 1;
+      auto drag=new Drag{(HWND)f.raw(1),f.raw(2)};
+      drag->scroll=!!f.raw(6);drag->edge=int(f.raw(7));drag->step=std::clamp(int(f.raw(8)),1,100);drag->delay=int(f.raw(9));
+      if(SetWindowSubclass(tree,Drag::proc,20014,(DWORD_PTR)drag))return 1;
+      delete drag;return 0;}
+    case 20011:case 20012:{
+      HWND tree=(HWND)f.raw(0);
+      auto& c=ycext::control(tree,1);
+      // A legacy integer cannot hold HTREEITEM on x64. Keep it in the tree.
+      if(op==20012){
+        int token=int(f.raw(2));
+        if(token<0||token>c.size())return 0;
+        return SendMessageW(tree,TVM_SELECTITEM,f.raw(1),token?LPARAM(c.items[token-1].handle):0);
+      }
+      TVHITTESTINFO info{};
+      info.pt={*(int*)f.raw(1),*(int*)f.raw(2)};
+      TreeView_HitTest(tree,&info);
+      int token=0;
+      if(info.hItem)for(int i=0;i<c.size();i++)if(c.items[i].handle==info.hItem){token=i+1;break;}
+      f.out(3,int(info.flags));f.out(4,token);return token;
+    }
+    case 20010:case 20013:{
+      HWND tree=(HWND)f.raw(0);
+      auto& control=ycext::control(tree,op==20010?1:4);
+      control.form=(void*)f.raw(1);control.beginEdit=f.raw(2);control.endEdit=f.raw(3);
+      if(op==20010){control.beforeExpand=f.raw(4);control.beforeCollapse=f.raw(5);}
+      if(control.beginEdit||control.endEdit)
+        SetWindowLongPtrW(tree,GWL_STYLE,GetWindowLongPtrW(tree,GWL_STYLE)|(op==20010?TVS_EDITLABELS:LVS_EDITLABELS));
+      SendMessageW(tree,CCM_SETUNICODEFORMAT,TRUE,0);
+      return SetWindowSubclass(GetParent(tree),[](HWND parent,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR)->LRESULT{
+        if(msg==WM_NOTIFY&&l){
+          auto header=(NMHDR*)l;
+          if(header->hwndFrom==(HWND)id&&header->code==TVN_ITEMEXPANDINGW){
+            auto p=(ycext::Control*)GetPropW((HWND)id,L"ycIDE.iext");
+            if(!p||p->refreshing)return FALSE;
+            auto info=(NMTREEVIEWW*)l;
+            auto cb=info->action==TVE_EXPAND?p->beforeExpand:p->beforeCollapse;
+            if(cb)for(int i=0;i<p->size();i++)if(p->items[i].handle==info->itemNew.hItem)
+              return !reinterpret_cast<int(*)(void*,int)>(cb)(p->form,i);
+          }
+          if(header->hwndFrom==(HWND)id&&(header->code==LVN_BEGINLABELEDITW||header->code==LVN_ENDLABELEDITW)){
+            auto& c=ycext::control((HWND)id,4);
+            auto& item=((NMLVDISPINFOW*)l)->item;
+            bool start=header->code==LVN_BEGINLABELEDITW;
+            if(!start&&!item.pszText)return FALSE;
+            int i=item.iItem;
+            auto cb=start?c.beginEdit:c.endEdit;
+            Text label=item.pszText?item.pszText:L"";
+            bool allow=!cb||reinterpret_cast<int(*)(void*,int)>(cb)(c.form,i);
+            if(!start&&allow&&IsWindow((HWND)id)){
+              auto& updated=ycext::control((HWND)id,4);
+              if(updated.valid(i))updated.items[i].label=label;
+            }
+            return start?!allow:allow;
+          }
+          if(header->hwndFrom==(HWND)id&&(header->code==TVN_BEGINLABELEDITW||header->code==TVN_ENDLABELEDITW)){
+            auto& c=ycext::control(header->hwndFrom,1);
+            auto& item=((NMTVDISPINFOW*)l)->item;
+            bool start=header->code==TVN_BEGINLABELEDITW;
+            if(!start&&!item.pszText)return FALSE;
+            int index=0;
+            while(index<c.size()&&c.items[index].handle!=item.hItem)++index;
+            if(index==c.size())return start;
+            auto cb=start?c.beginEdit:c.endEdit;
+            auto handle=item.hItem;
+            Text label=item.pszText?item.pszText:L"";
+            bool allow=!cb||reinterpret_cast<int(*)(void*,int)>(cb)(c.form,index);
+            if(!start&&allow&&IsWindow((HWND)id)){
+              auto& updated=ycext::control((HWND)id,1);
+              if(index<updated.size()&&updated.items[index].handle==handle)updated.items[index].label=label;
+            }
+            return start?!allow:allow;
+          }
+        }
+        return DefSubclassProc(parent,msg,w,l);
+      },UINT_PTR(tree),0);
+    }\n`
+    const treeRead=++op,treeWrite=++op
+    properties.push({owner:'树型框',name:'项目',type:'字节集',read:treeRead,write:treeWrite})
+    code+=`case ${treeRead}:case ${treeWrite}:{
+      auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),1):f.object<ycext::Control>(0);
+      Bytes data;
+      if(op==${treeRead}){
+        for(auto& item:c.items){
+          int len=WideCharToMultiByte(936,0,item.label.c_str(),-1,nullptr,0,nullptr,nullptr);
+          auto pos=data.size();data.resize(pos+len+20);
+          WideCharToMultiByte(936,0,item.label.c_str(),-1,(char*)data.data()+pos,len,nullptr,nullptr);
+          int fields[]={item.image,item.active,item.value,int(item.bold)|(item.expanded?2:0),item.parent};
+          memcpy(data.data()+pos+len,fields,20);
+        }
+        return f.bin(data);
+      }
+      data=bytes(f.raw(1));std::vector<ycext::Item> items;
+      for(size_t i=0;i<data.size();){
+        auto end=std::find(data.begin()+i,data.end(),0)-data.begin();
+        if(end+21>data.size())return 0;
+        ycext::Item item;int fields[5];memcpy(fields,data.data()+end+1,20);
+        if(fields[4]<-1||fields[4]>=int(items.size()))return 0;
+        auto label=(char*)data.data()+i;
+        item.label.resize(MultiByteToWideChar(936,0,label,int(end-i),nullptr,0));
+        MultiByteToWideChar(936,0,label,int(end-i),item.label.data(),int(item.label.size()));
+        item.image=fields[0];item.active=fields[1];item.value=fields[2];item.bold=fields[3]&1;
+        item.expanded=fields[3]&2;item.parent=fields[4];item.indent=item.parent<0?0:items[item.parent].indent+1;items.push_back(item);i=end+21;
+      }
+      c.clear();c.items=std::move(items);c.refresh();return 0;
+    }\n`
+    const buttonRead=++op,buttonWrite=++op
+    properties.push({owner:'工具条',name:'工具条按钮',type:'字节集',read:buttonRead,write:buttonWrite})
+    code+=`case ${buttonRead}:case ${buttonWrite}:{
+      auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),3):f.object<ycext::Control>(0);
+      static constexpr BYTE styles[]={BTNS_BUTTON,BTNS_CHECK,BTNS_CHECKGROUP,BTNS_DROPDOWN,BTNS_SEP};
+      auto state=[](BYTE v){return (v&3)|((v&4)?0:4)|(v&8)|(v&16);};
+      if(op==${buttonRead}){
+        Bytes data(4);
+        int count=c.size();memcpy(data.data(),&count,4);
+        auto add=[&](const Text& s){
+          int n=WideCharToMultiByte(936,0,s.c_str(),-1,nullptr,0,nullptr,nullptr);
+          auto pos=data.size();data.resize(pos+n);
+          WideCharToMultiByte(936,0,s.c_str(),-1,(char*)data.data()+pos,n,nullptr,nullptr);
+        };
+        for(const auto& item:c.items){
+          auto pos=data.size();data.resize(pos+6);memcpy(data.data()+pos,&item.image,4);
+          data[pos+4]=state(item.state);data[pos+5]=styles[std::clamp(item.type,0,4)];
+          add(item.label);add(item.tip);
+        }
+        return f.bin(data);
+      }
+      auto data=bytes(f.raw(1));
+      if(data.empty()){c.clear();return 0;}
+      if(data.size()<4)return 0;
+      unsigned count;memcpy(&count,data.data(),4);
+      if(count>(data.size()-4)/8)return 0;
+      size_t pos=4;
+      auto read=[&](Text& out){
+        size_t start=pos;while(pos<data.size()&&data[pos])++pos;
+        if(pos==data.size())return false;
+        int n=int(pos++-start);if(!n)return true;
+        auto ptr=(char*)data.data()+start;
+        out.resize(MultiByteToWideChar(936,0,ptr,n,nullptr,0));
+        return MultiByteToWideChar(936,0,ptr,n,out.data(),int(out.size()))>0;
+      };
+      std::vector<ycext::Item> items;
+      for(unsigned i=0;i<count;i++){
+        if(pos+6>data.size())return 0;
+        ycext::Item item;
+        memcpy(&item.image,data.data()+pos,4);item.state=state(data[pos+4]);
+        auto style=data[pos+5]&15;pos+=6;
+        auto found=std::find(styles,styles+5,style);
+        if(found==styles+5||!read(item.label)||!read(item.tip))return 0;
+        item.type=int(found-styles);items.push_back(std::move(item));
+      }
+      if(pos!=data.size())return 0;
+      c.items=std::move(items);c.refresh();return 0;
+    }\n`
+    code+=`case 20005:{
+      LVBKIMAGEW image{};
+      image.ulFlags=UINT(f.raw(2));
+      image.hbm=(HBITMAP)INT_PTR(int(f.raw(3)));
+      auto path=wide((void*)f.raw(4));
+      image.pszImage=path.data();image.cchImageMax=UINT(path.size()+1);
+      image.xOffsetPercent=int(f.raw(6));image.yOffsetPercent=int(f.raw(7));
+      return SendMessageW((HWND)f.raw(0),LVM_SETBKIMAGEW,WPARAM(f.raw(1)),(LPARAM)&image);
+    }\n`
+    methods.push({owner:'超级列表框',name:'发送信息',op:20004,params:Array.from({length:3},()=>['整数型',0,0,0]),ret:'整数型',array:false,table:false})
+    code+=`case 20004:{
+      HWND h=(HWND)f.raw(0);
+      return SendMessageW(h,UINT(f.raw(1)),WPARAM(INT_PTR(int(f.raw(2)))),LPARAM(int(f.raw(3))));
+    }\n`
+    for(const [name,field] of [['文本颜色','TextColor'],['背景颜色','BkColor'],['文本背景色','TextBkColor']]){
+      const read=++op,write=++op
+      properties.push({owner:'超级列表框',name,type:'整数型',read,write})
+      code+=`case ${read}:case ${write}:{
+        auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),4):f.object<ycext::Control>(0);
+        HWND h=(HWND)c.window;
+        if(op==${read})return ListView_Get${field}(h);
+        ListView_Set${field}(h,int(f.raw(1)));InvalidateRect(h,nullptr,TRUE);return 0;
+      }\n`
+    }
+    for(const [owner,kind] of [['树型框',1],['工具条',3],['超级列表框',4]]){
+      const read=++op,write=++op
+      properties.push({owner,name:'图片组',type:'字节集',read,write})
+      code+=`case ${read}:case ${write}:{
+        auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),${kind}):f.object<ycext::Control>(0);
+        if(op==${read})return f.bin(c.imageBytes);
+        auto data=bytes(f.raw(1));
+        HIMAGELIST images=nullptr;
+        if(!data.empty()){
+          IStream* stream=nullptr;
+          if(FAILED(CreateStreamOnHGlobal(nullptr,TRUE,&stream)))return 0;
+          size_t prefix=data.size()>=10&&!memcmp(data.data(),"MITL",4)?8:0;
+          if(SUCCEEDED(stream->Write(data.data()+prefix,ULONG(data.size()-prefix),nullptr))&&SUCCEEDED(stream->Seek({},STREAM_SEEK_SET,nullptr)))images=ImageList_Read(stream);
+          stream->Release();
+          if(!images)return 0;
+        }
+        HWND h=(HWND)c.window;
+        if(h){
+          if(${kind}==1)TreeView_SetImageList(h,images,TVSIL_NORMAL);
+          else if(${kind}==3)SendMessageW(h,TB_SETIMAGELIST,0,(LPARAM)images);
+          else{
+            SetWindowLongW(h,GWL_STYLE,GetWindowLongW(h,GWL_STYLE)|LVS_SHAREIMAGELISTS);
+            ListView_SetImageList(h,images,LVSIL_NORMAL);
+            ListView_SetImageList(h,images,LVSIL_SMALL);
+          }
+          InvalidateRect(h,nullptr,TRUE);
+        }
+        c.imageList.reset(images,[](void* p){if(p)ImageList_Destroy((HIMAGELIST)p);});
+        c.imageBytes=std::move(data);return 0;
+      }\n`
+    }
     for(const [owner,kind] of [['树型框',1],['超级列表框',4]]){
       const read=++op,write=++op
       properties.push({owner,name:'现行选中项',type:'整数型',read,write})
@@ -136,6 +559,151 @@ function generate(id) {
       }\n`
     }
   }
+  if(id==='shell')code+=`case 20005:case 20006:case 20007:{
+    auto files=(Array*)f.raw(1);
+    if(!files||files->size<=0)return 0;
+    std::string dest;
+    if(op!=20005){
+      auto dir=(const char*)f.raw(0);
+      if(!dir||ycbridge::size(dir)<=0||memchr(dir,0,ycbridge::size(dir)))return 0;
+      dest.assign(dir,ycbridge::size(dir));
+    }
+    for(int i=0;i<files->size;i++){
+      auto data=((const char**)files->data)[i];
+      if(!data||ycbridge::size(data)<=0||memchr(data,0,ycbridge::size(data)))return 0;
+      std::string path(data,ycbridge::size(data));
+      int ok=op==20005?shell_DeleteIntoRecycleBin(int(f.raw(0)),path.c_str()):
+        op==20006?shell_ShellCopyFile(dest.c_str(),path.c_str()):shell_ShellMoveFile(dest.c_str(),path.c_str());
+      if(!ok)return 0;
+    }
+    return 1;
+  }\n`
+  if(id==='opengl')code+='case 20004:{GLuint texture=0;glGenTextures(1,&texture);memcpy((void*)f.raw(0),&texture,sizeof(texture));return 0;}\n'
+  if(id==='edb'){
+    code+='case 20004:return (f.object<ycdb::Connection>(0).db==f.object<ycdb::Connection>(1).db)!=bool(f.raw(2));\n'
+    for(const [name,type,get] of [
+      ['是否已连接','逻辑型','o.get(L"State")>0 && (o.get(L"State")&1)'],
+      ['最后错误','文本型','f.text(o.lastError())'],
+      ['引擎版本','文本型','f.text(o.property(L"Version"))'],
+      ['对象提供者','文本型','f.text(o.property(L"Provider"))'],
+      ['字段数量','整数型','o.fieldCount()'],
+      ['首记录前','逻辑型','o.status(L"BOF",1)!=0'],
+      ['尾记录后','逻辑型','o.status(L"EOF",1)!=0'],
+      ['是否已打开','逻辑型','o.status(L"State",0)&1'],
+      ['当前位置','整数型','o.status(L"AbsolutePosition",-1)-1'],
+      ['记录数量','整数型','o.count()']
+    ]){
+      const rows=['字段数量','记录数量','当前位置','是否已打开','首记录前','尾记录后'].includes(name)
+      properties.push({owner:rows?'记录集':'数据库连接',name,type,read:++op,write:0})
+      code+='case '+op+':{auto& o=f.object<ycdb::'+(rows?'Records':'Connection')+'>(0);return '+get+';}\n'
+    }
+  }
+  if(id==='eoalib'){
+    for(const [name,key] of [['水平标尺','YcHorizontalRuler'],['垂直标尺','YcVerticalRuler']]){
+      const read=++op,write=++op
+      properties.push({owner:'办公组件',name,type:'逻辑型',read,write})
+      code+='case '+read+':case '+write+':{auto h=(HWND)f.raw(0);auto key=L"'+key+'";if(op=='+read+')return !!GetPropW(h,key);if(f.raw(1))SetPropW(h,key,(HANDLE)1);else RemovePropW(h,key);InvalidateRect(h,nullptr,TRUE);return 0;}\n'
+    }
+    for(const owner of ['工作表接口','页面接口','对象接口','表格接口']){
+      methods.push({owner,name:'是否为空',op:++op,params:[],ret:'逻辑型'})
+      code+='case '+op+':return !f.object<ycoa::Document>(0).attached;\n'
+    }
+  }
+  if(id==='iext5'){
+    for(const [i,name] of ['背景颜色一','背景颜色二','背景颜色三','透明度','背景效果'].entries()){
+      const read=++op,write=++op,key=i<3?'colors['+i+']':i===3?'transparency':'effect'
+      properties.push({owner:'气球提示框',name,type:'整数型',read,write})
+      code+='case '+read+':case '+write+':{auto& t=yctip::get((void*)f.raw(0));if(op=='+read+')return t.'+key+';t.'+key+'=int(f.raw(1));t.refresh();return 0;}\n'
+    }
+    const read=++op,write=++op
+    properties.push({owner:'简单超文本框',name:'超文本',type:'字节集',read,write})
+    code+=`case ${read}:{
+      auto h=(HWND)f.raw(0);Text value(GetWindowTextLengthW(h)+1,0);
+      value.resize(GetWindowTextW(h,value.data(),int(value.size())));
+      return f.text(value);}
+    case ${write}:{
+      auto raw=bytes(f.raw(1));Text s;
+      if(raw.size()){
+        auto p=(char*)raw.data();int n=int(raw.size());
+        int page=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,p,n,nullptr,0)?CP_UTF8:936;
+        s.resize(MultiByteToWideChar(page,0,p,n,nullptr,0));MultiByteToWideChar(page,0,p,n,s.data(),int(s.size()));
+      }
+      SetWindowTextW((HWND)f.raw(0),s.c_str());return 0;}
+    case 20015:{
+      auto& t=yctip::get((void*)f.raw(0));auto form=(HWND)f.raw(1);auto api=*hooks;
+      auto before=f.raw(2),hide=f.raw(3);
+      if(before)t.before=[=](uintptr_t hwnd,int& x,int& y,Text& text)mutable{
+        Frame input{nullptr,&api};Word s=input.text(text);
+        bool result=reinterpret_cast<int(*)(HWND,int,int*,int*,Word*)>(before)(form,int(hwnd),&x,&y,&s)!=0;
+        text=wide((void*)s);api.release((void*)s);return result;
+      };
+      if(hide)t.hide=[=](){reinterpret_cast<void(*)(HWND)>(hide)(form);};
+      return 0;}
+    `
+  }
+  if(id==='iext3'){
+    const owner='高级选择夹', get='auto& p=args[0].tag==8?ycpages::get((void*)f.raw(0)):f.object<ycpages::Pages>(0);'
+    code+='case 20012:{'+get+'p.form=(void*)f.raw(1);for(int i=0;i<5;i++)p.callbacks[i]=(void*)f.raw(i+2);return 0;}\n'
+    properties.push({owner,name:'子夹数据',type:'字节集',read:0,write:++op})
+    code+='case '+op+':{'+get+'auto data=bytes(f.raw(1));return p.loadTabs(data.data(),data.size());}\n'
+    const colors=['正常标题颜色','点燃标题颜色','选中标题颜色','边框颜色','页面底色','正常表头底色','点燃表头底色','选中表头底色','正常渐变起始色','点燃渐变起始色','选中渐变起始色']
+    const attributes={显示隐藏子夹:'showHidden',启用禁止子夹:'enableDisabled',表头方向:'direction',界面风格:'style',表头样式:'shape','字体.字体大小':'fontSize','字体.字体名称':'font',允许多行表头:'multi',隐藏表头:'hide',表头底色渐变:'gradient',指定渐变起始色:'customStart'}
+    colors.forEach((key,i)=>attributes[key]='colors['+i+']')
+    for(const [name,key] of Object.entries(attributes)){
+      const read=++op,write=++op,type=key==='font'?'文本型':['showHidden','enableDisabled','multi','hide','gradient','customStart'].includes(key)?'逻辑型':'整数型'
+      properties.push({owner,name,type,read,write})
+      code+='case '+read+':case '+write+':{'+get+'if(op=='+read+')return '+(key==='font'?'f.text(p.font)':'p.'+key)+';p.'+key+'='+(key==='font'?'wide((void*)f.raw(1))':'int(f.raw(1))')+';p.refresh();return 0;}\n'
+    }
+    for(const [i,name] of ['页面区左边','页面区顶边','页面区宽度','页面区高度'].entries()){
+      properties.push({owner,name,type:'整数型',read:++op,write:0})
+      code+='case '+op+':{'+get+'int r[4];p.area(-1,r);return r['+i+'];}\n'
+    }
+    const read=++op,write=++op
+    function menuProperty(name,type,expr,set){
+      const read=++op,write=++op
+      properties.push({owner:'卷帘式菜单',name,type,read,write})
+      code+='case '+read+':case '+write+':{'+get+'if(op=='+read+')return '+expr+';'+set+';p.refresh();return 0;}\n'
+    }
+    menuProperty('项目','字节集','f.bin(p.writeItems())','p.readItems(bytes(f.raw(1)))')
+    for(const [i,name] of ['项目图标图片组','项目列表图片组'].entries())
+      menuProperty(name,'字节集','f.bin(p.images['+i+'])','p.images['+i+']=bytes(f.raw(1))')
+    for(const [i,name] of ['背景颜色','菜单底色','菜单下按色','菜单悬停色','菜单选中色','菜单文本色','菜单下按文本色','菜单悬停文本色','菜单选中文本色','项目文本色','项目悬停文本色','项目选中文本色','亮边框色','暗边框色'].entries())
+      menuProperty(name,'整数型','p.menuColors['+i+']','p.menuColors['+i+']=int(f.raw(1))')
+    for(const [i,prefix] of ['菜单字体.','项目字体.'].entries()){
+      const base='p.fonts['+i+'].'
+      for(const [name,key] of Object.entries({加粗:'bold',倾斜:'italic',删除线:'strike',下划线:'underline',字体大小:'size'}))
+        menuProperty(prefix+name,key==='size'?'整数型':'逻辑型',base+key,base+key+'=int(f.raw(1))')
+      menuProperty(prefix+'字体名称','文本型','f.text('+base+'name)',base+'name=wide((void*)f.raw(1))')
+    }
+    for(const [name,key] of Object.entries({菜单高度:'height',菜单滚动速度:'speed',平面:'flat',排列方式:'layout',XP风格:'style'}))
+      menuProperty(name,key==='flat'?'逻辑型':'整数型','p.'+key,'p.'+key+'=int(f.raw(1))')
+    properties.push({owner:'卷帘式菜单',name:'现行选中项目',type:'整数型',read,write})
+    code+=`case ${read}:case ${write}:{
+      auto& p=args[0].tag==8?ycpages::get((void*)f.raw(0)):f.object<ycpages::Pages>(0);
+      if(op==${read})return p.selectedRow;
+      int i=int(f.raw(1));p.selectedRow=i>=0&&i<p.count(-1)?i:-1;p.refresh();return 0;
+    }\n`
+  }
+  if(id==='jedi'){
+    for(const [key,property] of ['高亮背景颜色','高亮字体颜色','字体预览','只列出Ansi字体','只列出全真字体','只列出定宽字体','只列出非OEM字体','只列出OEM字体'].entries()){
+      const read=++op,write=++op
+      properties.push({owner:'字体选择框',name:property,type:key<2?'整数型':'逻辑型',read,write})
+      code+=`case ${read}:case ${write}:return ycjedi::fontOption((void*)f.raw(0),${key},op==${write},op==${write}?int(f.raw(1)):0);\n`
+    }
+    const name=++op,setName=++op,index=++op,setIndex=++op
+    properties.push({owner:'字体选择框',name:'被选字体名称',type:'文本型',read:name,write:setName},
+      {owner:'字体选择框',name:'被选字体索引',type:'整数型',read:index,write:setIndex})
+    code+=`case ${name}:case ${setName}:case ${index}:case ${setIndex}:{
+      HWND h=(HWND)f.raw(0);
+      ycjedi::fontOption(h,0,false,0);
+      if(op==${index})return SendMessageW(h,CB_GETCURSEL,0,0);
+      if(op==${name}){
+        Text s(GetWindowTextLengthW(h)+1,0);s.resize(GetWindowTextW(h,s.data(),int(s.size())));return f.text(s);
+      }
+      int i=op==${setIndex}?int(f.raw(1)):int(SendMessageW(h,CB_FINDSTRINGEXACT,-1,(LPARAM)wide((void*)f.raw(1)).c_str()));
+      SendMessageW(h,CB_SETCURSEL,i,0);return 0;
+    }\n`
+  }
   if(id==='cncalendar'){
     const current='auto& c=args[0].tag==8?yclunar::control((void*)f.raw(0)):f.object<yclunar::Control>(0); HWND h=(HWND)c.hwnd;'
     for(const owner of ['农历日期框','农历月历'])for(const [name,type,get,set] of [
@@ -154,12 +722,34 @@ function generate(id) {
       if(owner==='农历日期框' && ['主视图','是否显示表头'].includes(name))continue
       const read=++op,write=set?++op:0
       properties.push({owner,name,type,read,write})
+      if(owner==='农历日期框'&&name==='日期文本')properties.push({owner,name:'显示文本',type,read,write})
       code+='case '+read+':{'+current+'SYSTEMTIME st{};if(h && SendMessageW(h,0x1001,0,(LPARAM)&st)=='+(owner==='农历日期框'?0:1)+')SystemTimeToVariantTime(&st,&c.date);VariantTimeToSystemTime(c.date,&st);auto l=yclunar::lunar(c.date);'+get+'}\n'
       if(set)code+='case '+write+':{'+current+set+'return 0;}\n'
     }
   }
+  if(id==='pop3')code+=`case 20003:{
+    auto notify=reinterpret_cast<void(*)(int,int,int)>(f.raw(0));
+    if(!notify)return ycpop::setCallback({});
+    return ycpop::setCallback([notify](int kind,int n,int size){notify(kind,n,size);return true;});
+  }\n`
   if(id==='pop3')code+='case 20002:{ycpop::Integers values;bool ok=ycpop::sizes(int(f.raw(0)),values,int(f.raw(2)));if(ok)f.array(1,values);return ok;}\n'
   if(id==='twain'){
+    const scanner='auto& o=f.object<ycvideo::Scanner>(0);'
+    properties.push({owner:'数码设备',name:'错误信息',type:'文本型',read:++op,write:0})
+    code+='case '+op+':{'+scanner+'return f.text(o.lastError);}\n'
+    code+=`case 20016:{
+      auto& o=f.object<ycvideo::Scanner>(0);auto cb=f.raw(3);auto form=(HWND)f.raw(2);
+      return o.acquire(!!f.raw(1),[&](const Bytes& data,int w,int h){
+        reinterpret_cast<void(*)(HWND,Word,int,int)>(cb)(form,f.bin(data),w,h);
+      });}
+    `
+    for(const [name,member] of Object.entries({像素类型:'pixel',横向分辨率:'dx',纵向分辨率:'dy',图像左边:'left',图像顶边:'top',图像右边:'right',图像底边:'bottom',当前来源:'source-1',来源总数:'count()',来源名称:'name()'})){
+      const real=name.startsWith('图像'),read=++op,write=member.endsWith('()')?0:++op
+      const type=real?'双精度小数型':name==='来源名称'?'文本型':'整数型'
+      properties.push({owner:'数码设备',name,type,read,write})
+      code+='case '+read+':{'+scanner+'return f.pack(o.'+member+');}\n'
+      if(write)code+='case '+write+':{'+scanner+(member==='source-1'?'o.select(false,int(f.raw(1))+1)':'o.'+member+'='+(real?'f.number<double>(f.raw(1))':'int(f.raw(1))'))+';return 0;}\n'
+    }
     for(const [name,type,body] of [
       ['来源总数','整数型','return ycvideo::Video::sources();'],
       ['当前来源','整数型','return o.source;'],
@@ -208,9 +798,31 @@ function generate(id) {
     }
   }
   if(id==='iext2'){
+    for(const [key,name] of ['播放','当前帧','全部帧数','仅播放一次'].entries()){
+      const read=++op,write=key===2?undefined:++op
+      properties.push({owner:'高级影像框',name,type:key===3?'逻辑型':'整数型',read,write})
+      code+=`case ${read}:return ycmedia::videoControl((void*)f.raw(0),${key},false,0);\n`
+      if(write)code+=`case ${write}:return ycmedia::videoControl((void*)f.raw(0),${key},true,int(f.raw(1)));\n`
+    }
+    const file=++op,setFile=++op,tip=++op,setTip=++op
+    properties.push({owner:'高级影像框',name:'影像文件名',type:'文本型',read:file,write:setFile},
+      {owner:'超级按钮',name:'提示文本',type:'文本型',read:tip,write:setTip})
+    code+=`case ${file}:return f.text(ycmedia::videoFile((void*)f.raw(0),nullptr));
+      case ${setFile}:ycmedia::videoFile((void*)f.raw(0),wide((void*)f.raw(1)).c_str());return 0;
+      case ${tip}:return f.text(ycmedia::getTip((void*)f.raw(0)));
+      case ${setTip}:ycmedia::setTip((void*)f.raw(0),wide((void*)f.raw(1)).c_str());return 0;\n`
     const scene='auto& s=args[0].tag==8?ycmedia::scene((void*)f.raw(0)):f.object<ycmedia::Scene>(0);'
     for(const [name,type,get,set] of [
-      ['文字','文本型','f.text(s.base.text)','s.base.text=wide((void*)f.raw(1));HDC dc=GetDC((HWND)s.window);SIZE size{};GetTextExtentPoint32W(dc,s.base.text.c_str(),int(s.base.text.size()),&size);ReleaseDC((HWND)s.window,dc);s.base.w=size.cx;s.base.h=size.cy;s.base.frames.clear();'],
+      ['图片','字节集','f.bin(s.base.frames.empty()?Bytes{}:s.base.frames.front().bytes)','s.objects[0]=s.base;s.picture(0,bytes(f.raw(1)),-1,0,false);s.base=s.objects[0];'],
+      ['旋转跟随','逻辑型','s.base.follow','s.base.follow=!!f.raw(1);'],
+      ['角度','整数型','s.base.angle','s.base.angle=int(f.raw(1))%360;'],
+      ['碰撞声音','字节集','f.bin(s.base.bump)','s.base.bump=bytes(f.raw(1));if(s.objects.count(0))s.objects[0].bump=s.base.bump;'],
+      ['字体.字体名称','文本型','f.text(s.base.fontName)','s.base.fontName=wide((void*)f.raw(1));s.measureBase();'],
+      ['字体.字体大小','整数型','s.base.fontSize','s.base.fontSize=std::clamp(int(f.raw(1)),1,4096);s.measureBase();'],
+      ...['加粗','倾斜','下划线','删除线'].map((key,i)=>['字体.'+key,'逻辑型','!!(s.base.fontStyle&'+(1<<i)+')','s.base.fontStyle=(s.base.fontStyle&~'+(1<<i)+')|(f.raw(1)?'+(1<<i)+':0);s.measureBase();']),
+      ['文字','文本型','f.text(s.base.text)','s.base.text=wide((void*)f.raw(1));s.base.frames.clear();s.measureBase();'],
+      ['缩放比','整数型','s.base.sx','s.base.sx=s.base.sy=int(f.raw(1));'],
+      ['类型值','整数型','s.base.type','s.base.type=int(f.raw(1));'],
       ['文本颜色','整数型','s.base.color','s.base.color=int(f.raw(1));']
     ]){
       const read=++op,write=++op
@@ -218,9 +830,23 @@ function generate(id) {
       code+='case '+read+':{'+scene+'return '+get+';}case '+write+':{'+scene+set+'s.refresh();return 0;}\n'
     }
     const read=++op,write=++op
+    const getBg=++op,setBg=++op
+    properties.push({owner:'动画框',name:'背景图片',type:'字节集',read:getBg,write:setBg})
+    code+='case '+getBg+':{'+scene+'return f.bin(s.backdrop);}case '+setBg+':{'+scene+'s.setBackdrop(bytes(f.raw(1)));return 0;}\n'
     const getBrush=++op,setBrush=++op
     properties.push({owner:'动画框',name:'刷子颜色',type:'整数型',read:getBrush,write:setBrush})
     code+='case '+getBrush+':{'+scene+'return s.brushColor;}case '+setBrush+':{'+scene+'s.brushColor=int(f.raw(1));return 0;}\n'
+    const startPos=++op,setStartPos=++op
+    properties.push({owner:'超级编辑框',name:'起始选择位置',type:'整数型',read:startPos,write:setStartPos})
+    code+=`case ${startPos}:{DWORD start=0;SendMessageW((HWND)f.raw(0),EM_GETSEL,(WPARAM)&start,0);return start;}
+    case ${setStartPos}:SendMessageW((HWND)f.raw(0),EM_SETSEL,int(f.raw(1)),int(f.raw(1)));return 0;\n`
+    const count=++op,setCount=++op
+    properties.push({owner:'超级编辑框',name:'被选择字符数',type:'整数型',read:count,write:setCount})
+    code+=`case ${count}:case ${setCount}:{
+      HWND h=(HWND)f.raw(0);DWORD start=0,end=0;SendMessageW(h,EM_GETSEL,(WPARAM)&start,(LPARAM)&end);
+      if(op==${count})return end-start;
+      SendMessageW(h,EM_SETSEL,start,int(f.raw(1))<0?-1:LPARAM(start)+int(f.raw(1)));return 0;
+    }\n`
     properties.push({owner:'超级编辑框',name:'被选择文本',type:'文本型',read,write})
     code+='case '+read+':{auto h=(HWND)f.raw(0);DWORD a=0,b=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,(LPARAM)&b);Text t(GetWindowTextLengthW(h)+1,0);t.resize(GetWindowTextW(h,t.data(),int(t.size())));return f.text(t.substr(std::min<size_t>(a,t.size()),b-a));}case '+write+':SendMessageW((HWND)f.raw(0),EM_REPLACESEL,TRUE,(LPARAM)wide((void*)f.raw(1)).c_str());return 0;\n'
   }
@@ -232,14 +858,14 @@ function generate(id) {
   for(const t of data.filter(t=>fields[id]?.includes(t.name))){
     for(const m of t.members||[]){
       const type=scalar[m.type]
-      if(!type||m.isArray)continue
+      if(!type||m.isArray||m.type==='子程序指针')continue
       const target='f.object<'+t.nativeType+'>(0).'+m.name
       const read=++op, write=++op
       properties.push({owner:t.name,name:m.name,type:m.type,read,write})
       const numeric=type==='float'||type==='double'||type==='long long'
       const kind=type==='long long'?'long long':'double'
       const get=numeric?'f.numeric(static_cast<'+kind+'>('+target+'))':'f.pack('+target+')'
-      const set=numeric?'f.number<'+kind+'>(f.raw(1))':type==='Text'?'wide((void*)f.raw(1))':'int(f.raw(1))'
+      const set=numeric?'f.number<'+kind+'>(f.raw(1))':type==='Text'?'wide((void*)f.raw(1))':type==='Bytes'?'bytes(f.raw(1))':'int(f.raw(1))'
       code+='case '+read+':return '+get+';case '+write+':'+target+'='+set+';return 0;\n'
     }
   }
@@ -287,6 +913,7 @@ function generate(id) {
     }
   }
   for(const c of commands){
+    if(id==='script')continue
     const owner=c.ownerTypeName||'', name=c.displayName
     let call=owner ? protocol.controlMethodBindings?.find(x=>x.unit===owner&&x.member===name)?.call :
       protocol.commandBindings?.find(x=>x.command===name)?.nativeCall
@@ -309,6 +936,11 @@ function generate(id) {
       id==='espeechengine'?({SetUpSR:'识别到语音',Speek:'反馈事件'})[symbol]:undefined
     if(symbol==='SetUpSR'&&event)call='self.start({0},{1})'
     if(event)call=call.slice(0,-1)+',notify)'
+    if(id==='internet'&&symbol==='RasDial'){
+      methods.push({owner,name,op:++op,params:c.params.map(p=>[p.type,Number(!!p.optional),0,0]),ret:c.returnType,array:false,table:false})
+      code+='case '+op+':return internet_RasDial((const char*)f.raw(0),(const char*)f.raw(1),(const char*)f.raw(2),!!f.raw(3),(const char*)f.raw(4));\n'
+      continue
+    }
     if(id==='internet'&&symbol==='ListFtpDir'){
       const params=c.params.map(p=>[p.type,Number(!!p.optional),Number(!!p.isVariable),Number(!!p.isArray)])
       methods.push({owner,name,params,op:++op,ret:c.returnType,array:false,table:false})
@@ -339,6 +971,10 @@ function generate(id) {
     if(format)call='yceapi::formatList({0},items)'
     if(replace)call='([&](){if((args[0].reserved-2)%2||self.before.empty()||self.after.empty())return false;for(int i=2;i<args[0].reserved;i+=2){auto k=self.before+wide((void*)f.raw(i))+self.after;auto at=a0.find(k);if(at!=a0.npos)a0.replace(at,k.size(),wide((void*)f.raw(i+1)));}return true;})()'
     if(java)call=call.replace(/\{\d+\|ycjava::Args\(\)\}/,'items')
+    if(id==='dp1' && ['RSACheck','RSAEncrypt'].includes(symbol)){
+      const params=c.params.map((_,i)=>i?'wide((void*)f.raw('+i+')).c_str()':'a0')
+      call='yc_core::call('+(1000+c.commandIndex)+',{'+params.join(',')+'}).'+(symbol==='RSACheck'?'integer()':'text()')
+    }
     if(cLibraries.has(id) && !['ListFtpDir','RasDial','RSACheck','RSAEncrypt'].includes(symbol)){
       const args=c.params.map((p,j)=>{
         if(p.type==='文本型')return '(const char*)f.raw('+j+')'
@@ -422,7 +1058,7 @@ function generate(id) {
       if(t==='子程序指针'&&id==='ethread')return [t,0,0,0]
       if(id==='ogrelib'&&symbol==='D3DXLoadMeshFromX'&&j===5){
         prepare+='yc3::Array a5;\n'
-        finish+='if(v){std::vector<Text> files;for(auto p:a5){std::unique_ptr<wchar_t,decltype(&free)> s((wchar_t*)p,free);files.emplace_back(s?s.get():L"");}f.array(5,files);}\n'
+        finish+='if(v){std::vector<Text> files;for(auto p:a5){std::unique_ptr<wchar_t,decltype(&free)> s((wchar_t*)p,free);files.emplace_back(s?s.get():L"");}auto dst=(Array*)f.raw(5);if(dst&&dst->capacity<0){if(dst->size<0||files.size()>size_t(dst->size))return false;auto values=(Word*)dst->data;for(int i=0;i<dst->size;i++){auto next=i<files.size()?f.text(files[i]):0;f.hooks->release((void*)values[i]);values[i]=next;}}else f.array(5,files);}\n'
       }else if(id==='ogrelib'&&symbol==='D3DXSaveMeshToX'&&j===6){
         prepare+='auto paths=readValues<Text>(f,6);yc3::Array a6;for(auto& s:paths)a6.push_back((long long)s.c_str());\n'
       }else if(id==='downlib'&&symbol==='FtpGetDirList'&&p.isArray){
@@ -542,17 +1178,21 @@ function generate(id) {
       return [t,Number(!!p.optional),Number(!!p.isVariable),Number(!!p.isArray)]
     })
     if(!valid || /\{\d+[\}|]/.test(call)){unsupported.push(name);continue}
-    if(id==='opengl' && /^gl(?:(?:Light|LightModel|Material|Fog)f|TexGend)\(/.test(call)){
+    if(id==='opengl' && /^gl(?:(?:Light|LightModel|Material|Fog|TexEnv)f|TexGend)\(/.test(call)){
       const last=params.length-1
       const api=call.split('(')[0]+'v'
       const precision=api.endsWith('dv')?'GLdouble':'GLfloat'
-      const prefix=params.slice(0,last).map((_,i)=>'int(f.raw('+i+'))').join(',')
+      const prefix=(api==='glTexEnvfv'?'GL_TEXTURE_ENV,':'')+params.slice(0,last).map((_,i)=>'int(f.raw('+i+'))').join(',')
       methods.push({owner,name:'$vector'+name,op:++op,params:[...params.slice(0,last),[params[last][0],0,0,1]],ret,array:false,table:false})
       code+='case '+op+':{auto a=(Array*)f.raw('+last+');'+precision+' v[4]{};'+
         'if(!a||a->size<1||a->size>4)throw "invalid GL vector";'+
         'for(int i=0;i<a->size;i++)v[i]='+precision+'(f.number<double>(((Word*)a->data)[i]));'+api+'('+prefix+',v);return 0;}\n'
     }
     methods.push({owner,name,event,aliases:id==='mysql'&&['MySQL取错误文本','MySQL开始事务','MySQL回滚事务'].includes(name)?[...(c.aliases??[]),name.slice(5)]:c.aliases,op:++op,params,ret,array,table,variadic:format||java||replace||cookie||undefined})
+    if(id==='egrid'&&name==='取数据'){
+      code+='case 11001:{\n'+prepare+'auto v='+call+';\n'+finish+'return v.flag;}\n'
+      code+='case 11002:{\n'+prepare+'auto v='+call+';\n'+finish+'return f.bin(v.image);}\n'
+    }
     code+='case '+op+':{\n'+prepare+(ret==='无返回值'?'':'auto v=')+call+';\n'+finish
     if(array&&id==='ecalc')code+='writeDoubles(f,0,v);return 0;'
     else if(array)code+='f.array(0,v);'+(table?'f.out(1,v.columns);':'')+'return 0;'
@@ -574,10 +1214,14 @@ function generate(id) {
       for(const owner of ['精灵','矢量图形','矢量编辑框'])if(!methods.some(m=>m.owner===owner&&m.name===method.name))methods.push({...method,owner})
     }
   }
-  if(['cncalendar','iext','egrid'].includes(id)){
+  if(['cncalendar','iext','egrid','iext2'].includes(id)){
     // Unwrap a borrowed HWND only for operations with a receiver. Arguments
     // are per-call copies, and the managed box stays owned by the caller.
     const cases=new Map()
+    if(id==='iext'){
+      cases.set(20005,0)
+      code=code.replace('switch(op){','switch(op){case 20100:return f.raw(0)&&((Box*)f.raw(0))->destroy==drop<HWND>?Word(f.object<HWND>(0)):0;')
+    }
     for(const m of methods)if(m.owner)cases.set(m.op,m.array?2:0)
     for(const p of properties)for(const n of [p.read,p.write])if(n)cases.set(n,0)
     const unwrap=[0,2].map(i=>{
@@ -596,10 +1240,12 @@ function generate(id) {
     constructors['对象']=10001
     constructors['变体型']=10002
     constructors['外部数据库']=10003
+    constructors['数据库提供者']=10004
+    constructors['通用提供者']=10004
     constructors['数据源']=10004
     constructors['打印机']=10005
     constructors['字段信息']=10019
-    for(const name of ['窗口','编辑框','标签'])constructors[name]=10028
+    for(const name of ['窗口','编辑框','标签','透明标签','图形按钮','选择框','单选框','超级按钮','按钮'])constructors[name]=10028
     constructors['通用对话框']=10048
     units.push({name:'通用对话框',className:'',style:0})
     constructors['时钟']=10031
@@ -634,10 +1280,10 @@ function generate(id) {
     constants.splice(0,constants.length,...core.constants.map(([name,type,value])=>({name,type,value})))
     unsupported.splice(0,unsupported.length,...commands.filter(c=>!methods.some(m=>m.name===c.displayName)).map(c=>c.displayName))
   }
-  const temp=fs.mkdtempSync('out/bridge-')
+  const temp=fs.mkdtempSync(join(os.tmpdir(),'yc-bridge-'))
   try{
     const cpp=join(temp,'library.cpp')
-    fs.writeFileSync(cpp,code.replaceAll('#include "../','#include "../../'))
+    fs.writeFileSync(cpp,code.replaceAll('#include "../','#include "'+process.cwd().replaceAll('\\','/')+'/'))
     const dll='yc-'+id+'-v1.dll'
     const extras=['-I'+root+'include']
     if(id==='codestyleedit'){

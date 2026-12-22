@@ -3,10 +3,11 @@ Value State::objects(int k,const Args& v){
     int x=v[0].integer(),y=v[1].integer(),z=v[2].integer(),w=v[3].integer();
     auto p=s.object(a);
     if(k==24){
-        if(x<1||x>26)return 0;
+        if(x<0||x>26)return 0;
         Text path;
         if(x==11){path=choose(window,false);if(!validFile(path))return 0;}
         auto& item=s.add(x);item.image=path;
+        if(x==0){item.text=L"按钮";item.w=96;item.h=28;}
         if(x==2||x==18){
             GUID id{};if(SUCCEEDED(CoCreateGuid(&id)))item.data=std::to_wstring((id.Data1&0x3fffffff)+1);
         }

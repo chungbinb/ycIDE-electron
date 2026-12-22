@@ -73,10 +73,30 @@ export function encodeX64(program: NativeProgram) {
   }
 
   function frame(start: number, stackBytes: number): void {
-    patchInt32(start + 3, stackBytes)
+    let prefix=0
+    if(stackBytes>=4096){
+      // Touch each guard page before moving RSP. Only volatile R11 and EAX
+      // are used, leaving the four incoming argument registers untouched.
+      const probe=[
+        0x49,0x89,0xe3,                         // mov r11,rsp
+        0xb8,stackBytes>>>12,0,0,0,             // mov eax,page count
+        0x49,0x81,0xeb,0,0x10,0,0,              // sub r11,4096
+        0x41,0x85,0x03,                         // test [r11],eax
+        0xff,0xc8,0x75,0xf2,                    // dec eax; jnz -14
+        0x85,0x84,0x24,0,0,0,0,                 // test [rsp-stackBytes],eax
+      ]
+      prefix=probe.length
+      code.splice(start,0,...probe)
+      patchInt32(start+prefix-4,-stackBytes)
+      for(const list of [fixups,imports,strings,staticRefs]){
+        for(let i=list.length-1;i>=0&&list[i].offset>=start;i--)list[i].offset+=prefix
+      }
+      for(const [label,address] of labels)if(address>start)labels.set(label,address+prefix)
+    }
+    patchInt32(start + prefix + 3, stackBytes)
     const unwind = stackBytes <= 128
       ? Buffer.from([1, 7, 1, 0, 7, ((stackBytes / 8 - 1) << 4) | 2, 0, 0])
-      : Buffer.from([1, 7, 2, 0, 7, 1, (stackBytes / 8) & 255, stackBytes >>> 11])
+      : Buffer.from([1, 7+prefix, 2, 0, 7+prefix, 1, (stackBytes / 8) & 255, stackBytes >>> 11])
     frames.push({ start, end: code.length, unwind })
   }
 
@@ -97,6 +117,11 @@ export function encodeX64(program: NativeProgram) {
         code.push(0xba);int32(target.initialLength)
         code.push(0x45,0x31,0xc0,0x41,0xb9);int32(slotCount(target.type!)*4)
         runtime.call('resizeArray')
+        if(target.initialDepth){
+          code.push(0xb8);int32(target.initialDepth)
+          code.push(0x89,0x05)
+          staticRefs.push({offset:code.length,slot:target.slot+6});int32(0)
+        }
         if(target.initialWidth){
           code.push(0xb8);int32(target.initialWidth)
           code.push(0x89,0x05)
@@ -296,6 +321,7 @@ export function encodeX64(program: NativeProgram) {
       runtime.call('resizeArray')
       variableOperand(array,0x8d,true)
       code.push(0xc7,0x41,20); int32(0)
+      code.push(0xc7,0x41,24); int32(0)
     }
 
     if (program.window) {
@@ -327,7 +353,7 @@ export function encodeX64(program: NativeProgram) {
           // 内联定长数组构造临时视图，容量为 -1。被调方可以读写成员，不能变更大小。
           variableOperand(arg.value.array, 0x8d)
           stackOperand(scratch, 0x48, 0x89)
-          for (const [i, value] of [arg.value.array.length, -1, 0, arg.value.array.columns ?? 0].entries()) {
+          for (const [i, value] of [arg.value.array.length, -1, 0, arg.value.array.columns ?? 0,arg.value.array.depth ?? 0,0].entries()) {
             stackOperand(scratch + 2 + i, 0xc7)
             int32(value)
           }
@@ -345,6 +371,14 @@ export function encodeX64(program: NativeProgram) {
     }
 
     function callUser(call: NativeCall, scratch: number): void {
+      if(call.prepareRow)emitBlock(call.prepareRow,undefined,scratch)
+      const ownerSlot=scratch
+      if(call.ownerHandle){
+        emitValue(call.ownerHandle,scratch)
+        stackOperand(ownerSlot,0x48,0x89)
+        scratch+=2
+        highSlot=Math.max(highSlot,scratch)
+      }
       const slots = evaluateArgs(call.args, scratch)
       for (let index = 0; index < call.args.length; index++) {
         const position = index + hiddenArgs
@@ -358,7 +392,8 @@ export function encodeX64(program: NativeProgram) {
           int32(position * 8)
         }
       }
-      if(call.form){
+      if(call.ownerHandle)moveRegister(0,ownerSlot,false,true)
+      else if(call.form){
         const slot=formSlots.get(call.form)
         if(slot===undefined)throw new Error('窗口句柄未分配 '+call.form)
         code.push(0x48,0x8b,0x0d)
@@ -371,6 +406,12 @@ export function encodeX64(program: NativeProgram) {
         stackOperand(call.callbackSlot,0x48,0x8b)
         code.push(0x48,0x85,0xc0,0x74,0x02,0xff,0xd0)
       } else relative(call.name, 0xe8)
+      if(call.writeRow?.length){
+        highSlot=Math.max(highSlot,scratch+2)
+        stackOperand(scratch,0x48,0x89)
+        emitBlock(call.writeRow,undefined,scratch+2)
+        stackOperand(scratch,0x48,0x8b)
+      }
       for (const { value } of call.args) {
         if (value.kind === 'address' && 'array' in value.target) borrowElement(value.target, false)
       }
@@ -392,9 +433,10 @@ export function encodeX64(program: NativeProgram) {
     }
 
     function releaseLocals(): void {
-      if (!fn.managedLocals.length) return
+      if (!fn.managedLocals.length && !fn.finalizers?.length) return
       highSlot = Math.max(highSlot, fn.localCount + 2)
       stackOperand(fn.localCount, 0x48, 0x89)
+      for(const call of fn.finalizers??[])callUser(call,fn.localCount+2)
       for (const local of fn.managedLocals) {
         if (local.length === 0) {
           variableOperand(local, 0x8d, true)
@@ -665,6 +707,7 @@ export function encodeX64(program: NativeProgram) {
           else relative(value.symbol, 0x48, 0x8d, 0x05)
           break
         case 'arrayPointer':
+          if(value.populate)emitValue(value.populate,scratch)
           if (value.literal) {
             // Recreate literal arguments on each call, even when the callee mutated them.
             const slots=evaluateArgs(value.literal.items,scratch)
@@ -683,11 +726,20 @@ export function encodeX64(program: NativeProgram) {
           }
           variableOperand(value.array, 0x8d)
           break
+        case 'arrayDepth':
+          variableOperand(value.array,0x8d,true)
+          code.push(0x8b,0x41,24)
+          break
         case 'arrayWidth':
           variableOperand(value.array,0x8d,true)
           code.push(0x8b,0x41,20)
           break
         case 'arrayCount':
+          if(value.array.length){
+            code.push(0xb8)
+            int32(value.array.length)
+            break
+          }
           variableOperand(value.array, 0x8d, true)
           code.push(0x8b, 0x41, 8)
           break
@@ -696,7 +748,17 @@ export function encodeX64(program: NativeProgram) {
             elementAddress(value.target, scratch)
             borrowElement(value.target, true)
           }
-          else variableOperand(value.target, 0x8d)
+          else {
+            if(value.initialValue){
+              emitValue(value.initialValue,scratch)
+              if(isManaged(value.target.type)){
+                variableOperand(value.target,0x8b,true)
+                variableOperand(value.target,0x89)
+                runtime.call('release')
+              }else variableOperand(value.target,0x89)
+            }
+            variableOperand(value.target, 0x8d)
+          }
           break
         case 'element':
           elementAddress(value.target, scratch)
@@ -859,7 +921,7 @@ export function encodeX64(program: NativeProgram) {
       callImport('msvcrt.dll', 'fflush')
     }
 
-    function emitBlock(body: NativeStatement[], loop?: { next: Label; end: Label }): void {
+    function emitBlock(body: NativeStatement[], loop?: { next: Label; end: Label },scratchBase=fn.localCount): void {
       for (const stmt of body) {
         switch (stmt.kind) {
           case 'defaultReference': {
@@ -879,13 +941,17 @@ export function encodeX64(program: NativeProgram) {
             callImport('msvcrt.dll', 'memset')
             break
           case 'resize':
-            highSlot = Math.max(highSlot, fn.localCount + 1)
-            emitValue(stmt.preserve, fn.localCount)
-            stackOperand(fn.localCount, 0x89)
-            emitValue(stmt.count, fn.localCount + 1)
+            highSlot = Math.max(highSlot, scratchBase + 1)
+            emitValue(stmt.preserve, scratchBase)
+            stackOperand(scratchBase, 0x89)
+            emitValue(stmt.count, scratchBase + 1)
             code.push(0x89, 0xc2)
-            moveRegister(2, fn.localCount, false)
+            moveRegister(2, scratchBase, false)
             resizeArray(stmt.array, stmt.location)
+            if(stmt.depth){
+              variableOperand(stmt.depth,0x8b)
+              code.push(0x89,0x41,24)
+            }
             if(stmt.width){
               variableOperand(stmt.width,0x8b)
               code.push(0x89,0x41,20)
@@ -893,7 +959,7 @@ export function encodeX64(program: NativeProgram) {
             break
           case 'append': {
             // 先求完全部实参，再扩一次容量。文本引用随写入移交给数组。
-            const slots = evaluateArgs(stmt.values, fn.localCount)
+            const slots = evaluateArgs(stmt.values, scratchBase)
             const managed = isManaged(stmt.array.type)
             variableOperand(stmt.array, 0x8d, true)
             code.push(0x8b, 0x51, 8, 0x81, 0xc2)
@@ -914,58 +980,64 @@ export function encodeX64(program: NativeProgram) {
             break
           }
           case 'storeElement':
-            elementAddress(stmt.target, fn.localCount)
+            elementAddress(stmt.target, scratchBase)
             borrowElement(stmt.target, true)
-            highSlot = Math.max(highSlot, fn.localCount + 2)
-            stackOperand(fn.localCount, 0x48, 0x89)
-            emitValue(stmt.value, fn.localCount + 2)
+            highSlot = Math.max(highSlot, scratchBase + 2)
+            stackOperand(scratchBase, 0x48, 0x89)
+            emitValue(stmt.value, scratchBase + 2)
             borrowElement(stmt.target, false)
-            moveRegister(1, fn.localCount, false, true)
+            moveRegister(1, scratchBase, false, true)
             if (isManaged(stmt.target.array.type)) {
               code.push(0x48, 0x8b, 0x0a, 0x48, 0x89, 0x02)
               runtime.call('release')
             } else code.push(0x89, 0x02)
             break
           case 'setProgress':
-            highSlot = Math.max(highSlot, fn.localCount + 1)
-            emitValue(stmt.value, fn.localCount)
-            stackOperand(fn.localCount, 0x89)
+            highSlot = Math.max(highSlot, scratchBase + 1)
+            emitValue(stmt.value, scratchBase)
+            stackOperand(scratchBase, 0x89)
             selectControl(stmt.control)
             callImport('USER32.dll', 'GetDlgItem')
             code.push(0x48, 0x89, 0xc1, 0xba)
             int32(0x402) // PBM_SETPOS
-            moveRegister(2, fn.localCount, false)
+            moveRegister(2, scratchBase, false)
             code.push(0x45, 0x31, 0xc9)
             callImport('USER32.dll', 'SendMessageW')
             break
           case 'setText': {
             if (stmt.text.kind === 'managed') {
-              emitValue(stmt.text.value, fn.localCount)
+              emitValue(stmt.text.value, scratchBase)
               code.push(0x49, 0x89, 0xc0)
               selectControl(stmt.control)
               runtime.call('writeControl')
               break
             }
-            const buffer = localBase + Math.ceil(fn.localCount / 2) * 8
+            const buffer = localBase + Math.ceil(scratchBase / 2) * 8
             // emitControlText 会递归发射整数表达式，读取递归结束后的最大值。
             const required = emitControlText(asm, stmt.control, stmt.text.expression, buffer, formHandle, emitInteger)
             textBytes = Math.max(textBytes, required)
             break
           }
+          case 'invalidSwap':
+            runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
+            break
           case 'store':
-            emitValue(stmt.value, fn.localCount)
+            emitValue(stmt.value, scratchBase)
             if (isManaged(stmt.target.type) && stmt.value.kind !== 'literal') {
               variableOperand(stmt.target, 0x8b, true)
               variableOperand(stmt.target, 0x89)
               runtime.call('release')
               break
             }
+            // Legacy byte/short locals occupy a DWORD but narrow on assignment.
+            if (stmt.target.integerBytes === 1) code.push(0x0f,0xb6,0xc0)
+            if (stmt.target.integerBytes === 2) code.push(0x0f,0xbf,0xc0)
             variableOperand(stmt.target, 0x89)
             break
           case 'call':
           case 'runtime':
-            if (stmt.kind === 'call') callUser(stmt, fn.localCount)
-            else callRuntime(stmt, fn.localCount)
+            if (stmt.kind === 'call') callUser(stmt, scratchBase)
+            else callRuntime(stmt, scratchBase)
             if (isManaged(stmt.resultType)) {
               code.push(0x48, 0x89, 0xc1)
               runtime.call('release')
@@ -1057,7 +1129,7 @@ export function encodeX64(program: NativeProgram) {
     mark(epilogue)
     releaseLocals()
     const stackBytes = Math.ceil((Math.max(textBytes, localBase + highSlot * 4) + 8) / 16) * 16 - 8
-    if (stackBytes >= 4096) fail(fn.location, '子程序「' + fn.name + '」的栈帧超过当前后端的单页限制', 'x64.stack')
+    if (stackBytes > 0xffff*8) fail(fn.location, '子程序「' + fn.name + '」的栈帧超过当前展开信息的大小限制', 'x64.stack')
     for (const { offset, position } of incoming) patchInt32(offset, stackBytes + 8 + position * 8)
     code.push(0x48, 0x81, 0xc4) // add rsp, imm32; ret
     int32(stackBytes)
