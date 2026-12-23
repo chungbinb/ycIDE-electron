@@ -31,7 +31,85 @@ ${pathsOnly?'':`末级目录位置 = 倒找文本 (文件全名, “\\”, , 假
 __ycVisitFile (${handler})`)}`
 }
 
+const videoFields=['显卡名称','驱动程序版本号','内存大小','描述','详细描述'].map(field=>{
+  const value='编码_Unicode到Ansi (取字节集中间 (清单, 位置 + 4, 长度))'
+  return `长度 = 取字节集数据 (清单, #整数型, 位置 + 0)
+显卡.${field} = ${field==='内存大小'?'到长整数 ('+value+')':value}
+位置 = 位置 + 4 + 长度`
+}).join('\n')
+
+const diskNames=`${recordLocals}
+.局部变量 数量, 整数型
+文件清单 = __ycLocalDiskNames ()
+${visitRecords(`数量 = 数量 + 1
+.如果真 (是否为空 ($1) = 假)
+加入成员 ($1, 编码_Unicode到Ansi (${record}))
+.如果真结束`)}
+.如果真 (是否为空 ($1))
+返回 (数量)
+.如果真结束
+返回 (取数组成员数 ($1))`
+
+// Only these three local lookups share a dependency. Do not pull in any
+// connection management code merely because the phonebook class is used.
+const phonebook:Record<string,string>={
+  取连接数量:`${recordLocals}
+.局部变量 数量, 整数型
+文件清单 = __ycPhonebookNames ()
+${visitRecords('数量 = 数量 + 1')}
+返回 (数量)`,
+  连接是否存在:`${recordLocals}
+文件清单 = __ycPhonebookNames ()
+${visitRecords(`.如果真 (编码_Unicode到Ansi (${record}) = $1)
+返回 (真)
+.如果真结束`)}
+返回 (假)`,
+  取连接名称:`${recordLocals}
+.局部变量 数量, 整数型
+.如果真 ($1 < 1 或 $1 > 10)
+返回 (“”)
+.如果真结束
+文件清单 = __ycPhonebookNames ()
+${visitRecords(`数量 = 数量 + 1
+.如果 (是否为空 ($2))
+.如果真 (数量 = $1)
+返回 (编码_Unicode到Ansi (${record}))
+.如果真结束
+.否则
+加入成员 ($2, 编码_Unicode到Ansi (${record}))
+.如果结束`)}
+.如果真 (是否为空 ($2) = 假)
+.如果真 ($1 <= 取数组成员数 ($2))
+返回 ($2[$1])
+.如果真结束
+.如果真结束
+返回 (“”)`,
+}
+
 const methods:Record<string,string>={
+  系统_遍历修复补丁ID:`${recordLocals}
+清除数组 ($1)
+文件清单 = __ycInstalledUpdates ($2, 是否为空 ($2) = 假)
+${visitRecords('加入成员 ($1, 编码_Unicode到Ansi ('+record+'))')}
+返回 (取数组成员数 ($1))`,
+  系统_取显卡信息列表:`.局部变量 显卡, 精易_显卡信息
+.局部变量 清单, 字节集
+.局部变量 长度, 整数型
+.局部变量 位置, 整数型
+.局部变量 数量, 整数型
+.如果真 (是否为空 ($1) = 假)
+清除数组 ($1)
+.如果真结束
+清单 = __ycVideoControllers ()
+位置 = 1
+.判断循环首 (位置 < 取字节集长度 (清单))
+${videoFields}
+数量 = 数量 + 1
+.如果真 (是否为空 ($1) = 假)
+加入成员 ($1, 显卡)
+.如果真结束
+.判断循环尾 ()
+返回 (数量)`,
   文件_枚举:`${recordLocals}
 .如果真 ($6 = 假)
 清除数组 ($3)
@@ -68,8 +146,12 @@ $2 = “*.” + $2
 .如果真结束`, '$1, $2, 选择 ($3, 1, 0), -1', '$4, 末级文件名, 文件全名'),
 }
 
-export function adaptEnumerate(name:string,part:string){
-  const body=methods[name]
+export function adaptEnumerate(name:string,part:string,owner=''){
+  const body=!owner?methods[name]:
+    owner==='ADSL拨号类'&&part.includes('RasEnumEntries (')?phonebook[name]:
+    owner==='类_磁盘信息'&&name==='枚举硬盘'?diskNames:
+    owner==='类_系统服务'&&name==='取服务描述'?'返回 (__ycServiceText ($1, 假))':
+    owner==='类_系统服务'&&name==='取显示名称'?'返回 (__ycServiceText ($1, 真))':undefined
   if(typeof body!=='string')return part
   const declaration=/^\.子程序 [^\n]+(?:\n\.参数 [^\n]+)*/.exec(part)?.[0]
   if(!declaration)return part

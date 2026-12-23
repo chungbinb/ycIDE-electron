@@ -1,7 +1,11 @@
 import { adaptAudio } from './compilers/native/ecAudio'
+import { adaptDatabase, databaseMode } from './compilers/native/ecDatabase'
 import { adaptDialog } from './compilers/native/ecDialogs'
 import { adaptListView, listViewUnavailable } from './ecListView'
+import { adaptEdit } from './ecEdit'
+import { accessibleUnavailable, adaptAccessible } from './ecAccessible'
 import { adaptEnumerate } from './ecEnumerate'
+import { adaptRegistry } from './ecRegistry'
 import { adaptTree, treeUnavailable } from './ecTree'
 import { adaptShell } from './ecShell'
 import { adaptSystem } from './ecSystem'
@@ -13,7 +17,7 @@ import { createHash } from 'node:crypto'
 import { wizardProjectFiles } from './eproject/ycProjectWriter'
 import type { parseNativeProjectSnapshot } from './eproject/sections'
 
-type Chunk={file:string,text:string,owner?:string,unavailable?:string}
+type Chunk={file:string,text:string,owner?:string,unavailable?:string,database?:{name:string,original:string}}
 const namePattern=/[\p{L}_][\p{L}\d_]*/gu
 const references=/“[^”\n]*”|"[^"\n]*"|'[^\n]*|(?<![\p{L}\d_.。．])(?:&([\p{L}_][\p{L}\d_]*)|([\p{L}_][\p{L}\d_]*)(?=\s*[(（]))/gu
 
@@ -145,9 +149,14 @@ function managedBuffers(body:string){
 function adaptJingyi(part:string,name:string,owner=''){
   let text=adaptDialog(part,owner,name)
   text=adaptAudio(text,owner,name)
+  text=adaptDatabase(text,owner,name)
   text=adaptText(text,owner)
+  text=adaptRegistry(text,owner,name)
   if(owner){
+    text=adaptEnumerate(name,text,owner)
     text=adaptShell(owner,name,adaptBitmap(owner,text))
+    text=adaptEdit(owner,name,text)
+    text=adaptAccessible(owner,name,text)
     text=adaptListView(owner,name,text)
     return adaptTree(owner,name,text)
   }
@@ -222,8 +231,9 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
             const text=isJingyi1035?adaptJingyi(part,name,owner)
               .replace(/查询类属性 \(“Select ([A-Za-z0-9_]+) From Win32_OperatingSystem”, “\1”\)/gi,'__ycLocalProperty (“$1”, “”)')
               .replace(/查询类属性 \(_格式化文本 \(硬盘名称\), “([A-Za-z0-9_]+)”\)/g,'__ycLocalProperty (“$1”, 选择 (硬盘名称 = “”, “ ”, 硬盘名称))'):part
-            const reason=isJingyi1035?(listViewUnavailable(owner,name)??treeUnavailable(owner,name)):undefined
-            table.set(name,{file,text,unavailable:reason&&owner+'.'+name+'：'+reason})
+            const reason=isJingyi1035?(listViewUnavailable(owner,name)??treeUnavailable(owner,name)??accessibleUnavailable(owner,name)):undefined
+            const database=isJingyi1035&&owner==='类_ODBC数据库'?{name,original:part}:undefined
+            table.set(name,{file,text,database,unavailable:reason&&owner+'.'+name+'：'+reason})
           }
         }
         methods.set(file,table)
@@ -265,6 +275,7 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
     const result=new Map<string,string[]>()
     const active=new Set<string>()
     const internalCalls=new Set<string>()
+    const dbMode=databaseMode(calls)
     function activate(name:string){
       if(calls.has(name))return
       calls.add(name)
@@ -311,7 +322,14 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
         calls.clear()
         throw Error(item.unavailable)
       }
-      const {file,text,owner}=item
+      const {file,owner,database}=item
+      const mode=database&&dbMode(database.name)
+      if(mode==='conflict'){
+        queue.clear()
+        calls.clear()
+        throw Error('类_ODBC数据库：旧版 SQL 枚举与托管数据接口不能混用，原始 ODBC 句柄与连接编号不兼容')
+      }
+      const text=database&&mode==='legacy'?database.original:item.text
       if(file.endsWith('.bin')){
         const name=file.slice(3,-4)
         if(resources.has(name))throw Error('模块资源重名 '+name)

@@ -70,15 +70,18 @@ export function bindRuntime(name: string, inputs: TypedValue[], location: string
   if (name === '取文本左边' || name === '取字节集左边') args.splice(1, 0, one)
   if (name === '取字节集数据') {
     const dataType = args[1].value
-    if (dataType.kind !== 'literal' || dataType.value < 1 || dataType.value > 3) {
-      fail(location, '取字节集数据目前支持 #字节型、#短整数型或 #整数型', 'call.type')
+    if (dataType.kind !== 'literal' || ![1,2,3,7].includes(dataType.value)) {
+      fail(location, '取字节集数据需要有效的类型常量', 'call.type')
     }
-    const reader = (['readByte', 'readShort', 'readInt'] as const)[dataType.value - 1]
+    // 易语言逻辑型使用 4 字节，按整数读取并保留参考位置的递增。
+    const reader = dataType.value===7?'readInt':(['readByte', 'readShort', 'readInt'] as const)[dataType.value - 1]
     const zero: TypedValue = { type: 'int', value: { kind: 'literal', value: 0 } }
     const index = args[2]
-    return index.value.kind === 'address'
+    const value = index.value.kind === 'address'
       ? runtimeValue(reader, 'int', args[0], zero, index)
       : runtimeValue(reader, 'int', args[0], index, zero)
+    if(dataType.value===7)return {type:'bool',value:{kind:'binary',operator:'!=',left:value.value,right:zero.value}}
+    return value
   }
   if (name === '写到文件' && args.length > 2) {
     const data = args.slice(1).reduce((left, right) => runtimeValue('concat', 'bytes', left, right))

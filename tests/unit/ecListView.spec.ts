@@ -12,7 +12,7 @@ it('列表视图未支持的方法保留明确诊断，不影响其他类同名�
   const part='.子程序 初始化, 逻辑型, 公开\n返回 (假)'
   expect(adaptListView('其他类','初始化',part)).toBe(part)
   expect(listViewUnavailable('其他类','置背景图片')).toBeUndefined()
-  expect(listViewUnavailable('外部超级列表框','置背景图片')).toContain('背景图片')
+  expect(listViewUnavailable('外部超级列表框','置背景图片')).toBeUndefined()
   expect(listViewUnavailable('外部超级列表框','取表项位置')).toBeUndefined()
 })
 
@@ -21,6 +21,7 @@ it.skipIf(process.platform!=='win32'||!existsSync(file))('仅通过精易成品 
   try{
     mkdirSync(join(projectDir,'modules'))
     copyFileSync(file,join(projectDir,'modules','精易模块.ec'))
+    writeFileSync(join(projectDir,'背景图.bmp'),Buffer.from('424d3a0000000000000036000000280000000100000001000000010018000000000004000000000000000000000000000000000000000000ff00','hex'))
     writeFileSync(join(projectDir,'主.epp'),'OutputType=Console\nFile=ELL|接口.ell|1\nFile=EYC|主.eyc|1\nModule=modules/精易模块.ec\n')
     writeFileSync(join(projectDir,'接口.ell'),`.版本 2
 .DLL命令 载入控件, , comctl32.dll, InitCommonControls
@@ -39,6 +40,14 @@ it.skipIf(process.platform!=='win32'||!existsSync(file))('仅通过精易成品 
 .参数 参数, 整数型
 .DLL命令 关闭测试窗口, 逻辑型, user32.dll, DestroyWindow
 .参数 目标, 整数型
+.DLL命令 取子表头, 整数型, user32.dll, SendMessageW
+.参数 列表, 整数型
+.参数 消息, 整数型
+.参数 参数一, 整数型
+.参数 参数二, 整数型
+.DLL命令 取表头矩形, 逻辑型, user32.dll, GetWindowRect
+.参数 窗口, 整数型
+.参数 结果, 精易_矩形, 传址
 `)
     writeFileSync(join(projectDir,'主.eyc'),`.版本 2
 .程序集 主程序集
@@ -50,6 +59,14 @@ it.skipIf(process.platform!=='win32'||!existsSync(file))('仅通过精易成品 
 .局部变量 坐标, 精易_坐标
 .局部变量 宽, 整数型
 .局部变量 高, 整数型
+.局部变量 数, 列表框信息, , "0"
+.局部变量 备, 列表框信息, , "0"
+.局部变量 包, 变体型
+.局部变量 样式, 类_超级列表框
+.局部变量 表头, 精易_表头样式, , "1"
+.局部变量 区域, 精易_矩形
+.局部变量 首行, POINT
+.局部变量 次行, POINT
 载入控件 ()
 父 = 创建测试窗口 (0, “STATIC”, “”, 0, 0, 0, 320, 240, 0, 0, 0, 0)
 子 = 创建测试窗口 (0, “SysListView32”, “”, 1342177281, 0, 0, 320, 240, 父, 0, 0, 0)
@@ -88,6 +105,54 @@ it.skipIf(process.platform!=='win32'||!existsSync(file))('仅通过精易成品 
 标准输出 (, 列表.取表项数 (), “|”, 列表.取列数 (), “|”)
 列表.全部删除 ()
 标准输出 (, 列表.取表项数 ())
+列表.置背景图片 (“背景图.bmp”, )
+标准输出 (, “;”, 列表.取背景图片 (), “|”, 列表.取文本背景颜色 (), “|”)
+列表.置背景图片 (“https://example.invalid/test.png”, 真)
+标准输出 (, 列表.取背景图片 (), “|”)
+列表.置背景图片 (“”, 假)
+标准输出 (, 列表.取背景图片 (), “;”)
+列表.单一选择 (假)
+列表.插入列 (, “列乙”, 80, , , )
+列表.插入列 (, “列丙”, 80, , , )
+列表.插入表项 (, “甲”, 3, 0, 3, 42)
+列表.插入表项 (, “乙”, 5, 1, 2, 84)
+列表.置标题 (0, 1, “B”)
+列表.置标题 (1, 1, “A”)
+列表.置标题 (1, 2, “测试”)
+包 = 列表.取被选择表项 ()
+标准输出 (, 包.取类型 (), “|”, 包.取数组成员数 (), “|”)
+列表.选择表项 (0)
+列表.选择表项 (1)
+包 = 列表.取被选择表项 ()
+标准输出 (, 包.取类型 (), “|”, 包.取数组成员数 (), “|”, 到整数 (包.取数值 (1)), “|”, 到整数 (包.取数值 (2)), “|”)
+包 = 列表.取被选中表项 ()
+标准输出 (, 包.取类型 (), “|”, 包.取数组成员数 (), “|”, 到整数 (包.取数值 (1)), “;”)
+列表.读超级列表框项目数据 (数)
+标准输出 (, 取数组成员数 (数), “|”, 数[1].标题, “|”, 数[1].表项数值, “|”, 取数组成员数 (数[2].列标题), “|”, 数[2].列标题[2], “|”)
+列表.全部删除 ()
+列表.高速插入表项 (, 数, 2049)
+标准输出 (, 列表.取标题 (0, 0, ), “|”, 列表.取标题 (0, 1, ), “|”, 列表.取标题 (0, 2, ), “|”, 列表.取表项数值 (0), “|”)
+列表.列排序 (1, 假)
+列表.读超级列表框项目数据 (备)
+标准输出 (, 备[1].标题, “|”, 备[1].列标题[1], “|”, 备[2].表项数值, “|”, 备[2].列标题[2])
+样式.初始化 (子, 父)
+样式.表项_初始化 ()
+样式.初始化 (父, 子)
+样式.表项_初始化 ()
+样式.表项_置行列颜色 (0, 0, 255, 65535)
+样式.表项_删除行列颜色 (0, 0)
+样式.表项_置行列颜色 (0, 1, 255, 0)
+样式.表项_清空行列颜色 ()
+表头[1].参_列索引 = 0
+表头[1].参_文本色 = 16777215
+表头[1].参_背景色 = 255
+样式.表头_设置新样式 (41, 表头)
+取表头矩形 (取子表头 (子, 4127, 0, 0), 区域)
+标准输出 (, “|”, 区域.底边 - 区域.顶边, “|”)
+样式.表项_置行高 (37)
+列表.取表项位置 (0, 首行)
+列表.取表项位置 (1, 次行)
+标准输出 (, 次行.Y - 首行.Y)
 关闭测试窗口 (父)`)
     for(const arch of ['x86','x64'] as const){
       const r=buildNativeProject({projectDir,arch,mode:'compile',modulesEnabled:true})
@@ -96,11 +161,14 @@ it.skipIf(process.platform!=='win32'||!existsSync(file))('仅通过精易成品 
       expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
       const run=spawnSync(r.outputFile!,[],{cwd:projectDir,encoding:'utf8',timeout:10000,windowsHide:true})
       expect(run.status).toBe(0)
-      expect(run.stdout).toBe('假|假|假|真|0|1|2|0|1|2|标题|测试|42|1|1|1|1|真|-1|-1|假|135|1|411|2|1|5|4|255|384|789|假|真|0|1|1|1|0')
+      const bg=join(projectDir,'背景图.bmp')
+      expect(run.stdout.split(';')).toEqual([
+        '假|假|假|真|0|1|2|0|1|2|标题|测试|42|1|1|1|1|真|-1|-1|假|135|1|411|2|1|5|4|255|384|789|假|真|0|1|1|1|0',
+        bg+'|-1|'+bg+'|',
+        '7|0|7|2|0|1|7|1|1',
+        '2|甲|42|2|测试|乙|A|测试|84|甲|B|84|测试|41|37',
+      ])
     }
-    writeFileSync(join(projectDir,'主.eyc'),'.版本 2\n.程序集 主程序集\n.子程序 _启动子程序\n.局部变量 列表, 外部超级列表框\n列表.置背景图片 (“”, 假)')
-    const unsupported=buildNativeProject({projectDir,arch:'x64',mode:'compile',modulesEnabled:true})
-    expect(unsupported.error).toContain('本地列表视图暂不支持背景图片传递')
   }finally{
     rmSync(projectDir,{recursive:true,force:true})
   }

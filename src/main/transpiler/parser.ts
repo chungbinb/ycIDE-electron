@@ -481,7 +481,9 @@ export function parseExpr(
         const base=parseExpr(expr.slice(0,split.index!+1),ctx)
         if(typeof base==='string'||base.kind!=='arrayIdx'||base.memberIndex)continue
         const field=parseExpr(tail,ctx)
-        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.innerIndex&&field.indexExprs.length===1)
+        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.memberIndex&&field.indexExprs.length>1)
+          return {...arrayIdx(base.arrayName+'.'+field.arrayName,base.indexExprs),memberIndex:field.indexExprs[0],memberRoot:indexed[1],memberDimensions:field.indexExprs.slice(1)}
+        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.innerIndex&&!field.memberDimensions&&field.indexExprs.length===1)
           return {...arrayIdx(base.arrayName+'.'+field.arrayName,base.indexExprs),memberIndex:field.indexExprs[0],memberRoot:indexed[1],innerIndex:field.memberIndex}
       }
     }

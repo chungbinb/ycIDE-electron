@@ -90,6 +90,7 @@ export interface ControlPropertyRead extends LiteralBase {
 export interface ArrayIndexRef extends LiteralBase {
   kind: 'arrayIdx'
   memberIndex?: Expr
+  memberDimensions?: Expr[]
   memberRoot?: string
   innerIndex?: Expr
   arrayName: string

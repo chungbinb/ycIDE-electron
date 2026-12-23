@@ -12,11 +12,8 @@ struct Apartment {
     HRESULT hr=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     ~Apartment(){if(SUCCEEDED(hr))CoUninitialize();}
 };
-inline yc_automation::Value query(const std::wstring& field,const std::wstring& disk,int cpu=0){
+inline bool open(const wchar_t* statement,Ref<IEnumWbemClassObject>& rows){
     using yc_automation::Value;
-    if(field.empty()||field.size()>96||field.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")!=std::wstring::npos)return {};
-    Apartment apartment;
-    if(FAILED(apartment.hr)&&apartment.hr!=RPC_E_CHANGED_MODE)return {};
     CLSID cls{};
     Ref<IWbemLocator> locator;
     if(FAILED(CLSIDFromString(L"{4590F811-1D3A-11D0-891F-00AA004B2E24}",&cls))||
@@ -26,9 +23,16 @@ inline yc_automation::Value query(const std::wstring& field,const std::wstring& 
     if(FAILED(locator.p->ConnectServer(ns.v.bstrVal,nullptr,nullptr,nullptr,0,nullptr,nullptr,&services.p)))return {};
     if(FAILED(CoSetProxyBlanket(services.p,RPC_C_AUTHN_WINNT,RPC_C_AUTHZ_NONE,nullptr,RPC_C_AUTHN_LEVEL_CALL,
         RPC_C_IMP_LEVEL_IMPERSONATE,nullptr,EOAC_NONE)))return {};
-    Value language(L"WQL"),sql(cpu?L"SELECT * FROM Win32_Processor":disk.empty()?L"SELECT * FROM Win32_OperatingSystem":L"SELECT * FROM Win32_DiskDrive");
+    Value language(L"WQL"),sql(statement);
+    return SUCCEEDED(services.p->ExecQuery(language.v.bstrVal,sql.v.bstrVal,WBEM_FLAG_FORWARD_ONLY|WBEM_FLAG_RETURN_IMMEDIATELY,nullptr,&rows.p));
+}
+inline yc_automation::Value query(const std::wstring& field,const std::wstring& disk,int cpu=0){
+    using yc_automation::Value;
+    if(field.empty()||field.size()>96||field.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")!=std::wstring::npos)return {};
+    Apartment apartment;
+    if(FAILED(apartment.hr)&&apartment.hr!=RPC_E_CHANGED_MODE)return {};
     Ref<IEnumWbemClassObject> rows;
-    if(FAILED(services.p->ExecQuery(language.v.bstrVal,sql.v.bstrVal,WBEM_FLAG_FORWARD_ONLY|WBEM_FLAG_RETURN_IMMEDIATELY,nullptr,&rows.p)))return {};
+    if(!open(cpu?L"SELECT * FROM Win32_Processor":disk.empty()?L"SELECT * FROM Win32_OperatingSystem":L"SELECT * FROM Win32_DiskDrive",rows))return {};
     for(;;){
         Ref<IWbemClassObject> item;
         ULONG fetched=0;

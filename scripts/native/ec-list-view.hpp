@@ -17,6 +17,54 @@ inline HWND view(int handle){
 inline LRESULT send(HWND h,UINT m,WPARAM w=0,LPARAM l=0){
     return local(h)?SendMessageW(h,m,w,l):0;
 }
+// LVBKIF_SOURCE_URL also accepts network URLs. Resolve regular local files
+// only and reject device paths, streams and links before sending the message.
+inline Text backgroundFile(const Text& path){
+    if(path.empty()||path.size()>=MAX_PATH||path.find(wchar_t(0))!=Text::npos||
+       path.find_first_of(L"?#%")!=Text::npos||path.find(L':',2)!=Text::npos||
+       (path.size()>1&&path.find_first_not_of(L"\\/")>=2))return {};
+    wchar_t resolved[MAX_PATH]{};
+    DWORD n=GetFullPathNameW(path.c_str(),MAX_PATH,resolved,nullptr);
+    if(n<4||n>=MAX_PATH||resolved[1]!=L':'||resolved[2]!=L'\\')return {};
+    wchar_t root[]={resolved[0],L':',L'\\',0};
+    if(GetDriveTypeW(root)!=DRIVE_FIXED)return {};
+    for(DWORD p=3;p<=n;++p){
+        if(p<n&&resolved[p]!=L'\\')continue;
+        auto flags=GetFileAttributesW(Text(resolved,p).c_str());
+        if(flags==INVALID_FILE_ATTRIBUTES||(flags&(FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DEVICE))||
+           (p==n&&(flags&FILE_ATTRIBUTE_DIRECTORY)))return {};
+    }
+    return Text(resolved,n);
+}
+inline bool setBackground(int handle,const Text& path,bool tiled){
+    HWND h=view(handle);
+    if(!h)return false;
+    LVBKIMAGEW info{};
+    Text file=backgroundFile(path);
+    if(!path.empty()&&file.empty())return false;
+    if(!file.empty()){
+        info.ulFlags=LVBKIF_SOURCE_URL|(tiled?LVBKIF_STYLE_TILE:LVBKIF_STYLE_NORMAL);
+        info.pszImage=file.data();
+        info.cchImageMax=UINT(file.size()+1);
+        info.xOffsetPercent=info.yOffsetPercent=100;
+    }
+    HRESULT hr=OleInitialize(nullptr);
+    send(h,LVM_SETTEXTBKCOLOR,0,CLR_NONE);
+    bool ok=send(h,LVM_SETBKIMAGEW,0,LPARAM(&info))!=0;
+    if(SUCCEEDED(hr))OleUninitialize();
+    return ok;
+}
+inline Text background(int handle){
+    wchar_t buf[MAX_PATH]{};
+    LVBKIMAGEW info{};
+    info.ulFlags=LVBKIF_SOURCE_URL;
+    info.pszImage=buf;
+    info.cchImageMax=MAX_PATH;
+    if(!send(view(handle),LVM_GETBKIMAGEW,0,LPARAM(&info))||
+       (info.ulFlags&LVBKIF_SOURCE_MASK)!=LVBKIF_SOURCE_URL)return {};
+    buf[MAX_PATH-1]=0;
+    return Text(buf);
+}
 inline int columns(HWND h){
     HWND head=(HWND)send(h,LVM_GETHEADER);
     return local(head,L"SysHeader32")&&GetParent(head)==h?int(SendMessageW(head,HDM_GETITEMCOUNT,0,0)):0;

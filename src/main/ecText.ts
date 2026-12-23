@@ -652,6 +652,18 @@ GetLocalTime (时刻)
 返回 (日期 + “ ” + 时间 + “ ” + 标记 + “:” + $1 + #换行符)`
 }
 const classBodies:Record<string,Record<string,string>>={
+  字节流:{
+    创建字节流:`释放字节流 ()
+字节流对象 = __ycStreamCreate ($1)
+返回 (字节流对象)`,
+    释放字节流:`.如果真 (字节流对象 != 0)
+__ycStreamClose (字节流对象)
+字节流对象 = 0
+.如果真结束`,
+    取字节流指针:'返回 (__ycStreamToken (字节流对象))',
+    取字节流尺寸:'返回 (__ycStreamLength (字节流对象))',
+    取出字节集:'返回 (__ycStreamData (字节流对象))'
+  },
   类_FTP:{
     文本_去斜杠:`.局部变量 开始, 整数型
 .局部变量 结束位置, 整数型
@@ -690,6 +702,19 @@ export function adaptText(part:string,owner?:string):string{
   if(!header)return part
   const name=header.slice(5).split(/[,\n]/)[0].trim()
   if(owner&&!classBodies[owner])return part
+  if(!owner&&name==='网页_URL取本地地址')return header+'\n返回 (__ycCachedPath (文件地址))\n'
+  if(!owner&&name==='进程_取资源字符串W')return header+'\n返回 (__ycResourceText (模块名, 标识符))\n'
+  if(!owner&&/^格式化文本[AW](_数组)?$/.test(name)){
+    const variant=name.includes('W')?'W':'A'
+    if(name.endsWith('_数组'))return header+'\n返回 (__ycFormatArray'+variant+' (格式, 参数))\n'
+    // Inputs are read-only. Pass by value so constants and expressions work
+    // without manufacturing a raw address for every optional argument.
+    const params=Array.from({length:20},(_,i)=>'参数'+(i+1))
+    const mask=params.map((param,i)=>'.如果真 (是否为空 ('+param+'))\n省略参数 = 省略参数 + '+(1<<i)+'\n.如果真结束')
+    return header.replace(/, 通用型, 参考 可空/g,', 通用型, 可空')+
+      '\n.局部变量 省略参数, 整数型\n'+mask.join('\n')+
+      '\n返回 (__ycFormat'+variant+' (格式, 省略参数, '+params.join(', ')+'))\n'
+  }
   if(name==='时间_JSON转为时间')return part.replace('[100年01月01日]','[0100年01月01日]')
   if(name==='进制_十六到十'){
     // Reuse the module's high/low half calculation but join as a 64-bit value.
@@ -702,6 +727,7 @@ export function adaptText(part:string,owner?:string):string{
   if(Array.from(body.matchAll(/\$(\d+)/g)).some(m=>!args[Number(m[1])]))return part
   // This managed adaptation accepts a text variable. A raw text address
   // cannot be represented by the release's 32-bit integer on x64.
-  const signature=name==='取文本长度_ASM'?header.replace(', 通用型, 参考',', 文本型, 参考'):header
+  const signature=owner==='字节流'?header.replace('字节流对象指针','本线程受管字节流句柄（不可作为 DLL 或 COM 指针）'):
+    name==='取文本长度_ASM'?header.replace(', 通用型, 参考',', 文本型, 参考'):header
   return signature+'\n'+body.replace(/\$(\d+)/g,(_,n)=>args[Number(n)])+'\n'
 }

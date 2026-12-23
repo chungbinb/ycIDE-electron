@@ -1,3 +1,5 @@
+import { selectedIndices } from './ecControlSelection'
+
 // The legacy class used remote memory even when targeting its own control.
 // Resolve live, zero-based indices in the native adapter on each operation.
 // Only a SysTreeView32 owned by the current process AND UI thread is accepted.
@@ -26,6 +28,7 @@ function body(name:string):string|undefined{
   if(Object.prototype.hasOwnProperty.call(byHandle,name))return action(byHandle[name],via)
   switch(name){
     case '_初始化': case '_销毁':return 'm_hWnd = 0'
+    case '取全部选中项':return selectedIndices('取项目数 ()','是否选中 (序号 - 1, )')
     case '初始化':
       return `m_hWnd = 0
 .如果真 (是否操作外部控件)
@@ -151,7 +154,6 @@ m_hWnd = 树型框句柄
 
 export function treeUnavailable(owner:string,name:string):string|undefined{
   if(owner!=='外部树型框'||name==='取所有父项目'||body(name)!==undefined)return
-  if(name==='取全部选中项')return '暂不支持树型框的变体数组返回值'
   if(name==='双击项目')return '暂不支持模拟树型框双击事件'
   return '树型框仅支持当前进程、当前线程的标准控件操作'
 }

@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { buildNativeProject } from '../../src/main/compilers/native/build'
 import { parseDateLiteral } from '../../src/main/transpiler/parser'
+import { sourceModule } from '../../src/main/sourceModule'
+import { inspectModule } from '../../src/main/modules'
 
 const folder='易语言模块和源码'
 const ec=existsSync(folder)&&readdirSync(folder,{recursive:true,encoding:'utf8'}).find(name=>name.endsWith('精易模块[v10.3.5].ec'))
@@ -88,6 +90,71 @@ OpenWindowsDlg (真, 假, 假, , , , , 结果, , 1, 选中)`,'',join(folder,ec),
       expect(fields.slice(4)).toEqual(['0','假','假'])
     },20000)
 
+    it.skipIf(!ec)(arch+' 本机显卡记录数量与数组长度一致',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 显卡, 精易_显卡信息, , "0"
+.局部变量 数量, 整数型
+.局部变量 i, 整数型
+数量 = 系统_取显卡信息列表 (显卡)
+标准输出 (, 数量, “|”, 取数组成员数 (显卡))
+.计次循环首 (数量, i)
+标准输出 (, “|”, 到文本 (显卡[i].内存大小))
+.计次循环尾 ()`,'',join(folder,ec))
+      const [count,length,...bytes]=out.split('|')
+      expect(length).toBe(count)
+      expect(bytes).toHaveLength(Number(count))
+      for(const size of bytes)expect(size).toMatch(/^\d+$/)
+    },20000)
+
+    it.skipIf(!ec)(arch+' 磁盘名称及更新编号列表支持计数和精确筛选',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 磁盘, 类_磁盘信息
+.局部变量 名称, 文本型, , "0"
+.局部变量 编号, 文本型, , "0"
+.局部变量 数量, 整数型
+.局部变量 查找, 文本型
+数量 = 磁盘.枚举硬盘 (名称)
+标准输出 (, 数量, “|”, 取数组成员数 (名称), “|”, 磁盘.枚举硬盘 ())
+数量 = 系统_遍历修复补丁ID (编号, )
+标准输出 (, “|”, 数量, “|”, 取数组成员数 (编号))
+.如果真 (数量 > 0)
+查找 = 编号[1]
+标准输出 (, “|”, 系统_遍历修复补丁ID (编号, 查找), “|”, 编号[1] = 查找)
+.如果真结束
+标准输出 (, “|”, 系统_遍历修复补丁ID (编号, “invalid-id”), “|”, 取数组成员数 (编号))`,'',join(folder,ec))
+      const [count,length,optional,updates,total,...rest]=out.split('|')
+      expect(length).toBe(count)
+      expect(optional).toBe(count)
+      expect(total).toBe(updates)
+      if(Number(updates)>0){
+        expect(Number(rest.shift())).toBeGreaterThan(0)
+        expect(rest.shift()).toBe('真')
+      }
+      expect(rest).toEqual(['0','0'])
+    },25000)
+
+    it.skipIf(!ec)(arch+' 查询本地服务元数据时能处理未知服务和空名称',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 服务, 类_系统服务
+标准输出 (, 取文本长度 (服务.取服务描述 (“yc_unsupported_missing”)), “|”, 取文本长度 (服务.取显示名称 (“”)))`,'',join(folder,ec))
+      expect(out).toBe('0|0')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 本机电话簿只查询条目数量、索引和名称是否匹配',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 本地, ADSL拨号类
+.局部变量 名称, 文本型, , "0"
+.局部变量 数量, 整数型
+.局部变量 首项, 文本型
+数量 = 本地.取连接数量 ()
+首项 = 本地.取连接名称 (1, 名称)
+标准输出 (, 数量, “|”, 取数组成员数 (名称), “|”, 本地.连接是否存在 (“yc-test-nonexistent-672e9e24”), “|”, 本地.取连接名称 (0, 名称) = “”, “|”, 本地.取连接名称 (11, ) = “”, “|”, 首项 = 本地.取连接名称 (1, ))`,'',join(folder,ec))
+      const [count,length,...checks]=out.split('|')
+      expect(count).toMatch(/^\d+$/)
+      expect(length).toBe(count)
+      expect(checks).toEqual(['假','真','真','真'])
+    },20000)
+
     it(arch+' 三位年份与补零的日期一致',()=>{
       expect(run(arch,`.局部变量 日, 日期时间型
 日 = [100年01月01日]
@@ -155,4 +222,72 @@ OpenWindowsDlg (真, 假, 假, , , , , 结果, , 1, 选中)`,'',join(folder,ec),
       expect(result[8]).toBe(result[7])
     },20000)
   }
+})
+
+const textDriver='Microsoft Text Driver (*.txt; *.csv)'
+const hasTextDriver=process.platform==='win32'&&spawnSync('reg.exe',
+  ['query','HKLM\\SOFTWARE\\ODBC\\ODBCINST.INI\\'+textDriver,'/reg:32','/v','Driver'],{windowsHide:true}).status===0
+
+describe.skipIf(!ec||process.platform!=='win32')('精易成品模块的 ODBC 数据读取',()=>{
+  it('只检查原始方法依赖，拒绝把原始句柄和安全连接编号混用',()=>{
+    if(!ec)throw Error('缺少精易成品模块')
+    const module=inspectModule(basename(ec),readFileSync(join(folder,ec)))
+    if(!module.source)throw Error('模块缺少声明')
+    const index=sourceModule(module.source,'_ycModule1_',module.bodies)
+    function resolveMethods(...names:string[]){
+      index.select('类_ODBC数据库')
+      for(const name of names)index.useMethod(name)
+      const files=new Map<string,string>()
+      index.emit(files,new Map())
+      return [...files.values()].join('\n')
+    }
+    for(const legacy of ['枚举SQL服务器','枚举SQL数据库']){
+      expect(resolveMethods(legacy)).not.toContain('__ycDb')
+      expect(()=>resolveMethods(legacy,'读文本')).toThrow('不能混用')
+    }
+    expect(resolveMethods('读文本')).toContain('__ycDbText')
+  })
+  for(const arch of ['x86','x64'] as const){
+    it(arch+' 设取连接超时，未连接和失效句柄返回类型正确的空值',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 库, 类_ODBC数据库
+.局部变量 集, 整数型
+.局部变量 错误, 文本型
+.局部变量 描述, 文本型
+标准输出 (, 库.设超时时间 (7), “|”, 库.取超时时间 (), “|”, 库.查询 (“select 1”, ), “|”, 库.取记录数 (“[demo.csv]”, ))
+集 = -1
+标准输出 (, “|”, 库.读字段文本 (集, “Label”), “|”, 取字节集长度 (库.读字段字节集 (集, “Payload”)), “|”, 库.读字段整数 (集, “ID”), “|”, 到文本 (库.读字段单精度 (集, “Rate”)), “|”, 到文本 (库.读字段双精度 (集, “Total”)))
+标准输出 (, “|”, 库.读文本 (集, 0), “|”, 取字节集长度 (库.读字节集 (集, 1)), “|”, 库.读整数 (集, 2), “|”, 到文本 (库.读单精度 (集, 3)), “|”, 到文本 (库.读双精度 (集, 4)), “|”, 库.释放记录集 (集))`,'',join(folder,ec))
+      expect(out).toBe('真|7|0|0||0|0|0|0||0|0|0|0|假')
+    },20000)
+  }
+
+  it.skipIf(!hasTextDriver)('x86 本地只读 Text ODBC 按字段名和序号读取两行',()=>{
+    if(!ec)throw Error('缺少精易成品模块')
+    const db=mkdtempSync(join(tmpdir(),'yc-odbc-'))
+    try{
+      writeFileSync(join(db,'demo.csv'),'ID,Label,Rate,Total,Payload\r\n14,hello,1.25,8.875,41004243\r\n25,second,2.5,9.375,44004546\r\n')
+      writeFileSync(join(db,'schema.ini'),[
+        '[demo.csv]','ColNameHeader=True','Format=CSVDelimited','DecimalSymbol=.','MaxScanRows=0',
+        'Col1=ID Long','Col2=Label Text Width 48','Col3=Rate Single','Col4=Total Double','Col5=Payload Text Width 48',''
+      ].join('\r\n'))
+      const output=run('x86',`.局部变量 库, 类_ODBC数据库
+.局部变量 集, 整数型
+.局部变量 错误, 文本型
+.局部变量 描述, 文本型
+标准输出 (, 库.设超时时间 (5), “|”, 库.取超时时间 (), “|”)
+.如果真 (库.连接 (“Driver={${textDriver}};DBQ=${db};ReadOnly=1;Extensions=csv;”) = 假)
+标准输出 (, “连接失败”, 库.取最后错误 (错误, 描述), 错误, 描述)
+返回 ()
+.如果真结束
+标准输出 (, 库.取记录数 (“[demo.csv]”, ), “|”)
+集 = 库.查询 (“select * from [demo.csv] order by ID”, )
+标准输出 (, 库.取字段数 (集), “|”, 库.取字段名 (集, 1), “|”, 库.到下一条 (集), “|”)
+标准输出 (, 库.读字段整数 (集, “ID”), “|”, 库.读字段文本 (集, “Label”), “|”, 到文本 (库.读字段单精度 (集, “Rate”)), “|”, 到文本 (库.读字段双精度 (集, “Total”)), “|”, 库.读字段字节集 (集, “Payload”) = 到字节集 (“41004243”), “|”)
+标准输出 (, 库.到下一条 (集), “|”, 库.读整数 (集, 0), “|”, 库.读文本 (集, 1), “|”, 到文本 (库.读单精度 (集, 2)), “|”, 到文本 (库.读双精度 (集, 3)), “|”, 库.读字节集 (集, 4) = 到字节集 (“44004546”), “|”, 库.到下一条 (集), “|”, 库.释放记录集 (集), “|”, 库.到下一条 (集), “|”, 库.关闭 ())`,'',join(folder,ec))
+      expect(output).toBe('真|5|2|5|Label|真|14|hello|1.25|8.875|真|真|25|second|2.5|9.375|真|假|真|假|真')
+    }finally{
+      rmSync(db,{recursive:true,force:true})
+    }
+  },20000)
 })

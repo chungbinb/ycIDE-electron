@@ -1,3 +1,5 @@
+import { selectedIndices } from './ecControlSelection'
+
 // EC controls use 32-bit HWND values, never an address. All operations also
 // validate the real window class, process and GUI thread inside the bridge.
 function op(id:number,a='0',b='0',value='0'){
@@ -23,12 +25,55 @@ const methods:Record<string,string>={
   取列标题:'返回 (__ycLvTitle (集_目标句柄, 真, $1, 0, 260))',
   置列标题:'返回 (__ycLvSetTitle (集_目标句柄, 真, $1, 0, $2))',
   插入表项:'返回 (__ycLvInsert (集_目标句柄, 选择 (是否为空 ($1), -1, $1), $2, 选择 (是否为空 ($3), -1, $3), 选择 (是否为空 ($4), -1, $4), $5, $6))',
+  高速插入表项:`.局部变量 数据, 列表框信息, , "0"
+.局部变量 开始, 整数型
+.局部变量 行号, 整数型
+.局部变量 表项, 整数型
+.局部变量 列号, 整数型
+数据 = $2
+快速排序 (数据, , , $3)
+开始 = 选择 (是否为空 ($1) 或 $1 = -1, 取表项数 (), $1)
+.计次循环首 (取数组成员数 (数据), 行号)
+表项 = 插入表项 (开始 + 行号 - 1, 数据[行号].标题, 数据[行号].图片索引, 数据[行号].状态图片索引, 数据[行号].缩进数目, 数据[行号].表项数值)
+.如果真 (表项 >= 0)
+.计次循环首 (取数组成员数 (数据[行号].列标题), 列号)
+置标题 (表项, 列号, 数据[行号].列标题[列号])
+.计次循环尾 ()
+.计次循环首 (取数组成员数 (数据[行号].列图片索引), 列号)
+置图片 (表项, 列号, 数据[行号].列图片索引[列号])
+.计次循环尾 ()
+.如果真结束
+.计次循环尾 ()`,
+  读超级列表框项目数据:`.局部变量 行号, 整数型
+.局部变量 列号, 整数型
+.局部变量 行数, 整数型
+.局部变量 附列数, 整数型
+.局部变量 数据, 列表框信息
+行数 = 取表项数 ()
+附列数 = 取列数 () - 1
+重定义数组 ($1, 假, 行数)
+重定义数组 (数据.列标题, 假, 选择 (附列数 > 0, 附列数, 0))
+重定义数组 (数据.列图片索引, 假, 选择 (附列数 > 0, 附列数, 0))
+.计次循环首 (行数, 行号)
+数据.标题 = 取标题 (行号 - 1, 0, 260)
+数据.图片索引 = 取图片 (行号 - 1, 0)
+数据.状态图片索引 = 取当前状态图片 (行号 - 1)
+数据.缩进数目 = 取缩进数目 (行号 - 1)
+数据.表项数值 = 取表项数值 (行号 - 1)
+.计次循环首 (附列数, 列号)
+数据.列标题[列号] = 取标题 (行号 - 1, 列号, 260)
+数据.列图片索引[列号] = 取图片 (行号 - 1, 列号)
+.计次循环尾 ()
+$1[行号] = 数据
+.计次循环尾 ()`,
   插入列:'返回 (__ycLvColumn (集_目标句柄, 选择 (是否为空 ($1), -1, $1), $2, 选择 (是否为空 ($3), 50, $3), $4, 选择 (是否为空 ($5), -1, $5), $6))',
   查找表项:'返回 (__ycLvFind (集_目标句柄, $2, $1, 是否为空 ($3) 或 $3, $4, 假, 0))',
   查找表项数值:'返回 (__ycLvFind (集_目标句柄, $1, “”, 假, $3, 真, $2))',
   取表项数:get(1),
   取列数:get(2),
   取已选择表项数:get(3),
+  取被选择表项:selectedIndices('取表项数 ()','是否被选择 (序号 - 1)'),
+  取被选中表项:selectedIndices('取表项数 ()','取当前状态图片 (序号 - 1) != 0'),
   是否被选择:'返回 ('+op(4,'$1')+' = 1)',
   取列宽:get(5,'$1'),
   取当前状态图片:get(6,'$1'),
@@ -61,6 +106,8 @@ const methods:Record<string,string>={
   置文本背景颜色:op(32,'$1'),
   取背景颜色:get(33),
   置背景颜色:op(34,'$1'),
+  取背景图片:'返回 (__ycLvBackground (集_目标句柄))',
+  置背景图片:'__ycLvSetBackground (集_目标句柄, $1, 是否为空 ($2) 或 $2)',
   取类型:get(35),
   置类型:op(36,'$1'),
   取鼠标指针所在的索引:get(37),
@@ -83,19 +130,44 @@ $2.Y = 取字节集数据 (坐标, #整数型, 5)
 返回 (1)`
 }
 
+// Keep only a thread-local style identifier in 集_标识. The runtime owns
+// the related ListView, header and parent notification registrations.
+const styles:Record<string,string>={
+  _初始化:'集_标识 = 0',
+  _销毁:'__ycLvStyle (集_标识, 1, 0, 0, 0, 0)\n集_标识 = 0',
+  初始化:`__ycLvStyle (集_标识, 1, 0, 0, 0, 0)
+集_超级列表框句柄 = 0
+集_父窗口句柄 = 0
+集_标识 = __ycLvStyle (0, 0, $2, $1, 0, 0)
+.如果真 (集_标识 != 0)
+    集_超级列表框句柄 = $2
+    集_父窗口句柄 = $1
+.如果真结束`,
+  表项_初始化:'__ycLvStyle (集_标识, 2, 0, 0, 0, 0)',
+  表项_置行列颜色:'__ycLvStyle (集_标识, 3, $1, $2, $3, $4)',
+  表项_删除行列颜色:'__ycLvStyle (集_标识, 4, $1, $2, 0, 0)',
+  表项_清空行列颜色:'__ycLvStyle (集_标识, 5, 0, 0, 0, 0)',
+  表头_设置新样式:`.局部变量 列号, 整数型
+.如果真 (__ycLvStyle (集_标识, 6, $1, 0, 0, 0) = 0)
+    返回 ()
+.如果真结束
+.计次循环首 (取数组成员数 ($2), 列号)
+    __ycLvStyle (集_标识, 7, 0, $2[列号].参_列索引, $2[列号].参_文本色, $2[列号].参_背景色)
+.计次循环尾 ()`,
+  表项_置行高:'__ycLvStyle (集_标识, 8, $1, 0, 0, 0)',
+}
+
 export function adaptListView(owner:string,name:string,part:string){
-  if(owner!=='外部超级列表框')return part
+  if(owner!=='外部超级列表框'&&owner!=='类_超级列表框')return part
   const declaration=/^\.子程序 [^\n]+(?:\n\.参数 [^\n]+)*/.exec(part)?.[0]
   if(!declaration)return part
   const args=declaration.split('\n').map(line=>line.slice(4).split(',')[0].trim())
-  const body=methods[name]
+  const body=(owner==='类_超级列表框'?styles:methods)[name]
   if(typeof body!=='string')return part
   return declaration+'\n'+body.replace(/\$(\d+)/g,(_,n)=>args[Number(n)])+'\n'
 }
 
 export function listViewUnavailable(owner:string,name:string):string|undefined{
   if(owner!=='外部超级列表框')return
-  if(name==='取背景图片'||name==='置背景图片')return '本地列表视图暂不支持背景图片传递'
-  if(['取项目数据','高速插入表项','读超级列表框项目数据','列排序','快速排序'].includes(name))
-    return '本地列表视图暂不支持带动态列数组的列表框信息结构'
+  if(name==='取项目数据')return '本地列表视图仅支持通过读超级列表框项目数据批量读取'
 }

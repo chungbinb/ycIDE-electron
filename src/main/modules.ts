@@ -166,6 +166,8 @@ export function inspectModule(path: string, bytes: Buffer) {
   for (const t of model.dllDeclares) if (t.flags & 2) info.symbols.push({ ...symbol(t.name, 'DLL命令', t.comment), params: params(t.parameters), returnType: type(t.returnDataType) })
   info.symbols = info.symbols.filter(s => s.name)
   if (!info.symbols.length) throw Error('模块中没有可识别的公开接口')
-  const classNames=new Set(model.classes.filter(c=>c.baseClass!==0).map(c=>c.name))
+  // The EC writer supplies stable internal names to unnamed private classes.
+  // Match those names when indexing so their methods never mask core commands.
+  const classNames=new Set(model.classes.filter(c=>c.baseClass!==0).map(c=>resolve(c.id)))
   return { info, bodies, source:{snapshot,classNames,isJingyi1035,extension:ext as '.e' | '.ec'} }
 }
