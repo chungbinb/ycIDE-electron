@@ -74,6 +74,13 @@ const std::wstring& input(int x, int y, int saveCursor, int echo, const wchar_t*
     HANDLE out = screenBuffer();
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
     if (!out || !in || in == INVALID_HANDLE_VALUE) return keep(L"");
+    // Extended keys are returned as the legacy prefix followed by a scan code.
+    static thread_local WCHAR scan = 0;
+    if (!enterEnd && scan) {
+        const WCHAR code = scan;
+        scan = 0;
+        return keep(std::wstring(1, code));
+    }
     COORD origin = resolve(out, x, y);
     COORD saved = cursor(out);
     SetConsoleCursorPosition(out, origin);
@@ -81,19 +88,50 @@ const std::wstring& input(int x, int y, int saveCursor, int echo, const wchar_t*
     GetConsoleMode(in, &mode);
     if (enterEnd) SetConsoleMode(in, mode | ENABLE_ECHO_INPUT | ENABLE_LINE_INPUT | ENABLE_PROCESSED_INPUT);
     else SetConsoleMode(in, (mode & ~ENABLE_LINE_INPUT & ~ENABLE_ECHO_INPUT) | ENABLE_PROCESSED_INPUT);
-    int limit = maxLength > 0 ? maxLength : 1024;
+    int limit = enterEnd ? (maxLength > 0 ? maxLength : 1024) : 1;
     std::wstring buffer;
     buffer.reserve(static_cast<size_t>(limit));
     bool done = false;
+    // Windows can combine consecutive presses into one KEY_EVENT.
+    static thread_local INPUT_RECORD record{};
+    static thread_local WORD repeats = 0;
     while (!done && static_cast<int>(buffer.size()) < limit) {
-        INPUT_RECORD record{};
-        DWORD read = 0;
-        if (!ReadConsoleInputW(in, &record, 1, &read) || read == 0) break;
-        if (record.EventType != KEY_EVENT || !record.Event.KeyEvent.bKeyDown) continue;
+        // The download notification window belongs to this thread.
+        DWORD ready = repeats ? WAIT_OBJECT_0 : MsgWaitForMultipleObjectsEx(1, &in, INFINITE, QS_POSTMESSAGE, MWMO_INPUTAVAILABLE);
+        if (ready == WAIT_OBJECT_0 + 1) {
+            MSG msg{};
+            while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                if (msg.message == WM_QUIT) {
+                    PostQuitMessage(static_cast<int>(msg.wParam));
+                    done = true;
+                    break;
+                }
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            continue;
+        }
+        if (ready != WAIT_OBJECT_0) break;
+        if (!repeats) {
+            DWORD read = 0;
+            if (!ReadConsoleInputW(in, &record, 1, &read) || read == 0) break;
+            if (record.EventType != KEY_EVENT || !record.Event.KeyEvent.bKeyDown) continue;
+            repeats = record.Event.KeyEvent.wRepeatCount;
+            if (!repeats) continue;
+        }
+        --repeats;
         WCHAR vk = record.Event.KeyEvent.wVirtualKeyCode;
         WCHAR actual = record.Event.KeyEvent.uChar.UnicodeChar;
         if (enterEnd && (actual == L'\r' || actual == L'\n')) { done = true; break; }
-        if (!enterEnd && vk == VK_RETURN) { done = true; break; }
+        if (!enterEnd && !actual && vk >= VK_PRIOR && vk <= VK_DELETE) {
+            scan = record.Event.KeyEvent.wVirtualScanCode;
+            buffer.push_back(224);
+            break;
+        }
+        if (!enterEnd && actual && actual < L' ') {
+            buffer.push_back(actual);
+            break;
+        }
         if (vk == VK_BACK || actual == L'\b') {
             if (!buffer.empty()) buffer.pop_back();
             if (echo) {

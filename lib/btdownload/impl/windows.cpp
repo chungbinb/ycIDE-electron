@@ -202,6 +202,7 @@ static thread_local Config current;
 bool configure(const Config& cfg){current=cfg;return true;}
 bool Task::start(const Request& r){
     try{
+        logs=r.logs;
         config=current;
         Torrent checked(r.发布文件名.c_str());
         auto data=read(r.发布文件名);DWORD n=0;DWORD flags=CRYPT_STRING_BASE64|CRYPT_STRING_NOCRLF;
@@ -213,10 +214,23 @@ bool Task::start(const Request& r){
         if(!r.本地文件名.empty())opts+=pair("index-out","1="+utf(r.本地文件名));
         auto id=value(rpc("addTorrent",{"<base64>"+b64+"</base64>","<array><data></data></array>","<struct>"+opts+"</struct>"}));
         if(id.size()!=16||id.find_first_not_of("0123456789abcdefABCDEF")!=S::npos)return false;
-        gid=id;return true;
-    }catch(...){return false;}
+        gid=id;nextPoll=0;
+        auto notify=logs.server;
+        if(notify){
+            const auto& list=checked.info.服务器列表;
+            for(size_t pos=0;pos<list.size()&&gid==id;){
+                auto end=list.find(L'\n',pos);
+                Text url=list.substr(pos,end-pos);
+                URL_COMPONENTS u{};u.dwStructSize=sizeof(u);u.dwHostNameLength=DWORD(-1);
+                if(WinHttpCrackUrl(url.c_str(),0,0,&u))notify(number(),Text(u.lpszHostName,u.dwHostNameLength),u.nPort);
+                if(end==Text::npos)break;
+                pos=end+1;
+            }
+        }
+        return true;
+    }catch(...){if(logs.stop)logs.stop(0,-1);return false;}
 }
-bool Task::action(int k){if(gid.empty()||rpc(k==3?"pause":"remove",{xml(gid)}).empty())return false;if(k==5)gid.clear();return true;}
+bool Task::action(int k){if(gid.empty()||rpc(k==3?"pause":"remove",{xml(gid)}).empty())return false;if(k==5)finish(0);return true;}
 bool Task::resume(const Bytes& b){
     S id=b.empty()?gid:S(b.begin(),b.end());if(id.size()!=16||id.find_first_not_of("0123456789abcdefABCDEF")!=S::npos)return false;
     if(rpc("unpause",{xml(id)}).empty())return false;gid=id;return true;
@@ -225,10 +239,35 @@ bool Task::connections(int delta,const wchar_t* address,int port){
     if(*address||port>0)return false;
     maxPeers=std::clamp(maxPeers+delta,1,1000);return update(*this);
 }
-int Task::speed(bool up){return gid.empty()?0:atoi(value(rpc("tellStatus",{xml(gid)}),up?"uploadSpeed":"downloadSpeed").c_str());}
+void Task::finish(int reason){
+    auto notify=logs.stop;int id=number();gid.clear();logs={};
+    if(notify)notify(id,reason);
+}
+int Task::speed(bool up){
+    if(gid.empty())return 0;
+    auto notify=logs.peer;
+    if(notify&&GetTickCount64()>=nextPoll){
+        nextPoll=GetTickCount64()+1000;
+        auto currentId=gid;
+        auto peers=rpc("getPeers",{xml(gid)});
+        int index=0;
+        for(size_t pos=0;gid==currentId;){
+            pos=peers.find("<struct>",pos);if(pos==S::npos)break;
+            auto end=peers.find("</struct>",pos);if(end==S::npos)break;
+            auto peer=peers.substr(pos,end-pos);pos=end+9;
+            Text address=wide(value(peer,"ip"));++index;
+            for(int event:{10,11}){
+                int rate=atoi(value(peer,event==10?"downloadSpeed":"uploadSpeed").c_str());
+                if(rate>0&&gid==currentId)notify(number(),event,index,rate,address);
+            }
+        }
+    }
+    return gid.empty()?0:atoi(value(rpc("tellStatus",{xml(gid)}),up?"uploadSpeed":"downloadSpeed").c_str());
+}
 bool Task::stopped(){
     if(gid.empty())return true;auto status=value(rpc("tellStatus",{xml(gid)}),"status");
-    return status=="error"||status=="removed"||status=="complete";
+    if(status!="error"&&status!="removed"&&status!="complete")return false;
+    finish(status=="error"?-5:0);return true;
 }
 bool Task::limit(bool up,int n){if(n<0)return false;(up?upload:download)=n;return update(*this);}
 bool Task::snapshot(Bytes& b){if(gid.empty())return false;b.assign(gid.begin(),gid.end());return true;}

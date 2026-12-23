@@ -14,9 +14,36 @@ static thread_local std::vector<yc_core::Scan> scans;
 static std::unordered_map<int,std::vector<unsigned char>> loadedPictures;
 #include "../lib/krnln/include/yc_krnln.hpp"
 #include "../lib/krnln/include/yc_canvas.hpp"
-#include "../scripts/native/window-template.hpp"
+#include "../scripts/native/project-template.hpp"
+#include "../scripts/native/spec-commands.hpp"
 #include <tlhelp32.h>
 using namespace ycbridge;
+// Object columns must retain live references; serialising their addresses
+// as bytes would expose stale pointers after the source row is released.
+struct ObjectColumn {
+  std::vector<void*> items;
+  void (*release)(void*)=nullptr;
+  static void* retain(void* p){
+    if(!p||size(p)==0)return nullptr;
+    if(size(p)!=-1)throw "invalid object column";
+    InterlockedIncrement((LONG*)p-2);return p;
+  }
+  void copy(Array* a,Hooks* hooks){
+    release=hooks->release;
+    items.reserve(a->size);
+    for(int i=0;i<a->size;++i)items.push_back(retain(((void**)a->data)[i]));
+  }
+  void restore(Array* a,Hooks* hooks){
+    if(a->capacity<0||a->borrowed){
+      if(a->size!=int(items.size()))throw "object array dimension mismatch";
+    }else hooks->resize(a,int(items.size()),0,8);
+    for(int i=0;i<a->size;++i){
+      auto& dest=((void**)a->data)[i];
+      auto p=retain(items[i]);hooks->release(dest);dest=p;
+    }
+  }
+  ~ObjectColumn(){for(auto p:items)release(p);}
+};
 #include <shellapi.h>
 #include <shlobj.h>
 static thread_local std::map<int,std::vector<HWND>> ycMatches;
@@ -178,6 +205,8 @@ struct YcLockedItems {
   }
 };
 struct YcAppearance {
+  bool customButton=false,hot=false;
+  int buttonColors[6]={-1,-1,-1,-1,-1,-1};
   std::map<UINT_PTR,std::pair<SUBCLASSPROC,DWORD_PTR>> events;
   Text note,unitName,unitType;
   Bytes picture,cursorData,backgroundMusic;
@@ -214,6 +243,32 @@ struct YcAppearance {
     if(m==WM_KEYDOWN&&w==VK_ESCAPE){
       auto parent=GetAncestor(h,GA_ROOT);
       if(GetPropW(parent,L"ycCloseOnEscape")){PostMessageW(parent,WM_CLOSE,0,0);return 0;}
+    }
+    if(self->customButton){
+      if(m==WM_MOUSEMOVE&&!self->hot){
+        TRACKMOUSEEVENT track{sizeof(track),TME_LEAVE,h,0};
+        self->hot=TrackMouseEvent(&track);InvalidateRect(h,nullptr,FALSE);
+      }
+      if(m==WM_MOUSELEAVE){self->hot=false;InvalidateRect(h,nullptr,FALSE);}
+      if(m==WM_PAINT&&self->picture.empty()){
+        PAINTSTRUCT ps{};auto dc=BeginPaint(h,&ps);RECT rect{};GetClientRect(h,&rect);
+        int state=self->hot?2:GetFocus()==h?4:0;
+        auto color=[&](int k,int sys){
+          int n=self->buttonColors[state+k];
+          if(n<0)n=self->buttonColors[k];
+          return n<0?GetSysColor(sys):COLORREF(n);
+        };
+        auto bg=CreateSolidBrush(color(0,COLOR_BTNFACE));FillRect(dc,&rect,bg);DeleteObject(bg);
+        bool down=SendMessageW(h,BM_GETSTATE,0,0)&BST_PUSHED;
+        DrawEdge(dc,&rect,down?EDGE_SUNKEN:EDGE_RAISED,BF_RECT|BF_ADJUST);
+        Text label(GetWindowTextLengthW(h)+1,0);GetWindowTextW(h,label.data(),int(label.size()));
+        auto font=(HFONT)SendMessageW(h,WM_GETFONT,0,0);
+        auto prev=font?SelectObject(dc,font):nullptr;
+        SetBkMode(dc,TRANSPARENT);SetTextColor(dc,IsWindowEnabled(h)?color(1,COLOR_BTNTEXT):GetSysColor(COLOR_GRAYTEXT));
+        DrawTextW(dc,label.c_str(),-1,&rect,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+        if(prev)SelectObject(dc,prev);if(GetFocus()==h)DrawFocusRect(dc,&rect);
+        EndPaint(h,&ps);return 0;
+      }
     }
     if(m==WM_SETCURSOR&&LOWORD(l)==HTCLIENT&&self->cursor){SetCursor(self->cursor);return TRUE;}
     if(m==WM_PAINT && self->gradient>0 && self->gradient<=8 && self->picture.empty()){
@@ -524,12 +579,22 @@ static std::string stringArg(Frame& f,int i) {
   auto p=(const char*)f.raw(i);
   return p?std::string(p,ycbridge::size(p)):std::string();
 }
+static thread_local std::shared_ptr<yc_automation::Channel::State> channelSource;
 static void channelHooks(Frame& f,yc_automation::Channel& channel,int start){
+  if(channel.state->cloned)return;
+  std::weak_ptr<yc_automation::Channel::State> weak=channel.state;
   Word window=f.raw(start);
   auto callback=[&](int i)->std::function<void()>{
     auto fn=f.raw(start+i);
     if(!fn)return {};
-    return [window,fn](){
+    return [window,fn,weak](){
+      auto state=weak.lock();
+      if(!state||(window&&!IsWindow((HWND)window)))return;
+      struct Restore{
+        decltype(channelSource) previous=channelSource;
+        ~Restore(){channelSource=previous;}
+      } restore;
+      channelSource=state;
       if(window)reinterpret_cast<void(*)(Word)>(fn)(window);
       else reinterpret_cast<void(*)()>(fn)();
     };
@@ -946,6 +1011,18 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       music().play(std::move(tracks),f.has(1)?int(f.raw(1)):1,int(f.raw(2)));return 0;`,
   }
   const valid = {'文本型':['const char*'],'字节集':['const void*'],'逻辑型':['int','bool'],'整数型':['int'],'字节型':['int'],'短整数型':['int'],'长整数型':['long long'],'小数型':['double','float'],'双精度小数型':['double'],'日期时间型':['double']}
+  for(const owner of ['客户','数据报'])properties.push({owner,name:'标记',type:'文本型',read:11993,write:11994})
+  code+=`case 11991:{
+      yc_automation::Channel channel;
+      channelHooks(f,channel,0);
+      channel.state->cloned=true;
+      return f.box(channel);}
+    case 11992:{
+      if(!channelSource)throw "missing network event source";
+      yc_automation::Channel channel;channel.state=channelSource;return f.box(channel);}
+    case 11993:return f.text(f.object<yc_automation::Channel>(0).state->mark);
+    case 11994:f.object<yc_automation::Channel>(0).state->mark=wide((void*)f.raw(1));return 0;
+  `
   for(const [owner,read] of [['数据报',10015],['服务器',10017]]){
     properties.push({owner,name:'端口',type:'整数型',read,write:read+1})
     code+=`case ${read}:return f.object<yc_automation::Channel>(0).port();
@@ -1078,6 +1155,16 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }
     return result;}
   case 10326:{
+    if(f.raw(2)==5){
+      int index=int(f.raw(1));
+      if(!size((void*)f.raw(0))){
+        if(index<1||index>int(f.raw(3)))throw "object index out of range";
+        return 0;
+      }
+      auto& v=f.object<ObjectColumn>(0).items;
+      if(index<1||size_t(index)>v.size())throw "object index out of range";
+      return Word(ObjectColumn::retain(v[index-1]));
+    }
     auto data=bytes(f.raw(0));int i=int(f.raw(1)),tag=0,n=int(f.raw(3)),result=0;
     if(!data.empty()){
       if(data.size()<8)throw "invalid array member";
@@ -1109,6 +1196,11 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       if(n)data.insert(data.end(),(const unsigned char*)p,(const unsigned char*)p+n);
     };
     if(!a||a->size<0||a->size>0xfffffff)throw "invalid member array";
+    if(tag==5){
+      auto r=f.create<ObjectColumn>();
+      auto p=static_cast<ObjectColumn*>(((Box*)r)->pointer);
+      p->copy(a,f.hooks);return r;
+    }
     append(&tag,4);append(&a->size,4);
     if(tag==1||tag==2)append(a->data,a->size*4);
     else for(int i=0;i<a->size;i++){
@@ -1117,6 +1209,13 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }
     return f.bin(data);}
   case 10324:{
+    if(f.raw(1)==5){
+      auto dest=(Array*)f.raw(0);
+      if(!size((void*)f.raw(2))){
+        ObjectColumn empty;empty.release=f.hooks->release;empty.items.resize(f.raw(3));empty.restore(dest,f.hooks);
+      }else f.object<ObjectColumn>(2).restore(dest,f.hooks);
+      return 0;
+    }
     auto a=(Array*)f.raw(0);int tag=int(f.raw(1));auto data=bytes(f.raw(2));size_t pos=0;
     auto take=[&](int n){
       if(n<0||size_t(n)>data.size()-pos)throw "invalid array field";
@@ -1166,11 +1265,62 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     MusicFeedback notify=[](int n){if(progress&&IsWindow(form))progress(form,n,0);};
     krnln_SyncPlayMP3(stringArg(f,0).c_str(),int(f.raw(1)),progress?notify:nullptr,f.has(4)?stringArg(f,4).c_str():nullptr);
     return 0;}
+  case 10960:case 10961:case 10962:case 10963:case 10964:case 10965:case 10966:case 10967:
+  case 10968:case 10969:case 10970:case 10971:case 10972:case 10973:case 10974:case 10975:return yc_spec::execute(f,op);
+  case 10910:case 10911:case 10912:case 10913:case 10914:
+  case 10915:case 10916:case 10917:case 10918:case 10919:return yc_template::projectCommand(f,op);
   case 10810:case 10811:case 10812:case 10813:case 10814:return yc_template::command(f,op);
   case 10815:{
     RECT r{int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3))};
     return PtInRect(&r,POINT{int(f.raw(4)),int(f.raw(5))});
   }
+  case 10933:case 10934:case 10935:case 10936:{
+    // Version queries return a bounded copy token, never a truncated Win64 pointer.
+    static thread_local Bytes block,slice;
+    static thread_local unsigned token=0;
+    if(op==10933||op==10934){
+      Text path=wide((void*)f.raw(0));DWORD unused=0;
+      auto n=GetFileVersionInfoSizeW(path.c_str(),&unused);
+      if(op==10933)return n;
+      if(!n||n>0x4000000||f.raw(2)<n)return 0;
+      Bytes data(n);
+      if(!GetFileVersionInfoW(path.c_str(),0,n,data.data()))return 0;
+      block=std::move(data);f.out(3,block);return 1;
+    }
+    if(op==10935){
+      if(block.empty()||bytes(f.raw(0))!=block)return 0;
+      auto key=wide((void*)f.raw(1));void* data=nullptr;UINT len=0;
+      if(!VerQueryValueW(block.data(),key.c_str(),&data,&len)||!data)return 0;
+      auto p=(unsigned char*)data;
+      if(p<block.data()||p>block.data()+block.size())return 0;
+      size_t left=block.data()+block.size()-p;
+      if(key.find(L"\\\\StringFileInfo\\\\")==0){
+        if(len>left/sizeof(wchar_t))return 0;
+        auto s=wideToUtf8(Text((wchar_t*)data,len).c_str());
+        slice.assign(s.begin(),s.end());slice.push_back(0);
+      }else{
+        if(len>left)return 0;slice.assign(p,p+len);
+      }
+      if(++token==0)++token;
+      f.out(2,int(token));f.out(3,int(slice.size()));return 1;
+    }
+    if(!token||unsigned(f.raw(1))!=token||f.raw(2)>slice.size())return 0;
+    f.out(0,Bytes(slice.begin(),slice.begin()+f.raw(2)));return 1;
+  }
+  case 10931:case 10932:{
+    MODULEENTRY32W entry{};entry.dwSize=sizeof(entry);
+    HANDLE h=(HANDLE)(INT_PTR)int(f.raw(0));
+    if(!(op==10931?Module32FirstW(h,&entry):Module32NextW(h,&entry)))return 0;
+    f.out(1,entry.dwSize);f.out(2,entry.th32ModuleID);f.out(3,entry.th32ProcessID);
+    f.out(4,entry.GlblcntUsage);f.out(5,entry.ProccntUsage);
+    f.out(6,int(INT_PTR(entry.modBaseAddr)));f.out(7,entry.modBaseSize);f.out(8,int(INT_PTR(entry.hModule)));
+    for(int i=9;i<=10;i++){
+      auto dest=(Array*)f.raw(i);
+      if(!dest||!dest->data||dest->size<1)return 0;
+      auto s=wideToUtf8(i==9?entry.szModule:entry.szExePath);
+      for(int j=0;j<dest->size;j++)((int*)dest->data)[j]=j+1<dest->size&&size_t(j)<s.size()?(unsigned char)s[j]:0;
+    }
+    return 1;}
   case 10816:case 10817:{
     PROCESSENTRY32W pe{};pe.dwSize=sizeof(pe);
     HANDLE h=(HANDLE)(INT_PTR)int(f.raw(0));
@@ -2039,7 +2189,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     ['编辑框','是否允许多行','逻辑型','return !!(GetWindowLongW(h,GWL_STYLE)&ES_MULTILINE);',
       'auto style=GetWindowLongW(h,GWL_STYLE);SetWindowLongW(h,GWL_STYLE,v?(style|ES_MULTILINE|ES_WANTRETURN)&~ES_AUTOHSCROLL:(style&~(ES_MULTILINE|ES_WANTRETURN))|ES_AUTOHSCROLL);SetWindowPos(h,nullptr,0,0,0,0,SWP_FRAMECHANGED|SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);'],
     ['透明标签','是否自动折行','逻辑型','return (GetWindowLongW(h,GWL_STYLE)&SS_TYPEMASK)!=SS_LEFTNOWORDWRAP;',
-      'auto s=GetWindowLongW(h,GWL_STYLE);auto t=s&SS_TYPEMASK;if(!v||t==SS_LEFTNOWORDWRAP){SetWindowLongW(h,GWL_STYLE,(s&~SS_TYPEMASK)|(v?SS_LEFT:SS_LEFTNOWORDWRAP));InvalidateRect(h,nullptr,TRUE);}']
+      'auto s=GetWindowLongW(h,GWL_STYLE);auto t=s&SS_TYPEMASK;if(!v||t==SS_LEFTNOWORDWRAP){SetWindowLongW(h,GWL_STYLE,(s&~SS_TYPEMASK)|(v?SS_LEFT:SS_LEFTNOWORDWRAP));InvalidateRect(h,nullptr,TRUE);}'],
+    ['滑块条','行改变值','整数型','return SendMessageW(h,TBM_GETLINESIZE,0,0);','SendMessageW(h,TBM_SETLINESIZE,0,v);']
   ]){
     const read=standardOp++,write=standardOp++
     properties.push({owner,name,type,read,write})
@@ -2064,6 +2215,11 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   const unitFont=properties.find(p=>p.owner==='编辑框'&&p.name==='字体')
   for(const owner of ['标签','透明标签','按钮','选择框','单选框'])
     if(!properties.some(p=>p.owner===owner&&p.name==='字体'))properties.push({...unitFont,owner})
+  for(const [i,name] of ['通常背景色','通常前景色','点燃背景色','点燃前景色','焦点背景色','焦点前景色'].entries()){
+    const read=10940+i*2,write=read+1
+    properties.push({owner:'超级按钮',name,type:'整数型',read,write})
+    code+='case '+read+':case '+write+':{auto h=f.object<yc_window::Unit>(0).h;auto& p=YcAppearance::get(h);auto& color=p.buttonColors['+i+'];if(op=='+read+')return color;p.customButton=true;color=int(f.raw(1));InvalidateRect(h,nullptr,FALSE);return 0;}\n'
+  }
   let fieldOp=11000
   properties.push({owner:'时钟',name:'时钟周期',type:'整数型',read:10033,write:10034})
   const printer='auto& job=*f.object<yc_automation::Printer>(0).job;'
@@ -2411,7 +2567,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     `
   code+=`case 10104:{
     auto a=(Array*)f.raw(1);int n=a->size;
-    if(f.raw(2)==3){std::vector<Text> v;for(int i=0;i<n;i++)v.push_back(wide(((void**)a->data)[i]));f.array(0,v);}
+    if(f.raw(2)==5){ObjectColumn v;v.copy(a,f.hooks);v.restore((Array*)f.raw(0),f.hooks);}
+    else if(f.raw(2)==3){std::vector<Text> v;for(int i=0;i<n;i++)v.push_back(wide(((void**)a->data)[i]));f.array(0,v);}
     else if(f.raw(2)==4){std::vector<Bytes> v;for(int i=0;i<n;i++)v.push_back(bytes(((Word*)a->data)[i]));f.array(0,v);}
     else if(f.raw(2)==6||f.raw(2)==7){std::vector<long long> v;for(int i=0;i<n;i++)v.push_back(f.number<long long>(((Word*)a->data)[i]));f.array(0,v);}
     else {std::vector<int> v;for(int i=0;i<n;i++)v.push_back(((int*)a->data)[i]);f.array(0,v);}
@@ -2467,7 +2624,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   case 10276:if(!f.raw(0))scans.back().result=0;return 0;
   case 10102:return scans.back().next();
   case 10103:{auto& scan=scans.back();auto result=scan.finish();bool scalar=scan.op>=376;scans.pop_back();return scalar?Word(int(result)):f.numeric(result);}\n`
-  code+='case 10019:return f.create<yc_automation::Field>();case 10006:return f.create<yc_automation::Font>();case 10007:return f.create<yc_automation::PrintSettings>();case 10005:return f.create<yc_automation::Printer>();case 10004:return f.create<yc_automation::Grid>();case 10003:return f.create<yc_automation::Database>();case 10001:case 10002:return f.create<yc_automation::Value>();\n'
+  code+='case 10491:return f.box(f.object<yc_automation::Field>(0));case 10019:return f.create<yc_automation::Field>();case 10006:return f.create<yc_automation::Font>();case 10007:return f.create<yc_automation::PrintSettings>();case 10005:return f.create<yc_automation::Printer>();case 10004:return f.create<yc_automation::Grid>();case 10003:return f.create<yc_automation::Database>();case 10001:case 10002:return f.create<yc_automation::Value>();\n'
   code+='default:throw "unknown core operation";}}catch(const char* reason){fprintf(stderr,"krnln op %d: %s\\n",op,reason);fflush(stderr);ExitProcess(1);}catch(const std::exception& ex){fprintf(stderr,"krnln op %d: %s\\n",op,ex.what());fflush(stderr);ExitProcess(1);}catch(...){ExitProcess(1);}}\n'
   const parity=properties.find(p=>p.owner==='端口'&&p.name==='奇偶校验')
   if(parity){

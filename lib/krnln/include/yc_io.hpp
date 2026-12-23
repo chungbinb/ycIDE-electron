@@ -19,7 +19,8 @@ struct Channel {
   struct State {
     SOCKET socket=INVALID_SOCKET;
     std::map<std::wstring,SOCKET> peers;
-    std::wstring peer;
+    std::wstring peer,mark;
+    bool cloned=false;
     Bytes incoming;
     bool server=false,udp=false;
     std::function<void()> onData,onEnter,onLeave;

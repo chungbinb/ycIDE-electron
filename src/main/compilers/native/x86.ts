@@ -1,3 +1,4 @@
+import { prepareI386, readStatic } from './staticCoff'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,7 +14,9 @@ import { runtime32 } from './runtime32'
 function wide(s:string) {
   return '((const wchar_t[]){'+s.split('').map(c=>c.charCodeAt(0)).concat(0).join(',')+'})'
 }
-export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true) {
+export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true, projectDir='') {
+  const linkFiles=new Set<string>()
+  let linkIndex=0
   const dlls=new Map<string,number>()
   function lib(name:string){
     if(!/^[\w.-]+\.dll$/i.test(name))throw Error('无效的运行库名称')
@@ -99,6 +102,21 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     }
     const type=c.resultType==='long'?'long long':c.resultType==='real'?dll.result==='小数型'?'float':'double':dll.result==='字节型'?'unsigned char':dll.result==='短整数型'?'short':'W'
     const result=c.resultType==='text'?'readString((void*)ret,'+Number(unicode)+')':c.resultType==='real'?'num(ret)':c.resultType==='long'?'lng(ret)':c.resultType==='bool'?'!!ret':'ret'
+    if(dll.staticFiles){
+      if(!x86)throw Error('静态库要求 x86 目标')
+      if(dll.dll.toLowerCase()==='user32.lib'){
+        const out=c.args[0].value
+        if(out.kind!=='load')throw Error('wsprintf 需要可写缓冲区')
+        return '({'+setup.join('')+'char formatted[1024];int ret=snprintf(formatted,sizeof(formatted),(char*)b1,b2?b2:"",v3);if(ret<0||ret>=1024)bad();assign('+address(out.source)+',readString(formatted,0));'+cleanup.join('')+'ret;})'
+      }
+      dll.staticFiles.forEach(file=>linkFiles.add(file))
+      const cdecl=dll.entry.startsWith('@'),symbol=cdecl?dll.entry.slice(1):dll.entry
+      if(!/^[\w?$@]+$/.test(symbol))throw Error('静态库符号无效')
+      const fn='ycStatic'+linkIndex++
+      const decl='extern '+(dll.result?type:'void')+' '+(cdecl?'__cdecl':'__stdcall')+' '+fn+'('+(types.join(',')||'void')+') __asm__("'+symbol+'");'
+      const invoke=fn+'('+values.join(',')+')'
+      return '({'+setup.join('')+decl+type+' ret='+(dll.result?invoke:'('+invoke+',0)')+';W returned='+result+';'+cleanup.join('')+'returned;})'
+    }
     const entry=importNameBytes(dll.entry).join(',')
     return '({'+setup.join('')+'static FARPROC proc;if(!proc){HMODULE mod=LoadLibraryW('+wide(dll.dll)+');if(!mod)bad();proc=GetProcAddress(mod,(char[]){'+entry+',0});if(!proc)bad();}'+type+' ret=(('+type+'(WINAPI*)('+(types.join(',')||'void')+'))proc)('+values.join(',')+');W returned='+result+';'+cleanup.join('')+'returned;})'
   }
@@ -345,10 +363,17 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
   const tmp=mkdtempSync(join(tmpdir(),'yc-x86-'))
   try{
     const file=join(tmp,'program.c'),exe=join(tmp,dll?'program.dll':'program.exe')
+    const linkInputs=Array.from(linkFiles,(name,i)=>{
+      const bytes=readStatic(projectDir,name)
+      if(!bytes)throw Error('找不到工程静态库 '+name)
+      const path=join(tmp,'static'+i+(name.toLowerCase().endsWith('.lib')?'.lib':'.obj'))
+      writeFileSync(path,prepareI386(bytes))
+      return path
+    })
     writeFileSync(file,source)
     writeFileSync(join(tmp,'app.manifest'),manifestXml(x86?'x86':'amd64'))
     writeFileSync(join(tmp,'app.rc'),(dll?'2':'1')+' 24 "app.manifest"\n')
-    execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc','-s','-luser32','-lgdi32','-lole32','-lcomctl32',dll?'-shared':p.window?'-mwindows':'-mconsole','-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
+    execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc',...linkInputs,'-s','-luser32','-lgdi32','-lole32','-lcomctl32',dll?'-shared':p.window?'-mwindows':'-mconsole','-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
     return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),imports:[...dlls.keys()].map(dll=>({dll}))}
   }catch(e){
     throw Error((x86?'x86':'x64')+' 代码生成失败 '+String((e as {stderr?:Buffer}).stderr||e).slice(0,800))

@@ -10,7 +10,7 @@
 namespace ycwnet {
 
 namespace {
-std::wstring g_error;                       // 最近一次错误文本
+thread_local std::wstring g_error;                       // 最近一次错误文本
 thread_local std::wstring t_result;         // 命令返回的文本（引用生命周期到下次调用）
 
 void setError(DWORD err) {
@@ -55,7 +55,7 @@ int getServerName(std::wstring* names) {
     return count;
 }
 
-int getSharedRes(int type, std::wstring* name, int* resType) {
+int getSharedRes(int type, std::wstring* name, int* resType, std::vector<std::wstring>* names, std::vector<int>* types) {
     DWORD rtype = type == 1 ? RESOURCETYPE_DISK : type == 2 ? RESOURCETYPE_PRINT : RESOURCETYPE_ANY;
     HANDLE hEnum = nullptr;
     DWORD err = WNetOpenEnumW(RESOURCE_GLOBALNET, rtype, 0, nullptr, &hEnum);
@@ -70,6 +70,8 @@ int getSharedRes(int type, std::wstring* name, int* resType) {
         auto* info = reinterpret_cast<NETRESOURCEW*>(buffer.data());
         for (DWORD i = 0; i < entries; ++i) {
             if (info[i].lpRemoteName) {
+                if(names) names->emplace_back(info[i].lpRemoteName);
+                if(types) types->push_back(int(info[i].dwType));
                 if (count == 0) {
                     if (name) *name = info[i].lpRemoteName;
                     if (resType) *resType = (int)info[i].dwType;
@@ -91,17 +93,26 @@ long long getConnectionSpeed(const wchar_t*) {
 const std::wstring& mapRes(const wchar_t* remote, const wchar_t* local, const wchar_t* user,
                            const wchar_t* pass, int prompt, int reconnect) {
     NETRESOURCEW nr{};
-    nr.dwType = RESOURCETYPE_ANY;
+    t_result.clear();
+    if(!remote||!*remote){setError(ERROR_INVALID_PARAMETER);return t_result;}
+    std::wstring device=local?local:L"";
+    if(device.empty()){
+        DWORD used=GetLogicalDrives();
+        if(!used){setError(GetLastError());return t_result;}
+        for(int i=25;i>=3;--i)if(!(used&(1u<<i))){device=std::wstring(1,wchar_t('A'+i))+L":";break;}
+        if(device.empty()){setError(ERROR_ALREADY_ASSIGNED);return t_result;}
+    }
+    nr.dwType = device.find(L"LPT")==0 ? RESOURCETYPE_PRINT : RESOURCETYPE_DISK;
     nr.lpRemoteName = const_cast<wchar_t*>(remote ? remote : L"");
-    nr.lpLocalName = const_cast<wchar_t*>(local && *local ? local : nullptr);
+    nr.lpLocalName = device.data();
     DWORD flags = 0;
     if (prompt) flags |= CONNECT_INTERACTIVE | CONNECT_PROMPT;
-    if (reconnect) flags |= CONNECT_REDIRECT;
+    if (reconnect) flags |= CONNECT_UPDATE_PROFILE;
     DWORD err = WNetAddConnection3W(nullptr, &nr,
                                     (pass && *pass) ? const_cast<wchar_t*>(pass) : nullptr,
                                     (user && *user) ? const_cast<wchar_t*>(user) : nullptr, flags);
     setError(err);
-    t_result = err == NO_ERROR ? L"" : g_error;
+    if(err==NO_ERROR)t_result=device;
     return t_result;
 }
 
@@ -113,12 +124,27 @@ int cancelResMap(const wchar_t* local, int permanent, int force) {
     return err == NO_ERROR ? 1 : 0;
 }
 
-const std::wstring& openMapDlg(const wchar_t*, int, int, int, int) {
-    // WNetConnectionDialog 是同步模态，测试中不能弹窗；安全降级返回空。
+const std::wstring& openMapDlg(const wchar_t* path, int canInput, int reconnectOpt, int autoConnect, int parent) {
+    NETRESOURCEW resource{};
+    resource.dwType=RESOURCETYPE_DISK;
+    resource.lpRemoteName=path&&*path?const_cast<wchar_t*>(path):nullptr;
+    CONNECTDLGSTRUCTW dlg{};
+    dlg.cbStructure=sizeof(dlg);
+    dlg.hwndOwner=HWND(INT_PTR(parent));
+    dlg.lpConnRes=&resource;
+    if(!canInput&&resource.lpRemoteName)dlg.dwFlags|=CONNDLG_RO_PATH;
+    if(!reconnectOpt)dlg.dwFlags|=CONNDLG_HIDE_BOX;
+    dlg.dwFlags|=autoConnect?CONNDLG_PERSIST:CONNDLG_NOT_PERSIST;
+    DWORD error=WNetConnectionDialog1W(&dlg);
+    setError(error==DWORD(-1)?ERROR_CANCELLED:error);
     t_result.clear();
+    if(!error&&dlg.dwDevNum>=1&&dlg.dwDevNum<=26)t_result=std::wstring(1,wchar_t('A'+dlg.dwDevNum-1))+L":";
     return t_result;
 }
-void openCancelMapDlg(int) {}
+void openCancelMapDlg(int parent) {
+    DWORD error=WNetDisconnectDialog(HWND(INT_PTR(parent)),RESOURCETYPE_DISK);
+    setError(error==DWORD(-1)?ERROR_CANCELLED:error);
+}
 
 const std::wstring& getResPath(const wchar_t* local) {
     wchar_t buf[1024]{}; DWORD len = 1024;

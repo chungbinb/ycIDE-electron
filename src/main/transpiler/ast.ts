@@ -49,6 +49,7 @@ export interface NumberLiteral extends LiteralBase {
   value: bigint
   isFloat: boolean
   rawText: string
+  dateLiteral?: boolean
 }
 
 export interface TextLiteral extends LiteralBase {
@@ -89,6 +90,8 @@ export interface ControlPropertyRead extends LiteralBase {
 export interface ArrayIndexRef extends LiteralBase {
   kind: 'arrayIdx'
   memberIndex?: Expr
+  memberRoot?: string
+  innerIndex?: Expr
   arrayName: string
   indexExprs: Expr[]
 }

@@ -7,7 +7,13 @@
 namespace ycbt{
 using Text=std::wstring;
 using Bytes=std::vector<unsigned char>;
+struct Logs{
+    std::function<void(int,const Text&,int)> server;
+    std::function<void(int,int,int,int,const Text&)> peer;
+    std::function<void(int,int)> stop;
+};
 struct Request{
+    Logs logs;
     Text 发布文件名,本地文件路径,本地文件名;
     intptr_t 服务器日志=0,上传下载日志=0,其它日志=0;
     int 主动连接数=0,最大连接数=0;Bytes 任务内容;
@@ -34,6 +40,9 @@ bool verify(const wchar_t*,const wchar_t*,const wchar_t*,int&,long long&,Bytes&,
 bool configure(const Config&);
 bool proxy(const wchar_t*,int);
 struct Task{
+    Logs logs;
+    unsigned long long nextPoll=0;
+    void finish(int reason);
     Config config;std::string gid;int maxPeers=55,download=0,upload=0;Text trackers;
     bool start(const Request&);bool action(int);bool resume(const Bytes&);
     bool connections(int,const wchar_t*,int);int speed(bool);

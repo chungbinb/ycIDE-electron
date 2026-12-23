@@ -1,6 +1,7 @@
 import { copyEditorSettings, copyCompatibilityAssets, copyOgreRuntime, sourceCompatibility } from './sourceCompatibility'
+import { staticPath, readStatic } from '../compilers/native/staticCoff'
 import { basename, dirname, extname, join } from 'path'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
 import {
@@ -62,8 +63,11 @@ function buildSectionReport(snapshot: NativeProjectSnapshot): string {
   return `${lines.join('\n')}\n`
 }
 
-function writeTextFile(filePath: string, content: string): void {
-  writeFileSync(filePath, content.replace(/\n/g, '\r\n'), 'utf-8')
+/** Compile a wizard's embedded .e into virtual project files without touching disk. */
+export function wizardProjectFiles(snapshot: NativeProjectSnapshot) {
+  const files = new Map<string,string>()
+  writeImportedProject({snapshot,projectName:'模板工程',projectDir:'.',eFilePath:'模板工程.e'},files)
+  return Object.fromEntries(files)
 }
 
 function inferOutputType(snapshot: NativeProjectSnapshot, hasForms: boolean): 'WindowsApp' | 'Console' | 'DynamicLibrary' {
@@ -248,11 +252,20 @@ function publicSignatures(source:string,visibility?:string):string[]{
   return result.sort()
 }
 
-export function writeImportedProject(options: ImportedProjectWriteOptions): { projectDir: string; eppPath: string; warnings: string[] } {
+export function writeImportedProject(options: ImportedProjectWriteOptions, virtual?: Map<string,string>): { projectDir: string; eppPath: string; warnings: string[] } {
   const warnings: string[] = []
+  function writeFileSync(path:string, value:string|Uint8Array, encoding?:'utf8'|'utf-8'){
+    if(!virtual)return writeDiskFile(path,value,encoding)
+    const file=basename(path)
+    if(virtual.has(file))throw Error('向导模板文件重名 '+file)
+    virtual.set(file,typeof value==='string'?value:Buffer.from(value).toString('hex'))
+  }
+  function writeTextFile(path:string, content:string){
+    writeFileSync(path,content.replace(/\n/g,'\r\n'),'utf-8')
+  }
   const compatibility=options.compatibilityEnabled && !options.moduleSource ? sourceCompatibility(options.eFilePath) : undefined
   if(compatibility)options={...options,moduleSource:compatibility.moduleSource}
-  if (existsSync(options.projectDir)) {
+  if (!virtual && existsSync(options.projectDir)) {
     if (!options.conflictAction) {
       throw new Error('targetConflict')
     }
@@ -261,10 +274,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     }
   }
 
-  mkdirSync(options.projectDir, { recursive: true })
-  mkdirSync(join(options.projectDir, 'logs'), { recursive: true })
-  mkdirSync(join(options.projectDir, 'output'), { recursive: true })
-  mkdirSync(join(options.projectDir, 'temp'), { recursive: true })
+  if(!virtual)for(const sub of ['','logs','output','temp'])mkdirSync(join(options.projectDir,sub),{recursive:true})
 
   const sourceExt = extname(options.eFilePath).toLowerCase()
   const safeProjectName = sanitizeFileStem(options.projectName)
@@ -457,7 +467,23 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
 
   if (parsedProject.dllDeclares.length > 0) {
     const fileName = 'DLL命令.ell'
-    writeTextFile(join(options.projectDir, fileName), dllDeclaresToText(parsedProject.dllDeclares, resolveName))
+    const declares=dllDeclaresToText(parsedProject.dllDeclares, resolveName)
+    writeTextFile(join(options.projectDir, fileName), declares)
+    const importedLibraries=new Set<string>()
+    if(!virtual)for(const line of declares.split(/\r?\n/)){
+      if(!line.startsWith('.DLL命令 '))continue
+      for(const name of line.split(',').slice(2).map(s=>s.trim())){
+        if(!staticPath(name))break
+        const key=name.toLowerCase().split('\\').join('/')
+        if(importedLibraries.has(key))continue
+        importedLibraries.add(key)
+        const bytes=readStatic(dirname(options.eFilePath),name)
+        if(!bytes)continue
+        const target=join(options.projectDir,name)
+        mkdirSync(dirname(target),{recursive:true})
+        writeDiskFile(target,bytes,{flag:'wx'})
+      }
+    }
     files.push(`File=ELL|${fileName}|1`)
   }
 
@@ -501,7 +527,25 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     ...files,
     `File=ERC|${reportFileName}|0`,
   ]
-  copyEditorSettings(dirname(options.eFilePath),options.projectDir,units.map(unit=>unit.text))
+  if(!virtual)copyEditorSettings(dirname(options.eFilePath),options.projectDir,units.map(unit=>unit.text))
+  if(!virtual && units.some(u=>/^\.支持库 ewizard\s*$/m.test(u.text))){
+    const seen=new Set<string>()
+    for(const unit of units)for(const match of unit.text.matchAll(/写出程序\s*\(\s*读入文件\s*\(\s*取运行目录\s*\(\s*\)\s*\+\s*“\\([\p{L}\d_-]+\.e)”/giu)){
+      const name=match[1]
+      const path=join(dirname(options.eFilePath),name)
+      if(seen.has(name)||!name.toLowerCase().endsWith('模板.e')||!existsSync(path))continue
+      const stat=lstatSync(path)
+      if(!stat.isFile())continue
+      if(stat.size>64*1024*1024)throw Error('外部工程模板过大')
+      seen.add(name)
+      const file='资源_'+name+'.bin'
+      if(files.includes('File=RES|'+file+'|0'))continue
+      const data=readFileSync(path)
+      if(data.length>64*1024*1024)throw Error('外部工程模板过大')
+      writeFileSync(join(options.projectDir,file),data)
+      eppLines.push('File=RES|'+file+'|0')
+    }
+  }
   if(compatibility){
     if(compatibility.runtimeDir)copyOgreRuntime(compatibility.runtimeDir,join(options.projectDir,'.yc-ogre-x86'))
     copyCompatibilityAssets(dirname(options.eFilePath),options.projectDir,compatibility.assets)

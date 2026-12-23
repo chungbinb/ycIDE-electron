@@ -32,6 +32,53 @@ it('生成 Windows GUI PE，并使用未保存的窗口标题', () => {
   expect(image.includes(Buffer.from('未保存的标题', 'utf16le'))).toBe(true)
 })
 
+it('BT 任务日志保留窗口回调签名，拒绝把其它日志绑定给服务器', () => {
+  const source = `.版本 2
+.支持库 btdownload
+.程序集 窗口程序集
+.子程序 __启动窗口_创建完毕
+.局部变量 配置, 任务信息
+配置.其它日志 = &通知
+.子程序 通知, 逻辑型
+.参数 下载号, 整数型
+.参数 事件, 整数型
+.参数 数值甲, 整数型
+.参数 数值乙, 整数型
+.参数 文本甲, 文本型
+.参数 文本乙, 文本型
+返回 (真)`
+  const compile = (text:string) => buildNativeProject({ projectDir }, new Map([['_启动窗口.eyc', text]]))
+  expect(compile(source).error).toBeUndefined()
+  expect(compile(source.replace('其它日志','服务器日志')).error).toContain('服务器日志签名不匹配')
+})
+
+it('下载任务区分日志和交互回调签名', () => {
+  const source = `.版本 2
+.支持库 downlib
+.程序集 窗口程序集
+.子程序 __启动窗口_创建完毕
+.局部变量 配置, 任务参数
+配置.日志回调函数 = &记录
+配置.交互回调函数 = &通知
+.子程序 记录
+.参数 线程, 整数型
+.参数 时间, 文本型
+.参数 内容, 文本型
+.参数 类型, 整数型
+.参数 对象号, 整数型
+.子程序 通知, 整数型
+.参数 类型, 整数型
+.参数 线程, 整数型
+.参数 数量, 整数型
+.参数 其余, 整数型
+.参数 对象号, 整数型
+返回 (0)`
+  const compile = (text:string) => buildNativeProject({ projectDir }, new Map([['_启动窗口.eyc', text]]))
+  expect(compile(source).error).toBeUndefined()
+  expect(compile(source.replace('&记录','&通知')).error).toContain('日志回调函数签名不匹配')
+  expect(compile(source.replace('&通知','&记录')).error).toContain('交互回调函数签名不匹配')
+})
+
 it('指出原生后端暂未支持的控件', () => {
   const form = JSON.stringify({ name: '_启动窗口', controls: [{ name: '未知控件1', type: '未知控件' }] })
   const result = buildNativeProject({ projectDir }, new Map([['_启动窗口.efw', form]]))

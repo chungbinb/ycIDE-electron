@@ -22,6 +22,7 @@ export interface TypedValue {
 export interface NativeParameter {
   menu?: boolean
   procedure?: boolean
+  textHandler?: boolean
   generic?: boolean
   objectName?: string
   recordName?: string

@@ -1,4 +1,5 @@
 #include <atomic>
+#include <deque>
 #include <io.h>
 #include <fcntl.h>
 #include <thread>
@@ -47,7 +48,52 @@ int item(const Bytes& b,int kind,int index) {
     if(kind==5) return value(r.total);
     return kind==6?value(r.done):-1;
 }
-struct Task::Job {
+struct Task::Job : std::enable_shared_from_this<Task::Job> {
+    // All callbacks run on the creating window thread. Never wait for that
+    // thread from the worker: a handler may stop and join this very task.
+    HWND sink=nullptr;
+    struct Notice {int event,tid,a,b;};
+    std::deque<Notice> pending;
+    bool started=false;
+    static LRESULT CALLBACK dispatch(HWND h,UINT msg,WPARAM w,LPARAM l) {
+        if(msg!=WM_APP+1) return DefWindowProcW(h,msg,w,l);
+        auto p=reinterpret_cast<Job*>(GetWindowLongPtrW(h,GWLP_USERDATA));
+        if(!p)return 0;
+        auto keep=p->shared_from_this();
+        std::deque<Notice> batch;
+        {std::lock_guard<std::mutex> g(p->lock);batch.swap(p->pending);}
+        for(auto e:batch){
+            if(p->cfg.notify)p->cfg.notify(e.event,e.tid,e.a,e.b,p->id);
+            if(p->cfg.log&&(e.event==5||e.event==8||e.event==9)){
+                SYSTEMTIME now;GetLocalTime(&now);
+                wchar_t time[16];swprintf(time,16,L"%02d:%02d:%02d",now.wHour,now.wMinute,now.wSecond);
+                p->cfg.log(e.tid,time,e.event==5?L"开始传送":e.event==8?L"传送完成":L"传送中止",e.event==9?3:0,p->id);
+            }
+        }
+        return 0;
+    }
+    bool bind(){
+        if(!cfg.log&&!cfg.notify)return true;
+        sink=CreateWindowExW(0,L"STATIC",L"",0,0,0,0,0,HWND_MESSAGE,nullptr,nullptr,nullptr);
+        if(!sink)return false;
+        SetWindowLongPtrW(sink,GWLP_USERDATA,(LONG_PTR)this);
+        return SetWindowLongPtrW(sink,GWLP_WNDPROC,(LONG_PTR)dispatch)!=0;
+    }
+    void post(int event,int a=0,int b=0){
+        if(!sink)return;
+        std::lock_guard<std::mutex> g(lock);
+        if((event==16||event==17)&&!pending.empty()&&pending.back().event==event&&pending.back().a<=INT_MAX-a){
+            pending.back().a+=a;
+            return;
+        }
+        pending.push_back({event,int(GetCurrentThreadId()),a,b});
+        if(pending.size()==1&&!PostMessageW(sink,WM_APP+1,0,0))pending.clear();
+    }
+    void beginTransfer(){
+        if(started)return;
+        started=true;
+        post(3,value(total));post(5);post(6,value(done),total?value(total-1):0);
+    }
     Config cfg;
     bool upload=false,ftp=false;
     int id=++sequence;
@@ -59,7 +105,7 @@ struct Task::Job {
     std::thread worker;
     FILE* file=nullptr;
     uint64_t base=0,startTime=0;
-    ~Job(){finish();}
+    ~Job(){finish();if(sink){SetWindowLongPtrW(sink,GWLP_USERDATA,0);DestroyWindow(sink);}}
     void finish() {
         cancel=true;
         if(worker.joinable()) worker.join();
@@ -80,7 +126,7 @@ struct Task::Job {
     }
     bool store(const Bytes& b,DWORD n) {
         if(cancel || !n || fwrite(b.data(),1,n,file)!=n || fflush(file)) return false;
-        done+=n;
+        done+=n; post(16,int(n));
         pace();
         return true;
     }
@@ -105,16 +151,17 @@ struct Task::Job {
         if(!stream.h) return false;
         if(upload) {
             if(_fseeki64(file,0,SEEK_SET)) return false;
-            done=0; base=0;
+            done=0; base=0; total=_filelengthi64(_fileno(file));beginTransfer();
             while(!cancel) {
                 DWORD n=DWORD(fread(buf.data(),1,buf.size(),file)),w=0;
                 if(!n) return !ferror(file);
                 if(!InternetWriteFile(stream.h,buf.data(),n,&w) || w!=n) return false;
-                done+=w; pace();
+                done+=w; post(17,int(w)); pace();
             }
         } else {
             DWORD high=0,low=FtpGetFileSize(stream.h,&high);
             if(low!=INVALID_FILE_SIZE) total=(uint64_t(high)<<32)|low;
+            beginTransfer();
             uint64_t skip=done;
             while(!cancel) {
                 DWORD n=0;
@@ -138,6 +185,7 @@ struct Task::Job {
             wchar_t length[64]{};
             len=sizeof(length);
             if(HttpQueryInfoW(stream.h,HTTP_QUERY_CONTENT_LENGTH,length,&len,nullptr)) total=_wcstoui64(length,nullptr,10);
+            beginTransfer();
             while(!cancel) {
                 DWORD n=0;
                 if(!InternetReadFile(stream.h,buf.data(),DWORD(buf.size()),&n)) return false;
@@ -152,7 +200,7 @@ struct Task::Job {
         if(status!=206 || !HttpQueryInfoW(stream.h,HTTP_QUERY_CONTENT_RANGE,content,&len,nullptr) ||
            swscanf(content,L"bytes %llu-%llu/%llu",&first,&last,&size)!=3 || first!=pos || last<pos ||
            size>INT64_MAX || last>=size || last-pos>=buf.size() || (total && size!=total)) return false;
-        if(initial) total=size;
+        if(initial){total=size;beginTransfer();}
         DWORD need=DWORD(last-pos+1),read=0;
         while(read<need && !cancel) {
             DWORD n=0;
@@ -202,6 +250,7 @@ struct Task::Job {
         return !cancel;
     }
     void run() {
+        bool success=false;
         startTime=GetTickCount64();
         base=done;
         try {
@@ -212,7 +261,7 @@ struct Task::Job {
                 InternetSetOptionW(net.h,INTERNET_OPTION_CONNECT_TIMEOUT,&cfg.连接超时,sizeof(int));
                 InternetSetOptionW(net.h,INTERNET_OPTION_RECEIVE_TIMEOUT,&cfg.接收超时,sizeof(int));
                 InternetSetOptionW(net.h,INTERNET_OPTION_SEND_TIMEOUT,&cfg.发送超时,sizeof(int));
-                while(!cancel && !transfer(net.h) && tries<attempts) {
+                while(!cancel && !(success=transfer(net.h)) && tries<attempts) {
                     ++tries;
                     for(int ms=delayMs;ms>0&&!cancel;ms-=25) Sleep(std::min(ms,25));
                 }
@@ -220,6 +269,7 @@ struct Task::Job {
         } catch(...) {}
         fclose(file); file=nullptr;
         setRate(0);
+        try{beginTransfer();post(success&&!cancel?8:9);post(4,value(done));}catch(...){}
         std::lock_guard<std::mutex> g(lock);
         ids.clear(); running=false;
     }
@@ -245,6 +295,7 @@ bool Task::start(const Config& source,bool upload,const Bytes* saved) {
     }
     if(c.备用文件名.find_first_of(L"\\/:")!=std::wstring::npos || c.备用文件名==L"." || c.备用文件名==L"..") return false;
     if(!upload && (c.类型&4) && !c.备用文件名.empty()) path=path.substr(0,path.find_last_of(L"\\/")+1)+c.备用文件名;
+    if(!j->bind())return false;
     Resume r;
     if(saved && (!r.load(*saved) || r.url!=tag(c.文件地址))) return false;
     bool resume=saved || ((c.类型&2) && GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES);

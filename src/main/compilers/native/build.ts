@@ -164,7 +164,7 @@ function buildWithAdapters(
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
     const pe32=arch==='x86'
-    const program=pe32||dllOutput?encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32):encodeX64(ir)
+    const program=pe32||dllOutput?encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32,options.projectDir):encodeX64(ir)
     const image='image' in program ? program.image : writePeImage(program)
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll

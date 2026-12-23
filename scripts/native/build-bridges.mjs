@@ -29,7 +29,7 @@ config.internet=[...link,'rasapi32']
 config.espeechengine=x86?link:[...link,'sapi']
 config.eimgconverter=[...link,'windowscodecs']
 for(const i of ['extmenu','portio','ethread','shellex'])config[i]=link
-config.krnln=[...link,'winspool']
+config.krnln=[...link,'winspool','version']
 config.iext6=link
 config.ycui=[...link,'d2d1','dwrite']
 config.wnet=[...link,'mpr']
@@ -37,7 +37,10 @@ config.figures=link
 config.echartbar=[...link,'winspool']
 const controls=new Set(['iext2','iext3','cncalendar','egrid','evectoraframe','codestyleedit','figures','echartbar','iext','iext5','iext6','jedi','vclbase','htmlview','eoalib','ycui'])
 const legacy={
-  wnet:{GetConnectionSpeed:'ycwnet::getConnectionSpeed({0})',GetResPath:'ycwnet::getResPath({0})',GetUNCPath:'ycwnet::getUNCPath({0},&a1,f.has(3)?&a2:nullptr,f.has(4)?&a3:nullptr)',GetLastError:'ycwnet::lastError()'},
+  wnet:{MapRes:'ycwnet::mapRes({0},{1|nullptr},{2|nullptr},{3|nullptr},{4|0},{5|1})',
+    CancelResMap:'ycwnet::cancelResMap({0},{1|0},{2|0})',
+    OpenMapDlg:'ycwnet::openMapDlg({0|nullptr},{1|1},{2|1},{3|0},{4|0})',OpenCancelMapDlg:'ycwnet::openCancelMapDlg({0|0})',
+    GetConnectionSpeed:'ycwnet::getConnectionSpeed({0})',GetResPath:'ycwnet::getResPath({0})',GetUNCPath:'ycwnet::getUNCPath({0},&a1,f.has(3)?&a2:nullptr,f.has(4)?&a3:nullptr)',GetLastError:'ycwnet::lastError()'},
   extmenu:{SetPic:'ycextmenu::setPic({0},{1})',SetBandPic:'ycextmenu::setBandPic({0},&a1,{2|0})',GetChildrenMenu:'std::move(*std::unique_ptr<std::vector<long long>>(ycextmenu::getChildrenMenu({0|0})))'},
   portio:{PortIn:'portio_PortIn({0})',CheckParallelPort:'std::move(*std::unique_ptr<std::vector<long long>>(static_cast<std::vector<long long>*>(portio_CheckParallelPort())))'},
   ethread:{
@@ -82,6 +85,11 @@ function generate(id) {
   for(const t of data.filter(t=>t.isEnum))for(const m of t.members||[])constants.push({name:t.name+'.'+m.name,type:'number',value:m.value})
   const types=Object.fromEntries(data.filter(t=>t.nativeType).map(t=>[t.name,t.nativeType]))
   const commands=json(base+'.commands.ycmd.json').commands.filter(c=>!c.isHidden&&!c.interfaceOnly)
+  if(id==='wnet'){
+    // Keep the original four operations at 2..5 for existing executables.
+    const added=c=>Number([2,3,5,6,7,8].includes(c.commandIndex))
+    commands.sort((a,b)=>added(a)-added(b))
+  }
   const methods=[], constructors={}, unsupported=[]
   const units=[]
   const styles={CBS_OWNERDRAWFIXED:16,CBS_HASSTRINGS:512,WS_TABSTOP:65536,WS_BORDER:8388608,WS_CLIPCHILDREN:33554432,WS_CLIPSIBLINGS:67108864,CBS_DROPDOWN:2,WS_VSCROLL:2097152}
@@ -450,6 +458,21 @@ function generate(id) {
       }
       c.clear();c.items=std::move(items);c.refresh();return 0;
     }\n`
+    properties.push({owner:'状态条',name:'项目',type:'字节集',read:20801,write:0})
+    code+=`case 20801:{
+      auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),2):f.object<ycext::Control>(0);
+      Bytes data;
+      auto add=[&](int v){auto p=data.size();data.resize(p+4);memcpy(data.data()+p,&v,4);};
+      add(int(c.items.size()));
+      for(auto& item:c.items){
+        add(item.width);add(item.type);add(item.value);
+        for(auto s:{&item.label,&item.tip}){
+          add(int(s->size()));auto p=(const unsigned char*)s->data();
+          data.insert(data.end(),p,p+2*s->size());
+        }
+      }
+      return f.bin(data);}
+    `
     const buttonRead=++op,buttonWrite=++op
     properties.push({owner:'工具条',name:'工具条按钮',type:'字节集',read:buttonRead,write:buttonWrite})
     code+=`case ${buttonRead}:case ${buttonWrite}:{
@@ -593,7 +616,32 @@ function generate(id) {
   }\n`
   if(id==='opengl')code+='case 20004:{GLuint texture=0;glGenTextures(1,&texture);memcpy((void*)f.raw(0),&texture,sizeof(texture));return 0;}\n'
   if(id==='btdownload'){
-    code+=`case 20010:case 20011:case 20012:{
+    code+=`case 20141:case 20142:case 20143:{
+      auto& logs=f.object<ycbt::Request>(0).logs;
+      auto api=*hooks;auto form=(HWND)f.raw(1);auto cb=f.raw(2);
+      using Six=Word(*)(HWND,Word,Word,Word,Word,Word,Word);
+      if(op==20141){
+        logs.server={};
+        if(cb)logs.server=[=](int id,const Text& host,int port)mutable{
+          if(!IsWindow(form))return;
+          SYSTEMTIME now;GetLocalTime(&now);double date=0;SystemTimeToVariantTime(&now,&date);
+          Frame in{nullptr,&api};reinterpret_cast<Six>(cb)(form,id,1,in.text(host),port,0,in.numeric(date));
+        };
+      }else if(op==20142){
+        logs.peer={};
+        if(cb)logs.peer=[=](int id,int event,int index,int rate,const Text& host)mutable{
+          if(!IsWindow(form))return;
+          Frame in{nullptr,&api};reinterpret_cast<Word(*)(HWND,Word,Word,Word,Word,Word)>(cb)(form,id,event,index,rate,in.text(host));
+        };
+      }else{
+        logs.stop={};
+        if(cb)logs.stop=[=](int id,int reason)mutable{
+          if(!IsWindow(form))return;
+          Frame in{nullptr,&api};reinterpret_cast<Six>(cb)(form,id,5,reason,0,in.text(L""),in.text(L""));
+        };
+      }
+      return 0;}
+    case 20010:case 20011:case 20012:{
       const auto& entries=f.object<ycbt::Info>(0).entries;
       if(op==20010)return entries.size();
       int i=int(f.raw(1));
@@ -879,6 +927,32 @@ function generate(id) {
     properties.push({owner:'超级编辑框',name:'被选择文本',type:'文本型',read,write})
     code+='case '+read+':{auto h=(HWND)f.raw(0);DWORD a=0,b=0;SendMessageW(h,EM_GETSEL,(WPARAM)&a,(LPARAM)&b);Text t(GetWindowTextLengthW(h)+1,0);t.resize(GetWindowTextW(h,t.data(),int(t.size())));return f.text(t.substr(std::min<size_t>(a,t.size()),b-a));}case '+write+':SendMessageW((HWND)f.raw(0),EM_REPLACESEL,TRUE,(LPARAM)wide((void*)f.raw(1)).c_str());return 0;\n'
   }
+  if(id==='downlib')code+=`
+    case 20041:case 20042:{
+      auto& c=f.object<ycdown::Config>(0);
+      HWND form=(HWND)f.raw(1);auto cb=f.raw(2);
+      const bool gui=f.has(3)?f.raw(3)!=0:true;
+      // x86 always passes a hidden HWND. x64 console procedures omit it.
+      auto dispatch=[=](Word a,Word b,Word c,Word d,Word e){
+        if(sizeof(void*)==8&&!gui)
+          return reinterpret_cast<Word(*)(Word,Word,Word,Word,Word)>(cb)(a,b,c,d,e);
+        return reinterpret_cast<Word(*)(HWND,Word,Word,Word,Word,Word)>(cb)(form,a,b,c,d,e);
+      };
+      if(op==20041){
+        c.log={};auto api=*hooks;
+        if(cb)c.log=[=](int tid,const Text& time,const Text& message,int kind,int id)mutable{
+          if(gui&&!IsWindow(form))return;
+          Frame input{nullptr,&api};
+          dispatch(tid,input.text(time),input.text(message),kind,id);
+        };
+      }else{
+        c.notify={};
+        if(cb)c.notify=[=](int event,int tid,int a,int b,int id){
+          if(!gui||IsWindow(form))dispatch(event,tid,a,b,id);
+        };
+      }
+      return 0;}
+  `
   if(id==='phonecortrol'){
     const read=++op,write=++op
     properties.push({owner:'电话控制',name:'线路号',type:'整数型',read,write})
@@ -993,6 +1067,15 @@ function generate(id) {
       id==='espeechengine'?({SetUpSR:'识别到语音',Speek:'反馈事件'})[symbol]:undefined
     if(symbol==='SetUpSR'&&event)call='self.start({0},{1})'
     if(event)call=call.slice(0,-1)+',notify)'
+    if(id==='wnet'&&['GetSharedRes','GetServerName'].includes(symbol)){
+      const params=c.params.map(p=>[p.type==='资源类型'?'整数型':p.type,Number(!!p.optional),0,Number(!!p.isArray)])
+      methods.push({owner,name,params,op:++op,ret:c.returnType,array:false,table:false})
+      code+='case '+op+':{std::vector<Text> names;'
+      if(symbol==='GetSharedRes')code+='std::vector<int> types;ycwnet::getSharedRes(int(f.raw(1)),nullptr,nullptr,&names,&types);f.array(2,names);if(f.has(3))f.array(3,types);'
+      else code+='Text all;ycwnet::getServerName(&all);for(size_t i=0;i<all.size();){auto end=all.find(L"\\n",i);names.push_back(all.substr(i,end-i));if(end==Text::npos)break;i=end+1;}f.array(1,names);'
+      code+='return names.size();}\n'
+      continue
+    }
     if(id==='internet'&&symbol==='RasDial'){
       methods.push({owner,name,op:++op,params:c.params.map(p=>[p.type,Number(!!p.optional),0,0]),ret:c.returnType,array:false,table:false})
       code+='case '+op+':return internet_RasDial((const char*)f.raw(0),(const char*)f.raw(1),(const char*)f.raw(2),!!f.raw(3),(const char*)f.raw(4));\n'
@@ -1047,11 +1130,21 @@ function generate(id) {
     if(id==='eoalib')c.params.forEach((p,i)=>{if(p.type==='字体')call=call.replace('{'+i+'}','ycoa::fontId({'+i+'})')})
     if(enums.has(c.returnType))c.returnType='整数型'
     if(id==='egrid'&&name==='取数据')c.returnType='文本型'
-    if(id==='btdownload')call=call?.replace('ycbt::callback({6|nullptr})','{}')
+    if(id==='btdownload')call=call?.replace('ycbt::callback({6|nullptr})','progress')
     const array=c.returnType.endsWith('数组'), ret=c.returnType.replace(/数组$/,'')
     const table=call?.includes('yc_table_from_text')||false
     let prepare='', finish='', valid=!!call&&(!owner||!!types[owner])&&(scalar[ret]||types[ret]||ret==='无返回值')
     if(!valid){unsupported.push(name);continue}
+    if(id==='btdownload'&&name==='重新检查完整性')prepare+=`
+      ycbt::Callback progress;
+      if(args[0].reserved>=8&&f.raw(6)){
+        auto cb=f.raw(6);auto form=(HWND)f.raw(7);auto api=*hooks;
+        progress=[=](int n)mutable{
+          if(!IsWindow(form))return;
+          Frame in{nullptr,&api};
+          reinterpret_cast<Word(*)(HWND,Word,Word,Word,Word,Word,Word)>(cb)(form,0,4,n,0,in.text(L""),in.text(L""));
+        };
+      }`
     call=call.replaceAll('{phoneEvents}','{}').replaceAll(/\{pictureEvent:[^}]*\}/g,'{}').replaceAll('YC_DATE(','double(')
     if(id==='ogrelib'&&call.includes('yc3::loadMesh'))call='yc3::loadMesh({0},{1},{2},f.has(3)?&a3:nullptr,f.has(4)?&a4:nullptr,f.has(5)?&a5:nullptr,{6})'
     if(id==='ogrelib'&&call.includes('yc3::constants')&&c.params[1]?.isArray)c.params[1].isVariable=false

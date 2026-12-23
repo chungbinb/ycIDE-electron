@@ -308,7 +308,7 @@ export function parseExpr(
   const expr = convertFullWidthOps(raw || '', ctx.strictScalarExpressions).trim()
   if (ctx.strictScalarExpressions && expr.startsWith('[')) {
     const date = parseDateLiteral(expr)
-    if (date !== undefined) return numberLiteral(0n,true,String(date))
+    if (date !== undefined) return {...numberLiteral(0n,true,String(date)),dateLiteral:true}
   }
   // 空表达式返回字面量 0（string 形式，保持与原始逻辑一致）
   if (!expr) return '0'
@@ -476,12 +476,13 @@ export function parseExpr(
     if (expr.includes('].') && expr.includes('[')) {
       for(const split of expr.matchAll(/\]\s*\.\s*/g)){
         const tail=expr.slice(split.index!+split[0].length)
-        if(!/^[\p{L}_][\p{L}0-9_]*\s*\[/u.test(tail))continue
+        const indexed=/^([\p{L}_][\p{L}0-9_.]*)\s*\[/u.exec(tail)
+        if(!indexed)continue
         const base=parseExpr(expr.slice(0,split.index!+1),ctx)
         if(typeof base==='string'||base.kind!=='arrayIdx'||base.memberIndex)continue
         const field=parseExpr(tail,ctx)
-        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.memberIndex&&field.indexExprs.length===1)
-          return {...arrayIdx(base.arrayName+'.'+field.arrayName,base.indexExprs),memberIndex:field.indexExprs[0]}
+        if(typeof field!=='string'&&field.kind==='arrayIdx'&&!field.innerIndex&&field.indexExprs.length===1)
+          return {...arrayIdx(base.arrayName+'.'+field.arrayName,base.indexExprs),memberIndex:field.indexExprs[0],memberRoot:indexed[1],innerIndex:field.memberIndex}
       }
     }
     const member = /^([\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)*)\s*\[(.+)\]\s*\.\s*([\p{L}_][\p{L}0-9_.]*)$/u.exec(expr)

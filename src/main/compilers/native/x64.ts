@@ -584,6 +584,7 @@ export function encodeX64(program: NativeProgram) {
             int32(8 * i)
           }
         })
+        if(dll.staticFiles)throw Error('当前 COFF 静态链接仅支持 x86，请切换目标架构：'+dll.dll)
         callImport(dll.dll, dll.entry)
         if (call.resultType === 'bool') code.push(0x85, 0xc0, 0x0f, 0x95, 0xc0, 0x0f, 0xb6, 0xc0)
         if (dll.result === '字节型') code.push(0x0f, 0xb6, 0xc0)

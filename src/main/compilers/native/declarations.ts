@@ -41,6 +41,7 @@ export interface RecordType {
   baseClass?: string
   classTag?: number
   methods?: Map<string, {name:string; exported:boolean}>
+  procedureFields?: Set<string>
   objectTypes?: Map<string,string>
   singles?: Set<string>
   widths: Map<string, number>
@@ -206,6 +207,7 @@ function collectRecordTypes(files: Array<[string, string]>) {
           const packed=field.length!==undefined && nested.lengths.has(key)
           type.fields.set(path, packed?'bytes':value)
           if(!packed && nested.objectTypes?.has(key))(type.objectTypes??=new Map()).set(path,nested.objectTypes.get(key)!)
+          if(nested.widths.has(key))type.widths.set(path,nested.widths.get(key)!)
           if (nested.singles?.has(key)) (type.singles ??= new Set()).add(path)
           const inner = nested.lengths.get(key)
           const count = field.length ?? inner
@@ -217,6 +219,7 @@ function collectRecordTypes(files: Array<[string, string]>) {
         const scalar = nativeType(field.type) ?? (field.type === '对象' ? 'object' :
           field.type === '子程序指针' || nested ? 'long' : undefined)
         if (!scalar) fail(field.location, '未知的成员类型「' + field.type + '」', 'record.type')
+        if(field.type==='子程序指针')(type.procedureFields??=new Set()).add(name)
         type.fields.set(name, scalar)
         if (field.type === '小数型') (type.singles ??= new Set()).add(name)
         if (scalar === 'int' || scalar === 'bool') type.widths.set(name, field.type === '字节型' ? 1 : field.type === '短整数型' ? 2 : 4)
@@ -273,6 +276,29 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
     derived.set(name,base)
     classes.set(file,name)
     }
+  }
+  // A base-class array stores complete instances in parallel columns. Give
+  // every variant identical field offsets when their declarations agree.
+  for(const base of new Set(derived.values())){
+    if(derived.has(base)||[...derived.values()].some(parent=>derived.get(parent)===base)||!files.some(([,text])=>text.split(/\r?\n/).some(line=>{
+      if(!/^\.(?:全局变量|程序集变量|局部变量|成员|参数)\s/.test(line))return false
+      const fields=line.split(',')
+      return fields[1]?.trim()===base && (!!fields[3]?.trim()||fields[2]?.includes('数组'))
+    })))continue
+    const variants=layouts.filter(([,s])=>{
+      const name=s.split('\n')[1].slice('.数据类型 '.length)
+      return name===base||derived.get(name)===base
+    })
+    const union=new Map<string,string>()
+    let compatible=true
+    const signature=(s:string)=>s.split(',').slice(0,4).map(v=>v.trim()).join().replace(/,+$/,'')
+    for(const [,layout] of variants)for(const field of layout.split('\n').slice(2)){
+      const key=field.split(',')[0].trim()
+      const prior=union.get(key)
+      if(prior && signature(prior)!==signature(field))compatible=false
+      if(!prior)union.set(key,field)
+    }
+    if(compatible)for(const row of variants)row[1]=[...row[1].split('\n').slice(0,2),...union.values()].join('\n')
   }
   const records = collectRecordTypes([...files,...layouts])
   for(const name of classes.values()) records.get(name)!.methods=new Map()
@@ -424,6 +450,15 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   }
   for (const group of functions.values()) {
     for (const fn of group) {
+      if(fn.instance?.procedureFields)for(const param of fn.parameters){
+        if(!param.procedure||!fn.lines.some(l=>{
+          const [field,rhs]=l.text.split('=').map(s=>s.trim())
+          return fn.instance?.procedureFields?.has(field)&&rhs===param.name
+        }))continue
+        param.procedure=false
+        param.textHandler=true
+        param.type='int'
+      }
       if (forms.some(form=>['被双击','鼠标位置被移动','鼠标左键被按下','鼠标左键被放开','鼠标右键被按下','鼠标右键被放开'].some(event=>fn.name==='_'+form.name+'_'+event)) && (fn.parameters.length!==3||fn.parameters.some(p=>p.type!=='int'||p.byRef||p.array||p.optional)||(fn.resultType&&fn.resultType!=='bool')))fail(fn.location,'窗口鼠标位置事件需要三个整数型值参数')
       if(events.has(fn.name) && fn.name.endsWith('_被选择') && (fn.parameters.length>1 || fn.parameters.some(p=>!p.optional||p.byRef||p.array||p.type!=='text')))
         fail(fn.location,'菜单事件只接受一个可空文本参数')
