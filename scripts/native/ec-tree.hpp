@@ -63,12 +63,80 @@ inline long long insert(int handle,long long parent,Text label,int image,int sel
     t.item.lParam=value;t.item.stateMask=TVIS_BOLD;t.item.state=bold?TVIS_BOLD:0;
     return SendMessageW(h,TVM_INSERTITEMW,0,LPARAM(&t));
 }
+// Filter a preorder snapshot backwards so a matching child retains its path.
+// Root values are user data, descendants store their index in the source tree.
+inline int filter(int source,int destination,int flags,const Text& needle){
+    HWND from=ownedTree(source),to=ownedTree(destination);
+    if(!from||!to||from==to)return 0;
+    struct Node {
+        int parent,image,value;
+        Text label;
+        bool keep,branch;
+        HTREEITEM copy{};
+    };
+    std::vector<Node> rows;
+    std::unordered_map<HTREEITEM,int> indices;
+    Text buffer(32768,0);
+    auto count=TreeView_GetCount(from);
+    for(auto it=TreeView_GetRoot(from);it;it=next(from,it)){
+        if(rows.size()>=count||ownedTree(source)!=from)return 0;
+        int index=int(rows.size()),parent=-1;
+        if(auto p=TreeView_GetParent(from,it)){
+            auto at=indices.find(p);
+            if(at==indices.end())return 0;
+            parent=at->second;
+        }
+        TVITEMW item{};
+        item.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_PARAM;
+        item.hItem=it;item.pszText=buffer.data();item.cchTextMax=int(buffer.size());
+        if(!SendMessageW(from,TVM_GETITEMW,0,LPARAM(&item))||!item.pszText)return 0;
+        Text label(item.pszText,wcsnlen(item.pszText,buffer.size()));
+        bool match=parent>=0&&(needle.empty()||FindNLSStringEx(LOCALE_NAME_INVARIANT,
+            FIND_FROMSTART|NORM_IGNORECASE,label.c_str(),-1,needle.c_str(),-1,nullptr,nullptr,nullptr,0)>=0);
+        rows.push_back({parent,parent<0||(flags&2)?item.iImage:0,parent<0?int(item.lParam):index,
+                        std::move(label),match,TreeView_GetChild(from,it)!=nullptr});
+        indices[it]=index;
+    }
+    int hits=0;
+    for(auto it=rows.rbegin();it!=rows.rend();++it){
+        if(it->keep&&it->parent>=0){rows[it->parent].keep=true;++hits;}
+    }
+    if(ownedTree(destination)!=to)return 0;
+    struct Redraw {
+        HWND window;
+        ~Redraw(){if(window&&ownedTree(int(INT_PTR(window)))==window){
+            SendMessageW(window,WM_SETREDRAW,TRUE,0);
+            InvalidateRect(window,nullptr,TRUE);
+        }}
+    } redraw{(flags&4)&&IsWindowVisible(to)?to:nullptr};
+    if(redraw.window)SendMessageW(to,WM_SETREDRAW,FALSE,0);
+    TreeView_DeleteAllItems(to);
+    for(auto& row:rows){
+        if(!row.keep)continue;
+        if(ownedTree(destination)!=to)return 0;
+        TVINSERTSTRUCTW item{};
+        item.hParent=row.parent<0?TVI_ROOT:rows[row.parent].copy;
+        item.hInsertAfter=TVI_LAST;
+        item.item.mask=TVIF_TEXT|TVIF_IMAGE|TVIF_SELECTEDIMAGE|TVIF_PARAM|TVIF_STATE;
+        item.item.pszText=row.label.data();
+        item.item.iImage=item.item.iSelectedImage=row.image;
+        item.item.lParam=row.value;
+        item.item.stateMask=TVIS_BOLD;
+        item.item.state=row.branch?TVIS_BOLD:0;
+        row.copy=HTREEITEM(SendMessageW(to,TVM_INSERTITEMW,0,LPARAM(&item)));
+        if(!row.copy)return 0;
+    }
+    if(flags&1)for(auto& row:rows)if(row.copy&&row.branch)TreeView_Expand(to,row.copy,TVE_EXPAND);
+    if(hits)TreeView_SelectItem(to,TreeView_GetRoot(to));
+    return hits;
+}
 inline int action(int handle,int op,int index,int value,Text label){
     HWND h=ownedTree(handle);
     if(!h)return (op>=19&&op<=24)||(op>=43&&op<=45)?-1:0;
     switch(op){
     case 0:return label.empty()||!_wcsicmp(label.c_str(),WC_TREEVIEWW);
     case 1:return int(TreeView_GetCount(h));
+    case 52:return filter(handle,index,value,label);
     case 2:return int(TreeView_GetVisibleCount(h));
     case 3:return int(TreeView_GetTextColor(h));
     case 4:return int(TreeView_GetLineColor(h));
@@ -155,6 +223,21 @@ inline int action(int handle,int op,int index,int value,Text label){
     case 43:return indexOf(h,INT_PTR(TreeView_GetParent(h,it)));
     case 45:return action(handle,44,0,int(INT_PTR(it)),{})==index?int(INT_PTR(it)):-1;
     case 50:return (TreeView_GetItemState(h,it,TVIS_EXPANDED)&TVIS_EXPANDED)!=0;
+    case 51:{
+        // Deliver the normal control notification, without moving the user's
+        // pointer, synthesizing input, or addressing another UI thread.
+        HWND parent=GetParent(h);
+        if(parent&&(yc_controls::owned(int(INT_PTR(parent)))!=parent||
+                    GetWindowThreadProcessId(parent,nullptr)!=GetCurrentThreadId()))return 0;
+        TreeView_EnsureVisible(h,it);
+        if(at(h,index)!=it||!TreeView_SelectItem(h,it))return 0;
+        if(parent){
+            NMHDR note{h,UINT_PTR(GetDlgCtrlID(h)),NM_DBLCLK};
+            if(SendMessageW(parent,WM_NOTIFY,note.idFrom,LPARAM(&note)))return 1;
+        }
+        if(ownedTree(handle)==h&&at(h,index)==it)TreeView_Expand(h,it,TVE_TOGGLE);
+        return 1;
+    }
     default:return 0;
     }
     return int(SendMessageW(h,TVM_SETITEMW,0,LPARAM(&data)));

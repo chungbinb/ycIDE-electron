@@ -134,6 +134,24 @@ m_hWnd = 树型框句柄
     case '句柄取索引':return action(44,'0','欲查找句柄')
     case '置现行选中项_句柄':return action(33,action(44,'0','项目句柄'))
     case '查找项目数值':return action(22,'0','项目数值')
+    case '双击项目':return action(51,via)
+    case '查找项目_外部':
+      return `.局部变量 序号, 整数型
+.局部变量 选项值, 整数型
+.局部变量 搜索进度文本, 文本型
+.如果真 (结果树型框句柄 = m_hWnd 或 __ycTree (结果树型框句柄, 0, 0, 0, “”) = 0)
+    返回 (0)
+.如果真结束
+.如果真 (是否为空 (搜索状态回调Call) = 假)
+    .计次循环首 (取项目数 (), 序号)
+        .如果真 (取父项目 (序号 - 1) >= 0 且 取子项目数 (序号 - 1) > 0)
+            搜索进度文本 = “正在搜索[” + 取项目文本 (序号 - 1) + “]...”
+            __ycTreeReport (搜索状态回调Call, 搜索进度文本, 0)
+        .如果真结束
+    .计次循环尾 ()
+.如果真结束
+选项值 = 选择 (查找结果是否扩展, 1, 0) + 选择 (是否同步图标, 2, 0) + 选择 (搜索时禁止重绘, 4, 0)
+返回 (__ycTree (m_hWnd, 52, 结果树型框句柄, 选项值, 欲查找的文本))`
     case '查找项目':
       return `.局部变量 位置, 整数型
 位置 = ${action(21,'0','选择 (精确查找, 1, 0)','项目文本')}
@@ -154,7 +172,6 @@ m_hWnd = 树型框句柄
 
 export function treeUnavailable(owner:string,name:string):string|undefined{
   if(owner!=='外部树型框'||name==='取所有父项目'||body(name)!==undefined)return
-  if(name==='双击项目')return '暂不支持模拟树型框双击事件'
   return '树型框仅支持当前进程、当前线程的标准控件操作'
 }
 
@@ -165,5 +182,5 @@ export function adaptTree(owner:string,name:string,part:string):string{
   if(!signature||!code)return part
   const type=signature.split('\n')[0].split(',')[1]?.trim()
   if(type&&!code.includes('\n'))code='返回 ('+code+(type==='逻辑型'?' != 0':'')+')'
-  return signature+code+'\n'
+  return signature.replace('搜索状态回调Call, 整数型','搜索状态回调Call, 子程序指针')+code+'\n'
 }

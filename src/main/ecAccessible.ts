@@ -1,6 +1,8 @@
 // Keep Jingyi's object / parent + child-id representation. The runtime owns
 // the underlying COM references and limits navigation to the initial HWND.
-function relative(out:string,mode:number,arg='0',guard=''){
+function relative(out:string,mode:number|'hit',arg='0',guard=''){
+  const call=mode==='hit'?'__ycAccHit (容器, 参数_左边, 参数_顶边)':
+    `__ycAccRelative (容器, ${mode}, ${arg}, m_id)`
   return `.局部变量 节点, 变体型
 .局部变量 容器, 对象
 ${guard}
@@ -9,7 +11,7 @@ ${guard}
 .否则
     容器 = m_parent
 .如果结束
-节点 = __ycAccRelative (容器, ${mode}, ${arg}, m_id)
+节点 = ${call}
 .判断开始
 .判断 (节点.取类型 () = 1)
     ${out}.创建自ID (到整数 (节点.取数值 ()), 容器)
@@ -21,6 +23,16 @@ ${guard}
 返回 (取反 (${out}.是否空 ()))`
 }
 const methods:Record<string,string>={
+  创建自屏幕坐标:`m_parent = __ycAccOpen (0)
+m_self = __ycAccPoint (参数_X, 参数_Y)
+m_id = __ycAccPointChild (m_self)
+.如果真 (m_id != 0)
+    m_parent = m_self
+    m_self = __ycAccOpen (0)
+    返回 (真)
+.如果真结束
+返回 (取反 (m_self.是否为空 ()))`,
+  命中测试:relative('参数_元素','hit'),
   创建自窗口句柄:`m_id = 0
 m_parent = __ycAccOpen (0)
 m_self = __ycAccOpen (参数_窗口句柄)
@@ -83,9 +95,4 @@ export function adaptAccessible(owner:string,name:string,part:string){
   const code=methods[name]
   const signature=part.match(/^\.子程序 [^\n]+\n(?:\.参数 [^\n]+\n)*/)?.[0]
   return signature&&typeof code==='string'?signature+code+'\n':part
-}
-
-export function accessibleUnavailable(owner:string,name:string):string|undefined {
-  if(owner==='类_Accessible'&&(name==='创建自屏幕坐标'||name==='命中测试'))
-    return '仅支持当前线程自有窗口内的辅助功能节点，不支持屏幕坐标查询'
 }

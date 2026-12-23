@@ -3,11 +3,16 @@ import { adaptDatabase, databaseMode } from './compilers/native/ecDatabase'
 import { adaptDialog } from './compilers/native/ecDialogs'
 import { adaptListView, listViewUnavailable } from './ecListView'
 import { adaptEdit } from './ecEdit'
-import { accessibleUnavailable, adaptAccessible } from './ecAccessible'
+import { adaptAccessible } from './ecAccessible'
 import { adaptEnumerate } from './ecEnumerate'
+import { adaptLocalInfo } from './ecLocalInfo'
 import { adaptRegistry } from './ecRegistry'
+import { adaptRar } from './ecRar'
 import { adaptTree, treeUnavailable } from './ecTree'
 import { adaptShell } from './ecShell'
+import { adaptComRefs, localInterface } from './ecComRefs'
+import { adaptBuffer, needsBufferContract } from './ecBuffers'
+import { adaptJob, adaptJobClass } from './ecJobs'
 import { adaptSystem } from './ecSystem'
 import { adaptText } from './ecText'
 import { adaptBitmap, adaptImage } from './ecBitmap'
@@ -150,18 +155,20 @@ function adaptJingyi(part:string,name:string,owner=''){
   let text=adaptDialog(part,owner,name)
   text=adaptAudio(text,owner,name)
   text=adaptDatabase(text,owner,name)
+  text=adaptLocalInfo(text,owner,name)
   text=adaptText(text,owner)
   text=adaptRegistry(text,owner,name)
   if(owner){
     text=adaptEnumerate(name,text,owner)
     text=adaptShell(owner,name,adaptBitmap(owner,text))
+    text=adaptJobClass(owner,name,text)
     text=adaptEdit(owner,name,text)
     text=adaptAccessible(owner,name,text)
     text=adaptListView(owner,name,text)
     return adaptTree(owner,name,text)
   }
-  text=adaptEnumerate(name,adaptSystem(name,adaptImage(name,text)))
-  return portableBody(managedBuffers(text))
+  text=adaptRar(name,adaptEnumerate(name,adaptSystem(name,adaptImage(name,text))))
+  return portableBody(managedBuffers(adaptJob(name,adaptBuffer(name,adaptComRefs(name,text)))))
 }
 
 // Index declarations separately from bodies. Only the transitive closure of
@@ -231,7 +238,7 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
             const text=isJingyi1035?adaptJingyi(part,name,owner)
               .replace(/查询类属性 \(“Select ([A-Za-z0-9_]+) From Win32_OperatingSystem”, “\1”\)/gi,'__ycLocalProperty (“$1”, “”)')
               .replace(/查询类属性 \(_格式化文本 \(硬盘名称\), “([A-Za-z0-9_]+)”\)/g,'__ycLocalProperty (“$1”, 选择 (硬盘名称 = “”, “ ”, 硬盘名称))'):part
-            const reason=isJingyi1035?(listViewUnavailable(owner,name)??treeUnavailable(owner,name)??accessibleUnavailable(owner,name)):undefined
+            const reason=isJingyi1035?(listViewUnavailable(owner,name)??treeUnavailable(owner,name)):undefined
             const database=isJingyi1035&&owner==='类_ODBC数据库'?{name,original:part}:undefined
             table.set(name,{file,text,database,unavailable:reason&&owner+'.'+name+'：'+reason})
           }
@@ -240,7 +247,9 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
         let classHeader=header
         if(isJingyi1035){
           classHeader=adaptText(header,owner)
+          if(owner==='类_时钟')classHeader=classHeader.replace(/^\.程序集变量 集_程序指针,.*$/gm,'')
           if(owner==='类_任务栏自身')classHeader+='\n.程序集变量 _ycTaskReady, 逻辑型\n'
+          if(owner==='类_任务栏')classHeader+='\n.程序集变量 _ycTaskShortcut, 整数型\n'
           if(owner==='外部超级列表框')classHeader=classHeader.replace(/^\.程序集变量 集_(外部控件操作|进程句柄),.*$/gm,'')
         }
         add(owner,{file,text:classHeader})
@@ -251,7 +260,14 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
         const name=/^\.子程序\s+([^,\n]+)/.exec(part)?.[1].trim()
         if(!name||name==='_启动子程序')continue
         const body=compat.get(name)??(isJingyi1035?adaptJingyi(part,name):part)
-        functions.set(name,{file,text:body,owner})
+        // These self-contained adapters don't use original assembly globals.
+        // In particular, unrelated class initializers and destructors must
+        // not be linked when a project only requests a byte buffer.
+        if(isJingyi1035&&(name==='程序_取参数个数'||localInterface(name)||needsBufferContract(name))){
+          const arityFile='_ycCallbackInfo.eyc'
+          headers.set(arityFile,'.版本 2\n.程序集 _ycCallbackInfo\n')
+          functions.set(name,{file:arityFile,text:body,owner:'_ycCallbackInfo'})
+        }else functions.set(name,{file,text:body,owner})
       }
     }else if(/\.(edt|egv|ell|ecs)$/.test(file)){
       for(const part of text.split(/^(?=\.(?:数据类型|全局变量|DLL命令|常量|长文本常量)[ \t])/m)){
@@ -276,6 +292,8 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
     const active=new Set<string>()
     const internalCalls=new Set<string>()
     const dbMode=databaseMode(calls)
+    const legacyTray=(part:Chunk)=>/^\.子程序 (?!_销毁|_初始化)/.test(part.text)&&
+      /集_(托盘句柄|重建句柄)|FindTrayWnd|FindNotifyIconOverflowWindow/.test(part.text)
     function activate(name:string){
       if(calls.has(name))return
       calls.add(name)
@@ -311,6 +329,12 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
           if(methods.get(file)?.has(id)){activate(id);return raw}
           for(const d of decls.get(id)??[])if(d.file.endsWith('.ell'))queue.add(d)
           const callee=functions.get(id)
+          if(callee&&isJingyi1035&&(needsBufferContract(id)||localInterface(id))){
+            queue.clear()
+            calls.clear()
+            if(localInterface(id))throw Error(file+'：'+id+' 需要本线程登记的 COM 接口编号，不能直接调用原始接口地址')
+            throw Error(file+'：'+id+' 只支持本地缓冲区，原模块内部调用需要单独适配地址来源和写回方式')
+          }
           if(callee&&callee.file!==file)internalCalls.add(prefix+id)
           return callee?(addr?'&':'')+select(id):raw
         })
@@ -330,6 +354,14 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
         throw Error('类_ODBC数据库：旧版 SQL 枚举与托管数据接口不能混用，原始 ODBC 句柄与连接编号不兼容')
       }
       const text=database&&mode==='legacy'?database.original:item.text
+      // The native notification icon API uses the application's own HWND.
+      // Link the legacy tray initializer only if a selected method actually
+      // reads its Explorer toolbar fields, including late method dependencies.
+      const tray=isJingyi1035&&file==='类_托盘.eyc'
+      if(tray&&legacyTray(item)){
+        const init=methods.get(file)?.get('_初始化')
+        if(init)queue.add(init)
+      }
       if(file.endsWith('.bin')){
         const name=file.slice(3,-4)
         if(resources.has(name))throw Error('模块资源重名 '+name)
@@ -340,7 +372,8 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
         const table=methods.get(file)
         if(table){
           active.add(file)
-          for(const [name,part] of table)if(name==='_初始化'||name==='_销毁'||calls.has(name))queue.add(part)
+          const initialize=!tray||[...table].some(([name,part])=>calls.has(name)&&legacyTray(part))
+          for(const [name,part] of table)if((name==='_初始化'&&initialize)||name==='_销毁'||calls.has(name))queue.add(part)
         }
         result.set(file,[headers.has(file)?rewrite(headers.get(file)!,file):file.endsWith('.eyc')?'':'.版本 2'])
       }

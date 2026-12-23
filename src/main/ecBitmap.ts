@@ -319,11 +319,112 @@ const splitDots=`.局部变量 颜色, 整数型, , "0"
 返回 (取数组成员数 (点阵数组))
 `
 
+const clientDib=`释放旧位图 ()
+.如果真 (从数据创建2 (__ycPaintClient (窗口句柄, 左边, 顶边, 宽度, 高度)) = 假)
+    返回 (假)
+.如果真结束
+.如果真 (位深度 != 0 且 位深度 != 24)
+    .如果真 (转换位深度 (位深度) = 假)
+        释放旧位图 ()
+        返回 (假)
+    .如果真结束
+.如果真结束
+返回 (真)
+`
+
+// Both modes use the caller's own WM_PRINTCLIENT rendering. The EC returns
+// screen coordinates for foreground image/text matches, client coordinates
+// in background mode and range-relative coordinates for a color match.
+function clientSearch(name:string){
+  if(name==='取色')return `.局部变量 取样, 类_位图操作
+.如果真 (取样.从窗口创建 (窗口句柄, 水平位置, 垂直位置, 1, 1, 24) = 假)
+    返回 (-1)
+.如果真结束
+返回 (取样.取某点颜色 (0, 0))
+`
+  if(!['找图_从句柄','找色','找字'].includes(name))return
+  const head=`.局部变量 结果, 精易_坐标
+.局部变量 原点, 精易_坐标
+.局部变量 图, 类_位图操作
+.局部变量 宽, 整数型
+.局部变量 高, 整数型
+.局部变量 索引, 整数型
+`+(name==='找图_从句柄'?'.局部变量 目标, 类_位图操作\n':'')+`结果.横 = -1
+结果.纵 = -1
+.如果真 (寻找范围.左边 < 0 或 寻找范围.顶边 < 0 或 寻找范围.右边 < 寻找范围.左边 或 寻找范围.底边 < 寻找范围.顶边)
+    返回 (结果)
+.如果真结束
+宽 = 寻找范围.右边 - 寻找范围.左边
+高 = 寻找范围.底边 - 寻找范围.顶边
+.如果真 (图.从窗口创建 (窗口句柄, 寻找范围.左边, 寻找范围.顶边, 宽, 高, 8) = 假)
+    返回 (结果)
+.如果真结束
+宽 = 图.取宽度2 ()
+高 = 图.取高度2 ()
+`
+  if(name==='找色')return head+`索引 = __ycFindColor (图.取出颜色数据 (), 宽, 高, 取字节集数据 (到可用颜色2 (要查找的颜色值), #字节型, ), 误差值)
+.如果真 (索引 >= 0)
+    结果.横 = 索引 % 宽
+    结果.纵 = 高 - 1 - 索引 \\ 宽
+.如果真结束
+返回 (结果)
+`
+  const search=name==='找字'?`.如果真 (LF内容 = “”)
+    返回 (结果)
+.如果真结束
+.如果真 (LF大小 = 0)
+    LF大小 = 9
+.如果真结束
+.如果真 (LF字体名称 = “”)
+    LF字体名称 = “宋体”
+.如果真结束
+结果 = 找字_从字节集 (图.取出位图数据 (), 误差值, 吻合值)
+`:`.如果真 (目标.从数据创建 (目标图片) = 假)
+    返回 (结果)
+.如果真结束
+.如果真 (目标.转换位深度 (8) = 假)
+    返回 (结果)
+.如果真结束
+索引 = __ycFindPattern (图.取出颜色数据 (), 宽, 高, 目标.取出颜色数据 (), 目标.取宽度2 (), 目标.取高度2 ())
+.如果真 (索引 >= 0)
+    结果.横 = 索引 % 宽 + 目标.取宽度2 () \\ 2
+    结果.纵 = 高 - 1 - 索引 \\ 宽 - 目标.取高度2 () \\ 2
+.如果真结束
+`
+  return head+search+`.如果真 (结果.横 >= 0)
+    .如果真 (是否在后台 = 假)
+        ClientToScreen (窗口句柄, 原点)
+    .如果真结束
+    结果.横 = 结果.横 + 寻找范围.左边 + 原点.横
+    结果.纵 = 结果.纵 + 寻找范围.顶边 + 原点.纵
+.如果真结束
+返回 (结果)
+`
+}
+
 export function adaptBitmap(owner:string,part:string):string {
   const name=/^\.子程序 ([^,\n]+)/.exec(part)?.[1]
   const header=part.split('\n')[0]
   const signature=part.match(/^\.子程序 [^\n]+\n(?:\.参数 [^\n]+\n)*/)?.[0]
   if(!name||!signature) return part
+  if(owner==='类_识图'){
+    if(name==='找字_初始化'){
+      // An omitted Automation font is a null optional object. Use the EC's
+      // documented default without invoking any properties on a null object.
+      return part.replace('LF大小 = 文字的字体.字体大小',`.如果真 (是否为空 (文字的字体))
+    LF大小 = 9
+    LF加粗 = 400
+    LF斜体 = 假
+    LF下划线 = 假
+    LF删除线 = 假
+    LF字体名称 = “宋体”
+    返回 ()
+.如果真结束
+LF大小 = 文字的字体.字体大小`)
+    }
+    const body=clientSearch(name)
+    return body?signature+body:part
+  }
   if(owner==='类_位图处理'&&name==='位图分割2')return signature+splitDots
   if(owner==='类_图像格式转换类'||owner==='类_图片组操作类'){
     const body=owner==='类_图像格式转换类'?imageMethod(name):listMethod(name)
@@ -371,6 +472,25 @@ ${attach}
       return signature+loadDib+'\n'
     case '从文件创建':
       return signature+'返回 (从数据创建2 (读入文件 (文件名)))\n'
+    case '取指针':
+    case '取颜色点阵地址':
+    case '取颜色表指针':{
+      const offset=name==='取指针'?'0':name==='取颜色表指针'?'40':'40 + 取颜色表大小 ()'
+      const guard=name==='取颜色表指针'?' 或 取位深度 () >= 16':''
+      return signature+`.局部变量 地址, 整数型
+.如果真 (取字节集长度 (位图数据) < 40${guard})
+    返回 (0)
+.如果真结束
+更新位图 ()
+地址 = __ycBuffer (位图数据)
+.如果真 (地址 = 0)
+    返回 (0)
+.如果真结束
+返回 (地址 + ${offset})
+`
+    }
+    case '从窗口创建':
+      return signature+clientDib
     case '从场景创建':
       return signature+`.局部变量 宽, 整数型
 .局部变量 高, 整数型

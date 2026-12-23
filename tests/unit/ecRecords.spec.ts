@@ -11,10 +11,14 @@ import { inspectModule } from '../../src/main/modules'
 const folder='易语言模块和源码'
 const ec=existsSync(folder)&&readdirSync(folder,{recursive:true,encoding:'utf8'}).find(name=>name.endsWith('精易模块[v10.3.5].ec'))
 
-function run(arch:'x86'|'x64',body:string,records='',modulePath='',compileOnly=false){
+function run(arch:'x86'|'x64',body:string,records='',modulePath='',compileOnly=false,dll=''){
   const projectDir=mkdtempSync(join(tmpdir(),'yc-record-'))
   try {
     const project=['OutputType=Console','Platform='+arch,'File=EYC|启动.eyc|1']
+    if(dll){
+      writeFileSync(join(projectDir,'本机.ell'),dll)
+      project.push('File=ELL|本机.ell|1')
+    }
     if(records){
       writeFileSync(join(projectDir,'结构.edt'),'.版本 2\n'+records)
       project.push('File=EDT|结构.edt|1')
@@ -153,6 +157,104 @@ OpenWindowsDlg (真, 假, 假, , , , , 结果, , 1, 选中)`,'',join(folder,ec),
       expect(count).toMatch(/^\d+$/)
       expect(length).toBe(count)
       expect(checks).toEqual(['假','真','真','真'])
+    },20000)
+
+    it.skipIf(!ec)(arch+' 原生查询服务列表和指定条目，避免输出服务配置',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const result=run(arch,`.局部变量 查询, 类_系统服务
+.局部变量 表, 精易_系统服务列表, , "0"
+.局部变量 扩展, 精易_系统服务列表Ex, , "0"
+.局部变量 条目, 精易_系统服务列表Ex
+.局部变量 数量, 整数型
+数量 = 查询.枚举服务 (3, 表)
+标准输出 (, 数量 > 0 且 数量 = 取数组成员数 (表))
+数量 = 查询.枚举服务Ex (3, 扩展)
+标准输出 (, “|”, 数量 > 0 且 数量 = 取数组成员数 (扩展))
+查询.取指定服务信息 (“Spooler”, 3, 条目)
+标准输出 (, “|”, 条目.显示名称 = 查询.取显示名称 (“Spooler”), “|”, 条目.描述 = 查询.取服务描述 (“Spooler”), “|”, 条目.服务名称 = “” 或 条目.启动类型 != “”)
+数量 = 查询.枚举服务Ex (-1, 扩展)
+标准输出 (, “|”, 数量, “|”, 取数组成员数 (扩展))`,'',join(folder,ec))
+      expect(result).toBe('真|真|真|真|真|0|0')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 只读查询本地磁盘型号并拒绝非法索引',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const result=run(arch,`.局部变量 设备, 精易_磁盘信息
+.局部变量 成功, 逻辑型
+成功 = 系统_取磁盘信息 (, 设备)
+标准输出 (, 成功 = 假 或 设备.型号 != “” 或 设备.固件版本 != “”, “|”, 系统_取磁盘信息 (-1, 设备))`,'',join(folder,ec))
+      expect(result).toBe('真|假')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 读取本机适配器时核对字段与可选输出，不记录网络配置',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const result=run(arch,`.局部变量 基本, 精易_网卡信息, , "0"
+.局部变量 扩展, 精易_网卡信息_彗星, , "0"
+.局部变量 配置, 精易_网络适配器配置, , "0"
+.局部变量 个数, 整数型
+.局部变量 一致, 逻辑型
+个数 = 系统_取网卡信息 (基本)
+标准输出 (, 个数 = 取数组成员数 (基本))
+个数 = 系统_取网卡信息_彗星版 (扩展)
+一致 = 个数 = 取数组成员数 (扩展)
+.如果真 (个数 > 0 且 取数组成员数 (基本) > 0)
+一致 = 一致 且 扩展[1].网卡描述 = 基本[1].名称 且 扩展[1].MAC地址 = 基本[1].Mac
+.如果真结束
+个数 = 系统_取网络适配器配置 (配置)
+标准输出 (, “|”, 一致, “|”, 个数 = 取数组成员数 (配置), “|”, 个数 = 系统_取网络适配器配置 ())`,'',join(folder,ec))
+      expect(result).toBe('真|真|真|真')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 本机网卡地址仅接受当前配置的 IPv4，输出中不包含地址',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const result=run(arch,`.局部变量 基本, 精易_网卡信息, , "0"
+.局部变量 个数, 整数型
+.局部变量 序号, 整数型
+.局部变量 检查数, 整数型
+.局部变量 地址, 文本型
+.局部变量 匹配, 整数型
+地址 = 系统_取MAC地址 ()
+标准输出 (, 地址 = “” 或 取文本长度 (地址) = 17, “|”, 地址 = 系统_取MAC地址 (“”), “|”, 系统_取MAC地址 (“invalid”) = “”)
+个数 = 系统_取网卡信息 (基本)
+.计次循环首 (个数, 序号)
+.如果真 (基本[序号].Ip != “0.0.0.0” 且 基本[序号].Ip != “” 且 取文本长度 (基本[序号].Mac) = 17)
+检查数 = 检查数 + 1
+.如果真 (系统_取MAC地址 (基本[序号].Ip) = 子文本替换 (基本[序号].Mac, “-”, “:”, , , 真))
+匹配 = 匹配 + 1
+.如果真结束
+.如果真结束
+.计次循环尾 ()
+标准输出 (, “|”, 检查数 = 匹配)`,'',join(folder,ec))
+      expect(result).toBe('真|真|真|真')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 只验证本进程版本、工作集与长整数引用的原子加法',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const result=run(arch,`.局部变量 本程序, 整数型
+.局部变量 主要, 整数型
+.局部变量 次要, 整数型
+.局部变量 版本, 短整数型
+.局部变量 数值, 长整数型
+.局部变量 旧值, 长整数型
+.局部变量 和, 长整数型
+.局部变量 数组, 长整数型, , "2"
+本程序 = 取本程序编号 ()
+主要 = -1
+次要 = -1
+标准输出 (, 进程_ID是否有效 (本程序), “|”, 进程_ID是否有效 (0), “|”, 进程_取系统版本 (本程序, 主要, 次要, 版本))
+标准输出 (, “|”, 主要 > 0, “|”, 次要 >= 0, “|”, 版本 != 0, “|”, 进程_取系统版本 (), “|”, 进程_取系统版本 (-1))
+标准输出 (, “|”, 进程_内存使用 (本程序, 0) > 4096, “|”, 进程_内存使用 (本程序) > 4, “|”, 进程_内存使用 (本程序, 2) > 0, “|”, 进程_取内存占用 (本程序) > 0, “|”, 进程_取内存占用 (0) = 0)
+数值 = 到长整数 (2147483647)
+旧值 = 数值
+和 = InterlockedAddNoFence64 (数值, 到长整数 (5))
+标准输出 (, “|”, 数值 = 和, “|”, 旧值 = 2147483647, “|”, 和 > 2147483647)
+和 = InterlockedAddNoFence64 (数值, 到长整数 (-8))
+标准输出 (, “|”, 数值 = 和, “|”, 和 = 2147483644)
+和 = InterlockedAddNoFence64 (数组[2], 到长整数 (-77))
+标准输出 (, “|”, 和 = -77, “|”, 数组[2] = -77, “|”, 数组[1] = 0)`,'',join(folder,ec),false,`.版本 2
+.DLL命令 取本程序编号, 整数型, kernel32.dll, GetCurrentProcessId
+`)
+      expect(result).toBe('真|假|真|真|真|真|真|假|真|真|真|真|真|真|真|真|真|真|真|真|真')
     },20000)
 
     it(arch+' 三位年份与补零的日期一致',()=>{

@@ -30,7 +30,13 @@ using namespace ycbridge;
 #include "../scripts/native/ec-resource-text.hpp"
 #include "../scripts/native/ec-files.hpp"
 #include "../scripts/native/ec-enumerate.hpp"
+#include "../scripts/native/ec-local-info.hpp"
+#include "../scripts/native/ec-local-adapters.hpp"
+#include "../scripts/native/ec-process-stats.hpp"
+#include "../scripts/native/ec-local-app.hpp"
 #include "../scripts/native/ec-format.hpp"
+#include "../scripts/native/ec-rar.hpp"
+#include "../scripts/native/ec-transfers.hpp"
 #include "../scripts/native/ec-controls.hpp"
 #include "../scripts/native/ec-tabs.hpp"
 #include "../scripts/native/ec-tree.hpp"
@@ -41,12 +47,23 @@ using namespace ycbridge;
 #include "../scripts/native/ec-bitmap.hpp"
 #include "../scripts/native/ec-stream.hpp"
 #include "../scripts/native/ec-image.hpp"
+#include "../scripts/native/ec-client-image.hpp"
+#include "../scripts/native/ec-property-store.hpp"
 #include "../scripts/native/ec-extra.hpp"
 #include "../scripts/native/ec-windows.hpp"
+#include "../scripts/native/ec-taskbar.hpp"
+#include "../scripts/native/ec-local-window.hpp"
+#include "../scripts/native/ec-local-drop.hpp"
+#include "../scripts/native/ec-edit-menu.hpp"
 #include "../scripts/native/ec-clipboard.hpp"
+#include "../scripts/native/ec-events.hpp"
 #include "../scripts/native/ec-storage.hpp"
 #include "../scripts/native/ec-http.hpp"
 #include "../scripts/native/ec-ntp.hpp"
+#include "../scripts/native/ec-jobs.hpp"
+#include "../scripts/native/ec-buffers.hpp"
+#include "../scripts/native/ec-com-refs.hpp"
+#include "../scripts/native/ec-pe-names.hpp"
 #include "../scripts/native/ec-data.hpp"
 // Both emitters reserve columns and depth after the public Array prefix.
 // Use this extension only for new record-member calls with dynamic arrays.
@@ -1080,6 +1097,9 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 12201:return yc_list_view::setBackground(int(f.raw(0)),wide((void*)f.raw(1)),f.raw(2)!=0);
     case 12204:return yc_list_style::update(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)));
     case 12290:return yc_edit::bind(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)));
+    case 12428:return f.box(yc_acc::point(int(f.raw(0)),int(f.raw(1))));
+    case 12429:return yc_acc::pointChild(f.object<yc_automation::Value>(0));
+    case 12430:return f.box(yc_acc::hit(f.object<yc_automation::Value>(0),int(f.raw(1)),int(f.raw(2))));
     case 12310:return f.box(yc_acc::open(int(f.raw(0))));
     case 12311:return f.box(yc_acc::relative(f.object<yc_automation::Value>(0),int(f.raw(1)),int(f.raw(2)),int(f.raw(3))));
     case 12312:return yc_acc::handle(f.object<yc_automation::Value>(0));
@@ -1139,6 +1159,62 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 12298:return yc_windows::lockEvent(int(f.raw(0)),{HWND(f.raw(1)),f.raw(2)});
     case 12350:return yc_windows::mouseBind(int(f.raw(0)),int(f.raw(1)),{HWND(f.raw(2)),f.raw(3)});
     case 12355:return yc_windows::mouseDrop(int(f.raw(0)),f.raw(1)!=0);
+    case 12400:return f.bin(yc_thumbs::encode(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),wide((void*)f.raw(4)),int(f.raw(5))));
+    case 12401:return yc_thumbs::submit(int(f.raw(0)),f.raw(1)!=0,bytes(f.raw(2)));
+    case 12402:case 12403:return yc_thumbs::listen(int(f.raw(0)),op==12403,{HWND(f.raw(1)),f.raw(2)});
+    case 12404:return yc_thumbs::images(int(f.raw(0)),bytes(f.raw(1)));
+    case 12405:return yc_local_window::adjust(int(f.raw(0)),f.raw(1)!=0);
+    case 12406:return yc_local_window::bind(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),f.raw(4)!=0,{HWND(f.raw(5)),f.raw(6)});
+    case 12407:return yc_local_window::unbind(int(f.raw(0)),int(f.raw(1)));
+    case 12408:return yc_local_drop::listen(int(f.raw(0)),f.raw(1)!=0,{HWND(f.raw(2)),f.raw(3)},*hooks);
+    case 12409:return yc_local_drop::remove(int(f.raw(0)));
+    case 12410:return yc_local_drop::send(int(f.raw(0)),wide((void*)f.raw(1)));
+    case 12411:case 12412:return yc_local_window::shellEvent(int(f.raw(0)),op==12411,true,{HWND(f.raw(1)),f.raw(2)});
+    case 12413:return yc_local_window::shellEvent(int(f.raw(0)),f.raw(1)!=0,false);
+    case 12414:return yc_local_window::fullScreen(int(f.raw(0)),{HWND(f.raw(1)),f.raw(2)});
+    case 12415:return f.numeric(int64_t(yc_edit_menu::remember({HWND(f.raw(0)),f.raw(1)})));
+    case 12416:return yc_edit_menu::attach(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),wide((void*)f.raw(3)));
+    case 12417:return yc_edit_menu::add(int(f.raw(0)),int(f.raw(1)),wide((void*)f.raw(2)),f.raw(3)!=0,int(f.raw(4)));
+    case 12418:return yc_edit_menu::clear(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)));
+    case 12419:return yc_local_window::comboAbove(int(f.raw(0)));
+    case 12500:return yc_local_window::applicationKey(int(f.raw(0)),int(f.raw(1)),{HWND(f.raw(2)),f.raw(3)});
+    case 12501:return yc_local_window::cancelApplication(int(f.raw(0)));
+    case 12502:return yc_local_window::observe({HWND(f.raw(1)),f.raw(2)});
+    case 12503:return yc_local_window::observe({});
+    case 12504:return yc_thumbs::preventPinning(int(f.raw(0)));
+    case 12469:return yc_events::attach(int(f.raw(0)));
+    case 12470:return yc_events::subscribe(wide((void*)f.raw(0)),{HWND(f.raw(1)),f.raw(2)});
+    case 12471:return yc_events::channels.erase(wide((void*)f.raw(0)));
+    case 12472:return f.bin(yc_events::read(wide((void*)f.raw(0))));
+    case 12473:yc_events::clear(wide((void*)f.raw(0)),f.raw(1)!=0);return 0;
+    case 12474:return yc_events::send(int(f.raw(0)),wide((void*)f.raw(1)),bytes(f.raw(2)));
+    case 12475:return yc_events::watch(int(f.raw(0)),{HWND(f.raw(1)),f.raw(2)});
+    case 12477:case 12478:return yc_jobs::openQueue(op==12477,int(f.raw(0)),int(f.raw(1)),HWND(f.raw(2)),f.raw(3));
+    case 12479:return yc_jobs::updateQueue(int(f.raw(0)),int(f.raw(1)),true);
+    case 12480:return yc_jobs::updateQueue(int(f.raw(0)),int(f.raw(1)),false);
+    case 12481:return yc_jobs::closeQueue(int(f.raw(0)),int(f.raw(1)));
+    case 12520:return yc_refs::context().connect(wide((void*)f.raw(0)));
+    case 12521:return yc_refs::context().capture(f.object<yc_automation::Value>(0));
+    case 12522:return yc_refs::context().change(int(f.raw(0)),f.raw(1)!=0);
+    case 12523:return yc_refs::context().query(int(f.raw(0)),int(f.raw(1)),*reinterpret_cast<int*>(f.raw(2)));
+    case 12527:return yc_events::block(f.raw(0)!=0);
+    case 12528:return yc_events::acknowledge(wide((void*)f.raw(0)),wide((void*)f.raw(1)),int(f.raw(2)),int(f.raw(3)));
+    case 12526:return f.text(yc_pe_names::Reader{bytes(f.raw(0))}.names(f.raw(1)!=0));
+    case 12525:return yc_refs::variant(f.object<yc_automation::Value>(0));
+    case 12524:return yc_refs::context().call(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)));
+    case 12482:case 12483:case 12484:case 12485:case 12486:case 12487:case 12488:
+    case 12489:case 12490:case 12491:case 12492:case 12493:case 12494:case 12495:
+    case 12496:case 12497:case 12498:return yc_buffers::invoke(f,op);
+    case 12476:return yc_events::watch(int(f.raw(0)),{});
+    case 12460:return yc_jobs::start(f,1);
+    case 12461:return yc_jobs::start(f,5);
+    case 12462:return yc_jobs::start(f,10);
+    case 12463:return GetThreadId(HANDLE(INT_PTR(int(f.raw(0)))));
+    case 12464:return yc_jobs::wait(int(f.raw(0)),int(f.raw(1)));
+    case 12465:return yc_jobs::create();
+    case 12466:yc_jobs::remove(int(f.raw(0)),f.raw(1)!=0);return 0;
+    case 12467:return yc_jobs::enter(int(f.raw(0)));
+    case 12468:return yc_jobs::leave(int(f.raw(0)));
     case 12343:return f.numeric(yc_ntp::timestamp(wide((void*)f.raw(0))));
     case 12344:return yc_http::download(yc_ec::readWide(bytes(f.raw(0))),yc_ec::readWide(bytes(f.raw(1))),0,true);
     case 12345:return yc_http::downloadDialog(wide((void*)f.raw(0)));
@@ -1175,6 +1251,19 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 12246:return f.text(yc_registry::display(wide((void*)f.raw(0)),int(f.raw(1)),wide((void*)f.raw(2))));
     case 12247:return f.bin(yc_registry::keyPath(int(f.raw(0))));
     case 12248:return f.bin(yc_resource_text::read(yc_ec::readWide(bytes(f.raw(0))),int(f.raw(1))));
+    case 12440:return yc_rar::run(int(f.raw(0)),wide((void*)f.raw(1)),wide((void*)f.raw(2)));
+    case 12442:return yc_transfers::bind(f.object<yc_automation::Value>(0),HWND(f.raw(1)),f.raw(2));
+    case 12443:return yc_transfers::checked(InternetOpenW(L"",INTERNET_OPEN_TYPE_DIRECT,nullptr,nullptr,0));
+    case 12444:return yc_transfers::connect(int(f.raw(0)),wide((void*)f.raw(1)),wide((void*)f.raw(2)),wide((void*)f.raw(3)),int(f.raw(4)),f.raw(5)!=0);
+    case 12445:return yc_transfers::open(int(f.raw(0)),wide((void*)f.raw(1)));
+    case 12446:return f.numeric(yc_transfers::length(int(f.raw(0))));
+    case 12447:return f.bin(yc_transfers::read(int(f.raw(0))));
+    case 12448:return yc_transfers::transfers.erase(int(f.raw(0)))!=0;
+    case 12449:return f.bin(yc_client_image::paint(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4))));
+    case 12450:return yc_client_image::color(bytes(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)));
+    case 12451:return yc_client_image::locate(bytes(f.raw(0)),int(f.raw(1)),int(f.raw(2)),bytes(f.raw(3)),int(f.raw(4)),int(f.raw(5)));
+    case 12510:return f.bin(yc_file_store::get(bytes(f.raw(0)),bytes(f.raw(1))));
+    case 12511:return yc_file_store::set(bytes(f.raw(0)),bytes(f.raw(1)),bytes(f.raw(2)));
     case 12249:return yc_stream::create(bytes(f.raw(0)));
     case 12250:return yc_stream::streams.erase(int(f.raw(0)))!=0;
     case 12251:return yc_stream::streams.count(int(f.raw(0)))?int(f.raw(0)):0;
@@ -2872,7 +2961,25 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     f.out(3,int(info.rgbResult));return 1;
   }
   case 12351:return f.bin(yc_enumerate::phonebookNames());
-  case 12301:return f.text(yc_enumerate::serviceText(wide((void*)f.raw(0)),f.raw(1)!=0));
+  case 12420:return f.bin(yc_local_info::services(int(f.raw(0)),f.raw(1)!=0));
+  case 12421:{
+    auto match=wide((void*)f.raw(1));
+    return f.bin(yc_local_info::services(int(f.raw(0)),true,&match));
+  }
+  case 12422:return f.bin(yc_local_info::disk(int(f.raw(0))));
+  case 12423:return f.bin(yc_local_adapters::info(int(f.raw(0))));
+  case 12431:return f.text(yc_local_adapters::localMac(wide((void*)f.raw(0))));
+  case 12424:return yc_process_stats::current(int(f.raw(0)));
+  case 12425:return f.bin(yc_process_stats::version(int(f.raw(0))));
+  case 12426:return f.numeric(yc_process_stats::workingSet(int(f.raw(0)),f.raw(1)!=0));
+  case 12427:return ycAtomicAdd64(f);
+  case 12530:return f.bin(yc_local_app::start(wide((void*)f.raw(0)),wide((void*)f.raw(1)),wide((void*)f.raw(2)),
+    f.raw(3)!=0,int(f.raw(4)),f.raw(5)!=0,f.raw(6)!=0).bytes());
+  case 12531:return yc_local_app::startWide(bytes(f.raw(0)),bytes(f.raw(1)),bytes(f.raw(2)),f.raw(3)!=0,int(f.raw(4)));
+  case 12532:return f.text(yc_local_app::pathOf(DWORD(f.raw(0))));
+  case 12533:return f.bin(yc_local_app::namedIds(bytes(f.raw(0)),f.raw(1)!=0));
+  case 12534:return yc_local_app::childId(DWORD(f.raw(0)),bytes(f.raw(1)));
+  case 12301:return f.text(yc_local_info::serviceText(wide((void*)f.raw(0)),f.raw(1)!=0));
   case 12237:return f.bin(yc_enumerate::videoControllers());
   case 12238:return f.bin(yc_enumerate::localNames(false,nullptr));
   case 12239:{

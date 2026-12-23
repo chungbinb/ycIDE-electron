@@ -1,4 +1,5 @@
 import { controlText } from './ecSystem'
+import { taskbarMethod } from './ecTaskbar'
 
 // Query shell state using pointer-sized Win32 structures in the native runtime.
 // COM interfaces are acquired for the operation and released on its own thread.
@@ -6,7 +7,10 @@ const shellCalls=['全部最小化','撤销全部最小化','层叠窗口','堆�
 const tabs=['创建','显示','隐藏','激活','标记激活','置进度条值','置进度条状态','注册选项卡','卸载选项卡','置选项卡顺序','激活选项卡','置覆盖图标','置缩略图提示文本','置缩略图区域']
 const appbar=new Map<string,string>([
   ['_初始化','HotKeyStatus = 假'],
-  ['_销毁','HotKeyStatus = 假'],
+  ['_销毁','取消热键 ()'],
+  ['注册热键','取消热键 ()\n_ycTaskShortcut = __ycApplicationKey (执行事件, 功能键, 主热键)'],
+  ['取消热键','HotKeyStatus = __ycCancelApplicationKey (_ycTaskShortcut)\n_ycTaskShortcut = 0\n返回 (HotKeyStatus)'],
+  ['监视全屏','__ycFullScreen (处理程序, 窗口句柄)'],
   ['取句柄','返回 (__ycFindWindow (0, 0, “Shell_TrayWnd”, “”))'],
   ['是否隐藏','返回 (__ycAppAutoHide (-1))'],
   ['自动隐藏','返回 (__ycAppAutoHide (选择 (启用, 1, 0)))'],
@@ -53,6 +57,21 @@ export function adaptShell(owner:string,name:string,part:string){
   const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
   if(!header)return part
   let body:string|undefined
+  if(owner==='类_屏蔽菜单'){
+    if(name==='初始化')return header.replace('回调子程序, 整数型','回调子程序, 子程序指针')+`销毁 ()
+.如果真 (__ycBlockMenu (回调子程序, 窗口句柄))
+    OldhWnd = 窗口句柄
+.如果真结束
+`
+    if(name==='销毁')body='__ycShellUnbind (OldhWnd, 真)\nOldhWnd = 0'
+  }
+  if(owner==='文件拖放'){
+    if(name==='拖放对象_注册')body=`拖放对象_撤销 ()
+.如果真 (__ycDropListen (挂接拖放事件, 窗口句柄, 选择 (使用Unicode字符集, 1, 0)))
+    hWndControl = 窗口句柄
+.如果真结束`
+    if(name==='拖放对象_撤销')body='__ycDropStop (hWndControl)\nhWndControl = 0'
+  }
   if(owner==='类_外部状态条'){
     if(name==='初始化')body=`集_状态条句柄 = 0
 .如果真 (参_是否为外部进程 或 __ycStatusSet (参_状态条句柄, -1, “”) = 假)
@@ -89,6 +108,7 @@ export function adaptShell(owner:string,name:string,part:string){
     else body=appbar.get(name)
   }
   if(owner==='类_任务栏自身'){
+    body=taskbarMethod(name)
     const op=tabs.indexOf(name)
     if(name==='销毁'||name==='_销毁')body='_ycTaskReady = 假'
     if(op===0)body='_ycTaskReady = __ycTaskbar (0, 0, 0, 0, 0, 0, “”)\n返回 (_ycTaskReady)'
@@ -109,12 +129,14 @@ export function adaptShell(owner:string,name:string,part:string){
     if(name==='置子夹图片')body='返回 (__ycTab (集_选择夹句柄, 4, 子夹索引, “”, 0, 图片索引) != 0)'
   }
   if(owner==='类_托盘'){
+    if(name==='挂接事件')body='__ycTrayEvent (执行事件, 集_窗口句柄)'
     if(name==='创建')body=`.如果真 (__ycTray (0, 窗口句柄, 图标数据, 提示信息, “”, 0, 0))
     集_窗口句柄 = 窗口句柄
     返回 (真)
 .如果真结束
 返回 (假)`
     if(name==='销毁')body=`.如果真 (__ycTray (1, 集_窗口句柄, {}, “”, “”, 0, 0))
+    __ycShellUnbind (集_窗口句柄, 假)
     集_窗口句柄 = 0
     返回 (真)
 .如果真结束

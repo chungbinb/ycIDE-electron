@@ -78,7 +78,9 @@ const program=`.版本 2
 `
 
 it('不链接外部树型框的旧远程方法',()=>{
-  expect(treeUnavailable('外部树型框','查找项目_外部')).toContain('当前进程')
+  expect(treeUnavailable('外部树型框','内部_递归子项目')).toContain('当前进程')
+  expect(treeUnavailable('外部树型框','查找项目_外部')).toBeUndefined()
+  expect(treeUnavailable('外部树型框','双击项目')).toBeUndefined()
   expect(treeUnavailable('外部树型框','初始化')).toBeUndefined()
   expect(treeUnavailable('外部树型框','取项目数')).toBeUndefined()
 })

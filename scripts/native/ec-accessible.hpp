@@ -26,6 +26,7 @@ struct Node final:IDispatch {
     IAccessible* acc;
     Node* parent;
     LONG index;
+    LONG pointChild=CHILDID_SELF;
     Node(HWND owner,HWND h,IAccessible* p,Node* up,LONG i)
         :root(owner),window(h),acc(p),parent(up),index(i){
         if(parent)parent->AddRef();
@@ -94,13 +95,15 @@ inline Value wrapped(HWND root,HWND h,IAccessible* acc,Node* parent,int index){
     result.v.pdispVal=new Node(root,h,acc,parent,index);
     return result;
 }
-inline Value open(int handle){
-    HWND h=yc_controls::owned(handle);
+inline Value standard(HWND h,LONG object){
     if(!local(h)||!localChildren(h))return {};
     yc_automation::init();
     IAccessible* p=nullptr;
-    if(FAILED(CreateStdAccessibleObject(h,OBJID_WINDOW,IID_IAccessible,(void**)&p)))return {};
+    if(FAILED(CreateStdAccessibleObject(h,object,IID_IAccessible,(void**)&p)))return {};
     return wrapped(h,h,p,nullptr,0);
+}
+inline Value open(int handle){
+    return standard(yc_controls::owned(handle),OBJID_WINDOW);
 }
 inline Value resolve(Node* source,const Value& input,int index){
     if(!source->valid())return {};
@@ -125,6 +128,44 @@ inline Value resolve(Node* source,const Value& input,int index){
         p->Release();return {};
     }
     return wrapped(source->root,h,p,source,index);
+}
+// Do not use AccessibleObjectFromPoint: the unrestricted helper can bind
+// to another application before the caller can check who owns the window.
+inline HWND localPoint(POINT pt){
+    HWND h=WindowFromPoint(pt);
+    return local(h)?h:nullptr;
+}
+inline Value hit(const Value& source,int x,int y){
+    HWND h=localPoint({x,y});
+    if(!h)return {};
+    auto n=node(source);
+    if(!n||!inside(n->window,h)||!localChildren(n->window)||!localChildren(h))return {};
+    Value result;
+    if(n->acc->accHitTest(x,y,&result.v)!=S_OK)return {};
+    return resolve(n,result,0);
+}
+inline Value point(int x,int y){
+    HWND h=localPoint({x,y});
+    if(!h||!localChildren(h))return {};
+    POINT pt{x,y};
+    RECT rc{};
+    const bool client=GetClientRect(h,&rc)&&ScreenToClient(h,&pt)&&PtInRect(&rc,pt);
+    Value container=standard(h,client?OBJID_CLIENT:OBJID_WINDOW);
+    if(client&&!node(container))container=standard(h,OBJID_WINDOW);
+    auto parent=node(container);
+    if(!parent)return {};
+    Value result=hit(container,x,y);
+    // A simple list item has no IDispatch of its own. Keep its parent and
+    // child ID together so the EC class can reconstruct m_parent + m_id.
+    if(result.v.vt==VT_I4&&result.v.lVal>0){
+        parent->pointChild=result.v.lVal;
+        return container;
+    }
+    return result;
+}
+inline int pointChild(const Value& source){
+    auto n=node(source);
+    return n?n->pointChild:0;
 }
 inline Value child(Node* n,int index){
     if(!n||!n->valid()||!localChildren(n->window)||index<=0)return {};

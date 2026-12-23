@@ -72,10 +72,14 @@ inline std::wstring errorText(DWORD code,const std::wstring& module){
     while(len&&iswspace(buf[len-1]))--len;
     return len?L"错误码："+std::to_wstring(code)+L"│"+std::wstring(buf,len):L"找不到信息！";
 }
-inline int winVersion(int mode){
-    OSVERSIONINFOEXW v{};v.dwOSVersionInfoSize=sizeof(v);
+inline bool windowsVersion(OSVERSIONINFOEXW& v){
+    v.dwOSVersionInfoSize=sizeof(v);
     auto fn=reinterpret_cast<LONG(WINAPI*)(OSVERSIONINFOEXW*)>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlGetVersion"));
-    if(!fn||fn(&v))return 0;
+    return fn&&fn(&v)==0;
+}
+inline int winVersion(int mode){
+    OSVERSIONINFOEXW v{};
+    if(!windowsVersion(v))return 0;
     if(mode==2)return int(v.dwMajorVersion*10+v.dwMinorVersion);
     if(mode==1)return v.wProductType!=VER_NT_WORKSTATION;
     if(v.dwMajorVersion>=10)return 12;

@@ -72,32 +72,6 @@ inline Bytes localNames(bool updates,const Text* match){
     return result;
 }
 
-// Local, read-only lookup. Neither a service handle nor a pointer to
-// SERVICE_DESCRIPTIONW crosses the module's 32-bit integer boundary.
-inline Text serviceText(const Text& name,bool display){
-    if(name.empty()||name.size()>256||name.find_first_of(L"\\/")!=Text::npos)return {};
-    struct Handle {
-        SC_HANDLE value;
-        ~Handle(){if(value)CloseServiceHandle(value);}
-    };
-    Handle manager{OpenSCManagerW(nullptr,nullptr,SC_MANAGER_CONNECT)};
-    if(!manager.value)return {};
-    if(display){
-        wchar_t label[257]{};
-        DWORD length=257;
-        return GetServiceDisplayNameW(manager.value,name.c_str(),label,&length)?Text(label):Text{};
-    }
-    Handle service{OpenServiceW(manager.value,name.c_str(),SERVICE_QUERY_CONFIG)};
-    if(!service.value)return {};
-    DWORD size=0;
-    QueryServiceConfig2W(service.value,SERVICE_CONFIG_DESCRIPTION,nullptr,0,&size);
-    if(size<sizeof(SERVICE_DESCRIPTIONW)||size>8192)return {};
-    Bytes buffer(size);
-    if(!QueryServiceConfig2W(service.value,SERVICE_CONFIG_DESCRIPTION,buffer.data(),size,&size))return {};
-    auto detail=reinterpret_cast<const SERVICE_DESCRIPTIONW*>(buffer.data());
-    return detail->lpDescription?Text(detail->lpDescription):Text{};
-}
-
 // Local default phonebook only. Return display names in the order provided
 // by Windows, without passing phonebook paths or the native structures on.
 inline Bytes phonebookNames(){

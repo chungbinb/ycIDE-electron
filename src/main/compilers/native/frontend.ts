@@ -1,4 +1,4 @@
-import { ecIntrinsics } from './ecIntrinsics'
+import { accessibleCalls, ecIntrinsics } from './ecIntrinsics'
 import { audioIntrinsic } from './ecAudio'
 import { dialogIntrinsics } from './ecDialogs'
 import { wizardProjectFiles } from '../../eproject/ycProjectWriter'
@@ -277,20 +277,54 @@ function lowerFunction(
   // The wrapper receives a machine-sized slot, never an integer code address.
   const ecCallbacks = [
     {wrapper:'校验_取md5_进度',call:'__ycVisitPercent',params:['int'],result:undefined},
+    {wrapper:'程序_执行整数子程序1',call:'__ycCallInt',params:['int','int','int'],result:'int'},
+    {wrapper:'程序_Call',call:'__ycCallFive',params:Array<string>(5).fill('int'),result:'int'},
+    {wrapper:'调用子程序_',call:'__ycCallMany',params:Array<string>(15).fill('int'),result:'int'},
+    {wrapper:'调用子程序_数组',call:'__ycCallMany',params:Array<string>(15).fill('int'),result:'int'},
     {wrapper:'程序_执行整数子程序',call:'__ycCallInt',params:['int','int','int'],result:'int'},
     {wrapper:'程序_执行文本子程序',call:'__ycCallText',params:['text','text','int'],result:'text'},
     {wrapper:'时钟_创建',call:'__ycStartTimer',params:['int','int','int','int'],result:undefined,op:12280,inputs:3},
     {wrapper:'窗口_屏蔽编辑框右键',call:'__ycEditMenu',params:[],result:undefined,op:12288,inputs:1},
     {wrapper:'窗口_屏蔽浏览器右键',call:'__ycBrowserMenu',params:[],result:undefined,op:12289,inputs:1},
     {wrapper:'窗口_热键注册',call:'__ycHotKey',params:['int','int','int','int'],result:undefined,op:12297,inputs:4},
+    {wrapper:'窗口_注册窗口热键',call:'__ycBindShortcut',params:['int','int','int'],result:undefined,op:12406,inputs:5},
     {wrapper:'窗口_监视锁屏_注册',call:'__ycLockEvent',params:['int'],result:undefined,op:12298,inputs:1},
     {wrapper:'鼠标_添加鼠标移入移出事件',call:'__ycMouseBind',params:[],result:undefined,op:12350,inputs:2},
+    {owner:'类_任务栏自身',wrapper:'事件_任务栏按钮被创建',call:'__ycThumbCreated',tail:'参数_窗口句柄',params:['int'],result:undefined,op:12402,inputs:1},
+    {owner:'类_任务栏自身',wrapper:'事件_任务栏按钮被单击',call:'__ycThumbClick',tail:'参数_窗口句柄',params:['int','int'],result:undefined,op:12403,inputs:1},
+    {owner:'文件拖放',wrapper:'拖放对象_注册',call:'__ycDropListen',tail:'窗口句柄, 选择 (使用Unicode字符集, 1, 0)',params:['text'],result:undefined,op:12408,inputs:2},
+    {owner:'类_屏蔽菜单',wrapper:'初始化',call:'__ycBlockMenu',tail:'窗口句柄',params:[],result:undefined,op:12411,inputs:1},
+    {owner:'类_托盘',wrapper:'挂接事件',call:'__ycTrayEvent',tail:'集_窗口句柄',params:['int'],result:undefined,op:12412,inputs:1},
+    {owner:'类_任务栏',wrapper:'监视全屏',call:'__ycFullScreen',tail:'窗口句柄',params:['int'],result:undefined,op:12414,inputs:1},
+    {owner:'类_任务栏',wrapper:'注册热键',call:'__ycApplicationKey',tail:'功能键, 主热键',params:[],result:undefined,op:12500,inputs:2,assign:'_ycTaskShortcut'},
+    {wrapper:'窗口_监视热键_注册',call:'__ycShortcutEvents',params:['int','int','int'],result:undefined,op:12502,inputs:1},
+    {owner:'外部树型框',wrapper:'查找项目_外部',call:'__ycTreeReport',tail:'搜索进度文本, 0',params:['text','int'],result:undefined},
+    {owner:'类_XMLHTTP',wrapper:'置onreadystatechange',call:'__ycXmlReady',tail:'对象',params:[],result:undefined,op:12442,inputs:1},
+    {owner:'类_FTP',wrapper:'进度下载',call:'__ycFtpProgress',tail:'已下载, 速度, 百分比',params:['long','int','int'],result:undefined},
+    {wrapper:'进程通信_接收端_开始监听',call:'__ycListenPacket',params:[],result:undefined,op:12470,inputs:1},
+    {owner:'类_时钟',wrapper:'创建',call:'__ycPeriodic',tail:'集_时钟周期, 时钟参数',params:['int','bool'],result:undefined,op:12477,inputs:2,assign:'hTimer'},
+    {owner:'类_线程池',wrapper:'启动',call:'__ycWorkers',tail:'线程数, 超时返回',params:['int'],result:undefined,op:12478,inputs:2,assign:'成员_线程池IOCP'},
+    {wrapper:'剪贴板_监听',call:'__ycWatchClipboard',params:['int','int','int','int'],result:'int',op:12475,inputs:1},
     {wrapper:'窗口_按类名枚举',call:'__ycVisitWindow',params:['int','int'],result:undefined},
+    {wrapper:'EnumParenthwnd',call:'__ycVisitParent',params:['int'],result:'int'},
   ] as const
   function ecCallback(target:SourceFunction,param:string){
+    const owner=target.instance&&/^_ycModule\d+_(.+)\.eyc:\d+$/.exec(target.location)?.[1]
+    if(owner)
+      return ecCallbacks.find(c=>'owner' in c&&owner===c.owner&&target.instance?.name===c.owner&&
+        target.instance.methods?.get(c.wrapper)?.name===target.name&&
+        target.lines.some(line=>{
+          const marker=c.call+' ('+param+', '+c.tail+')'
+          if('assign' in c)return line.text===c.assign+' = '+marker
+          return line.text===marker||line.text==='.如果真 ('+marker+')'
+        }))
     if(!/^_ycModule\d+_/.test(target.name))return
-    return ecCallbacks.find(c=>target.name.endsWith('_'+c.wrapper)&&
+    return ecCallbacks.find(c=>!('owner' in c)&&target.name.endsWith('_'+c.wrapper)&&
       target.lines.some(line=>line.text.includes(c.call+' ('+param+',')))
+  }
+  function worker(target:SourceFunction){
+    return /^_ycModule\d+_线程_启动/.test(target.name)&&target.parameters[1]?.name==='_yc回调参数数'&&
+      target.lines.some(line=>line.text.includes('__ycLaunch ('))
   }
   function fileCallbackArity(target:SourceFunction,param:string){
     if(!/^_ycModule\d+_文件_(枚举1|枚举_队列|枚举EX|搜索_深度)$/.test(target.name)||
@@ -300,6 +334,53 @@ function lowerFunction(
   function bindCall(name: string, args: Expr[], location: string, destination?: string, target=visibleFunction(name, location)): NativeCall {
     if(legacyReferenceTemps && args.length>target.parameters.length &&
        args.slice(target.parameters.length).every(arg=>arg.kind==='omitted')) args=args.slice(0,target.parameters.length)
+    let job:SourceFunction|undefined
+    const ecAddress=target.instance?.name==='类_屏蔽菜单'&&ecCallback(target,'回调子程序')?.call==='__ycBlockMenu'?'回调子程序':
+      /^_ycModule\d+_EnumParenthwnd$/.test(target.name)&&ecCallback(target,'EnumParentProc')?.call==='__ycVisitParent'?'EnumParentProc':
+      target.instance?.name==='外部树型框'&&ecCallback(target,'搜索状态回调Call')?.call==='__ycTreeReport'?'搜索状态回调Call':undefined
+    if(ecAddress){
+      // Recognize the EC spelling 到整数 (&fn) before lowering. No numeric
+      // address is materialized. The normal typed callback checks still apply.
+      const index=target.parameters.findIndex(p=>p.procedure&&p.name===ecAddress)
+      const value=args[index]
+      if(value?.kind==='call'&&value.name==='到整数'&&value.args.length===1||
+         value?.kind==='number'&&!value.isFloat&&value.value===0n){
+        args=args.slice()
+        args[index]=value.kind==='call'?value.args[0]:{kind:'omitted'}
+      }
+    }
+    const linked=target.name.replace(/^_ycModule\d+_/,'')
+    if(linked!==target.name&&(worker(target)||
+       (linked==='程序_取参数个数'&&target.parameters[0]?.name==='_yc静态参数个数')||
+       (/^(程序_执行整数子程序1|程序_Call|调用子程序_|调用子程序_数组)$/.test(linked)&&ecCallback(target,target.parameters[0]?.name)))){
+      const first=args[0]
+      const ref=first?.kind==='call'&&['到整数','到数值'].includes(first.name)&&first.args.length===1?first.args[0]:first
+      if(ref?.kind!=='var'||!ref.name.startsWith('&'))return fail(location,linked+' 只接受可验证的工程内子程序引用')
+      const cb=visibleFunction(ref.name.slice(1),location)
+      const n=cb.parameters.length
+      const count:Expr={kind:'number',value:BigInt(n),isFloat:false,rawText:String(n)}
+      if(linked==='程序_取参数个数'){
+        if(cb.instance||cb.resultRecord||cb.parameters.some(p=>p.recordName||p.optional||p.generic))return fail(location,'不能确定该子程序的固定参数个数')
+        const words=cb.parameters.reduce((s,p)=>s+(!p.byRef&&!p.array&&(p.type==='long'||p.type==='real')?2:1),0)
+        args=[{...count,value:BigInt(words),rawText:String(words)},...args.slice(1)]
+      }else if(worker(target)){
+        job=cb
+        const capacity=linked.startsWith('线程_启动_')?10:linked.includes('多参')?5:1
+        const family=linked.endsWith('_4字节')?['int','bool']:linked.endsWith('_8字节')?['long','real']:
+          linked==='线程_启动_文本型'?['text','bytes']:null
+        if(cb.instance||cb.resultRecord||cb.form&&cb.form!==fn.form||n>capacity||cb.resultType&&cb.resultType!=='int'||
+            cb.parameters.some((p,i)=>p.optional||p.array||p.byRef||p.generic||p.recordName||p.procedure||
+              (family?!family.includes(p.type):p.type!==(linked.endsWith('多参_文本型')&&i>0?'text':'int'))))
+          return fail(location,linked+' 需要匹配的工程内线程子程序，参数应为值类型，返回整数或无返回值')
+        const offset=capacity===10?3:1
+        if(args.slice(offset+n,offset+capacity).some(a=>a.kind!=='omitted'))return fail(location,'传入的线程参数超过回调声明的个数')
+        args=[ref,count,...args.slice(1)]
+      }else{
+        if((linked==='程序_Call'||linked==='调用子程序_')&&args.slice(n+1).some(arg=>arg.kind!=='omitted'))
+          return fail(location,'传入的参数超过回调声明的个数')
+        args=[ref,...args.slice(1)]
+      }
+    }
     if(/^_ycModule\d+_网页_断点续传W?$/.test(target.name)&&target.lines.some(l=>l.text.startsWith('__ycResume ('))){
       const callback=args[2]
       if(callback&&callback.kind!=='omitted'&&!(callback.kind==='number'&&!callback.isFloat&&callback.value===0n))
@@ -367,7 +448,9 @@ function lowerFunction(
       if (param?.optional) flags.push({ type: 'bool', value: { kind: 'literal', value: Number(absent) } })
       if (absent) {
         if (!param?.optional) missing(name, index, location)
-        return { type: param.type, value: zero }
+        // Procedure slots are pointer-sized. A 32-bit store into a Win64
+        // stack argument would leave stale high bits from the previous call.
+        return { type: param.procedure?'long':param.type, value: zero }
       }
       if(param?.textHandler){
         if(arg.kind!=='var'||!arg.name.startsWith('&'))return fail(location,label+'需要工程内子程序地址')
@@ -377,19 +460,22 @@ function lowerFunction(
       }
       if (param?.procedure) {
         if (arg.kind !== 'var') return fail(location,label + '需要子程序指针')
+        if(job&&index===0)return {type:'int',value:{kind:'callback',symbol:job.symbol}}
         const slot = procedures.get(arg.name)
         const count=fileCallbackArity(target,param.name)
-        if(slot!==undefined && (count||fileCallbackArity(fn,arg.name)||ecCallback(target,param.name)||ecCallback(fn,arg.name)))return fail(location,label+'需要直接指定工程内回调')
+        if(slot!==undefined && (worker(fn)||count||fileCallbackArity(fn,arg.name)||ecCallback(target,param.name)||ecCallback(fn,arg.name)))return fail(location,label+'需要直接指定工程内回调')
         if (slot !== undefined) return {type:'int',value:{kind:'callback',symbol:'',slot}}
         if (!arg.name.startsWith('&')) return fail(location,label + '需要工程内子程序地址')
         const callback = visibleFunction(arg.name.slice(1),location)
         const signature=ecCallback(target,param.name)
         if(signature){
           if(callback.instance||callback.resultType!==signature.result||callback.resultRecord||
-             (callback.parameters.length!==signature.params.length&&!(signature.call==='__ycStartTimer'&&!callback.parameters.length))||
-             callback.parameters.some((p,i)=>p.type!==signature.params[i]||p.byRef||p.array||p.optional||p.generic||p.procedure||p.recordName)||
+             (callback.parameters.length!==signature.params.length&&!(signature.call==='__ycStartTimer'&&!callback.parameters.length)&&
+               !(['__ycCallFive','__ycCallMany'].includes(signature.call)&&callback.parameters.length<signature.params.length))||
+             callback.parameters.some((p,i)=>p.type!==signature.params[i]||!!p.byRef!==(signature.call==='__ycFtpProgress'&&i===0)||p.array||p.optional||p.generic||p.procedure||p.recordName)||
              (callback.form&&callback.form!==fn.form))
             return fail(location,label+(signature.call==='__ycVisitPercent'?'需要 1 个整数型值参数、无返回值的工程内进度回调':
+              signature.call==='__ycFtpProgress'?'需要长整数型参考参数、两个整数型值参数、无返回值的工程内下载回调':
               '工程内回调签名不匹配，应为 ('+signature.params.join(', ')+') → '+(signature.result??'无返回值')))
           return {type:'int',value:{kind:'callback',symbol:callback.symbol}}
         }
@@ -475,6 +561,15 @@ function lowerFunction(
       }
       return input
     }).flat()
+    if(job&&linked.startsWith('线程_启动_')){
+      for(const [i,p] of job.parameters.entries()){
+        const k=i+4
+        if(!args[k]||args[k].kind==='omitted'){
+          types[k]=p.type
+          inputs[k]={type:p.type,value:zero}
+        }else if(inputs[k].type!==p.type)return fail(location,'线程实参类型与第 '+(i+1)+' 个回调参数不一致')
+      }
+    }
     if (target.resultRecord) {
       if (!destination || scopeOf(destination)?.records.get(destination)?.name !== target.resultRecord.name)
         fail(location,'需要将返回值赋给「'+target.resultRecord.name+'」变量','record.assignment')
@@ -685,15 +780,60 @@ function lowerFunction(
           return fail(location,'格式化文本只接受数值、逻辑、文本和字节集')
         return {type,value:invoke(adapters.krnln,wide?12241:12240,args,type,args.map(arg=>tag[arg.type]))}
       }
-      if(['__ycAccOpen','__ycAccRelative','__ycAccWindow','__ycAccBounds'].includes(expr.name)){
+      const accessible=accessibleCalls.get(expr.name)
+      if(accessible){
         const args=expr.args.map(a=>lowerValue(a,location))
-        const open=expr.name==='__ycAccOpen',relative=expr.name==='__ycAccRelative',bounds=expr.name==='__ycAccBounds'
-        if(args.length!==(relative?4:bounds?2:1)||args.some((a,i)=>i||open?a.type!=='int':a.type!=='object'||a.objectName!=='对象'))
+        const [op,count,kind]=accessible
+        if(args.length!==count||args.some((a,i)=>i||kind==='对象'?a.type!=='int':a.type!=='object'||a.objectName!=='对象'))
           return fail(location,'本地辅助功能需要对象和整数型参数')
-        const result=open||relative?'object':bounds?'bytes':'int'
-        const op=open?12310:relative?12311:bounds?12313:12312
-        return {type:result,objectName:open?'对象':relative?'变体型':undefined,
+        const result=kind==='对象'||kind==='变体型'?'object':kind
+        return {type:result,objectName:kind==='对象'||kind==='变体型'?kind:undefined,
           value:invoke(adapters.krnln,op,args,result,args.map(a=>tag[a.type]))}
+      }
+      if(expr.name==='__ycAtomicAdd64'){
+        if(expr.args.length!==2)return fail(location,'64 位原子加法需要两个长整数型参数')
+        const [dest,delta]=expr.args.map(a=>lowerValue(a,location))
+        if(dest.type!=='long'||delta.type!=='long'||(dest.value.kind!=='load'&&dest.value.kind!=='element'))
+          return fail(location,'64 位原子加法需要长整数型变量和长整数型增量')
+        const target=dest.value.kind==='load'?dest.value.source:dest.value.target
+        return {type:'long',value:invoke(adapters.krnln,12427,[{type:'int',value:{kind:'address',target}},delta],'long',[8,6])}
+      }
+      if((expr.name==='__ycCapture'||expr.name==='__ycVariantBuffer')&&expr.args.length===1){
+        const obj=lowerValue(expr.args[0],location)
+        const variant=expr.name==='__ycVariantBuffer'
+        if(obj.type!=='object'||obj.objectName!==(variant?'变体型':'对象'))return fail(location,'需要对应的 COM 对象或变体型')
+        return {type:'int',value:invoke(adapters.krnln,variant?12525:12521,[obj],'int',[tag.object])}
+      }
+      if(expr.name==='__ycQuery'&&expr.args.length===3){
+        const obj=lowerValue(expr.args[0],location),iid=lowerValue(expr.args[1],location)
+        const output=expr.args[2]
+        if(obj.type!=='int'||iid.type!=='int'||output.kind!=='var')return fail(location,'查询接口需要对象编号、接口标识和输出变量')
+        const target=variable(output.name,location)
+        if(target.type!=='int'||target.length!==undefined)return fail(location,'查询接口需要整数型输出变量')
+        return {type:'int',value:invoke(adapters.krnln,12523,[obj,iid,{type:'int',value:{kind:'address',target}}],'int',[1,1,8])}
+      }
+      if(expr.name==='__ycSnapshotArray'&&expr.args.length===2){
+        const array=arrayVariable(expr.args[0],location,expr.name)
+        const flag=lowerValue(expr.args[1],location)
+        if(flag.type!=='bool'||array.columns||!['int','bool','real','long'].includes(array.type))
+          return fail(location,'通用型数组快照需要一维数值或逻辑数组')
+        return {type:'int',value:invoke(adapters.krnln,12498,[
+          {type:'int',value:{kind:'arrayPointer',array}},numberArg(tag[array.type]),flag],'int',[1,1,2])}
+      }
+      if(expr.name==='__ycSnapshot'&&expr.args.length===2){
+        const input=lowerValue(expr.args[0],location),flag=lowerValue(expr.args[1],location)
+        if(flag.type!=='bool'||!['int','bool','text','bytes','real','long'].includes(input.type))
+          return fail(location,'通用型快照不支持对象或过程地址')
+        return {type:'int',value:invoke(adapters.krnln,12497,[input,flag],'int',[tag[input.type],2])}
+      }
+      if(expr.name==='__ycReadLike'&&expr.args.length===2){
+        const address=lowerValue(expr.args[0],location)
+        const {type}=lowerValue(expr.args[1],location)
+        if(address.type!=='int'||!['int','bool','real','long'].includes(type))
+          return fail(location,'指针到变量仅支持本地缓冲区与数值、逻辑变量')
+        if(type==='long')return {type,value:invoke(adapters.krnln,12487,[address],type,[1])}
+        if(type==='real')return {type,value:invoke(adapters.krnln,12488,[address,numberArg(0)],type,[1,2])}
+        return {type,value:invoke(adapters.krnln,12485,[address,numberArg(0),numberArg(4)],type,[1,1,1])}
       }
       const intrinsic=ecIntrinsics.get(expr.name)??audioIntrinsic(expr.name)
       if(intrinsic){
@@ -1759,6 +1899,16 @@ function lowerFunction(
       if(input.type !== 'text' && input.type !== 'bytes') return input
       return runtimeValue('concat',input.type,input,{type:input.type,value:{kind:'string',value:'',binary:input.type==='bytes'}})
     }
+    if(!parts&&legacyReferenceTemps&&name==='__ycLaunch'&&worker(fn)){
+      const [ref,count,pause,...values]=expr.args
+      if(ref?.kind!=='var'||!procedures.has(ref.name)||ref.name!==fn.parameters[0].name||
+         count?.kind!=='var'||count.name!=='_yc回调参数数'||![1,5,10].includes(values.length))return fail(location,'线程回调参数不匹配')
+      const cb:TypedValue={type:'int',value:{kind:'callback',symbol:'',slot:procedures.get(ref.name)}}
+      const data=values.map(arg=>lowerValue(arg,location))
+      const op=data.length===1?12460:data.length===5?12461:12462
+      return {type:'int',value:invoke(adapters.krnln,op,[cb,window?formHandle:numberArg(0),lowerValue(count,location),lowerValue(pause,location),...data],
+        'int',[8,8,1,2,...data.map(v=>tag[v.type])])}
+    }
     if (!parts && expr.args[0]?.kind==='var' && procedures.has(expr.args[0].name) &&
         (name==='执行子程序'||(legacyReferenceTemps&&(name==='__ycVisitFile'||ecCallbacks.some(c=>c.call===name))))) {
       const signature=ecCallback(fn,expr.args[0].name)
@@ -1766,15 +1916,22 @@ function lowerFunction(
         if(signature&&'op' in signature){
           if(name!==signature.call||expr.args.length!==signature.inputs+1)return fail(location,'窗口事件参数不匹配')
           const args=expr.args.slice(1).map(arg=>lowerValue(arg,location))
-          if(args.some(arg=>arg.type!=='int'))return fail(location,'窗口事件需要整数型参数')
+          const expected=signature.call==='__ycListenPacket'?'text':signature.call==='__ycXmlReady'?'object':'int'
+          if(signature.call==='__ycXmlReady'&&args[0].objectName!=='对象')return fail(location,'需要 XMLHTTP 自动化对象')
+          if(args.some(arg=>arg.type!==expected))return fail(location,'窗口事件参数类型不匹配')
           const cb:TypedValue={type:'int',value:{kind:'callback',symbol:'',slot:procedures.get(expr.args[0].name)}}
-          const type=signature.call==='__ycStartTimer'?'int':'bool'
-          return {type,value:invoke(adapters.krnln,signature.op,[...args,window?formHandle:numberArg(0),cb],type,[...args.map(()=>1),8,8])}
+          const type=signature.call==='__ycStartTimer'||'assign' in signature?'int':'bool'
+          return {type,value:invoke(adapters.krnln,signature.op,[...args,window?formHandle:numberArg(0),cb],type,[...args.map(a=>tag[a.type]),8,8])}
         }
         if(!signature||name!==signature.call||(!statement&&!signature.result)||expr.args.length!==signature.params.length+1)
           return fail(location,'模块回调参数不匹配')
         const args=expr.args.slice(1).map(arg=>lowerValue(arg,location))
         if(args.some((a,i)=>a.type!==signature.params[i]))return fail(location,'模块回调参数类型不匹配')
+        if(signature.call==='__ycFtpProgress'){
+          const transferred=args[0].value
+          if(transferred.kind!=='load')return fail(location,'下载进度需要长整数型变量')
+          args[0]={type:'int',value:{kind:'address',target:transferred.source}}
+        }
         maxCallArgs=Math.max(maxCallArgs,args.length)
         return {type:signature.result??'int',value:{kind:'call',name,callbackSlot:procedures.get(expr.args[0].name),args,location}}
       }
@@ -3340,6 +3497,27 @@ function lowerFunction(
         } else statements.push({ kind: 'return', value: fn.resultType ? value(args[0], location, fn.resultType, true) : zero })
       } else {
         const member = /^([\p{L}_][\p{L}0-9_]*)\s*\.\s*([\p{L}_][\p{L}0-9_.]*)\s*[=＝](?!=)\s*(.+)$/u.exec(text)
+        if(member&&member[2]==='事件'&&member[3].trim()!=='0'){
+          const menu=rowRecord(member[1])
+          const owner=/^(_ycModule\d+_)自定义数据类型\.edt:/.exec(records.get('菜单消息')?.location??'')?.[1]
+          const method=records.get('类_编辑框菜单')?.methods?.get('添加子菜单')
+          if(menu?.name==='菜单消息'&&menu.procedureFields?.has('事件')&&owner&&method&&
+             functions.get(method.name)?.some(f=>f.location.startsWith(owner+'类_编辑框菜单.eyc:')&&
+               f.lines.some(line=>line.text.startsWith('__ycEditMenuAdd (New_call, ')))){
+            const ref=expression(member[3],location)
+            if(ref.kind!=='var'||!ref.name.startsWith('&'))return fail(location,'菜单事件需要工程内子程序地址')
+            const callback=visibleFunction(ref.name.slice(1),location)
+            const [p]=callback.parameters
+            if(callback.instance||callback.form&&callback.form!==fn.form||callback.resultRecord||
+               callback.resultType&&callback.resultType!=='int'||callback.parameters.length!==1||
+               p.type!=='int'||p.byRef||p.array||p.procedure||p.optional||p.generic||p.recordName)
+              return fail(location,'菜单事件需要一个整数型窗口句柄参数')
+            const target=variable(member[1]+'.事件',location)
+            const action:TypedValue={type:'int',value:{kind:'callback',symbol:callback.symbol}}
+            statements.push({kind:'store',target,value:invoke(adapters.krnln,12415,[window?formHandle:numberArg(0),action],'long',[8,8])})
+            continue
+          }
+        }
           if(member && /^lpfn$/i.test(member[2]) && /^&[\p{L}_][\p{L}\d_]*$/u.test(member[3])){
             const structure=rowRecord(member[1])
             if(structure && [...structure.fields.values()].join(',')==='int,int,text,text,int,long,int,int'){

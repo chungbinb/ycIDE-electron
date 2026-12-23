@@ -664,7 +664,87 @@ __ycStreamClose (字节流对象)
     取字节流尺寸:'返回 (__ycStreamLength (字节流对象))',
     取出字节集:'返回 (__ycStreamData (字节流对象))'
   },
+  类_XMLHTTP:{
+    置onreadystatechange:'__ycXmlReady ($1, 对象)'
+  },
   类_FTP:{
+    连接FTP服务器:`.如果真 (连接句柄 != 0)
+断开FTP服务器 ()
+.如果真结束
+.如果真 (是否为空 ($2))
+$2 = “anonymous”
+.如果真结束
+.如果真 (是否为空 ($4))
+$4 = 21
+.如果真结束
+初始句柄 = __ycFtpStart ()
+连接句柄 = __ycFtpLink (初始句柄, $1, $2, $3, $4, $5)
+.如果真 (连接句柄 = 0)
+断开FTP服务器 ()
+返回 (假)
+.如果真结束
+返回 (真)`,
+    断开FTP服务器:`.局部变量 结果, 逻辑型
+.如果真 (连接句柄 != 0)
+结果 = InternetCloseHandle (连接句柄)
+连接句柄 = 0
+.如果真结束
+.如果真 (初始句柄 != 0)
+结果 = InternetCloseHandle (初始句柄)
+初始句柄 = 0
+.如果真结束
+返回 (结果)`,
+    文件取大小:`.局部变量 流, 整数型
+.局部变量 长度, 长整数型
+流 = __ycFtpOpen (连接句柄, $1)
+长度 = __ycFtpSize (流)
+__ycFtpClose (流)
+返回 (长度)`,
+    进度下载:`.局部变量 流, 整数型
+.局部变量 文件号, 整数型
+.局部变量 数据块, 字节集
+.局部变量 长度, 长整数型
+.局部变量 写出量, 长整数型
+.局部变量 已下载, 长整数型
+.局部变量 开始时间, 整数型
+.局部变量 用时, 整数型
+.局部变量 速度, 整数型
+.局部变量 百分比, 整数型
+流 = __ycFtpOpen (连接句柄, $1)
+长度 = __ycFtpSize (流)
+.如果真 (长度 <= 0)
+__ycFtpClose (流)
+返回 (假)
+.如果真结束
+文件号 = 打开文件 ($2, 4, 1)
+.如果真 (文件号 = 0)
+__ycFtpClose (流)
+返回 (假)
+.如果真结束
+开始时间 = 取启动时间 ()
+.判断循环首 (写出量 < 长度)
+数据块 = __ycFtpRead (流)
+.如果真 (取字节集长度 (数据块) = 0 或 写出量 + 取字节集长度 (数据块) > 长度)
+跳出循环 ()
+.如果真结束
+.如果真 (写出字节集 (文件号, 数据块) = 假)
+跳出循环 ()
+.如果真结束
+写出量 = 写出量 + 取字节集长度 (数据块)
+.如果真 (是否为空 ($3) = 假)
+用时 = 取启动时间 () - 开始时间
+.如果真 (用时 > 0)
+速度 = 到整数 (写出量 ÷ 用时)
+.如果真结束
+百分比 = 到整数 (取整 (写出量 ÷ 长度 * 100))
+已下载 = 写出量
+__ycFtpProgress ($3, 已下载, 速度, 百分比)
+.如果真结束
+处理事件 ()
+.判断循环尾 ()
+关闭文件 (文件号)
+__ycFtpClose (流)
+返回 (写出量 = 长度)`,
     文本_去斜杠:`.局部变量 开始, 整数型
 .局部变量 结束位置, 整数型
 .局部变量 当前字符, 文本型
@@ -703,6 +783,8 @@ export function adaptText(part:string,owner?:string):string{
   const name=header.slice(5).split(/[,\n]/)[0].trim()
   if(owner&&!classBodies[owner])return part
   if(!owner&&name==='网页_URL取本地地址')return header+'\n返回 (__ycCachedPath (文件地址))\n'
+  if(!owner&&name==='GetIPropertyStore')return header+'\n返回 (__ycReadProperty (szPath, key))\n'
+  if(!owner&&name==='SetIPropertyStore')return header+'\n返回 (__ycWriteProperty (szPath, key, pv))\n'
   if(!owner&&name==='进程_取资源字符串W')return header+'\n返回 (__ycResourceText (模块名, 标识符))\n'
   if(!owner&&/^格式化文本[AW](_数组)?$/.test(name)){
     const variant=name.includes('W')?'W':'A'

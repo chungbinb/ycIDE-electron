@@ -1,10 +1,11 @@
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { buildNativeProject } from '../../src/main/compilers/native/build'
-import { accessibleUnavailable } from '../../src/main/ecAccessible'
+import { adaptAccessible } from '../../src/main/ecAccessible'
+import { preparePrivateStation } from './privateStation'
 
 const filename='精易模块[v10.3.5].ec'
 const original=join('易语言模块和源码','精易模块v10.3.5【模块】',filename)
@@ -55,6 +56,9 @@ const source=`.版本 2
 .局部变量 根节点, 类_Accessible
 .局部变量 信息, 精易_详细信息
 .局部变量 元素, 精易_详细信息, , "0"
+.如果真 (独立桌面 () != 1)
+    返回 ()
+.如果真结束
 初始控件 ()
 父 = 创建本地控件 (0, “STATIC”, “Test”, 0, 0, 0, 320, 240, 0, 0, 0, 0)
 子 = 创建本地控件 (0, “EDIT”, “Item”, 1342177281, 8, 10, 120, 24, 父, 101, 0, 0)
@@ -79,22 +83,34 @@ const source=`.版本 2
 选中测试项 (子, 390, 1, 0)
 标准输出 (, “|”, 编辑节点.创建自窗口句柄 (子), “|”, 编辑节点.取子元素 (4, 客户节点), “|”, 客户节点.取角色 (), “|”, 客户节点.取选择元素 (另), “|”, 另.取名称 (), “|”, 另.取ID ())
 释放本地控件 (父)
-标准输出 (, “|”, 根.取窗口句柄 ())`
+标准输出 (, “|”, 根.取窗口句柄 ())
+' The visible controls only exist on the isolated test desktop.
+父 = 创建本地控件 (134217728, “STATIC”, “Test”, -1879048192, 8, 8, 320, 240, 0, 0, 0, 0)
+子 = 创建本地控件 (0, “EDIT”, “Item”, 1342177280, 8, 8, 120, 24, 父, 101, 0, 0)
+标准输出 (, “|”, 根.创建自屏幕坐标 (24, 24), “|”, 根.取窗口句柄 () = 子, “|”, 根.取值 () = “Item”)
+标准输出 (, “|”, 根.命中测试 (24, 24, 另), “|”, 另.取窗口句柄 () = 子, “|”, 根.命中测试 (200, 100, 另))
+子 = 创建本地控件 (0, “LISTBOX”, “”, 1342177281, 8, 60, 120, 124, 父, 102, 0, 0)
+加入测试项 (子, 384, 0, “Green”)
+标准输出 (, “|”, 根.创建自屏幕坐标 (24, 72), “|”, 根.取ID (), “|”, 根.取名称 () = “Green”)
+标准输出 (, “|”, 根.命中测试 (24, 72, 另), “|”, 另.取名称 () = “Green”, “|”, 另.取ID ())
+标准输出 (, “|”, 根.创建自屏幕坐标 (-999999, -999999), “|”, 根.取窗口句柄 ())
+释放本地控件 (父)`
 
-it('辅助功能禁用屏幕查询并保留其他类的同名方法',()=>{
+it('辅助功能的坐标方法保留其他类的同名实现',()=>{
   for(const name of ['创建自屏幕坐标','命中测试']){
-    expect(accessibleUnavailable('类_Accessible',name)).toContain('不支持屏幕坐标')
-    expect(accessibleUnavailable('其他',name)).toBeUndefined()
+    const original='.子程序 '+name+', 逻辑型\n返回 (假)\n'
+    expect(adaptAccessible('其他',name,original)).toBe(original)
   }
 })
 
 for(const arch of ['x86','x64'] as const){
-  it.skipIf(process.platform!=='win32'||!existsSync(original))('精易 EC 只读当前线程自建窗口的 MSAA 子树 '+arch,()=>{
+  it.skipIf(process.platform!=='win32'||!existsSync(original)||!existsSync(resolve('compiler','zig','zig.exe')))('精易 EC 只读当前线程自建窗口的 MSAA 子树 '+arch,()=>{
     const projectDir=mkdtempSync(join(tmpdir(),'ec-accessible-'))
     try{
       mkdirSync(join(projectDir,'modules'))
       copyFileSync(original,join(projectDir,'modules',filename))
-      writeFileSync(join(projectDir,'接口.ell'),dll)
+      preparePrivateStation(projectDir,arch,'desktop')
+      writeFileSync(join(projectDir,'接口.ell'),dll+'.DLL命令 独立桌面, 整数型, guard.dll, '+(arch==='x86'?'TestStation@0':'TestStation')+'\n')
       writeFileSync(join(projectDir,'主.eyc'),source)
       writeFileSync(join(projectDir,'主.epp'),[
         'OutputType=Console','File=EYC|主.eyc|1','File=ELL|接口.ell|1','Module=modules/'+filename,
@@ -103,7 +119,7 @@ for(const arch of ['x86','x64'] as const){
       expect(result.error).toBeUndefined()
       const image=readFileSync(result.outputFile!)
       expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
-      const run=spawnSync(result.outputFile!,[],{cwd:projectDir,encoding:'utf8',windowsHide:true,timeout:10000})
+      const run=spawnSync(join(projectDir,'run.exe'),[result.outputFile!],{cwd:projectDir,encoding:'utf8',windowsHide:true,timeout:18000})
       expect(run.status,run.stderr).toBe(0)
       // The module also writes its match count to the debug console.
       expect(run.stdout.replace(/\* 共计取到1个信息\r?\n/,'')).toBe([
@@ -111,6 +127,7 @@ for(const arch of ['x86','x64'] as const){
         '真|真|假|真|Item|真|真|真|真|假|假',
         'Test|真|41|真|真|1|Test|41|41',
         '真|真|33|真|Blue|2|0',
+        '真|真|真|真|真|假|真|1|真|真|真|1|假|0',
       ].join('|'))
     }finally{
       rmSync(projectDir,{recursive:true,force:true})

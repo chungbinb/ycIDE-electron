@@ -49,11 +49,32 @@ const operations = new Map<string,string>([
   ['窗口_热键注册','返回 (__ycHotKey (响应热键事件, 窗口句柄, 功能键, 键代码, 热键ID))'],
   ['窗口_热键卸载','返回 (__ycDropHotKey (窗口句柄, 热键ID))'],
   ['窗口_热键卸载所有','__ycDropHotKeys (窗口句柄)'],
+  ['窗口_控件调整_创建','__ycAdjustControl (窗口句柄, 真)'],
+  ['窗口_控件调整_销毁','__ycAdjustControl (窗口句柄, 假)'],
+  ['窗口_发送拖放消息','返回 (__ycDropFile (参_句柄, 参_路径))'],
+  ['窗口_注册窗口热键','返回 (__ycBindShortcut (子程序指针, 窗口句柄, 功能键状态, 键代码, 热键响应类型, 选择 (允许继续输入, 1, 0)))'],
+  ['窗口_撤销窗口热键','返回 (__ycUnbindShortcut (窗口句柄, 键代码))'],
+  ['窗口_监视热键_注册','__ycShortcutEvents (响应监视事件, 1)'],
+  ['窗口_监视热键_卸载','__ycStopShortcutEvents ()'],
+  ['程序_禁用固定设置','返回 (__ycPreventPinning (窗口句柄))'],
   ['窗口_监视锁屏_注册','返回 (__ycLockEvent (响应监视事件, 窗口句柄))'],
   ['鼠标_添加鼠标移入移出事件','__ycMouseBind (移入事件, 句柄, 1)\n__ycMouseBind (移出事件, 句柄, 2)'],
   ['鼠标_删除鼠标移入移出事件','返回 (__ycMouseDrop (组件句柄, 假))'],
   ['鼠标_删除所有鼠标移入移出事件','__ycMouseDrop (0, 真)'],
   ['窗口_监视锁屏_卸载','返回 (__ycDropLockEvent (窗口句柄))'],
+  ['网页_开始屏蔽信息框','返回 (__ycBlockPrompt (真))'],
+  ['网页_停止屏蔽信息框','__ycBlockPrompt (假)'],
+  ['网页_自动点击网页信息框_带返回值','返回 (__ycAcknowledge (网页信息框的标题, 按钮的标题, 超时返回, 监控间隔))'],
+  ['进程通信_接收端_初始化','__ycAttachPacket (参数_窗口句柄)'],
+  ['进程通信_接收端_开始监听','返回 (__ycListenPacket (参数_回调函数, 参数_标志文本))'],
+  ['进程通信_接收端_关闭监听','__ycRemovePacket (参数_标志文本)'],
+  ['进程通信_接收端_停止监听','__ycAttachPacket (0)'],
+  ['进程通信_接收端_取出数据','返回 (__ycReadPacket (参数_标识文本))'],
+  ['进程通信_接收端_清除数据','__ycClearPacket (参数_标志文本, 假)'],
+  ['进程通信_接收端_清空数据','__ycClearPacket (“”, 真)'],
+  ['进程通信_发送端_发送数据','返回 (__ycSendPacket (参数_窗口句柄, 参数_标志文本, 参数_欲发送的数据))'],
+  ['剪贴板_监听','__ycWatchClipboard (回调函数, 窗口句柄)'],
+  ['剪贴板_停止监听','__ycUnwatchClipboard (窗口句柄)'],
   ['剪辑板_取图片','返回 (__ycClipImage (窗口句柄))'],
   ['剪辑板_取位图数据B','返回 (__ycClipImage (窗口句柄))'],
   ['剪辑板_置文件',`.局部变量 序号, 整数型
@@ -280,6 +301,7 @@ GUID.Data3 = 取字节集数据 (值, #短整数型, 7)
   ['外部选择列表框_取项目文本','返回 (__ycControlItem (选择列表框句柄, 项目索引 - 1, 假))'],
   ['外部列表框_取项目文本','返回 (__ycControlItem (列表框句柄, 项目索引, 假))'],
   ['外部组合框_取项目文本','返回 (__ycControlItem (句柄, 项目索引, 真))'],
+  ['外部组合框_向上展开列表','__ycComboAbove (参_窗口句柄)'],
   ['外部编辑框_取指定行文本','返回 (__ycEditLine (编辑框句柄, 行号))'],
   ['外部编辑框_加入文本','__ycEdit (编辑框句柄, 2, 0)\n文本_发送 (编辑框句柄, 文本内容)'],
   ['外部编辑框_置四边距','__ycEdit (编辑框句柄, 1, 边距距离)'],
@@ -339,6 +361,26 @@ export function controlText(part:string){
 }
 
 export function adaptSystem(name:string,part:string){
+  if(name==='EnumParenthwnd'){
+    const header=part.match(/^\.子程序 [^\n]+\n(?:\.参数 [^\n]+\n)*/)?.[0]
+    if(header)return header.replace('EnumParentProc, 整数型','EnumParentProc, 子程序指针')+`.局部变量 列表, 字节集
+.局部变量 序号, 整数型
+.局部变量 候选窗口, 整数型
+.如果真 (dwPid != GetCurrentProcessId ())
+    返回 (0)
+.如果真结束
+列表 = __ycEnumWindows (0, “”)
+.计次循环首 (取字节集长度 (列表) ÷ 4, 序号)
+    候选窗口 = 取字节集数据 (列表, #整数型, 序号 * 4 - 3)
+    .如果真 (__ycWndClass (候选窗口) != “” 且 GetAncestor (候选窗口, 2) = 候选窗口)
+        .如果真 (__ycVisitParent (EnumParentProc, 候选窗口) = 1)
+            返回 (候选窗口)
+        .如果真结束
+    .如果真结束
+.计次循环尾 ()
+返回 (0)
+`
+  }
   if(name==='程序_禁止重复运行')return part.replace(/调用子程序_ \(到整数 \(挂接事件\).*$/m,'执行子程序 (挂接事件)')
   if(name==='窗口_取点标题'||name==='窗口_取鼠标处控件标题')
     return part.replace(/^SendMessageA \(WindowFromPoint .*$/m,'返回 (窗口_取标题 (__ycAtPoint (水平位置, 垂直位置)))')
@@ -352,6 +394,19 @@ export function adaptSystem(name:string,part:string){
     if(transform[2]==='流')params.push('{}','0','0')
     const end=part.indexOf('.局部变量 ')
     if(params.length===6&&end>0)return part.slice(0,end)+'返回 (__ycProviderCrypt ('+params.join(', ')+', '+(transform[1]==='加密'?'真':'假')+'))\n'
+  }
+  if(name==='文件_遍历PE导入表'||name==='文件_遍历PE导出表'){
+    const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
+    const imports=name==='文件_遍历PE导入表'
+    const output=imports?'导入DLL文件的名称':'导出函数名称'
+    if(header)return header+`.局部变量 名称, 文本型
+清除数组 (${output})
+名称 = __ycPeNames (读入文件 (文件路径), ${imports?'假':'真'})
+.如果真 (名称 != “”)
+    ${output} = 分割文本 (名称, 字符 (10), )
+.如果真结束
+返回 (取数组成员数 (${output}))
+`
   }
   const body=operations.get(name)
   if(body){
