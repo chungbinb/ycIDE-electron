@@ -116,6 +116,7 @@ void deliver(const string& s){
         Frame f{nullptr,&cb.hooks};
         switch(cb.mode){
         case 0:((void(*)(HWND))cb.fn)(cb.form);break;
+        case 6:((void(*)(HWND,int))cb.fn)(cb.form,a);break;
         case 1:((void(*)(HWND,int*))cb.fn)(cb.form,&a);break;
         case 2:((void(*)(HWND,int,int,int,int))cb.fn)(cb.form,a,b,c,d);break;
         case 3:case 5:{

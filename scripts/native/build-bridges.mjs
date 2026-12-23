@@ -118,7 +118,7 @@ function generate(id) {
     constructors[name]=++op
     code+='case '+op+': return f.create<'+type+'>();\n'
   }
-  const fields = {sqlite3:['Sqlite字段信息'],sqlitedb:['Sqlite字段信息'],iext2:['字符格式'],opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['平面','变换矩阵','设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息','下载设置信息','任务信息'],downlib:['任务参数'],eapi:['显示模式信息','网卡信息','文件版本信息','矩形数据','打印信息'],erawsock:['IP报头','ICMP报头']}
+  const fields = {sqlite3:['Sqlite字段信息'],sqlitedb:['Sqlite字段信息'],iext2:['字符格式','段落格式'],opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['平面','变换矩阵','设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息','下载设置信息','任务信息'],downlib:['任务参数'],eapi:['显示模式信息','网卡信息','文件版本信息','矩形数据','打印信息'],erawsock:['IP报头','ICMP报头']}
   const properties=[]
   if(id==='script'){
     const owner='脚本组件'
@@ -592,7 +592,22 @@ function generate(id) {
     return 1;
   }\n`
   if(id==='opengl')code+='case 20004:{GLuint texture=0;glGenTextures(1,&texture);memcpy((void*)f.raw(0),&texture,sizeof(texture));return 0;}\n'
+  if(id==='btdownload'){
+    code+=`case 20010:case 20011:case 20012:{
+      const auto& entries=f.object<ycbt::Info>(0).entries;
+      if(op==20010)return entries.size();
+      int i=int(f.raw(1));
+      if(i<=0||size_t(i)>entries.size())throw "torrent file index out of range";
+      const auto& item=entries[i-1];
+      return op==20011?f.text(item.first):f.numeric(item.second);}\n`
+  }
   if(id==='edb'){
+    properties.push({owner:'记录集',name:'标记',type:'文本型',read:20006,write:20007})
+    code+=`case 20005:{
+      auto& a=f.object<ycdb::Records>(0);auto& b=f.object<ycdb::Records>(1);
+      return (&a==&b||(a.rows&&a.rows==b.rows))!=bool(f.raw(2));}
+    case 20006:return f.text(f.object<ycdb::Records>(0).tag);
+    case 20007:f.object<ycdb::Records>(0).tag=wide((void*)f.raw(1));return 0;\n`
     code+='case 20004:return (f.object<ycdb::Connection>(0).db==f.object<ycdb::Connection>(1).db)!=bool(f.raw(2));\n'
     for(const [name,type,get] of [
       ['是否已连接','逻辑型','o.get(L"State")>0 && (o.get(L"State")&1)'],
@@ -798,12 +813,13 @@ function generate(id) {
       code+='case '+op+':{auto& o=f.object<ycvcl::Control>(0);return '+body+';}\n'
     }
   }
-  if(['egrid','htmlview','vclbase','iext3'].includes(id)){
+  if(['egrid','htmlview','vclbase','iext3','codestyleedit'].includes(id)){
+    const editorProps=id==='codestyleedit'?json(base+'.window-units.json').windowUnits[0].properties:[]
     for(const {unit:owner,member:name,get,set} of protocol.controlMemberBindings??[]){
       if(!get || properties.some(p=>p.owner===owner&&p.name===name))continue
-      const type=get.startsWith('YC_TEXT(')?'文本型':['静默','离线浏览','是否可编辑'].includes(name)?'逻辑型':'整数型'
+      const type=id==='codestyleedit'?editorProps.find(p=>p.name===name).typeName:get.startsWith('YC_TEXT(')?'文本型':['静默','离线浏览','是否可编辑'].includes(name)||id==='egrid'&&["允许选择块","显示打印对话框","显示打印按钮","打印缩放至页宽","允许调整行高","允许调整列宽","响应表头被单击","选择整行"].includes(name)?'逻辑型':'整数型'
       const read=++op,write=set?++op:0
-      const bind=s=>s.replaceAll('{h}','f.raw(0)').replaceAll('ycvcl::get({n})','f.object<ycvcl::Control>(0)')
+      const bind=s=>s.replaceAll('{h}',id==='codestyleedit'?'(HWND)f.raw(0)':'f.raw(0)').replaceAll('ycvcl::get({n})','f.object<ycvcl::Control>(0)')
         .replaceAll('{vtext}','wide((void*)f.raw(1)).c_str()').replaceAll('{v}','int(f.raw(1))').replace('YC_TEXT(','f.text(')
       properties.push({owner,name,type,read,write})
       code+='case '+read+':return '+bind(get)+';\n'
@@ -914,7 +930,35 @@ function generate(id) {
     methods.push({owner:'打印机',name:'结束打印',params:[],ret:'无返回值',op:++op})
     code+='case '+op+':f.object<ycchart::Printer>(0).end();return 0;\n'
   }
+  if(id==='eexcel2000'){
+    const office='f.object<yceexcel2000::Office>(0)'
+    for(const [owner,name,type,get,set] of [
+      ['Excel程序','是否已创建','逻辑型','!!'+office+'.object(2)'],
+      ['Excel工作簿','表格序号','整数型',office+'.sheetIndex()',office+'.selectSheet(int(f.raw(1)))'],
+      ...['首单元格','尾单元格'].map((name,i)=>['Excel工作簿',name,'文本型','f.text('+office+'.cellAddress('+i+'))',office+'.cellAddress('+i+',wide((void*)f.raw(1)))']),
+      ['Excel工作簿','内容','文本型','f.text('+office+'.content())',office+'.content(wide((void*)f.raw(1)))']
+    ]){
+      const read=++op,write=set?++op:0
+      properties.push({owner,name,type,read,write})
+      code+='case '+read+':return '+get+';\n'
+      if(write)code+='case '+write+':'+set+';return 0;\n'
+    }
+  }
   if(id==='echartbar')for(const {name:owner} of units){
+    const picture=++op
+    properties.push({owner,name:'背景图片',type:'字节集',read:picture,write:++op})
+    code+='case '+picture+':return f.bin(ycchart::background((HWND)f.raw(0)));case '+op+':ycchart::setBackground((HWND)f.raw(0),bytes(f.raw(1)));return 0;\n'
+    for(const [prefix,id] of [['标题字体',9],['图例字体',18],['标注字体',13]]){
+      if(id===13&&owner==='饼形图控件')continue
+      for(const attr of ['字体名称','字体大小','加粗','倾斜','删除线','下划线','角度']){
+        const type=attr==='字体名称'?'文本型':['字体大小','角度'].includes(attr)?'整数型':'逻辑型'
+        const read=++op,write=++op,source='ycchart::font((HWND)f.raw(0),'+id+')'
+        properties.push({owner,name:prefix+'.'+attr,type,read,write})
+        const get=source+'.'+attr
+        code+='case '+read+':return '+(type==='文本型'?'f.text('+get+')':get)+';\n'
+        code+='case '+write+':{auto font='+source+';font.'+attr+'='+(type==='文本型'?'wide((void*)f.raw(1))':'int(f.raw(1))')+';ycchart::setFont((HWND)f.raw(0),'+id+',font);return 0;}\n'
+      }
+    }
     for(const {messageIndex:index,name,typeName,access} of protocol.windowUnits.find(u=>u.name===owner).properties){
       if(!access || !index || !/ycchart::(number|value|text)\(/.test(access.get))continue
       const type=typeName==='颜色'?'整数型':typeName
@@ -1227,12 +1271,16 @@ function generate(id) {
       for(const owner of ['精灵','矢量图形','矢量编辑框'])if(!methods.some(m=>m.owner===owner&&m.name===method.name))methods.push({...method,owner})
     }
   }
-  if(['cncalendar','iext','egrid','iext2'].includes(id)){
+  if(['cncalendar','iext','egrid','iext2','evectoraframe','codestyleedit'].includes(id)){
     // Unwrap a borrowed HWND only for operations with a receiver. Arguments
     // are per-call copies, and the managed box stays owned by the caller.
     const cases=new Map()
-    if(id==='iext'){
-      cases.set(20005,0)
+    if(id==='iext'||id==='egrid'||id==='evectoraframe'||id==='codestyleedit'){
+      if(id==='iext')cases.set(20005,0)
+      if(id==='egrid'){
+        cases.set(20002,0)
+        code+='case 20002:ycgrid::get((void*)f.raw(0)).showPreview();return 0;\n'
+      }
       code=code.replace('switch(op){','switch(op){case 20100:return f.raw(0)&&((Box*)f.raw(0))->destroy==drop<HWND>?Word(f.object<HWND>(0)):0;')
     }
     for(const m of methods)if(m.owner)cases.set(m.op,m.array?2:0)
@@ -1253,12 +1301,13 @@ function generate(id) {
     constructors['对象']=10001
     constructors['变体型']=10002
     constructors['外部数据库']=10003
+    constructors['外部数据提供者']=10004
     constructors['数据库提供者']=10004
     constructors['通用提供者']=10004
     constructors['数据源']=10004
     constructors['打印机']=10005
     constructors['字段信息']=10019
-    for(const name of ['窗口','编辑框','标签','透明标签','图形按钮','选择框','单选框','超级按钮','按钮'])constructors[name]=10028
+    for(const name of ['窗口','编辑框','标签','外形框','透明标签','图形按钮','选择框','单选框','超级按钮','按钮','滑块条','分隔条'])constructors[name]=10028
     constructors['通用对话框']=10048
     units.push({name:'通用对话框',className:'',style:0})
     constructors['时钟']=10031

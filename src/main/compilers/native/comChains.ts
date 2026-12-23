@@ -1,3 +1,4 @@
+import type { NativeWindow } from './ir'
 import type { Library, Method } from './bridge'
 
 // Materialize the intermediate COM references in the current procedure. Quoted
@@ -5,7 +6,7 @@ import type { Library, Method } from './bridge'
 function mask(line:string):string{
   return line.replace(/“[^”]*”|"[^"]*"|'.*$/g, token=>' '.repeat(token.length))
 }
-export function lowerComChains(sources:Map<string,string>, libraries:Library[]) {
+export function lowerComChains(sources:Map<string,string>, libraries:Library[], windows:NativeWindow[] = []) {
   const methods=new Map<string,Method>()
   const owners=new Set<string>()
   for(const lib of libraries){
@@ -23,6 +24,11 @@ export function lowerComChains(sources:Map<string,string>, libraries:Library[]) 
     const blocks=text.split(/(?=^\.子程序\s)/m)
     let serial=0
     const module=new Map(globals)
+    for(const form of windows){
+      if(form.sourceFile && file.toLowerCase()!==form.sourceFile.toLowerCase())continue
+      for(const control of form.controls)if(control.adapter && libraries.some(lib=>lib.surfaces?.[control.adapter!.type]))
+        module.set(control.name,control.adapter.type)
+    }
     const output=blocks.map((block,index)=>{
       const lines=block.split(/\r?\n/)
       const scope=index?new Map(module):module
@@ -81,13 +87,18 @@ export function lowerComChains(sources:Map<string,string>, libraries:Library[]) 
           }else lines[i]=[...prep,line].join('\n')
         }
       }
+      const variants=new Set<string>()
+      for(const line of lines){
+        const call=/^\s*([\w\p{L}]+)\s*=\s*([\w\p{L}]+)\.([\w\p{L}]+)\s*\(/u.exec(mask(line))
+        if(call && methods.get(scope.get(call[2])+'.'+call[3])?.ret==='COM变体')variants.add(call[1])
+      }
       for(const [i,line] of lines.entries()){
         const d=declarations.exec(line)
         if(d && refs.has(d[1]) && d[2]==='对象')lines[i]=line.replace(/,\s*对象/,', COM引用')
       }
       for(const [i,line] of lines.entries()){
         const d=declarations.exec(line)
-        if(d && d[2]==='变体型' && lines.some(s=>s.trim().startsWith(d[1]+' = ') && s.includes('.SaveToVariant (')))
+        if(d && d[2]==='变体型' && variants.has(d[1]))
           lines[i]=line.replace(/,\s*变体型/,', COM变体')
       }
       lines.splice(at,0,...temps)

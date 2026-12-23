@@ -95,8 +95,10 @@ public class ComHost {
         System.Data.OleDb.OleDbConnection connection;
         Dictionary<int,Tuple<System.Data.DataTable,int>> rows=new Dictionary<int,Tuple<System.Data.DataTable,int>>();
         int next;
+        System.Data.OleDb.OleDbTransaction transaction;
         public void Dispose(){
-            if(connection!=null)connection.Dispose();
+            if(transaction!=null){transaction.Dispose();transaction=null;}
+            if(connection!=null){connection.Dispose();connection=null;}
             foreach(var entry in rows.Values)entry.Item1.Dispose();
             rows.Clear();
         }
@@ -124,8 +126,22 @@ public class ComHost {
                 try{connection.Open();return true;}catch(System.Data.OleDb.OleDbException){return false;}
             }
             if(id==471){Dispose();return null;}
+            if(id==472)return connection==null?"":connection.ConnectionString;
+            if(id==473){
+                if(connection==null||transaction!=null||connection.State!=System.Data.ConnectionState.Open)return false;
+                try{transaction=connection.BeginTransaction();return true;}
+                catch(System.Data.OleDb.OleDbException){return false;}
+            }
+            if(id==474||id==475){
+                if(transaction==null)return null;
+                var active=transaction;
+                transaction=null;
+                using(active){if(id==474)active.Rollback();else active.Commit();}
+                return null;
+            }
             if(id==486){
                 using(var cmd=connection.CreateCommand()){
+                    cmd.Transaction=transaction;
                     cmd.CommandText=(string)args[1];
                     if(args.Length>2&&args[2]!=null)cmd.Parameters.AddWithValue("data",Import(args[2]));
                     try{cmd.ExecuteNonQuery();return true;}catch(System.Data.OleDb.OleDbException){return false;}
@@ -133,6 +149,7 @@ public class ComHost {
             }
             if(id==476){
                 using(var adapter=new System.Data.OleDb.OleDbDataAdapter((string)args[1],connection)){
+                    adapter.SelectCommand.Transaction=transaction;
                     var table=new System.Data.DataTable();
                     try{adapter.Fill(table);}catch(System.Data.OleDb.OleDbException){table.Dispose();return 0;}
                     rows.Add(++next,Tuple.Create(table,0));return next;

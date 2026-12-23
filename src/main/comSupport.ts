@@ -60,10 +60,10 @@ export async function convertCom(win:BrowserWindow){
   try{
     if(process.platform!=='win32')throw Error('OCX 组件转换需要 Windows')
     const choice=await dialog.showMessageBox(win,{type:'question',title:'OCX 组件转支持库',
-      message:'选择要转换的 32 位组件',detail:'只选择可信来源的组件。转换后，自研编译器会随程序输出组件副本。发布前请核对再分发许可。',
-      buttons:['选择 OCX 或 DLL','安装易语言自带的滴答表格和 Grid++Report','取消'],cancelId:2})
-    if(choice.response===2)return false
-    const samples=choice.response===1
+      message:'选择要转换的 Windows 组件',detail:'只选择可信来源的组件。转换后，自研编译器会随程序输出组件副本。发布前请核对再分发许可。',
+      buttons:['选择 OCX 或 DLL','安装易语言自带的滴答表格和 Grid++Report','安装易语言自带的短信猫控件','取消'],cancelId:3})
+    if(choice.response===3)return false
+    const samples=choice.response===1||choice.response===2
     const picked=await dialog.showOpenDialog(win,samples?
       {title:'选择易语言安装目录',properties:['openDirectory']}:
       {title:'选择组件文件，可同时选择配套 NPK',properties:['openFile','multiSelections'],filters:[{name:'组件与接口描述',extensions:['ocx','dll','npk']}]})
@@ -72,7 +72,7 @@ export async function convertCom(win:BrowserWindow){
     const root=comRoot(),key='com-'+randomUUID(),target=join(root,key)
     const files=picked.filePaths.filter(p=>/\.(ocx|dll)$/i.test(p))
     if(!samples&&!files.length)throw Error('请选择 OCX 或 DLL 组件文件')
-    const args=samples?[picked.filePaths[0]]:[target,...files.flatMap(file=>{
+    const args=samples?[picked.filePaths[0],...(choice.response===2?['--communications']:[])]:[target,...files.flatMap(file=>{
       const name=basename(file,extname(file))+'.npk'
       const npk=picked.filePaths.find(p=>basename(p).toLowerCase()===name.toLowerCase())??join(dirname(file),name)
       return [file,existsSync(npk)?npk:'-']

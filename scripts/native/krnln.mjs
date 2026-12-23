@@ -14,6 +14,8 @@ static thread_local std::vector<yc_core::Scan> scans;
 static std::unordered_map<int,std::vector<unsigned char>> loadedPictures;
 #include "../lib/krnln/include/yc_krnln.hpp"
 #include "../lib/krnln/include/yc_canvas.hpp"
+#include "../scripts/native/window-template.hpp"
+#include <tlhelp32.h>
 using namespace ycbridge;
 #include <shellapi.h>
 #include <shlobj.h>
@@ -106,6 +108,16 @@ struct YcFontVisit {
     int result=ctx.window?reinterpret_cast<int(*)(HWND,int,int,int,int)>(ctx.callback)(ctx.form,ctx.token,ctx.token+0x10000000,int(type),ctx.data):
       reinterpret_cast<int(*)(int,int,int,int)>(ctx.callback)(ctx.token,ctx.token+0x10000000,int(type),ctx.data);
     active=prev;return result;
+  }
+};
+struct YcBrowseCallback {
+  HWND owner;
+  Word fn;
+  int data;
+  static int CALLBACK call(HWND h,UINT msg,LPARAM param,LPARAM ref){
+    auto& ctx=*reinterpret_cast<YcBrowseCallback*>(ref);
+    return ctx.owner ? reinterpret_cast<int(*)(HWND,int,int,int,int)>(ctx.fn)(ctx.owner,int((INT_PTR)h),msg,int(param),ctx.data)
+                     : reinterpret_cast<int(*)(int,int,int,int)>(ctx.fn)(int((INT_PTR)h),msg,int(param),ctx.data);
   }
 };
 static thread_local HWND ycEventSource=nullptr;
@@ -312,6 +324,10 @@ struct YcMenuState {
   }
   std::map<int,Item> items;
   struct Skin {
+    int mark=0;
+    COLORREF text=GetSysColor(COLOR_MENUTEXT),hot=GetSysColor(COLOR_HIGHLIGHT),
+      separator=GetSysColor(COLOR_3DSHADOW),disabled=GetSysColor(COLOR_GRAYTEXT),
+      border=GetSysColor(COLOR_HIGHLIGHT),bar1=GetSysColor(COLOR_HIGHLIGHT),bar2=GetSysColor(COLOR_HIGHLIGHT);
     HFONT font=nullptr;
     HIMAGELIST images=nullptr;
     std::map<int,int> icons;
@@ -332,9 +348,9 @@ struct YcMenuState {
   Skin& customize(HWND h){
     if(!skin)skin=std::make_unique<Skin>();
     for(auto& [key,item]:items){
-      if(item.parent==GetMenu(h)||item.parked)continue;
+      if(item.parked)continue;
       MENUITEMINFOW m{sizeof(m)};m.fMask=MIIM_FTYPE|MIIM_DATA;
-      if(!GetMenuItemInfoW(item.parent,item.pos,TRUE,&m)||(m.fType&MFT_SEPARATOR))continue;
+      if(!GetMenuItemInfoW(item.parent,item.pos,TRUE,&m))continue;
       m.fType|=MFT_OWNERDRAW;m.dwItemData=key;
       SetMenuItemInfoW(item.parent,item.pos,TRUE,&m);
     }
@@ -347,16 +363,30 @@ struct YcMenuState {
     GetMenuStringW(item.parent,item.pos,title,512,MF_BYPOSITION);
     HDC dc=draw?draw->hDC:GetDC(h);
     int saved=SaveDC(dc);SelectObject(dc,skin->font?skin->font:GetStockObject(DEFAULT_GUI_FONT));
+    bool bar=item.parent==GetMenu(h);
+    bool separator=(GetMenuState(item.parent,item.pos,MF_BYPOSITION)&MF_SEPARATOR)!=0;
     if(measure){
       SIZE size{};GetTextExtentPoint32W(dc,title,lstrlenW(title),&size);
-      measure->itemWidth=size.cx+60;measure->itemHeight=std::max(24L,size.cy+8);
+      measure->itemWidth=size.cx+(bar?12:60);measure->itemHeight=separator?7:std::max(24L,size.cy+8);
     }else{
       auto r=draw->rcItem;
       bool selected=draw->itemState&ODS_SELECTED;
-      auto bg=selected?GetSysColor(COLOR_HIGHLIGHT):skin->bg;
+      auto bg=selected?skin->hot:skin->bg;
       SetDCBrushColor(dc,bg);FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
       RECT band=r;band.right=band.left+26;
-      if(!selected){
+      if(separator){
+        r.top=(r.top+r.bottom)/2;r.bottom=r.top+1;
+        SetDCBrushColor(dc,skin->separator);FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
+        RestoreDC(dc,saved);return true;
+      }
+      if(selected){
+        if(bar){
+          Gdiplus::Graphics g(dc);Gdiplus::Color a,b;a.SetFromCOLORREF(skin->bar1);b.SetFromCOLORREF(skin->bar2);
+          Gdiplus::LinearGradientBrush brush(Gdiplus::Point(0,r.top),Gdiplus::Point(0,r.bottom),a,b);
+          g.FillRectangle(&brush,int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top));
+        }
+        SetDCBrushColor(dc,skin->border);FrameRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
+      }else if(!bar){
         Gdiplus::Graphics g(dc);Gdiplus::Color a,b;a.SetFromCOLORREF(skin->from);b.SetFromCOLORREF(skin->to);
         Gdiplus::LinearGradientBrush brush(Gdiplus::Point(0,0),Gdiplus::Point(26,0),a,b);
         g.FillRectangle(&brush,int(band.left),int(band.top),26,int(band.bottom-band.top));
@@ -376,8 +406,8 @@ struct YcMenuState {
       auto icon=skin->icons.find(id);
       if(skin->images&&icon!=skin->icons.end()&&icon->second>=0)ImageList_Draw(skin->images,icon->second,dc,r.left+4,r.top+3,ILD_TRANSPARENT);
       else if(draw->itemState&ODS_CHECKED)DrawFrameControl(dc,&band,DFC_MENU,DFCS_MENUCHECK);
-      r.left+=31;SetBkMode(dc,TRANSPARENT);
-      SetTextColor(dc,GetSysColor(draw->itemState&ODS_DISABLED?COLOR_GRAYTEXT:selected?COLOR_HIGHLIGHTTEXT:COLOR_MENUTEXT));
+      r.left+=bar?6:31;SetBkMode(dc,TRANSPARENT);
+      SetTextColor(dc,draw->itemState&ODS_DISABLED?skin->disabled:selected?GetSysColor(COLOR_HIGHLIGHTTEXT):skin->text);
       DrawTextW(dc,title,-1,&r,DT_SINGLELINE|DT_VCENTER|DT_EXPANDTABS);
     }
     RestoreDC(dc,saved);if(!draw)ReleaseDC(h,dc);return true;
@@ -523,6 +553,20 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 10232:f.object<yc_automation::Serial>(0).eventChar=wide((void*)f.raw(1));return 0;
     `
   methods.push({op:10295,name:'快照',owner:'',params:Array.from({length:3},()=>['整数型',1,0,0]),ret:'字节集',array:false,table:false})
+  properties.push({owner:'外部数据提供者',name:'连接文本',type:'文本型',read:10820,write:10821},
+    {owner:'外部数据提供者',name:'查询SQL',type:'文本型',read:10822,write:10823})
+  code+=`case 10820:case 10821:case 10822:case 10823:{
+    auto& grid=f.object<yc_automation::Grid>(0);
+    auto& value=op<10822?grid.connectionText:grid.querySQL;
+    if(!(op&1))return f.text(value);
+    value=wide((void*)f.raw(1));
+    return grid.loadExternal();}
+  case 10824:{
+    auto dispatch=(IDispatch*)(intptr_t)f.number<long long>(f.raw(0));
+    yc_automation::Value obj;
+    if(dispatch){dispatch->AddRef();obj.v.vt=VT_DISPATCH;obj.v.pdispVal=dispatch;}
+    return f.box(obj);}
+  `
   properties.push({owner:'数据库提供者',name:'数据库密码',type:'文本型',read:10348,write:10349})
   properties.push({owner:'数据库提供者',name:'数据库文件名',type:'文本型',read:10345,write:10346})
   for(const [index,name] of ['表格线颜色','背景颜色','允许选择块','显示标尺','显示空表格线','禁止调整行高','禁止调整列宽','允许粘贴扩展'].entries()){
@@ -652,14 +696,22 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       return DefSubclassProc(h,m,w,l);
     };
     return SetWindowSubclass((HWND)f.raw(0),proc,f.raw(1),f.raw(2));}
-  case 10333:{
+  case 10395:{
+    auto x=(Array*)f.raw(1),y=(Array*)f.raw(2);int n=int(f.raw(3));
+    if(!x||!y||n<=0||n>x->size||n>y->size)return 0;
+    std::vector<POINT> points(n);
+    for(int i=0;i<n;++i)points[i]={((int*)x->data)[i],((int*)y->data)[i]};
+    auto dc=(HDC)(INT_PTR)int(f.raw(0));
+    return f.raw(4)?PolyBezier(dc,points.data(),n):Polygon(dc,points.data(),n);}
+  case 10392:case 10333:{
     auto parent=(HWND)(INT_PTR)int(f.raw(0));
     if(!YcLocalWindow::local(parent))return 0;
-    struct Context { HWND form;Word handler;int value; } ctx{(HWND)f.raw(1),f.raw(2),int(f.raw(3))};
+    struct Context { HWND form;Word handler;int value;bool simple; } ctx{(HWND)f.raw(1),f.raw(2),op==10392?0:int(f.raw(3)),op==10392};
     return EnumChildWindows(parent,[](HWND child,LPARAM data) CALLBACK ->BOOL{
       auto& c=*(Context*)data;
       if(!YcLocalWindow::local(c.form))return FALSE;
       if(!YcLocalWindow::local(child))return TRUE;
+      if(c.simple){reinterpret_cast<void(*)(HWND,int)>(c.handler)(c.form,int(UINT_PTR(child)));return TRUE;}
       return reinterpret_cast<int(*)(HWND,int,int)>(c.handler)(c.form,int(UINT_PTR(child)),c.value)!=0;
     },LPARAM(&ctx));}
   case 10332:{
@@ -844,6 +896,16 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       for(int i=2;i<=int(f.raw(0));i++){
         switch(args[i].tag){
           case 1:case 2:{int n=int(f.raw(i));if(!put(&n,4))return 0;break;}
+          case -1:case -2:case -3:{
+            auto a=(Array*)f.raw(i);if(!a||a->size<0)return 0;
+            if(args[i].tag==-3){
+              for(int j=0;j<a->size;j++){
+                auto s=wideToUtf8(wide(((void**)a->data)[j]).c_str());
+                if(!put(s.c_str(),s.size()+1))return 0;
+              }
+            }else if(!put(a->data,size_t(a->size)*4))return 0;
+            break;
+          }
           case 3:{auto s=stringArg(f,i);if(!put(s.c_str(),s.size()+1))return 0;break;}
           case 4:{auto b=bytes(f.raw(i));int n=int(b.size());if(!put(&n,4)||!put(b.data(),n))return 0;break;}
           case 6:case 7:{auto n=f.number<long long>(f.raw(i));if(!put(&n,8))return 0;break;}
@@ -890,7 +952,11 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       case ${read+1}:channelHooks(f,f.object<yc_automation::Channel>(0),2);return f.object<yc_automation::Channel>(0).bindPort(int(f.raw(1)),${owner==='数据报'});\n`
   }
   code+=`case 10020:return f.create<yc_window::Canvas>();
-    case 10021:f.object<yc_window::Canvas>(0).attach((HWND)f.raw(1));return 0;
+    case 10021:{
+      auto h=(HWND)f.raw(1);
+      f.object<yc_window::Canvas>(0).attach(h);
+      f.object<yc_window::Canvas>(0).bindBox((HANDLE)f.raw(0));return 0;
+    }
     case 10022:return f.raw(0)?f.object<yc_window::Canvas>(0).handle():0;\n`
   methods.push({op:10022,name:'取窗口句柄',owner:'画板',params:[],ret:'整数型',array:false,table:false})
   code+=`case 10023:return f.create<yc_window::ListBox>();
@@ -930,6 +996,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 10205:return f.text(f.object<FilePicker>(0).pattern);
     case 10206:{auto& o=f.object<FilePicker>(0);o.pattern=wide((void*)f.raw(1));o.refresh();return 0;}
     case 10207:return f.text(f.object<FilePicker>(0).root);
+    case 10830:return Word(f.object<FilePicker>(0).h);
     `
   for(const [op,name,n,required] of [[10211,'取图片宽度',1,1],[10212,'取图片高度',1,1],[10213,'画图片',6,3],[10214,'复制',8,0],[10215,'取点',2,2]]){
     methods.push({op,name,owner:'画板',params:Array.from({length:n},(_,i)=>[op===10214&&i===4?'画板':'整数型',Number(i>=required),0,0]),ret:op===10213||op===10214?'无返回值':'整数型'})
@@ -952,7 +1019,15 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     if(f.raw(4)&&!sub)state.visible(h,id,false);
     if(f.raw(4)&&sub&&RemoveMenu(menu,pos,MF_BYPOSITION)){state.detached.push_back(sub);DrawMenuBar(h);}
     return 0;}
-  case 10320:case 10321:{
+  case 10818:case 10320:case 10321:{
+    static thread_local std::vector<YcBrowseCallback> callbacks;
+    if(op==10818){
+      HWND h=(HWND)f.raw(0);
+      for(size_t i=0;i<callbacks.size();i++)if(callbacks[i].owner==h&&callbacks[i].fn==f.raw(1))return f.numeric((long long)i+1);
+      if(callbacks.size()>=4096)return 0;
+      callbacks.push_back({h,f.raw(1),0});
+      return f.numeric((long long)callbacks.size());
+    }
     // Keep native PIDLs inside the adapter. Only a bounded, per-thread path token escapes.
     static thread_local std::map<int,Text> paths;
     static thread_local unsigned next=0;
@@ -961,10 +1036,18 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       f.out(1,found->second);return 1;
     }
     auto n=[&](int i){return *(int*)f.raw(i);};
-    if(n(1)||n(5))return 0;
+    bool managed=args[0].reserved==9;
+    if(n(1)||(!managed&&n(5)))return 0;
     wchar_t name[MAX_PATH]{},path[MAX_PATH]{};
     auto title=wide(*(void**)f.raw(3));BROWSEINFOW bi{};
     bi.hwndOwner=(HWND)(INT_PTR)n(0);bi.lpszTitle=title.c_str();bi.ulFlags=n(4);bi.pszDisplayName=name;
+    YcBrowseCallback ctx{};
+    if(managed&&*(Word*)f.raw(5)){
+      auto id=f.number<long long>(*(Word*)f.raw(5));
+      if(id<1||size_t(id)>callbacks.size())return 0;
+      ctx=callbacks[id-1];ctx.data=n(6);
+      bi.lpfn=YcBrowseCallback::call;bi.lParam=(LPARAM)&ctx;
+    }
     auto pidl=SHBrowseForFolderW(&bi);if(!pidl)return 0;
     bool ok=SHGetPathFromIDListW(pidl,path);CoTaskMemFree(pidl);if(!ok)return 0;
     f.out(2,Text(name));f.out(7,bi.iImage);
@@ -999,7 +1082,22 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     if(!data.empty()){
       if(data.size()<8)throw "invalid array member";
       memcpy(&tag,data.data(),4);memcpy(&n,data.data()+4,4);
-      if(tag!=int(f.raw(2))||n<0||data.size()!=8+size_t(n)*4)throw "invalid member layout";
+      if(tag!=int(f.raw(2))||n<0||size_t(n)>(data.size()-8)/4)throw "invalid member layout";
+      if(tag==3||tag==4){
+        if(i<1||i>n)throw "member index out of range";
+        size_t pos=8;
+        for(int j=1;j<=i;j++){
+          if(data.size()-pos<4)throw "invalid member length";
+          int len;memcpy(&len,data.data()+pos,4);pos+=4;
+          if(len<0||size_t(len)>data.size()-pos)throw "invalid member data";
+          if(j==i){
+            if(!len)return 0;
+            auto out=f.hooks->alloc(len);memcpy(out,data.data()+pos,len);return (intptr_t)out;
+          }
+          pos+=len;
+        }
+      }
+      if(data.size()!=8+size_t(n)*4)throw "invalid member layout";
     }
     if(i<1||i>n)throw "member index out of range";
     if(!data.empty())memcpy(&result,data.data()+8+size_t(i-1)*4,4);
@@ -1068,6 +1166,24 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     MusicFeedback notify=[](int n){if(progress&&IsWindow(form))progress(form,n,0);};
     krnln_SyncPlayMP3(stringArg(f,0).c_str(),int(f.raw(1)),progress?notify:nullptr,f.has(4)?stringArg(f,4).c_str():nullptr);
     return 0;}
+  case 10810:case 10811:case 10812:case 10813:case 10814:return yc_template::command(f,op);
+  case 10815:{
+    RECT r{int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3))};
+    return PtInRect(&r,POINT{int(f.raw(4)),int(f.raw(5))});
+  }
+  case 10816:case 10817:{
+    PROCESSENTRY32W pe{};pe.dwSize=sizeof(pe);
+    HANDLE h=(HANDLE)(INT_PTR)int(f.raw(0));
+    auto names=(Array*)f.raw(10);
+    if(!names||names->size<1||!names->data)return 0;
+    if(!(op==10816?Process32FirstW(h,&pe):Process32NextW(h,&pe)))return 0;
+    f.out(2,pe.cntUsage);f.out(3,pe.th32ProcessID);f.out(4,int(pe.th32DefaultHeapID));
+    f.out(5,pe.th32ModuleID);f.out(6,pe.cntThreads);f.out(7,pe.th32ParentProcessID);
+    f.out(8,pe.pcPriClassBase);f.out(9,pe.dwFlags);
+    auto name=wideToUtf8(pe.szExeFile);auto data=(int*)names->data;
+    for(int j=0;j<names->size;j++)data[j]=j<names->size-1&&size_t(j)<name.size()?(unsigned char)name[j]:0;
+    return 1;
+  }
   case 10317:{
     auto child=(HWND)f.raw(0),parent=(HWND)f.raw(1);
     if(!IsWindow(child)||!IsWindow(parent)||IsChild(child,parent))return false;
@@ -1077,8 +1193,12 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     if(!list)return 0;int count=ImageList_GetImageCount(list);ImageList_Destroy(list);return count;}
   case 10310:case 10311:case 10312:case 10313:case 10314:{
     auto h=(HWND)f.raw(0);auto& state=YcMenuState::get(h);auto& skin=state.customize(h);
-    if(op==10310){skin.hover=(void(*)(HWND,int))f.raw(1);skin.close=(void(*)(HWND))f.raw(2);return 0;}
-    if(op==10312)return skin.bg;
+    if(op==10310){skin.mark=args[0].reserved>3?int(f.raw(3)):0;skin.hover=(void(*)(HWND,int))f.raw(1);skin.close=(void(*)(HWND))f.raw(2);return 0;}
+    COLORREF* colors[]={&skin.from,&skin.to,&skin.bg,&skin.text,&skin.hot,&skin.separator,&skin.disabled,&skin.border,&skin.bar1,&skin.bar2};
+    if(op==10312){int k=args[0].reserved>1?int(f.raw(1)):5;return k>=3&&k<=12?*colors[k-3]:0;}
+    if(op==10311&&f.raw(1)>=3&&f.raw(1)<=12){
+      *colors[f.raw(1)-3]=COLORREF(f.raw(2));DrawMenuBar(h);return 0;
+    }
     int key=int(f.raw(1));
     if(op==10313){skin.icons[key]=int(f.raw(2));return 1;}
     if(op==10314){
@@ -1184,7 +1304,15 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     };
     for(int i=1;i<args[0].reserved;i++){
       int type=args[i].tag;
-      if(type==-1||type==-2){
+      if(type==-3){
+        auto a=(Array*)f.raw(i);if(!a||a->size<0)return 0;
+        for(int j=0;j<a->size;j++){
+          std::string s;unsigned char c;
+          do{if(!read(&c,1)||s.size()>=16777216)return 0;if(c)s+=char(c);}while(c);
+          auto value=f.text(fromUtf8(ycFileTextToUtf8(s).c_str()));
+          auto& old=((void**)a->data)[j];f.hooks->release(old);old=(void*)value;
+        }
+      }else if(type==-1||type==-2){
         auto a=(Array*)f.raw(i);if(!a||a->size<0||!read(a->data,size_t(a->size)*4))return 0;
       }else if(type==1||type==2){
         int n;if(!read(&n,4))return 0;f.out(i,n);
@@ -1361,6 +1489,10 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }
     return 0;
   }\n`
+  properties.push({owner:'组合框',name:'起始选择位置',type:'整数型',read:10825,write:10826})
+  code+=`case 10825:{auto h=f.object<yc_window::ListBox>(0).window;DWORD start=0;SendMessageW(h,CB_GETEDITSEL,(WPARAM)&start,0);return start;}
+    case 10826:{auto h=f.object<yc_window::ListBox>(0).window;int start=int(f.raw(1));SendMessageW(h,CB_SETEDITSEL,0,MAKELPARAM(start,start));return 0;}`
+  properties.push({owner:'组合框',name:'被选择字符数',type:'整数型',read:10393,write:10394})
   properties.push({owner:'组合框',name:'内容',type:'文本型',read:10039,write:10040})
   for(const owner of ['组合框','列表框'])properties.push({owner,name:'自动排序',type:'逻辑型',read:10300,write:10301})
   code+=`case 10300:return f.object<yc_window::ListBox>(0).sorted;
@@ -1376,6 +1508,9 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 10036:f.object<yc_window::ListBox>(0).clear();return 0;
     case 10037:return f.object<yc_window::ListBox>(0).selection();
     case 10038:f.object<yc_window::ListBox>(0).select(int(f.raw(1)));return 0;
+    case 10393:{auto h=f.object<yc_window::ListBox>(0).window;DWORD a=0,b=0;SendMessageW(h,CB_GETEDITSEL,(WPARAM)&a,(LPARAM)&b);return b-a;}
+    case 10394:{auto h=f.object<yc_window::ListBox>(0).window;DWORD a=0;SendMessageW(h,CB_GETEDITSEL,(WPARAM)&a,0);
+      int v=int(f.raw(1));SendMessageW(h,CB_SETEDITSEL,0,MAKELPARAM(a,v<0?-1:a+v));return 0;}
     case 10039:{auto h=f.object<yc_window::ListBox>(0).window;std::wstring s(GetWindowTextLengthW(h)+1,0);
       s.resize(GetWindowTextW(h,s.data(),int(s.size())));return f.text(s);}
     case 10040:SetWindowTextW(f.object<yc_window::ListBox>(0).window,wide((void*)f.raw(1)).c_str());return 0;
@@ -1593,6 +1728,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       (HMENU)(INT_PTR)GetDlgCtrlID(src),GetModuleHandleW(nullptr),nullptr);
     if(h){
       auto& a=YcAppearance::get(src);auto& b=YcAppearance::get(h);
+      if(auto d=yc_window::Decoration::find(src))yc_window::Decoration::attach(h,new yc_window::Decoration(*d));
       if(auto button=(yc_window::GraphButton*)GetPropW(src,L"ycGraphButton")){
         yc_window::GraphButton::attach(h,button->serialize());
         if(auto copy=(yc_window::GraphButton*)GetPropW(h,L"ycGraphButton"))copy->transparent=button->transparent;
@@ -1624,10 +1760,23 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   }
   case 10254:{
     HWND parent=(HWND)f.raw(0);
+    int kind=int(f.raw(2));
+    if(kind==-1){
+      auto state=(YcMenuState*)GetPropW(parent,L"ycMenuState");
+      return f.box(yc_window::Unit{state&&state->skin&&state->skin->mark==int(f.raw(1))?parent:nullptr});
+    }
     for(HWND h=GetWindow(parent,GW_CHILD);h;h=GetWindow(h,GW_HWNDNEXT)){
       auto p=(YcAppearance*)GetPropW(h,L"ycAppearance");
-      if(p && !p->note.empty() && wcstol(p->note.c_str(),nullptr,10)==int(f.raw(1)))return f.box(yc_window::Unit{h});
+      if(p && !p->note.empty() && wcstol(p->note.c_str(),nullptr,10)==int(f.raw(1))){
+        if(kind!=-2)return f.box(yc_window::Unit{h});
+        auto box=GetPropW(h,L"ycCanvasBox");
+        if(!box)continue;
+        auto count=reinterpret_cast<LONG*>(box)-2;
+        if(*count!=-1)InterlockedIncrement(count);
+        return (Word)box;
+      }
     }
+    if(kind==-2)return f.create<yc_window::Canvas>();
     return f.create<yc_window::Unit>();
   }
   case 10253:SendMessageW((HWND)f.raw(0),BM_CLICK,0,0);return 0;
@@ -1776,7 +1925,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   methods.push({op:10046,name:'写文本行',owner:'画板',params:[['通用型',1,0,0]],variadic:true,ret:'无返回值'})
   let standardOp=10600
   for(const [owner,name,member] of [['外形框','填充颜色','fill'],['外形框','背景颜色','background'],['外形框','线条颜色','stroke'],
-      ['超级链接框','Internet地址','address'],['超级链接框','背景颜色','background'],['颜色选择器','颜色','fill']]){
+      ['超级链接框','Internet地址','address'],['超级链接框','背景颜色','background'],['颜色选择器','颜色','fill'],['外形框','线宽','width']]){
     const read=standardOp++,write=standardOp++,str=member==='address'
     properties.push({owner,name,type:str?'文本型':'整数型',read,write})
     const get='auto h=f.object<yc_window::Unit>(0).h;auto d=yc_window::Decoration::find(h);'
@@ -1886,7 +2035,11 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       'auto& p=YcAppearance::get(h);p.playCount=v;if(!p.backgroundMusic.empty()){if(v)music().play({makeTrack(nullptr,&p.backgroundMusic)},v,0);else music().stop();}'],
     ['单选框','选中','逻辑型','return SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;', 'SendMessageW(h,BM_SETCHECK,v?BST_CHECKED:BST_UNCHECKED,0);'],
     ['超级列表框','显示表格线','逻辑型','return !!(ListView_GetExtendedListViewStyle(h)&LVS_EX_GRIDLINES);','ListView_SetExtendedListViewStyleEx(h,LVS_EX_GRIDLINES,v?LVS_EX_GRIDLINES:0);'],
-    ['窗口','禁止','逻辑型','return !IsWindowEnabled(h);','EnableWindow(h,!v);']
+    ['窗口','禁止','逻辑型','return !IsWindowEnabled(h);','EnableWindow(h,!v);'],
+    ['编辑框','是否允许多行','逻辑型','return !!(GetWindowLongW(h,GWL_STYLE)&ES_MULTILINE);',
+      'auto style=GetWindowLongW(h,GWL_STYLE);SetWindowLongW(h,GWL_STYLE,v?(style|ES_MULTILINE|ES_WANTRETURN)&~ES_AUTOHSCROLL:(style&~(ES_MULTILINE|ES_WANTRETURN))|ES_AUTOHSCROLL);SetWindowPos(h,nullptr,0,0,0,0,SWP_FRAMECHANGED|SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);'],
+    ['透明标签','是否自动折行','逻辑型','return (GetWindowLongW(h,GWL_STYLE)&SS_TYPEMASK)!=SS_LEFTNOWORDWRAP;',
+      'auto s=GetWindowLongW(h,GWL_STYLE);auto t=s&SS_TYPEMASK;if(!v||t==SS_LEFTNOWORDWRAP){SetWindowLongW(h,GWL_STYLE,(s&~SS_TYPEMASK)|(v?SS_LEFT:SS_LEFTNOWORDWRAP));InvalidateRect(h,nullptr,TRUE);}']
   ]){
     const read=standardOp++,write=standardOp++
     properties.push({owner,name,type,read,write})
@@ -1904,12 +2057,23 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     for(const owner of ['图形按钮','透明标签','标签','编辑框','选择框','单选框','超级按钮'])
       if(!properties.some(p=>p.owner===owner&&p.name===field.name))properties.push({...field,owner})
   }
+  for(const [owner,field,name] of [['按钮','图片','通常图片'],['图形按钮','选中','选中']]){
+    const source=properties.find(p=>p.owner===owner&&p.name===field)
+    properties.push({...source,owner:'超级按钮',name})
+  }
   const unitFont=properties.find(p=>p.owner==='编辑框'&&p.name==='字体')
   for(const owner of ['标签','透明标签','按钮','选择框','单选框'])
     if(!properties.some(p=>p.owner===owner&&p.name==='字体'))properties.push({...unitFont,owner})
   let fieldOp=11000
   properties.push({owner:'时钟',name:'时钟周期',type:'整数型',read:10033,write:10034})
   const printer='auto& job=*f.object<yc_automation::Printer>(0).job;'
+  for(const [name,op,axis,res,margins] of [
+    ['打印区宽度',10396,'LOGPIXELSX','HORZRES','job.leftMargin-job.rightMargin'],
+    ['打印区高度',10397,'LOGPIXELSY','VERTRES','job.topMargin-job.bottomMargin']
+  ]){
+    properties.push({owner:'打印机',name,type:'整数型',read:op})
+    code+='case '+op+':{'+printer+'if(!job.dc)return 0;return MulDiv(GetDeviceCaps(job.dc,'+res+'),job.perInch('+axis+'),GetDeviceCaps(job.dc,'+axis+'))-'+margins+';}\n'
+  }
   for(const [key,name,type] of [
     ['leftMargin','左边空','整数型'],['rightMargin','右边空','整数型'],['topMargin','顶边空','整数型'],['bottomMargin','底边空','整数型'],
     ['title','打印作业名','文本型'],['units','绘画单位','整数型'],['font','字体','字体'],
@@ -2304,7 +2468,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   case 10102:return scans.back().next();
   case 10103:{auto& scan=scans.back();auto result=scan.finish();bool scalar=scan.op>=376;scans.pop_back();return scalar?Word(int(result)):f.numeric(result);}\n`
   code+='case 10019:return f.create<yc_automation::Field>();case 10006:return f.create<yc_automation::Font>();case 10007:return f.create<yc_automation::PrintSettings>();case 10005:return f.create<yc_automation::Printer>();case 10004:return f.create<yc_automation::Grid>();case 10003:return f.create<yc_automation::Database>();case 10001:case 10002:return f.create<yc_automation::Value>();\n'
-  code+='default:throw "unknown core operation";}}catch(...){ExitProcess(1);}}\n'
+  code+='default:throw "unknown core operation";}}catch(const char* reason){fprintf(stderr,"krnln op %d: %s\\n",op,reason);fflush(stderr);ExitProcess(1);}catch(const std::exception& ex){fprintf(stderr,"krnln op %d: %s\\n",op,ex.what());fflush(stderr);ExitProcess(1);}catch(...){ExitProcess(1);}}\n'
   const parity=properties.find(p=>p.owner==='端口'&&p.name==='奇偶校验')
   if(parity){
     properties.push({...parity,name:'奇偶校验方案'})

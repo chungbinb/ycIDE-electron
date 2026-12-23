@@ -436,7 +436,7 @@ export function encodeX64(program: NativeProgram) {
       if (!fn.managedLocals.length && !fn.finalizers?.length) return
       highSlot = Math.max(highSlot, fn.localCount + 2)
       stackOperand(fn.localCount, 0x48, 0x89)
-      for(const call of fn.finalizers??[])callUser(call,fn.localCount+2)
+      emitBlock(fn.finalizers??[],undefined,fn.localCount+2)
       for (const local of fn.managedLocals) {
         if (local.length === 0) {
           variableOperand(local, 0x8d, true)
@@ -476,12 +476,29 @@ export function encodeX64(program: NativeProgram) {
         const values = slots.slice()
         const buffers = new Map<number,number>()
         for (const [index,record] of call.dllRecords ?? []) {
+          if(record.instance)next+=(next&1) // native pointer alignment for class members
           const base = next
           buffers.set(index,base)
           next += Math.ceil(record.size/4)
           for (let j=base;j<next;j++){stackOperand(j,0xc7);int32(0)}
           for (const {offset,width,slot} of record.fields) {
             variableOperand(slot,0x8b)
+            if (slot.type==='real') {
+              // A managed real stores a boxed double, while a DLL expects contiguous numbers.
+              const empty=Symbol()
+              code.push(0x48,0x85,0xc0)
+              relative(empty,0x0f,0x84)
+              code.push(0x83,0x78,0xfc,8)
+              relative(empty,0x0f,0x85)
+              code.push(0x48,0x8b,0x00)
+              if(width===4)code.push(0x66,0x48,0x0f,0x6e,0xc0,0xf2,0x0f,0x5a,0xc0,0x66,0x0f,0x7e,0xc0)
+              if(width===8)code.push(0x48)
+              code.push(0x89,0x84,0x24)
+              int32(localBase+base*4+offset)
+              mark(empty)
+              continue
+            }
+            if (width === 8) code.push(0x48)
             if (width === 2) code.push(0x66)
             code.push(width === 1 ? 0x88 : 0x89,0x84,0x24)
             int32(localBase+base*4+offset)
@@ -554,7 +571,7 @@ export function encodeX64(program: NativeProgram) {
         })
         highSlot = Math.max(highSlot, next + 2)
         call.args.forEach(({ type, value }, i) => {
-          const wide = buffers.has(i) || isManaged(type) || value.kind === 'address' || value.kind==='arrayPointer'
+          const wide = value.kind==='callback' || buffers.has(i) || isManaged(type) || value.kind === 'address' || value.kind==='arrayPointer'
           if (i < 4) {
             if (type === 'real' && value.kind !== 'address') {
               code.push(0xf3, 0x0f, 0x7e, 0x84 + 8 * i, 0x24)
@@ -581,9 +598,24 @@ export function encodeX64(program: NativeProgram) {
         }
         stackOperand(next, 0x48, 0x89)
         for (const [index,record] of call.dllRecords ?? []) {
-          if (!dll.params[index].ref && !dll.params[index].array) continue
+          if (!record.instance && !dll.params[index].ref && !dll.params[index].array) continue
           for (const {offset,width,slot} of record.fields) {
-            if (width === 4) code.push(0x8b)
+            if(slot.type==='real'){
+              variableOperand(slot,0x8b,true)
+              runtime.call('release')
+              code.push(0xb9)
+              int32(8)
+              runtime.call('alloc')
+              if(width===8)code.push(0x48)
+              code.push(0x8b,0x94,0x24)
+              int32(localBase+buffers.get(index)!*4+offset)
+              if(width===4)code.push(0x66,0x0f,0x6e,0xc2,0xf3,0x0f,0x5a,0xc0,0x66,0x48,0x0f,0x7e,0xc2)
+              code.push(0x48,0x89,0x10)
+              variableOperand(slot,0x89)
+              continue
+            }
+            if (width === 8) code.push(0x48,0x8b)
+            else if (width === 4) code.push(0x8b)
             else code.push(0x0f,width === 1 ? 0xb6 : 0xbf)
             code.push(0x84,0x24)
             int32(localBase+buffers.get(index)!*4+offset)
@@ -691,6 +723,10 @@ export function encodeX64(program: NativeProgram) {
 
     function emitValue(value: NativeValue, scratch: number): void {
       switch (value.kind) {
+        case 'sequence':
+          emitBlock(value.statements,undefined,scratch)
+          emitValue(value.result,scratch)
+          break
         case 'widget':
           if(value.form){
             const slot=formSlots.get(value.form)
@@ -704,7 +740,24 @@ export function encodeX64(program: NativeProgram) {
           break
         case 'callback':
           if (value.slot !== undefined) stackOperand(value.slot,0x48,0x8b)
-          else relative(value.symbol, 0x48, 0x8d, 0x05)
+          else if(value.foreign && program.window){
+            // Win64 callback has no hidden form argument. Shift the incoming
+            // registers right and tail-call the procedure with its own HWND.
+            const thunk=Symbol(),after=Symbol()
+            relative(after,0xe9)
+            mark(thunk)
+            if(value.foreign.args>=3)code.push(0x4d,0x89,0xc1)
+            if(value.foreign.args>=2)code.push(0x49,0x89,0xd0)
+            if(value.foreign.args>=1)code.push(0x48,0x89,0xca)
+            const slot=value.foreign.form?formSlots.get(value.foreign.form):undefined
+            if(slot!==undefined){
+              code.push(0x48,0x8b,0x0d)
+              staticRefs.push({offset:code.length,slot});int32(0)
+            }else code.push(0x31,0xc9)
+            relative(value.symbol,0xe9)
+            mark(after)
+            relative(thunk,0x48,0x8d,0x05)
+          }else relative(value.symbol, 0x48, 0x8d, 0x05)
           break
         case 'arrayPointer':
           if(value.populate)emitValue(value.populate,scratch)
@@ -1018,6 +1071,7 @@ export function encodeX64(program: NativeProgram) {
             textBytes = Math.max(textBytes, required)
             break
           }
+          case 'runtimeError':runtimeError(stmt.message);break
           case 'invalidSwap':
             runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
             break

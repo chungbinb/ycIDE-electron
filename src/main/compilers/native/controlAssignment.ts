@@ -79,7 +79,7 @@ export function lowerControlAssignment(
   }
 
   function hasProperty(expr:Expr):boolean {
-    if(expr.kind==='const')return true
+    if(expr.kind==='const'||expr.kind==='arrayIdx')return true
     if(expr.kind==='var')return lowerValue(expr).type!=='int'
     if(expr.kind==='ctrlProp')return !['内容','标题'].includes(expr.propertyName)
     if(expr.kind==='binop')return hasProperty(expr.left)||hasProperty(expr.right)

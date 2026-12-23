@@ -1,3 +1,4 @@
+import { comRoot } from '../compilers/native/comPackage'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import comIndex from './comIndex.json'
@@ -18,8 +19,8 @@ export function clearComIndexes() {
 }
 
 function installedIndex(key: string): LibraryEntry | undefined {
-  const root = process.env.YCIDE_COM_HOME
-  if (!root || !/^[\w-]+\.npk$/i.test(key)) return
+  if (!/^[\w-]+\.npk$/i.test(key)) return
+  const root = comRoot()
   const cacheKey = join(root, key)
   if (!installedIndexes.has(cacheKey)) {
     let entry: LibraryEntry | undefined

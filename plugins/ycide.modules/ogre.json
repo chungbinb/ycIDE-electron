@@ -1,0 +1,237 @@
+{
+  "name": "Ogre_3D图形引擎类模块",
+  "entries": {
+    "图形应用/Ogre_3D图形引擎/地形演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "74528ecdf717b55779da7c1ed872b3bfd444c4e10b6ac9a27d40fd7409e8a827"
+    },
+    "图形应用/Ogre_3D图形引擎/基本功能演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "04f882767487270faf99d580fd0512be5f7e06c1fd3eb6d36b8814b0136c30ff"
+    },
+    "图形应用/Ogre_3D图形引擎/天空穹演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "2bde69ec174f0a9f45b151453d08df89bc9e6eaa00120709587be9cd01560b56"
+    },
+    "图形应用/Ogre_3D图形引擎/摄像机跟踪演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "334e6e17850bab4273947211591fa7a3b4bcbedebca980a7c9c78b5d6336279c"
+    },
+    "图形应用/Ogre_3D图形引擎/粒子系统演示(烟).e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "74b408ccb5ba581fcd9e0e4fbcfd6f0cfe3e29c97436a9da41723457342157b7"
+    },
+    "图形应用/Ogre_3D图形引擎/粒子系统演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "fb05370195c538f2e82daaeadb5c4bdc5c74928ce2c4f9450a22b85cb7582960"
+    },
+    "图形应用/Ogre_3D图形引擎/阴影演示.e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "a6127c03b6a2d3f9aef9ca0fdd464f95665b240c0c39393bcd8d862e7221721c"
+    },
+    "图形应用/Ogre_3D图形引擎/骨骼动画演示(忍者).e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "bb6965217c1f63f70515ea926ff19cd569b6958b89d8bd17204707ff6a0c78e7"
+    },
+    "图形应用/Ogre_3D图形引擎/骨骼动画演示(机器人方阵).e": {
+      "sources": [
+        "易模块/Ogre_3D图形引擎类模块.e"
+      ],
+      "skins": [],
+      "projectHash": "5849f974493fe46719dec4e10d8d6f0fda4f6b43721792de9ce4b1469df6add9"
+    }
+  },
+  "sha256": {
+    "易模块/Ogre_3D图形引擎类模块.e": "5d6a693aefed4ad3bdeb1764763d6e771a2d6e483ff83da385adf0fce8fa0d6f"
+  },
+  "assets": [
+    "Plugins.cfg",
+    "media.cfg",
+    "media/fonts/font_arial.png",
+    "media/fonts/font_matisse_itc.png",
+    "media/fonts/maiden.ttf",
+    "media/fonts/sample.fontdef",
+    "media/fonts/solo5.ttf",
+    "media/gui/Font.xsd",
+    "media/gui/GUILayout.xsd",
+    "media/gui/GUIScheme.xsd",
+    "media/gui/Imageset.xsd",
+    "media/gui/TaharezLook.imageset",
+    "media/gui/TaharezLook.scheme",
+    "media/gui/TaharezLook.tga",
+    "media/gui/cegui8.layout",
+    "media/gui/ogregui.layout",
+    "media/gui/tahoma-12.font",
+    "media/gui/tahoma.ttf",
+    "media/materials/programs/Example_Basic.cg",
+    "media/materials/programs/Example_BumpMapping.cg",
+    "media/materials/programs/Example_CelShading.cg",
+    "media/materials/programs/Example_Fresnel.cg",
+    "media/materials/programs/Example_FresnelPS.asm",
+    "media/materials/programs/Example_Projection.cg",
+    "media/materials/programs/Grass.cg",
+    "media/materials/programs/OffsetMapping.cg",
+    "media/materials/programs/OffsetMapping_specular.asm",
+    "media/materials/scripts/Example-DynTex.material",
+    "media/materials/scripts/Example-Water.material",
+    "media/materials/scripts/Example.material",
+    "media/materials/scripts/Examples-Advanced.material",
+    "media/materials/scripts/Examples.program",
+    "media/materials/scripts/OffsetMapping.material",
+    "media/materials/scripts/Ogre.material",
+    "media/materials/scripts/RZR-002.material",
+    "media/materials/scripts/smoke.material",
+    "media/materials/textures/10points.png",
+    "media/materials/textures/2049x2049_map.png",
+    "media/materials/textures/BeachStones.jpg",
+    "media/materials/textures/BumpyMetal.jpg",
+    "media/materials/textures/Chrome.jpg",
+    "media/materials/textures/Dirt.jpg",
+    "media/materials/textures/GLX_backdrop.png",
+    "media/materials/textures/GLX_icon.png",
+    "media/materials/textures/GreenSkin.jpg",
+    "media/materials/textures/MtlPlat2.jpg",
+    "media/materials/textures/NMBalls.png",
+    "media/materials/textures/NMBumpsOut.png",
+    "media/materials/textures/NMHollyBumps.png",
+    "media/materials/textures/NMStripes.png",
+    "media/materials/textures/RZR-002.png",
+    "media/materials/textures/RustedMetal.jpg",
+    "media/materials/textures/RustySteel.jpg",
+    "media/materials/textures/Water01.jpg",
+    "media/materials/textures/Water02.jpg",
+    "media/materials/textures/WeirdEye.png",
+    "media/materials/textures/atheneNormalMap.png",
+    "media/materials/textures/basic_droplet.png",
+    "media/materials/textures/cel_shading_diffuse.png",
+    "media/materials/textures/cel_shading_edge.png",
+    "media/materials/textures/cel_shading_specular.png",
+    "media/materials/textures/clouds.jpg",
+    "media/materials/textures/cursor.png",
+    "media/materials/textures/dirt01.jpg",
+    "media/materials/textures/dkyellow.png",
+    "media/materials/textures/droplet.png",
+    "media/materials/textures/egyptrockyfull.jpg",
+    "media/materials/textures/flare.png",
+    "media/materials/textures/flaretrail.png",
+    "media/materials/textures/gras_02.png",
+    "media/materials/textures/grass_1024.jpg",
+    "media/materials/textures/nm_bk.png",
+    "media/materials/textures/nm_dn.png",
+    "media/materials/textures/nm_fr.png",
+    "media/materials/textures/nm_lf.png",
+    "media/materials/textures/nm_rt.png",
+    "media/materials/textures/nm_up.png",
+    "media/materials/textures/nskingr.jpg",
+    "media/materials/textures/ogreborder.png",
+    "media/materials/textures/ogreborderUp.png",
+    "media/materials/textures/ogrebordercenter.png",
+    "media/materials/textures/ogrelogo-small.jpg",
+    "media/materials/textures/ogrelogo.png",
+    "media/materials/textures/perlinvolume.dds",
+    "media/materials/textures/r2skin.jpg",
+    "media/materials/textures/rockwall.tga",
+    "media/materials/textures/rockwall_NH.tga",
+    "media/materials/textures/scr-back.png",
+    "media/materials/textures/scr-down-p.png",
+    "media/materials/textures/scr-down.png",
+    "media/materials/textures/scr-thumb.png",
+    "media/materials/textures/scr-up-p.png",
+    "media/materials/textures/scr-up.png",
+    "media/materials/textures/smoke.png",
+    "media/materials/textures/smokecolors.png",
+    "media/materials/textures/snow_1024.jpg",
+    "media/materials/textures/spacesky.jpg",
+    "media/materials/textures/spheremap.png",
+    "media/materials/textures/steelhead.png",
+    "media/materials/textures/terr_dirt-grass.jpg",
+    "media/materials/textures/terr_rock-dirt.jpg",
+    "media/materials/textures/terr_rock6.jpg",
+    "media/materials/textures/terrain.png",
+    "media/materials/textures/terrain_detail.jpg",
+    "media/materials/textures/terrain_texture.jpg",
+    "media/materials/textures/texmap2.jpg",
+    "media/models/RZR-002.mesh",
+    "media/models/athene.mesh",
+    "media/models/column.mesh",
+    "media/models/cube.mesh",
+    "media/models/fish.mesh",
+    "media/models/fish.skeleton",
+    "media/models/geosphere4500.mesh",
+    "media/models/geosphere8000.mesh",
+    "media/models/knot.mesh",
+    "media/models/ninja.mesh",
+    "media/models/ninja.skeleton",
+    "media/models/ogrehead.mesh",
+    "media/models/razor.mesh",
+    "media/models/robot.mesh",
+    "media/models/robot.skeleton",
+    "media/models/sphere.mesh",
+    "media/overlays/BasicOgreGuiTemplates.inc",
+    "media/overlays/DP3.overlay",
+    "media/overlays/Example-CubeMapping.overlay",
+    "media/overlays/Example-DynTex.overlay",
+    "media/overlays/Example-Water.overlay",
+    "media/overlays/Shadows.overlay",
+    "media/packs/OgreCore.zip",
+    "media/packs/cubemap.zip",
+    "media/packs/cubemapsJS.zip",
+    "media/packs/dragon.zip",
+    "media/packs/fresneldemo.zip",
+    "media/packs/ogretestmap.zip",
+    "media/packs/skybox.zip",
+    "media/particle/Example-Water.particle",
+    "media/particle/Example.particle",
+    "media/particle/smoke.particle",
+    "ogre.cfg",
+    "resources.cfg",
+    "terrain.cfg"
+  ],
+  "x86": {
+    "CEGUIBase.dll": "7d1752010769e911005cb89119375b2288f4c5853a9614217a17b7ccd9029f16",
+    "CEGUITaharezLook.dll": "8d809d1b48f4e4291b8955eaf0ff98acf18c772402dec2f2906f922605dde045",
+    "CEGUIWindowsLook.dll": "843564ae0914ed300821baf121a5896f5030006429099baa3bcaea9ccac6c04b",
+    "cg.dll": "0f1d803cb3aecd9c9bfb3caa94a80453510fbb9f1fdd7074856c222b5bc9bcf4",
+    "devil.dll": "9792df088f4301012bb024979aa9b10dc1c40a3e2e801bb47ff2741af5d6a066",
+    "ilu.dll": "c37851d8d77eb4a8eb6514b91dc6ff39d82ccab41e32fb3a184324b0352d81ac",
+    "ilut.dll": "5d07aa29132347d877e6d5d39795dfecd4471005dd26f1a1336b36c159a7f8bb",
+    "Ogre5eDll.dll": "c88ab475a74633850062f120196b07345a2b9cc5724ea16b73e6945bbd3c72f6",
+    "OgreGUIRenderer.dll": "27960f574dbb8e5745e892cf8501b4b6afb10234a26863c13674e85d8342eec9",
+    "OgreMain.dll": "79f0c6a750cb331506b4d84c75702029b8323aad80d2413e445f409d63f25087",
+    "OgrePlatform.dll": "363d8143050fdc0417bededcdca753148ddb137a0f75a69cf913b114cd2bd3a9",
+    "Plugin_BSPSceneManager.dll": "f45b5effddd26952087528e20d1673c86bbbd0b1c4febb697be6cf1216f5deff",
+    "Plugin_CgProgramManager.dll": "5e7e26f7754b83b1f279c927a002dc64fd175f68f831dded46a8d2d1caa74471",
+    "Plugin_OctreeSceneManager.dll": "7351d3ca67989ba7faf744bd0346664998dd336adfaf72e58908747db93dbece",
+    "Plugin_ParticleFX.dll": "1bec8888d83037b0bbbf62dcfc0d5d0c312236bfb354aef057f52a8fb9d86e4a",
+    "RenderSystem_Direct3D7.dll": "a8acd516e850bc35ea8e742a4d947f571c27cd515c05a6d28779e98cc083e6a9",
+    "RenderSystem_Direct3D9.dll": "2ca1cd4a5a0ad188f2a9c2ac3e912d36f0760380ef01fd2262ef8123815a3dd2",
+    "RenderSystem_GL.dll": "1d92c3f51017977d25080510517c01550e0b56a06997fa324bacdd3f4ff7b584",
+    "stlport_vc646.dll": "093a6e7fe6b9864f5767fe4c0bd1416031a9bc1af94c2c6ec84f790bd18f1b32",
+    "xerces-c_2_5_0.dll": "a27d9a1c8babd748f141a287f1774be038089f0e64dc8f9e9c6f55c055a64869",
+    "zlib1.dll": "8aaf9e851021d1afab9e2b93c9e796d37dd31c114a76476e6c00bd8931ee9446"
+  }
+}

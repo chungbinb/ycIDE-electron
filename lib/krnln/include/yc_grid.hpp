@@ -130,6 +130,35 @@ struct Grid {
   };
   std::shared_ptr<State> state=std::make_shared<State>();
   std::wstring provider,password;
+  std::wstring connectionText,querySQL;
+  // Populate a snapshot first so a failed query cannot leave a half-filled view.
+  bool loadExternal(){
+    if(connectionText.empty()||querySQL.empty())return false;
+    Database db;
+    if(!db.call(539,{connectionText.c_str(),true}).truth())return false;
+    int id=db.call(545,{querySQL.c_str()}).integer();
+    if(!id)return false;
+    auto& rs=db.state->records.at(id);
+    auto fields=rs.invoke(L"Fields",DISPATCH_PROPERTYGET,{});
+    int count=fields.invoke(L"Count",DISPATCH_PROPERTYGET,{}).integer();
+    if(!State::valid(1,count))return false;
+    std::vector<std::wstring> values;
+    for(int i=0;i<count;i++){
+      auto field=fields.invoke(L"Item",DISPATCH_PROPERTYGET,{{},i});
+      values.push_back(field.invoke(L"Name",DISPATCH_PROPERTYGET,{}).text());
+    }
+    int rows=1;
+    while(!db.call(549,{id}).truth()){
+      if(!State::valid(++rows,count))return false;
+      for(int i=1;i<=count;i++)values.push_back(db.call(554,{id,i}).text());
+      if(!db.call(553,{id}).truth())return false;
+    }
+    state->reset(rows,count);
+    state->heads=1;
+    for(size_t i=0;i<values.size();i++)state->cells[i].text=std::move(values[i]);
+    for(auto h:state->views)InvalidateRect(h,nullptr,TRUE);
+    return true;
+  }
   Grid(){state->reset(1,1);}
   bool apply(const PrintSettings& settings){
     if(!settings.valid())return false;

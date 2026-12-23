@@ -1,4 +1,5 @@
-import { basename, extname, join } from 'path'
+import { copyEditorSettings, copyCompatibilityAssets, copyOgreRuntime, sourceCompatibility } from './sourceCompatibility'
+import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
@@ -23,6 +24,7 @@ export type ImportedProjectWriteOptions = {
   projectName: string
   conflictAction?: EProjectImportConflictAction
   snapshot: NativeProjectSnapshot
+  compatibilityEnabled?: boolean
   moduleSource?: { name:string; snapshot:NativeProjectSnapshot; additional?:{ name:string; snapshot:NativeProjectSnapshot }[] }
 }
 
@@ -93,6 +95,14 @@ function elementText(element: NativeForm['elements'][number]): string | undefine
   const size = data.getUint32(offset,true)
   if (size>bytes.length-offset-4) return undefined
   return new TextDecoder('gbk').decode(bytes.subarray(offset+4,offset+4+size)).replace(/\0+$/,'')
+}
+
+/** 仅解析单窗体界面模板，不把带有业务代码的工程降级成界面。 */
+export function readWizardForm(snapshot: NativeProjectSnapshot) {
+  const project = parseNativeProject(snapshot, false)
+  if (project.forms?.length !== 1 || project.methods.length || project.dllDeclares.length || project.globalVariables.length)
+    throw Error('当前向导只支持不含代码的单窗口模板')
+  return formDefinition(project.forms[0], '', createNameResolver(project), createLibraryNameResolver(project.supportLibraries))
 }
 
 function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:number)=>string, libraryName:ReturnType<typeof createLibraryNameResolver>) {
@@ -240,6 +250,8 @@ function publicSignatures(source:string,visibility?:string):string[]{
 
 export function writeImportedProject(options: ImportedProjectWriteOptions): { projectDir: string; eppPath: string; warnings: string[] } {
   const warnings: string[] = []
+  const compatibility=options.compatibilityEnabled && !options.moduleSource ? sourceCompatibility(options.eFilePath) : undefined
+  if(compatibility)options={...options,moduleSource:compatibility.moduleSource}
   if (existsSync(options.projectDir)) {
     if (!options.conflictAction) {
       throw new Error('targetConflict')
@@ -323,9 +335,43 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     const prefix=modules.length>1?'模块'+(index+1)+'_':''
     const localIds=new Set([...module.dllDeclares,...module.structs,...module.globalVariables,...module.constants,...module.classes,
       ...module.methods.filter(m=>module.classes.some(c=>c.methods.includes(m.id))&&!(m.flags&8)&&!resolve(m.id).startsWith('_'))].map(m=>m.id))
+    // Verified class bundles contain inherited declarations in the consumer and
+    // concrete methods in the companion source. Link only referenced classes.
+    if(compatibility?.classBundle){
+      const definitions=new Map(module.classes.map(c=>[resolve(c.id),classToText(c,module.methods,resolve,module.supportLibraries)]))
+      const className=(text:string)=>/^\.程序集 ([^,\r\n]+)/m.exec(text)?.[1].trim()??''
+      const queue=units.filter(u=>!definitions.has(className(u.text)))
+      const linked=new Set<string>()
+      for(const unit of queue){
+        for(const match of unit.text.matchAll(/^\.(?:程序集|子程序|局部变量|程序集变量|参数) [^,\r\n]+,[ \t]*([^,\r\n]+)/gm)){
+          const name=match[1].trim()
+          const text=definitions.get(name)
+          if(!text||linked.has(name))continue
+          const stub=units.find(u=>className(u.text)===name)
+          if(!stub)throw Error('缺少模块类声明 '+name)
+          linked.add(name)
+          queue.push({fileName:stub.fileName,text})
+        }
+      }
+      if(!linked.size)throw Error('未找到模块类引用')
+      units.splice(0,units.length,...queue)
+      const dllFile='引用模块.ell'
+      writeTextFile(join(options.projectDir,dllFile),dllDeclaresToText(module.dllDeclares,resolve))
+      files.push('File=ELL|'+dllFile+'|1')
+      warnings.push('已链接模块类 '+[...linked].join('、'))
+      continue
+    }
     const classStubs=units.filter(unit=>module.classes.some(c=>c.baseClass===-1&&unit.text.split(/\r?\n/).includes('.程序集 '+resolve(c.id)) &&
       parsedProject.classes.some(k=>resolveName(k.id)===resolve(c.id)&&k.methods.length>0&&k.methods.every(id=>parsedProject.methods.some(m=>m.id===id&&(m.flags&0x80)))) ))
     for(const c of module.classes)if(c.baseClass===-1&&classStubs.length)localIds.delete(c.id)
+    // 嵌套模块的转交声明保留原名，供后续依赖按公开签名匹配。
+    for (const klass of module.classes) {
+      if (!resolve(klass.id).startsWith('_模块_')) continue
+      localIds.delete(klass.id)
+      for (const id of klass.methods) {
+        localIds.delete(id)
+      }
+    }
     const names=(id:number)=>localIds.has(id)?prefix+resolve(id):resolve(id)
     const bodies=module.classes.map(c=>classToText(c,module.methods,names,module.supportLibraries))
     const exported=publicSignatures(bodies.join('\n'),'公开')
@@ -342,7 +388,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     }
     if(required){
       if(!required.every(signature=>exported.includes(signature)))throw Error('易包源码与声明不匹配 '+source.name)
-    }else if(!exported.length || !placeholders.length || (modules.length===1&&(placeholders.length!==1||module.forms?.length)))throw Error('模块源码与工程声明不匹配')
+    }else if(!exported.length || !placeholders.length || (modules.length===1&&(placeholders.length!==1||module.forms?.length)))throw Error('模块源码与工程声明不匹配：'+source.name)
     const entry=units.find(u=>/^\.子程序 _启动子程序(?:,|$)/m.test(u.text))
     const initialize=entry && bodies.some(body=>/^\.子程序 _启动子程序(?:,|$)/m.test(body))
     const initializer='_yc模块初始化'+prefix
@@ -455,6 +501,13 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     ...files,
     `File=ERC|${reportFileName}|0`,
   ]
+  copyEditorSettings(dirname(options.eFilePath),options.projectDir,units.map(unit=>unit.text))
+  if(compatibility){
+    if(compatibility.runtimeDir)copyOgreRuntime(compatibility.runtimeDir,join(options.projectDir,'.yc-ogre-x86'))
+    copyCompatibilityAssets(dirname(options.eFilePath),options.projectDir,compatibility.assets)
+    writeFileSync(join(options.projectDir,'.yc-source-module.json'),JSON.stringify(compatibility.marker),'utf8')
+    warnings.push('已链接第三方兼容模块 '+compatibility.marker.module)
+  }
   writeFileSync(eppPath, eppLines.join('\n'), 'utf-8')
   return { projectDir: options.projectDir, eppPath, warnings }
 }

@@ -12,22 +12,35 @@ export const runtime32 = String.raw`
 #include <stdlib.h>
 #include <string.h>
 typedef intptr_t W;
-typedef struct {W raw; int tag,pad;} Arg;
+typedef struct {W raw; int tag,reserved;} Arg;
+#pragma pack(push,4)
 typedef struct {void *data; int n,cap,borrow,cols,depth;} Arr;
 typedef struct {void *(*alloc)(int);void (*release)(void*);void (*resize)(Arr*,int,int,int);} Hooks;
+#pragma pack(pop)
 typedef W (*Invoke)(int,Arg*,Hooks*);
-_Static_assert(sizeof(W)==4 && sizeof(Arg)==12,"i686 bridge ABI");
+_Static_assert(sizeof(Arg)==sizeof(W)+8,"i686 bridge ABI");
 #define bad() do{fprintf(stderr,"ycIDE x86 runtime error at line %d\n",__LINE__);ExitProcess(70);}while(0)
+// Values exchanged with the x64 PE backend must use the same CRT heap.
+#ifdef _WIN64
+static void* (__cdecl *payloadAlloc)(size_t,size_t);
+static void (__cdecl *payloadFree)(void*);
+#else
+#define payloadAlloc calloc
+#define payloadFree free
+#endif
 static void* mem(int n){
  if(n<0||n>INT_MAX-16)bad();
- int *p=calloc(1,n+10);if(!p)bad();p[0]=1;p[1]=n;return p+2;
+ // Match the native x64 allocator's 16-byte prefix. Both ABIs store
+ // the reference count and length in the two words before the payload.
+ int *p=payloadAlloc(1,(size_t)n+2*sizeof(W)+2);if(!p)bad();
+ p+=2*sizeof(W)/sizeof(int);p[-2]=1;p[-1]=n;return p;
 }
 static int len(W p){return p?((int*)p)[-1]:0;}
-static W retain(W p){if(p)((int*)p)[-2]++;return p;}
+static W retain(W p){if(p&&((int*)p)[-2]!=-1)InterlockedIncrement((LONG*)p-2);return p;}
 static void release(void*p){
- if(p&&!--((int*)p)[-2]){
+ if(p&&((int*)p)[-2]!=-1&&!InterlockedDecrement((LONG*)p-2)){
   if(((int*)p)[-1]==-1)(*(void(**)(void*))p)(p);
-  free((int*)p-2);
+  payloadFree((W*)p-2);
  }
 }
 static void assign(W *p,W v){release((void*)*p);*p=v;}
@@ -46,8 +59,8 @@ static void resize(Arr*a,int n,int keep,int size){
  a->n=n;
 }
 static Hooks hooks={mem,release,resize};
-static W* element(Arr*a,int i,int stride){
- if(i<1||i>a->n)bad();return (W*)a->data+(i-1);
+static void* element(Arr*a,int i,int stride){
+ if(i<1||i>a->n)bad();return (char*)a->data+(i-1)*(stride==1?sizeof(int):sizeof(W));
 }
 static W bytes(const void *s,int n){void*p=mem(n);if(n)memcpy(p,s,n);return (W)p;}
 static W str(const char*s){return bytes(s,strlen(s));}
@@ -133,13 +146,22 @@ static W mathop(W a,W b,int op,int fp,int cmp){
  return num(op==0?x+y:op==1?x-y:op==2?x*y:op==3?x/y:fmod(x,y));
 }
 static W divide(W a,W b,int mod){if(!b)bad();return mod?(long long)a%b:(long long)a/b;}
+static HMODULE currentModule;
 static HMODULE module(const wchar_t*name){
- wchar_t path[32768]={0};GetModuleFileNameW(NULL,path,32768);wchar_t*p=wcsrchr(path,'\\');
- if(!p||wcslen(name)+1>=32768-(p-path))bad();wcscpy(p+1,name);
- HMODULE m=LoadLibraryW(path);if(!m){fprintf(stderr,"DLL %ls error %ld\n",name,GetLastError());bad();}return m;
+ wchar_t path[32768]={0};GetModuleFileNameW(currentModule,path,32768);wchar_t*p=wcsrchr(path,'\\');
+ if(!p||wcslen(name)+1>=32768-(p-path))return NULL;wcscpy(p+1,name);
+ HMODULE m=LoadLibraryW(path);if(!m){fprintf(stderr,"DLL %ls error %ld\n",name,GetLastError());}return m;
 }
 static W invoke(Invoke f,int op,int n,Arg*a,unsigned mask){
- if(!f)bad();W v=f(op,a,&hooks);for(int i=0;i<n;i++)if(mask&(1u<<i))release((void*)a[i].raw);return v;
+ if(!f)bad();
+ // A bridge may replace a boxed receiver with its borrowed HWND in the argument frame.
+ // Release the owned inputs, never the rewritten native handles.
+ void* owned[32];
+ for(int i=0;i<n&&i<32;i++)if(mask&(1u<<i))owned[i]=(void*)a[i].raw;
+ a[0].reserved=n;
+ W v=f(op,a,&hooks);
+ for(int i=0;i<n&&i<32;i++)if(mask&(1u<<i))release(owned[i]);
+ return v;
 }
 static HWND widget(HWND h,int id){return id<0?h:GetDlgItem(h,id);}
 static int live;

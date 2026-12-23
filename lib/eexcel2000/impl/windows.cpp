@@ -50,6 +50,7 @@ struct V:VARIANT {
 };
 
 struct State {
+    std::wstring first=L"A1",last;
     V app,books,book,sheets,sheet,shapes,shape,settings,view,window;
 };
 Office::Office(){init();release();}
@@ -77,6 +78,20 @@ bool Office::bind(Office& w,int mode){
     p->book=app.get(L"ActiveWorkbook");if(!p->book.ptr())p->book=books.call(L"Add");
     p->sheets=p->book.get(L"Worksheets");p->sheet=p->book.get(L"ActiveSheet");return p->book.ptr();
 }
+int Office::sheetIndex()const{return p->sheet.get(L"Index").number(0);}
+void Office::selectSheet(int index){
+    auto sheet=item(p->sheets,index);
+    if(sheet.ptr())p->sheet=sheet;
+}
+std::wstring Office::cellAddress(bool last)const{return last?p->last:p->first;}
+void Office::cellAddress(bool last,const std::wstring& address){(last?p->last:p->first)=address;}
+static V selectedRange(State& s){
+    auto address=s.first;
+    if(!s.last.empty() && s.last!=s.first)address+=L":"+s.last;
+    return s.sheet.invoke(L"Range",DISPATCH_PROPERTYGET,{address.c_str()});
+}
+std::wstring Office::content() const{return selectedRange(*p).get(L"Text").text();}
+void Office::content(const std::wstring& value){selectedRange(*p).set(L"Value",value.c_str());}
 intptr_t Office::object(int k){
     if(k==13)p->shapes=p->app.get(L"Selection");
     return (intptr_t)(k==2?p->app:k==9?p->books:k==10?p->book:k==11?p->sheets:k==12?p->sheet:k==13?p->shapes:p->shape).ptr();

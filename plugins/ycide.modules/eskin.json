@@ -1,0 +1,59 @@
+{
+  "name": "易容大师",
+  "entries": {
+    "eSkin.e": {
+      "sources": [
+        "ecom_src/BrowseForFolder/bff_ec.e",
+        "ecom_src/anchors/anchors_ec.e"
+      ],
+      "skins": []
+    },
+    "eSkin_ec.e": {
+      "sources": [
+        "ecom_src/trackbar/trackbar_ec_free.e",
+        "ecom_src/anchors/anchors_ec.e",
+        "ecom_src/PicRgn/picRgn_ec.e"
+      ],
+      "skins": []
+    },
+    "例子/GushPreferences/gushPreferences.e": {
+      "sources": [
+        "eSkin_ec.e",
+        "ecom_src/trackbar/trackbar_ec_free.e",
+        "ecom_src/anchors/anchors_ec.e",
+        "ecom_src/PicRgn/picRgn_ec.e"
+      ],
+      "skins": [
+        "皮肤/gushPreferences/gushPreferences.esk"
+      ]
+    },
+    "例子/千千静听/qqjt.e": {
+      "sources": [
+        "eSkin_ec.e",
+        "ecom_src/trackbar/trackbar_ec_free.e",
+        "ecom_src/anchors/anchors_ec.e",
+        "ecom_src/PicRgn/picRgn_ec.e"
+      ],
+      "skins": [
+        "皮肤/蓝色金属/蓝色金属.esk",
+        "皮肤/Winamp经典/Winamp经典.esk"
+      ]
+    },
+    "例子/迷你浏览器/迷你浏览器.e": {
+      "sources": [
+        "eSkin_ec.e",
+        "ecom_src/trackbar/trackbar_ec_free.e",
+        "ecom_src/anchors/anchors_ec.e",
+        "ecom_src/PicRgn/picRgn_ec.e"
+      ],
+      "skins": []
+    }
+  },
+  "sha256": {
+    "ecom_src/BrowseForFolder/bff_ec.e": "dabfc9c7f82a781fc127f139d9af52db0f51df34fc70b38e8ea863242b518e40",
+    "ecom_src/anchors/anchors_ec.e": "543a97066f70260bcef7c6f15c083e9074fc6f32f27fa546850038dee3ff57e4",
+    "ecom_src/trackbar/trackbar_ec_free.e": "2281f2e92323b3f0aa3a11094fa07c9469514f5df1c34ce626e855bd5d41870a",
+    "ecom_src/PicRgn/picRgn_ec.e": "f912f9e2dfeff7afcb4622afe9150882e157483ac810eabd1bb3c84263dfb755",
+    "eSkin_ec.e": "4135c1ae03b6a01116daf616f0327decede0c142baf3200913037bf9c31ce80b"
+  }
+}

@@ -93,7 +93,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       }
     }
     const name = text(control.name)
-    const nonvisual = ['数据库提供者','通用提供者','打印机','数据源','客户','服务器','数据报','端口'].includes(type)
+    const nonvisual = ['外部数据提供者','数据库提供者','通用提供者','打印机','数据源','客户','服务器','数据报','端口'].includes(type)
     const id = (['表格','驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
     if(typeof control.nativeProperties==='string'&&['表格','通用提供者','数据源'].includes(type)){
@@ -243,6 +243,8 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   }
   return {
     name,backgroundMusic,
+    borderless: props['边框'] !== undefined ? props['边框'] === 0 :
+      !!block && block.length >= 96 && [5,6].includes(block.readUInt32LE(0)) && block.readInt32LE(4) === 0,
     sourceFile: text(form.sourceFile), menu, menuEvents,
     title: text(props['标题'] ?? form.formTitle ?? form.title, name),
     width: coordinate(props['宽度'] ?? form.formWidth ?? form.width, 592, 1),

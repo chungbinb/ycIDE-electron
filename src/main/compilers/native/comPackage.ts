@@ -16,24 +16,30 @@ export function comRoot():string{
 }
 
 // A project names its COM libraries but can never choose the executable provider.
-export function installedComPackage(dir:string,projectFile?:string):ComPackage|undefined{
+export function installedComPackage(dir:string,projectFile?:string,arch?:string):ComPackage|undefined{
   const file=projectFile??readdirSync(dir).find(n=>n.toLowerCase().endsWith('.epp'))
   if(!file||!existsSync(join(dir,file)))return
   const project=readFileSync(join(dir,file),'utf8')
   const ids=Array.from(project.matchAll(/^ComLibrary=([\w-]+\.npk)\s*$/gmi),m=>m[1].toLowerCase())
+  let externalDatabase=false
   if(!ids.length && /File=EFW\|/i.test(project)){
     for(const form of project.matchAll(/^File=EFW\|([^|/\\]+\.efw)\|/gmi)){
       try{
         const parsed=JSON.parse(readFileSync(join(dir,form[1]),'utf8'))
-        for(const c of parsed.controls??[])if(/^[\w-]+\.npk$/i.test(c.libraryId))ids.push(c.libraryId.toLowerCase())
+        for(const c of parsed.controls??[]){
+          if(c.type==='外部数据库')externalDatabase=true
+          if(/^[\w-]+\.npk$/i.test(c.libraryId))ids.push(c.libraryId.toLowerCase())
+        }
       }catch{ /* readNativeWindow reports malformed forms */ }
     }
   }
+  const platform=arch??project.match(/^Platform=(.+)$/mi)?.[1].trim()??'x64'
+  if(!ids.length && externalDatabase && !/(?:^|-)x86$/i.test(platform))ids.push('ycjet.npk')
   if(!ids.length)return
   const root=comRoot()
   const config=process.env.YCIDE_COM_DIR
   const installed:Record<string,string>=existsSync(join(root,'installed.json'))&&!config?JSON.parse(readFileSync(join(root,'installed.json'),'utf8')):{}
-  const key=installed[ids[0]]
+  const key=installed[ids[0]]??(ids[0]==='ycjet.npk'&&existsSync(join(root,'ycjet','com-package.json'))?'ycjet':undefined)
   const path=config || (root && key && /^[\w-]+$/.test(key) ? join(root,key):undefined)
   if(!path)return
   const pkg=JSON.parse(readFileSync(join(path,'com-package.json'),'utf8'))

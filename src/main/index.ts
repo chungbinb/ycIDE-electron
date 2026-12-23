@@ -1845,7 +1845,7 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   ipcMain.handle('project:importEFile', (_event, request: EProjectImportRequest) => {
-    return importEProjectFile(request)
+    return importEProjectFile(request, modulesEnabled())
   })
 
   // 保存文件内容

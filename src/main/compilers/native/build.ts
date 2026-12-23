@@ -1,4 +1,5 @@
 import { installedComPackage, type ComPackage } from './comPackage'
+import { copyEditorSettings, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
 import { linkModules } from '../../moduleLinker'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
@@ -38,7 +39,7 @@ export function buildNativeProject(
   let com:ComPackage|undefined
   const binaries = new Map<string, Buffer>()
   try {
-    com=installedComPackage(options.projectDir,options.projectFile)
+    com=installedComPackage(options.projectDir,options.projectFile,options.arch)
     if(com)Object.assign(extra,com.libraries)
     for (const ref of options.sdkLibraries ?? []) {
       const pkg = readSdkPackage(ref.directory)
@@ -72,9 +73,11 @@ function buildWithAdapters(
     }
     const project = projectFile && parseEppFile(join(options.projectDir, projectFile))
     if (!projectFile || !project) throw new Error('项目目录中找不到可读取的 .epp 文件')
-    const isWindow = project.outputType === 'WindowsApp'
-    if (!isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
-      throw new Error('自研原生编译器当前仅支持 Windows x86/x64 控制台和 Win32 窗口工程')
+    const dllOutput = project.outputType === 'DynamicLibrary'
+    if(dllOutput&&options.mode==='run')throw Error('动态链接库不能直接运行，请编译后通过宿主程序调用')
+    const isWindow = project.outputType === 'WindowsApp' || (dllOutput && project.files.some(f=>f.type==='EFW'))
+    if (!dllOutput && !isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
+      throw new Error('自研原生编译器当前仅支持 Windows x86/x64 控制台、Win32 窗口和 DLL 工程')
     }
     if (isWindow && project.uiProvider !== LEGACY_WINDOW_UI_PROVIDER) {
       throw new Error('自研原生窗口后端当前仅支持 Win32 窗口提供者')
@@ -90,6 +93,7 @@ function buildWithAdapters(
     }
 
     emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows '+arch+' 程序…' })
+    stageCompatibilityAssets(options.projectDir,undefined,options.modulesEnabled)
     const buffers = matchEditorFiles(project, editorFiles)
     function readProjectFile(fileName: string): string {
       const sourcePath = resolve(options.projectDir, fileName)
@@ -119,8 +123,8 @@ function buildWithAdapters(
     if (isWindow && !forms.length) throw new Error('窗口工程缺少 .efw 窗口文件')
     const windows = forms.map(file => readNativeWindow(file, readProjectFile(file)))
     const jet=adapters['ycjet.npk']
-    if(jet && windows.some(w=>w.controls.some(c=>c.adapter?.id.endsWith('.npk')))){
-      const usesAccess=[...sources.values()].some(text=>/^[^'\n]*\.连接Access\s*\(/m.test(text))
+    if(jet && arch==='x64'){
+      const usesAccess=windows.some(w=>w.controls.some(c=>c.adapter?.id.endsWith('.npk'))) && [...sources.values()].some(text=>/^[^'\n]*\.连接Access\s*\(/m.test(text))
       if(usesAccess)for(const [file,text] of sources){
         if(file.endsWith('.eyc'))sources.set(file,text.replace(/^(\.(?:局部变量|参数|程序集变量)\s+[^,\n]+,\s*)(记录集|数据库连接)(?=,|\s*$)/gm,'$1COM$2'))
       }
@@ -154,13 +158,13 @@ function buildWithAdapters(
       }
     }
     if(jet)
-      lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces))
-    const ir = lowerSources(sources, !isWindow||!!project.startFromEntry, window, resources, project.legacyReferenceTemps)
+      lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces),windows)
+    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
-    const pe32=arch==='x86'?encodeX86(ir,roots,!!options.checkOnly):undefined
-    const program=pe32??encodeX64(ir)
+    const pe32=arch==='x86'
+    const program=pe32||dllOutput?encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32):encodeX64(ir)
     const image='image' in program ? program.image : writePeImage(program)
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
@@ -207,12 +211,15 @@ function buildWithAdapters(
     }
     const directory = join(options.projectDir, 'build', 'native', 'windows-'+arch)
     mkdirSync(directory, { recursive: true })
+    copyEditorSettings(options.projectDir,directory,sources.values())
+    const runtimeWarning=stageCompatibilityAssets(options.projectDir,directory,options.modulesEnabled,arch)
+    if(runtimeWarning)emit?.({type:'warning',text:runtimeWarning})
     if(com)for(const [relative,source] of com.assets){
       const to=join(directory,relative)
       mkdirSync(resolve(to,'..'),{recursive:true})
       if(!existsSync(to))copyFileSync(source,to,constants.COPYFILE_EXCL)
     }
-    const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + '.exe')
+    const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + (dllOutput?'.dll':'.exe'))
     for (const [dll, runtime] of runtimes) {
       const target = join(directory, dll)
       // 同一目录的另一个程序可能正加载此 DLL。内容一致时不重写。
@@ -240,7 +247,7 @@ function buildWithAdapters(
       rmSync(temporaryFile, { force: true })
     }
     emit?.({ type: 'success', text: `原生编译成功：${outputFile}` })
-    return { success: true, outputFile, errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
+    return { success: true, outputFile, errorCount: 0, warningCount: runtimeWarning?1:0, elapsedMs: Date.now() - started }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {

@@ -18,6 +18,12 @@ struct Office {
     bool create();
     void release();
     intptr_t object(int);
+    int sheetIndex() const;
+    void selectSheet(int);
+    std::wstring cellAddress(bool) const;
+    void cellAddress(bool,const std::wstring&);
+    std::wstring content() const;
+    void content(const std::wstring&);
     bool bind(Office&,int);
     bool visible(int=-1);
     bool run(int,std::initializer_list<Arg>);

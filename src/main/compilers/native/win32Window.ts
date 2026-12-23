@@ -230,7 +230,8 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   setStack(CLIENT_RECT + 8, window.width, false)
   setStack(CLIENT_RECT + 12, window.height, false)
   leaRcx(CLIENT_RECT)
-  movEdx(OVERLAPPED_WINDOW)
+  const frameStyle=window.borderless ? 0x80000000 : OVERLAPPED_WINDOW
+  movEdx(frameStyle)
   emit(0x41,0xb8); int32(window.menu?.length ? 1 : 0)
   emit(0x45,0x31,0xc9)
   user32('AdjustWindowRectEx')
@@ -258,7 +259,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     stackAt(64,0x48,0x89)
     mark(independent)
   }
-  createWindow(classId, window.title, OVERLAPPED_WINDOW)
+  createWindow(classId, window.title, frameStyle)
   if (state) {
     state.ref(state.handle,0x48,0x89,0x05)
     state.ref(state.live,0xff,0x05)

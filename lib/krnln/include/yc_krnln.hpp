@@ -315,9 +315,17 @@ struct Database {
       if(op==540)return {};
       std::wstring s=arg(0).text();
       if(s.empty())return false;
-      if(op!=539){
-        s=op==573?L"Driver={Microsoft Access Driver (*.mdb)};DBQ="+escape(s):
-          L"Driver={SQL Server};Server="+escape(s)+L";Database="+escape(arg(3).text());
+      if(op==573){
+        // The Jet ODBC driver treats braces around DBQ as literal file name characters.
+        auto uid=arg(1).text(), pwd=arg(2).text();
+        auto field=[](const std::wstring& v){
+          return v.find_first_of(L";\r\n") == std::wstring::npos &&
+            v.find(L'\0') == std::wstring::npos && (v.empty() || v.front()!=L'{');
+        };
+        if(!field(s)||!field(uid)||!field(pwd))return false;
+        s=L"Driver={Microsoft Access Driver (*.mdb)};DBQ="+s+L";UID="+uid+L";PWD="+pwd;
+      }else if(op==574){
+        s=L"Driver={SQL Server};Server="+escape(s)+L";Database="+escape(arg(3).text());
         s+=L";UID="+escape(arg(1).text())+L";PWD="+escape(arg(2).text());
       }
       if(!c.create(L"ADODB.Connection",false))return false;

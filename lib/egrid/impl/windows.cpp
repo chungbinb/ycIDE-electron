@@ -7,6 +7,13 @@
 #include <fstream>
 #include <filesystem>
 namespace ycgrid {
+void Grid::option(int Grid::*field,int n){
+    if(field==&Grid::enterMode||field==&Grid::pageNumber||field==&Grid::datePosition||field==&Grid::gridLines)
+        n=std::clamp(n,0,3);
+    this->*field=n;
+    if(field==&Grid::wholeRow||field==&Grid::allowBlock)cursor(row,col);
+    refresh();
+}
 void Grid::configure(int i,int n){
     if(i<0||i>=7||n<0)return;
     settings[i]=std::clamp(n,i<4?1:0,i<2?100000:4096);
@@ -20,7 +27,10 @@ Cell& Grid::cell(int r,int c){
 }
 void Grid::cursor(int r,int c){
     if(!valid(r,c))r=c=-1;
-    row=top=bottom=r;col=left=right=c;refresh();
+    row=top=bottom=r;col=left=right=c;
+    if(wholeRow&&r>=0){left=0;right=colsEnd();}
+    editing=false;
+    refresh();
 }
 bool Grid::block(int r,int c,int& y,int& x){
     if(y==-1)y=r;if(x==-1)x=c;

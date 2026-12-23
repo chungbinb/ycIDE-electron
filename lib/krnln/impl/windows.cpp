@@ -547,7 +547,7 @@ extern "C" int krnln_GetLastError() {
 extern "C" const char* krnln_GetRunFileName() {
   std::wstring fullPath = getModulePathW();
   if (fullPath.empty()) return "";
-  return keepWideAsUtf8(fullPath);
+  return keepWideAsUtf8(getFileNameFromPath(fullPath));
 }
 
 extern "C" const char* krnln_GetRunPath() {
@@ -3471,7 +3471,7 @@ extern "C" int krnln_FSeek(int fileNo, int origin, int delta) {
   if (!fp) return 0;
 
   int seekOrigin = SEEK_SET;
-  if (origin == 1) seekOrigin = SEEK_CUR;
+  if (origin == 3) seekOrigin = SEEK_CUR;
   if (origin == 2) seekOrigin = SEEK_END;
   return std::fseek(fp, delta, seekOrigin) == 0 ? 1 : 0;
 }

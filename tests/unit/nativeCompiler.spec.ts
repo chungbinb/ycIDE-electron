@@ -29,6 +29,166 @@ function execute(file: string) {
 }
 
 describe('自研原生编译器', () => {
+  it.skipIf(!canRun)('双架构 DLL 按连续单精度和双精度数组读写',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\n')
+    writeFileSync(join(projectDir,'接口.ell'),['小数型','双精度小数型'].map((type,i)=>`.DLL命令 复制数据${i}, , kernel32.dll, RtlMoveMemory
+.参数 目标, ${type}, 数组
+.参数 来源, ${type}, 数组
+.参数 长度, 整数型`).join('\n'))
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 原, 小数型, , "3"
+.局部变量 副本, 小数型, , "3"
+.局部变量 原长, 双精度小数型, , "2"
+.局部变量 副本长, 双精度小数型, , "2"
+原[2] = 3.25
+原[3] = -1.5
+副本[1] = 2.5
+原长[2] = 12345678.125
+复制数据0 (副本, 原, 12)
+复制数据1 (副本长, 原长, 16)
+.如果真 (副本[1] = 0 且 副本[2] = 3.25 且 副本[3] = -1.5 且 副本长[2] = 12345678.125)
+    返回 (17)
+.如果真结束
+返回 (0)`)
+    for(const arch of ['x86','x64'] as const){
+      const exe=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(exe.error).toBeUndefined()
+      expect(execute(exe.outputFile),arch).toBe(17)
+    }
+  },30000)
+
+  it.skipIf(!canRun)('双架构内存文件按文件首定位，连续读写文本数组和整数',()=>{
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 文件号, 整数型
+.局部变量 名称, 文本型, , "3"
+.局部变量 结果, 文本型, , "3"
+.局部变量 数值, 整数型
+名称[1] = “皮肤”
+名称[2] = “”
+名称[3] = “测试”
+文件号 = 打开内存文件 ()
+写出数据 (文件号, 名称, 17)
+移动读写位置 (文件号, #文件首, 0)
+读入数据 (文件号, 结果, 数值)
+关闭文件 (文件号)
+.如果真 (结果[1] = “皮肤” 且 结果[2] = “” 且 结果[3] = “测试” 且 取字节集长度 (到字节集 (真)) = 4)
+    返回 (数值)
+.如果真结束
+返回 (0)`)
+    for(const arch of ['x86','x64'] as const){
+      const exe=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(exe.error).toBeUndefined()
+      expect(execute(exe.outputFile),arch).toBe(17)
+    }
+  },30000)
+
+  it('无窗体模块可按传入的窗口标记取得普通控件和列表控件', () => {
+    const compile = (key: string) => lowerSources([['查找.eyc', `
+.子程序 _启动子程序
+.子程序 查找
+.参数 主窗, 窗口
+.局部变量 输入, 编辑框
+.局部变量 列表, 列表框
+输入 = 主窗.取标记组件 (${key})
+列表 = 主窗.取标记组件 (20)
+`]])
+    expect(() => compile('10')).not.toThrow()
+    expect(() => compile('“错误”')).toThrow('标记必须是整数型')
+  })
+
+  it.skipIf(!canRun)('类自身跨 DLL 传递多个字段并回写文本和整数',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    const config=readFileSync(project,'utf8')
+    const source=(file:string,s:string)=>writeFileSync(join(projectDir,file),'.版本 2\n'+s)
+    const fields=`
+.程序集变量 标题, 文本型
+.程序集变量 编号, 整数型
+.子程序 _初始化
+标题 = “测试”
+编号 = 7
+.子程序 _销毁
+`
+    for(const arch of ['x86','x64']){
+      writeFileSync(project,config.replace('WindowsConsole','DynamicLibrary'))
+      source('启动.eyc','.程序集 启动\n.子程序 _启动子程序, 整数型\n返回 (0)')
+      source('计算.eyc',`.程序集 数据${fields}
+.子程序 增加, , 公开
+.参数 尾部, 文本型
+标题 = 标题 + 尾部
+编号 = 编号 + 2`)
+      const dll=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(dll.error).toBeUndefined()
+      copyFileSync(dll.outputFile,join(dll.outputFile,'..','sample.dll'))
+      writeFileSync(project,config+'\nFile=ELL|接口.ell|0\n')
+      source('接口.ell',`.DLL命令 修改, , sample, _数据_增加
+.参数 对象指针, 整数型
+.参数 追加, 文本型`)
+      source('计算.eyc',`.程序集 调用类${fields}
+.子程序 检查, 整数型, 公开
+修改 (类自身 (), “成功”)
+.如果真 (标题 = “测试成功”)
+返回 (编号)
+.如果真结束
+返回 (0)`)
+      source('启动.eyc',`.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 对象甲, 调用类
+返回 (对象甲.检查 ())`)
+      const exe=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(exe.error).toBeUndefined()
+      expect(execute(exe.outputFile),arch).toBe(9)
+    }
+  },60000)
+
+  it.skipIf(!canRun)('两种架构的 DLL 支持中文导出、首次初始化和整数参考参数', () => {
+    const project = join(projectDir, '最小控制台.epp')
+    writeFileSync(project, readFileSync(project,'utf8').replace('WindowsConsole','DynamicLibrary'))
+    writeFileSync(join(projectDir,'计算.eyc'), '.版本 2\n.程序集 计算\n')
+    writeFileSync(join(projectDir,'启动.eyc'), `.版本 2
+.程序集 启动
+.程序集变量 次数, 整数型
+.子程序 _启动子程序, 整数型
+次数 = 次数 + 1
+_临时子程序 ()
+返回 (0)
+.子程序 _临时子程序
+次数 = 100
+.子程序 加法, 整数型, 公开
+.参数 甲, 整数型
+.参数 乙, 整数型, 参考
+.局部变量 数列, 整数型, , "0"
+加入成员 (数列, 甲, 次数)
+乙 = 乙 + 数列[1] + 数列[2]
+返回 (乙)
+`)
+    const host = join(projectDir,'host.c')
+    writeFileSync(host, String.raw`#include <windows.h>
+int wmain(int argc, wchar_t **argv){
+  HMODULE m=LoadLibraryW(argv[1]);
+  if(!m)return 1;
+  int (WINAPI *add)(int,int*)=(void*)GetProcAddress(m,"\xbc\xd3\xb7\xa8");
+  if(!add)return 2;
+  int value[2]={2,99};
+  if(add(3,value)!=6 || add(4,value)!=11 || value[0]!=11 || value[1]!=99)return 3;
+  FreeLibrary(m);
+  return 0;
+}`)
+    for (const arch of ['x86','x64']) {
+      const built = buildNativeProject({projectDir,mode:'compile',arch})
+      expect(built.error).toBeUndefined()
+      expect(built.outputFile).toMatch(/\.dll$/i)
+      const exe = join(projectDir,arch+'.exe')
+      const cc = spawnSync('compiler/zig/zig.exe',['cc','-target',(arch==='x86'?'x86':'x86_64')+'-windows-gnu','-municode',host,'-o',exe])
+      expect(cc.status,cc.stderr.toString()).toBe(0)
+      expect(spawnSync(exe,[built.outputFile],{timeout:5000}).status).toBe(0)
+    }
+  },60000)
+
   it('通过编译器服务选择内置插件并生成 Windows x64 控制台 PE', async () => {
     const manifests = BUILTIN_PLUGIN_CANDIDATES
       .map(candidate => candidate.manifest as PluginManifest)

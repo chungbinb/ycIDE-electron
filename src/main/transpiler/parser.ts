@@ -328,7 +328,7 @@ export function parseExpr(
     }
   }
 
-  if (ctx.strictScalarExpressions && /^&[\p{L}_][\p{L}0-9_]*$/u.test(expr)) return { kind: 'var', name: expr }
+  if (ctx.strictScalarExpressions && /^&[\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)?$/u.test(expr)) return { kind: 'var', name: expr }
 
   // 剥外层括号
   const enclosed = matchEnclosingParens(expr)
@@ -392,17 +392,15 @@ export function parseExpr(
     // 原生后端需要保留命令名称和参数个数，不能静默忽略无法解析的参数。
     let receiver=call.name
     if(ctx.strictScalarExpressions && receiver.includes('[')){
-      const start=receiver.indexOf('[')
-      let depth=0
-      for(let i=start;i<receiver.length;i++){
-        if(receiver[i]==='[')depth++
-        if(receiver[i]===']' && --depth===0){
-          if(i>start+1)receiver=receiver.slice(0,start)+'[]'+receiver.slice(i+1)
-          break
-        }
+      let depth=0, normalized=''
+      for(const ch of receiver){
+        if(ch==='['){if(!depth++)normalized+='[]'}
+        else if(ch===']'){if(--depth<0)break}
+        else if(!depth)normalized+=ch
       }
+      if(depth===0)receiver=normalized
     }
-    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*(?:\s*\[\])?(?:\s*\.\s*[\p{L}_][\p{L}0-9_]*)*$/u.test(receiver) && expr !== call.name) {
+    if (ctx.strictScalarExpressions && /^[\p{L}_][\p{L}0-9_]*(?:\s*\[\]){0,3}(?:\s*\.\s*[\p{L}_][\p{L}0-9_]*)*$/u.test(receiver) && expr !== call.name) {
       const args: Expr[] = []
       for (const rawArg of call.args) {
         if (!rawArg) {
@@ -470,6 +468,11 @@ export function parseExpr(
   }
 
   if (ctx.strictScalarExpressions) {
+    const returnedMember=/^(.+\))\s*\.\s*([\p{L}_][\p{L}0-9_]*)$/u.exec(expr)
+    if(returnedMember && parseSimpleCall(returnedMember[1])){
+      const base=parseExpr(returnedMember[1],ctx)
+      if(typeof base!=='string'&&base.kind==='call')return commandCall('$recordField.'+returnedMember[2],[base])
+    }
     if (expr.includes('].') && expr.includes('[')) {
       for(const split of expr.matchAll(/\]\s*\.\s*/g)){
         const tail=expr.slice(split.index!+split[0].length)

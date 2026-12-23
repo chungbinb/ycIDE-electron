@@ -84,7 +84,8 @@ for (const eFilePath of files){
       })
     }
     if(moduleSource)row.moduleSource=[moduleSource,...(moduleSource.additional??[])].map(m=>m.name).join('、')
-    const {warnings}=writeImportedProject({eFilePath,moduleSource,projectDir,projectName:basename(eFilePath).slice(0,-2),snapshot})
+    const {warnings}=writeImportedProject({eFilePath,moduleSource,compatibilityEnabled:withSources,projectDir,projectName:basename(eFilePath).slice(0,-2),snapshot})
+    if(!moduleSource)row.moduleSource=warnings.filter(w=>w.startsWith('已按公开签名链接模块源码 ')).map(w=>w.split(' ').pop()).join('、')||undefined
     const vars=templateMap[row.file.replaceAll('\\','/')]
     if(vars){
       const used=new Set()
@@ -132,7 +133,9 @@ for (const eFilePath of files){
       const offset = pe.readUInt32LE(0x3c)
       if (pe.readUInt16LE(0) !== 0x5a4d || pe.readUInt32LE(offset) !== 0x4550 ||
           pe.readUInt16LE(offset+4) !== 0x8664) throw Error('无效的 Windows x64 程序')
-      row.exe = result.outputFile.slice(out.length+1)
+      const dll = /\.dll$/i.test(result.outputFile)
+      if (!!(pe.readUInt16LE(offset+22)&0x2000) !== dll) throw Error('PE 输出类型与扩展名不一致')
+      row[dll?'dll':'exe'] = result.outputFile.slice(out.length+1)
     }
     row.stage='ok'
   }catch(e){row.error=e.message}
@@ -174,9 +177,9 @@ const passed = rows.filter(r=>r.stage==='ok').length
 const heading = emit ? '已生成 x64 EXE' : '通过编译检查'
 const report = [
   '# 易语言自带源码编译报告', '',
-  `共 ${rows.length} 个工程，${passed} 个${heading}，其余 ${rows.length-passed} 个列出首个错误。此脚本不会运行生成的程序。`,
+  `共 ${rows.length} 个工程，${passed} 个${emit?`已生成 x64 文件（其中 DLL ${rows.filter(r=>r.dll).length} 个）`:heading}，其余 ${rows.length-passed} 个列出首个错误。此脚本不会运行生成的程序。`,
   '', '编号 | 源文件 | 源码支持库占位符数 | 未解析的控件类型或子程序 | 编译结果', '---:|---|---:|---|---',
-  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',[...new Set([...(r.missingControls??[]),...(r.missingMethods??[])])].join('、')||'—',r.error||(r.e8?heading+'（E8 联编 '+r.e8.join('、')+'）':r.templateVariables?heading+'（已实例化模板）':r.moduleSource?heading+'（链接 '+r.moduleSource+'）':heading)]
+  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',[...new Set([...(r.missingControls??[]),...(r.missingMethods??[])])].join('、')||'—',r.error||(r.dll?'已生成 x64 DLL':r.e8?heading+'（E8 联编 '+r.e8.join('、')+'）':r.templateVariables?heading+'（已实例化模板）':r.moduleSource?heading+'（链接 '+r.moduleSource+'）':heading)]
     .map(v=>String(v).replaceAll('|','&#124;').replace(/[\r\n]+/g,' ')).join(' | ')),
 ]
 writeFileSync(join(out,'report.md'),report.join('\n')+'\n')

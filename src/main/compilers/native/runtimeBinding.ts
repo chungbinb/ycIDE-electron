@@ -48,8 +48,7 @@ export function bindRuntime(name: string, inputs: TypedValue[], location: string
       const conversion = { int: 'integerText', bool: 'booleanText', bytes: 'decode' } as const
       return runtimeValue(conversion[arg.type], 'text', arg)
     }
-    if (arg.type === 'int') return runtimeValue('integerBytes', 'bytes', arg)
-    if (arg.type === 'bool') fail(location, '到字节集暂不支持逻辑型', 'call.type')
+    if (arg.type === 'int' || arg.type === 'bool') return runtimeValue('integerBytes', 'bytes', arg)
     // 文本已经按 UTF-8 保存，直接转移当前表达式拥有的引用。
     return { type: 'bytes', value: arg.value }
   }

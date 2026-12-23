@@ -36,6 +36,7 @@ struct Records {
     Connection connection;
     std::shared_ptr<Dispatch> rows;
     std::wstring condition;
+    std::wstring tag;
     int direction=1;
     int count() const;
     int fieldCount() const;

@@ -76,7 +76,7 @@ struct Torrent{
         info.效验码=wide(hex(digest(s.substr(meta.begin,meta.end-meta.begin))));
         auto add=[&](fs::path name,long long size){
             if(size<0||size>0x1000000000000LL-info.文件总长度)throw 1;
-            files.emplace_back(name,size);info.文件总长度+=size;
+            files.emplace_back(name,size);info.entries.emplace_back(name.wstring(),size);info.文件总长度+=size;
             if(files.size()==1)info.文件长度=size;else info.文件名称+=L"\n";info.文件名称+=name.wstring();
         };
         if(meta.fields.count("files")){

@@ -471,6 +471,114 @@
       "member": "是否可编辑",
       "get": "ycgrid::get((void*){h}).settings[6]",
       "set": "ycgrid::get((void*){h}).configure(6,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "允许选择块",
+      "get": "ycgrid::get((void*){h}).allowBlock",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::allowBlock,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "显示打印对话框",
+      "get": "ycgrid::get((void*){h}).printDialog",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::printDialog,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "显示打印按钮",
+      "get": "ycgrid::get((void*){h}).printButton",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::printButton,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "回车键功能",
+      "get": "ycgrid::get((void*){h}).enterMode",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::enterMode,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "表格线颜色",
+      "get": "ycgrid::get((void*){h}).lineColor",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::lineColor,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "背景颜色",
+      "get": "ycgrid::get((void*){h}).background",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::background,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "文字颜色",
+      "get": "ycgrid::get((void*){h}).foreground",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::foreground,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "点燃色",
+      "get": "ycgrid::get((void*){h}).focusColor",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::focusColor,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印页码",
+      "get": "ycgrid::get((void*){h}).pageNumber",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::pageNumber,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印日期",
+      "get": "ycgrid::get((void*){h}).datePosition",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::datePosition,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "打印缩放至页宽",
+      "get": "ycgrid::get((void*){h}).fitWidth",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::fitWidth,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "显示表格线",
+      "get": "ycgrid::get((void*){h}).gridLines",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::gridLines,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "允许调整行高",
+      "get": "ycgrid::get((void*){h}).resizeRows",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::resizeRows,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "允许调整列宽",
+      "get": "ycgrid::get((void*){h}).resizeCols",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::resizeCols,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "响应表头被单击",
+      "get": "ycgrid::get((void*){h}).headerClick",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::headerClick,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "选择整行",
+      "get": "ycgrid::get((void*){h}).wholeRow",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::wholeRow,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "选择区背景",
+      "get": "ycgrid::get((void*){h}).selectionColor",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::selectionColor,{v})"
+    },
+    {
+      "unit": "高级表格",
+      "member": "表头背景颜色",
+      "get": "ycgrid::get((void*){h}).headerColor",
+      "set": "ycgrid::get((void*){h}).option(&ycgrid::Grid::headerColor,{v})"
     }
   ]
 }

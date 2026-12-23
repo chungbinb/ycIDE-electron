@@ -60,7 +60,7 @@ export interface RuntimeCall {
   kind: 'runtime'
   operation: RuntimeOperation | 'bridge' | 'dll'
   dll?: import('./dll').DllCommand
-  dllRecords?: Map<number, { size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
+  dllRecords?: Map<number, { instance?: boolean; size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
   bridge?: { dll: string; op: number; tags: number[] }
   args: TypedValue[]
   resultType: NativeType
@@ -96,10 +96,11 @@ export type ArithmeticOperator = '+' | '-' | '*'
 export type ComparisonOperator = '==' | '!=' | '<' | '<=' | '>' | '>='
 
 export type NativeValue =
+  | { kind: 'sequence'; statements: NativeStatement[]; result: NativeValue }
   | { kind: 'select'; index: NativeValue; options: NativeValue[]; location: string }
   | { kind: 'choose'; condition: NativeValue; yes: NativeValue; no: NativeValue }
   | { kind: 'widget'; control: number; form?: string }
-  | { kind: 'callback'; symbol: string; slot?: number }
+  | { kind: 'callback'; symbol: string; slot?: number; foreign?: { form?:string; args:number; stackArgs:number } }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
   | { kind: 'arrayPointer'; array: NativeArray; populate?: NativeValue; literal?: {items:TypedValue[];location:string} }
@@ -126,6 +127,7 @@ export type ControlText =
   | { kind: 'format'; expression: RealExpression }
 
 export type NativeStatement =
+  | { kind: 'runtimeError'; message:string }
   | { kind: 'setProgress'; control: number; value: NativeValue }
   | { kind: 'setText'; control: number; text: ControlText }
   | { kind: 'invalidSwap'; location: string }
@@ -159,12 +161,13 @@ export interface NativeFunction {
   name: string
   module: string
   version: import('../../../shared/languageVersion').LanguageVersion
+  exportName?: string
   exported: boolean
   location: string
   parameters: NativeParameter[]
   resultType?: NativeType
   maxCallArgs: number
-  finalizers?: NativeCall[]
+  finalizers?: NativeStatement[]
   managedLocals: NativeSlot[]
   /** 形参占用最前面的槽，随后为清零的局部变量。 */
   localCount: number
@@ -188,6 +191,7 @@ export interface NativeMenuItem {
 }
 
 export interface NativeWindow {
+  borderless?: boolean
   backgroundMusic?: Buffer
   menu?: NativeMenuItem[]
   menuEvents?: string[]

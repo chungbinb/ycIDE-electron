@@ -19,9 +19,9 @@ function install(id,dir,entries,assets) {
   for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
     if(!entry.isFile())continue
     const full=join(entry.parentPath,entry.name)
-    if(/\.e$/i.test(entry.name))pkg.examples.push(basename(entry.name).slice(0,-2))
+    if(assets && /\.e$/i.test(entry.name))pkg.examples.push(basename(entry.name).slice(0,-2))
     const rel=full.slice(dir.length+1)
-    if(!assets.test(rel.replaceAll('\\','/')))continue
+    if(!assets || !assets.test(rel.replaceAll('\\','/')))continue
     const dst=join(target,'examples',rel)
     mkdirSync(dirname(dst),{recursive:true})
     if(/\.grf$/i.test(full)){
@@ -34,6 +34,29 @@ function install(id,dir,entries,assets) {
   for(const [,npk] of entries)installed[basename(npk).toLowerCase()]=id
   console.log(id,pkg.examples.length)
 }
-install('didagrid',join(root,'滴答表格'),[['DiDaGrid/DiDaGrid.ocx','DiDaGrid/DiDaGrid.npk']],/^(?:List\.txt|Northwind\.mdb|注册码申请表\.doc)$/i)
-install('gridreport',join(root,'Grid++report报表控件'),['gregn45','grdes45'].map(f=>[f+'.dll','例程/NPK/'+f+'.npk']),/^(?:Data|Reports)\/.*\.(?:txt|mdb|bmp|jpg|ico|grf)$/i)
+if(process.argv.includes('--communications')){
+  const base=resolve(process.argv[2],'samples/硬件控制/通讯类')
+  for(const [folder,name] of [
+    ['创天短信猫','TransoftSMSControl30'],
+    ['华腾通宇','alasunsmscon'],
+    ['威尔西短信猫','SMSOCX308'],
+    ['方寸异步型','fcwwwsms']
+  ]){
+    const dir=join(base,folder)
+    const ocx=readdirSync(dir).find(n=>n.toLowerCase()===name.toLowerCase()+'.ocx')
+    if(!ocx)throw Error('未找到配套控件 '+name)
+    install(name.toLowerCase(),dir,[[ocx,name+'.npk']],null)
+  }
+}else{
+  execFileSync(process.execPath,[join(here,'convert-com.mjs'),join(out,'ycjet'),'--jet'],{stdio:'inherit',windowsHide:true})
+  installed['ycjet.npk']='ycjet'
+  const wmp=join(process.env.SystemRoot,'SysWOW64','wmp.dll')
+  const descriptor=resolve(process.argv[2],'lib/wmp9.npk')
+  if(existsSync(wmp)&&existsSync(descriptor)){
+    execFileSync(process.execPath,[join(here,'convert-com.mjs'),join(out,'wmp9'),wmp,descriptor],{stdio:'inherit',windowsHide:true})
+    installed['wmp9.npk']='wmp9'
+  }
+  install('didagrid',join(root,'滴答表格'),[['DiDaGrid/DiDaGrid.ocx','DiDaGrid/DiDaGrid.npk']],/^(?:List\.txt|Northwind\.mdb|注册码申请表\.doc)$/i)
+  install('gridreport',join(root,'Grid++report报表控件'),['gregn45','grdes45'].map(f=>[f+'.dll','例程/NPK/'+f+'.npk']),/^(?:Data|Reports)\/.*\.(?:txt|mdb|bmp|jpg|ico|grf)$/i)
+}
 writeFileSync(join(out,'installed.json'),JSON.stringify(installed))

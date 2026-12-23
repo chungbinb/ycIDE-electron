@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <utility>
 #include <string>
 #include <functional>
 #include <type_traits>
@@ -18,6 +19,7 @@ struct Config{
 struct Info{
     Text 服务器列表,注释,建立者,文件目录或名称;long long 文件总长度=0;int 每块长度=0,块数=0;
     long long 文件长度=0;Text 文件名称,效验码;double 建立时间=0;
+    std::vector<std::pair<Text,long long>> entries;
 };
 using Callback=std::function<void(int)>;
 inline Callback callback(std::nullptr_t){return {};}

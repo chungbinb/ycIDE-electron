@@ -3,6 +3,11 @@
 namespace yc_window {
 class Canvas {
   HWND hwnd=nullptr;
+  HANDLE box=nullptr;
+  void unbindBox(){
+    if(hwnd && box && GetPropW(hwnd,L"ycCanvasBox")==box)RemovePropW(hwnd,L"ycCanvasBox");
+    box=nullptr;
+  }
   HDC dc=CreateCompatibleDC(nullptr);
   HBITMAP bitmap=nullptr;
   HGDIOBJ previous=nullptr;
@@ -39,7 +44,7 @@ class Canvas {
       }
       return 0;
     }
-    if(msg==WM_NCDESTROY){RemoveWindowSubclass(h,paint,id);self.hwnd=nullptr;}
+    if(msg==WM_NCDESTROY){self.unbindBox();RemoveWindowSubclass(h,paint,id);self.hwnd=nullptr;}
     return DefSubclassProc(h,msg,w,l);
   }
   void changed(){
@@ -51,7 +56,12 @@ public:
   bool visible=true,redraw=true;
   Canvas(){resize(80,24);}
   Canvas(const Canvas&)=delete;
+  void bindBox(HANDLE value){
+    unbindBox();
+    if(hwnd && SetPropW(hwnd,L"ycCanvasBox",value))box=value;
+  }
   ~Canvas(){
+    unbindBox();
     if(hwnd){KillTimer(hwnd,(UINT_PTR)this);RemoveWindowSubclass(hwnd,paint,(UINT_PTR)this);}
     if(previous)SelectObject(dc,previous);
     DeleteObject(bitmap);

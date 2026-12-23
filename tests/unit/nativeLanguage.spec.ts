@@ -90,6 +90,27 @@ it.skipIf(!canRun)('多项选择仅分派到已绑定的工程子程序并保留
 返回 (0)`)).toBe('测试2')
 })
 
+it.skipIf(!canRun)('类数组缩容和退出时仅逆序销毁移除的成员',()=>{
+  expect(run(`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序, 整数型
+.局部变量 列表, 项, , "0"
+重定义数组 (列表, 假, 3)
+列表[1].设 (1)
+列表[2].设 (2)
+列表[3].设 (3)
+重定义数组 (列表, 真, 1)
+标准输出 (, “/”)
+返回 (0)`,`.版本 2
+.程序集 项
+.程序集变量 数, 整数型
+.子程序 设, , 公开
+.参数 值, 整数型
+数 = 值
+.子程序 _销毁
+标准输出 (, 数)`)).toBe('32/1')
+})
+
 it.skipIf(!canRun)('类数组逐项构造，保留扩容只初始化新增对象',()=>{
   expect(run(`.版本 2
 .程序集 主程序集
@@ -367,6 +388,17 @@ it('PE 导入表保留中文 DLL 导出名的 GBK 字节',()=>{
   expect(readFileSync(result.outputFile).includes(Buffer.from('c3fcc1eed0d000','hex'))).toBe(true)
 })
 
+it('导入时按二进制类型编号区分同名的支持库类型和项目类',()=>{
+  const project=parseNativeProject({hasProgramSection:false,hasResourceSection:false,sections:[]})
+  project.supportLibraries=['ecalc']
+  project.classes.push({name:'联立方程',id:0x49000001,baseClass:-1,formId:0,comment:'',methods:[],variables:[
+    {name:'求解器',dataType:0x20006,flags:0,id:0x15000001,uBound:[],comment:''},
+  ]})
+  const resolve=createNameResolver(project)
+  expect(resolve(0x20006)).toBe('联立方程')
+  expect(resolve(0x49000001)).toBe('联立方程_类')
+})
+
 it('可丢失程序段按偏移解析旧名称，并拒绝越界及未终止的字符串',()=>{
   const data=Buffer.alloc(12+4*12+10)
   data.writeUInt32LE(4,4)
@@ -603,6 +635,65 @@ describe('P1 控制流、整数与作用域', () => {
 调试输出 (原表 [2])
 删除成员 (副本, 1)
 调试输出 (取数组成员数 (副本))`)).toBe('* 丁\n* 1\n* 乙\n* 0\n')
+  })
+
+  it.skipIf(!canRun)('结构数组中的文本数组和嵌套字段可独立读写',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),`.数据类型 表项
+.成员 文字, 文本型, , "2"
+.成员 坐标, 点, , "2"
+.数据类型 点
+.成员 横, 整数型`)
+    expect(run(entry+`.局部变量 行, 表项, , "2"
+.局部变量 序号, 整数型, , "1"
+行[1].文字 = {“甲”, “乙”}
+行[1].坐标[2].横 = 7
+.计次循环首 (2, 序号[1])
+标准输出 (, 行[1].文字[序号[1]])
+.计次循环尾 ()
+标准输出 (, 行[1].坐标[2].横)
+返回 ()`)).toBe('甲乙7')
+  })
+
+  it.skipIf(!canRun)('支持库格式化字符串和结构返回值成员只求值一次',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 条目\n.成员 序号, 整数型')
+    expect(run('.支持库 spec\n'+entry+`标准输出 (, 取文本 (“%s=%d”, “序号”, 构造 ().序号))
+返回 ()
+.子程序 构造, 条目
+.局部变量 结果, 条目
+标准输出 (, “!”)
+结果.序号 = 9
+返回 (结果)`)).toBe('!序号=9')
+  })
+
+  it.skipIf(!canRun)('结构数组参考参数能调整内层记录数量并保持各行独立',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 属性\n.成员 名称, 文本型\n.成员 编号, 整数型\n.数据类型 语言\n.成员 列表, 属性, , "1"')
+    expect(run(entry+`.局部变量 语言表, 语言, , "2"
+调整 (语言表)
+标准输出 (, 取数组成员数 (语言表[1].列表), 取数组成员数 (语言表[2].列表), 语言表[2].列表[2].名称, 语言表[2].列表[2].编号)
+.子程序 调整
+.参数 表, 语言, 参考 数组
+重定义数组 (表[2].列表, 假, 2)
+表[2].列表[2].名称 = “测试”
+表[2].列表[2].编号 = 7
+重定义数组 (表[2].列表, 真, 3)`)).toBe('13测试7')
+  })
+
+  it.skipIf(!canRun)('结构返回值的数组字段独立复制',()=>{
+    appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 条目\n.成员 编号, 整数型\n.成员 列表, 整数型, , "2"')
+    expect(run(entry+`.局部变量 原, 条目
+.局部变量 副本, 条目
+原.编号 = 7
+原.列表[2] = 42
+副本 = 复制条目 (原)
+原.列表[2] = 1
+标准输出 (, 副本.编号, 副本.列表[2])
+.子程序 复制条目, 条目
+.参数 来源, 条目, 参考
+返回 (来源)`)).toBe('742')
   })
 
   it.skipIf(!canRun)('结构数组存储独立副本，参考传参写回数组字段并保留外层表达式',()=>{

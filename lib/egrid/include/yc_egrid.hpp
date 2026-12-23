@@ -28,6 +28,15 @@ template<class T> struct Result:T {
 };
 struct Grid {
     void* window=nullptr;
+    int headerColor=-1;
+    int allowBlock=1,printDialog=1,printButton=1,enterMode=0;
+    int lineColor=0xe3e3e3,background=0xffffff,foreground=0,focusColor=0,selectionColor=0xffe4ca;
+    int pageNumber=0,datePosition=0,fitWidth=0,gridLines=3;
+    int resizeRows=1,resizeCols=1,headerClick=1,wholeRow=0;
+    int dragMode=0,dragIndex=0,dragStart=0,dragSize=0;
+    bool editing=false;
+    void option(int Grid::*,int);
+    void showPreview();
     int settings[7]={20,10,25,96,1,1,1};
     int row=0,col=0,top=0,left=0,bottom=0,right=0,first=0,firstCol=0;
     int stripes[3]{},margins[8]{},titleSize=14,titleAlign=2,editFg=-1,editBg=-1;

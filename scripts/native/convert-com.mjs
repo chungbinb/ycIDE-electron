@@ -6,20 +6,34 @@ import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const baseProperties = ['左边','顶边','宽度','高度']
+const baseProperties = ['左边','顶边','宽度','高度','标记','可视','禁止','鼠标指针']
 const guid = /^[a-f0-9-]{36}$/i
 export function convertNpk(text, lib) {
   const header = /^@@ TypeLib\s*=\s*\{([^}]+)\},([\d.]+)/mi.exec(text)
-  if (!header || header[1].toLowerCase() !== lib.guid || header[2] !== lib.version)
+  const ocx = /^@@ (?:OCX|组件)\s*=\s*\{([^}]+)\},/mi.exec(text)
+  if ((!header && !ocx) || (header && (header[1].toLowerCase() !== lib.guid || header[2] !== lib.version)) ||
+      (!header && /^@@ TypeLib\s*=/mi.test(text)))
     throw Error('NPK 与类型库的 GUID 或版本不匹配')
   const rows = [...text.matchAll(/^([012]),\s*\{([^}]+)\},\s*([^,]+),\s*\{([^}]*)\},\s*\{([^}]*)\},\s*\{([^}]*)\}/gm)]
   if (!rows.length) throw Error('没有可转换的 NPK 接口')
+  if (ocx || /^@@ (?:OCX|组件)\s*=/mi.test(text)) {
+    // Legacy ActiveX packages identify the control by CLSID, not the LIBID.
+    const id=ocx?.[1].toLowerCase()
+    if(!id || !guid.test(id) || !rows.some(r=>r[1]==='1' && r[2].toLowerCase()===id) ||
+       !lib.types.some(t=>t.guid===id && t.kind==='TKIND_COCLASS'))
+      throw Error('NPK 与 OCX 的控件 CLSID 不匹配')
+  }
   const types=[], commands={}, constants=[], eventTypes=[], bindings=[]
   let next=0
   const byName=new Map(lib.types.map(t=>[t.name,t]))
   for (const [,kind,rawId,name,...lists] of rows) {
     const id=rawId.toLowerCase()
     const type=kind==='2'?byName.get(name):lib.types.find(t=>t.guid===id)
+    if(!type && kind==='0' && /^@@ 组件\s*=/m.test(text)){
+      types.push({name:'',members:[]})
+      next+=9+(lists[0].match(/-?\d+/g)??[]).length
+      continue
+    }
     if(!type) throw Error('找不到接口 '+name)
     const main=type.interfaces.find(i=>!(i.flags&2))
     const iface=main?byName.get(main.name):type
@@ -46,6 +60,7 @@ export function convertNpk(text, lib) {
     for(const key of methods){
       const choices=iface.members.filter(m=>m.id===key)
       const member=choices.find(m=>seen.has(key)?m.invoke>=4:m.invoke<=2)??choices[0]
+      if(!member && /^@@ 组件\s*=/m.test(text)){next++;continue}
       if(!member)throw Error(name+' 找不到方法 '+key)
       seen.add(key)
       commands[next]=member.invoke>=4?'置'+member.name:member.name
@@ -53,6 +68,9 @@ export function convertNpk(text, lib) {
     }
     for(const key of props){
       const prop=iface.members.find(m=>m.id===key)
+      // Legacy Chinese descriptors may contain properties retired by the installed control.
+      // Keep their numeric slots vacant so later property references retain their IDs.
+      if(!prop && /^@@ 组件\s*=/m.test(text)){members.push('');continue}
       if(!prop)throw Error(name+' 找不到属性 '+key)
       members.push(prop.name)
     }
@@ -60,7 +78,8 @@ export function convertNpk(text, lib) {
     if(events.length && kind==='0')eventTypes.push({name:name+'事件',members:[]})
   }
   types.push(...eventTypes)
-  return {index:{types,commands,constants},bindings}
+  const eventAliases=Object.fromEntries(Array.from(text.matchAll(/^##1[ \t]+(\w+\.\w+)[ \t]*=[ \t]*([^\r\n]+)/gm),m=>[m[1],m[2].trim()]))
+  return {index:{types,commands,constants},bindings,...(Object.keys(eventAliases).length?{eventAliases}:{})}
 }
 
 // A standalone type library has no legacy numeric command order to preserve.
@@ -135,10 +154,11 @@ function nativeAdapters(packages){
         const a=m.args.map(arg=>kind(arg.value))
         const mode=!a.length?0:m.name==='FetchRecord'?1:a.length===4&&a.every(x=>x==='整数型')?2:
           a.length===1&&ret(a[0])==='object'?3:a.length===1&&a[0]==='文本型'?4:
+          a.length===1&&a[0]==='整数型'?6:
           a.length===3&&ret(a[0])==='object'&&a[1]==='整数型'&&a[2]==='整数型'?5:-1
         if(mode<0)continue
         const code=operation('listen',1,'int',{iid:source.guid,eventId:m.id,arity:a.length})
-        notifications[name].push({name:m.name,alias:aliases[m.name],op:code,id:m.id,mode,type:a[0],params:m.args.map((arg,i)=>({name:arg.name||'参数'+(i+1),type:a[i]}))})
+        notifications[name].push({name:m.name,alias:converted.eventAliases?.[source.name+'.'+m.name]||aliases[m.name],op:code,id:m.id,mode,type:a[0],params:m.args.map((arg,i)=>({name:arg.name||'参数'+(i+1),type:a[i]}))})
       }
       if(members[0]==='左边'){
         constructors[name]=operation('empty',0,'object',{})
@@ -153,7 +173,11 @@ function nativeAdapters(packages){
       for(const b of converted.bindings.filter(b=>b.owner===i)){
         const member=iface.members.find(m=>m.id===b.id&&m.invoke===b.invoke)
         const result=member.result.type==='VT_VARIANT'?'COM变体':kind(member.result)
-        const params=member.args.map(a=>[a.value.type==='VT_VARIANT'||a.value.type==='VT_DISPATCH'?'通用型':kind(a.value),Number(!!(a.flags&16)),0,0])
+        const params=member.args.map(a=>{
+          let t=a.value
+          while(t.type==='VT_PTR')t=t.element
+          return [t.type==='VT_VARIANT'||t.type==='VT_DISPATCH'?'通用型':kind(t),Number(!!(a.flags&16)),0,0]
+        })
         const op=operation(b.invoke===1?'call':b.invoke===2?'get':'put',1+params.length,ret(result),{id:b.id})
         methods.push({owner:name,name:commands[b.command],paramNames:member.args.map(a=>a.name),op,params,ret:result,array:false,table:false})
       }
@@ -174,7 +198,7 @@ function nativeAdapters(packages){
     variant.methods.push({name,owner:'COM变体',params:[],op:operation('variant',1,ret,{}),ret:type,array:false,table:false})
   const db='COM外部数据库'
   const core=JSON.parse(readFileSync(join(here,'../../resources/native/catalog.json'),'utf8')).krnln
-  const methods=core.methods.filter(m=>[471,476,478,479,480,481,484,485,486,487].includes(m.op)).map(m=>({...m,owner:db,op:operation('query',m.params.length+1,m.ret==='文本型'?'text':'int',{id:m.op})}))
+  const methods=core.methods.filter(m=>[471,472,473,474,475,476,478,479,480,481,484,485,486,487].includes(m.op)).map(m=>({...m,owner:db,op:operation('query',m.params.length+1,m.ret==='文本型'?'text':'int',{id:m.op})}))
   methods.push({name:'读小数',owner:db,params:[['整数型',0,0,0],['通用型',0,0,0]],op:operation('query',3,'real',{id:485}),ret:'双精度小数型',array:false,table:false})
   methods.push({name:'读整数',owner:db,params:[['整数型',0,0,0],['通用型',0,0,0]],op:operation('query',3,'int',{id:485}),ret:'整数型',array:false,table:false})
   methods.push({name:'读字节集',owner:db,params:[['整数型',0,0,0],['通用型',0,0,0]],op:operation('query',3,'bytes',{id:485}),ret:'字节集',array:false,table:false})
@@ -200,7 +224,7 @@ function nativeAdapters(packages){
 
 export function buildHost(dir, files, arch='x86') {
   if(!['x86','x64'].includes(arch))throw Error('不支持的架构')
-  const xml=files.map(({file,lib})=>{
+  const xml=files.filter(f=>!f.system).map(({file,lib})=>{
     if(!/^[\w.\u4e00-\u9fff -]+$/.test(file)||!guid.test(lib.guid)||!/^\d+\.\d+$/.test(lib.version))throw Error('无效的类型库清单')
     const classes=lib.types.filter(t=>t.kind==='TKIND_COCLASS').map(t=>{
       if(!guid.test(t.guid))throw Error('无效的 CLSID')
@@ -228,10 +252,12 @@ export function scan(binary,arch='x86'){
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const [out,...inputs]=process.argv.slice(2)
-  if(!out||inputs.length%2||!inputs.length)throw Error('用法: node scripts/native/convert-com.mjs 输出目录 组件文件 配套.npk [...]')
+  const jetOnly=inputs.length===1 && inputs[0]==='--jet'
+  if(jetOnly)inputs.pop()
+  if(!out||inputs.length%2||(!inputs.length&&!jetOnly))throw Error('用法: node scripts/native/convert-com.mjs 输出目录 组件文件 配套.npk [...]')
   mkdirSync(out,{recursive:true})
   const files=[],index={}
-  let arch
+  let arch=jetOnly?'x86':undefined
   for(let i=0;i<inputs.length;i+=2){
     const file=basename(inputs[i]),raw=inputs[i+1]==='-'
     const key=raw?file.toLowerCase().replace(/\.(ocx|dll)$/i,'.npk'):basename(inputs[i+1]).toLowerCase()
@@ -251,8 +277,9 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
     index[key]=converted.index
     const sha256=createHash('sha256').update(readFileSync(inputs[i])).digest('hex')
     writeFileSync(join(out,key+'.json'),JSON.stringify({file,sha256,lib,...converted}))
-    if(resolve(inputs[i])!==resolve(out,file))copyFileSync(inputs[i],join(out,file))
-    files.push({file,lib,key,converted,sha256})
+    const system=resolve(inputs[i]).toLowerCase()===resolve(process.env.SystemRoot,arch==='x86'?'SysWOW64':'System32','wmp.dll').toLowerCase()
+    if(!system && resolve(inputs[i])!==resolve(out,file))copyFileSync(inputs[i],join(out,file))
+    files.push({file,lib,key,converted,sha256,system})
   }
   const {libraries,operations}=nativeAdapters(files)
   writeFileSync(join(out,'operations.json'),JSON.stringify(operations))
@@ -263,7 +290,7 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   if(!existsSync(join(here,'com-bridge.cpp'))&&existsSync(runtime))copyFileSync(runtime,join(out,dll))
   else execFileSync(resolve(here,'../../compiler/zig/zig.exe'),['c++','-std=c++17','-target','x86_64-windows-gnu','-shared','-O1','-s',join(here,'com-bridge.cpp'),'-luser32','-lcomctl32','-lole32','-o',join(out,dll)],{windowsHide:true,stdio:'inherit'})
   const hashes={[dll]:hash(dll),[host]:hash(host)}
-  for(const {file,sha256} of files)hashes[file]=sha256
+  for(const {file,sha256,system} of files)if(!system)hashes[file]=sha256
   writeFileSync(join(out,'com-package.json'),JSON.stringify({version:1,arch,libraries,hashes}))
   writeFileSync(join(out,'com-index.json'),JSON.stringify(index))
 }

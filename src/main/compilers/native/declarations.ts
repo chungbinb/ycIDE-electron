@@ -14,6 +14,7 @@ export interface SourceLine {
 }
 
 export interface SourceFunction {
+  commentedReturn?: boolean
   form?: NativeWindow
   name: string
   symbol: string
@@ -22,6 +23,7 @@ export interface SourceFunction {
   module: string
   instance?: RecordType
   assemblyVars: VariableMap
+  exportName?: string
   exported: boolean
   projectInternal?: boolean
   parameters: NativeParameter[]
@@ -101,7 +103,7 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
   }
   if (index >= 1000) fail(location, '参数超过当前原生后端支持的数量')
   if (procedure && (array || byRef)) fail(location,label + '暂不支持子程序指针数组或传址')
-  if (record && (record.refs.size || (array && record.lengths.size))) fail(location,label + '暂不支持指针成员或嵌套结构数组')
+  if (record && (record.refs.size || (array && record.lengths.size && !byRef))) fail(location,label + '暂不支持指针成员或嵌套结构数组')
   return { name: param.name, menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
 }
 
@@ -162,7 +164,8 @@ function collectRecordTypes(files: Array<[string, string]>) {
         if (!current) fail(location, '成员之前需要数据类型声明', 'record.declaration')
         if (members.get(current)!.has(name)) fail(location, '重复声明成员「' + name + '」', 'record.duplicate')
         if (flag && flag !== '传址') fail(location, '无效的成员标志「' + flag + '」', 'record.type')
-        members.get(current)!.set(name, { type: type || '整数型', length: arrayLength(length, location), ref: flag === '传址', location })
+        const matrix=/^["“]([1-9]\d*),\s*([1-9]\d*)["”](?:,|$)/.exec(declaration[2].split(',').slice(3).join(',').trim())
+        members.get(current)!.set(name, { type: type || '整数型', length: arrayLength(matrix?String(Number(matrix[1])*Number(matrix[2])):length, location), ref: flag === '传址', location })
       }
     }
   }
@@ -198,12 +201,14 @@ function collectRecordTypes(files: Array<[string, string]>) {
         if (nested.fields.size + type.fields.size > 65536) fail(field.location, '数据类型成员过多', 'record.type')
         for (const [key, value] of nested.fields) {
           const path = name + '.' + key
-          type.fields.set(path, value)
-          if(nested.objectTypes?.has(key))(type.objectTypes??=new Map()).set(path,nested.objectTypes.get(key)!)
+          // A record array inside a class uses the same column representation
+          // as a standalone record array. Each row owns its inner array payload.
+          const packed=field.length!==undefined && nested.lengths.has(key)
+          type.fields.set(path, packed?'bytes':value)
+          if(!packed && nested.objectTypes?.has(key))(type.objectTypes??=new Map()).set(path,nested.objectTypes.get(key)!)
           if (nested.singles?.has(key)) (type.singles ??= new Set()).add(path)
           const inner = nested.lengths.get(key)
-          // Each leaf occupies one contiguous array in outer-index order.
-          const count = field.length !== undefined && inner !== undefined ? field.length * inner : field.length ?? inner
+          const count = field.length ?? inner
           if (count !== undefined && count > 0xfffffff) fail(field.location, '嵌套数组成员过大', 'record.type')
           if (count !== undefined) type.lengths.set(path, count)
           if (nested.refs.has(key)) type.refs.add(path)
@@ -225,7 +230,7 @@ function collectRecordTypes(files: Array<[string, string]>) {
   return types
 }
 
-export function collectDeclarations(sources: Iterable<[string, string]>, window?: NativeWindow) {
+export function collectDeclarations(sources: Iterable<[string, string]>, window?: NativeWindow, dllOutput=false) {
   const files = Array.from(sources)
   const libraries = new Set<string>()
   // Class fields use the same per-instance layout as user records. Keep the
@@ -233,31 +238,41 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   const classes = new Map<string,string>()
   const layouts: [string,string][]=[]
   for(const [file,source] of files) {
-    if(!/\.eyc$/i.test(file)||!/^\.子程序\s+_初始化\s*(?:,|$)/m.test(source))continue
+    if(!/\.eyc$/i.test(file))continue
     const headers=[...source.matchAll(/^\.程序集[ \t]+([^,\r\n]+)(?:,[ \t]*([^,\r\n]*))?/gm)]
     if(headers.length!==1||headers[0][2]?.trim())continue
     const name=headers[0][1].trim()
     const used=files.some(([,body])=>body.split(/\r?\n/).some(line=>/^\.(?:全局变量|程序集变量|局部变量|参数)\s/.test(line)&&line.split(',')[1]?.trim()===name))
-    if(!used)continue
+    const constructor=/^\.子程序\s+_初始化\s*(?:,|$)/m.test(source)
+    const base=files.some(([,body])=>/^\.程序集[ \t]+[^,\r\n]+,[ \t]*([^,\r\n]+)/m.exec(body)?.[1].trim()===name)
+    if(!constructor && !(used && /^\.程序集变量\s/m.test(source) && /^\.子程序\s+[^,\r\n]+,[^,\r\n]*,\s*公开/m.test(source)))continue
+    if(!used&&!base&&!dllOutput)continue
     const members=source.split(/\r?\n/).filter(line=>/^\.程序集变量\s/.test(line)).map(line=>line.replace(/^\.程序集变量/,'.成员'))
     if(!members.length)members.push('.成员 _ycEmpty, 整数型')
     classes.set(file,name)
     layouts.push([file+'.edt',['.版本 2','.数据类型 '+name,...members].join('\n')])
   }
-  // A fieldless subclass has the same storage layout as its base. Keep a
-  // discriminator with each value so a base array can dispatch overrides.
+  // Resolve base layouts before children, independent of project file order.
+  // The inherited prefix contains a shared discriminator for virtual calls.
   const derived=new Map<string,string>()
-  for(const [file,source] of files){
-    if(!/\.eyc$/i.test(file)||/^\.程序集变量\s/m.test(source))continue
+  const pending=new Map(files)
+  let previousSize=-1
+  while(previousSize!==derived.size){
+    previousSize=derived.size
+    for(const [file,source] of pending){
+    if(!/\.eyc$/i.test(file))continue
     const header=/^\.程序集[ \t]+([^,\r\n]+),[ \t]*([^,\r\n]+)/m.exec(source)
     if(!header)continue
     const name=header[1].trim(),base=header[2].trim()
     const layout=layouts.find(([,text])=>text.split('\n')[1]==='.数据类型 '+base)
-    if(!layout||derived.has(base))continue
-    if(!derived.size||![...derived.values()].includes(base))layout[1]+='\n.成员 _ycClassTag, 整数型'
-    layouts.push([file+'.edt',layout[1].replace('.数据类型 '+base,'.数据类型 '+name)])
+    if(!layout)continue
+    pending.delete(file)
+    if(!layout[1].includes('\n.成员 _ycClassTag,'))layout[1]+='\n.成员 _ycClassTag, 整数型'
+    const own=source.split(/\r?\n/).filter(line=>/^\.程序集变量\s/.test(line)).map(line=>line.replace(/^\.程序集变量/,'.成员'))
+    layouts.push([file+'.edt',[layout[1].replace('.数据类型 '+base,'.数据类型 '+name),...own].join('\n')])
     derived.set(name,base)
     classes.set(file,name)
+    }
   }
   const records = collectRecordTypes([...files,...layouts])
   for(const name of classes.values()) records.get(name)!.methods=new Map()
@@ -305,6 +320,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
     for (const [index, raw] of content.split(/\r\n?|\n/).entries()) {
       const text = normalizeSourceLine(raw)
       const location = `${file}:${index + 1}`
+      if(current && /^\s*'\s*返回\s*[(（]/.test(raw))current.commentedReturn=true
       if (!text || index + 1 === versionLine?.line) continue
       const library = /^\.支持库\s+([\w-]+)$/i.exec(text)
       if (library && !current && /\.eyc$/i.test(file)) {
@@ -327,7 +343,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const scope = kind === '全局变量' ? globals : assemblyVars
         const previous = scope.declaration(name)
         if (previous) fail(location, '重复声明' + kind + '「' + name + '」，首次声明在 ' + previous)
-        const matrix = (type || record) && type!=='object' && /^["“]([1-9]\d*),\s*([1-9]\d*)(?:,\s*([1-9]\d*))?["”](?:,|$)/.exec(fields.split(',').slice(3).join(',').trim())
+        const matrix = (type || record) && /^["“]([1-9]\d*),\s*([1-9]\d*)(?:,\s*([1-9]\d*))?["”](?:,|$)/.exec(fields.split(',').slice(3).join(',').trim())
         const length = arrayLength(matrix ? String(Number(matrix[1])*Number(matrix[2])*Number(matrix[3]??1)) : dimensions, location)
         // An assembly array can have both an initial size and later resize calls.
         const resizable=!!length && type!=='object' && (kind==='全局变量'?resizedGlobals:resizedByFile[sourceIndex]).has(name)
@@ -367,7 +383,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
           instance.methods!.set(methodName,{name,exported:attributes[0]==='公开'})
         }
         const resultRecord = records.get(returnType)
-        if (resultRecord && (resultRecord.lengths.size || resultRecord.refs.size)) fail(location,'暂不支持含数组或指针的结构返回值「'+returnType+'」')
+        if (resultRecord && resultRecord.refs.size) fail(location,'暂不支持含指针的结构返回值「'+returnType+'」')
         const scalar = nativeType(returnType)
         const resultObject = returnType && !scalar && !resultRecord && findOwner(returnType,libraries,location) ? returnType : undefined
         const resultType = scalar ?? (resultRecord || resultObject ? 'object' : undefined)
@@ -386,7 +402,8 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         if(instance){
           current.instance=instance
           current.projectInternal=true
-          current.exported=false
+          current.exported=dllOutput&&exported
+          if(current.exported)current.exportName='_'+instance.name+'_'+methodName
           current.parameters.push({name:'$self',type:'int',recordName:instance.name,byRef:true,array:false,optional:false,location})
         }
         group.push(current)
@@ -430,6 +447,15 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
     for(const scope of [globals,...ordered.map(f=>f.assemblyVars)]){
       const values=[...scope.records.values()].filter(r=>r.name===name)
       for(const value of values){value.baseClass=base;value.classTag=child.classTag}
+    }
+  }
+  // Array fields receive a layout copy before class inheritance is resolved.
+  for(const owner of records.values())for(const nested of owner.nested?.values()??[]){
+    const type=records.get(nested.name)
+    if(nested.arrayLength!==undefined && type?.methods){
+      nested.methods=type.methods
+      nested.baseClass=type.baseClass
+      nested.classTag=type.classTag
     }
   }
   return { functions, ordered, globals, scopes, staticCount, managedStatics, records, libraries }

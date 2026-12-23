@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { adapters } from './bridge'
 import { isManaged, slotCount, type NativeProgram, type NativeValue, type NativeStatement, type NativeSlot, type NativeArray, type NativeElement, type RuntimeCall, type NativeMenuItem } from './ir'
+import { dllExports } from './dllExports'
 import { importNameBytes, manifestXml } from './pe'
 import { runtime32 } from './runtime32'
 
@@ -12,7 +13,7 @@ import { runtime32 } from './runtime32'
 function wide(s:string) {
   return '((const wchar_t[]){'+s.split('').map(c=>c.charCodeAt(0)).concat(0).join(',')+'})'
 }
-export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
+export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true) {
   const dlls=new Map<string,number>()
   function lib(name:string){
     if(!/^[\w.-]+\.dll$/i.test(name))throw Error('无效的运行库名称')
@@ -31,10 +32,10 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
     if(!id)throw Error('找不到子程序 '+name)
     return id
   }
-  const address=(s:NativeSlot)=>s.indirect?'((W*)'+base(s)+'['+s.slot+'])':'('+base(s)+'+'+s.slot+')'
+  const address=(s:NativeSlot)=>s.indirect?'(('+(!isManaged(s.type)&&s.length===undefined?'int':'W')+'*)'+base(s)+'['+s.slot+'])':'('+base(s)+'+'+s.slot+')'
   const base=(s:NativeSlot)=>s.storage==='static'?'g':'l'
   const array=(a:NativeArray)=>a.length?'(&(Arr){'+address(a)+','+a.length+',-1,0,'+(a.columns||0)+','+(a.depth||0)+'})':'((Arr*)'+address(a)+')'
-  const elem=(e:NativeElement):string=>'element('+array(e.array)+','+value(e.index)+','+slotCount(e.array.type)+')'
+  const elem=(e:NativeElement):string=>'('+(isManaged(e.array.type)?'W':'int')+'*)element('+array(e.array)+','+value(e.index)+','+slotCount(e.array.type)+')'
   const owned=(s:NativeSlot,v:string)=>isManaged(s.type)?'retain('+v+')':v
   const put=(s:NativeSlot,to:string,v:string)=>{
     const cast=s.integerBytes===1?'(unsigned char)':s.integerBytes===2?'(short)':''
@@ -47,11 +48,28 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
     for(const [i,arg] of c.args.entries()){
       const v='v'+i,buf='b'+i
       const rec=c.dllRecords?.get(i)
+      if(rec?.instance){
+        setup.push('W '+buf+'['+rec.fields.length+'];')
+        rec.fields.forEach(({slot},j)=>{
+          setup.push(buf+'['+j+']=*'+address(slot)+';')
+          cleanup.push('*'+address(slot)+'='+buf+'['+j+'];')
+        })
+        types.push('W*');values.push(buf);continue
+      }
       if(rec){
         setup.push('unsigned char '+buf+'['+rec.size+']={0};')
         for(const f of rec.fields){
           const addr=address(f.slot)
-          const t=f.width===8?'long long':f.width===4?'W':f.width===2?'short':'unsigned char'
+          if(f.slot.type==='real'){
+            // Fixed arrays use contiguous W entries in runtime32, including managed reals.
+            const data=address(rec.fields[0].slot)
+            const cell='('+data+'+'+(f.offset/f.width)+')'
+            const item='*('+(f.width===4?'float':'double')+'*)('+buf+'+'+f.offset+')'
+            setup.push(item+'=real(*'+cell+');')
+            cleanup.push('assign('+cell+',num('+item+'));')
+            continue
+          }
+          const t=f.width===8?'long long':f.width===4?'int':f.width===2?'short':'unsigned char'
           const ptr='*('+t+'*)('+buf+'+'+f.offset+')'
           setup.push(ptr+'='+(f.width===8?'integer(*'+addr+')':'*'+addr)+';')
           cleanup.push(f.width===8?'assign('+addr+',lng('+ptr+'));':'*'+addr+'='+ptr+';')
@@ -133,6 +151,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
         return 'bytes((const unsigned char[]){'+(buf.join(',')||0)+'},'+buf.length+')'
       }
       case 'runtime':return runtime(v)
+      case 'sequence':return '({'+statements(v.statements)+value(v.result)+';})'
       case 'load':return owned(v.source,'*'+address(v.source))
       case 'element':return owned(v.target.array,'*'+elem(v.target))
       case 'address':{
@@ -143,14 +162,22 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
         const ptr=array(v.array)
         if(v.literal){
           const stride=slotCount(v.array.type)
-          return '({Arr*ar='+ptr+';resize(ar,'+v.literal.items.length+',0,'+stride*4+');'+v.literal.items.map((a,i)=>'((W*)ar->data)['+i+']='+value(a.value)+';').join('')+'(W)ar;})'
+          return '({Arr*ar='+ptr+';resize(ar,'+v.literal.items.length+',0,'+stride*4+');'+v.literal.items.map((a,i)=>'(('+ (stride===1?'int':'W')+'*)ar->data)['+i+']='+value(a.value)+';').join('')+'(W)ar;})'
         }
         return v.populate?'('+value(v.populate)+',(W)'+ptr+')':'(W)'+ptr
       }
       case 'arrayCount':case 'arrayDepth':case 'arrayWidth':return array(v.array)+'->'+(v.kind==='arrayCount'?'n':v.kind==='arrayDepth'?'depth':'cols')
       case 'widget':return '(W)widget('+(v.form?'forms['+form(v.form)+']':'h')+','+v.control+')'
       case 'control':return 'text(widget(h,'+v.control+'))'
-      case 'callback':return v.slot!==undefined?'l['+v.slot+']':'(W)&'+symbol(v.symbol)
+      case 'callback':
+        if(v.foreign){
+          const cb='foreignCallback'+callbacks.length
+          const args=Array.from({length:v.foreign.stackArgs},(_,i)=>'a'+i)
+          const hwnd=v.foreign.form?'forms['+form(v.foreign.form)+']':'NULL'
+          callbacks.push('static W WINAPI '+cb+'('+(args.map(a=>'W '+a).join(',')||'void')+'){return '+symbol(v.symbol)+'('+[hwnd,...args.slice(0,v.foreign.args)].join(',')+');}\n')
+          return '(W)&'+cb
+        }
+        return v.slot!==undefined?'l['+v.slot+']':'(W)&'+symbol(v.symbol)
       case 'choose':return '('+value(v.condition)+'?'+value(v.yes)+':'+value(v.no)+')'
       case 'select':return '({W sel='+value(v.index)+';'+v.options.map((o,i)=>'sel=='+(i+1)+'?'+value(o)+':').join('')+'({bad();0;});})'
       case 'unary':return '('+v.operator+value(v.operand)+')'
@@ -181,6 +208,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
         case 'call':case 'runtime':return isManaged(s.resultType)?'release((void*)'+value(s)+');':value(s)+';'
         case 'store':return put(s.target,address(s.target),value(s.value))
         case 'storeElement':return put(s.target.array,elem(s.target),value(s.value))
+        case 'runtimeError':return 'bad();'
         case 'if':return 'if('+value(s.condition)+'){'+statements(s.yes)+'}else{'+statements(s.no)+'}'
         case 'while':return 'while('+value(s.condition)+'){'+statements(s.body)+'}'
         case 'do':return 'do{'+statements(s.body)+'}while('+value(s.condition)+');'
@@ -195,7 +223,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
         case 'resize':return '{Arr*ar='+array(s.array)+';resize(ar,'+value(s.count)+','+value(s.preserve)+','+slotCount(s.array.type)*4+');ar->cols='+(s.width?'*'+address(s.width):0)+';ar->depth='+(s.depth?'*'+address(s.depth):0)+';}'
         case 'append':{
           const n=slotCount(s.array.type)
-          return '{Arr*ar='+array(s.array)+';int old=ar->n;resize(ar,old+'+s.values.length+',1,'+n*4+');'+s.values.map((a,i)=>'((W*)ar->data)[old+'+i+']='+value(a.value)+';').join('')+'}'
+          return '{Arr*ar='+array(s.array)+';int old=ar->n;resize(ar,old+'+s.values.length+',1,'+n*4+');'+s.values.map((a,i)=>'(('+ (n===1?'int':'W')+'*)ar->data)[old+'+i+']='+value(a.value)+';').join('')+'}'
         }
         case 'setText':{
           const content=s.text.kind==='managed'?value(s.text.value):'format('+realExpr(s.text.expression)+',1)'
@@ -223,6 +251,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
     if(!isManaged(s.type))return ''
     return 'for(int j=0;j<'+(s.length||1)+';j++)release((void*)'+address(s)+'[j]);'
   }
+  const callbacks:string[]=[]
   let prototypes='',code='',init='',loader=''
   for(const f of p.functions){
     const params=[...f.parameters,...f.parameters.filter(a=>a.optional).map(()=>({type:'bool' as const,byRef:false,array:false,procedure:false}))]
@@ -286,32 +315,42 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean) {
     const prefix='_'+w.name+'_'
     const entry=!i&&!w.loadsFromEntry&&ids.has(p.entry)?symbol(p.entry)+'(h);':''
     const className=wide('ycIDE.NativeWindow.'+w.name)
+    const frameStyle=w.borderless?'WS_POPUP':'WS_OVERLAPPEDWINDOW'
     prototypes+='static W open'+i+'(HWND,int,W);\n'
     code+='static LRESULT CALLBACK proc'+i+'(HWND h,UINT msg,WPARAM wp,LPARAM lp){if(forms['+i+']==h)switch(msg){'+
-      'case WM_COMMAND:switch(LOWORD(wp)){'+commands+'}return 0;case WM_SIZE:'+event(prefix+'尺寸被改变')+'break;case WM_CLOSE:'+event(prefix+'将被销毁')+'break;case WM_DESTROY:forms['+i+']=NULL;if(!--live)PostQuitMessage(0);break;}return DefWindowProcW(h,msg,wp,lp);}\n'+
-      'static W open'+i+'(HWND owner,int modal,W parent){if(forms['+i+']){ShowWindow(forms['+i+'],SW_SHOW);return 1;}HINSTANCE inst=GetModuleHandleW(NULL);WNDCLASSW wc={0};wc.hInstance=inst;wc.hCursor=LoadCursorW(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpfnWndProc=proc'+i+';wc.lpszClassName='+className+';RegisterClassW(&wc);HMENU menu='+(menu?'CreateMenu()':'NULL')+';'+menu+
-      'RECT r={0,0,'+(w.width|0)+','+(w.height|0)+'};AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,menu!=NULL);HWND h=CreateWindowW(wc.lpszClassName,'+wide(w.title)+',WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,(HWND)parent,menu,inst,NULL);if(!h)bad();live++;'+controls+'forms['+i+']=h;'+entry+event(prefix+'创建完毕')+'ShowWindow(h,SW_SHOW);if(modal&&owner){EnableWindow(owner,FALSE);pump(h);EnableWindow(owner,TRUE);SetActiveWindow(owner);}return 1;}\n'
+      'case WM_COMMAND:switch(LOWORD(wp)){'+commands+'}return 0;case WM_SIZE:'+event(prefix+'尺寸被改变')+'break;case WM_CLOSE:'+event(prefix+'将被销毁')+'break;case WM_DESTROY:forms['+i+']=NULL;if(!--live&&!currentModule)PostQuitMessage(0);break;}return DefWindowProcW(h,msg,wp,lp);}\n'+
+      'static W open'+i+'(HWND owner,int modal,W parent){if(forms['+i+']){ShowWindow(forms['+i+'],SW_SHOW);return 1;}HINSTANCE inst=currentModule?currentModule:GetModuleHandleW(NULL);WNDCLASSW wc={0};wc.hInstance=inst;wc.hCursor=LoadCursorW(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpfnWndProc=proc'+i+';wc.lpszClassName='+className+';RegisterClassW(&wc);HMENU menu='+(menu?'CreateMenu()':'NULL')+';'+menu+
+      'RECT r={0,0,'+(w.width|0)+','+(w.height|0)+'};AdjustWindowRect(&r,'+frameStyle+',menu!=NULL);HWND h=CreateWindowW(wc.lpszClassName,'+wide(w.title)+','+frameStyle+',CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,parent?owner:NULL,menu,inst,NULL);if(!h)bad();live++;'+controls+'forms['+i+']=h;'+entry+event(prefix+'创建完毕')+'ShowWindow(h,SW_SHOW);if(modal){if(owner)EnableWindow(owner,FALSE);pump(h);if(owner){EnableWindow(owner,TRUE);SetActiveWindow(owner);}}return 1;}\n'
   })
+  const isLibrary=dll
   let globals='static W g['+Math.max(1,p.staticCount)+'];static HWND forms['+Math.max(1,forms.length)+'];\n'
   for(const [dll,id] of dlls){
     globals+='static Invoke lib'+id+';\n'
-    loader+='{HMODULE m=module('+wide(dll)+');lib'+id+'=(Invoke)GetProcAddress(m,"yc_invoke");if(!lib'+id+')bad();'
+    loader+='{HMODULE m=module('+wide(dll)+');lib'+id+'=m?(Invoke)GetProcAddress(m,"yc_invoke"):NULL;if(!lib'+id+')return '+(isLibrary?'FALSE':'1')+';'
     if(registered.has(dll))loader+='void(*reg)(HINSTANCE)=(void*)GetProcAddress(m,"yc_register");if(reg)reg(GetModuleHandleW(NULL));'
     loader+='}\n'
   }
-  const main=p.window?(p.window.loadsFromEntry?symbol(p.entry)+'(NULL);':'open0(NULL,0,0);')+'pump(NULL);':'rc='+symbol(p.entry)+'(NULL);'
-  const source=runtime32+globals+prototypes+code+'int main(void){int rc=0;InitCommonControls();OleInitialize(NULL);'+loader+init+main+p.managedStatics.map(drop).join('')+'OleUninitialize();return rc;}'
+  const exports=dll?dllExports(p.functions,symbol):undefined
+  const main=dll?'':p.window?(p.window.loadsFromEntry?symbol(p.entry)+'(NULL);':'open0(NULL,0,0);')+'pump(NULL);':'rc='+symbol(p.entry)+'(NULL);'
+  // DLL initialization is deferred until the first export, outside the loader lock.
+  const dllMain='static INIT_ONCE once=INIT_ONCE_STATIC_INIT;'+
+    'BOOL WINAPI DllMain(HINSTANCE h,DWORD why,void* reserved){if(why==DLL_PROCESS_ATTACH)currentModule=h;return TRUE;}'+
+    'static BOOL CALLBACK initOnce(PINIT_ONCE o,PVOID a,PVOID *ctx){InitCommonControls();'+
+    (x86?'':'HMODULE crt=GetModuleHandleW(L"msvcrt.dll");if(!crt)return FALSE;payloadAlloc=(void*)GetProcAddress(crt,"calloc");payloadFree=(void*)GetProcAddress(crt,"free");if(!payloadAlloc||!payloadFree)return FALSE;')+loader+init+
+    (ids.has(p.entry)?symbol(p.entry)+'(NULL);':'')+'return TRUE;}'+
+    'static BOOL ensureReady(void){return InitOnceExecuteOnce(&once,initOnce,NULL,NULL);}'
+  const source=runtime32+globals+prototypes+callbacks.join('')+code+(exports?dllMain+exports.source:'int main(void){int rc=0;InitCommonControls();OleInitialize(NULL);'+loader+init+main+p.managedStatics.map(drop).join('')+'OleUninitialize();return rc;}')
   const zig=[...roots.map(root=>resolve(root,'../../compiler/zig/zig.exe')),join(dirname(process.execPath),'compiler/zig/zig.exe'),join(__dirname,'compiler/zig/zig.exe')].find(existsSync)
   if(!zig)throw Error('x86 后端需要 compiler/zig/zig.exe')
   const tmp=mkdtempSync(join(tmpdir(),'yc-x86-'))
   try{
-    const file=join(tmp,'program.c'),exe=join(tmp,'program.exe')
+    const file=join(tmp,'program.c'),exe=join(tmp,dll?'program.dll':'program.exe')
     writeFileSync(file,source)
-    writeFileSync(join(tmp,'app.manifest'),manifestXml('x86'))
-    writeFileSync(join(tmp,'app.rc'),'1 24 "app.manifest"\n')
-    execFileSync(zig,['cc','-target','x86-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc','-s','-luser32','-lgdi32','-lole32','-lcomctl32',p.window?'-mwindows':'-mconsole','-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
-    return {image:check?Buffer.alloc(0):readFileSync(exe),imports:[...dlls.keys()].map(dll=>({dll}))}
+    writeFileSync(join(tmp,'app.manifest'),manifestXml(x86?'x86':'amd64'))
+    writeFileSync(join(tmp,'app.rc'),(dll?'2':'1')+' 24 "app.manifest"\n')
+    execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc','-s','-luser32','-lgdi32','-lole32','-lcomctl32',dll?'-shared':p.window?'-mwindows':'-mconsole','-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
+    return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),imports:[...dlls.keys()].map(dll=>({dll}))}
   }catch(e){
-    throw Error('x86 代码生成失败 '+String((e as {stderr?:Buffer}).stderr||e).slice(0,800))
+    throw Error((x86?'x86':'x64')+' 代码生成失败 '+String((e as {stderr?:Buffer}).stderr||e).slice(0,800))
   }finally{rmSync(tmp,{recursive:true,force:true})}
 }

@@ -540,8 +540,10 @@ export function parseNativeProject(snapshot: NativeProjectSnapshot, cryptEc = fa
     // Blank rows in the variable editor can be used as section headings.
     // Preserve an anonymous slot if its ID still occurs in any expression.
     const blank=new Map<number,NativeVariableInfo>()
-    for(const owner of [...code.classes,...code.methods])for(const v of owner.variables){
-      if(!v.name && !v.flags && !v.dataType && !v.uBound.length && !referenceNames.has(v.id))blank.set(v.id,v)
+    for(const owner of [...code.classes,...code.methods])for(const v of 'parameters' in owner?[...owner.parameters,...owner.variables]:owner.variables){
+      // Empty parameter rows may retain the reference checkbox even after their name is cleared.
+      const blankReference='parameters' in owner && owner.projectInternal && owner.parameters.includes(v) && v.flags===2
+      if(!v.name && (!v.flags||blankReference) && !v.dataType && !v.uBound.length && !referenceNames.has(v.id))blank.set(v.id,v)
     }
     for(const method of code.methods){
       if(!blank.size)break
@@ -606,7 +608,40 @@ export function createNameResolver(model: NativeParsedProject): (id: number) => 
   for (const item of model.methods) names.set(item.id, item.name)
   for (const item of model.classes) names.set(item.id, item.name)
   for (const item of model.globalVariables) names.set(item.id, item.name)
-  for (const item of model.structs) names.set(item.id, item.name)
+  // Binary references distinguish a class and a record by ID. Preserve that
+  // distinction in the text project, where both share the type namespace.
+  const classNames=new Set(model.classes.filter(c=>c.baseClass&&!c.formId).map(c=>c.name))
+  const reserved=new Set([...model.classes.map(c=>c.name),...model.structs.map(s=>s.name)])
+  // Imported binary type IDs distinguish a library type from a same-named project class.
+  const libraryTypes=new Set<string>()
+  const rememberType=(id:number)=>{
+    if((id & MASK_TYPE)!==0 || id<=65535)return
+    const name=importedLibrary(libraryName((id>>>16)-1))?.types[(id&65535)-1]?.name
+    if(name)libraryTypes.add(name)
+  }
+  for(const c of model.classes)for(const v of c.variables)rememberType(v.dataType)
+  for(const m of model.methods){
+    rememberType(m.returnDataType)
+    for(const v of [...m.variables,...m.parameters])rememberType(v.dataType)
+  }
+  for(const v of model.globalVariables)rememberType(v.dataType)
+  for(const s of model.structs)for(const v of s.members)rememberType(v.dataType)
+  for(const c of model.classes){
+    if(!c.baseClass||c.formId||!libraryTypes.has(c.name))continue
+    let name=c.name+'_类'
+    while(reserved.has(name)||libraryTypes.has(name))name+='_'
+    reserved.add(name)
+    classNames.add(name)
+    names.set(c.id,name)
+  }
+  for (const item of model.structs) {
+    let name=item.name
+    if(classNames.has(name)){
+      do { name+='_' } while(reserved.has(name))
+      reserved.add(name)
+    }
+    names.set(item.id,name)
+  }
   for (const item of model.dllDeclares) names.set(item.id, item.name)
   for (const item of model.constants) names.set(item.id, item.name)
   for (const item of model.classes) for (const variable of item.variables) names.set(variable.id, variable.name)

@@ -1,10 +1,15 @@
 void Grid::heading(const wchar_t* t,const wchar_t* face,int n,bool b,int align){
     title=t;titleFace=face;titleSize=n;bold=b;titleAlign=align;
 }
-static void drawCell(HDC dc,RECT r,const Cell& p,int bg,int fg,Text text,int mode){
+static void drawCell(HDC dc,RECT r,const Cell& p,int bg,int fg,Text text,int mode,int lines=0,int lineColor=0){
     auto f=p.style;
     auto brush=CreateSolidBrush(bg);FillRect(dc,&r,brush);DeleteObject(brush);
-    FrameRect(dc,&r,GetSysColorBrush(COLOR_3DLIGHT));
+    if(lines){
+        auto pen=SelectObject(dc,GetStockObject(DC_PEN));SetDCPenColor(dc,lineColor);
+        if(lines&1){MoveToEx(dc,r.left,r.bottom-1,nullptr);LineTo(dc,r.right,r.bottom-1);}
+        if(lines&2){MoveToEx(dc,r.right-1,r.top,nullptr);LineTo(dc,r.right-1,r.bottom);}
+        SelectObject(dc,pen);
+    }
     if(f[9]){
         MoveToEx(dc,r.left,r.top,nullptr);LineTo(dc,r.right,r.bottom);
         if(f[9]==2){MoveToEx(dc,r.left,r.top+4,nullptr);LineTo(dc,r.right-4,r.bottom);}
@@ -43,6 +48,27 @@ static void drawCell(HDC dc,RECT r,const Cell& p,int bg,int fg,Text text,int mod
 }
 void Grid::draw(void* context,int width,int height,bool printing){
     HDC dc=(HDC)context;int y=printing?margins[3]:0;
+    int saved=SaveDC(dc);
+    if(printing&&fitWidth){
+        int total=margins[1];
+        for(int c=0;c<=colsEnd();c++)total+=size(false,c);
+        if(total>width&&width>0){
+            SetMapMode(dc,MM_ANISOTROPIC);
+            SetWindowExtEx(dc,total,1,nullptr);SetViewportExtEx(dc,width,1,nullptr);width=total;
+        }
+    }
+    int footer=printing&&(pageNumber||datePosition)?24:0;
+    if(footer){
+        auto label=[&](int align,const wchar_t* text){
+            if(!align)return;
+            RECT r{margins[1],height-footer,width,height};
+            SetTextColor(dc,RGB(0,0,0));SetBkMode(dc,TRANSPARENT);
+            DrawTextW(dc,text,-1,&r,DT_SINGLELINE|DT_VCENTER|(align==2?DT_CENTER:align==3?DT_RIGHT:DT_LEFT));
+        };
+        wchar_t date[64]={};GetDateFormatW(LOCALE_USER_DEFAULT,DATE_SHORTDATE,nullptr,nullptr,date,64);
+        label(datePosition,date);label(pageNumber,L"1");
+        height-=footer;IntersectClipRect(dc,0,0,width,height);
+    }
     if(printing&&!title.empty()){
         Cell p;p.face=titleFace;p.style[0]=titleSize;p.style[1]=bold;p.style[4]=titleAlign;
         drawCell(dc,{0,y,width,y+40},p,0xffffff,0,title,0);y+=40+margins[7];
@@ -58,9 +84,9 @@ void Grid::draw(void* context,int width,int height,bool printing){
             if(!skip){
                 Cell empty;auto it=cells.find({r,c});auto& p=it==cells.end()?empty:it->second;
                 bool sel=!printing&&r>=top&&r<=bottom&&c>=left&&c<=right;
-                int bg=p.style[3];
+                int bg=p.style[3]==0xffffff?background:p.style[3];
                 if(stripes[0]&&bg==16777215)bg=stripes[1+((stripes[0]==1?r:c)%2==0)];
-                if(r<settings[4]||c<settings[5])bg=GetSysColor(COLOR_BTNFACE);
+                if(r<settings[4]||c<settings[5])bg=headerColor<0?GetSysColor(COLOR_BTNFACE):headerColor;
                 auto& column=columns[c];Text t=p.text;
                 if(!t.empty()&&(p.type==7||column.meta[0]==7))t=column.currency+t;
                 if(!t.empty()&&(p.type==3||column.meta[0]==3)){
@@ -74,15 +100,18 @@ void Grid::draw(void* context,int width,int height,bool printing){
                         if(GetDateFormatW(fmt>4?0x409:0x804,0,&st,formats[fmt-1],buffer,128))t=buffer;
                     }
                 }
-                drawCell(dc,{x,y,x+w,y+h},p,sel?RGB(202,228,255):bg,p.style[2],t,column.meta[2]);
+                drawCell(dc,{x,y,x+w,y+h},p,sel?selectionColor:bg,
+                         sel&&r==row&&c==col?focusColor:(p.style[2]?p.style[2]:foreground),
+                         t,column.meta[2],gridLines,lineColor);
             }
             x+=size(false,c);
         }
         y+=size(true,r);
     }
+    RestoreDC(dc,saved);
 }
 Bytes Grid::preview(){
-    int w=0,h=title.empty()?0:40;
+    int w=margins[1]+margins[2],h=margins[3]+margins[4]+(title.empty()?0:40+margins[7])+(pageNumber||datePosition?24:0);
     for(int i=0;i<=colsEnd()&&w<4096;i++)w+=size(false,i);
     for(int i=0;i<=rowsEnd()&&h<4096;i++)h+=size(true,i);
     w=std::min(w,4096);h=std::min(h,4096);
@@ -94,11 +123,56 @@ Bytes Grid::preview(){
     Bytes out(bf.bfSize);memcpy(out.data(),&bf,sizeof bf);memcpy(out.data()+sizeof bf,&bi,sizeof bi);memcpy(out.data()+bf.bfOffBits,bits,w*h*4);
     SelectObject(dc,old);DeleteObject(bmp);DeleteDC(dc);return out;
 }
+// A statement opens preview. The expression form still returns BMP bytes.
+static LRESULT CALLBACK previewProc(HWND w,UINT msg,WPARAM a,LPARAM b){
+    if(msg==WM_CREATE){
+        auto grid=static_cast<Grid*>(((CREATESTRUCTW*)b)->lpCreateParams);
+        SetWindowLongPtrW(w,GWLP_USERDATA,(LONG_PTR)grid);
+        if(grid->printButton)CreateWindowW(L"BUTTON",L"打印",WS_CHILD|WS_VISIBLE,8,6,80,26,w,(HMENU)1,nullptr,nullptr);
+        CreateWindowW(L"BUTTON",L"关闭",WS_CHILD|WS_VISIBLE,96,6,80,26,w,(HMENU)2,nullptr,nullptr);
+        return 0;
+    }
+    auto grid=(Grid*)GetWindowLongPtrW(w,GWLP_USERDATA);
+    if(grid&&msg==WM_COMMAND){
+        if(LOWORD(a)==1&&grid->printButton)grid->print(0);
+        if(LOWORD(a)==2)DestroyWindow(w);
+        return 0;
+    }
+    if(grid&&msg==WM_PAINT){
+        PAINTSTRUCT ps;auto dc=BeginPaint(w,&ps);RECT r;GetClientRect(w,&r);
+        SetViewportOrgEx(dc,0,38,nullptr);
+        grid->draw(dc,r.right,r.bottom-38,true);
+        EndPaint(w,&ps);return 0;
+    }
+    if(msg==WM_SIZE)InvalidateRect(w,nullptr,TRUE);
+    return DefWindowProcW(w,msg,a,b);
+}
+void Grid::showPreview(){
+    WNDCLASSW wc{};
+    wc.lpfnWndProc=previewProc;wc.hInstance=GetModuleHandleW(nullptr);
+    wc.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
+    wc.lpszClassName=L"ycIDE.GridPreview";RegisterClassW(&wc);
+    auto owner=GetAncestor((HWND)window,GA_ROOT);
+    auto dialog=CreateWindowW(wc.lpszClassName,L"打印预览",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+        CW_USEDEFAULT,CW_USEDEFAULT,840,670,owner,nullptr,wc.hInstance,this);
+    if(!dialog)return;
+    EnableWindow(owner,FALSE);ShowWindow(dialog,SW_SHOW);
+    MSG message{};
+    while(IsWindow(dialog)){
+        int status=GetMessageW(&message,nullptr,0,0);
+        if(status<=0){if(!status)PostQuitMessage(int(message.wParam));break;}
+        TranslateMessage(&message);DispatchMessageW(&message);
+    }
+    if(IsWindow(dialog))DestroyWindow(dialog);
+    EnableWindow(owner,TRUE);SetActiveWindow(owner);
+}
 void Grid::print(intptr_t printer){
     PRINTDLGW dlg{sizeof(dlg)};dlg.hwndOwner=(HWND)window;dlg.Flags=PD_RETURNDC|PD_NOSELECTION;
     HDC dc=(HDC)printer;
     if(dc){draw(dc,GetDeviceCaps(dc,HORZRES)-margins[2],GetDeviceCaps(dc,VERTRES)-margins[4],true);return;}
-    if(!dc){if(!PrintDlgW(&dlg))return;dc=dlg.hDC;}
+    if(!printDialog)dlg.Flags|=PD_RETURNDEFAULT;
+    if(!PrintDlgW(&dlg))return;
+    dc=dlg.hDC;
     if(GetObjectType(dc)==OBJ_DC){
         DOCINFOW doc{sizeof(doc)};doc.lpszDocName=title.empty()?L"高级表格":title.c_str();
         if(StartDocW(dc,&doc)>0){
@@ -118,16 +192,48 @@ static LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM a,LPARAM b){
     if(msg==WM_NCDESTROY){SetWindowLongPtrW(w,GWLP_USERDATA,0);delete g;}
     else if(msg==WM_PAINT){
         PAINTSTRUCT ps;auto dc=BeginPaint(w,&ps);RECT r;GetClientRect(w,&r);
-        FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));g->draw(dc,r.right,r.bottom,false);EndPaint(w,&ps);return 0;
-    }else if(msg==WM_LBUTTONDOWN){
-        SetFocus(w);int r=g->first,c=g->firstCol,x=LOWORD(b),y=HIWORD(b);
+        SetDCBrushColor(dc,g->background);FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));g->draw(dc,r.right,r.bottom,false);EndPaint(w,&ps);return 0;
+    }else if(msg==WM_LBUTTONUP||msg==WM_CAPTURECHANGED){
+        g->dragMode=0;if(msg==WM_LBUTTONUP&&GetCapture()==w)ReleaseCapture();return 0;
+    }else if(msg==WM_LBUTTONDOWN||(msg==WM_MOUSEMOVE&&g->dragMode)){
+        int px=short(LOWORD(b)),py=short(HIWORD(b));
+        if(g->dragMode>=2){
+            bool vertical=g->dragMode==2;
+            g->resize(vertical,g->dragIndex,std::clamp(g->dragSize+(vertical?py:px)-g->dragStart,1,4096));
+            return 0;
+        }
+        int r=g->first,c=g->firstCol,x=px,y=py;
         while(r<=g->rowsEnd()&&y>=g->size(true,r))y-=g->size(true,r++);
         while(c<=g->colsEnd()&&x>=g->size(false,c))x-=g->size(false,c++);
-        g->cursor(r,c);return 0;
+        if(!g->valid(r,c))return 0;
+        if(msg==WM_MOUSEMOVE){
+            g->select(std::min(r,g->row),g->wholeRow?0:std::min(c,g->col),
+                      std::max(r,g->row),g->wholeRow?g->colsEnd():std::max(c,g->col));
+            return 0;
+        }
+        SetFocus(w);
+        bool rowEdge=g->resizeRows&&c<g->settings[5]&&g->size(true,r)-y<=3;
+        bool colEdge=g->resizeCols&&r<g->settings[4]&&g->size(false,c)-x<=3;
+        if(rowEdge||colEdge){
+            g->dragMode=rowEdge?2:3;g->dragIndex=rowEdge?r:c;
+            g->dragStart=rowEdge?py:px;g->dragSize=g->size(rowEdge,g->dragIndex);
+            SetCapture(w);return 0;
+        }
+        if(!g->headerClick&&(r<g->settings[4]||c<g->settings[5]))return 0;
+        g->cursor(r,c);
+        if(g->allowBlock){g->dragMode=1;SetCapture(w);}
+        return 0;
     }else if(msg==WM_MOUSEWHEEL){
         g->first=std::clamp(g->first-GET_WHEEL_DELTA_WPARAM(a)/120,0,g->rowsEnd());g->refresh();return 0;
     }else if(msg==WM_GETDLGCODE)return DLGC_WANTARROWS|DLGC_WANTCHARS;
+    else if(msg==WM_KEYDOWN&&a==VK_RETURN){
+        if(!g->enterMode&&g->settings[6])g->editing=!g->editing;
+        if(g->enterMode==1&&g->valid(g->row,g->col+1))g->cursor(g->row,g->col+1);
+        if(g->enterMode==2&&g->valid(g->row+1,g->col))g->cursor(g->row+1,g->col);
+        return 0;
+    }else if(msg==WM_CHAR&&a==VK_RETURN)return 0;
     else if(msg==WM_KEYDOWN&&a>=VK_LEFT&&a<=VK_DOWN){
+        if(g->editing)return 0;
         int r=g->row+(a==VK_DOWN)-(a==VK_UP),c=g->col+(a==VK_RIGHT)-(a==VK_LEFT);
         if(g->valid(r,c))g->cursor(r,c);return 0;
     }else if(msg==WM_CHAR&&g->settings[6]&&g->valid(g->row,g->col)){

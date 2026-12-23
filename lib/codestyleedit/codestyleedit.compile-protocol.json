@@ -1104,6 +1104,18 @@
   "controlMemberBindings": [
     {
       "unit": "代码编辑框",
+      "member": "空白区域填充模式",
+      "get": "(int)SendMessageW({h},2020,0,0)",
+      "set": "SendMessageW({h},2021,{v},0)"
+    },
+    {
+      "unit": "代码编辑框",
+      "member": "编码",
+      "get": "(SendMessageW({h},2137,0,0)==65001)",
+      "set": "SendMessageW({h},2037,{v}?65001:0,0)"
+    },
+    {
+      "unit": "代码编辑框",
       "member": "只读模式",
       "get": "(int)SendMessageW({h},2140,0,0)",
       "set": "SendMessageW({h},2171,{v},0)"
