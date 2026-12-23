@@ -7050,7 +7050,10 @@
  },
  "eword2000": {
   "dll": "yc-eword2000-v1.dll",
-  "sha256": "7687e796f44831101e53cfd59fcd435821a104bc56856bad3cf17cbf661a9edc",
+  "enums": [
+   "度量单位"
+  ],
+  "sha256": "4c13b1186079f9c5f169eeda8c15ef0560675336cd9a7a5a8a3c7d9592e27d27",
   "constructors": {
    "Word程序": 1,
    "Word文档集": 2,
@@ -7758,7 +7761,15 @@
     "table": false
    }
   ],
-  "properties": [],
+  "properties": [
+   {
+    "owner": "Word程序",
+    "name": "显示",
+    "type": "逻辑型",
+    "read": 20001,
+    "write": 20002
+   }
+  ],
   "units": [
    {
     "name": "Word程序",
@@ -8693,7 +8704,7 @@
  },
  "iext": {
   "dll": "yc-iext-v1.dll",
-  "sha256": "5fe7337224ab0d4e33876b0b4e71833afa22b1df3ceead0dc1c457b71e28ecc6",
+  "sha256": "cea9c3b0f2cbf5619ed01151de243c2c1a48960c92dfa09b22c627b053ad305c",
   "constructors": {
    "树型框": 1,
    "状态条": 2,
@@ -73909,7 +73920,7 @@
   "enums": [
    "变体类型"
   ],
-  "sha256": "aa39964a3193d0c312ae3ce904c61b9b70493d062f29215c3612c1c8dfd676c8",
+  "sha256": "768b0a318c84e12b0790c91a69f947e933719412874287b1a9b4650b19f6d1d2",
   "constructors": {
    "字体": 10006,
    "字段信息": 10019,
@@ -87092,11 +87103,25 @@
     "write": 10725
    },
    {
+    "owner": "单选框",
+    "name": "选中",
+    "type": "逻辑型",
+    "read": 10726,
+    "write": 10727
+   },
+   {
+    "owner": "超级列表框",
+    "name": "显示表格线",
+    "type": "逻辑型",
+    "read": 10728,
+    "write": 10729
+   },
+   {
     "owner": "窗口",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "图形按钮",
@@ -87249,50 +87274,50 @@
     "owner": "图形按钮",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "透明标签",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "标签",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "编辑框",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "选择框",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "单选框",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "超级按钮",
     "name": "禁止",
     "type": "逻辑型",
-    "read": 10726,
-    "write": 10727
+    "read": 10730,
+    "write": 10731
    },
    {
     "owner": "标签",

@@ -5,6 +5,7 @@ dist/
 .DS_Store
 Thumbs.db
 .ycide-session.json
+/.ycide-com/
 .ycide-ai-chat.json
 第三方相关文件/
 第三行相关文件/
@@ -52,3 +53,9 @@ themes/*.corrupted.*
 
 # 网页版（在线编辑器）构建时生成的支持库数据快照
 src/web/public/snapshot.json
+
+# x86 运行库只分发 DLL 和完整性摘要，复用主目录的接口和核心宿主
+resources/native/x86/catalog.json
+resources/native/x86/core-host.json
+resources/native/x86/yc-core-host.exe
+resources/native/x86/*.lib

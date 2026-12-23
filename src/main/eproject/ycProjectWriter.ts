@@ -447,6 +447,10 @@ export function writeImportedProject(options: ImportedProjectWriteOptions): { pr
     ...(!parsedProject.forms?.length&&files.some(line=>line.startsWith('File=EFW|'))?['StartFromEntry=1']:[]),
     'Platform=x64',
     'LegacyReferenceTemps=1',
+    ...parsedProject.supportLibraries.flatMap(item=>{
+      const id=basename(item.split(/[\r\n]/,1)[0].trim()).toLowerCase()
+      return /^[\w-]+\.npk$/.test(id)?['ComLibrary='+id]:[]
+    }),
     '',
     ...files,
     `File=ERC|${reportFileName}|0`,

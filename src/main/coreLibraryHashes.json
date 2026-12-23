@@ -6,7 +6,7 @@
   "include/yc_grid.hpp": "811b60aa4978af4829450d8ad9e344f7434c9e81ce97be1c93d05df359e42ab9",
   "include/yc_table.hpp": "4cec56951b7c7f99f31cbaa4a62315c2cbc0ac131cacd4d26cea8285673fb2ae",
   "include/yc_io.hpp": "fece36cd7c3a770fd241f4882d07dae1811c19f77827b1d28503ef91cdde21d6",
-  "include/yc_window.hpp": "c732b52db38a56bc8abd1eeab13b2f4518cee7328cb1d5ef535f353e2a961b5d",
+  "include/yc_window.hpp": "d33f60a6740ea4238d142d560031ce4865a1be0a2831a9bdf5904551ea1a7f53",
   "include/yc_canvas.hpp": "45fe7d754efe0a12c98fa307cc8e5cafad1e3b736b0fdd2018cacc9dcbfa6584",
   "include/yc_printer.hpp": "0539f20ed196ddda28467f9061deeab9ecf2f6760d9a49ab0fdf1bad8e88c4f7",
   "impl/core-session.hpp": "7e5ee67fd0829a06301cd1fdfa4f83b70d65a0075e09d24032174153db83032b",

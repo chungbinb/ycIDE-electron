@@ -100,8 +100,8 @@ export class CompilerService {
     const platform = projectDir ? readProjectValue(projectDir, 'Platform').toLowerCase() : ''
     const supportsNative = !projectDir || (
       ['Console', 'WindowsConsole'].includes(output) &&
-      ['', 'windows', 'win32', 'x64'].includes(platform) &&
-      (!arch || arch.toLowerCase() === 'x64')
+      ['', 'windows', 'win32', 'x64', 'x86', 'windows-x86', 'windows-x64'].includes(platform) &&
+      (!arch || ['x86','x64'].includes(arch.toLowerCase()))
     )
     const preferred = supportsNative ? DEFAULT_COMPILER_ID : ZIG_COMPILER_ID
     return compilers.find(compiler => compiler.id === preferred)
@@ -140,7 +140,7 @@ export class CompilerService {
   }
 
   async compile(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
-    const entry = this.pickCompiler(request.projectDir, request.mode === 'compile' ? request.arch : undefined)
+    const entry = this.pickCompiler(request.projectDir, request.arch)
     const requested = readProjectCompilerId(request.projectDir) || this.deps.getDefaultCompilerId()
     if (requested === NATIVE_COMPILER_ID && entry?.id !== requested) {
       return compileError('自研原生编译器当前不可用，请启用插件或更改项目的编译器设置。')
@@ -157,7 +157,7 @@ export class CompilerService {
 
   /** 编译并运行；返回编译结果，成功时同时启动产物 */
   async compileAndRun(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
-    const entry = this.pickCompiler(request.projectDir, request.mode === 'compile' ? request.arch : undefined)
+    const entry = this.pickCompiler(request.projectDir, request.arch)
     const result = await this.compile(request, targetPlatform)
     if (!result.success || !result.outputFile || !entry) return result
     const backend = this.createBackend(entry)!

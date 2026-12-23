@@ -20,7 +20,7 @@ inline void popup(HWND h,const wchar_t* name,int x=INT_MIN,int y=INT_MIN){
 }
 inline HWND tagged(HWND h,int id){
   struct Search{int id;HWND found;} search{id,nullptr};
-  EnumChildWindows(h,[](HWND w,LPARAM p)->BOOL{
+  EnumChildWindows(h,[](HWND w,LPARAM p) CALLBACK ->BOOL{
     auto& s=*(Search*)p;
     if((INT_PTR)GetPropW(w,L"yc.tag")!=s.id)return TRUE;
     s.found=w;return FALSE;

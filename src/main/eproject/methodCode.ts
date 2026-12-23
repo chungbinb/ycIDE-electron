@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import comIndex from './comIndex.json'
 import libraryIndex from './libraryIndex.json'
 type LibraryEntry = {types:{name:string;members:string[]}[];constants:string[];commands:Record<number,string>}
 // Historical .e enum references only. No plugin registration or executable commands.
@@ -9,8 +12,36 @@ const wizardEnums: LibraryEntry = {
   ],
   commands:{}, constants:[],
 }
+const installedIndexes = new Map<string, LibraryEntry | undefined>()
+export function clearComIndexes() {
+  installedIndexes.clear()
+}
+
+function installedIndex(key: string): LibraryEntry | undefined {
+  const root = process.env.YCIDE_COM_HOME
+  if (!root || !/^[\w-]+\.npk$/i.test(key)) return
+  const cacheKey = join(root, key)
+  if (!installedIndexes.has(cacheKey)) {
+    let entry: LibraryEntry | undefined
+    try {
+      const folder = JSON.parse(readFileSync(join(root, 'installed.json'), 'utf8'))[key]
+      if (typeof folder === 'string' && /^[\w-]+$/.test(folder)) {
+        const index = JSON.parse(readFileSync(join(root, folder, 'com-index.json'), 'utf8'))[key]
+        if (Array.isArray(index?.types) && Array.isArray(index.constants) && index.commands) entry = index
+      }
+    } catch {
+      // Old projects can still use the built-in names without a local control.
+    }
+    installedIndexes.set(cacheKey, entry)
+  }
+  return installedIndexes.get(cacheKey)
+}
+
 export function importedLibrary(name?:string): LibraryEntry | undefined {
   const key=normalizeLibraryKey(name)
+  const installed = installedIndex(key)
+  if (installed) return installed
+  if (Object.prototype.hasOwnProperty.call(comIndex,key)) return (comIndex as Record<string,LibraryEntry>)[key]
   if (key === 'ewizard') return wizardEnums
   return Object.prototype.hasOwnProperty.call(libraryIndex,key)?(libraryIndex as Record<string,LibraryEntry>)[key]:undefined
 }

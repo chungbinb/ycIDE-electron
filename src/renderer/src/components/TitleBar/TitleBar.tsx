@@ -14,7 +14,7 @@ function buildMenus(model: ContributionModel, compilerAvailable: boolean, runtim
   return resolveMenubar(model, {
     platform: toPluginHostPlatform(runtimePlatform),
     showMnemonics: true,
-    context: { projectOpen: hasProject, workspaceOpen: hasWorkspace, fileOpen: hasOpenFile, compilerAvailable },
+    context: { isWindows: runtimePlatform === 'windows', projectOpen: hasProject, workspaceOpen: hasWorkspace, fileOpen: hasOpenFile, compilerAvailable },
     dynamicSubmenus: {
       [RECENT_OPENED_SUBMENU]: buildRecentOpenedEntries(recentOpened),
       [THEMES_SUBMENU]: buildThemeEntries(themes, currentTheme, BUILTIN_THEME_IDS),

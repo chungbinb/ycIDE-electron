@@ -24,7 +24,7 @@ struct Hooks {
     void (*resize)(Array*,int,int,int);
 };
 #pragma pack(pop)
-static_assert(sizeof(Array)==20 && sizeof(Arg)==16);
+static_assert(sizeof(Array)==sizeof(Word)+12 && sizeof(Arg)==sizeof(Word)+8);
 struct Box { void (*destroy)(Box*); void* pointer; };
 template<class T> void drop(Box* box) { delete static_cast<T*>(box->pointer); }
 inline int size(const void* p) { return p ? static_cast<const int*>(p)[-1] : 0; }

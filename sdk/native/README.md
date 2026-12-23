@@ -1,6 +1,6 @@
-# ycIDE Windows x64 第三方支持库 SDK v1
+# ycIDE Windows x86/x64 第三方支持库 SDK v1
 
-解压 SDK 后在 SDK 根目录打开 PowerShell。使用 Node.js 22 运行随包提供的 ycc0。编译示例库时还需要支持 Windows x64 的 C++17 编译器，运行已经构建的用户程序不依赖 Node.js 或 Zig。
+解压 SDK 后在 SDK 根目录打开 PowerShell。使用 Node.js 22 运行随包提供的 ycc0。编译示例库时还需要支持对应 Windows 架构的 C++17 编译器，运行已经构建的用户程序不依赖 Node.js 或 Zig。
 
 ## 验证随包示例
 
@@ -29,13 +29,25 @@ Compress-Archive -Path staging/democalc/* -DestinationPath democalc.zip
 ```
 
 4. 本地安装时，把 staging 下以库标识命名的目录复制到 ycIDE 用户数据目录的 libraries 下。打开或刷新支持库管理界面，勾选并应用。商店 ZIP 根目录直接放清单和 DLL，省略外层文件夹。独立插件使用插件目录。更新时先退出使用旧 DLL 的用户程序。
-5. 工程选择 ycIDE 自研原生编译器，在源码开头声明 `.支持库 democalc`。发布时把编译输出目录里的 DLL 与 EXE 一起分发。仅支持 Windows x64 原生后端。
+5. 工程选择 ycIDE 自研原生编译器，在源码开头声明 `.支持库 democalc`。发布时把编译输出目录里的 DLL 与 EXE 一起分发。可选 Windows x86 和 x64。
+
+## 同时提供 x86 和 x64
+
+主清单使用 windows-x64。将额外的 32 位 DLL 作为 pack.mjs 的最后一个参数。打包工具在 implementations.windows.x86 下写入 entry 和 sha256。加载时两份 DLL 均须通过架构、导出和摘要检查。
+
+```powershell
+zig c++ -std=c++17 -target x86-windows-gnu -shared -O1 -s example/demo.cpp -luser32 -o demo32.dll
+node pack.mjs example/manifest.json demo.dll dual demo32.dll
+node ycc0.cjs run example/示例.epp --arch x86 --library dual/democalc
+```
+
+x86 构建使用随 IDE 提供的 Zig 工具链。独立 SDK 需在 ycc0.cjs 同目录下放置完整的 compiler/zig 工具链。32 位和 64 位产物分别写入 build/native/windows-x86 和 build/native/windows-x64。单一架构的支持库只能用于匹配的目标。
 
 ## 包结构和清单
 
 目录名与 library 一致。只接收两个普通文件，清单为 UTF-8 无 BOM 的 `<id>.commands.ycmd.json`，DLL 为 `yc-<id>-v1.dll`。pack.mjs 填充 implementations.windows 的 entry、language 和 sha256。库必须自行链接非系统依赖，不在包中分发额外 DLL、编译脚本或旧版实现。清单不超过 4 MiB，DLL 不超过 128 MiB。
 
-完整字段见 example/manifest.json。contractVersion 为字符串 1.0，nativeAbi 为整数 1，target 为 windows-x64。libraryVersion 与 libraryDisplayName 必填。建议将 loadByDefault 设为 false。所有操作号都必须在整个库内唯一，取值为 1 到 2147483647。
+完整字段见 example/manifest.json。contractVersion 为字符串 1.0，nativeAbi 为整数 1，target 可为 windows-x64 或 windows-x86。libraryVersion 与 libraryDisplayName 必填。建议将 loadByDefault 设为 false。所有操作号都必须在整个库内唯一，取值为 1 到 2147483647。
 
 | 字段 | 约定 |
 | --- | --- |
@@ -47,7 +59,7 @@ Compress-Archive -Path staging/democalc/* -DestinationPath democalc.zip
 
 ## 调用和内存
 
-- yc-sdk.hpp 导出 yc_abi_v1 和 yc_invoke。Windows x64 调用约定，参数、数组描述符和分配回调的布局见 bridge.hpp。IDE 不在加载时执行 DLL。生成的用户程序负责调用它。
+- yc-sdk.hpp 导出 yc_abi_v1 和 yc_invoke。Windows x64 默认调用约定或 x86 cdecl，参数、数组描述符和分配回调的布局见 bridge.hpp。IDE 不在加载时执行 DLL。生成的用户程序负责调用它。
 - 普通全局命令从索引 0 取参数。对象方法和属性访问的索引 0 是接收者，写属性值在索引 1。窗口方法的接收者为 HWND。省略参数用 f.has(i) 判断，数值 0 仍然是有效实参。
 - 整数型和逻辑型使用 int(f.raw(i))。长整数型用 f.number<long long>，双精度小数型和日期时间型用 f.number<double>，数值参数为 f.raw(i)。宽数值返回使用 f.numeric。文本型用 wide((void*)f.raw(i)) 转为 UTF-16，字节集用 bytes(f.raw(i))。返回使用 f.text 或 f.bin。无返回值命令返回 0。
 - 构造器通过 f.create<T>() 创建对象，方法用 f.object<T>(i) 访问，返回对象用 f.box。普通引用输出用 f.out，宽数值用 f.wideOut。DLL 不得释放传入内存或跨调用保存参数和分配回调指针。

@@ -1,12 +1,30 @@
-import iconv from 'iconv-lite'
 import type { encodeX64 } from './x64'
 
 // Legacy Chinese DLLs use GBK byte strings in their export tables.
-function importNameBytes(name: string) {
+let gbkCodes: Map<string,number> | undefined
+export function importNameBytes(name: string) {
   if (/^[\x00-\x7f]+$/.test(name)) return Buffer.from(name,'ascii')
-  const bytes=iconv.encode(name,'gbk')
-  if(iconv.decode(bytes,'gbk')!==name)throw Error('DLL 导出名无法编码为 GBK「'+name+'」')
-  return bytes
+  // Build the reverse lookup only for non-ASCII exports. Keep standalone
+  // ycc0 independent of Electron and third-party runtime dependencies.
+  if(!gbkCodes){
+    const decoder = new TextDecoder('gbk')
+    gbkCodes = new Map([['€',128]])
+    for(let lead=129;lead<=254;lead++){
+      for(let trail=64;trail<=254;trail++){
+        if(trail===127)continue
+        const ch=decoder.decode(Uint8Array.of(lead,trail))
+        if(ch.length===1&&ch!=='\ufffd'&&!gbkCodes.has(ch))gbkCodes.set(ch,lead*256+trail)
+      }
+    }
+  }
+  const bytes:number[]=[]
+  for(const ch of name){
+    const code=ch.charCodeAt(0)<128?ch.charCodeAt(0):gbkCodes.get(ch)
+    if(code===undefined)throw Error('DLL 导出名无法编码为 GBK「'+name+'」')
+    if(code>255)bytes.push(code>>8)
+    bytes.push(code&255)
+  }
+  return Buffer.from(bytes)
 }
 
 const FILE_ALIGNMENT = 0x200
@@ -16,15 +34,18 @@ const OPTIONAL_SIZE = 0xf0
 const align = (value: number, boundary: number): number => Math.ceil(value / boundary) * boundary
 
 // A single RT_MANIFEST resource enables themed Win32 controls without a sidecar file.
-function windowManifest(rva: number): Buffer {
-  const xml = Buffer.from(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+export function manifestXml(arch:'x86'|'amd64') {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="ycIDE.NativeWindow" version="1.0.0.0" processorArchitecture="amd64"/>
+  <assemblyIdentity type="win32" name="ycIDE.NativeWindow" version="1.0.0.0" processorArchitecture="${arch}"/>
   <dependency><dependentAssembly>
     <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
-      processorArchitecture="amd64" publicKeyToken="6595b64144ccf1df" language="*"/>
+      processorArchitecture="${arch}" publicKeyToken="6595b64144ccf1df" language="*"/>
   </dependentAssembly></dependency>
-</assembly>`)
+</assembly>`
+}
+function windowManifest(rva: number): Buffer {
+  const xml = Buffer.from(manifestXml('amd64'))
   // Type, name and language each have one directory entry, followed by IMAGE_RESOURCE_DATA_ENTRY.
   const header = Buffer.alloc(3 * 24 + 16)
   for (const [level, id] of [24, 1, 0].entries()) {

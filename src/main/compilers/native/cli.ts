@@ -8,13 +8,13 @@ import { inspectModule, moduleBytes } from '../../modules'
 import { readSdkPackage } from '../../nativeSdk'
 
 const help = [
-  'ycc0  Windows x64 原生引导编译器',
+  'ycc0  Windows x86/x64 原生引导编译器',
   '  ycc0 check-module 文件.ec|文件.e|文件.ycm [--json]   检查模块接口',
   '  ycc0 pack-module 源码.eyc 模块.ycm   导出仅含公开子程序的源码模块',
   '  ycc0 check-library 库目录     静态检查第三方支持库',
   '  check、build 和 run 可重复追加 --library 库目录（ABI v1）',
   '  ycc0 check 工程.epp [--json]   检查源码和目标限制，不写入产物',
-  '  ycc0 build 工程.epp [--json]   生成 Windows x64 程序',
+  '  ycc0 build 工程.epp [--json]   生成 Windows 程序，check、build 和 run 可追加 --arch x86 或 --arch x64',
   '  ycc0 run 工程.epp              构建并运行，透传程序输出和退出码',
   '  ycc0 test                      在临时目录编译并运行内置样例',
 ].join('\n')
@@ -68,6 +68,13 @@ function main(argv: string[]): number {
     console.log(id + ' 通过 ABI v1 检查，命令 ' + adapter.methods.length + ' 条，控件 ' + adapter.units!.length + ' 个')
     return 0
   }
+  let arch: string | undefined
+  const at = argv.indexOf('--arch')
+  if (at >= 0) {
+    arch = argv[at+1]
+    if (arch !== 'x86' && arch !== 'x64') { console.error(help); return 2 }
+    argv.splice(at, 2)
+  }
   const sdkLibraries = []
   while (argv.includes('--library')) {
     const i = argv.indexOf('--library')
@@ -86,7 +93,7 @@ function main(argv: string[]): number {
   const path = resolve(input)
   const projectDir = dirname(path)
   const result = buildNativeProject({
-    projectDir, modulesEnabled: true, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
+    projectDir, arch, modulesEnabled: true, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
   })
   if (json) {
     const sha256 = result.success && result.outputFile

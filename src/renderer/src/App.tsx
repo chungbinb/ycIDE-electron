@@ -3717,6 +3717,7 @@ function App(): React.JSX.Element {
     'view:library': () => {
       setShowLibrary(true)
     },
+    'tools:com': () => { void window.api.library.convertCom?.() },
     'tools:library': () => {
       setShowLibrary(true)
     },

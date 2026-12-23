@@ -64,6 +64,41 @@ describe('自研原生编译器', () => {
       .resolves.toMatchObject({ success: false, error: expect.stringContaining('当前不可用') })
   })
 
+  it.skipIf(!canRun)('运行和编译都遵循指定架构，并且输出目录互相独立', () => {
+    for (const arch of ['x86', 'x64']) {
+      for (const mode of ['run','compile'] as const) {
+        const built = buildNativeProject({ projectDir, mode, arch })
+        expect(built.error).toBeUndefined()
+        expect(built.outputFile).toContain('windows-'+arch)
+        const bytes = readFileSync(built.outputFile)
+        const pe = bytes.readUInt32LE(0x3c)
+        expect(bytes.readUInt16LE(pe+4)).toBe(arch==='x86'?0x14c:0x8664)
+        expect(bytes.readUInt16LE(pe+24)).toBe(arch==='x86'?0x10b:0x20b)
+        expect(execute(built.outputFile)).toBe(0)
+      }
+    }
+  }, 60000)
+
+  it.skipIf(!canRun)('x86 目标能调用 Windows DLL 并回写结构和文本数组', () => {
+    const file=join(projectDir,'最小控制台.epp')
+    writeFileSync(file,readFileSync(file,'utf8').replace('Platform=windows','Platform=windows-x86')+
+      '\nFile=ELL|接口.ell|1\nFile=EDT|类型.edt|1\n')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 时刻\n.成员 年月, 短整数型, , "8"')
+    writeFileSync(join(projectDir,'接口.ell'),'.DLL命令 读取时间, 无返回值, kernel32.dll, GetSystemTime\n.参数 时间, 时刻, 参考')
+    writeFileSync(join(projectDir,'启动.eyc'),[
+      '.版本 2','.程序集 启动','.子程序 _启动子程序, 整数型',
+      '.局部变量 时间, 时刻','.局部变量 文本组, 文本型, , "0"',
+      '读取时间 (时间)','加入成员 (文本组, “甲”)','加入成员 (文本组, “乙”)',
+      '调试输出 (时间.年月[1] > 2000, 文本组[2])','返回 (0)'
+    ].join('\n'))
+    const built=buildNativeProject({projectDir,mode:'run'})
+    expect(built.error).toBeUndefined()
+    expect(built.outputFile).toContain('windows-x86')
+    const child=spawnSync(built.outputFile,[],{encoding:'utf8',windowsHide:true,timeout:5000})
+    expect(child.status).toBe(0)
+    expect(child.stdout.trim()).toBe('* 真  乙')
+  },60000)
+
   it.skipIf(!canRun)('运行实际工程并验证调用链返回值和正常退出码', () => {
     const built = buildNativeProject({ projectDir, mode: 'run' })
     expect(built.error).toBeUndefined()
@@ -128,6 +163,6 @@ ${locals}
     const sources = new Map([['启动.eyc', '.子程序 _启动子程序\n未知调用 ()']])
     expect(buildNativeProject({ projectDir }, sources).error).toContain('启动.eyc:2：未知子程序')
     expect(buildNativeProject({ projectDir, debug: true }).error).toContain('暂不支持断点')
-    expect(buildNativeProject({ projectDir, arch: 'arm64' }).error).toContain('仅支持 Windows x64')
+    expect(buildNativeProject({ projectDir, arch: 'arm64' }).error).toContain('仅支持 Windows x86/x64')
   })
 })

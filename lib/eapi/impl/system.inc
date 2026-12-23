@@ -72,7 +72,7 @@ vector<wstring> modules(int pid){
     MODULEENTRY32W e{sizeof e};if(Module32FirstW(h,&e))do{out.emplace_back(e.szExePath);}while(Module32NextW(h,&e));CloseHandle(h);return out;
 }
 vector<long long> windows(){
-    vector<long long> out;EnumWindows([](HWND h,LPARAM p)->BOOL{((vector<long long>*)p)->push_back((long long)h);return TRUE;},(LPARAM)&out);return out;
+    vector<long long> out;EnumWindows([](HWND h,LPARAM p) CALLBACK ->BOOL{((vector<long long>*)p)->push_back((long long)h);return TRUE;},(LPARAM)&out);return out;
 }
 vector<wstring> hung(){vector<wstring> names;for(auto h:windows())if(IsWindowVisible(window(h))&&IsHungAppWindow(window(h)))names.push_back(windowText(h,false));return names;}
 void keys(int a,int b,int c){

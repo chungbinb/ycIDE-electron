@@ -55,11 +55,11 @@ struct IndexDesc{int 像素格式=0,资源类型=0,使用=0,内存池=0,大小=0
 struct Element{WORD 序号=0,偏移=0;BYTE 类型=0,方法=0,用途=0,用途索引=0;};
 struct Params{
     int 后台缓冲页面宽度=0,后台缓冲页面高度=0,后台缓冲页面像素格式=0,后台缓冲页面数量=1,多重采样类型=0,多重采样质量等级=0,交换效果=1;
-    long long 设备窗口句柄=0;
+    intptr_t 设备窗口句柄=0;
     int 窗口模式=1,自动创建深度缓冲=0,深度缓冲的格式=0,附加特性=0,屏幕刷新率=0,交换间隔=0;
 };
 struct SurfaceDesc{int 格式=0,资源类型=0,用途=0,内存分配类型=0,多重采样类型=0,多重采样质量等级=0,宽度=0,高度=0;};
-struct Locked{int 页面行距=0;long long 锁定的数据=0;};
+struct Locked{int 页面行距=0;intptr_t 锁定的数据=0;};
 struct Palette{BYTE 红色值=0,绿色值=0,兰色值=0,透明值=0;PALETTEENTRY rest[255]{};};
 struct Mode{int 宽度=0,高度=0,刷新率=0,页面格式=0;};
 struct Box{int 左=0,顶=0,右=0,底=0,前=0,后=0;};

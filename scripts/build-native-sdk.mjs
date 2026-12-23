@@ -15,7 +15,10 @@ try {
   const pkg = join(stage, 'democalc')
   execFileSync(resolve('compiler/zig/zig.exe'), ['c++', '-std=c++17', '-target', 'x86_64-windows-gnu',
     '-shared', '-O1', '-s', join(sdk, 'example/demo.cpp'), '-luser32', '-o', dll], opts)
-  execFileSync(process.execPath, [join(sdk, 'pack.mjs'), join(sdk, 'example/manifest.json'), dll, stage], opts)
+  const dll32=join(stage,'demo32.dll')
+  execFileSync(resolve('compiler/zig/zig.exe'), ['c++','-std=c++17','-target','x86-windows-gnu',
+    '-shared','-O1','-s',join(sdk,'example/demo.cpp'),'-luser32','-o',dll32],opts)
+  execFileSync(process.execPath, [join(sdk, 'pack.mjs'), join(sdk, 'example/manifest.json'), dll, stage,dll32], opts)
   execFileSync(process.execPath, [cli, 'check-library', pkg], opts)
   const zip = new AdmZip()
   for (const file of ['bridge.hpp', 'yc-sdk.hpp', 'README.md', 'pack.mjs']) zip.addLocalFile(join(sdk, file))

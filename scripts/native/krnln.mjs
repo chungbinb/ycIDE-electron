@@ -641,7 +641,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     InvalidateRect(h,nullptr,TRUE);return 1;}
   case 10339:return f.text(f.object<yc_automation::Grid>(0).provider);
   case 10334:{
-    auto proc=[](HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR cb)->LRESULT{
+    auto proc=[](HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR cb) CALLBACK ->LRESULT{
       if(m==WM_NOTIFY&&l){
         auto note=(NMUPDOWN*)l;
         if(note->hdr.hwndFrom==(HWND)id&&note->hdr.code==UDN_DELTAPOS){
@@ -656,7 +656,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     auto parent=(HWND)(INT_PTR)int(f.raw(0));
     if(!YcLocalWindow::local(parent))return 0;
     struct Context { HWND form;Word handler;int value; } ctx{(HWND)f.raw(1),f.raw(2),int(f.raw(3))};
-    return EnumChildWindows(parent,[](HWND child,LPARAM data)->BOOL{
+    return EnumChildWindows(parent,[](HWND child,LPARAM data) CALLBACK ->BOOL{
       auto& c=*(Context*)data;
       if(!YcLocalWindow::local(c.form))return FALSE;
       if(!YcLocalWindow::local(child))return TRUE;
@@ -1728,7 +1728,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   case 10069:{
     HWND h=(HWND)f.raw(0);
     if(!h)return 0;
-    auto cb=[](HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ptr)->LRESULT{
+    auto cb=[](HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ptr) CALLBACK ->LRESULT{
       if(msg==id){
         HWND form=GetParent(h);
         int mods=(GetKeyState(VK_SHIFT)<0)+2*(GetKeyState(VK_CONTROL)<0)+4*(GetKeyState(VK_MENU)<0);
@@ -1844,7 +1844,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     ['窗口','随意移动','逻辑型','return !!GetPropW(h,L"ycDragClient");','if(v){YcAppearance::get(h);SetPropW(h,L"ycDragClient",(HANDLE)1);}else RemovePropW(h,L"ycDragClient");'],
     ['窗口','Esc键关闭','逻辑型','return !!GetPropW(h,L"ycCloseOnEscape");',`if(v){
       SetPropW(h,L"ycCloseOnEscape",(HANDLE)1);YcAppearance::get(h);
-      EnumChildWindows(h,[](HWND child,LPARAM)->BOOL{YcAppearance::get(child);return TRUE;},0);
+      EnumChildWindows(h,[](HWND child,LPARAM) CALLBACK ->BOOL{YcAppearance::get(child);return TRUE;},0);
     }else RemovePropW(h,L"ycCloseOnEscape");`],
     ['窗口','最小化按钮','逻辑型','return !!(GetWindowLongW(h,GWL_STYLE)&WS_MINIMIZEBOX);','auto style=GetWindowLongW(h,GWL_STYLE);SetWindowLongW(h,GWL_STYLE,v?style|WS_MINIMIZEBOX:style&~WS_MINIMIZEBOX);SetWindowPos(h,nullptr,0,0,0,0,SWP_FRAMECHANGED|SWP_NOSIZE|SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);'],
     ['窗口','总在最前','逻辑型','return !!(GetWindowLongW(h,GWL_EXSTYLE)&WS_EX_TOPMOST);','SetWindowPos(h,v?HWND_TOPMOST:HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);'],
@@ -1864,7 +1864,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
         if(previous&&previous!=h)SendMessageW(previous,BM_SETSTYLE,BS_PUSHBUTTON,TRUE);
         SetPropW(parent,L"ycDefaultButton",h);
         SetWindowSubclass(parent,ycDefaultKey,1,DWORD_PTR(parent));
-        EnumChildWindows(parent,[](HWND child,LPARAM root)->BOOL{
+        EnumChildWindows(parent,[](HWND child,LPARAM root) CALLBACK ->BOOL{
           SetWindowSubclass(child,ycDefaultKey,1,DWORD_PTR(root));return TRUE;
         },LPARAM(parent));
       }else if(previous==h)RemovePropW(parent,L"ycDefaultButton");
@@ -1884,6 +1884,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }),
     ['窗口','播放次数','整数型','return YcAppearance::get(h).playCount;',
       'auto& p=YcAppearance::get(h);p.playCount=v;if(!p.backgroundMusic.empty()){if(v)music().play({makeTrack(nullptr,&p.backgroundMusic)},v,0);else music().stop();}'],
+    ['单选框','选中','逻辑型','return SendMessageW(h,BM_GETCHECK,0,0)==BST_CHECKED;', 'SendMessageW(h,BM_SETCHECK,v?BST_CHECKED:BST_UNCHECKED,0);'],
+    ['超级列表框','显示表格线','逻辑型','return !!(ListView_GetExtendedListViewStyle(h)&LVS_EX_GRIDLINES);','ListView_SetExtendedListViewStyleEx(h,LVS_EX_GRIDLINES,v?LVS_EX_GRIDLINES:0);'],
     ['窗口','禁止','逻辑型','return !IsWindowEnabled(h);','EnableWindow(h,!v);']
   ]){
     const read=standardOp++,write=standardOp++

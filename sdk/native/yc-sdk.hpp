@@ -1,7 +1,9 @@
 #pragma once
 #include "bridge.hpp"
 
-static_assert(sizeof(void*) == 8, "ycIDE ABI v1 requires Windows x64");
+#if !defined(_WIN32) || !(defined(_M_IX86) || defined(__i386__) || defined(_M_X64) || defined(__x86_64__))
+#error ycIDE ABI v1 requires Windows x86 or x64
+#endif
 #define YC_EXPORT extern "C" __declspec(dllexport)
 
 // Include this entry point header in exactly one translation unit.

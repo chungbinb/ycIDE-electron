@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.53",
+  "version": "0.0.5-beta.54",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -16,7 +16,10 @@
     "predev": "node scripts/ensure-electron.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "build:native-x86": "node scripts/native/build-bridges.mjs --x86 && node scripts/native/build-x86-runtime.mjs",
     "build:native-sdk": "node scripts/build-ycc0.mjs && node scripts/build-native-sdk.mjs",
+    "com:install-samples": "node scripts/native/install-com-samples.mjs",
+    "com:convert": "node scripts/native/convert-com.mjs",
     "build:ycc0": "node scripts/build-ycc0.mjs",
     "ycc0": "node scripts/build-ycc0.mjs && node out/ycc0/ycc0.cjs",
     "preview": "electron-vite preview",
@@ -89,6 +92,15 @@
     ],
     "extraFiles": [
       {
+        "from": "scripts/native",
+        "to": "scripts/native",
+        "filter": ["ComCatalog.cs", "ComHost.cs", "convert-com.mjs", "install-com-samples.mjs"]
+      },
+      {
+        "from": "resources/native/catalog.json",
+        "to": "resources/native/catalog.json"
+      },
+      {
         "from": "compiler",
         "to": "compiler"
       },
@@ -131,7 +143,8 @@
           "to": "native",
           "filter": [
             "yc-core-host.exe",
-            "*.dll"
+            "*.dll",
+            "x86/*.dll"
           ]
         },
         {

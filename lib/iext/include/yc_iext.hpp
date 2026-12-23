@@ -22,7 +22,7 @@ struct ColumnArg {
 };
 struct Control {
     void* form=nullptr;
-    uintptr_t beginEdit=0,endEdit=0,beforeExpand=0,beforeCollapse=0;
+    uintptr_t beginEdit=0,endEdit=0,beforeExpand=0,beforeCollapse=0,selectionChanged=0;
     bool refreshing=false;
     void* window=nullptr;
     int kind=0;

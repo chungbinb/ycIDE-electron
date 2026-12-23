@@ -1,3 +1,4 @@
+import { convertCom, comMetadata } from './comSupport'
 import { registerIdeMcp, syncIdeMcp } from './ideMcp'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
@@ -63,6 +64,7 @@ import { collectOpenFiles, fileOpenArguments } from './fileOpen'
 import { registerWindowsFileAssociations } from './windowsFileAssociations'
 
 const isDev = !app.isPackaged
+if(!process.env.YCIDE_COM_HOME)process.env.YCIDE_COM_HOME=isDev?join(app.getAppPath(),'.ycide-com'):join(app.getPath('userData'),'com')
 const runtimePlatform = normalizeRuntimePlatform(process.platform)
 const startupFiles = fileOpenArguments(process.argv.slice(process.defaultApp ? 2 : 1), process.cwd())
 const primaryInstance = app.requestSingleInstanceLock({ files: startupFiles })
@@ -2416,6 +2418,10 @@ if (primaryInstance) void app.whenReady().then(() => {
   }
 
   // 支持库 IPC
+  ipcMain.handle('library:convertCom',async event=>{
+    const win=BrowserWindow.fromWebContents(event.sender)
+    if(win && await convertCom(win))broadcastLibrariesChanged()
+  })
   ipcMain.handle('library:scan', (_event, folder?: string) => {
     return libraryManager.scan(folder)
   })
@@ -2475,16 +2481,16 @@ if (primaryInstance) void app.whenReady().then(() => {
     return libraryManager.getLibInfo(name)
   })
   ipcMain.handle('library:getAllCommands', (_event, targetPlatform?: string) => {
-    return libraryManager.getAllCommands(targetPlatform)
+    return libraryManager.getAllCommands(targetPlatform).concat(comMetadata().commands)
   })
   ipcMain.handle('library:getAllDataTypes', (_event, targetPlatform?: string) => {
-    return libraryManager.getAllDataTypes(targetPlatform)
+    return libraryManager.getAllDataTypes(targetPlatform).concat(comMetadata().types)
   })
   ipcMain.handle('library:getWindowUnits', (_event, targetPlatform?: string, projectDir?: string) => {
     const directory = projectDir ? validatePath(projectDir) : undefined
     const hasProject = directory && readdirSync(directory).some(file => file.toLowerCase().endsWith('.epp'))
     const target = targetPlatform || (directory ? readProjectValue(directory, 'Platform') : undefined) || 'windows'
-    const units = libraryManager.getAllWindowUnits()
+    const units = libraryManager.getAllWindowUnits().concat(comMetadata().units)
     const providerId = hasProject ? projectWindowUi(directory).uiProvider : undefined
     const provider = providerId
       ? collectWindowUiProviders(getPluginService()?.getState().manifests ?? [], target).find(entry => entry.id === providerId)

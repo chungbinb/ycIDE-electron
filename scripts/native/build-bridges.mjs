@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import os from 'node:os'
 process.chdir(fileURLToPath(new URL('../..', import.meta.url)))
-const output='resources/native'
+const x86=process.argv.includes('--x86')
+const output=x86?'resources/native/x86':'resources/native'
+fs.mkdirSync(output,{recursive:true})
 const config={
   regex:[], exmlparser:['ole32','oleaut32','crypt32','uuid'], sqlite3:[], sqlitedb:[],
 }
@@ -24,7 +26,7 @@ config.phonecortrol=[...link,'tapi32']
 config.codestyleedit=[...link,'imm32']
 for(const id of ['console','edroptarget','espeechengine','ecompress','dp1','shell','eimgconverter','internet','erawsock','enetintercept'])config[id]=link
 config.internet=[...link,'rasapi32']
-config.espeechengine=[...link,'sapi']
+config.espeechengine=x86?link:[...link,'sapi']
 config.eimgconverter=[...link,'windowscodecs']
 for(const i of ['extmenu','portio','ethread','shellex'])config[i]=link
 config.krnln=[...link,'winspool']
@@ -64,7 +66,7 @@ const legacy={
 }
 const inline=new Set(['portio','shellex','script'])
 const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
-const ids=process.argv.slice(2)
+const ids=process.argv.slice(2).filter(id=>id!=='--x86')
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
 const catalog=fs.existsSync(output+'/catalog.json')?json(output+'/catalog.json'):{}
 const scalar={长整数型:'long long',小数型:'float',双精度小数型:'double',日期时间型:'double',整数型:'int',短整数型:'int',字节型:'int',逻辑型:'bool',文本型:'Text',字节集:'Bytes'}
@@ -186,6 +188,10 @@ function generate(id) {
         if(callbacks[i]){Frame input{nullptr,&api};reinterpret_cast<void(*)(HWND,Word)>(callbacks[i])(form,input.text(text));}
       });
     }\n`
+  }
+  if(id==='eword2000'){
+    properties.push({owner:'Word程序',name:'显示',type:'逻辑型',read:20001,write:20002})
+    code+='case 20001:return f.object<ycword::Word>(0).visible();case 20002:return f.object<ycword::Word>(0).visible(!!f.raw(1));\n'
   }
   if(id==='htmlview'){
     properties.push({owner:'超文本浏览框',name:'状态条文本',type:'文本型',read:++op,write:0})
@@ -352,17 +358,24 @@ function generate(id) {
       if(info.hItem)for(int i=0;i<c.size();i++)if(c.items[i].handle==info.hItem){token=i+1;break;}
       f.out(3,int(info.flags));f.out(4,token);return token;
     }
-    case 20010:case 20013:{
+    case 20010:case 20013:case 20201:{
+      bool isTree=op!=20013;
       HWND tree=(HWND)f.raw(0);
-      auto& control=ycext::control(tree,op==20010?1:4);
+      auto& control=ycext::control(tree,isTree?1:4);
       control.form=(void*)f.raw(1);control.beginEdit=f.raw(2);control.endEdit=f.raw(3);
-      if(op==20010){control.beforeExpand=f.raw(4);control.beforeCollapse=f.raw(5);}
+      if(op==20201)control.selectionChanged=f.raw(6);
+      if(isTree){control.beforeExpand=f.raw(4);control.beforeCollapse=f.raw(5);}
       if(control.beginEdit||control.endEdit)
-        SetWindowLongPtrW(tree,GWL_STYLE,GetWindowLongPtrW(tree,GWL_STYLE)|(op==20010?TVS_EDITLABELS:LVS_EDITLABELS));
+        SetWindowLongPtrW(tree,GWL_STYLE,GetWindowLongPtrW(tree,GWL_STYLE)|(isTree?TVS_EDITLABELS:LVS_EDITLABELS));
       SendMessageW(tree,CCM_SETUNICODEFORMAT,TRUE,0);
-      return SetWindowSubclass(GetParent(tree),[](HWND parent,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR)->LRESULT{
+      return SetWindowSubclass(GetParent(tree),[](HWND parent,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR) CALLBACK ->LRESULT{
         if(msg==WM_NOTIFY&&l){
           auto header=(NMHDR*)l;
+          if(header->hwndFrom==(HWND)id&&header->code==TVN_SELCHANGEDW){
+            auto p=(ycext::Control*)GetPropW((HWND)id,L"ycIDE.iext");
+            if(p&&!p->refreshing&&p->selectionChanged)
+              reinterpret_cast<void(*)(void*,int)>(p->selectionChanged)(p->form,int(((NMTREEVIEWW*)l)->action));
+          }
           if(header->hwndFrom==(HWND)id&&header->code==TVN_ITEMEXPANDINGW){
             auto p=(ycext::Control*)GetPropW((HWND)id,L"ycIDE.iext");
             if(!p||p->refreshing)return FALSE;
@@ -1293,7 +1306,7 @@ function generate(id) {
         for(const file of fs.readdirSync(folder).sort())if(file.endsWith('.cxx'))extras.push(join(folder,file))
       }
     }
-    const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86_64-windows-gnu','-shared','-O1','-s',cpp,...(id==='krnln'||cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
+    const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-shared','-O1','-s',cpp,...(id==='krnln'||cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
     if(result.status!==0){
       fs.writeFileSync(join(os.tmpdir(),id+'-adapter.log'),result.stderr||String(result.error))
       throw new Error(id+' '+result.stderr.slice(0,500))

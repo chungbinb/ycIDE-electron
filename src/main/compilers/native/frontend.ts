@@ -1,4 +1,4 @@
-import { adapters, bridgeType, findOwner, invoke, tag } from './bridge'
+import { type Library, adapters, bridgeType, findOwner, invoke, tag } from './bridge'
 import { readDllCommands, type DllCommand } from './dll'
 import { bindLibraries, type NativeLibraries } from './libraryBinding'
 import { controlIndex, lowerControlAssignment } from './controlAssignment'
@@ -138,6 +138,20 @@ function lowerFunction(
   let localCount = 0
   let position = 0
   let maxCallArgs = 0
+  function comEvents(api:Library,owner:string,source:TypedValue,unit:string,location:string):NativeStatement[]{
+    const calls:NativeStatement[]=[]
+    for(const event of api.notifications?.[owner]??[]){
+      const cb=[event.name,event.alias].flatMap(key=>key?functions.get('_'+unit+'_'+key)??[]:[]).find(f=>f.form===window||(!f.form&&forms.length===1))
+      if(!cb)continue
+      const signature=[[],['bool'],['int','int','int','int'],['object'],['text'],['object','int','int']][event.mode]
+      if(!signature||cb.parameters.length!==signature.length||cb.parameters.some((p,i)=>p.type!==signature[i]||!!p.byRef!==(event.mode===1)||p.array||p.type==='object'&&p.objectName!==event.type)||cb.resultType)
+        fail(location,unit+' 的'+event.name+'事件签名不匹配')
+      const rt=source.type==='object'?5:8
+      calls.push(invoke(api,-1,[source,formHandle,{type:'int',value:{kind:'callback',symbol:cb.symbol}},numberArg(event.id),numberArg(event.mode)],'int',[rt,8,8,1,1]))
+      calls.push(invoke(api,event.op,[source],'int',[rt]))
+    }
+    return calls
+  }
   function addLocal(name: string, type: NativeType, location: string, length?: number, indirect = false) {
     const target = { type, storage: 'local' as const, slot: localCount, length, indirect, location }
     if ((isManaged(type) || length === 0) && !indirect) managedLocals.push(target)
@@ -457,6 +471,13 @@ function lowerFunction(
     return input
   }
   function coerce(input: TypedValue, type?: NativeType): TypedValue {
+    const jet=adapters['ycjet.npk']
+    if(jet && (type==='int'||type==='real') && input.type==='text' && input.value.kind==='runtime' && input.value.bridge?.dll===jet.dll){
+      const bridge=input.value.bridge
+      const read=jet.methods.find(m=>m.name===(type==='int'?'读整数':'读小数'))
+      if(read && jet.methods.some(m=>m.name==='读'&&m.op===bridge.op))
+        return {type,value:{...input.value,resultType:type,bridge:{...bridge,op:read.op}}}
+    }
     if((type==='bool'||type==='bytes')&&input.type==='text'&&input.value.kind==='runtime'&&input.value.bridge?.dll===adapters.egrid.dll){
       const bridge=input.value.bridge
       if(adapters.egrid.methods.some(m=>m.op===bridge.op&&m.name==='取数据')){
@@ -1500,6 +1521,11 @@ function lowerFunction(
       if (type === '通用型' && lib === adapters.eapi && ['取快捷方式目标', '删除字体'].includes(name) && !['text', 'int'].includes(arg.type)) fail(location, prefix + '需要整数型或文本型')
       if (type !== '通用型' && arg.type !== bridgeType(type)) fail(location, prefix + '需要' + type, 'call.type')
       if(lib===adapters.krnln&&type==='数据源'&&arg.type==='object'&&['数据库提供者','通用提供者'].includes(arg.objectName??'')){push(arg);return}
+      if(lib.surfaces && arg.type==='object' && (type==='通用型'||arg.objectName==='COM引用') &&
+        Object.values(adapters).some(a=>a.surfaces && Object.prototype.hasOwnProperty.call(a.constructors,arg.objectName??''))){
+        push(arg)
+        return
+      }
       if (arg.type === 'object' && !(lib === adapters.krnln && (type === '对象' || type === '变体型' || type === '通用型') && ['对象','变体型'].includes(arg.objectName || '')) && arg.objectName !== type) {
         fail(location, prefix + '需要' + type + '对象', 'call.type')
       }
@@ -1707,6 +1733,17 @@ function lowerFunction(
         return { type: source.type, objectName: objects.get(expr.name)?.name, value: { kind: 'load', source } }
       }
       case 'call': {
+        if(window && expr.name==='载入' && !callableNames.has(expr.name) && expr.args.length<=3){
+          const [target,parent,modal]=expr.args
+          if(target?.kind==='var' && forms.some(form=>form.name===target.name) && (!parent||parent.kind==='omitted')){
+            forms[0].usesLoad=true
+            if(fn.name===ENTRY_NAME)forms[0].loadsFromEntry=true
+            const wait=modal&&modal.kind!=='omitted'?lowerValue(modal,location):numberArg(0)
+            if(modal&&modal.kind!=='omitted'&&wait.type!=='bool')fail(location,'载入的等待参数需要逻辑型')
+            maxCallArgs=Math.max(maxCallArgs,2)
+            return {type:'bool',value:{kind:'call',name:'$load:'+target.name,location,args:[wait,numberArg(0)]}}
+          }
+        }
         if(expr.name==='到小数' && !callableNames.has(expr.name) && expr.args.length===1){
           const arg=lowerValue(expr.args[0],location)
           if(arg.type==='bytes'||arg.type==='object')return fail(location,'到小数需要数值或文本')
@@ -1833,6 +1870,8 @@ function lowerFunction(
             const byRef=index.value.kind==='address'
             return {type:'text',value:invoke(adapters.krnln,10065,[args[0],index,numberArg(Number(byRef))],'text',[4,byRef?8:1,1])}
           }
+          if(legacyReferenceTemps && expr.name==='到文本' && args.length===1 && args[0].type==='bytes' && expr.args[0].kind==='call' && expr.args[0].name==='读入文件')
+            return {type:'text',value:invoke(adapters.krnln,10065,[args[0],numberArg(1),numberArg(0)],'text',[4,1,1])}
           if(expr.name==='写到文件')return bindRuntime(expr.name,args.map((v,i)=>i?coerce(v,'bytes'):v),location,libraries)
           return bindRuntime(expr.name, args, location, libraries)
         }
@@ -2754,6 +2793,13 @@ function lowerFunction(
         } else if ((identifier.test(name) || name.includes('.')) && text.endsWith(')')) {
           const call = expression(text.replace(/^\./, ''), location)
           if (call.kind !== 'call') fail(location, '此处需要子程序调用')
+          if(window && call.name.endsWith('.挂接事件') && call.args.length===1 && call.args[0].kind==='var'){
+            const target=call.name.split('.')[0],obj=objects.get(target),unit=call.args[0].name
+            if(obj?.library.notifications && objects.get(unit)?.name===obj.name+'事件'){
+              statements.push(...comEvents(obj.library,obj.name,receiver(target,location),unit,location))
+              continue
+            }
+          }
           if(call.name==='执行子程序' && libraries.enabled.has('shellex') && call.args[0]?.kind==='var' && localCallbacks.has(call.args[0].name)){
             const key=call.args[0].name
             const callbacks=localCallbacks.get(key)!
@@ -3190,6 +3236,13 @@ function lowerFunction(
       initializers.push(invoke(adapters.krnln,10284,[formHandle,data],'int',[8,4]))
     }
     for (const [idx,control] of window.controls.entries()) {
+      const surface=control.adapter && adapters[control.adapter.id].surfaces?.[control.adapter.type]
+      if(surface && control.adapter){
+        const api=adapters[control.adapter.id]
+        const widget:TypedValue={type:'int',value:{kind:'widget',control:idx+1}}
+        initializers.push(invoke(api,surface,[widget],'int',[8]))
+        initializers.push(...comEvents(api,control.adapter.type,widget,control.name,fn.location))
+      }
       if(control.className && control.markText){
         const setMark=adapters.krnln.properties!.find(p=>p.owner==='窗口' && p.name==='标记')!
         const unit=invoke(adapters.krnln,10029,[{type:'int',value:{kind:'widget',control:idx+1}}],'object',[8])
@@ -3197,15 +3250,15 @@ function lowerFunction(
       }
       if(control.adapter?.type==='树型框'||control.adapter?.type==='超级列表框'){
         const list=control.adapter.type==='超级列表框'
-        const events=(list?['开始编辑','结束编辑']:['开始编辑','结束编辑','即将扩展','即将收缩']).map((event):TypedValue=>{
+        const events=(list?['开始编辑','结束编辑']:['开始编辑','结束编辑','即将扩展','即将收缩','项目被选择']).map((event):TypedValue=>{
           const cb=functions.get('_'+control.name+'_'+event)?.find(f=>f.form===window||(!f.form&&forms.length===1))
           if(!cb)return numberArg(0)
           const param=cb.parameters[0]
-          if(cb.resultType!=='bool'||cb.parameters.length!==1||param.type!=='int'||param.array||param.byRef)
-            fail(cb.location,control.name+' 的'+event+'事件需要一个整数型索引并返回逻辑型')
+          if(cb.resultType!==(event==='项目被选择'?undefined:'bool')||cb.parameters.length!==1||param.type!=='int'||param.array||param.byRef)
+            fail(cb.location,control.name+' 的'+event+(event==='项目被选择'?'事件需要一个整数型选择方式参数':'事件需要一个整数型索引并返回逻辑型'))
           return {type:'int',value:{kind:'callback',symbol:cb.symbol}}
         })
-        if(events.some(e=>e.value.kind==='callback'))initializers.push(invoke(adapters.iext,list?20013:20010,[
+        if(events.some(e=>e.value.kind==='callback'))initializers.push(invoke(adapters.iext,list?20013:20201,[
           {type:'int',value:{kind:'widget',control:idx+1}},formHandle,...events],'int',[8,8,...events.map(()=>8)]))
       }
       if(control.className==='msctls_updown32'){
@@ -3360,6 +3413,7 @@ function lowerFunction(
         }
         if (!field.write || v === undefined || field.type === '双精度小数型' || field.type === '字节集') continue
         const type = bridgeType(field.type)
+        if(type==='object' && adapters[control.adapter!.id].surfaces)continue
         const input: TypedValue = type === 'text' ? { type, value: { kind: 'string', value: String(v) } }
           : { type, value: { kind: 'literal', value: Number(v) | 0 } }
         const core = control.adapter!.id === 'krnln'
@@ -3463,7 +3517,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
   }
   const { functions, ordered, globals, scopes, staticCount, managedStatics, records, libraries: enabled } = collectDeclarations(code, window)
   const forms = window ? [window, ...window.secondary ?? []] : []
-  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
+  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
     const name = '_' + window.name + '_创建完毕'
     if (!functions.get(name)?.some(fn => fn.form === window)) {
       const init: SourceFunction = { form:window, name, symbol: name, module: window.name, version: 2, location: window.name,

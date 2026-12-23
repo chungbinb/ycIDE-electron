@@ -45,6 +45,7 @@
       { "id": "view:project", "title": "项目管理器" },
       { "id": "theme:apply", "title": "切换主题" },
 
+      { "id": "tools:com", "title": "OCX 组件转支持库" },
       { "id": "tools:library", "title": "支持库配置" },
       { "id": "tools:themeManager", "title": "主题管理器" },
       { "id": "tools:settings", "title": "系统设置" },
@@ -96,6 +97,7 @@
         { "submenu": "ycide.themes", "title": "主题", "group": "3_theme@1" }
       ],
       "menubar/tools": [
+        { "command": "tools:com", "when": "isWindows", "mnemonic": "Y", "group": "1_config@0" },
         { "command": "tools:library", "mnemonic": "L", "group": "1_config@1" },
         { "command": "tools:themeManager", "mnemonic": "M", "group": "1_config@2" },
         { "command": "tools:settings", "mnemonic": "S", "group": "2_settings@1" },

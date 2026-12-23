@@ -80,6 +80,31 @@ it('不把改名的旧 DLL 当作标准 ABI 库', () => {
   expect(() => readSdkPackage(pkg)).toThrow('x64')
 })
 
+it.skipIf(!windows)('同一份 SDK 清单按目标选择校验过的 PE32 或 PE32+ 实现', () => {
+  const entry = 'yc-democalc-v1-x86.dll'
+  const path = join(root,'demo32.dll')
+  const result = spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86-windows-gnu',
+    '-shared','-O1','-s','sdk/native/example/demo.cpp','-luser32','-o',path],{encoding:'utf8',windowsHide:true})
+  expect(result.status,result.stderr).toBe(0)
+  const data = readFileSync(path)
+  const doc = template()
+  doc.implementations.windows.sha256 = digest(binary)
+  doc.implementations.windows.x86 = { entry, sha256:digest(data) }
+  writeFileSync(join(pkg,entry),data)
+  writeFileSync(manifest,JSON.stringify(doc))
+  const projectDir = join(root,'dual')
+  cpSync('sdk/native/example',projectDir,{recursive:true})
+  for(const arch of ['x86','x64']){
+    const built = buildNativeProject({projectDir,arch,sdkLibraries:[{directory:pkg}]})
+    expect(built.error).toBeUndefined()
+    const child=spawnSync(built.outputFile,[],{encoding:'utf8',windowsHide:true,timeout:5000})
+    expect(child.status).toBe(0)
+    expect(child.stdout).toContain('42  42  你好，世界')
+  }
+  writeFileSync(join(pkg,entry),binary)
+  expect(()=>readSdkPackage(pkg)).toThrow('SHA-256')
+},120000)
+
 it.skipIf(!windows)('用户目录中全新的库直接参与原生构建，卸载后编译器不残留绑定', () => {
   libraryManager.scan()
   expect(libraryManager.load('democalc')).toMatchObject({ success: true })

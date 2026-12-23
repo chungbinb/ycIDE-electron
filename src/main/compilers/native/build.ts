@@ -1,15 +1,19 @@
+import { installedComPackage, type ComPackage } from './comPackage'
 import { linkModules } from '../../moduleLinker'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
 import coreHost from '../../../../resources/native/core-host.json'
 import iconv from '../../../../resources/native/iconv.json'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseEppFile } from '../project'
 import type { CompileMessage, CompileOptions, CompileResult } from '../types'
+import { lowerComChains } from './comChains'
 import { lowerSources } from './frontend'
 import { writePeImage } from './pe'
+import { encodeX86 } from './x86'
+import hashes32 from '../../../../resources/native/x86/hashes.json'
 import { encodeX64 } from './x64'
 import { readNativeWindow } from './windowModel'
 import { matchEditorFiles } from '../sourceSnapshot'
@@ -31,26 +35,29 @@ export function buildNativeProject(
 ): CompileResult & { error?: string } {
   const started = Date.now()
   const extra: Record<string, Library> = {}
+  let com:ComPackage|undefined
   const binaries = new Map<string, Buffer>()
   try {
+    com=installedComPackage(options.projectDir,options.projectFile)
+    if(com)Object.assign(extra,com.libraries)
     for (const ref of options.sdkLibraries ?? []) {
       const pkg = readSdkPackage(ref.directory)
       if (ref.fingerprint && ref.fingerprint !== pkg.fingerprint) throw new Error(pkg.id + ' 清单已改变，请重新加载支持库')
       if (Object.prototype.hasOwnProperty.call(extra, pkg.id)) throw new Error('重复的第三方支持库 ' + pkg.id)
       extra[pkg.id] = pkg.adapter
-      binaries.set(pkg.adapter.dll, pkg.bytes)
+      for(const [arch,bytes] of Object.entries(pkg.targets))binaries.set(arch+'/'+pkg.adapter.dll,bytes!)
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return { success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: Date.now() - started,
       error: message, diagnostics: [getDiagnostic(error, new Map())] }
   }
-  return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, started))
+  return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, started, com))
 }
 
 function buildWithAdapters(
   options: NativeBuildOptions, editorFiles: Map<string, string> | undefined,
-  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, started: number,
+  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, started: number, com?:ComPackage,
 ): CompileResult & { error?: string } {
   const sources = new Map<string, string>()
   try {
@@ -67,21 +74,22 @@ function buildWithAdapters(
     if (!projectFile || !project) throw new Error('项目目录中找不到可读取的 .epp 文件')
     const isWindow = project.outputType === 'WindowsApp'
     if (!isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
-      throw new Error('自研原生编译器当前仅支持 Windows x64 控制台和 Win32 窗口工程')
+      throw new Error('自研原生编译器当前仅支持 Windows x86/x64 控制台和 Win32 窗口工程')
     }
     if (isWindow && project.uiProvider !== LEGACY_WINDOW_UI_PROVIDER) {
       throw new Error('自研原生窗口后端当前仅支持 Win32 窗口提供者')
     }
 
-    const platform = project.platform.toLowerCase()
+    const targetParts = project.platform.toLowerCase().split('-')
+    const platform = targetParts[0]
     const legacyArch = ['x86', 'x64', 'arm64'].includes(platform) ? platform : undefined
-    const target = options.mode === 'run' ? process.platform : legacyArch ? 'windows' : platform
-    const arch = options.mode === 'run' ? process.arch : (options.arch?.toLowerCase() || legacyArch || 'x64')
-    if (!['win32', 'windows'].includes(target) || arch !== 'x64') {
-      throw new Error('自研原生编译器当前仅支持 Windows x64 目标')
+    const target = legacyArch ? 'windows' : platform
+    const arch = options.arch?.toLowerCase() || targetParts[1] || legacyArch || 'x64'
+    if (!['win32', 'windows'].includes(target) || !['x86','x64'].includes(arch)) {
+      throw new Error('自研原生编译器当前仅支持 Windows x86/x64 目标')
     }
 
-    emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows x64 程序…' })
+    emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows '+arch+' 程序…' })
     const buffers = matchEditorFiles(project, editorFiles)
     function readProjectFile(fileName: string): string {
       const sourcePath = resolve(options.projectDir, fileName)
@@ -110,6 +118,21 @@ function buildWithAdapters(
     }
     if (isWindow && !forms.length) throw new Error('窗口工程缺少 .efw 窗口文件')
     const windows = forms.map(file => readNativeWindow(file, readProjectFile(file)))
+    const jet=adapters['ycjet.npk']
+    if(jet && windows.some(w=>w.controls.some(c=>c.adapter?.id.endsWith('.npk')))){
+      const usesAccess=[...sources.values()].some(text=>/^[^'\n]*\.连接Access\s*\(/m.test(text))
+      if(usesAccess)for(const [file,text] of sources){
+        if(file.endsWith('.eyc'))sources.set(file,text.replace(/^(\.(?:局部变量|参数|程序集变量)\s+[^,\n]+,\s*)(记录集|数据库连接)(?=,|\s*$)/gm,'$1COM$2'))
+      }
+      for(const w of windows)for(const c of w.controls){
+        if(c.adapter?.id==='edb' && ['记录集','数据库连接'].includes(c.adapter.type) && usesAccess){
+          c.adapter={...c.adapter,id:'ycjet.npk',type:'COM'+c.adapter.type,dll:jet.dll}
+        }
+        if(c.adapter?.type==='外部数据库' && [...sources.values()].some(text=>text.includes(c.name+'.打开MDB数据库'))){
+          c.adapter={...c.adapter,id:'ycjet.npk',type:'COM外部数据库',dll:jet.dll}
+        }
+      }
+    }
     const window = windows.find(w => w.name === '_启动窗口') ?? windows[0]
     if (windows.length > 1) {
       if (new Set(windows.map(w => w.name)).size !== windows.length) throw new Error('工程存在重复窗口名')
@@ -123,17 +146,43 @@ function buildWithAdapters(
       linkModules(options.projectDir, project.modules, sources)
     }
     if(window&&project.startFromEntry){window.usesLoad=true;window.loadsFromEntry=true}
-    const program = encodeX64(lowerSources(sources, !isWindow||!!project.startFromEntry, window, resources, project.legacyReferenceTemps))
-    const image = writePeImage(program)
+    if(com?.assets.size && com.libraries['gregn45.npk']){
+      // Legacy demos expect a specific installation layout. Redirect only their
+      // bundled Data/Reports paths to the private copies in the output folder.
+      for(const [file,text] of sources)if(file.endsWith('.eyc')){
+        sources.set(file,text.replace(/(?:[A-Z]:\\Program Files\\Grid\+\+Report [\d.]+\\Samples\\|(?:\.\.\\){1,2})(?=(?:reports|data)\\)/gi,'.\\'))
+      }
+    }
+    if(jet)
+      lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces))
+    const ir = lowerSources(sources, !isWindow||!!project.startFromEntry, window, resources, project.legacyReferenceTemps)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
+    const pe32=arch==='x86'?encodeX86(ir,roots,!!options.checkOnly):undefined
+    const program=pe32??encodeX64(ir)
+    const image='image' in program ? program.image : writePeImage(program)
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
       if (!program.imports.some(entry => entry.dll === dependency || (dll===coreHost.dll&&entry.dll===adapters.dp1.dll))) continue
-      const external = binaries.get(dll)
-      if (external) {
-        runtimes.set(dll, external)
+      if(com && dll==='yc-com-v1.dll'){
+        for(const [name,data] of com.files)if(name!==dll||!pe32)runtimes.set(name,data)
+        if(!pe32)continue
+      }
+      if(binaries.has('x86/'+dll)||binaries.has('x64/'+dll)){
+        const external=binaries.get(arch+'/'+dll)
+        if(!external)throw Error('第三方支持库未提供 '+arch+' 实现 '+dll)
+        runtimes.set(dll,external)
+        continue
+      }
+      if(pe32&&dll!==coreHost.dll){
+        const hash=(hashes32 as Record<string,string>)[dll]
+        const path=roots.map(r=>join(r,'x86',dll)).find(existsSync)
+        const embedded=typeof __YCC_LIBS__!=='undefined' ? __YCC_LIBS__['x86/'+dll] : undefined
+        const data=embedded?Buffer.from(embedded,'base64'):path?readFileSync(path):undefined
+        if(!data||!hash)throw Error('缺少 x86 支持库 '+dll)
+        if(createHash('sha256').update(data).digest('hex')!==hash)throw Error('x86 运行库校验失败 '+dll)
+        runtimes.set(dll,data)
         continue
       }
       if (typeof __YCC_LIBS__ !== 'undefined' && __YCC_LIBS__[dll]) {
@@ -156,8 +205,13 @@ function buildWithAdapters(
     if (options.checkOnly) {
       return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
     }
-    const directory = join(options.projectDir, 'build', 'native', 'windows-x64')
+    const directory = join(options.projectDir, 'build', 'native', 'windows-'+arch)
     mkdirSync(directory, { recursive: true })
+    if(com)for(const [relative,source] of com.assets){
+      const to=join(directory,relative)
+      mkdirSync(resolve(to,'..'),{recursive:true})
+      if(!existsSync(to))copyFileSync(source,to,constants.COPYFILE_EXCL)
+    }
     const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + '.exe')
     for (const [dll, runtime] of runtimes) {
       const target = join(directory, dll)

@@ -11,10 +11,11 @@ const directory = resolve(root, 'out/ycc0')
 const catalog = JSON.parse(readFileSync(resolve(root, 'resources/native/catalog.json'), 'utf8'))
 const iconv = JSON.parse(readFileSync(resolve(root, 'resources/native/iconv.json'), 'utf8'))
 const host = JSON.parse(readFileSync(resolve(root, 'resources/native/core-host.json'), 'utf8'))
-const runtimeEntries = [host, { dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(catalog)]
+const x86 = JSON.parse(readFileSync(resolve(root,'resources/native/x86/hashes.json'),'utf8'))
+const runtimeEntries = [...Object.entries(x86).map(([name,sha256])=>({dll:'x86/'+name,sha256})),host, { dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(catalog)]
 const files = runtimeEntries.map(entry => entry.dll)
 const libraries = Object.fromEntries(runtimeEntries.map(({ dll, sha256 }) => {
-  if (dll !== 'yc-core-host.exe' && !/^yc-[a-z0-9]+-v1\.dll$/.test(dll)) throw new Error('原生运行库名称无效 ' + dll)
+  if (dll !== 'yc-core-host.exe' && !/^(?:x86\/)?yc-[a-z0-9]+-v1\.dll$/.test(dll)) throw new Error('原生运行库名称无效 ' + dll)
   const data = readFileSync(resolve(root, 'resources/native', dll))
   if (createHash('sha256').update(data).digest('hex') !== sha256) throw new Error('原生运行库校验失败 ' + dll)
   return [dll, data.toString('base64')]
@@ -54,6 +55,6 @@ mkdirSync(directory, { recursive: true })
 writeFileSync(resolve(directory, 'ycc0.cjs'), bytes, { mode: 0o755 })
 writeFileSync(resolve(directory, 'build.json'), JSON.stringify({
   stage: 0, baseRevision: revision, sourceSha256: sourceHash.digest('hex'),
-  node: process.version, esbuild: esbuildVersion, target: 'windows-x64', sha256, inputs, buildInputs,
+  node: process.version, esbuild: esbuildVersion, target: 'windows-x64', targets: ['windows-x64','windows-x86'], sha256, inputs, buildInputs,
   bundle: { platform: options.platform, target: options.target, format: options.format, charset: options.charset },
 }, null, 2) + '\n')

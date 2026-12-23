@@ -19,14 +19,15 @@ function check(condition: unknown, message: string): asserts condition {
 }
 
 // Inspect PE headers and exported code without executing DllMain in the IDE.
-function exportsOf(b: Buffer): Set<string> {
-  const bad = '需要有效的 Windows x64 DLL'
+function exportsOf(b: Buffer, x86 = false): Set<string> {
+  const table = x86 ? 96 : 112
+  const bad = x86 ? '需要有效的 Windows x86 DLL' : '需要有效的 Windows x64 DLL'
   check(b.length >= 64 && b.readUInt16LE(0) === 0x5a4d, bad)
   const pe = b.readUInt32LE(60)
   const opt = pe + 24
   check(opt + 120 <= b.length && b.readUInt32LE(pe) === 0x4550 &&
-    b.readUInt16LE(pe + 4) === 0x8664 && (b.readUInt16LE(pe + 22) & 0x2000) &&
-    b.readUInt16LE(opt) === 0x20b && b.readUInt32LE(opt + 108) > 0, bad)
+    b.readUInt16LE(pe + 4) === (x86 ? 0x14c : 0x8664) && (b.readUInt16LE(pe + 22) & 0x2000) &&
+    b.readUInt16LE(opt) === (x86 ? 0x10b : 0x20b) && b.readUInt32LE(opt + table - 4) > 0, bad)
   const count = b.readUInt16LE(pe + 6)
   const start = opt + b.readUInt16LE(pe + 20)
   check(count <= 96 && start >= opt + 120 && start + count * 40 <= b.length, bad)
@@ -40,7 +41,7 @@ function exportsOf(b: Buffer): Set<string> {
     }
     throw new Error('DLL 导出地址越界')
   }
-  const rva = b.readUInt32LE(opt + 112), size = b.readUInt32LE(opt + 116)
+  const rva = b.readUInt32LE(opt + table), size = b.readUInt32LE(opt + table + 4)
   check(rva && size >= 40, 'DLL 缺少导出表')
   const d = offset(rva, 40)
   const n = b.readUInt32LE(d + 24), m = b.readUInt32LE(d + 20)
@@ -83,7 +84,7 @@ function flag(v: unknown, key: string) {
   return Number(!!v)
 }
 const scalars = new Set(['整数型','逻辑型','文本型','字节集','长整数型','双精度小数型','日期时间型'])
-export interface SdkPackage { id: string; adapter: Library; bytes: Buffer; fingerprint: string }
+export interface SdkPackage { id: string; adapter: Library; bytes: Buffer; targets: Partial<Record<'x86'|'x64',Buffer>>; fingerprint: string }
 export interface SdkReference { directory: string; fingerprint?: string }
 
 export function readSdkPackage(directory: string, id = basename(directory)): SdkPackage {
@@ -103,7 +104,7 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
     }
     const source = read(manifest, 4 * 1024 * 1024)
     const doc = record(JSON.parse(source.toString('utf8')), manifest)
-    check(doc.contractVersion === '1.0' && doc.nativeAbi === 1 && doc.target === 'windows-x64', '需要 YCMD 1.0、nativeAbi 1 和 windows-x64')
+    check(doc.contractVersion === '1.0' && doc.nativeAbi === 1 && (doc.target === 'windows-x64' || doc.target === 'windows-x86'), '需要 YCMD 1.0、nativeAbi 1 和 windows-x64 或 windows-x86')
     check(doc.library === id && typeof doc.libraryVersion === 'string' && doc.libraryVersion.trim() &&
       typeof doc.libraryDisplayName === 'string' && doc.libraryDisplayName.trim(), '库标识、名称或版本无效')
     check(!doc.interfaceOnly && !doc.commandId && !doc.windowUnitsOnly, '不接受旧版清单或仅接口库')
@@ -116,11 +117,23 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
     const implementations = record(doc.implementations, 'implementations')
     const win = record(implementations.windows, 'implementations.windows')
     check(Object.keys(implementations).length === 1 && win.entry === dll && win.language === 'yc-abi-v1', '实现必须为 yc-abi-v1 的 ' + dll)
-    check(files.every(f => f === manifest || f === dll), '只允许标准清单和声明的 DLL')
+    const x86 = doc.target === 'windows-x86'
+    const companion = win.x86 === undefined ? undefined : record(win.x86,'implementations.windows.x86')
+    const file32 = 'yc-' + id + '-v1-x86.dll'
+    if (companion) check(!x86 && companion.entry === file32, 'x86 附加实现必须为 '+file32)
+    check(files.every(f => f === manifest || f === dll || (companion && f === file32)), '只允许标准清单和声明的 DLL')
     const bytes = read(dll, 128 * 1024 * 1024)
     const sha256 = createHash('sha256').update(bytes).digest('hex')
     check(win.sha256 === sha256, dll + ' SHA-256 不匹配')
-    const exports = exportsOf(bytes)
+    const targets:SdkPackage['targets'] = x86 ? { x86:bytes } : { x64:bytes }
+    const exports = exportsOf(bytes,x86)
+    let exports32:Set<string>|undefined
+    if(companion){
+      const data=read(file32,128*1024*1024)
+      check(companion.sha256===createHash('sha256').update(data).digest('hex'),file32+' SHA-256 不匹配')
+      exports32=exportsOf(data,true)
+      targets.x86=data
+    }
     const adapter: Library = { dll, sha256, external: true, constructors: Object.create(null), methods: [], units: [], properties: [], constants: [] }
     const operations = new Set<number>()
     const symbols = new Set<string>()
@@ -208,9 +221,10 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
       adapter.methods.push({ owner, name, op: op(c.nativeOp, name), params, ret: base, array, table: false })
     }
     for (const symbol of ['yc_abi_v1', 'yc_invoke', ...(adapter.units!.length ? ['yc_register'] : [])]) {
+      if(exports32)check(exports32.has(symbol),file32+' 缺少导出 '+symbol)
       check(exports.has(symbol), 'DLL 缺少导出 ' + symbol)
     }
-    return { id, adapter, bytes, fingerprint: createHash('sha256').update(source).digest('hex') }
+    return { id, adapter, bytes, targets, fingerprint: createHash('sha256').update(source).digest('hex') }
   } catch (err) {
     throw new Error('第三方支持库「' + id + '」加载失败，' + (err instanceof Error ? err.message : String(err)))
   }

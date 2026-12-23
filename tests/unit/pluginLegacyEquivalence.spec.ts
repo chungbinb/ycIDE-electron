@@ -130,6 +130,7 @@ function legacyBuildMenus(runtimePlatform: RuntimePlatform, hasProject: boolean,
       { label: '清除所有断点', action: 'debug:clearBreakpoints', disabled: np },
     ]},
     { label: '工具(T)', items: [
+      ...(runtimePlatform === 'windows' ? [{ label: 'OCX 组件转支持库(Y)', action: 'tools:com' }] : []),
       { label: '支持库配置(L)', action: 'tools:library' },
       { label: '主题管理器(M)', action: 'tools:themeManager' },
       { label: '', divider: true },
@@ -196,7 +197,7 @@ describe('标题栏菜单：插件清单生成的结果与改造前一致', () =
         const resolved = resolveMenubar(model, {
           platform,
           showMnemonics: true,
-          context: { projectOpen: state.hasProject, workspaceOpen: state.hasWorkspace, fileOpen: state.hasOpenFile, compilerAvailable: true },
+          context: { isWindows: platform === 'windows', projectOpen: state.hasProject, workspaceOpen: state.hasWorkspace, fileOpen: state.hasOpenFile, compilerAvailable: true },
           dynamicSubmenus: {
             [RECENT_OPENED_SUBMENU]: buildRecentOpenedEntries(state.recentOpened),
             [THEMES_SUBMENU]: buildThemeEntries(state.themes, state.currentTheme, BUILTIN_THEME_IDS),

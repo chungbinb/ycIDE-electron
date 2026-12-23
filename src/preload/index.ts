@@ -233,6 +233,7 @@ const api = {
   },
   // 支持库管理
   library: {
+    convertCom: () => ipcRenderer.invoke('library:convertCom'),
     scan: (folder?: string) => ipcRenderer.invoke('library:scan', folder),
     load: (name: string) => ipcRenderer.invoke('library:load', name),
     unload: (name: string) => ipcRenderer.invoke('library:unload', name),

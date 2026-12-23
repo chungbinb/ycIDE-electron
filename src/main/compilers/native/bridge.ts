@@ -4,6 +4,7 @@ import { fail } from './diagnostic'
 import type { NativeType, RuntimeCall, TypedValue } from './ir'
 
 export interface Method {
+  paramNames?: (string|null)[]
   name: string
   op: number
   event?: string
@@ -17,6 +18,8 @@ export interface Method {
   ret: string
 }
 export interface Library {
+  notifications?: Record<string,{name:string;alias?:string;op:number;mode:number;id:number;type?:string;params?:{name:string;type:string}[]}[]>
+  surfaces?: Record<string,number>
   enums?: string[]
   external?: boolean
   dll: string
