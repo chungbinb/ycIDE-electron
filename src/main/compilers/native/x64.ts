@@ -483,8 +483,8 @@ export function encodeX64(program: NativeProgram) {
           for (let j=base;j<next;j++){stackOperand(j,0xc7);int32(0)}
           for (const {offset,width,slot} of record.fields) {
             variableOperand(slot,0x8b)
-            if (slot.type==='real') {
-              // A managed real stores a boxed double, while a DLL expects contiguous numbers.
+            if (slot.type==='real'||slot.type==='long') {
+              // Boxed doubles and signed 64-bit integers share an eight-byte payload.
               const empty=Symbol()
               code.push(0x48,0x85,0xc0)
               relative(empty,0x0f,0x84)
@@ -508,6 +508,37 @@ export function encodeX64(program: NativeProgram) {
           values[index]=next
           next+=2
         }
+        if(call.byteBuffer){
+          // Pass a managed payload only for synchronous APIs with an explicit
+          // byte count. Isolate writable buffers from shared values/literals.
+          moveRegister(0,slots[1],false,true)
+          if(call.byteBuffer==='output')code.push(0x48,0x8b,0x09)
+          const measured=Symbol(),valid=Symbol()
+          code.push(0x31,0xc0,0x48,0x85,0xc9)
+          relative(measured,0x0f,0x84)
+          code.push(0x8b,0x41,0xfc)
+          mark(measured)
+          stackOperand(slots[2],0x3b)
+          relative(valid,0x0f,0x83)
+          runtimeError('DLL 缓冲区长度超出字节集范围')
+          mark(valid)
+          if(call.byteBuffer==='output'){
+            stackOperand(next,0x89)
+            code.push(0x89,0xc1)
+            runtime.call('alloc')
+            values[1]=next+2
+            stackOperand(next+2,0x48,0x89)
+            const done=Symbol()
+            moveRegister(2,next,false)
+            code.push(0x45,0x85,0xc0)
+            relative(done,0x0f,0x84)
+            moveRegister(1,slots[1],false,true)
+            code.push(0x48,0x8b,0x12,0x48,0x89,0xc1)
+            callImport('msvcrt.dll','memcpy')
+            mark(done)
+            next+=4
+          }
+        }
         // Finish all allocations before loading Win64 argument registers.
         call.args.forEach(({ type }, i) => {
           if(call.args[i].value.kind==='arrayPointer'){
@@ -517,6 +548,7 @@ export function encodeX64(program: NativeProgram) {
             return
           }
           if (!isManaged(type)) return
+          if(i===1&&call.byteBuffer==='output')return
           if (call.args[i].value.kind === 'address' && type==='text'){
             moveRegister(0,slots[i],false,true)
             const empty=Symbol()
@@ -599,9 +631,9 @@ export function encodeX64(program: NativeProgram) {
         }
         stackOperand(next, 0x48, 0x89)
         for (const [index,record] of call.dllRecords ?? []) {
-          if (!record.instance && !dll.params[index].ref && !dll.params[index].array) continue
+          if (!record.instance && !record.copyBack && !dll.params[index].ref && !dll.params[index].array) continue
           for (const {offset,width,slot} of record.fields) {
-            if(slot.type==='real'){
+            if(slot.type==='real'||slot.type==='long'){
               variableOperand(slot,0x8b,true)
               runtime.call('release')
               code.push(0xb9)
@@ -628,6 +660,12 @@ export function encodeX64(program: NativeProgram) {
           moveRegister(0,slots[i],false,true)
           code.push(0x48,0x8b,0x09)
           runtime.call('release')
+          if(i===1&&call.byteBuffer==='output'){
+            moveRegister(0,slots[i],false,true)
+            moveRegister(1,values[i],false,true)
+            code.push(0x48,0x89,0x11)
+            return
+          }
           if(type==='text'){
             moveRegister(0,values[i],false,true)
             runtime.call(dll.entry.endsWith('W')?'dllTextW':'dllTextA')

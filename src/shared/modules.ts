@@ -9,6 +9,7 @@ export interface ModuleSymbol {
   resourceSize?: number
   resourceType?: '图片' | '声音'
   callable: boolean
+  sourceAvailable?: boolean
 }
 export interface ModuleInfo {
   metadata?: { name: string; author: string; version: string; description: string }

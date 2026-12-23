@@ -77,6 +77,12 @@ export function arrayLength(field: string | undefined, location: string): number
   return length
 }
 
+// Scalar reference fields have an owned value slot. Nested pointer graphs
+// cannot be represented by the flattened record layout.
+export function hasIndirectLayout(record:RecordType){
+  return [...record.refs].some(key=>!record.fields.has(key)||record.lengths.has(key)||record.nested?.has(key))
+}
+
 function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string,RecordType>, libraries: Set<string>): NativeParameter {
   const { text, lineNo, location } = line
   const index = fn.parameters.length
@@ -104,7 +110,7 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
   }
   if (index >= 1000) fail(location, '参数超过当前原生后端支持的数量')
   if (procedure && (array || byRef)) fail(location,label + '暂不支持子程序指针数组或传址')
-  if (record && (record.refs.size || (array && record.lengths.size && !byRef))) fail(location,label + '暂不支持指针成员或嵌套结构数组')
+  if (record && hasIndirectLayout(record)) fail(location,label + '暂不支持指针成员或嵌套结构数组')
   return { name: param.name, menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
 }
 
@@ -179,7 +185,7 @@ function collectRecordTypes(files: Array<[string, string]>) {
     for (const [name, field] of members.get(type)!) {
       const nested = types.get(field.type)
       const objectName=['纵向滚动条','横向滚动条'].includes(field.type)?'滑块条':field.type
-      if((!nested||nested===type) && !nativeType(field.type) && field.type!=='对象' && !field.ref &&
+      if((!nested||nested===type) && !nativeType(field.type) && (field.type!=='对象'||type.location.includes('.eyc.edt:')) && !field.ref &&
         !(ogre&&field.type==='三维向量'&&!type.location.includes('.eyc.edt:')) && [...enabled].some(id=>Object.prototype.hasOwnProperty.call(adapters[id]?.constructors??{},objectName))){
         type.fields.set(name,'object')
         if(field.length!==undefined)type.lengths.set(name,field.length)
@@ -383,7 +389,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
           staticCount += storageSlots(type, length)
         }
         if (record) {
-          if (length !== undefined && record.refs.size) fail(location, '暂不支持含指针的结构数组', 'record.array')
+          if (length !== undefined && hasIndirectLayout(record)) fail(location, '暂不支持含指针的结构数组', 'record.array')
           scope.records.set(name, { ...record, location, arrayLength:resizable?0:length })
           for (const [key, member] of record.fields) {
             const inner=record.lengths.get(key)
@@ -409,7 +415,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
           instance.methods!.set(methodName,{name,exported:attributes[0]==='公开'})
         }
         const resultRecord = records.get(returnType)
-        if (resultRecord && resultRecord.refs.size) fail(location,'暂不支持含指针的结构返回值「'+returnType+'」')
+        if (resultRecord && hasIndirectLayout(resultRecord)) fail(location,'暂不支持含指针的结构返回值「'+returnType+'」')
         const scalar = nativeType(returnType)
         const resultObject = returnType && !scalar && !resultRecord && findOwner(returnType,libraries,location) ? returnType : undefined
         const resultType = scalar ?? (resultRecord || resultObject ? 'object' : undefined)

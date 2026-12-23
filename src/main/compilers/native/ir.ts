@@ -52,7 +52,7 @@ export type RuntimeOperation =
   | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
-  | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt'
+  | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt' | 'readLong' | 'textLong'
   | 'length' | 'codePoint' | 'character' | 'mid' | 'right' | 'find'
   | 'integerText' | 'booleanText' | 'readFile' | 'writeFile' | 'exists'
 
@@ -60,8 +60,9 @@ export interface RuntimeCall {
   scan?: { begin: RuntimeCall; condition: NativeValue; accept: RuntimeCall; next: RuntimeCall }
   kind: 'runtime'
   operation: RuntimeOperation | 'bridge' | 'dll'
+  byteBuffer?: 'input'|'output'
   dll?: import('./dll').DllCommand
-  dllRecords?: Map<number, { instance?: boolean; size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
+  dllRecords?: Map<number, { instance?: boolean; copyBack?: boolean; size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
   bridge?: { dll: string; op: number; tags: number[] }
   args: TypedValue[]
   resultType: NativeType

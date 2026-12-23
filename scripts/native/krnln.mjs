@@ -16,8 +16,22 @@ static std::unordered_map<int,std::vector<unsigned char>> loadedPictures;
 #include "../lib/krnln/include/yc_canvas.hpp"
 #include "../scripts/native/project-template.hpp"
 #include "../scripts/native/spec-commands.hpp"
+#include "../scripts/native/local-system-property.hpp"
 #include <tlhelp32.h>
 using namespace ycbridge;
+#include "../scripts/native/ec-system.hpp"
+#include "../scripts/native/ec-dialog.hpp"
+#include "../scripts/native/ec-volume.hpp"
+#include "../scripts/native/ec-shell.hpp"
+#include "../scripts/native/ec-files.hpp"
+#include "../scripts/native/ec-enumerate.hpp"
+#include "../scripts/native/ec-controls.hpp"
+#include "../scripts/native/ec-tabs.hpp"
+#include "../scripts/native/ec-tree.hpp"
+#include "../scripts/native/ec-list-view.hpp"
+#include "../scripts/native/ec-bitmap.hpp"
+#include "../scripts/native/ec-image.hpp"
+#include "../scripts/native/ec-extra.hpp"
 // Object columns must retain live references; serialising their addresses
 // as bytes would expose stale pointers after the source row is released.
 struct ObjectColumn {
@@ -1012,7 +1026,157 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   }
   const valid = {'文本型':['const char*'],'字节集':['const void*'],'逻辑型':['int','bool'],'整数型':['int'],'字节型':['int'],'短整数型':['int'],'长整数型':['long long'],'小数型':['double','float'],'双精度小数型':['double'],'日期时间型':['double']}
   for(const owner of ['客户','数据报'])properties.push({owner,name:'标记',type:'文本型',read:11993,write:11994})
-  code+=`case 11991:{
+  code+=`case 12001:{
+      BITMAP bitmap{};
+      int requested=int(f.raw(1));
+      if(requested<24||GetObjectW((HBITMAP)(INT_PTR)(int)f.raw(0),sizeof bitmap,&bitmap)!=sizeof bitmap)return 0;
+      f.out(2,int(bitmap.bmType));f.out(3,int(bitmap.bmWidth));f.out(4,int(bitmap.bmHeight));
+      f.out(5,int(bitmap.bmWidthBytes));f.out(6,int(bitmap.bmPlanes));f.out(7,int(bitmap.bmBitsPixel));
+      // The imported x86 BITMAP field cannot contain a 64-bit pointer.
+      if(sizeof(void*)==4)f.out(8,int(INT_PTR(bitmap.bmBits)));
+      return 24;
+    }
+    case 12033:return yc_bitmap::open(int(f.raw(0)),bytes(f.raw(1)));
+    case 12034:return yc_bitmap::call(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)));
+    case 12035:return f.bin(yc_bitmap::save(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4))));
+    case 12036:return f.text(yc_ec::formatNumber(wide((void*)f.raw(0)),int(f.raw(1))));
+    case 12037:return IsProcessorFeaturePresent(DWORD(f.raw(0)))!=FALSE;
+    case 12038:return f.numeric((long long)GetTickCount64());
+    case 12039:return f.numeric(yc_ec::bootDate());
+    case 12040:return yc_ec::winVersion(2);
+    case 12041:return f.bin(yc_ec::mime(bytes(f.raw(0))));
+    case 12042:return f.bin(yc_ec::driveLabel(bytes(f.raw(0))));
+    case 12069:return yc_controls::send(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),wide((void*)f.raw(3)));
+    case 12070:return f.text(yc_controls::item(int(f.raw(0)),int(f.raw(1)),f.raw(2)!=0));
+    case 12100:return yc_list_view::operation(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)));
+    case 12101:return f.text(yc_list_view::title(int(f.raw(0)),f.raw(1)!=0,int(f.raw(2)),int(f.raw(3)),int(f.raw(4))));
+    case 12102:return yc_list_view::setTitle(int(f.raw(0)),f.raw(1)!=0,int(f.raw(2)),int(f.raw(3)),wide((void*)f.raw(4)));
+    case 12103:return yc_list_view::insert(int(f.raw(0)),int(f.raw(1)),wide((void*)f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),int(f.raw(6)));
+    case 12104:return yc_list_view::insertColumn(int(f.raw(0)),int(f.raw(1)),wide((void*)f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),f.raw(6)!=0);
+    case 12105:return yc_list_view::find(int(f.raw(0)),int(f.raw(1)),wide((void*)f.raw(2)),f.raw(3)!=0,f.raw(4)!=0,f.raw(5)!=0,int(f.raw(6)));
+    case 12106:return f.bin(yc_list_view::position(int(f.raw(0)),int(f.raw(1))));
+    case 12071:return f.bin(yc_controls::placement(int(f.raw(0))));
+    case 12072:return yc_controls::restore(int(f.raw(0)),bytes(f.raw(1)),int(f.raw(2)));
+    case 12080:return f.bin(yc_bitmap::scale(bytes(f.raw(0)),int(f.raw(1)),int(f.raw(2))));
+    case 12081:return yc_bitmap::icon(bytes(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)));
+    case 12120:return yc_tree::action(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),wide((void*)f.raw(4)));
+    case 12121:return f.text(yc_tree::text(int(f.raw(0)),int(f.raw(1))));
+    case 12122:return f.bin(yc_tree::encoded(yc_tree::text(int(f.raw(0)),int(f.raw(1)))));
+    case 12123:return yc_tree::action(int(f.raw(0)),42,int(f.raw(1)),0,yc_tree::decoded(bytes(f.raw(2))));
+    case 12124:return f.numeric((long long)INT_PTR(yc_tree::at(yc_tree::ownedTree(int(f.raw(0))),int(f.raw(1)))));
+    case 12125:return yc_tree::indexOf(yc_tree::ownedTree(int(f.raw(0))),f.number<long long>(f.raw(1)));
+    case 12126:return f.numeric(yc_tree::insert(int(f.raw(0)),f.number<long long>(f.raw(1)),yc_tree::decoded(bytes(f.raw(2))),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),f.raw(6)!=0));
+    case 12127:return f.numeric(yc_tree::insert(int(f.raw(0)),f.number<long long>(f.raw(1)),wide((void*)f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),f.raw(6)!=0,int(f.raw(7))));
+    case 12073:return f.numeric(yc_ec::length(int(f.raw(0))));
+    case 12074:return f.bin(yc_ec::readFile(int(f.raw(0)),int(f.raw(1))));
+    case 12075:return f.bin(yc_ec::find(bytes(f.raw(0)),DWORD(f.raw(1))));
+    case 12076:return yc_ec::tray(int(f.raw(0)),int(f.raw(1)),bytes(f.raw(2)),wide((void*)f.raw(3)),wide((void*)f.raw(4)),int(f.raw(5)),int(f.raw(6)));
+    case 12077:return yc_ec::writeSetting(DWORD(f.raw(0)),bytes(f.raw(1)),DWORD(f.raw(2)),bytes(f.raw(3)),bytes(f.raw(4)),f.raw(5)!=0);
+    case 12140:case 12141:return yc_controls::tab(f,op==12141);
+    case 12142:case 12143:return yc_controls::edit(f,op==12143);
+    case 12144:return f.text(yc_controls::timeZone(int(f.raw(0)),int(f.raw(1))));
+    case 12107:return f.bin(yc_list_view::hit(int(f.raw(0))));
+    case 12152:return yc_controls::blur(int(f.raw(0)));
+    case 12146:return f.bin(yc_controls::fontNames());
+    case 12147:return yc_controls::quickEdit(f.raw(0)!=0);
+    case 12148:{int speed=0;return SystemParametersInfoW(SPI_GETMOUSESPEED,0,&speed,0)?speed:0;}
+    case 12149:return yc_controls::closeMenu(int(f.raw(0)),f.raw(1)!=0);
+    case 12150:case 12151:return yc_controls::status(f,op==12151);
+    case 12145:{
+      POINT point{int(f.raw(0)),int(f.raw(1))};
+      return int(INT_PTR(WindowFromPoint(point)));
+    }
+    case 12060:return yc_files::makeDir(yc_ec::readWide(bytes(f.raw(0))));
+    case 12160:return f.bin(yc_enumerate::files(yc_ec::readWide(bytes(f.raw(0))),yc_ec::readWide(bytes(f.raw(1))),f.raw(2)!=0,f.raw(3)?yc_enumerate::DepthFirst:yc_enumerate::Single));
+    case 12161:return f.bin(yc_enumerate::files(wide((void*)f.raw(0)),wide((void*)f.raw(1)),true,int(f.raw(2)),int(f.raw(3))));
+    case 12162:return f.bin(yc_enumerate::files(wide((void*)f.raw(0)),wide((void*)f.raw(1)),f.raw(2)!=0,f.raw(3)?yc_enumerate::DepthFirst:yc_enumerate::Single,-1,true));
+    case 12061:return yc_files::create(wide((void*)f.raw(0)),int(f.raw(1)));
+    case 12062:return f.text(yc_files::measure(wide((void*)f.raw(0)),f.raw(1)!=0));
+    case 12063:return yc_files::setTime(yc_ec::readWide(bytes(f.raw(0))),wide((void*)f.raw(1)),wide((void*)f.raw(2)),wide((void*)f.raw(3)));
+    case 12064:return f.text(yc_files::version(wide((void*)f.raw(0)),int(f.raw(1))));
+    case 12065:return yc_files::is64(yc_ec::readWide(bytes(f.raw(0))));
+    case 12066:return f.bin(yc_files::symlink(yc_ec::readWide(bytes(f.raw(0)))));
+    case 12067:return f.bin(yc_files::guid());
+    case 12068:return f.text(yc_files::guidText(bytes(f.raw(0)),f.raw(1)!=0));
+    case 12020:return yc_shell::task(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),wide((void*)f.raw(6)));
+    case 12021:return yc_shell::shell(int(f.raw(0)));
+    case 12022:return f.bin(yc_shell::position());
+    case 12023:return yc_shell::autoHide(int(f.raw(0)));
+    case 12024:case 12025:case 12026:case 12027:case 12028:return yc_shell::registry(f,op);
+    case 12004:return yc_bitmap::remember(yc_bitmap::create(bytes(f.raw(0))));
+    case 12170:return yc_bitmap::loadBitmap(bytes(f.raw(0)));
+    case 12171:return yc_bitmap::crop(int(f.raw(0)),int(f.raw(1)),int(f.raw(2)),int(f.raw(3)),int(f.raw(4)));
+    case 12172:return f.bin(yc_bitmap::bmpFile(int(f.raw(0))));
+    case 12173:return f.text(yc_bitmap::localPath(bytes(f.raw(0))));
+    case 12005:return f.bin(yc_bitmap::read((HBITMAP)(INT_PTR)(int)f.raw(0),bytes(f.raw(1))));
+    case 12006:return f.bin(yc_ec::folder(int(f.raw(0))));
+    case 12007:return f.bin(yc_ec::directory(f.raw(0)!=0));
+    case 12008:return f.bin(yc_ec::expand(bytes(f.raw(0))));
+    case 12009:return f.bin(yc_ec::windowText(int(f.raw(0))));
+    case 12010:{
+      auto cls=wide((void*)f.raw(2)),title=wide((void*)f.raw(3));
+      return int(INT_PTR(FindWindowExW(HWND(INT_PTR(int(f.raw(0)))),HWND(INT_PTR(int(f.raw(1)))),
+        cls.empty()?nullptr:cls.c_str(),title.empty()?nullptr:title.c_str())));
+    }
+    case 12011:return f.numeric(yc_ec::fileSize(bytes(f.raw(0))));
+    case 12012:return f.text(yc_ec::errorText(DWORD(f.raw(0)),wide((void*)f.raw(1))));
+    case 12013:return yc_ec::winVersion(f.raw(0)!=0);
+    case 12014:{
+      SYSTEM_INFO sys{};GetNativeSystemInfo(&sys);
+      return sys.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_AMD64||sys.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_ARM64||sys.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_IA64;
+    }
+    case 12015:return f.text(yc_ec::cpuText(int(f.raw(0))));
+    case 12016:return yc_ec::cacheSize(int(f.raw(0)));
+    case 12017:return yc_ec::measureMHz();
+    case 12018:return GetSystemMetrics(SM_CMONITORS);
+    case 12019:return f.bin(yc_ec::display(int(f.raw(0))));
+    case 12002:case 12003:{
+      const int cpu=int(f.raw(1));
+      yc_automation::Value value;
+      if(cpu>0&&cpu<=10)value=yc_local_property::query(wide((void*)f.raw(0)),L"",cpu);
+      if(op==12003)return f.text(value.text());
+      yc_automation::Value number;
+      if(value.v.vt==VT_EMPTY||value.v.vt==VT_NULL||FAILED(VariantChangeType(&number.v,&value.v,0,VT_I4)))return -1;
+      return number.v.lVal;
+    }
+    case 12000:return f.box(yc_local_property::query(wide((void*)f.raw(0)),wide((void*)f.raw(1))));
+    case 11999:{
+      const auto s=wide((void*)f.raw(0));
+      const int n=WideCharToMultiByte(936,0,s.data(),int(s.size()),nullptr,0,nullptr,nullptr);
+      Bytes data(n);
+      if(n>0)WideCharToMultiByte(936,0,s.data(),int(s.size()),(char*)data.data(),n,nullptr,nullptr);
+      return f.bin(data);
+    }
+    case 11995:case 11996:case 11997:case 11998:{
+      Bytes data=bytes(f.raw(0));
+      data.insert(data.end(),2,0);
+      if(op==11995)return strlen((const char*)data.data());
+      if(op==11996)return wcslen((const wchar_t*)data.data());
+      const UINT cp=UINT(f.raw(1));
+      Bytes out;
+      if(op==11997){
+        auto src=(const char*)data.data();
+        int n=MultiByteToWideChar(cp,0,src,-1,nullptr,0);
+        if(n>0){
+          out.resize(size_t(n)*2);
+          if(!MultiByteToWideChar(cp,0,src,-1,(wchar_t*)out.data(),n))out.clear();
+        }
+      }else{
+        auto src=(const wchar_t*)data.data();
+        int n=WideCharToMultiByte(cp,0,src,-1,nullptr,0,nullptr,nullptr);
+        if(n>0){
+          out.resize(n);
+          if(!WideCharToMultiByte(cp,0,src,-1,(char*)out.data(),n,nullptr,nullptr))out.clear();
+        }
+      }
+      const int count=int(out.size()/(op==11997?2:1));
+      if(args[0].reserved==4){
+        if(int(f.raw(3))<count)return 0;
+        f.out(2,out);
+      }
+      return count;
+    }
+    case 11991:{
       yc_automation::Channel channel;
       channelHooks(f,channel,0);
       channel.state->cloned=true;
@@ -1758,6 +1922,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     for(int i=2;i<=int(f.raw(0));++i){
       if(args[i].tag==3)s+=wide((void*)f.raw(i));
       else if(args[i].tag==2)s+=f.raw(i)?L"真":L"假";
+      else if(args[i].tag==6)s+=std::to_wstring(f.number<long long>(f.raw(i)));
       else s+=f.any<yc_automation::Value>(i).text();
     }
     DWORD mode=0,n=0;
@@ -1831,9 +1996,22 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     Bytes data(size_t(a->size)*width);
     for(int i=0;i<a->size;i++)memcpy(data.data()+size_t(i)*width,static_cast<int*>(a->data)+i,width);
     return f.bin(data);}
-  case 10259:{
+  case 12153:case 10259:{
     auto parent=(HWND)f.raw(0);
     Text data=wide((void*)f.raw(1)),prefix=wide((void*)f.raw(2)),type=wide((void*)f.raw(3));
+    if(op==12153){
+      if(!parent)return 0;
+      auto& form=f.object<yc_window::Unit>(0);
+      parent=form.h;
+      if(form.formId<=0||!IsWindow(parent)||GetWindowThreadProcessId(parent,nullptr)!=GetCurrentThreadId())return 0;
+      size_t pos=0;
+      for(int i=1;i<form.formId;i++){
+        pos=data.find(12,pos);
+        if(pos==Text::npos)return 0;
+        ++pos;
+      }
+      data=data.substr(pos,data.find(12,pos)-pos);
+    }
     int id=1;while(ycMatches.count(id))++id;
     auto& matches=ycMatches[id];
     for(size_t pos=0;pos<data.size();){
@@ -2587,7 +2765,26 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     if(!ChooseColorW(&info))return 0;
     f.out(3,int(info.rgbResult));return 1;
   }
-  case 10278:case 10279:{
+  case 12090:case 12091:case 12092:case 12093:case 12094:case 12095:case 12096:case 12097:
+    return yc_ec_audio::volume(f,op);
+  case 12051:return yc_ec_dialog::openWith(f);
+  case 12052:return yc_ec_dialog::files(f);
+  case 12053:return yc_ec_dialog::chooseFont(f);
+  case 12054:return yc_ec_dialog::browse(f);
+  case 12055:return yc_ec_dialog::locate(f);
+  case 12056:return yc_ec_dialog::associatedApp(f);
+  case 12057:return yc_ec_dialog::virtualFolder(f);
+  case 12058:return yc_ec_dialog::readLink(f);
+  case 12032:{
+    // lstrcpyA in legacy file-name buffers. Preserve the original capacity,
+    // including the terminator, without ever exposing a native address.
+    auto dest=bytes(*(Word*)f.raw(0)),src=bytes(f.raw(1));
+    if(dest.empty())return 0;
+    size_t i=0;
+    for(;i+1<dest.size()&&i<src.size()&&src[i];++i)dest[i]=src[i];
+    dest[i]=0;f.out(0,dest);return 1;
+  }
+  case 12030:case 12031:case 10278:case 10279:{
     OPENFILENAMEA info{sizeof(info)};
     auto n=[&](int i){return *(int*)f.raw(i);};
     auto text=[&](int i){return wide(*(void**)f.raw(i));};
@@ -2608,7 +2805,15 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     info.nFilterIndex=n(6);info.lpstrFile=(char*)file.data();info.nMaxFile=n(8);
     info.lpstrFileTitle=n(10)?leaf.data():nullptr;info.nMaxFileTitle=n(10);
     info.lpstrInitialDir=dir.c_str();info.lpstrTitle=title.c_str();info.Flags=n(13);info.FlagsEx=legacy?0:n(22);
-    if(!(op==10278?GetOpenFileNameA(&info):GetSaveFileNameA(&info)))return 0;
+    if(op==12030||op==12031){
+      auto lib=LoadLibraryExW(L"msvfw32.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+      if(!lib)return 0;
+      using Preview=BOOL(WINAPI*)(LPOPENFILENAMEA);
+      auto show=(Preview)GetProcAddress(lib,op==12030?"GetOpenFileNamePreviewA":"GetSaveFileNamePreviewA");
+      BOOL accepted=show&&show(&info);
+      FreeLibrary(lib);
+      if(!accepted)return 0;
+    }else if(!(op==10278?GetOpenFileNameA(&info):GetSaveFileNameA(&info)))return 0;
     Text label(leaf.size(),0);
     int len=MultiByteToWideChar(CP_ACP,0,leaf.data(),-1,label.data(),int(label.size()));
     label.resize(len>0?len-1:0);

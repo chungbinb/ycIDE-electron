@@ -1,3 +1,6 @@
+import { ecIntrinsics } from './ecIntrinsics'
+import { audioIntrinsic } from './ecAudio'
+import { dialogIntrinsics } from './ecDialogs'
 import { wizardProjectFiles } from '../../eproject/ycProjectWriter'
 import { parseNativeProjectSnapshot } from '../../eproject/sections'
 import { type Library, adapters, bridgeType, findOwner, invoke, tag } from './bridge'
@@ -9,7 +12,7 @@ import { parseSimpleCall } from '../../transpiler/callSyntax'
 import { parseLocalVarDecl } from '../../transpiler/varDeclAst'
 import { fail, NativeDiagnosticError } from './diagnostic'
 import {
-  arrayLength, collectDeclarations, ENTRY_NAME, identifier, nativeType,
+  arrayLength, collectDeclarations, hasIndirectLayout, ENTRY_NAME, identifier, nativeType,
   type SourceFunction, type SourceLine, type RecordType, VariableMap,
 } from './declarations'
 import type {
@@ -176,7 +179,7 @@ function lowerFunction(
     if (!param.recordName) return [param]
     const record = records.get(param.recordName)!
     locals.records.set(param.name,param.array?{...record,arrayLength:0}:record)
-    return [...record.fields].map(([key,type])=>({...param,name:param.name+'.'+key,type:param.array&&record.lengths.has(key)?'bytes' as const:type,array:param.array||record.lengths.has(key)}))
+    return [...record.fields].map(([key,type])=>({...param,byRef:param.byRef||(!param.array&&record.refs.has(key)),name:param.name+'.'+key,type:param.array&&record.lengths.has(key)?'bytes' as const:type,array:param.array||record.lengths.has(key)}))
   })
   // Return records through caller-owned destinations, before optional flags.
   if (fn.resultRecord) {
@@ -225,7 +228,7 @@ function lowerFunction(
   // A by-value record owns a copy of each member array. Keep the incoming
   // descriptor alive in its argument slot, including when the argument was omitted.
   for (const param of parameters) {
-    if (!param.recordName || !param.array || param.byRef || !param.name.includes('.')) continue
+    if (!param.recordName || !param.array || param.byRef || !param.name.includes('.') || fn.parameters.some(p=>p.array&&p.name===param.name.split('.')[0])) continue
     const [,...parts]=param.name.split('.')
     if (!records.get(param.recordName)!.lengths.has(parts.join('.'))) continue
     const source=locals.get(param.name)!
@@ -270,6 +273,13 @@ function lowerFunction(
     return [...functions.values()].flat().filter(h=>!h.instance&&!h.resultType&&h.parameters.length===1&&
       h.parameters.every(p=>p.type==='text'&&!p.byRef&&!p.optional&&!p.array)&&h.form&&legacyReferenceTemps)
   }
+  // Only the file walkers translated from a linked module use a text
+  // callback. Other procedure slots still use the zero-argument ABI.
+  function fileCallbackArity(target:SourceFunction,param:string){
+    if(!/^_ycModule\d+_文件_(枚举1|枚举_队列|枚举EX|搜索_深度)$/.test(target.name)||
+       !target.lines.some(line=>line.text.startsWith('__ycVisitFile ('+param+',')))return 0
+    return target.name.endsWith('搜索_深度')?1:2
+  }
   function bindCall(name: string, args: Expr[], location: string, destination?: string, target=visibleFunction(name, location)): NativeCall {
     if(legacyReferenceTemps && args.length>target.parameters.length &&
        args.slice(target.parameters.length).every(arg=>arg.kind==='omitted')) args=args.slice(0,target.parameters.length)
@@ -304,7 +314,7 @@ function lowerFunction(
           const temp=saveRow(actual,row,location,prepareRow,index)
           return [...records.get(param.recordName)!.fields].map(([field,type]):TypedValue=>{
             if(param.optional)flags.push(numberArg(0))
-            if(param.byRef){
+            if(param.byRef||wanted.refs.has(field)){
               const array=arrayVariable({kind:'var',name:key+'.'+field},location,'结构传参')
               writeRow.push({kind:'storeElement',target:{array,index,location},value:rowValue(temp,field,actual,location).value})
             }
@@ -313,7 +323,7 @@ function lowerFunction(
               return {type,value:{kind:'arrayPointer',array}}
             }
             const slot=variable(temp+'.'+field,location)
-            return {type,value:param.byRef?{kind:'address',target:slot}:{kind:'load',source:slot}}
+            return {type,value:param.byRef||wanted.refs.has(field)?{kind:'address',target:slot}:{kind:'load',source:slot}}
           })
         }
         return [...records.get(param.recordName)!.fields].map(([field,type]): TypedValue => {
@@ -324,12 +334,12 @@ function lowerFunction(
             if (row.indexExprs.length !== 1 || !['var','number'].includes(row.indexExprs[0].kind))
               return fail(location,label+'需要简单的结构数组下标')
             const target=element({...row,arrayName:key+'.'+field},location)
-            return {type,value:param.byRef?{kind:'address',target}:{kind:'element',target}}
+            return {type,value:param.byRef||wanted.refs.has(field)?{kind:'address',target}:{kind:'element',target}}
           }
           const array = param.array || actual!.lengths.has(field)
           const slot = variable(key+'.'+field,location,array)
           if (array) return {type:slot.type,value:{kind:'arrayPointer',array:{...slot,length:slot.length!}}}
-          return {type,value:param.byRef?{kind:'address',target:slot}:{kind:'load',source:slot}}
+          return {type,value:param.byRef||wanted.refs.has(field)?{kind:'address',target:slot}:{kind:'load',source:slot}}
         })
       }
       if (param?.optional) flags.push({ type: 'bool', value: { kind: 'literal', value: Number(absent) } })
@@ -346,9 +356,18 @@ function lowerFunction(
       if (param?.procedure) {
         if (arg.kind !== 'var') return fail(location,label + '需要子程序指针')
         const slot = procedures.get(arg.name)
+        const count=fileCallbackArity(target,param.name)
+        if(slot!==undefined && (count||fileCallbackArity(fn,arg.name)))return fail(location,label+'需要直接指定工程内回调')
         if (slot !== undefined) return {type:'int',value:{kind:'callback',symbol:'',slot}}
         if (!arg.name.startsWith('&')) return fail(location,label + '需要工程内子程序地址')
         const callback = visibleFunction(arg.name.slice(1),location)
+        if(count){
+          if(callback.instance || callback.resultType || callback.resultRecord || callback.parameters.length!==count ||
+             callback.parameters.some(p=>p.type!=='text'||p.optional||p.byRef||p.array||p.generic) ||
+             (callback.form && callback.form!==fn.form))
+            return fail(location,label+'需要 '+count+' 个文本型值参数、无返回值的工程内回调')
+          return {type:'int',value:{kind:'callback',symbol:callback.symbol}}
+        }
         if(target.lines.some(l=>{
           const call=/^[^()]*?([\p{L}_][\p{L}0-9_]*)\s*\((.*)\)/u.exec(l.text)
           return call && dlls.get(call[1])?.entry==='CreateThread' && call[2].split(',')[2]?.trim()===param.name
@@ -393,6 +412,7 @@ function lowerFunction(
         const type = arg.name===window.name?'窗口':cls==='BUTTON'?window.controls[index].originalType:cls==='msctls_trackbar32'?'滑块条':cls==='STATIC'?'标签':cls==='EDIT'?'编辑框':undefined
         if (type===param.objectName) {
           const handle:TypedValue={type:'int',value:{kind:'widget',control:index<0?-1:index+1}}
+          if(type==='窗口')return unitArgument(invoke(adapters.krnln,10289,[handle,numberArg(forms.findIndex(f=>f.name===arg.name)+1)],'object',[8,1]))
           return unitArgument(invoke(adapters.krnln,10029,[handle],'object',[8]))
         }
       }
@@ -573,14 +593,105 @@ function lowerFunction(
     const parts = /^([\p{L}_][\p{L}0-9_]*)(\s*\[.+\])?\s*\.\s*([\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)*)$/u.exec(expr.name)
     if(parts && !parts[2] && functions.get(parts[3])?.some(f=>f.form?.name===parts[1]) && !scopeOf(parts[1]))return
     let obj = parts ? objects.get(parts[1]) : undefined
+    if(legacyReferenceTemps&&!parts&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
+      if(expr.name==='__ycDialogText'&&expr.args.length===1){
+        const input=lowerValue(expr.args[0],location)
+        if(input.type!=='bytes')return fail(location,'对话框路径需要字节集')
+        return {type:'text',value:invoke(adapters.krnln,10065,[input,numberArg(1),numberArg(0)],'text',[4,1,1])}
+      }
+      const dialog=dialogIntrinsics.get(expr.name)
+      if(dialog){
+        const {params:expected,result:type,op}=dialog
+        if(expr.args.length!==expected.length)return fail(location,'对话框参数数量不匹配')
+        const args=expr.args.map((arg,i):TypedValue=>{
+          if(expected[i]==='array'||expected[i]==='paths'){
+            const array=arrayVariable(arg,location,expr.name)
+            if(array.type!=='bytes'||(expected[i]==='array'&&array.length!==0))return fail(location,'选择的路径需要字节集数组，输出必须为动态数组')
+            return {type:'int',value:{kind:'arrayPointer',array}}
+          }
+          if(expected[i]==='out'){
+            if(arg.kind!=='var')return fail(location,'对话框输出参数需要整数型变量')
+            const target=variable(arg.name,location)
+            if(target.type!=='int')return fail(location,'对话框输出参数需要整数型变量')
+            return {type:'int',value:{kind:'address',target}}
+          }
+          const value=lowerValue(arg,location)
+          if(value.type!==expected[i])return fail(location,'对话框第 '+(i+1)+' 个参数类型错误')
+          return value
+        })
+        const tags=args.map(arg=>arg.value.kind==='arrayPointer'||arg.value.kind==='address'?8:tag[arg.type])
+        return {type,objectName:type==='object'?'字体':undefined,value:invoke(adapters.krnln,op,args,type,tags)}
+      }
+      const intrinsic=ecIntrinsics.get(expr.name)??audioIntrinsic(expr.name)
+      if(intrinsic){
+        const args=expr.args.map(a=>lowerValue(a,location))
+        if(intrinsic.params.length!==args.length||args.some((arg,i)=>arg.type!==intrinsic.params[i]))
+          return fail(location,expr.name+' 的参数不符合模块接口')
+        return {type:intrinsic.result,value:invoke(adapters.krnln,intrinsic.op,args,intrinsic.result,args.map(arg=>tag[arg.type]))}
+      }
+      if((expr.name==='__ycCpuText'||expr.name==='__ycCpuInt')&&expr.args.length===2){
+        const args=expr.args.map(a=>lowerValue(a,location))
+        if(args[0].type!=='text'||args[1].type!=='int')return fail(location,'CPU 属性需要文本和整数索引')
+        const text=expr.name==='__ycCpuText'
+        return {type:text?'text':'int',value:invoke(adapters.krnln,text?12003:12002,args,text?'text':'int',[3,1])}
+      }
+      if(expr.name==='__ycLocalProperty'&&expr.args.length===2){
+        const args=expr.args.map(a=>lowerValue(a,location))
+        if(args.some(a=>a.type!=='text'))return fail(location,'系统属性需要文本类型')
+        return {type:'object',objectName:'变体型',value:invoke(adapters.krnln,12000,args,'object',[3,3])}
+      }
+      if(expr.name==='__ycScalarTruth'&&expr.args.length===1&&expr.args[0].kind==='var'){
+        // Specialize the EC helper for the caller's actual scalar. Never
+        // reinterpret a number as an address or inspect an object layout.
+        const name=expr.args[0].name
+        const input=lowerValue(expr.args[0],location)
+        if(input.type==='bool')return input
+        if(input.type==='text')return scalar(name+' != “” 且 删全部空 ('+name+') != “假”',location)
+        if(input.type==='bytes'){
+          const data='子字节集替换 ('+name+', {32}, {}, , )'
+          return scalar(data+' != {} 且 '+data+' != 到字节集 (“假”) 且 '+data+' != __ycAnsi (“假”)',location)
+        }
+        if(input.type==='object')return {type:'bool',value:zero}
+        return scalar(name+' != 0',location)
+      }
+      if(expr.name==='__ycAnsi'&&expr.args.length===1){
+        const input=lowerValue(expr.args[0],location)
+        if(input.type!=='text')return fail(location,'ANSI 编码需要文本')
+        return {type:'bytes',value:invoke(adapters.krnln,11999,[input],'bytes',[3])}
+      }
+      const op=['__ycLenA','__ycLenW','__ycMultiByteToWideChar','__ycWideCharToMultiByte'].indexOf(expr.name)
+      if(op>=0){
+        const convert=op>=2
+        if(expr.args.length!==[1,1,4,6][op])return fail(location,'无效的编码转换参数')
+        const bytes=lowerValue(expr.args[convert?1:0],location)
+        if(bytes.type!=='bytes')return fail(location,'编码转换需要字节集')
+        const args=[bytes],tags=[4]
+        if(convert){
+          const cp=lowerValue(expr.args[0],location)
+          if(cp.type!=='int')return fail(location,'需要整数代码页')
+          args.push(cp);tags.push(1)
+          const dest=expr.args[2]
+          if(dest.kind==='var'){
+            const target=variable(dest.name,location)
+            const size=lowerValue(expr.args[3],location)
+            if(target.type!=='bytes'||size.type!=='int')return fail(location,'需要字节集缓冲区和整数容量')
+            args.push({type:'bytes',value:{kind:'address',target}},size);tags.push(8,1)
+          }else if(dest.kind!=='number'||dest.value!==0n)return fail(location,'无效的编码输出')
+          if(expr.args.slice(4).some(arg=>arg.kind!=='number'||arg.value!==0n))return fail(location,'暂不支持自定义替换字符')
+        }
+        return {type:'int',value:invoke(adapters.krnln,11995+op,args,'int',tags)}
+      }
+    }
+    if(expr.name==='到长整数'&&expr.args.length===1&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
+      const input=lowerValue(expr.args[0],location)
+      if(input.type==='text')return runtimeValue('textLong','long',input)
+      const value=coerce(input,'long')
+      if(value.type==='long')return value
+    }
     let unitIndex=-1
     let unitVariable:TypedValue|undefined
     if(!parts&&libraries.enabled.has('spec')&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
       const commands=['取文本','取文本_属性设置','取文本_属性读取','开始测试','结束测试','测试','输出文本行','验证','取变量地址','取变量数据地址','申请内存','释放内存','写到内存','指针到字节集','调用易系统功能','取子程序地址']
-      if(expr.name==='到长整数'&&expr.args.length===1){
-        const value=coerce(lowerValue(expr.args[0],location),'long')
-        if(value.type==='long')return value
-      }
       if(expr.name==='调用子程序'){
         const [address,owner,out,...args]=expr.args
         if(address?.kind!=='var'||!address.name.startsWith('&')||owner?.kind!=='omitted')return fail(location,'调用子程序需要静态子程序地址')
@@ -686,7 +797,11 @@ function lowerFunction(
     }
     const instance=parts?scopeOf(parts[1])?.records.get(parts[1]):fn.instance
     const methodInfo=instance?.methods?.get(memberName)
-    if(methodInfo && !(!parts && dlls.get(memberName)?.params.length===expr.args.length && functions.get(methodInfo.name)?.[0]?.parameters.length!==expr.args.length+1)){
+    const arity=methodInfo?functions.get(methodInfo.name)?.[0]?.parameters.length:undefined
+    const externalOverload=!parts&&arity!==undefined&&(
+      (dlls.get(memberName)?.params.length===expr.args.length&&arity!==expr.args.length+1)||
+      (expr.args.length+1>arity&&hasRuntimeCommand(memberName,libraries)))
+    if(methodInfo&&!externalOverload){
       if(!methodInfo.exported && fn.instance?.name!==instance!.name)fail(location,'类方法「'+memberName+'」未公开','call.private')
       const self:Expr=parts?.[2]?expression(parts[1]+parts[2],location):{kind:'var',name:parts?.[1]??'$self'}
       const result=visibleFunction(methodInfo.name,location).resultRecord
@@ -851,11 +966,19 @@ function lowerFunction(
         if(item?.originalType && ['标签','编辑框','图形按钮','透明标签','外形框'].includes(item.originalType))
           return {type:'object',objectName:item.originalType,value:invoke(adapters.krnln,10265,[],'object',[])}
       }
+    }
+    if(!parts&&!callableNames.has(expr.name)){
+      const args=expr.args
+      if(expr.name==='是否已创建' && args.length===1 && args[0].kind==='var' && objects.get(args[0].name)?.name==='窗口'){
+        const handle:TypedValue={type:'int',value:invoke(adapters.krnln,10283,[receiver(args[0].name,location)],'int',[5])}
+        return {type:'bool',value:invoke(adapters.krnln,10233,[handle],'bool',[8])}
+      }
       if(expr.name==='寻找组件' && args[0]?.kind==='var' && args.length<=5){
         const parent=args[0].name
-        const root=parent===window.name?0:window.controls.findIndex(c=>c.name===parent)+1
-        if(!root && parent!==window.name)fail(location,'找不到父组件「'+parent+'」')
-        const data=window.controls.map((c,i)=>{
+        const dynamic=objects.get(parent)?.name==='窗口'&&parent!==window?.name
+        const root=dynamic||!window||parent===window.name?0:window.controls.findIndex(c=>c.name===parent)+1
+        if(!dynamic&&!root&&parent!==window?.name)fail(location,'找不到父组件「'+parent+'」')
+        const manifest=(window:NativeWindow)=>window.controls.map((c,i)=>{
           if(!c.className || root===i+1)return ''
           let p=c.parentIndex
           for(let depth=0;p && p!==root && depth<window.controls.length;depth++)p=window.controls[p-1]?.parentIndex
@@ -869,7 +992,12 @@ function lowerFunction(
           if(v.type!==fallback.type)fail(location,'寻找组件的筛选参数类型不符')
           return v
         })
-        return {type:'int',value:invoke(adapters.krnln,10259,[formHandle,str(data),...filters],'int',[8,3,3,3,1,1])}
+        if(dynamic){
+          // Module code may receive any project form through a 窗口 parameter.
+          // Pass the form object itself so the runtime can select its controls.
+          return {type:'int',value:invoke(adapters.krnln,12153,[receiver(parent,location),str(forms.map(manifest).join('\f')),...filters],'int',[5,3,3,3,1,1])}
+        }
+        return {type:'int',value:invoke(adapters.krnln,10259,[formHandle,str(manifest(window!)),...filters],'int',[8,3,3,3,1,1])}
       }
       if(['取找到组件数目','取所找到组件','清除组件寻找句柄'].includes(expr.name)){
         const op=expr.name==='取所找到组件'?10261:expr.name==='取找到组件数目'?10260:10262
@@ -879,8 +1007,10 @@ function lowerFunction(
         return {type,objectName:op===10261?'窗口':undefined,value:invoke(adapters.krnln,op,values,type,values.map(()=>1))}
       }
       if(['取组件名称','取对象类型'].includes(expr.name)&&args.length===1){
-        const item=lowerValue(args[0],location)
-        if(item.type==='object'&&['窗口','编辑框','标签','图形按钮','透明标签'].includes(item.objectName??''))
+        let item=lowerValue(args[0],location)
+        if(item.type==='object'&&['组合框','列表框'].includes(item.objectName??''))
+          item={type:'object',objectName:'窗口',value:invoke(adapters.krnln,10304,[item],'object',[5])}
+        if(item.type==='object'&&['窗口','编辑框','标签','图形按钮','透明标签','单选框','选择框','日期框'].includes(item.objectName??''))
           return {type:'text',value:invoke(adapters.krnln,expr.name==='取组件名称'?10263:10264,[item],'text',[5])}
       }
     }
@@ -1035,6 +1165,27 @@ function lowerFunction(
     const dll = declaredDll && !(legacyReferenceTemps && expr.args.length>declaredDll.params.length &&
       adapters.krnln.methods.some(m=>!m.owner&&m.name===name)) && declaredDll
     if (dll) {
+      if(legacyReferenceTemps&&/^kernel32\.dll$/i.test(dll.dll)&&dll.entry==='lstrcpynA'&&dll.result==='文本型'&&
+        dll.params[0]?.array&&dll.params[0].type==='字节型'&&expr.args.length===3&&
+        expr.args.slice(1).every(a=>a.kind==='number'&&a.value===0n)){
+        // Legacy zero-length copies read a NUL-terminated byte array. Do not
+        // pass the address of an unpacked column or scan beyond its length.
+        const array=arrayVariable(expr.args[0],location,name)
+        if(array.type!=='int')return fail(location,'需要字节数组')
+        const data=invoke(adapters.krnln,10064,[{type:'int',value:{kind:'arrayPointer',array}},numberArg(1)],'bytes',[8,1])
+        return {type:'text',value:invoke(adapters.krnln,10065,[{type:'bytes',value:data},numberArg(1),numberArg(0)],'text',[4,1,1])}
+      }
+      if(legacyReferenceTemps&&statement&&/^kernel32\.dll$/i.test(dll.dll)&&dll.entry==='lstrcpyA'&&
+        expr.args.length===2&&dll.params.length===2&&dll.params.every(p=>p.type==='字节集'&&!p.array)){
+        const [dest,src]=expr.args
+        const key=dest.kind==='var'?dest.name:dest.kind==='ctrlProp'?dest.objectName+'.'+dest.propertyName:''
+        const target=key?scopeOf(key)?.get(key):undefined
+        if(target?.type==='bytes'&&target.length===undefined){
+          const source=lowerValue(src,location)
+          if(source.type!=='bytes')return fail(location,'文件名缓冲区需要字节集')
+          return {type:'int',value:invoke(adapters.krnln,12032,[{type:'int',value:{kind:'address',target}},source],'int',[8,4])}
+        }
+      }
       if(/^gdi32(?:\.dll)?$/i.test(dll.dll) && dll.entry==='SetEnhMetaFileBits' && expr.args.length===2 &&
         dll.params[1]?.type==='字节集' && expr.args[0].kind==='call' && expr.args[0].name==='取字节集长度' &&
         expr.args[1].kind==='var' && expr.args[0].args[0]?.kind==='var' && expr.args[0].args[0].name===expr.args[1].name){
@@ -1264,8 +1415,9 @@ function lowerFunction(
         }
       }
       // 旧工程的通用对话框把指针声明为 32 位整数。按字段传址，由运行库构造本机结构。
-      if(/^comdlg32\.dll$/i.test(dll.dll) && dll.params.length===1 && !dll.params[0].array &&
-        expr.args[0]?.kind==='var' && ['GetOpenFileNameA','GetSaveFileNameA','ChooseColorA'].includes(dll.entry)){
+      const preview=/^msvfw32\.dll$/i.test(dll.dll)&&/^Get(?:Open|Save)FileNamePreviewA?$/.test(dll.entry)
+      if((preview||(/^comdlg32\.dll$/i.test(dll.dll)&&['GetOpenFileNameA','GetSaveFileNameA','ChooseColorA'].includes(dll.entry)))&&
+        dll.params.length===1&&!dll.params[0].array&&expr.args[0]?.kind==='var'){
         const key=expr.args[0].name
         const record=scopeOf(key)?.records.get(key)
         const color=dll.entry==='ChooseColorA'
@@ -1274,15 +1426,28 @@ function lowerFunction(
         if(record && record.name===dll.params[0].type && record.arrayLength===undefined && !record.refs.size && !record.lengths.size){
           const keys=[...record.fields.keys()]
           const legacy=!color && keys.length===20
+          // Some older CHOOSECOLOR declarations omit Flags. Keep the
+          // runtime ABI intact with a zero-initialized field, never shift pointers.
+          const shortColor=color&&keys.join(',')==='长度,窗口句柄,hInstance,rgbResult,颜色数长度,lCustData,lpfnHook,lpTemplateName'
           const localized=!color && keys.length===23 && keys[0]==='结构尺寸' && keys[7]==='全路径名' && keys[13]==='标志'
           const args=layout.split(' ').slice(0,legacy?20:undefined).map((field,i):TypedValue=>{
-            const actual=legacy||localized?keys[i]:keys.find(k=>k.toLowerCase()===field.toLowerCase())
-            const expected=color?([4,8].includes(i)?'text':'int'):[3,7].includes(i)?'bytes':([4,9,11,12].includes(i)||legacy&&[16,19].includes(i))?'text':'int'
+            if(shortColor&&i===5){
+              const flags=addLocal('$colorFlags'+localCount,'int',location)
+              initializers.push({kind:'store',target:flags,value:zero})
+              return {type:'int',value:{kind:'address',target:flags}}
+            }
+            const actual=shortColor?keys[i>5?i-1:i]:legacy||localized?keys[i]:keys.find(k=>k.toLowerCase()===field.toLowerCase())
+            // lpTemplateName may be an unused numeric resource ID. The bridge
+            // refuses hook/template flags and never dereferences that field.
+            const templateId=legacy&&i===19&&actual&&record.fields.get(actual)==='int'
+            const expected=templateId?'int':color?([4,8].includes(i)?'text':'int'):[3,7].includes(i)?'bytes':([4,9,11,12].includes(i)||legacy&&[16,19].includes(i))?'text':'int'
             if(!actual || record.fields.get(actual)!==expected)fail(location,name+' 对话框结构成员不匹配「'+field+'」')
             return {type:'int',value:{kind:'address',target:variable(key+'.'+actual,location)}}
           })
           const type=resultType==='bool'?'bool':'int'
-          return {type,value:invoke(adapters.krnln,color?10277:dll.entry==='GetOpenFileNameA'?10278:10279,args,type,args.map(()=>8))}
+          const open=dll.entry.startsWith('GetOpenFileName')
+          const op=color?10277:preview?(open?12030:12031):(open?10278:10279)
+          return {type,value:invoke(adapters.krnln,op,args,type,args.map(()=>8))}
         }
       }
       // Legacy PROCESSENTRY32 has a 32-bit heap field and often a 256-byte name.
@@ -1321,7 +1486,24 @@ function lowerFunction(
           return {type:resultType,value:invoke(adapters.krnln,10815,values,resultType,values.map(()=>1))}
         }
       }
-      const dllRecords = new Map<number, {instance?:boolean;size:number;fields:{offset:number;width:number;slot:NativeSlot}[]}>()
+      if(/^gdi32\.dll$/i.test(dll.dll)&&/^GetObject[AW]$/.test(dll.entry)&&expr.args.length===3&&expr.args[2].kind==='var'){
+        const key=expr.args[2].name
+        const layout=rowRecord(key)
+        const fields=layout?[...layout.fields.keys()]:[]
+        const stripped=legacyReferenceTemps&&layout&&/^_+$/.test(layout.name)&&fields.length===7&&
+          fields.every((k,i)=>/^_StructMem_0x[\da-f]+$/i.test(k)&&layout.widths.get(k)===[4,4,4,4,2,2,4][i]&&layout.refs.has(k)===(i===6))
+        const names=stripped?fields:['bmType','bmWidth','bmHeight','bmWidthBytes','bmPlanes','bmBitsPixel','bmBits']
+        if(layout&&(layout.name==='BITMAP'||stripped)&&layout.arrayLength===undefined&&layout.fields.size===names.length&&
+            names.every(field=>layout.fields.get(field)==='int'&&!layout.lengths.has(field))&&
+            !fn.lines.some(l=>new RegExp('\\.'+names[6]+'(?![\\p{L}\\d_])','u').test(l.text))){
+          const args=expr.args.slice(0,2).map(v=>lowerValue(v,location))
+          if(args.some(v=>v.type!=='int'))return fail(location,'位图句柄和长度需要整数型')
+          for(const name of names)args.push({type:'int',value:{kind:'address',target:variable(key+'.'+name,location)}})
+          return {type:'int',value:invoke(adapters.krnln,12001,args,'int',[1,1,8,8,8,8,8,8,8])}
+        }
+      }
+      const dllRecords = new Map<number, {instance?:boolean;copyBack?:boolean;size:number;fields:{offset:number;width:number;slot:NativeSlot}[]}>()
+      let byteBuffer:'input'|'output'|undefined
       const args = dll.params.map((param, i): TypedValue => {
         const input = expr.args[i], expected = nativeType(param.type)
         const label = name + ' 第 ' + (i + 1) + ' 个参数'
@@ -1350,13 +1532,14 @@ function lowerFunction(
           return {type:'int',value:{kind:'callback',symbol:input.name,slot:procedures.get(input.name)}}
         if (records.has(param.type) && input.kind === 'var') {
           const record = scopeOf(input.name)?.records.get(input.name)
-          if (!record || record.name !== param.type || record.refs.size || record.widths.size !== record.fields.size || !record.fields.size)
+          if (!record || record.name !== param.type || record.refs.size || [...record.fields].some(([k,t])=>!record.widths.has(k)&&(t!=='long'||record.lengths.has(k)||record.arrayLength!==undefined)) || !record.fields.size)
             return fail(location,label + ' 需要定长整数成员结构 ' + param.type)
           const rows=record.arrayLength??1
           if(param.array!==(record.arrayLength!==undefined)||!rows || rows*record.fields.size>4096)
             return fail(location,label+' 需要匹配的定长结构或结构数组')
           let size = 0, alignment = 1
-          const fields = [...record.widths].flatMap(([key,width]) => {
+          const fields = [...record.fields].flatMap(([key,type]) => {
+            const width=type==='long'?8:record.widths.get(key)!
             alignment = Math.max(alignment,width)
             const offset = Math.ceil(size/width)*width
             const count=record.lengths.get(key)??1
@@ -1369,7 +1552,9 @@ function lowerFunction(
           })
           const stride=Math.ceil(size/alignment)*alignment
           // 结构数组在程序内部按字段存储，传给 DLL 时逐行交错排列。
-          dllRecords.set(i,{size:stride*rows,fields:rows===1?fields:Array.from({length:rows},(_,row)=>
+          // Imported .ec declarations can omit 参考 on output structures.
+          // Match the x86 marshaller for these detached legacy record buffers.
+          dllRecords.set(i,{copyBack:legacyReferenceTemps,size:stride*rows,fields:rows===1?fields:Array.from({length:rows},(_,row)=>
             fields.map(({offset,width,slot})=>({offset:offset+row*stride,width,slot:{...slot,slot:slot.slot+row}}))).flat()})
           return numberArg(0)
         }
@@ -1405,9 +1590,26 @@ function lowerFunction(
           if(arg.type!=='text')return fail(location,label+' 需要文本型')
           return arg
         }
+        if(param.ref&&expected==='bytes'&&i===1&&dll.params[2]?.type==='整数型'&&!dll.params[2].ref&&!dll.params[2].array){
+          const api=dll.dll.toLowerCase()+'!'+dll.entry
+          if(api==='advapi32.dll!CryptHashData'){
+            const bytes=lowerValue(input,location)
+            if(bytes.type!=='bytes')return fail(location,label+' 需要字节集')
+            byteBuffer='input'
+            return bytes
+          }
+          const last=expr.args[4]
+          if(api==='wininet.dll!InternetReadFile'||(api==='kernel32.dll!ReadFile'&&last?.kind==='number'&&last.value===0n)){
+            if(input.kind!=='var')return fail(location,label+' 需要可写字节集变量')
+            const target=variable(input.name,location)
+            if(target.type!=='bytes')return fail(location,label+' 需要字节集变量')
+            byteBuffer='output'
+            return {type:'bytes',value:{kind:'address',target}}
+          }
+        }
         if (param.ref) {
           if(legacyReferenceTemps && input.kind!=='var' && ['int','bool','text','long','real'].includes(expected)){
-            const item=lowerValue(input,location)
+            const item=coerce(lowerValue(input,location),expected)
             if(item.type!==expected)return fail(location,label+' 传址类型不匹配')
             const target=addLocal('$dllRef'+localCount,item.type,location)
             if(isManaged(item.type))initializers.push({kind:'store',target,value:zero})
@@ -1423,7 +1625,7 @@ function lowerFunction(
         return arg
       })
       maxCallArgs = Math.max(maxCallArgs, args.length)
-      return { type: resultType, value: { kind: 'runtime', operation: 'dll', dll, dllRecords, args, resultType } }
+      return { type: resultType, value: { kind: 'runtime', operation: 'dll', dll, dllRecords, byteBuffer, args, resultType } }
     }
     if (!parts && name==='读入数据' && expr.args.length>=2){
       const file=lowerValue(expr.args[0],location)
@@ -1484,7 +1686,17 @@ function lowerFunction(
       if(input.type !== 'text' && input.type !== 'bytes') return input
       return runtimeValue('concat',input.type,input,{type:input.type,value:{kind:'string',value:'',binary:input.type==='bytes'}})
     }
-    if (!parts && name === '执行子程序' && expr.args[0]?.kind === 'var' && procedures.has(expr.args[0].name)) {
+    if (!parts && expr.args[0]?.kind==='var' && procedures.has(expr.args[0].name) &&
+        (name==='执行子程序'||(legacyReferenceTemps&&name==='__ycVisitFile'))) {
+      const count=fileCallbackArity(fn,expr.args[0].name)
+      if(count||name==='__ycVisitFile'){
+        if(!statement||!count||name!=='__ycVisitFile'||expr.args.length!==count+1)
+          return fail(location,'文件枚举回调参数不匹配')
+        const args=expr.args.slice(1).map(arg=>lowerValue(arg,location))
+        if(args.some(arg=>arg.type!=='text'))return fail(location,'文件枚举回调仅接受文本参数')
+        maxCallArgs=Math.max(maxCallArgs,args.length)
+        return {type:'int',value:{kind:'call',name,callbackSlot:procedures.get(expr.args[0].name),args,location}}
+      }
       if (!statement || expr.args.length !== 1) return fail(location,'子程序指针调用仅支持无参、无返回值的子程序')
       return { type:'int',value:{kind:'call',name,callbackSlot:procedures.get(expr.args[0].name),args:[],location} }
     }
@@ -2261,11 +2473,12 @@ function lowerFunction(
             if(record?.singles?.has(field))
               return {type:'bytes',value:invoke(adapters.krnln,10309,[lowerValue(arg,location)],'bytes',[tag.real])}
           }
-          if (expr.name==='到字节集' && expr.args.length===1 && expr.args[0].kind==='var'){
-            const key=expr.args[0].name
-            const slot=scopeOf(key)?.get(key)
+          if (expr.name==='到字节集' && expr.args.length===1){
+            const arg=expr.args[0]
+            const key=arg.kind==='var'?arg.name:arg.kind==='ctrlProp'?arg.objectName+'.'+arg.propertyName:''
+            const slot=key?scopeOf(key)?.get(key):undefined
             if(slot?.length!==undefined && slot.type==='int'){
-              const array=arrayVariable(expr.args[0],location,expr.name)
+              const array=arrayVariable(arg,location,expr.name)
               return {type:'bytes',value:invoke(adapters.krnln,10064,[{type:'int',value:{kind:'arrayPointer',array}},numberArg(slot.integerBytes??4)],'bytes',[8,1])}
             }
           }
@@ -2284,7 +2497,7 @@ function lowerFunction(
               return { type: 'int', value: { kind: 'literal', value: 1 } }
             }
             if (expr.name === '取字节集数据' && i === 1 && arg.kind === 'const') {
-              const typeId = arg.name==='文本型'?10:arg.name==='双精度小数型'?6:['字节型', '短整数型', '整数型'].indexOf(arg.name) + 1
+              const typeId = arg.name==='文本型'?10:arg.name==='日期时间型'?8:['字节型', '短整数型', '整数型','长整数型','小数型','双精度小数型'].indexOf(arg.name) + 1
               return { type: 'int', value: { kind: 'literal', value: typeId } }
             }
             const input = lowerValue(arg, location)
@@ -2299,9 +2512,12 @@ function lowerFunction(
             return input
           })
           if (args.length === output) args.push({ type: 'bool', value: zero })
-          if(expr.name==='取字节集数据' && args[1]?.value.kind==='literal' && [5,6].includes(args[1].value.value)){
+          if(expr.name==='取字节集数据' && args[1]?.value.kind==='literal' && [4,5,6,8].includes(args[1].value.value)){
             const pos=args[2]??numberArg(1)
             if(args.length>3 || args[0].type!=='bytes'||pos.type!=='int')fail(location,'取字节集数据需要字节集及整数型位置','call.type')
+            if(args[1].value.value===4)return pos.value.kind==='address'
+              ?runtimeValue('readLong','long',args[0],numberArg(0),pos)
+              :runtimeValue('readLong','long',args[0],pos,numberArg(0))
             return {type:'real',value:invoke(adapters.krnln,args[1].value.value===5?10357:10251,[args[0],pos],'real',[4,pos.value.kind==='address'?8:1])}
           }
           if(expr.name==='取字节集数据' && args[1]?.value.kind==='literal' && args[1].value.value===10){
@@ -2489,7 +2705,7 @@ function lowerFunction(
       initializers.push({ kind: 'store', target: column, value: { kind: 'literal', value: width } })
     }
     if (record) {
-      if (length !== undefined && record.refs.size) fail(line.location,'暂不支持含指针的结构数组','record.array')
+      if (length !== undefined && hasIndirectLayout(record)) fail(line.location,'暂不支持含指针的结构数组','record.array')
       locals.records.set(declaration.name, { ...record, location: line.location,arrayLength:length })
       for (const [member, fieldType] of record.fields) {
         const inner=record.lengths.get(member)
@@ -2611,7 +2827,7 @@ function lowerFunction(
       {type:'int',value:{kind:'arrayPointer',array}},numberArg(tag[array.type])],'bytes',[8,1])}
   }
 
-  function assignRecord(dest: string, record: RecordType, source: Expr, location: string, statements: NativeStatement[],savedIndex?:NativeValue) {
+  function assignRecord(dest: string, record: RecordType, source: Expr, location: string, statements: NativeStatement[],savedIndex?:NativeValue): void {
     if (source.kind === 'call') {
       const owner=rowRecord(source.name.split(/[.[]/)[0])
       if((owner??fn.instance)?.methods?.has(source.name.split('.').pop()!)){
@@ -2622,6 +2838,18 @@ function lowerFunction(
       return
     }
     if(source.kind==='arrayIdx' && rowRecord(source.arrayName)?.name===record.name){
+      if(source.memberIndex&&!source.innerIndex){
+        // Select the parent exactly once and unpack its columns before the
+        // inner subscript is evaluated. Both indices may be calls.
+        const [root,...path]=source.arrayName.split('.')
+        const parent=rowRecord(root)
+        if(!parent||parent.arrayLength===undefined||!path.length)
+          return fail(location,'需要嵌套结构数组')
+        const row={...source,arrayName:root,memberIndex:undefined,memberRoot:undefined}
+        const owner=saveRow(parent,row,location,statements)
+        const item={...row,arrayName:owner+'.'+path.join('.'),indexExprs:[source.memberIndex]}
+        return assignRecord(dest,record,item,location,statements)
+      }
       const index=savedIndex??recordIndex(source,record,location,statements)
       for(const key of record.fields.keys()){
         const array=arrayVariable({kind:'var',name:source.arrayName+'.'+key},location,'结构赋值')
@@ -2784,6 +3012,50 @@ function lowerFunction(
     return fn.resultType==='bool' && ['结束编辑','即将跳转','越出边界','碰撞到边界','碰撞到物体','按下某键','放开某键','被双击','组件鼠标左键被按下','组件鼠标左键被放开','一帧被加载后','鼠标右键被按下','鼠标右键被放开','鼠标左键被按下','鼠标左键被放开','鼠标位置被移动','滚轮被滚动'].includes(event)
   })
   const defaultResult=zipProgress||tooltipEvent||closeQuery||editEvent?numberArg(1).value:zero
+
+  // Use one snapshot of the source row count even for 加入成员 (表, 表).
+  function appendArrays(dest:NativeArray[],src:NativeArray[],location:string,statements:NativeStatement[]){
+    if(src.length!==dest.length||src.some((s,k)=>s.type!==dest[k].type||s.type==='object'))
+      fail(location,'加入成员需要相同类型的数组','call.type')
+    const index=addLocal('$appendIndex'+localCount,'int',location)
+    const limit=addLocal('$appendCount'+localCount,'int',location)
+    const i:NativeValue={kind:'load',source:index}
+    const one=numberArg(1).value
+    statements.push({kind:'store',target:limit,value:src[0].length?numberArg(src[0].length).value:{kind:'arrayCount',array:src[0]}},
+      {kind:'store',target:index,value:one},
+      {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:{kind:'load',source:limit}},body:[
+        ...src.map((source,k):NativeStatement=>({kind:'append',array:dest[k],
+          values:[{type:source.type,value:{kind:'element',target:{array:source,index:i,location}}}],location})),
+        {kind:'store',target:index,value:{kind:'binary',operator:'+',left:i,right:one}}
+      ]})
+  }
+
+  function removeMembers(dest:NativeArray[],rest:Expr[],location:string,statements:NativeStatement[]){
+    const array=dest[0]
+    // Use element stores so text and byte buffers keep their ownership rules.
+    const index = addLocal('$index'+localCount,'int',location)
+    const i: NativeValue = {kind:'load',source:index}
+    const one: NativeValue = {kind:'literal',value:1}
+    const step: NativeStatement = {kind:'store',target:index,value:{kind:'binary',operator:'+',left:i,right:one}}
+    if (rest.length < 1 || rest.length > 2) fail(location,'删除成员需要 2 至 3 个参数','call.count')
+    const start = coerce(lowerValue(rest[0],location),'int')
+    const size = !rest[1] || rest[1].kind==='omitted' ? {type:'int',value:one} : coerce(lowerValue(rest[1],location),'int')
+    if (start.type!=='int'||size.type!=='int') fail(location,'删除成员的位置和数量需要整数型','call.type')
+    const slot = addLocal('$remove'+localCount,'int',location)
+    const n: NativeValue = {kind:'load',source:slot}
+    const len: NativeValue = {kind:'arrayCount',array}
+    const available: NativeValue = {kind:'binary',operator:'+',left:{kind:'binary',operator:'-',left:len,right:i},right:one}
+    const limit: NativeValue = {kind:'binary',operator:'-',left:len,right:n}
+    const valid: NativeValue = {kind:'binary',operator:'&&',left:{kind:'binary',operator:'>=',left:i,right:one},right:{kind:'binary',operator:'<=',left:i,right:len}}
+    statements.push({kind:'store',target:index,value:start.value},{kind:'store',target:slot,value:size.value},
+      {kind:'if',condition:{kind:'binary',operator:'&&',left:valid,right:{kind:'binary',operator:'>',left:n,right:zero}},no:[],yes:[
+        {kind:'if',condition:{kind:'binary',operator:'>',left:n,right:available},yes:[{kind:'store',target:slot,value:available}],no:[]},
+        {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:limit},body:[
+          ...dest.map((column):NativeStatement=>({kind:'storeElement',target:{array:column,index:i,location},
+            value:{kind:'element',target:{array:column,index:{kind:'binary',operator:'+',left:i,right:n},location}}})),step]},
+        ...dest.slice().reverse().map((column):NativeStatement=>({kind:'resize',array:column,preserve:one,count:limit,location}))
+      ]})
+  }
 
   function readBlock(loopDepth: number): NativeStatement[] {
     const statements: NativeStatement[] = []
@@ -3245,8 +3517,18 @@ function lowerFunction(
           const record = scopeOf(assignment[1])?.records.get(assignment[1])
           if (record) {
             const source=expression(assignment[2],location)
-            if(record.arrayLength!==undefined && source.kind==='var' && rowRecord(source.name)?.name===record.name){
-              const from=recordColumns(source,location)
+            let arraySource=source
+            if(record.arrayLength!==undefined&&source.kind==='arrayIdx'&&!source.memberIndex){
+              const [root,...path]=source.arrayName.split('.')
+              const parent=rowRecord(root)
+              const child=parent?.nested?.get(path.join('.'))
+              if(parent?.arrayLength!==undefined&&child?.arrayLength!==undefined&&child.name===record.name){
+                const temp=saveRow(parent,{...source,arrayName:root},location,statements)
+                arraySource={kind:'var',name:temp+'.'+path.join('.')}
+              }
+            }
+            if(record.arrayLength!==undefined && arraySource.kind==='var' && rowRecord(arraySource.name)?.name===record.name){
+              const from=recordColumns(arraySource,location)
               const to=recordColumns({kind:'var',name:assignment[1]},location)
               if(!from||!to||to.some(c=>c.type==='object'))fail(location,'结构数组赋值需要相同类型的可复制数组')
               to.forEach((column,i)=>statements.push(invoke(adapters.krnln,10104,[
@@ -3381,7 +3663,13 @@ function lowerFunction(
               statements.push({kind:'store',target,value})
               continue
             }
-            if(rhs.kind==='call' && rhs.name==='取所找到组件' && input.objectName==='窗口' && ['编辑框','标签','图形按钮','透明标签'].includes(expected??''))input.objectName=expected
+            if(rhs.kind==='call' && rhs.name==='取所找到组件' && input.objectName==='窗口'){
+              if(['组合框','列表框'].includes(expected??'')){
+                statements.push({kind:'store',target,value:invoke(adapters.krnln,10305,[input,numberArg(Number(expected==='组合框'))],'object',[5,1])})
+                continue
+              }
+              if(['编辑框','标签','图形按钮','透明标签','单选框','选择框','日期框','选择夹'].includes(expected??''))input.objectName=expected
+            }
             if (input.type !== 'object' || !expected || input.objectName !== expected) fail(location, '赋值右侧需要「' + expected + '」对象')
             statements.push({ kind: 'store', target, value: input.value })
           } else statements.push({ kind: 'store', target, value: value(assignment[2], location, target.type) })
@@ -3576,7 +3864,7 @@ function lowerFunction(
             statements.push(linked.value.kind==='call'?virtualCalls.get(linked.value)??linked.value:linked.value,...writeBack)
           } else if (!callableNames.has(call.name) && ['插入成员','删除成员', '复制数组', '加入成员', '重定义数组', '清除数组'].includes(call.name)) {
             const [first, ...rest] = call.args
-            if(first?.kind==='arrayIdx'&&!first.innerIndex&&(call.name==='加入成员'||(call.name==='清除数组'&&first.memberIndex))){
+            if(first?.kind==='arrayIdx'&&!first.innerIndex&&(call.name==='加入成员'||call.name==='删除成员'||(call.name==='清除数组'&&first.memberIndex))){
               const [root,...path]=first.arrayName.split('.')
               const parent=rowRecord(root)
               const prefix=first.memberRoot
@@ -3592,17 +3880,23 @@ function lowerFunction(
               const nested={...row,arrayName:temp+'.'+prefix,indexExprs:[first.memberIndex!]}
               const pos=prefix?recordIndex(nested,child,location,statements):index
               const inner=prefix?saveRow(child,nested,location,statements,pos):temp
-              for(const field of item.fields.keys()){
+              const removing=call.name==='删除成员'
+              const rows=removing?[]:rest.map(arg=>arg.kind==='arrayIdx'||arg.kind==='call'
+                ? {kind:'var' as const,name:saveRow(item,arg,location,statements)}:arg)
+              const fields=[...item.fields.keys()]
+              const columns=fields.map(field=>arrayVariable({kind:'var',name:inner+'.'+key+'.'+field},location,call.name))
+              if(removing)removeMembers(columns,rest,location,statements)
+              for(const [fieldIndex,field] of fields.entries()){
                 const column=key+'.'+field
                 const full=prefix?prefix+'.'+column:column
-                const array=arrayVariable({kind:'var',name:inner+'.'+column},location,call.name)
-                const values=rest.map(arg=>{
+                const array=columns[fieldIndex]
+                const values=rows.map(arg=>{
                   if(arg.kind!=='var'||rowRecord(arg.name)?.name!==item.name||rowRecord(arg.name)?.arrayLength!==undefined)
                     return fail(location,'加入成员需要'+item.name+'变量','call.type')
                   return rowValue(arg.name,field,item,location)
                 })
                 if(clear)statements.push({kind:'resize',array,preserve:zero,count:zero,location})
-                else statements.push({kind:'append',array,values,location})
+                else if(!removing)statements.push({kind:'append',array,values,location})
                 const out=arrayVariable({kind:'var',name:root+'.'+full},location,call.name)
                 if(prefix){
                   const mid=arrayVariable({kind:'var',name:temp+'.'+full},location,call.name)
@@ -3684,53 +3978,40 @@ function lowerFunction(
               statements.push(source.value)
               continue
             }
-            if (call.name === '删除成员' || call.name === '复制数组') {
-              // Use element stores so text and byte buffers keep their ownership rules.
+            if (call.name === '删除成员') {
+              removeMembers(columns??[array],rest,location,statements)
+            } else if(call.name==='复制数组'){
               const index = addLocal('$index'+localCount,'int',location)
               const i: NativeValue = {kind:'load',source:index}
               const one: NativeValue = {kind:'literal',value:1}
               const step: NativeStatement = {kind:'store',target:index,value:{kind:'binary',operator:'+',left:i,right:one}}
               const dest = columns ?? [array]
-              if (call.name === '复制数组') {
-                if (rest.length !== 1) fail(location,'复制数组需要 2 个参数','call.count')
-                const src = recordColumns(rest[0],location) ?? [arrayVariable(rest[0],location,call.name)]
-                if (src.length !== dest.length || src.some((s,k)=>s.type!==dest[k].type) ||
-                    (first.kind==='var' && rest[0].kind==='var' &&
-                    scopeOf(first.name)?.records.get(first.name)?.name !== scopeOf(rest[0].name)?.records.get(rest[0].name)?.name))
-                  fail(location,'复制数组需要相同类型的数组','call.type')
-                for (const [k,source] of src.entries()) {
-                  const count: NativeValue = source.length ? {kind:'literal',value:source.length} : {kind:'arrayCount',array:source}
-                  if(dest[k].length && dest[k].length!==source.length)fail(location,'复制数组需要等长定长数组','array.dimension')
-                  if(!dest[k].length)statements.push({kind:'resize',array:dest[k],preserve:one,count,location})
-                  statements.push(
-                    {kind:'store',target:index,value:one},
-                    {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:count},body:[
-                      {kind:'storeElement',target:{array:dest[k],index:i,location},value:{kind:'element',target:{array:source,index:i,location}}},step]})
-                }
-              } else {
-                if (rest.length < 1 || rest.length > 2) fail(location,'删除成员需要 2 至 3 个参数','call.count')
-                const start = coerce(lowerValue(rest[0],location),'int')
-                const size = !rest[1] || rest[1].kind==='omitted' ? {type:'int',value:one} : coerce(lowerValue(rest[1],location),'int')
-                if (start.type!=='int'||size.type!=='int') fail(location,'删除成员的位置和数量需要整数型','call.type')
-                const slot = addLocal('$remove'+localCount,'int',location)
-                const n: NativeValue = {kind:'load',source:slot}
-                const len: NativeValue = {kind:'arrayCount',array}
-                const available: NativeValue = {kind:'binary',operator:'+',left:{kind:'binary',operator:'-',left:len,right:i},right:one}
-                const limit: NativeValue = {kind:'binary',operator:'-',left:len,right:n}
-                const valid: NativeValue = {kind:'binary',operator:'&&',left:{kind:'binary',operator:'>=',left:i,right:one},right:{kind:'binary',operator:'<=',left:i,right:len}}
-                statements.push({kind:'store',target:index,value:start.value},{kind:'store',target:slot,value:size.value},
-                  {kind:'if',condition:{kind:'binary',operator:'&&',left:valid,right:{kind:'binary',operator:'>',left:n,right:zero}},no:[],yes:[
-                    {kind:'if',condition:{kind:'binary',operator:'>',left:n,right:available},yes:[{kind:'store',target:slot,value:available}],no:[]},
-                    {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:limit},body:[
-                      ...dest.map((column):NativeStatement=>({kind:'storeElement',target:{array:column,index:i,location},
-                        value:{kind:'element',target:{array:column,index:{kind:'binary',operator:'+',left:i,right:n},location}}})),step]},
-                    ...dest.slice().reverse().map((column):NativeStatement=>({kind:'resize',array:column,preserve:one,count:limit,location}))
-                  ]})
+              if (rest.length !== 1) fail(location,'复制数组需要 2 个参数','call.count')
+              const src = recordColumns(rest[0],location) ?? [arrayVariable(rest[0],location,call.name)]
+              if (src.length !== dest.length || src.some((s,k)=>s.type!==dest[k].type) ||
+                  (first.kind==='var' && rest[0].kind==='var' &&
+                  scopeOf(first.name)?.records.get(first.name)?.name !== scopeOf(rest[0].name)?.records.get(rest[0].name)?.name))
+                fail(location,'复制数组需要相同类型的数组','call.type')
+              for (const [k,source] of src.entries()) {
+                const count: NativeValue = source.length ? {kind:'literal',value:source.length} : {kind:'arrayCount',array:source}
+                if(dest[k].length && dest[k].length!==source.length)fail(location,'复制数组需要等长定长数组','array.dimension')
+                if(!dest[k].length)statements.push({kind:'resize',array:dest[k],preserve:one,count,location})
+                statements.push(
+                  {kind:'store',target:index,value:one},
+                  {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:count},body:[
+                    {kind:'storeElement',target:{array:dest[k],index:i,location},value:{kind:'element',target:{array:source,index:i,location}}},step]})
               }
             } else if (call.name === '加入成员') {
               if (!rest.length) fail(location, '加入成员至少需要一个要加入的值', 'call.count')
               if (columns && first.kind==='var') {
                 const record=scopeOf(first.name)!.records.get(first.name)!
+                if(rest.length===1&&rest[0].kind==='var'&&rowRecord(rest[0].name)?.name===record.name){
+                  const source=recordColumns(rest[0],location)
+                  if(source){
+                    appendArrays(columns,source,location,statements)
+                    continue
+                  }
+                }
                 const keys=[...record.fields.keys()]
                 const rows=rest.map((arg):Expr=>arg.kind==='arrayIdx'||arg.kind==='call'
                   ? {kind:'var',name:saveRow(record,arg,location,statements)} : arg)
@@ -3767,17 +4048,7 @@ function lowerFunction(
               }
               if(rest.length===1 && item.kind==='var' && scopeOf(item.name)?.get(item.name)?.length!==undefined){
                 const source=arrayVariable(item,location,call.name)
-                if(source.type!==array.type||source.type==='object')fail(location,'加入成员需要相同类型的数组','call.type')
-                const index=addLocal('$appendIndex'+localCount,'int',location)
-                const limit=addLocal('$appendCount'+localCount,'int',location)
-                const i:NativeValue={kind:'load',source:index}
-                const one=numberArg(1).value
-                statements.push({kind:'store',target:limit,value:source.length?numberArg(source.length).value:{kind:'arrayCount',array:source}},
-                  {kind:'store',target:index,value:one},
-                  {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:{kind:'load',source:limit}},body:[
-                    {kind:'append',array,values:[{type:source.type,value:{kind:'element',target:{array:source,index:i,location}}}],location},
-                    {kind:'store',target:index,value:{kind:'binary',operator:'+',left:i,right:one}}
-                  ]})
+                appendArrays([array],[source],location,statements)
                 continue
               }
               const copyField=first.kind==='var'&&objects.get(first.name)?.name==='字段信息'
@@ -4258,7 +4529,7 @@ function readConstants(file: string, source: string, constants: Map<string, Type
   }
 }
 
-export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false): NativeProgram {
+export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set()): NativeProgram {
   const dlls = new Map<string, DllCommand>()
   const constants = new Map<string, TypedValue>()
   for (const [name, data] of resources) constants.set(name, { type: 'bytes', value: { kind: 'string', binary: true, value: data.toString('latin1') } })
@@ -4360,7 +4631,8 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
   function drain() {
     while (lowered.length<queue.length) {
       const fn = queue[lowered.length]
-      lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,legacyReferenceTemps))
+      lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,
+        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0])))
     }
   }
   drain()

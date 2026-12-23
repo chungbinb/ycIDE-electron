@@ -61,7 +61,7 @@ describe('P2 文本、字节集和文件', () => {
     ['.数据类型 点\n.成员 值, 点', '', 'record.type'],
     ['.数据类型 点\n.成员 值', '.局部变量 甲, 点\n甲.错误 ＝ 1', 'record.member'],
     ['.数据类型 点\n.成员 值\n.数据类型 乙\n.成员 值', '.局部变量 甲, 点\n.局部变量 丙, 乙\n甲 ＝ 丙', 'record.assignment'],
-    ['.数据类型 点\n.成员 值, 整数型, 传址', '.局部变量 甲, 点, , "3"', 'record.array'],
+    ['.数据类型 点\n.成员 值, 整数型, 传址, "2"', '.局部变量 甲, 点, , "3"', 'record.array'],
   ])('拒绝类型表和成员使用错误 %s', (types, main, code) => {
     writeFileSync(join(projectDir, '运行时.epp'), 'OutputType=Console\nPlatform=x64\nFile=EYC|程序.eyc|1\nFile=EDT|类型.edt|0')
     const result = buildNativeProject({ projectDir }, new Map([['类型.edt', types], ['程序.eyc', entry + main]]))
@@ -388,6 +388,14 @@ i = 2
 调试输出 (文)`)).toBe('* 123中文中文\n')
   })
 
+  it.skipIf(!canRun)('结构数组的标量传址成员和四字节小数读写', () => {
+    writeFileSync(join(projectDir,'运行时.epp'),'OutputType=Console\nPlatform=x64\nFile=EYC|程序.eyc|1\nFile=EDT|类型.edt|0')
+    writeFileSync(join(projectDir,'类型.edt'),'.数据类型 点\n.成员 值, 整数型, 传址')
+    expect(run(entry+`.局部变量 表, 点, , "3"
+表[1].值 = 42
+标准输出 (, 表[1].值, “|”, 表[2].值, “|”, 到文本 (取字节集数据 ({0, 0, 192, 63}, #小数型)))`)).toBe('42|0|1.5')
+  })
+
   it.skipIf(!canRun)('无效 UTF-8 在解码时报告错误，字节集原样存储', () => {
     const result = run(entry + '调试输出 (到文本 (到字节集 (255)))', 1)
     expect(result).toContain('不是有效的 UTF-8 文本')
@@ -400,7 +408,7 @@ i = 2
     ['读入文件 (假)', '文本型'],
     ['“a” ＋ 42', '类型不匹配'],
     ['取字节集长度 (“a”)', '字节集'],
-    ['取字节集数据 (到字节集 (0), #小数型)', '#整数型'],
+    ['取字节集数据 (到字节集 (0), #小数型, 真)', '整数型位置'],
     ['取字节集中间 (到字节集 (0), 1, 真)', '整数型'],
   ])('错误实参不会生成程序 %s', (expr, expected) => {
     const result = build(entry + '调试输出 (' + expr + ')')

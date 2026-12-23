@@ -140,5 +140,35 @@ for (const f of files) it('精易 10.3.5 引用及原生运行 ' + f, async () =
   expect(more.error).toBeUndefined()
   if (process.platform === 'win32') expect(spawnSync(more.outputFile, [], {encoding:'utf8'}).stdout).toMatch(/3\.52783.*56\.692\s+720\s+5\s+CBA文中/)
   writeFileSync(join(root, '启动.eyc'), source + '\n文本_取随机字母 ()')
-  expect(run(true).error).toContain('仅可浏览')
-})
+  expect(item.symbols.find(s=>s.name==='文本_取左边')?.sourceAvailable).toBe(true)
+  expect(run(true).error).toContain('实际缺少实参')
+  writeFileSync(join(root,'启动.eyc'),source+'\n标准输出 (, 精易模块.文本_取左边 (“ABC123”, “1”, , ), 文本_取右边 (“ABC123”, “C”, , ), 字节集_取长度 ({1, 0, 2}), 文本_取随机字母 (6, 1))')
+  const native=run(true)
+  expect(native.error).toBeUndefined()
+  if(process.platform==='win32')expect(spawnSync(native.outputFile,[],{encoding:'utf8',timeout:5000,windowsHide:true}).stdout).toMatch(/ABC1233[A-Z]{6}/)
+  writeFileSync(join(root,'启动.eyc'),`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 宽, 字节集
+.局部变量 时刻, 精易_时间
+.局部变量 实例, 类_Accessible
+.局部变量 处理器, 类_CPU信息
+.局部变量 位图, 类_位图操作
+时刻.年 = 2026
+标准输出 (, 实例.取ID (), “|”, 时刻.年, “|”, #LMEM_ZEROINIT, “|”, 取字节集长度 (#FMTID_AudioSummaryInformation), “|”)
+宽 = 编码_Ansi到Unicode (“中文ABC”, 假)
+标准输出 (, 文本_取长度 (“中文ABC”), “|”, 取字节集长度 (宽), “|”, 文本_取长度W (宽), “|”, 编码_Unicode到Ansi (宽), “|”)
+标准输出 (, 到文本 (合并长整数 (-1, 1)), “|”, 取字节集长度 (字节集_取空白字节集 (8)), “|”, 文本_删首尾空 (“  测试  ”), “|”)
+标准输出 (, 字节集_到文本 (字节集_取左边 ({65,66,67}, 2)), 字节集_到文本 (字节集_取右边 ({65,66,67}, 2)), 字节集_到整数 ({1,2}, 1))
+标准输出 (, “|”, 编码_URL编码 (“A 中+”, 真, 真), “|”, 编码_URL编码 (“A 中+”, 假, 假))
+标准输出 (, “|”, 处理器.取核心数 (99), “|”, 位图.取宽度2 (), “|”, 位图.取高度2 ())`)
+  const targets: ('x86'|'x64')[]=f.endsWith('.ec')&&process.platform==='win32'?['x86','x64']:['x64']
+  if(f.endsWith('.ec'))expect(readdirSync(join(root,'modules')).map(n=>n.slice(-3))).toEqual(['.ec'])
+  for(const arch of targets){
+  const integration=buildNativeProject({projectDir:root,modulesEnabled:true,mode:'compile',arch})
+  expect(integration.error).toBeUndefined()
+  const image=readFileSync(integration.outputFile!)
+  expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
+  if(process.platform==='win32')expect(spawnSync(integration.outputFile,[],{encoding:'utf8',timeout:5000,windowsHide:true}).stdout).toBe('0|2026|64|16|7|12|5|中文ABC|8589934591|8|测试|ABBC513|A+%E4%B8%AD%2B|%41+%D6%D0%2B|-1|0|0')
+  }
+},30000)

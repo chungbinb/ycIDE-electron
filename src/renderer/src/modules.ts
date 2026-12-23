@@ -61,6 +61,6 @@ export function useModules(dir = '') {
 export function moduleCommands(modules: ModuleState['modules']) {
   return modules.flatMap(mod => mod.symbols.filter(s => s.category !== '类' && s.category !== '数据类型').map(s => ({
     ...s, category: s.resourceSize == null ? s.category : s.category + '常量', libraryName: mod.name, englishName: '', isMember: !!s.ownerTypeName,
-    description: '[' + mod.name + (s.callable ? ']' : ' · 仅可浏览]') + ' ' + s.description,
+    description: '[' + mod.name + (s.callable ? ']' : s.sourceAvailable ? ' · 按需编译]' : ' · 仅可浏览]') + ' ' + s.description,
   })))
 }

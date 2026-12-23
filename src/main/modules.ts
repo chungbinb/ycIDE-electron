@@ -98,7 +98,8 @@ export function inspectModule(path: string, bytes: Buffer) {
   }))
   const owners = new Map(model.classes.map(c => [c.id, c]))
   info.dependencies = model.supportLibraries.map(s => s.split('\r').pop() || s)
-  if (jingyi.has(createHash('sha256').update(bytes).digest('hex'))) {
+  const isJingyi1035 = jingyi.has(createHash('sha256').update(bytes).digest('hex'))
+  if (isJingyi1035) {
     info.name = '精易模块 v10.3.5'
     bodies.set('文本_取行数', countLines)
     for (const body of `.子程序 文本_取空白文本, 文本型, 公开
@@ -147,7 +148,7 @@ export function inspectModule(path: string, bytes: Buffer) {
     const ownerTypeName = member ? owner.name : ''
     if (ownerTypeName) classes.add(ownerTypeName)
     info.symbols.push({ ...symbol(m.name, member ? '类方法' : '子程序', m.comment), ownerTypeName,
-      params: params(m.parameters), returnType: type(m.returnDataType), callable: !member && bodies.has(m.name) })
+      params: params(m.parameters), returnType: type(m.returnDataType), sourceAvailable:m.name!=='_启动子程序', callable: !member && bodies.has(m.name) })
   }
   for (const name of classes) info.symbols.push(symbol(name, '类'))
   for (const t of model.structs) if (t.flags & 1) info.symbols.push({
@@ -165,5 +166,6 @@ export function inspectModule(path: string, bytes: Buffer) {
   for (const t of model.dllDeclares) if (t.flags & 2) info.symbols.push({ ...symbol(t.name, 'DLL命令', t.comment), params: params(t.parameters), returnType: type(t.returnDataType) })
   info.symbols = info.symbols.filter(s => s.name)
   if (!info.symbols.length) throw Error('模块中没有可识别的公开接口')
-  return { info, bodies }
+  const classNames=new Set(model.classes.filter(c=>c.baseClass!==0).map(c=>c.name))
+  return { info, bodies, source:{snapshot,classNames,isJingyi1035,extension:ext as '.e' | '.ec'} }
 }

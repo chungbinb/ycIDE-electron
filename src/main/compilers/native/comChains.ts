@@ -15,6 +15,11 @@ export function lowerComChains(sources:Map<string,string>, libraries:Library[], 
   }
   const declarations=/^\.(?:程序集变量|全局变量|参数|局部变量)\s+([\w\p{L}]+)\s*,\s*([\w\p{L}]+)/u
   const globals=new Map<string,string>()
+  const returns=new Map<string,string>()
+  if(owners.has('变体型'))returns.set('__ycLocalProperty','变体型')
+  for(const text of sources.values())for(const m of text.matchAll(/^\.子程序\s+([\w\p{L}]+)\s*,[ \t]*([\w\p{L}]+)/gmu)){
+    if(owners.has(m[2]))returns.set(m[1],m[2])
+  }
   for(const text of sources.values())for(const line of text.split(/\r?\n/)){
     const decl=declarations.exec(line)
     if(decl && line.startsWith('.全局变量'))globals.set(decl[1],decl[2])
@@ -50,9 +55,9 @@ export function lowerComChains(sources:Map<string,string>, libraries:Library[], 
         for(let depth=0;depth<32;depth++){
           const plain=mask(line)
           let changed=false
-          for(const m of plain.matchAll(/([\p{L}\w]+)\.([\p{L}\w]+)\s*\(/gu)){
-            const method=methods.get(scope.get(m[1])+'.'+m[2])
-            if(!method||!owners.has(method.ret))continue
+          for(const m of plain.matchAll(/([\p{L}\w]+)(?:\.([\p{L}\w]+))?\s*\(/gu)){
+            const type=m[2]?methods.get(scope.get(m[1])+'.'+m[2])?.ret:returns.get(m[1])
+            if(!type||!owners.has(type))continue
             let start=m.index!
             const owner=/[\p{L}\w]+\.$/u.exec(plain.slice(0,start))
             if(owner)start-=owner[0].length
@@ -65,8 +70,8 @@ export function lowerComChains(sources:Map<string,string>, libraries:Library[], 
             if(level || plain[pos]!=='.')continue
             let name:string
             do{name='__ycCOM'+(++serial)}while(text.includes(name))
-            scope.set(name,method.ret)
-            temps.push('.局部变量 '+name+', '+method.ret)
+            scope.set(name,type)
+            temps.push('.局部变量 '+name+', '+type)
             prep.push(name+' = '+line.slice(start,pos))
             line=line.slice(0,start)+name+line.slice(pos)
             changed=true

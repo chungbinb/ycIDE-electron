@@ -98,7 +98,18 @@ static W cnConvert(W s,int mode){
 }
 static W readNumber(W p,int index,W cursor,int width){
  if(cursor)index=*(int*)cursor;int i=max(1,index)-1,n=len(p);W r=0;
- if(i<=n-width){char*q=(char*)p+i;r=width==4?*(int*)q:width==2?*(short*)q:*(unsigned char*)q;}
+ if(width==8){
+   long long value=0;
+   if(i<=n-8)memcpy(&value,(char*)p+i,8);
+   if(cursor)*(int*)cursor=i<n-8?i+9:-1;
+   return bytes(&value,8);
+ }
+ if(i<=n-width){
+   const char*q=(const char*)p+i;
+   if(width==4){int32_t value;memcpy(&value,q,4);r=value;}
+   else if(width==2){int16_t value;memcpy(&value,q,2);r=value;}
+   else r=*(const unsigned char*)q;
+ }
  if(cursor)*(int*)cursor=i<n-width?i+width+1:-1;
  return r;
 }
@@ -129,7 +140,11 @@ static W part(W a,int start,int n,int right,int binary){
  p[start+min(max(n,0),l-start)]=0;W r=fromWide(p+start);free(p);return r;
 }
 static W decode(W a){
- int n=len(a);if(!n)return str("");int cp=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,(char*)a,n,0,0)?CP_UTF8:936;
+ int n=len(a);if(!n)return str("");
+ const char* end=memchr((const char*)a,0,n);
+ if(end)n=(int)(end-(const char*)a);
+ if(!n)return str("");
+ int cp=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,(char*)a,n,0,0)?CP_UTF8:936;
  wchar_t*p=calloc(n+1,2);MultiByteToWideChar(cp,0,(char*)a,n,p,n);W r=fromWide(p);free(p);return r;
 }
 static W num(double x){return bytes(&x,8);}

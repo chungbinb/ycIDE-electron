@@ -64,9 +64,9 @@ function buildSectionReport(snapshot: NativeProjectSnapshot): string {
 }
 
 /** Compile a wizard's embedded .e into virtual project files without touching disk. */
-export function wizardProjectFiles(snapshot: NativeProjectSnapshot) {
+export function wizardProjectFiles(snapshot: NativeProjectSnapshot, extension: '.e' | '.ec' = '.e') {
   const files = new Map<string,string>()
-  writeImportedProject({snapshot,projectName:'模板工程',projectDir:'.',eFilePath:'模板工程.e'},files)
+  writeImportedProject({snapshot,projectName:'模板工程',projectDir:'.',eFilePath:'模板工程'+extension},files)
   return Object.fromEntries(files)
 }
 

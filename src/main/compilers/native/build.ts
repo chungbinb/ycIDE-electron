@@ -145,9 +145,10 @@ function buildWithAdapters(
       window.secondary = windows.filter(w => w !== window)
     }
     // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
+    const legacyFiles=new Set<string>()
     if (project.modules?.length) {
       if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
-      linkModules(options.projectDir, project.modules, sources)
+      linkModules(options.projectDir, project.modules, sources,resources,legacyFiles)
     }
     if(window&&project.startFromEntry){window.usesLoad=true;window.loadsFromEntry=true}
     if(com?.assets.size && com.libraries['gregn45.npk']){
@@ -159,7 +160,7 @@ function buildWithAdapters(
     }
     if(jet)
       lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces),windows)
-    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput)
+    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))

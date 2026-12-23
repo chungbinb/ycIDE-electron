@@ -290,7 +290,7 @@ function findTopLevelMultiplicative(expr: string): { left: string; operator: str
  * 返回 Expr | string（string 表示"未处理，委托给上层"）。
  */
 export function parseDateLiteral(text: string): number | undefined {
-  const match = /^\[(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s*(\d{1,2})时(\d{1,2})分(\d{1,2})秒)?\]$/.exec(text)
+  const match = /^\[(\d{3,4})年(\d{1,2})月(\d{1,2})日(?:\s*(\d{1,2})时(\d{1,2})分(\d{1,2})秒)?\]$/.exec(text)
   if (!match) return
   const [year,month,day,hour=0,minute=0,second=0] = match.slice(1).map(v=>Number(v || 0))
   const date = new Date(Date.UTC(year,month-1,day))

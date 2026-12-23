@@ -103,14 +103,14 @@ export default function ModuleReferences({ dir, register }: {
       <article>{!current ? '请选择 .ec、.e 或 .ycm 文件。' : <>
         <div>{current.path}</div>
         {current.error ? <div role="alert">{current.error}</div> : <>
-          <p>依赖　{current.dependencies.join('、') || '无额外支持库'}　·　可参与原生编译 {current.symbols.filter(s => s.callable).length} 项</p>
+          <p>依赖　{current.dependencies.join('、') || '无额外支持库'}　·　原生实现 {current.symbols.filter(s => s.callable).length} 项　按需编译 {current.symbols.filter(s => s.sourceAvailable && !s.callable).length} 项</p>
           <section><input type="search" placeholder="搜索名称、类或说明" value={query} onChange={e => { search(e.target.value); show(100) }} />
             <select value={category} onChange={e => { filter(e.target.value); show(100) }}>
               <option value="">全部分类</option>
               {[...new Set(current.symbols.map(s => s.category))].map(c => <option key={c} value={c}>{moduleCategoryLabel(c)}</option>)}
             </select>{items.length} 项</section>
           {items.slice(0, limit).map((s, i) => <div key={i} className="module-symbol">
-            <small>{moduleCategoryLabel(s.category)}　{s.callable ? '原生编译' : '仅可浏览'}</small>
+            <small>{moduleCategoryLabel(s.category)}　{s.callable ? '原生编译' : s.sourceAvailable ? '按需编译' : '仅可浏览'}</small>
             <strong>{s.ownerTypeName && s.ownerTypeName + '.'}{s.name}</strong>
             {s.params.length > 0 && '（' + s.params.map(p => p.name + ' ' + p.type + (p.isArray ? '数组' : '') + (p.isVariable ? ' 参考' : '') + (p.optional ? ' 可空' : '')).join('，') + '）'}
             {s.returnType && ' → ' + s.returnType}

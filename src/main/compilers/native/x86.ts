@@ -60,7 +60,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
         types.push('W*');values.push(buf);continue
       }
       if(rec){
-        setup.push('unsigned char '+buf+'['+rec.size+']={0};')
+        setup.push('_Alignas(8) unsigned char '+buf+'['+rec.size+']={0};')
         for(const f of rec.fields){
           const addr=address(f.slot)
           if(f.slot.type==='real'){
@@ -85,7 +85,11 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       if(arg.value.kind==='arrayPointer'){
         types.push('void*');values.push('((Arr*)'+v+')->data');continue
       }
-      if(arg.type==='text'){
+      if(arg.type==='bytes'&&ref&&c.byteBuffer==='output'){
+        setup.push('W '+buf+'=bytes((void*)'+from+',len('+from+'));')
+        types.push('void*');values.push('(void*)'+buf)
+        cleanup.push('assign((W*)'+v+','+buf+');')
+      }else if(arg.type==='text'){
         setup.push('void*'+buf+'=dllString('+from+','+Number(unicode)+');')
         types.push('void*');values.push(buf)
         if(ref)cleanup.push('assign((W*)'+v+',readString('+buf+','+Number(unicode)+'));')
@@ -100,6 +104,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       }
       if(!ref&&isManaged(arg.type))cleanup.push('release((void*)'+v+');')
     }
+    if(c.byteBuffer)setup.push('if((unsigned)v2>(unsigned)len('+(c.byteBuffer==='input'?'v1':'b1')+'))bad();')
     const type=c.resultType==='long'?'long long':c.resultType==='real'?dll.result==='小数型'?'float':'double':dll.result==='字节型'?'unsigned char':dll.result==='短整数型'?'short':'W'
     const result=c.resultType==='text'?'readString((void*)ret,'+Number(unicode)+')':c.resultType==='real'?'num(ret)':c.resultType==='long'?'lng(ret)':c.resultType==='bool'?'!!ret':'ret'
     if(dll.staticFiles){
@@ -152,7 +157,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       character:'fromWide((wchar_t[]){x,0})',codePoint:'({wchar_t*s=wide(x);W n=y>0&&y<=wcslen(s)?s[y-1]:0;free(s);n;})',
       find:'({char*s=x&&y?strstr((char*)x+min(max(z-1,0),len(x)),(char*)y):0;s?(W)(s-(char*)x+1):-1;})',
       byteAt:'(y>0&&y<=len(x)?((unsigned char*)x)[y-1]:0)',
-      readByte:'readNumber(x,y,z,1)',readShort:'readNumber(x,y,z,2)',readInt:'readNumber(x,y,z,4)',
+      readByte:'readNumber(x,y,z,1)',readShort:'readNumber(x,y,z,2)',readInt:'readNumber(x,y,z,4)',readLong:'readNumber(x,y,z,8)',textLong:'lng(x?_strtoi64((char*)x,NULL,10):0)',
       xpStyle:'theme(x)',cnConvert:'cnConvert(x,y)',
       matrixSize:'(x*y)',tableIndex:'((x-1)*z+y)'
     }

@@ -226,6 +226,11 @@ export function createRuntime(asm: RuntimeEmitter) {
       emit(0x66, 0x48, 0x0f, 0x6e, 0xc0, 0xf2, 0x0f, 0x2c, 0xc0)
       mark(done)
     },
+    textLong() {
+      emit(0x31,0xd2,0x41,0xb8,10,0,0,0)
+      crt('_strtoi64')
+      boxNumber()
+    },
     toLong() {
       emit(0x48, 0x63, 0xc1)
       boxNumber()
@@ -469,6 +474,12 @@ export function createRuntime(asm: RuntimeEmitter) {
     readByte(end) { readInteger(1, end) },
     readShort(end) { readInteger(2, end) },
     readInt(end) { readInteger(4, end) },
+    readLong() {
+      const done=Symbol()
+      readInteger(8,done)
+      mark(done)
+      boxNumber()
+    },
     concat() {
       save(a, 'rcx')
       save(b, 'rdx')
@@ -521,12 +532,23 @@ export function createRuntime(asm: RuntimeEmitter) {
       loadManaged('真')
     },
     // 输入在进入文本域时验证 UTF-8，以下扫描器只处理合法序列。
-    decode() {
-      const valid = Symbol()
+    decode(end) {
+      const valid = Symbol(), validate = Symbol(), whole = Symbol()
       save(a, 'rcx')
-      emit(0x44, 0x8b, 0x49, 0xfc, 0x45, 0x85, 0xc9)
+      // The text domain ends at the first NUL. Bound the scan by the byte
+      // vector length, then validate only the prefix and leave the input intact.
+      emit(0x44, 0x8b, 0x41, 0xfc)
+      set('rdx', 0)
+      crt('memchr')
+      load('r8', a)
+      emit(0x45, 0x8b, 0x48, 0xfc, 0x48, 0x85, 0xc0)
+      branch('eq', validate)
+      emit(0x4c, 0x29, 0xc0, 0x41, 0x89, 0xc1) // r9d = first NUL - data
+      mark(validate)
+      save(b, 'r9')
+      emit(0x45, 0x85, 0xc9)
       branch('eq', valid)
-      emit(0x49, 0x89, 0xc8, 0x31, 0xc0)
+      emit(0x31, 0xc0)
       save(32, 'rax')
       save(40, 'rax')
       set('rcx', 65001)
@@ -536,6 +558,17 @@ export function createRuntime(asm: RuntimeEmitter) {
       branch('ne', valid)
       error('原生运行时：字节集不是有效的 UTF-8 文本')
       mark(valid)
+      load('rdx', a)
+      load('rcx', b)
+      emit(0x3b, 0x4a, 0xfc)
+      branch('eq', whole)
+      call('alloc')
+      load('rdx', a)
+      load('r8', b)
+      emit(0x48, 0x89, 0xc1)
+      crt('memcpy')
+      jump(end)
+      mark(whole)
       load('rcx', a)
       call('retain')
     },
@@ -1189,7 +1222,7 @@ export function createRuntime(asm: RuntimeEmitter) {
   }
 
   // 取字节集数据使用一基索引。第三个实参是可写变量时，r8 指向待更新的索引。
-  function readInteger(width: 1 | 2 | 4, end: symbol): void {
+  function readInteger(width: 1 | 2 | 4 | 8, end: symbol): void {
     const ready = Symbol(), done = Symbol(), write = Symbol()
     emit(0x4d, 0x85, 0xc0)
     branch('eq', ready)
@@ -1201,6 +1234,7 @@ export function createRuntime(asm: RuntimeEmitter) {
     branch('lt', done) // 剩余字节不足，返回 0，游标移至末尾
     if (width === 1) emit(0x0f, 0xb6, 0x04, 0x11)
     else if (width === 2) emit(0x0f, 0xbf, 0x04, 0x11)
+    else if(width===8)emit(0x48,0x8b,0x04,0x11)
     else emit(0x8b, 0x04, 0x11)
     branch('eq', done)
     emit(0x44, 0x8d, 0x4a, width + 1)

@@ -37,6 +37,59 @@ function run(main: string, library = '', globals = '', exit = 0): string {
 
 const entry = '.子程序 _启动子程序\n'
 
+it.skipIf(!canRun)('长整数读取保留 64 位精度并更新游标',()=>{
+  expect(run(entry+`.局部变量 位置, 整数型
+位置 = 1
+标准输出 (, 到文本 (到长整数 (“621355968000000000”)), “|”, 到文本 (取字节集数据 ({1,0,0,0,1,0,0,0,9}, #长整数型, 位置)), “|”, 位置)
+标准输出 (, “|”, 到文本 (取字节集数据 ({1}, #长整数型, 位置)), “|”, 位置)`)).toBe('621355968000000000|4294967297|9|0|-1')
+})
+
+it.skipIf(!canRun)('DLL 结构中的长整数按八字节写回',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\nFile=EDT|类型.edt|1\n')
+  writeFileSync(join(projectDir,'接口.ell'),'.版本 2\n.DLL命令 时间, , kernel32.dll, GetSystemTimeAsFileTime\n.参数 数据, 时刻, 参考')
+  writeFileSync(join(projectDir,'类型.edt'),'.版本 2\n.数据类型 时刻\n.成员 值, 长整数型')
+  expect(run(entry+'.局部变量 数据, 时刻\n时间 (数据)\n标准输出 (, 到文本 (数据.值))')).toMatch(/^\d{18}$/)
+})
+
+it.skipIf(!canRun)('同步 DLL 读取字节集只修改目标，长度超限时拒绝调用',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=ELL|接口.ell|1\n')
+  writeFileSync(join(projectDir,'接口.ell'),`.版本 2
+.DLL命令 标准句柄, 整数型, kernel32.dll, GetStdHandle
+.参数 标识, 整数型
+.DLL命令 读取, 逻辑型, kernel32.dll, ReadFile
+.参数 句柄, 整数型
+.参数 缓冲, 字节集, 参考
+.参数 数量, 整数型
+.参数 已读, 整数型, 参考
+.参数 保留, 整数型`)
+  for(const n of [3,5]){
+    const r=build(entry+`.局部变量 数据, 字节集
+.局部变量 副本, 字节集
+.局部变量 已读, 整数型
+数据 = {65, 66, 67, 68}
+副本 = 数据
+读取 (标准句柄 (-10), 数据, ${n}, 已读, 0)
+标准输出 (, 已读, 到文本 (数据), 到文本 (副本))`)
+    expect(r.error).toBeUndefined()
+    const c=spawnSync(r.outputFile,[],{encoding:'utf8',input:'123',windowsHide:true,timeout:3000})
+    expect(c.status).toBe(n===3?0:1)
+    expect(c.stdout).toContain(n===3?'3123DABCD':'缓冲区长度超出')
+  }
+})
+
+it.skipIf(!canRun)('结构传址成员写回原值，普通字段按值复制',()=>{
+  appendFileSync(join(projectDir,'基础.epp'),'\nFile=EDT|类型.edt|1\n')
+  writeFileSync(join(projectDir,'类型.edt'),'.版本 2\n.数据类型 项目\n.成员 句柄, 长整数型, 传址\n.成员 普通, 整数型')
+  expect(run(entry+`.局部变量 数据, 项目
+数据.普通 = 3
+修改 (数据)
+标准输出 (, 到文本 (数据.句柄), 数据.普通)
+.子程序 修改
+.参数 项, 项目
+项.句柄 = 42
+项.普通 = 9`)).toBe('423')
+})
+
 it.skipIf(!canRun)('旧工程按字节和短整数宽度截断，普通工程保留字节集范围检查', () => {
   const source = entry + `.局部变量 n, 短整数型
 .局部变量 b, 字节集

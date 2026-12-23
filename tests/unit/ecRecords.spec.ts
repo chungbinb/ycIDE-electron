@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { buildNativeProject } from '../../src/main/compilers/native/build'
+import { parseDateLiteral } from '../../src/main/transpiler/parser'
+
+const folder='易语言模块和源码'
+const ec=existsSync(folder)&&readdirSync(folder,{recursive:true,encoding:'utf8'}).find(name=>name.endsWith('精易模块[v10.3.5].ec'))
+
+function run(arch:'x86'|'x64',body:string,records='',modulePath='',compileOnly=false){
+  const projectDir=mkdtempSync(join(tmpdir(),'yc-record-'))
+  try {
+    const project=['OutputType=Console','Platform='+arch,'File=EYC|启动.eyc|1']
+    if(records){
+      writeFileSync(join(projectDir,'结构.edt'),'.版本 2\n'+records)
+      project.push('File=EDT|结构.edt|1')
+    }
+    if(modulePath){
+      const name=basename(modulePath)
+      mkdirSync(join(projectDir,'modules'))
+      copyFileSync(modulePath,join(projectDir,'modules',name))
+      project.push('Module=modules/'+name)
+    }
+    writeFileSync(join(projectDir,'例程.epp'),project.join('\n')+'\n')
+    writeFileSync(join(projectDir,'启动.eyc'),'.版本 2\n.程序集 主程序\n.子程序 _启动子程序\n'+body+'\n')
+    const result=buildNativeProject({projectDir,mode:'compile',arch,modulesEnabled:true})
+    expect(result.error).toBeUndefined()
+    const pe=readFileSync(result.outputFile)
+    expect(pe.readUInt16LE(pe.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
+    if(compileOnly)return ''
+    const child=spawnSync(result.outputFile,[],{encoding:'utf8',cwd:projectDir,windowsHide:true,timeout:8000})
+    expect(child.error).toBeUndefined()
+    expect(child.status,child.stderr).toBe(0)
+    return child.stdout
+  } finally {
+    rmSync(projectDir,{recursive:true,force:true})
+  }
+}
+
+it('日期字面量只放宽到三位年份，保留下限和日期有效性检查',()=>{
+  expect(parseDateLiteral('[100年1月1日]')).toBe(-657434)
+  expect(parseDateLiteral('[099年1月1日]')).toBeUndefined()
+  expect(parseDateLiteral('[100年2月29日]')).toBeUndefined()
+})
+
+describe.skipIf(process.platform!=='win32')('原生结构数组和成品模块',()=>{
+  for(const arch of ['x86','x64'] as const){
+    it.skipIf(!ec)(arch+' 同一成品模块链接系统与进程音量和文件对话框',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      // Verify linkage without displaying interactive UI or changing any volume.
+      run(arch,`.局部变量 控制, 类_系统音量
+.局部变量 对话框, 类_通用对话框
+.局部变量 结果, 字节集, , "0"
+.局部变量 选中, 整数型
+.局部变量 文件, 文本型
+.局部变量 字体信息, 字体
+控制.设置音量 (0, )
+控制.静音 (假)
+音量_设置当前程序音量 (0)
+音量_设置当前程序静音 (假)
+文件 = 对话框.打开文件 (真, , “例子.txt”, , , , , , , )
+字体信息 = 对话框.选择字体 (“宋体”, 12, , , , , )
+文件 = 目录_浏览 (“选择文件夹”, 假, , 真, 真, )
+OpenWindowsDlg (真, 假, 假, , , , , 结果, , 1, 选中)`,'',join(folder,ec),true)
+      const out=run(arch,`.局部变量 控制, 类_系统音量
+标准输出 (, 控制.获取音量 (), “|”, 控制.是否静音 (), “|”, 音量_取当前程序音量 (), “|”, 音量_当前程序是否静音 ())`,'',join(folder,ec))
+      // -1 is documented for machines without an audio endpoint.
+      expect(out).toMatch(/^(-1|[0-9]{1,2}|100)\|[真假]\|(-1|[0-9]{1,2}|100)\|[真假]$/)
+    },20000)
+
+    it.skipIf(!ec)(arch+' 查询关联程序和拒绝无效路径无需打开界面',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 列表, 字节集, , "0"
+.局部变量 关联程序, 字节集
+.局部变量 文件, WIN32_FIND_DATAW
+.局部变量 结果, 字节集
+.局部变量 备注, 字节集
+结果 = 系统_取桌面快捷方式W ({}, 文件, , , , , , 备注)
+标准输出 (, 取字节集长度 (结果), “|”, 文件.dwFileAttributes, “|”, 取字节集长度 (备注), “|”)
+关联程序 = 文件_取关联W ({46,0,116,0,120,0,116,0,0,0}, )
+标准输出 (, 取字节集长度 (关联程序), “|”, 取字节集长度 (文件_取关联W ({}, )), “|”, 目录_打开虚拟文件夹 (-1), “|”, 文件_定位多个W ({}, 列表))`,'',join(folder,ec))
+      // .txt can be unassigned. A returned path must use whole UTF-16 units.
+      const fields=out.split('|')
+      expect(fields.slice(0,3)).toEqual(['0','0','0'])
+      expect(Number(fields[3])%2).toBe(0)
+      expect(fields.slice(4)).toEqual(['0','假','假'])
+    },20000)
+
+    it(arch+' 三位年份与补零的日期一致',()=>{
+      expect(run(arch,`.局部变量 日, 日期时间型
+日 = [100年01月01日]
+标准输出 (, 取年份 (日), “|”, 日 = [0100年1月1日], “|”, 取年份 ([999年12月31日]))`)).toBe('100|真|999')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 在未连接状态下从成品模块返回公元 100 年',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      expect(run(arch,`.局部变量 对象, 类_FTP
+.局部变量 时间, 日期时间型
+时间 = 对象.文件取时间 (“”, )
+标准输出 (, 取年份 (时间), “|”, 取月份 (时间), “|”, 取日 (时间))
+标准输出 (, “|”, 对象.目录取属性 (“/fixture”, ), “|”, 对象.目录是否存在 (“/fixture”, ), “|”, 对象.目录上传 (“missing-folder”, “/fixture”, ), “|”, 对象.目录取时间 (“/fixture”, ) = 对象.目录取时间 (“/fixture”, 真))`,'',join(folder,ec))).toBe('100|1|1|0|假|假|真')
+    },20000)
+
+    it(arch+' 复制并删除嵌套行、追加自身以及非对齐读取',()=>{
+      const out=run(arch,`.局部变量 容器, 表, , "2"
+.局部变量 集合, 条目, , "0"
+.局部变量 行, 条目
+.局部变量 数据, 字节集
+行.名称 = “A”
+行.值 = 1
+加入成员 (容器[1].内容, 行)
+行.名称 = “B”
+行.值 = 2
+加入成员 (容器[1].内容, 行)
+加入成员 (容器[2].内容, 容器[1].内容[2])
+删除成员 (容器[1].内容, 1, )
+集合 = 容器[1].内容
+加入成员 (集合, 集合)
+标准输出 (, 容器[2].内容[1].名称, “|”, 集合[2].值, “|”, 取数组成员数 (集合))
+数据 = 到字节集 (“中文”) + {0, 255}
+标准输出 (, “|”, 到文本 (数据), “|”, 取字节集长度 (数据), “|”, 取文本长度 (到文本 ({0, 65})))
+数据 = {255, 4, 0, 0, 0, 255, 255}
+标准输出 (, “|”, 取字节集数据 (数据, #整数型, 2), “|”, 取字节集数据 (数据, #短整数型, 6))`,
+      `.数据类型 条目
+.成员 名称, 文本型
+.成员 值, 整数型
+.数据类型 表
+.成员 内容, 条目, , "0"`)
+      expect(out).toBe('B|2|2|中文|8|0|4|-1')
+    },20000)
+
+    it.skipIf(!ec)(arch+' 仅引用精易成品模块完成扩容、删除、配置项导出和时区回写',()=>{
+      if(!ec)throw Error('缺少精易成品模块')
+      const out=run(arch,`.局部变量 表, HashMap_StrInt
+.局部变量 i, 整数型
+.局部变量 配置, 类_内存配置项
+.局部变量 项, 配置项数据, , "0"
+.局部变量 系统, 类_系统信息
+.计次循环首 (80, i)
+表.加入 (到文本 (i), i + 100, )
+.计次循环尾 ()
+标准输出 (, 表.取值 (“1”, ), “|”, 表.取值 (“75”, ), “|”)
+表.删除 (“1”)
+标准输出 (, 表.取值 (“1”, ), “|”, 表.取值 (“80”, ))
+配置.写配置项 (“甲”, “A”, “x”)
+配置.写配置项 (“甲”, “B”, “y”)
+配置.删除配置项 (“甲”, “A”)
+标准输出 (, “|”, 配置.读配置项 (“甲”, “B”, ), “|”, 配置.取所有配置项 (“甲”, 项), “|”, 项[1].配置项名称)
+标准输出 (, “|”, 系统_取时区 (), “|”, 系统.取时区 ())`,'',join(folder,ec))
+      const result=out.split('|')
+      expect(result.slice(0,7)).toEqual(['101','175','0','180','y','1','B'])
+      expect(result[7].length).toBeGreaterThan(0)
+      expect(result[8]).toBe(result[7])
+    },20000)
+  }
+})
