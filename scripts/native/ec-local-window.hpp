@@ -1,4 +1,5 @@
 #pragma once
+namespace yc_tray {inline bool enabled(HWND h);}
 
 namespace yc_local_window {
 using yc_windows::local;
@@ -182,7 +183,7 @@ inline LRESULT CALLBACK shellProc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,
             state.menu.dispatch();
             return 0;
         }
-        if(state.tray.proc){
+        if(state.tray.proc&&yc_tray::enabled(h)){
             if(msg==11685||msg==trayCreated()){
                 state.tray.dispatch(msg==11685?int(l):1120);
                 return 0;

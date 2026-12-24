@@ -41,6 +41,34 @@ export function needsBufferContract(name:string){
   return buffers.has(name)||name==='内存_写到内存'||name==='指针到变量'
 }
 
+export function adaptBufferMethod(owner:string,name:string,part:string){
+  if(owner!=='类_内存')return part
+  const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
+  if(!header)return part
+  switch(name){
+    case '读文本':return header+'返回 (到文本 (__ycLocalView (进程ID, 内存地址, 长度, 真)))\n'
+    case '读字节集':return header+'返回 (__ycLocalView (进程ID, 内存地址, 长度, 假))\n'
+    case '读日期时间':
+    case '读双精度小数':return header+`.局部变量 数据块, 字节集
+数据块 = __ycLocalView (进程ID, 地址, 8, 假)
+.如果真 (取字节集长度 (数据块) != 8)
+    返回 (${name==='读日期时间'?'到时间 (0)':'0'})
+.如果真结束
+返回 (取字节集数据 (数据块, #${name==='读日期时间'?'日期时间型':'双精度小数型'}, 1))
+`
+    case '搜索':return header+`.局部变量 匹配项, 字节集
+.局部变量 序号, 整数型
+清除数组 (结果数组)
+匹配项 = __ycLocalMatches (进程ID, 搜索内容)
+.计次循环首 (取字节集长度 (匹配项) ÷ 4, 序号)
+    加入成员 (结果数组, 取字节集数据 (匹配项, #整数型, 序号 * 4 - 3))
+.计次循环尾 ()
+返回 (取数组成员数 (结果数组))
+`
+    default:return part
+  }
+}
+
 export function adaptBuffer(name:string,part:string){
   const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
   if(!header)return part

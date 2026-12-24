@@ -153,6 +153,64 @@ inline bool acknowledge(const Text& title,const Text& caption,int timeout,int in
         }
     }
 }
+// Suppress only the calling application's foreground window's screen saver
+// request. Leave the user's system preference and power settings unchanged.
+inline thread_local HWND idleWindow=nullptr;
+inline LRESULT CALLBACK onIdle(HWND window,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){
+    if(msg==WM_NCDESTROY){
+        if(window==idleWindow)idleWindow=nullptr;
+        RemoveWindowSubclass(window,onIdle,id);
+    }else if(window==idleWindow&&msg==WM_SYSCOMMAND&&(w&0xfff0)==SC_SCREENSAVE)return 0;
+    return DefSubclassProc(window,msg,w,l);
+}
+// Synchronous, thread-local delivery. Never redirect focus or queue input
+// to the foreground desktop. Restore modifier state even after re-entry.
+inline int chord(const Bytes& keys){
+    HWND h=GetFocus();
+    auto focused=[&]{return h&&h==GetFocus()&&GetWindowThreadProcessId(h,nullptr)==GetCurrentThreadId();};
+    if(keys.empty()||keys.size()>32||!focused())return 0;
+    BYTE state[256]{};
+    if(!GetKeyboardState(state))return 0;
+    struct Restore {
+        BYTE saved[256];
+        ~Restore(){SetKeyboardState(saved);}
+    } restore;
+    memcpy(restore.saved,state,sizeof state);
+    int sent=0;
+    for(size_t i=0;i<2*keys.size()&&focused();++i){
+        const bool up=i>=keys.size();
+        BYTE key=keys[up?keys.size()*2-1-i:i];
+        if(key<8||key==255)break;
+        BYTE mask=up?0:0x80;
+        state[key]=(state[key]&1)|mask;
+        if(key>=VK_LSHIFT&&key<=VK_RMENU){
+            BYTE left=BYTE(key&0xfe);
+            int modifier=key<=VK_RSHIFT?VK_SHIFT:(key<=VK_RCONTROL?VK_CONTROL:VK_MENU);
+            state[modifier]=(state[modifier]&1)|((state[left]|state[left+1])&0x80);
+        }
+        if(!SetKeyboardState(state))break;
+        UINT scan=MapVirtualKeyW(key,MAPVK_VK_TO_VSC_EX);
+        LPARAM bits=1|((scan&255)<<16)|((scan&0xff00)==0xe000?1u<<24:0)|(up?0xc0000000u:0);
+        SendMessageW(h,up?WM_KEYUP:WM_KEYDOWN,key,bits);
+        ++sent;
+    }
+    return sent;
+}
+inline bool displayIdle(bool enable){
+    if(enable){
+        if(!idleWindow)return true;
+        if(!RemoveWindowSubclass(idleWindow,onIdle,1))return false;
+        idleWindow=nullptr;
+        return true;
+    }
+    auto window=GetActiveWindow();
+    if(!window||GetWindowThreadProcessId(window,nullptr)!=GetCurrentThreadId())return false;
+    if(window==idleWindow)return true;
+    if(!SetWindowSubclass(window,onIdle,1,0))return false;
+    if(idleWindow)RemoveWindowSubclass(idleWindow,onIdle,1);
+    idleWindow=window;
+    return true;
+}
 inline bool watch(int handle,Listener cb){
     auto h=yc_windows::local(handle);
     if(!h)return false;

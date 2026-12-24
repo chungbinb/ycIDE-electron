@@ -4,6 +4,9 @@ export function adaptJob(name:string,part:string){
   let header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
   if(!header)return part
   switch(name){
+    case '取指针地址_子程序指针':
+    case '程序_取子程序地址':
+      return header.split('\n')[0]+'\n.参数 _yc目标, 子程序指针\n.参数 _yc个数, 整数型\n返回 (__ycRemember (_yc目标, _yc个数))\n'
     case '线程_创建许可证':return header+`.局部变量 结果, 线程许可证
 结果.锁信号量 = __ycSectionCreate ()
 返回 (结果)

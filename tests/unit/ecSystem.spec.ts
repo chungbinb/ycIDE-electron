@@ -52,6 +52,14 @@ function run(arch:'x86'|'x64',source:string){
 }
 
 for(const arch of ['x86','x64'] as const){
+  test('独立 EC 语音接口校验空输入、UTF-16 和文件类型，不播放或写入音频 '+arch,()=>{
+    const result=run(arch,`标准输出 (, 文本_到语音 (“”, ), “|”, 文本_到语音W ({65}, ), “|”)
+标准输出 (, 文本_到语音 (“校验”, “invalid.txt”), “|”, 文本_到语音W ({65, 0, 0, 0, 66, 0}, ))`)
+    expect(result).toBe('假|假|假|假')
+  },45000)
+  test('独立 EC 拒绝未安装的时区和命令行参数 '+arch,()=>{
+    expect(run(arch,'标准输出 (, 系统_设置时区 (“ycIDE-invalid-zone”), “|”, 系统_设置时区 (“UTC /?”))')).toBe('假|假')
+  },45000)
   test('独立 EC 在自有隐藏窗口上接收指定快捷键和右键事件 '+arch,()=>{
     const out=run(arch,`.局部变量 父, 整数型
 .局部变量 子, 整数型

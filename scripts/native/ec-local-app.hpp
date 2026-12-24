@@ -74,7 +74,7 @@ struct Result {
     }
 };
 static_assert(sizeof(Result)==16);
-inline PROCESS_INFORMATION launch(const Text& input,const Text& args,const Text& directory,int mode,Text& path){
+inline PROCESS_INFORMATION launch(const Text& input,const Text& args,const Text& directory,int mode,Text& path,STARTUPINFOEXW* stream=nullptr){
     if(mode!=0&&mode!=2&&mode!=4&&mode!=5)return {};
     path=absolute(input);
     if(path.empty()||!application(path)||args.size()>32766||args.find(L'\0')!=Text::npos||
@@ -104,7 +104,10 @@ inline PROCESS_INFORMATION launch(const Text& input,const Text& args,const Text&
     si.dwFlags=STARTF_USESHOWWINDOW;
     si.wShowWindow=mode==4?SW_SHOWMAXIMIZED:mode==5?SW_SHOWNOACTIVATE:SW_SHOWNORMAL;
     PROCESS_INFORMATION pi{};
-    if(!CreateProcessW(path.c_str(),command.data(),nullptr,nullptr,FALSE,0,nullptr,cwd.c_str(),&si,&pi))return {};
+    // A console reader may inherit only its two explicit stdio handles.
+    auto info=stream?&stream->StartupInfo:&si;
+    if(!CreateProcessW(path.c_str(),command.data(),nullptr,nullptr,stream!=nullptr,
+                      stream?EXTENDED_STARTUPINFO_PRESENT:0,nullptr,cwd.c_str(),info,&pi))return {};
     return pi;
 }
 inline Result start(const Text& input,const Text& args,const Text& directory,bool wait,int mode,bool out,bool idle){

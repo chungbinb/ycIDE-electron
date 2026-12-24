@@ -304,6 +304,8 @@ function lowerFunction(
     {wrapper:'进程通信_接收端_开始监听',call:'__ycListenPacket',params:[],result:undefined,op:12470,inputs:1},
     {owner:'类_时钟',wrapper:'创建',call:'__ycPeriodic',tail:'集_时钟周期, 时钟参数',params:['int','bool'],result:undefined,op:12477,inputs:2,assign:'hTimer'},
     {owner:'类_线程池',wrapper:'启动',call:'__ycWorkers',tail:'线程数, 超时返回',params:['int'],result:undefined,op:12478,inputs:2,assign:'成员_线程池IOCP'},
+    {wrapper:'系统_取DOS执行结果',call:'__ycConsoleText',params:['text'],result:'bool',op:12604,inputs:2,output:'text'},
+    {wrapper:'系统_取DOS执行结果T',call:'__ycConsoleBytes',params:['text'],result:'bool',op:12605,inputs:2,output:'bytes'},
     {wrapper:'剪贴板_监听',call:'__ycWatchClipboard',params:['int','int','int','int'],result:'int',op:12475,inputs:1},
     {wrapper:'窗口_按类名枚举',call:'__ycVisitWindow',params:['int','int'],result:undefined},
     {wrapper:'EnumParenthwnd',call:'__ycVisitParent',params:['int'],result:'int'},
@@ -350,7 +352,9 @@ function lowerFunction(
       }
     }
     const linked=target.name.replace(/^_ycModule\d+_/,'')
-    if(linked!==target.name&&(worker(target)||
+    const remembers=(linked==='程序_取子程序地址'||linked==='取指针地址_子程序指针')&&
+      target.parameters[0]?.name==='_yc目标'&&target.lines.some(line=>line.text==='返回 (__ycRemember (_yc目标, _yc个数))')
+    if(linked!==target.name&&(worker(target)||remembers||
        (linked==='程序_取参数个数'&&target.parameters[0]?.name==='_yc静态参数个数')||
        (/^(程序_执行整数子程序1|程序_Call|调用子程序_|调用子程序_数组)$/.test(linked)&&ecCallback(target,target.parameters[0]?.name)))){
       const first=args[0]
@@ -359,7 +363,13 @@ function lowerFunction(
       const cb=visibleFunction(ref.name.slice(1),location)
       const n=cb.parameters.length
       const count:Expr={kind:'number',value:BigInt(n),isFloat:false,rawText:String(n)}
-      if(linked==='程序_取参数个数'){
+      if(remembers){
+        if(args.length!==1||cb.form||cb.instance||cb.resultRecord||cb.resultType!=='int'||n>5||
+           cb.parameters.some(p=>p.byRef||p.generic||p.optional||p.procedure||p.recordName||p.array||p.type!=='int'))
+          return fail(location,'回调编号仅支持最多五个整数型值参数并返回整数的独立工程子程序')
+        job=cb
+        args=[ref,count]
+      }else if(linked==='程序_取参数个数'){
         if(cb.instance||cb.resultRecord||cb.parameters.some(p=>p.recordName||p.optional||p.generic))return fail(location,'不能确定该子程序的固定参数个数')
         const words=cb.parameters.reduce((s,p)=>s+(!p.byRef&&!p.array&&(p.type==='long'||p.type==='real')?2:1),0)
         args=[{...count,value:BigInt(words),rawText:String(words)},...args.slice(1)]
@@ -731,7 +741,32 @@ function lowerFunction(
     const parts = /^([\p{L}_][\p{L}0-9_]*)(\s*\[.+\])?\s*\.\s*([\p{L}_][\p{L}0-9_]*(?:\.[\p{L}_][\p{L}0-9_]*)*)$/u.exec(expr.name)
     if(parts && !parts[2] && functions.get(parts[3])?.some(f=>f.form?.name===parts[1]) && !scopeOf(parts[1]))return
     let obj = parts ? objects.get(parts[1]) : undefined
+    if(!parts&&/^_ycModule\d+_(程序_Call|程序_取参数个数)$/.test(expr.name)){
+      const input=expr.args[0]
+      const arity=expr.name.endsWith('_程序_取参数个数')
+      if((input?.kind==='var'&&!input.name.startsWith('&'))||
+         (input?.kind==='call'&&/^_ycModule\d+_(取指针地址_子程序指针|程序_取子程序地址)$/.test(input.name))){
+        const target=visibleFunction(expr.name,location)
+        if(arity?target.parameters[0]?.name==='_yc静态参数个数':ecCallback(target,target.parameters[0]?.name)?.call==='__ycCallFive'){
+          if(expr.args.length>(arity?1:6))return fail(location,'回调参数过多')
+          const key=lowerValue(input,location)
+          if(key.type!=='int')return fail(location,'需要整数型工程回调编号')
+          if(arity)return {type:'int',value:invoke(adapters.krnln,12607,[key],'int',[1])}
+          const params=expr.args.slice(1)
+          while(params[params.length-1]?.kind==='omitted')params.pop()
+          const values=params.map(p=>p.kind==='omitted'?numberArg(0):lowerValue(p,location))
+          if(values.some(v=>v.type!=='int'))return fail(location,'回调编号调用需要整数型参数')
+          const actual=[key,numberArg(values.length),...values]
+          return {type:'int',value:invoke(adapters.krnln,12608,actual,'int',actual.map(()=>1))}
+        }
+      }
+    }
     if(legacyReferenceTemps&&!parts&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
+      if(expr.name==='__ycRemember'&&/^_ycModule\d+_(取指针地址_子程序指针|程序_取子程序地址)$/.test(fn.name)&&
+         procedures.has('_yc目标')&&expr.args.length===2){
+        const value:TypedValue={type:'int',value:{kind:'callback',symbol:'',slot:procedures.get('_yc目标')}}
+        return {type:'int',value:invoke(adapters.krnln,12606,[value,lowerValue(expr.args[1],location)],'int',[8,1])}
+      }
       if(expr.name==='__ycDialogText'&&expr.args.length===1){
         const input=lowerValue(expr.args[0],location)
         if(input.type!=='bytes')return fail(location,'对话框路径需要字节集')
@@ -779,6 +814,18 @@ function lowerFunction(
         if(args[1].type!=='int'||args.some(arg=>arg.type==='object'||arg.value.kind==='address'||arg.value.kind==='arrayPointer'||arg.value.kind==='callback'))
           return fail(location,'格式化文本只接受数值、逻辑、文本和字节集')
         return {type,value:invoke(adapters.krnln,wide?12241:12240,args,type,args.map(arg=>tag[arg.type]))}
+      }
+      if(expr.name==='__ycHtmlDoc'||expr.name==='__ycHtmlPoint'){
+        const point=expr.name==='__ycHtmlPoint',args=expr.args.map(arg=>lowerValue(arg,location))
+        if(args.length!==(point?3:1)||args.some(a=>a.type!=='int'))return fail(location,'本地网页需要整数型窗口句柄和坐标')
+        return {type:'object',objectName:'对象',value:invoke(adapters.krnln,point?12581:12580,args,'object',args.map(()=>tag.int))}
+      }
+      if(expr.name==='__ycHtmlContent'||expr.name==='__ycHtmlLocal'){
+        const local=expr.name==='__ycHtmlLocal',args=expr.args.map(arg=>lowerValue(arg,location))
+        if(args.length!==(local?1:2)||args[0].type!=='object'||args[0].objectName!=='对象'||(!local&&args[1].type!=='bool'))
+          return fail(location,'本地网页需要文档对象和逻辑型标志')
+        const type=local?'bool':'text'
+        return {type,value:invoke(adapters.krnln,local?12583:12582,args,type,args.map(a=>tag[a.type]))}
       }
       const accessible=accessibleCalls.get(expr.name)
       if(accessible){
@@ -1918,9 +1965,11 @@ function lowerFunction(
           const args=expr.args.slice(1).map(arg=>lowerValue(arg,location))
           const expected=signature.call==='__ycListenPacket'?'text':signature.call==='__ycXmlReady'?'object':'int'
           if(signature.call==='__ycXmlReady'&&args[0].objectName!=='对象')return fail(location,'需要 XMLHTTP 自动化对象')
-          if(args.some(arg=>arg.type!==expected))return fail(location,'窗口事件参数类型不匹配')
+          if('output' in signature){
+            if(args[0].type!==signature.output||args[1].type!=='bool')return fail(location,'控制台输出参数类型不匹配')
+          }else if(args.some(arg=>arg.type!==expected))return fail(location,'窗口事件参数类型不匹配')
           const cb:TypedValue={type:'int',value:{kind:'callback',symbol:'',slot:procedures.get(expr.args[0].name)}}
-          const type=signature.call==='__ycStartTimer'||'assign' in signature?'int':'bool'
+          const type='output' in signature?signature.output:signature.call==='__ycStartTimer'||'assign' in signature?'int':'bool'
           return {type,value:invoke(adapters.krnln,signature.op,[...args,window?formHandle:numberArg(0),cb],type,[...args.map(a=>tag[a.type]),8,8])}
         }
         if(!signature||name!==signature.call||(!statement&&!signature.result)||expr.args.length!==signature.params.length+1)

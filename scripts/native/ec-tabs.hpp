@@ -136,6 +136,17 @@ inline Word edit(Frame& f,bool text){
     else SendMessageW(h,EM_GETSEL,WPARAM(&index),0);
     return index;
 }
+inline bool setZone(const Text& id){
+    if(id.empty()||id.size()>=128||id.find(L'\0')!=Text::npos)return false;
+    DYNAMIC_TIME_ZONE_INFORMATION current{},candidate{};
+    if(GetDynamicTimeZoneInformation(&current)==TIME_ZONE_ID_INVALID)return false;
+    if(!_wcsicmp(current.TimeZoneKeyName,id.c_str()))return true;
+    for(DWORD i=0;EnumDynamicTimeZoneInformation(i,&candidate)==ERROR_SUCCESS;++i){
+        if(!_wcsicmp(candidate.TimeZoneKeyName,id.c_str()))
+            return SetDynamicTimeZoneInformation(&candidate)!=FALSE;
+    }
+    return false;
+}
 inline Text timeZone(int i,int field){
     DYNAMIC_TIME_ZONE_INFORMATION z{};
     if(i<0||EnumDynamicTimeZoneInformation(i,&z)!=ERROR_SUCCESS)return {};

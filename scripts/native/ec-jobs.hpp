@@ -33,6 +33,45 @@ struct Work {
         return result;
     }
 };
+// Only the compiler may provide a callback symbol. The numbers exposed to
+// EC callers index this registry, and never become code addresses.
+struct Procedure {Word symbol;int count;};
+inline std::mutex procedureLock;
+inline std::vector<Procedure> procedures;
+inline int remember(Word verified,int count){
+    if(!verified||count<0||count>5)return 0;
+    std::lock_guard<std::mutex> lock(procedureLock);
+    for(size_t i=0;i<procedures.size();i++)if(procedures[i].symbol==verified)
+        return procedures[i].count==count?int(i+1):0;
+    if(procedures.size()>=65536)return 0;
+    procedures.push_back({verified,count});
+    return int(procedures.size());
+}
+template<size_t... I> inline int callProcedure(Word symbol,Frame& f,std::index_sequence<I...>){
+    if constexpr(sizeof(void*)==4)
+        return reinterpret_cast<int(*)(HWND,decltype(int(I))...)>(symbol)(nullptr,int(f.raw(2+I))...);
+    else return reinterpret_cast<int(*)(decltype(int(I))...)>(symbol)(int(f.raw(2+I))...);
+}
+inline int byKey(Frame& f,bool arity){
+    Procedure entry{};
+    {
+        std::lock_guard<std::mutex> lock(procedureLock);
+        auto index=size_t(f.raw(0));
+        if(!index||index>procedures.size())return 0;
+        entry=procedures[index-1];
+    }
+    if(arity)return entry.count;
+    if(int(f.raw(1))!=entry.count)return 0;
+    switch(entry.count){
+        case 0:return callProcedure(entry.symbol,f,std::make_index_sequence<0>{});
+        case 1:return callProcedure(entry.symbol,f,std::make_index_sequence<1>{});
+        case 2:return callProcedure(entry.symbol,f,std::make_index_sequence<2>{});
+        case 3:return callProcedure(entry.symbol,f,std::make_index_sequence<3>{});
+        case 4:return callProcedure(entry.symbol,f,std::make_index_sequence<4>{});
+        case 5:return callProcedure(entry.symbol,f,std::make_index_sequence<5>{});
+        default:return 0;
+    }
+}
 inline int start(Frame& f,int capacity){
     int count=int(f.raw(2));
     if(!f.raw(0)||count<0||count>capacity||count>10)return 0;

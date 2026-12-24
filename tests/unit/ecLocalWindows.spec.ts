@@ -340,6 +340,76 @@ const prompts=`.版本 2
 标准输出 (, 网页_开始屏蔽信息框 (), “|”, 网页_开始屏蔽信息框 ())
 网页_停止屏蔽信息框 ()`
 
+// The two state DWORDs in this EC's NOTIFYICONDATA are dwState and
+// dwStateMask. Set both to NIS_HIDDEN before registering the test icon.
+const trayLifecycle=`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 本窗口, 整数型
+.局部变量 托盘, 类_托盘
+.局部变量 顶栏, 类_任务栏自身
+.局部变量 标识, 整数型
+初始控件 ()
+本窗口 = 创建本地控件 (128, “STATIC”, “”, 256, 0, 0, 320, 240, 0, 0, 0, 0)
+标准输出 (, 顶栏.取指针 (), “|”, 顶栏.创建 (), “|”)
+标识 = 顶栏.取指针 ()
+标准输出 (, 标识 > 0, 顶栏.取指针 () = 标识, COM_AddRef (标识), COM_Release (标识), “|”)
+顶栏.销毁 ()
+标准输出 (, 顶栏.取指针 (), COM_AddRef (标识), “|”)
+标准输出 (, 托盘.取图标数 (真), 托盘.取图标标题 (9), “|”)
+托盘.集_通知结构._StructMem_0x01E48B = 1
+托盘.集_通知结构._StructMem_0x01E48C = 1
+.如果真 (位与 (托盘.集_通知结构._StructMem_0x01E48B, 托盘.集_通知结构._StructMem_0x01E48C) != 1)
+    返回 ()
+.如果真结束
+标准输出 (, 托盘.创建 (本窗口, , “本应用测试”), “|”, 托盘.取图标数 (真), 托盘.取图标数 (假), “|”, 托盘.取图标标题 (0), “|”)
+托盘.挂接事件 (&图标事件)
+托盘.禁用图标 (0)
+测试通知 (本窗口, 11685, 1, 513)
+托盘.启用图标 (0)
+测试通知 (本窗口, 11685, 1, 514)
+托盘.置提示信息 (“更新提示”)
+托盘.刷新托盘 (真)
+系统_清除托盘残留 ()
+系统_清除托盘残留1 ()
+标准输出 (, 托盘.取图标标题 (0), “|”, 托盘.取图标ID (0), “|”, 托盘.销毁 (), 托盘.取图标数 (真))
+标准输出 (, “|”, 托盘.创建 (本窗口, , “本应用测试”))
+释放本地控件 (本窗口)
+系统_清除托盘残留 ()
+标准输出 (, 托盘.取图标数 (真))
+.子程序 图标事件
+.参数 事件, 整数型
+标准输出 (, 事件, “|”)`
+
+const openPreset=`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 甲, 类_通用对话框
+.局部变量 乙, 类_通用对话框
+甲.置初始化文件名W (编码_Ansi到Unicode (“示例文件.txt”, 真))
+乙.置初始化文件名W (编码_Ansi到Unicode (“b.txt”, 真))
+标准输出 (, 甲.SetOpenFileNameWHook (), 乙.SetOpenFileNameWHook (), “|”)
+标准输出 (, 甲.打开文件 (), “|”, 乙.多选文件 ())
+甲.RemoveOpenFileNameWHook ()
+标准输出 (, “|”, 乙.打开文件 ())
+乙.RemoveOpenFileNameWHook ()`
+
+// Two hidden owners, no modal prompt and no input. Re-arming replaces
+// the previous request and destruction discards a pending setting.
+const centeredMessage=`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 甲, 整数型
+.局部变量 乙, 整数型
+甲 = 创建本地控件 (128, “STATIC”, “”, 0, 0, 0, 320, 240, 0, 0, 0, 0)
+乙 = 创建本地控件 (128, “STATIC”, “”, 0, 40, 60, 320, 240, 0, 0, 0, 0)
+标准输出 (, SetMessageBoxHook (0), RemoveMessageBoxHook (0), “|”, RemoveMessageBoxHook (甲))
+标准输出 (, “|”, SetMessageBoxHook (甲), SetMessageBoxHook (甲), RemoveMessageBoxHook (乙))
+标准输出 (, “|”, SetMessageBoxHook (乙), RemoveMessageBoxHook (甲), RemoveMessageBoxHook (甲))
+释放本地控件 (乙)
+标准输出 (, “|”, RemoveMessageBoxHook (乙), SetMessageBoxHook (乙))
+释放本地控件 (甲)`
+
 for(const arch of ['x86','x64'] as const){
   it.skipIf(process.platform!=='win32'||!existsSync(original))('精易 EC 任务栏缩略图、本窗口快捷键与文件拖放 '+arch,()=>{
     const dir=mkdtempSync(join(tmpdir(),'ec-local-ui-'))
@@ -371,6 +441,9 @@ for(const arch of ['x86','x64'] as const){
       expect(run(hotkeys)).toBe('113-1|113-2|W114-1|114-2|TT|真假真')
       expect(run(prompts)).toBe('真|真|假')
       expect(run(enumParents)).toBe('0|P真|0')
+      expect(run(trayLifecycle)).toBe('0|真|真真21|00|0|真|10|本应用测试|514|更新提示|1|真0|真0')
+      expect(run(openPreset)).toBe('真真|示例文件.txt|b.txt|b.txt')
+      expect(run(centeredMessage)).toBe('假假|假|真真假|真真假|假假')
       expect(build(enumParents.replace('到整数 (&找窗口)','42')).error).toContain('需要子程序指针')
       expect(build(enumParents.replace('找窗口, 整数型','找窗口, 逻辑型')).error).toContain('工程内回调签名不匹配')
       expect(build(editMenu.replace('消息项.事件 = &收到菜单','消息项.事件 = 1')).error).toContain('菜单事件需要工程内子程序地址')

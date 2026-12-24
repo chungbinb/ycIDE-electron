@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { execFile } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { createServer as tcpServer, type AddressInfo } from 'node:net'
 import { createSocket } from 'node:dgram'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,6 +13,43 @@ const file='精易模块[v10.3.5].ec'
 const original=join('易语言模块和源码','精易模块v10.3.5【模块】',file)
 const test=it.skipIf(process.platform!=='win32'||!existsSync(original))
 for(const arch of ['x86','x64'] as const){
+  test(arch+' .ec 外网地址查询使用回环中继，校验分段和错误响应',async()=>{
+    const projectDir=mkdtempSync(join(tmpdir(),'ec-address-'))
+    let requests=0
+    const server=tcpServer(socket=>{
+      requests++
+      if(requests===3)socket.end('invalid\n')
+      else if(requests===4)socket.end('203.0.113.256')
+      else{
+        socket.write('203.0.')
+        setTimeout(()=>socket.end('113.7\r\n'),5)
+      }
+    })
+    try{
+      await new Promise<void>((yes,no)=>server.once('error',no).listen(0,'127.0.0.1',yes))
+      const port=String((server.address() as AddressInfo).port)
+      mkdirSync(join(projectDir,'modules'))
+      copyFileSync(original,join(projectDir,'modules',file))
+      writeFileSync(join(projectDir,'主.epp'),'OutputType=Console\nFile=EYC|主.eyc|1\nModule=modules/'+file+'\n')
+      writeFileSync(join(projectDir,'主.eyc'),`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 拨号, ADSL拨号类
+标准输出 (, 系统_取外网IP (), “|”, 拨号.取外网IP (), “|”)
+标准输出 (, 系统_取外网IP () = “”, “|”, 拨号.取外网IP () = “”)`)
+      const result=buildNativeProject({projectDir,mode:'compile',arch,modulesEnabled:true})
+      expect(result.error).toBeUndefined()
+      const image=readFileSync(result.outputFile!)
+      expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
+      const child=await promisify(execFile)(result.outputFile!,[],{cwd:projectDir,windowsHide:true,timeout:18000,
+        env:{...process.env,YCIDE_EC_IP_RELAY_PORT:port},encoding:'utf8'})
+      expect(child.stdout).toBe('203.0.113.7|203.0.113.7|真|真')
+      expect(requests).toBe(4)
+    }finally{
+      server.close()
+      rmSync(projectDir,{recursive:true,force:true,maxRetries:3})
+    }
+  },45000)
   test(arch+' .ec 在本地回环验证请求、响应、重定向及下载',async()=>{
     const projectDir=mkdtempSync(join(tmpdir(),'ec-http-'))
     const ntp=createSocket('udp4')

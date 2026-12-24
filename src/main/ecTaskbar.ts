@@ -5,7 +5,7 @@ function encode(button:string):string {
   return '__ycThumbEncode ('+args.join(', ')+')'
 }
 
-const ready=`.如果真 (_ycTaskReady = 假)
+const ready=`.如果真 (_ycTaskId = 0)
     返回 (假)
 .如果真结束`
 
@@ -22,9 +22,9 @@ ${ready}
 .计次循环首 (按钮数量, 按钮序号)
     编码结果 = 编码结果 + ${encode('参数_缩略图按钮组[按钮序号]')}
 .计次循环尾 ()
-返回 (__ycThumbSubmit (参数_窗口句柄, 假, 编码结果))`
-    case '修改按钮':return ready+'\n返回 (__ycThumbSubmit (参数_窗口句柄, 真, '+encode('参数_缩略图按钮')+'))'
-    case '置按钮图片组':return ready+'\n返回 (__ycThumbImages (参数_窗口句柄, 参数_图片组))'
+返回 (__ycTaskSubmit (_ycTaskId, 参数_窗口句柄, 假, 编码结果))`
+    case '修改按钮':return ready+'\n返回 (__ycTaskSubmit (_ycTaskId, 参数_窗口句柄, 真, '+encode('参数_缩略图按钮')+'))'
+    case '置按钮图片组':return ready+'\n返回 (__ycTaskImages (_ycTaskId, 参数_窗口句柄, 参数_图片组))'
     case '事件_任务栏按钮被创建':return '__ycThumbCreated (参数_事件指针, 参数_窗口句柄)'
     case '事件_任务栏按钮被单击':return '__ycThumbClick (参数_事件指针, 参数_窗口句柄)'
   }

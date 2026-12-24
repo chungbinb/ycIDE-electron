@@ -6,11 +6,12 @@
 namespace yc_shell {
 using yc_local_property::Apartment;
 using yc_local_property::Ref;
-inline bool task(int op,int handle,int x,int y,int width,int height,const Text& label){
+inline bool task(int op,int handle,int x,int y,int width,int height,const Text& label,ITaskbarList3* instance=nullptr){
     Apartment apt;
     if(FAILED(apt.hr)&&apt.hr!=RPC_E_CHANGED_MODE)return false;
     Ref<ITaskbarList3> taskbar;
-    if(FAILED(CoCreateInstance(CLSID_TaskbarList,nullptr,CLSCTX_INPROC_SERVER,
+    if(instance){instance->AddRef();taskbar.p=instance;}
+    else if(FAILED(CoCreateInstance(CLSID_TaskbarList,nullptr,CLSCTX_INPROC_SERVER,
         __uuidof(ITaskbarList3),reinterpret_cast<void**>(&taskbar.p)))||FAILED(taskbar.p->HrInit()))return false;
     if(op==0)return true;
     HWND h=HWND(INT_PTR(handle)),other=HWND(INT_PTR(x));

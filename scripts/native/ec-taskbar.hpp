@@ -27,7 +27,8 @@ inline bool preventPinning(int handle){
 struct Task {
     yc_shell::Apartment apartment;
     yc_shell::Ref<ITaskbarList3> task;
-    bool init(){
+    bool init(ITaskbarList3* instance=nullptr){
+        if(instance){instance->AddRef();task.p=instance;return true;}
         return (SUCCEEDED(apartment.hr)||apartment.hr==RPC_E_CHANGED_MODE)&&
             SUCCEEDED(CoCreateInstance(CLSID_TaskbarList,nullptr,CLSCTX_INPROC_SERVER,
                 __uuidof(ITaskbarList3),reinterpret_cast<void**>(&task.p)))&&SUCCEEDED(task.p->HrInit());
@@ -71,13 +72,13 @@ struct Buttons {
         return true;
     }
 };
-inline bool submit(int handle,bool update,const Bytes& data){
+inline bool submit(int handle,bool update,const Bytes& data,ITaskbarList3* instance=nullptr){
     HWND h=local(handle);
     Buttons buttons;
     if(!h||!buttons.load(data))return false;
     UINT count=UINT(data.size()/sizeof(Button));
     Task shell;
-    if(!shell.init()||local(handle)!=h)return false;
+    if(!shell.init(instance)||local(handle)!=h)return false;
     return SUCCEEDED(update?shell.task.p->ThumbBarUpdateButtons(h,count,buttons.values)
                            :shell.task.p->ThumbBarAddButtons(h,count,buttons.values));
 }
@@ -125,7 +126,7 @@ inline bool listen(int handle,bool click,Listener callback){
     (click?state->clicked:state->created)=callback;
     return true;
 }
-inline bool images(int handle,const Bytes& data){
+inline bool images(int handle,const Bytes& data,ITaskbarList3* instance=nullptr){
     HWND h=local(handle);
     if(!h||data.size()<20||data.size()>32*1024*1024)return false;
     // The module wraps the native ImageList_Write stream in an eight-byte header.
@@ -141,7 +142,7 @@ inline bool images(int handle,const Bytes& data){
     Task shell;
     if(ImageList_GetIconSize(list,&cx,&cy)&&cx==GetSystemMetrics(SM_CXICON)&&cy==GetSystemMetrics(SM_CYICON)&&
        ImageList_GetImageInfo(list,0,&first)&&GetObjectW(first.hbmImage,sizeof(bitmap),&bitmap)&&bitmap.bmBitsPixel==32&&
-       shell.init()&&local(handle)==h&&attach(h)&&SUCCEEDED(shell.task.p->ThumbBarSetImageList(h,list))){
+       shell.init(instance)&&local(handle)==h&&attach(h)&&SUCCEEDED(shell.task.p->ThumbBarSetImageList(h,list))){
         auto found=windows.find(h);
         if(found!=windows.end()){
             std::swap(found->second.images,list);

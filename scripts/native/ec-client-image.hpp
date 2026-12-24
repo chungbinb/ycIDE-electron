@@ -61,6 +61,21 @@ inline Bytes paint(int handle,int x,int y,int w,int h){
     DeleteObject(bmp);
     return data;
 }
+// Translate a screen-space request into a single local client rectangle.
+// Even when another window overlaps it, pixels come only from WM_PRINTCLIENT.
+inline Bytes area(int x,int y,int w,int h){
+    if(x<0||y<0||w<0||h<0)return {};
+    POINT pt{x,y};
+    auto window=WindowFromPoint(pt);
+    // WindowFromPoint skips some static controls. Limit the fallback to
+    // our own active window, with the same client bounds checks below.
+    if(!window||GetWindowThreadProcessId(window,nullptr)!=GetCurrentThreadId())window=GetActiveWindow();
+    if(!window||GetWindowThreadProcessId(window,nullptr)!=GetCurrentThreadId())return {};
+    if(!w)w=GetSystemMetrics(SM_CXSCREEN)-x;
+    if(!h)h=GetSystemMetrics(SM_CYSCREEN)-y;
+    if(w<=0||h<=0||!ScreenToClient(window,&pt))return {};
+    return paint(int(INT_PTR(window)),pt.x,pt.y,w,h);
+}
 // The original matching code uses 8-bit palette indices, bottom row
 // first. Do not count padding bytes as pixels or match across scanlines.
 inline int stride(const Bytes& data,int w,int h){

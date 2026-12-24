@@ -5,7 +5,7 @@ const locals=`.局部变量 信息块, 字节集
 .局部变量 位置, 整数型
 .局部变量 长度, 整数型`
 
-const numbers=new Set(['进程ID','网卡类型n','状态','IPv6索引'])
+const numbers=new Set(['进程ID','进程标识符','父进程标识符','网卡类型n','状态','IPv6索引'])
 const booleans=new Set(['是否启用DHCP','启用DHCP'])
 
 function fields(target:string,names:string[],trim=false){
@@ -85,7 +85,60 @@ function createProcess(extended:boolean){
 返回 (取字节集数据 (启动结果, #整数型, 9))`
 }
 
+// Both public record layouts use the same path-based label. Numeric labels
+// cannot be used as native module handles or dereferenced as addresses.
+function dllRows(bits:0|32|64,asClass:boolean){
+  const array=asClass?'模块':'模块信息'
+  const field=asClass?'模块路径':'模块完整路径'
+  const pid=asClass?'进程ID':'pid'
+  return `${locals}
+.局部变量 项, ${asClass?'模块信息':'进程_模块信息'}
+.局部变量 编号, 整数型
+清除数组 (${array})
+信息块 = __ycSelfDllRows (${pid}, ${bits})
+位置 = 1
+.判断循环首 (位置 < 取字节集长度 (信息块))
+编号 = 取字节集数据 (信息块, #整数型, 位置 + 0)
+位置 = 位置 + 4
+项.模块句柄 = ${asClass?'取十六进制文本':'到长整数'} (编号)
+${fields('项',[field])}
+${asClass?'':'项.模块文件名 = 取文本右边 (项.模块完整路径, 取文本长度 (项.模块完整路径) - 倒找文本 (项.模块完整路径, “\\”, , 假))'}
+加入成员 (${array}, 项)
+.判断循环尾 ()
+${asClass?`集_错误信息 = “”
+.如果真 (取数组成员数 (模块) = 0)
+集_错误信息 = “仅支持本程序当前架构下已加载的 DLL”
+.如果真结束
+${bits?'返回 (取数组成员数 (模块) > 0)':''}`:'返回 (取数组成员数 (模块信息))'}`
+}
+
+const dllMethods=new Map([
+  ['枚举进程模块',dllRows(0,true)],
+  ['枚举32位进程模块',dllRows(32,true)],
+  ['枚举64位进程模块',dllRows(64,true)],
+  ['模块名取句柄',`.局部变量 编号, 整数型
+编号 = __ycSelfDllToken (进程ID, 模块名)
+.如果真 (编号 = 0)
+返回 (“”)
+.如果真结束
+返回 (取十六进制文本 (编号))`],
+])
+
 const localMethods=new Map([
+  ['进程_枚举进程模块',dllRows(0,false)],
+  ['进程_取模块句柄1','返回 (到长整数 (__ycSelfDllToken (pid, 模块名称)))'],
+  ['进程_ID取模块句柄列表',`.局部变量 编号表, 字节集
+.局部变量 数量, 整数型
+.局部变量 索引, 整数型
+编号表 = __ycSelfDllIds (进程ID)
+数量 = 取字节集长度 (编号表) ÷ 4
+.如果真 (是否为空 (模块句柄列表) = 假)
+清除数组 (模块句柄列表)
+.计次循环首 (数量, 索引)
+加入成员 (模块句柄列表, 取字节集数据 (编号表, #整数型, 索引 * 4 - 3))
+.计次循环尾 ()
+.如果真结束
+返回 (数量)`],
   ['进程_创建',createProcess(false)],
   ['进程_创建Ex',createProcess(true)],
   ['进程_创建W',`.如果真 (以挂起的方式创建 或 目标进程PID != 0 或 同一任务组ID)
@@ -111,6 +164,30 @@ const localMethods=new Map([
 .计次循环尾 ()
 .如果真结束
 返回 (数量)`],
+  ['文件_修改访问权限W','返回 (__ycOwnFileAccess (文件路径, 用户名, 权限, 类型))'],
+  ['进程_取用户名','返回 (__ycSelfName (进程PID))'],
+  ['进程_取执行权限级别','返回 (__ycSelfIntegrity (pid))'],
+  ['进程_是否有管理员特权','返回 (__ycSelfAdmin (进程ID))'],
+  ['进程_按用户名枚举进程W',`.局部变量 编号表, 字节集
+.局部变量 索引, 整数型
+清除数组 (进程ID数组)
+编号表 = __ycAppOwnedIds (用户名)
+.计次循环首 (取字节集长度 (编号表) ÷ 4, 索引)
+加入成员 (进程ID数组, 取字节集数据 (编号表, #整数型, 索引 * 4 - 3))
+.计次循环尾 ()
+返回 (取数组成员数 (进程ID数组))`],
+  // The launch registry does not track individual threads or this program's
+  // external parent. Leave unknown fields at the record's default zero.
+  ['进程_取系统进程列表',`${locals}
+.局部变量 项, 精易_进程信息数组
+清除数组 (进程信息数组)
+信息块 = __ycAppRows ()
+位置 = 1
+.判断循环首 (位置 < 取字节集长度 (信息块))
+${fields('项',['进程名称','进程标识符','父进程标识符'])}
+加入成员 (进程信息数组, 项)
+.判断循环尾 ()
+返回 (取数组成员数 (进程信息数组))`],
   ['进程_ID是否有效','返回 (__ycSelfProcess (进程ID))'],
   ['进程_取系统版本',`.局部变量 信息块, 字节集
 信息块 = __ycSelfVersion (进程ID)
@@ -133,6 +210,21 @@ const localMethods=new Map([
 返回 (__ycSelfWorkingSet (PID, 假) ÷ 求次方 (1024, 返回单位))`],
   ['进程_取内存占用','返回 (__ycSelfWorkingSet (进程ID, 真))'],
   ['InterlockedAddNoFence64','返回 (__ycAtomicAdd64 (Addend, Value))'],
+  ['系统_遍历取回收站中的文件',`${locals}
+.局部变量 项, 精易_回收站中的文件信息
+.如果真 (是否为空 (回收站中的文件信息))
+返回 (__ycRecycleCount ())
+.如果真结束
+清除数组 (回收站中的文件信息)
+信息块 = __ycRecycleRows ()
+位置 = 1
+.判断循环首 (位置 < 取字节集长度 (信息块))
+${fields('项',['当前的路径','原路径'])}
+项.删除时间 = 取字节集数据 (信息块, #日期时间型, 位置 + 0)
+位置 = 位置 + 8
+加入成员 (回收站中的文件信息, 项)
+.判断循环尾 ()
+返回 (取数组成员数 (回收站中的文件信息))`],
   ['系统_取磁盘信息',disk],
   ['系统_取MAC地址','返回 (__ycLocalMac (目标IP))'],
   ['系统_取网卡信息',adapters(0,'网卡信息','精易_网卡信息',
@@ -146,6 +238,7 @@ const localMethods=new Map([
 
 export function adaptLocalInfo(part:string,owner:string,name:string){
   const body=owner==='类_系统服务'?operations.get(name):
+    owner==='类_模块枚举'?dllMethods.get(name):
     !owner?localMethods.get(name):undefined
   if(!body)return part
   const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]

@@ -7,6 +7,63 @@
 
 namespace yc_ec_dialog {
 using namespace ycbridge;
+// The module consumes this option on the first message box for the owner.
+// A window property cannot survive destruction or leak to a reused HWND.
+inline bool thisThread(HWND h){
+    DWORD pid=0;
+    return h&&GetWindowThreadProcessId(h,&pid)==GetCurrentThreadId()&&pid==GetCurrentProcessId();
+}
+inline bool centerNext(HWND h,bool enable){
+    if(!thisThread(h))return false;
+    constexpr auto key=L"ycIDE.Jingyi.CenterNextMessage.1";
+    if(enable)return !!SetPropW(h,key,(HANDLE)1);
+    return RemovePropW(h,key)!=nullptr;
+}
+// Run only inside this thread's synchronous MessageBoxW call. Its modal
+// loop dispatches the timer once the dialog exists. Never enumerate windows.
+struct MessagePlacement {
+    HWND owner;
+    HWND previous;
+    LPCWSTR title;
+    UINT_PTR timer=0;
+    static MessagePlacement*& current(){
+        static thread_local MessagePlacement* pending=nullptr;
+        return pending;
+    }
+    void stop(){
+        if(timer)KillTimer(nullptr,timer);
+        timer=0;
+    }
+    static void CALLBACK place(HWND,UINT,UINT_PTR id,DWORD){
+        auto p=current();
+        if(!p||!id||p->timer!=id)return;
+        HWND dialog=GetActiveWindow();
+        if(dialog==p->previous||!thisThread(dialog)||!thisThread(p->owner)
+           ||GetWindow(dialog,GW_OWNER)!=p->owner)return;
+        wchar_t type[16]{};
+        if(!GetClassNameW(dialog,type,16)||wcscmp(type,L"#32770")!=0)return;
+        std::wstring caption(size_t(GetWindowTextLengthW(dialog))+1,L'\0');
+        GetWindowTextW(dialog,caption.data(),int(caption.size()));
+        if(wcscmp(caption.c_str(),p->title)!=0)return;
+        RECT a{},b{};
+        if(!GetWindowRect(p->owner,&a)||!GetWindowRect(dialog,&b))return;
+        p->stop();
+        SetWindowPos(dialog,nullptr,a.left+(a.right-a.left-b.right+b.left)/2,
+            a.top+(a.bottom-a.top-b.bottom+b.top)/2,0,0,SWP_NOZORDER|SWP_NOACTIVATE|SWP_NOSIZE);
+    }
+};
+inline int messageBox(HWND parent,LPCWSTR message,LPCWSTR title,UINT flags){
+    HWND owner=parent?parent:GetActiveWindow();
+    if(!centerNext(owner,false))return MessageBoxW(parent,message,title,flags);
+    auto previous=MessagePlacement::current();
+    MessagePlacement pending{owner,GetActiveWindow(),title?title:L""};
+    MessagePlacement::current()=&pending;
+    pending.timer=SetTimer(nullptr,0,USER_TIMER_MINIMUM,MessagePlacement::place);
+    int result=MessageBoxW(owner,message,title,flags);
+    pending.stop();
+    MessagePlacement::current()=previous;
+    return result;
+}
 inline Word chooseFont(Frame& f){
     LOGFONTW font{};
     auto name=wide((void*)f.raw(0));

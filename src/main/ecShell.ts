@@ -110,14 +110,15 @@ export function adaptShell(owner:string,name:string,part:string){
   if(owner==='类_任务栏自身'){
     body=taskbarMethod(name)
     const op=tabs.indexOf(name)
-    if(name==='销毁'||name==='_销毁')body='_ycTaskReady = 假'
-    if(op===0)body='_ycTaskReady = __ycTaskbar (0, 0, 0, 0, 0, 0, “”)\n返回 (_ycTaskReady)'
+    if(name==='销毁'||name==='_销毁')body='__ycTaskClose (_ycTaskId)\n_ycTaskId = 0'
+    if(name==='取指针')body='返回 (__ycTaskToken (_ycTaskId))'
+    if(op===0)body='销毁 ()\n_ycTaskId = __ycTaskCreate ()\n返回 (_ycTaskId != 0)'
     if(op>0){
       const params=[...header.matchAll(/^\.参数 ([^,]+), ([^,\n]+)/gm)]
       const numbers=params.filter(p=>p[2]==='整数型').map(p=>p[1])
       const text=params.find(p=>p[2]==='文本型')?.[1]??'“”'
       while(numbers.length<5)numbers.push('0')
-      body='.如果真 (_ycTaskReady = 假)\n    返回 (假)\n.如果真结束\n返回 (__ycTaskbar ('+[op,...numbers,text].join(', ')+'))'
+      body='返回 (__ycTaskCall (_ycTaskId, '+[op,...numbers,text].join(', ')+'))'
     }
   }
   if(owner==='类_外部选择夹'){
@@ -129,14 +130,21 @@ export function adaptShell(owner:string,name:string,part:string){
     if(name==='置子夹图片')body='返回 (__ycTab (集_选择夹句柄, 4, 子夹索引, “”, 0, 图片索引) != 0)'
   }
   if(owner==='类_托盘'){
+    if(name==='_初始化')body='集_窗口句柄 = 0'
+    if(name==='取图标数')body='返回 (__ycTrayCount (隐藏区域))'
+    if(name==='取图标标题')body='返回 (__ycTrayTitle (图标索引))'
+    if(name==='刷新托盘')body='__ycTrayRefresh (选择 (隐藏区域, 1, 0))'
+    const operation=['取图标ID','删除图标','隐藏图标','显示图标','禁用图标','启用图标'].indexOf(name)
+    if(operation>=0)body='返回 (__ycTrayCommand ('+operation+', 图标索引)'+(operation?' != 0':'')+')'
     if(name==='挂接事件')body='__ycTrayEvent (执行事件, 集_窗口句柄)'
-    if(name==='创建')body=`.如果真 (__ycTray (0, 窗口句柄, 图标数据, 提示信息, “”, 0, 0))
+    // Native NOTIFYICONDATA's dwState and dwStateMask are the two DWORDs
+    // following the UTF-8/ANSI tooltip in the decoded EC structure.
+    if(name==='创建')body=`.如果真 (__ycTray (0, 窗口句柄, 图标数据, 提示信息, “”, 位与 (集_通知结构._StructMem_0x01E48B, 集_通知结构._StructMem_0x01E48C), 0))
     集_窗口句柄 = 窗口句柄
     返回 (真)
 .如果真结束
 返回 (假)`
     if(name==='销毁')body=`.如果真 (__ycTray (1, 集_窗口句柄, {}, “”, “”, 0, 0))
-    __ycShellUnbind (集_窗口句柄, 假)
     集_窗口句柄 = 0
     返回 (真)
 .如果真结束

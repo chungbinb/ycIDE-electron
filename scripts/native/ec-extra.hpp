@@ -55,6 +55,14 @@ inline bool tray(int op,int handle,const Bytes& image,const Text& tip,const Text
     d.hWnd=yc_controls::owned(handle);
     if(!d.hWnd)return false;
     d.uID=1;
+    if(op==0&&(flags&NIS_HIDDEN)){
+        d.uFlags|=NIF_STATE;
+        d.dwState=d.dwStateMask=NIS_HIDDEN;
+    }
+    if(op==5){
+        d.uFlags=NIF_STATE;d.dwStateMask=NIS_HIDDEN;d.dwState=flags&NIS_HIDDEN;
+        return !!Shell_NotifyIconW(NIM_MODIFY,&d);
+    }
     if(op==1)return !!Shell_NotifyIconW(NIM_DELETE,&d);
     if(op==0||op==2){
         d.uFlags|=NIF_TIP;lstrcpynW(d.szTip,tip.c_str(),128);

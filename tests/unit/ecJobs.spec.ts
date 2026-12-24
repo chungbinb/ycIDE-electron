@@ -8,13 +8,14 @@ import { buildNativeProject } from '../../src/main/compilers/native/build'
 const file='精易模块[v10.3.5].ec'
 const original=join('易语言模块和源码','精易模块v10.3.5【模块】',file)
 const test=it.skipIf(process.platform!=='win32'||!existsSync(original))
-function run(arch:'x86'|'x64',body:string,reject?:string){
+function run(arch:'x86'|'x64',body:string,reject?:string,dll?:string){
   const projectDir=mkdtempSync(join(tmpdir(),'ec-jobs-'))
   try{
     mkdirSync(join(projectDir,'modules'))
     copyFileSync(original,join(projectDir,'modules',file))
-    writeFileSync(join(projectDir,'主.epp'),'OutputType=Console\nFile=EYC|主.eyc|1\nModule=modules/'+file+'\n')
+    writeFileSync(join(projectDir,'主.epp'),'OutputType=Console\nFile=EYC|主.eyc|1\n'+(dll?'File=ELL|接口.ell|1\n':'')+'Module=modules/'+file+'\n')
     writeFileSync(join(projectDir,'主.eyc'),'.版本 2\n.程序集 主程序集\n.子程序 _启动子程序\n'+body)
+    if(dll)writeFileSync(join(projectDir,'接口.ell'),dll)
     const result=buildNativeProject({projectDir,mode:'compile',arch,modulesEnabled:true})
     if(reject){
       expect(result.error).toContain(reject)
@@ -134,7 +135,38 @@ h = 线程_启动_文本型 (&丙, , , “中文”, {0,1,2})
 标准输出 (, 值, 触发, “|”)`)
     expect(ticks).toMatch(/^(42真\|)+$/)
   },60000)
+  test(arch+' .ec 工程子程序编号与可调用签名',()=>{
+    expect(run(arch,`.局部变量 编号, 整数型
+.局部变量 无效, 整数型
+编号 = 程序_取子程序地址 (&加法)
+标准输出 (, 编号 > 0, “|”, 取指针地址_子程序指针 (&加法) = 编号, “|”, 程序_取参数个数 (编号), “|”)
+标准输出 (, 程序_Call (编号, 4, 9), “|”, 程序_Call (编号, 9), “|”, 程序_Call (程序_取子程序地址 (&常数)), “|”)
+无效 = 123456
+标准输出 (, 程序_Call (无效, 1, 2))
+.子程序 加法, 整数型
+.参数 甲, 整数型
+.参数 乙, 整数型
+返回 (甲 + 乙)
+.子程序 常数, 整数型
+返回 (33)`)).toBe('真|真|2|13|0|33|0')
+  },60000)
+  test(arch+' .ec 工程声明的 DLL 整数调用、回调与错误参数',()=>{
+    const dll=`.版本 2
+.DLL命令 整数乘除, 整数型, kernel32.dll, MulDiv
+.参数 甲, 整数型
+.参数 乙, 整数型
+.参数 丙, 整数型
+`
+    const body=`.局部变量 编号, 整数型
+编号 = 程序_取函数地址_API (“kernel32.dll”, “MulDiv”)
+标准输出 (, 编号 > 0, “|”, 程序_取参数个数 (编号), “|”, 程序_Call (编号, 14, 3, 2), “|”)
+标准输出 (, 程序_调用DLL命令 (“KERNEL32.dll”, “MulDiv”, 20, 4, 2), “|”, 程序_调用DLL命令 (“kernel32.dll”, “MulDiv”, 2, 4), “|”)
+标准输出 (, 程序_取函数地址_API (“kernel32.dll”, “NotDeclared”), “|”, 程序_调用DLL命令 (“unused.dll”, “MulDiv”, 1, 2, 3))`
+    expect(run(arch,body,undefined,dll)).toBe('真|3|21|40|-1|0|-1')
+    expect(run(arch,body)).toBe('假|0|0|-1|-1|0|-1')
+  },60000)
   test(arch+' .ec 拒绝整数地址和错误线程签名',()=>{
+    run(arch,'程序_取子程序地址 (&错误)\n.子程序 错误\n.参数 值, 文本型','回调编号仅支持')
     run(arch,'线程_启动1 (12345, 1, )','只接受可验证的工程内子程序引用')
     run(arch,'程序_Call (12345)','只接受可验证的工程内子程序引用')
     run(arch,'线程_启动 (&任务, 1, )\n.子程序 任务\n.参数 数据, 文本型','需要匹配的工程内线程子程序')

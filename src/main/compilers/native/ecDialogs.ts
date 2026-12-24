@@ -9,6 +9,10 @@ export const dialogIntrinsics=new Map<string,{op:number,result:Result,params:Par
   ['__ycAssociatedApp',{op:12056,result:'bytes',params:['bytes','bool','out']}],
   ['__ycVirtualFolder',{op:12057,result:'bool',params:['int']}],
   ['__ycReadLink',{op:12058,result:'bool',params:['bytes','array','out','out']}],
+  ['__ycPublishTasks',{op:12551,result:'bool',params:['paths']}],
+  ['__ycCenterNextMessage',{op:12552,result:'bool',params:['int']}],
+  ['__ycCancelCenterMessage',{op:12553,result:'bool',params:['int']}],
+  ['__ycCopyMenu',{op:12554,result:'bool',params:['bytes','bytes']}],
 ])
 
 // The verified module exports WIN32_FIND_DATAW with nested FILETIME members.
@@ -44,6 +48,16 @@ ${names.map((n,i)=>'    文件的信息.'+n+' = 取字节集数据 (属性, #整
 // Called only for the verified Jingyi module. COM interfaces and Windows
 // handles stay in the native bridge.
 export function adaptDialog(part:string, owner:string, name:string):string {
+  if(owner==='类_通用对话框'){
+    const header=part.match(/^\.子程序 [^\n]+\n(?:\.参数 [^\n]+\n)*/)?.[0]
+    if(header&&name==='SetOpenFileNameWHook')return header+'_ycPresetEnabled = 真\n返回 (_ycPresetEnabled)\n'
+    if(header&&name==='RemoveOpenFileNameWHook')return header+'_ycPresetEnabled = 假\n'
+    // The module completes the open request at CDN_INITDONE with wszFilePath.
+    // Only the instance that enabled this behavior can consume its own preset.
+    if(name==='打开文件'||name==='多选文件'){
+      part=part.replace(/^(?!\.)(?=\S)/m,'.如果真 (_ycPresetEnabled)\n    返回 (__ycPresetPath (wszFilePath))\n.如果真结束\n')
+    }
+  }
   // The A form of OPENFILENAME uses ANSI buffers with embedded separators.
   // Keep the module's byte-level filter/list operations until it asks for text.
   if((!owner&&['对话框_打开文件','对话框_另存文件','对话框_打开文件多选框'].includes(name))||
@@ -51,6 +65,21 @@ export function adaptDialog(part:string, owner:string, name:string):string {
     return part.replace(/到字节集 \(/g,'__ycAnsi (').replace(/到文本 \(/g,'__ycDialogText (')
   }
   let body=''
+  if(!owner&&name==='SetMessageBoxHook')body='返回 (__ycCenterNextMessage (hwndParent))'
+  if(!owner&&name==='RemoveMessageBoxHook')body='返回 (__ycCancelCenterMessage (hwndParent))'
+  if(!owner&&name==='系统_遍历右键菜单并执行W')body='返回 (__ycCopyMenu (文件路径, 欲执行的菜单))'
+  if(!owner&&name==='程序_自定义列表项目W'){
+    body=`.局部变量 列表, 字节集, , "0"
+.局部变量 序号, 整数型
+.计次循环首 (取数组成员数 (任务列表项目), 序号)
+    加入成员 (列表, 任务列表项目[序号].目标)
+    加入成员 (列表, 任务列表项目[序号].命令行)
+    加入成员 (列表, 任务列表项目[序号].图标路径)
+    加入成员 (列表, 任务列表项目[序号].起始位置)
+    加入成员 (列表, 任务列表项目[序号].标题)
+.计次循环尾 ()
+返回 (__ycPublishTasks (列表))`
+  }
   if(owner==='类_通用对话框'&&name==='选择字体'&&part.includes('ChooseFontA (')){
     body='返回 (__ycChooseFont (字体名称, 字体大小, 字体颜色, 加粗, 倾斜, 删除线, 下划线))'
   }else if(!owner&&name==='对话框_打开方式W'&&part.includes('SHOpenWithDialog (')){

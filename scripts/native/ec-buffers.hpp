@@ -98,6 +98,44 @@ struct Arena {
     }
 };
 inline Arena arena;
+// Local views never open a process or read an address outside this arena.
+// A zero count means "remaining bytes in this allocation".
+inline Bytes view(DWORD process,uint32_t key,int count,bool text){
+    if(process!=GetCurrentProcessId()||count<0)return {};
+    std::lock_guard<std::mutex> lock(arena.mutex);
+    auto b=arena.range(key);
+    if(!b.len)return {};
+    size_t n=count?size_t(count):b.len;
+    if(text){
+        n=std::min(b.len,count?size_t(count):size_t(20));
+        if(auto zero=memchr(b.data,0,n))n=static_cast<BYTE*>(zero)-b.data;
+    }
+    if(n>b.len)return {};
+    return Bytes(b.data,b.data+n);
+}
+inline Bytes findLocal(DWORD process,const Bytes& pattern){
+    if(process!=GetCurrentProcessId()||pattern.empty()||pattern.size()>Arena::budget)return {};
+    Bytes result;
+    // Search in each user data block separately. Do not match across
+    // allocations or the alignment padding between them.
+    std::lock_guard<std::mutex> lock(arena.mutex);
+    for(const auto& [key,size]:arena.blocks){
+        if(pattern.size()>size)continue;
+        auto first=arena.range(key).data;
+        auto end=first+size;
+        for(auto p=first;p!=end;){
+            p=std::search(p,end,pattern.begin(),pattern.end());
+            if(p==end)break;
+            if(result.size()>=4*1024*1024)return {};
+            auto address=key+uint32_t(p-first);
+            size_t pos=result.size();
+            result.resize(pos+4);
+            memcpy(result.data()+pos,&address,4);
+            ++p;
+        }
+    }
+    return result;
+}
 // Build a one-dimensional legacy array snapshot. Numeric elements use
 // contiguous little-endian values even if a backend internally boxes them.
 inline int arrayCopy(Frame& f,const Array* a,int tag,bool indirect){

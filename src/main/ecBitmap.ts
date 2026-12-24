@@ -153,6 +153,16 @@ export function adaptImage(name:string,part:string):string {
   const signature=part.match(/^\.子程序 [^\n]+\n(?:\.参数 [^\n]+\n)*/)?.[0]
   if(!signature)return part
   switch(name){
+    case '图片_屏幕截图':
+      return signature+`.局部变量 图, 类_位图操作
+.如果真 (屏幕宽度 <= 0 或 屏幕高度 <= 0)
+    返回 ({})
+.如果真结束
+.如果真 (图.从屏幕创建 (0, 0, 屏幕宽度, 屏幕高度, 图片位数))
+    返回 (图.取出位图数据 ())
+.如果真结束
+返回 ({})
+`
     case 'GetImageFileToBitmap':
       return signature+'返回 (GetImageToBitmap (读入文件 (__ycImagePath (wszFileName))))\n'
     case 'GetImageToBitmap':
@@ -489,6 +499,8 @@ ${attach}
 返回 (地址 + ${offset})
 `
     }
+    case '从屏幕创建':
+      return signature+clientDib.replace('__ycPaintClient (窗口句柄, ', '__ycPaintArea (')
     case '从窗口创建':
       return signature+clientDib
     case '从场景创建':
