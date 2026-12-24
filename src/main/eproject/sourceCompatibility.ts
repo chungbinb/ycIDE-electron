@@ -53,13 +53,16 @@ export function copyCompatibilityAssets(from:string, to:string, assets:readonly 
 
 // Plain XML settings used by the legacy Scintilla example are not embedded
 // resources. Preserve any configuration already saved by the running program.
-export function copyEditorSettings(from:string,to:string,sources:Iterable<string>){
+export function editorSettingsAssets(from:string,sources:Iterable<string>){
   const files=[...sources]
-  if(!files.some(s=>/^\.支持库\s+codestyleedit\s*$/im.test(s)))return
-  const assets=['config.xml','langs.xml','stylers.xml'].filter(file=>
+  if(!files.some(s=>/^\.支持库\s+codestyleedit\s*$/im.test(s)))return []
+  return ['config.xml','langs.xml','stylers.xml'].filter(file=>
     files.some(s=>s.includes('“'+file+'”')||s.includes('"'+file+'"')) &&
     existsSync(join(from,file)) && lstatSync(join(from,file)).isFile())
-  copyCompatibilityAssets(from,to,assets)
+}
+
+export function copyEditorSettings(from:string,to:string,sources:Iterable<string>){
+  copyCompatibilityAssets(from,to,editorSettingsAssets(from,sources))
 }
 
 export function copyOgreRuntime(from:string,to:string){
@@ -74,13 +77,15 @@ export function copyOgreRuntime(from:string,to:string){
   copyCompatibilityAssets(from,to,Object.keys(ogre.x86))
 }
 
-export function stageCompatibilityAssets(projectDir:string, outputDir:string | undefined, enabled?:boolean,arch?:string) {
+export function stageCompatibilityAssets(projectDir:string, outputDir:string | undefined, enabled?:boolean,arch?:string,singleFile=false) {
   const marker=join(projectDir,'.yc-source-module.json')
   if(!existsSync(marker))return
   if(enabled===false)throw Error('此工程依赖第三方源码模块，请启用模块引用表插件')
   const {module,entry}=JSON.parse(readFileSync(marker,'utf8'))
   const recipe=recipes.find(r=>r.name===module)
   if(!recipe || typeof entry!=='string'||!Object.prototype.hasOwnProperty.call(recipe.entries,entry))throw Error('未知的第三方源码模块')
+  if(singleFile && (recipe===ogre || recipe.entries[entry].skins.length))
+    throw Error('静态编译无法合并 '+module+' 的外部运行文件，请使用普通编译')
   if(!outputDir)return
   if(recipe===ogre){
     // The sample ships a hardware selection for a specific Intel 82845G.

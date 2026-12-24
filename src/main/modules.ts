@@ -12,9 +12,11 @@ export function modulePath(root: string, ref: string): string {
   return join(root, ref)
 }
 
+export const MAX_MODULE_BYTES = 32 * 1024 * 1024
+
 export function moduleBytes(path: string): Buffer {
   const stat = lstatSync(path)
-  if (!stat.isFile() || stat.size > 32 * 1024 * 1024) throw Error('模块必须是 32 MB 以内的普通文件')
+  if (!stat.isFile() || stat.size > MAX_MODULE_BYTES) throw Error('模块必须是 32 MB 以内的普通文件')
   return readFileSync(path)
 }
 

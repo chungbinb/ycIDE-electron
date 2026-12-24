@@ -1,3 +1,8 @@
+import { createHash } from 'node:crypto'
+import { gunzipSync } from 'node:zlib'
+import index32 from '../../../../resources/native/x86/static.json'
+import index64 from '../../../../resources/native/static.json'
+import type { BuildTarget } from '../../../shared/buildTargets'
 import { prepareI386, readStatic } from './staticCoff'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,7 +19,11 @@ import { runtime32 } from './runtime32'
 function wide(s:string) {
   return '((const wchar_t[]){'+s.split('').map(c=>c.charCodeAt(0)).concat(0).join(',')+'})'
 }
-export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true, projectDir='') {
+export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true, projectDir='', target?: BuildTarget) {
+  const staticIndex: Record<string,{file:string;symbol:string;libs:string[];sha256:string}>=x86?index32:index64
+  const staticParts = new Map<string,Buffer>()
+  const systemLibs = new Set<string>()
+  const windowSubsystem = target ? target.outputType==='WindowsApp' : !!p.window
   const linkFiles=new Set<string>()
   let linkIndex=0
   const dlls=new Map<string,number>()
@@ -136,6 +145,8 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     if(op==='dll')return foreign(c,args)
     if(op==='bridge'){
       const br=c.bridge!
+      if(target?.staticLink && br.dll===adapters.krnln.dll && adapters.krnln.methods.some(m=>m.coreHost&&m.op===br.op))
+        throw Error('该命令依赖核心库兼容进程，请使用普通编译')
       if(args.length>32)throw Error('x86 支持库参数过多')
       const mask=c.args.reduce((m,x,i)=>isManaged(x.type)&&!['arrayPointer','address','widget','callback'].includes(x.value.kind)?m|(1<<i):m,0)
       const fill=args.map((v,i)=>'av['+i+']=(Arg){(W)('+v+'),'+(br.tags[i]??0)+',0};').join('')
@@ -348,6 +359,18 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
   const isLibrary=dll
   let globals='static W g['+Math.max(1,p.staticCount)+'];static HWND forms['+Math.max(1,forms.length)+'];\n'
   for(const [dll,id] of dlls){
+    if(target?.staticLink){
+      const spec=staticIndex[dll]
+      if(!spec || registered.has(dll))throw Error('支持库 '+dll+' 未提供静态实现，请使用普通编译')
+      const path=roots.map(root=>join(root,x86?'x86':'',spec.file)).find(existsSync)
+      if(!path)throw Error('缺少静态运行库 '+spec.file+'，请运行 npm run build:static-runtime 或重新安装 IDE')
+      const bytes=readFileSync(path)
+      if(createHash('sha256').update(bytes).digest('hex')!==spec.sha256)throw Error('静态运行库校验失败 '+spec.file)
+      staticParts.set(spec.symbol,gunzipSync(bytes))
+      for(const lib of spec.libs)systemLibs.add(lib)
+      globals+='extern W '+spec.symbol+'(int,Arg*,Hooks*);static Invoke lib'+id+'='+spec.symbol+';\n'
+      continue
+    }
     globals+='static Invoke lib'+id+';\n'
     loader+='{HMODULE m=module('+wide(dll)+');lib'+id+'=m?(Invoke)GetProcAddress(m,"yc_invoke"):NULL;if(!lib'+id+')return '+(isLibrary?'FALSE':'1')+';'
     if(registered.has(dll))loader+='void(*reg)(HINSTANCE)=(void*)GetProcAddress(m,"yc_register");if(reg)reg(GetModuleHandleW(NULL));'
@@ -362,9 +385,9 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     (x86?'':'HMODULE crt=GetModuleHandleW(L"msvcrt.dll");if(!crt)return FALSE;payloadAlloc=(void*)GetProcAddress(crt,"calloc");payloadFree=(void*)GetProcAddress(crt,"free");if(!payloadAlloc||!payloadFree)return FALSE;')+loader+init+
     (ids.has(p.entry)?symbol(p.entry)+'(NULL);':'')+'return TRUE;}'+
     'static BOOL ensureReady(void){return InitOnceExecuteOnce(&once,initOnce,NULL,NULL);}'
-  const source=runtime32+globals+prototypes+callbacks.join('')+code+(exports?dllMain+exports.source:'int main(void){int rc=0;InitCommonControls();OleInitialize(NULL);'+loader+init+main+p.managedStatics.map(drop).join('')+'OleUninitialize();return rc;}')
+  const source=(dll?'#define YC_DLL\n':'')+runtime32+globals+prototypes+callbacks.join('')+code+(exports?dllMain+exports.source:'int main(void){int rc=0;InitCommonControls();OleInitialize(NULL);'+loader+init+main+p.managedStatics.map(drop).join('')+'OleUninitialize();return rc;}')
   const zig=[...roots.map(root=>resolve(root,'../../compiler/zig/zig.exe')),join(dirname(process.execPath),'compiler/zig/zig.exe'),join(__dirname,'compiler/zig/zig.exe')].find(existsSync)
-  if(!zig)throw Error('x86 后端需要 compiler/zig/zig.exe')
+  if(!zig)throw Error((x86?'x86':'x64')+' 后端需要 compiler/zig/zig.exe')
   const tmp=mkdtempSync(join(tmpdir(),'yc-x86-'))
   try{
     const file=join(tmp,'program.c'),exe=join(tmp,dll?'program.dll':'program.exe')
@@ -375,11 +398,17 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       writeFileSync(path,prepareI386(bytes))
       return path
     })
+    for(const [symbol,bytes] of staticParts){
+      const path=join(tmp,symbol+'.obj')
+      writeFileSync(path,bytes)
+      linkInputs.push(path)
+    }
+    const runtimeFlags=staticParts.size?['-lc++',...Array.from(systemLibs,name=>'-l'+name)]:[]
     writeFileSync(file,source)
     writeFileSync(join(tmp,'app.manifest'),manifestXml(x86?'x86':'amd64'))
     writeFileSync(join(tmp,'app.rc'),(dll?'2':'1')+' 24 "app.manifest"\n')
-    execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc',...linkInputs,'-s','-luser32','-lgdi32','-lole32','-lcomctl32',dll?'-shared':p.window?'-mwindows':'-mconsole','-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
-    return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),imports:[...dlls.keys()].map(dll=>({dll}))}
+    execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc',...linkInputs,...runtimeFlags,'-s','-luser32','-lgdi32','-lole32','-lcomctl32',...dll?['-shared']:['-Xlinker','--subsystem','-Xlinker',windowSubsystem?'windows':'console'],'-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
+    return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),imports:target?.staticLink?[]:[...dlls.keys()].map(dll=>({dll}))}
   }catch(e){
     throw Error((x86?'x86':'x64')+' 代码生成失败 '+String((e as {stderr?:Buffer}).stderr||e).slice(0,800))
   }finally{rmSync(tmp,{recursive:true,force:true})}

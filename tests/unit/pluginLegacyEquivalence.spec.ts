@@ -163,11 +163,12 @@ function toLegacyAction(command: string, args?: unknown[]): string | undefined {
 }
 
 /** 插件化之后有意新增的菜单项（改造前没有），对照时剔除 */
-const INTENDED_MENU_ADDITIONS = new Set(['plugins:reload', 'plugins:openManager'])
+const INTENDED_MENU_ADDITIONS = new Set(['plugins:reload', 'plugins:openManager', 'build:static'])
 
 function normalizeNew(items: ResolvedMenuItem[]): Normalized[] {
   // 剔除新增项后，去掉因此落单的分隔线（开头、结尾、连续）
-  const kept = items.filter(item => !(item.kind === 'command' && INTENDED_MENU_ADDITIONS.has(item.command)))
+  const kept = items.filter(item => !(item.kind === 'command' && INTENDED_MENU_ADDITIONS.has(item.command))
+    && !(item.kind === 'submenu' && ['编译为指定类型(M)','静态编译为指定类型(T)'].includes(item.label)))
   const cleaned = kept.filter((item, i) =>
     item.kind !== 'separator' || (i > 0 && i < kept.length - 1 && kept[i + 1].kind !== 'separator'))
   return cleaned.map(item => {

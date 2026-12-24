@@ -21,7 +21,7 @@ typedef W (*Invoke)(int,Arg*,Hooks*);
 _Static_assert(sizeof(Arg)==sizeof(W)+8,"i686 bridge ABI");
 #define bad() do{fprintf(stderr,"ycIDE x86 runtime error at line %d\n",__LINE__);ExitProcess(70);}while(0)
 // Values exchanged with the x64 PE backend must use the same CRT heap.
-#ifdef _WIN64
+#if defined(_WIN64) && defined(YC_DLL)
 static void* (__cdecl *payloadAlloc)(size_t,size_t);
 static void (__cdecl *payloadFree)(void*);
 #else

@@ -18,6 +18,7 @@ it('isolates optional source compatibility and stages only known skin assets', (
     mark('__proto__')
     expect(() => stageCompatibilityAssets(dir, target, true)).toThrow('未知')
     mark(entry)
+    expect(() => stageCompatibilityAssets(dir, undefined, true, 'x64', true)).toThrow('易容大师')
     expect(() => stageCompatibilityAssets(dir, target, true)).toThrow('资源目录')
     mkdirSync(join(dir, '皮肤/gushPreferences'), {recursive: true})
     const skin = '皮肤/gushPreferences/gushPreferences.esk'

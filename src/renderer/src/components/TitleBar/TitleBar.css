@@ -129,6 +129,7 @@
   color: var(--menu-text-on-accent);
 }
 .titlebar-submenu {
+  width: max-content;
   display: none;
   position: absolute;
   top: 0;

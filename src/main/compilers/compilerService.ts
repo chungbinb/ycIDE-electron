@@ -5,6 +5,7 @@
 //     build 以 CompileRequest 调用、返回 CompileResult，输出经 ycide.output.append 写到编译输出面板。
 // 选择顺序：项目文件（.epp）里的 Compiler= → 设置里的默认编译器 → 第一个可用的编译器。
 
+import { validateBuildTarget } from '../../shared/buildTargets'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { PluginManifest } from '../../shared/plugin/manifest'
@@ -14,6 +15,7 @@ export { collectCompilers, type CompilerEntry }
 import type { CompileResult } from './types'
 
 export interface CompileRequest {
+  target?: import('../../shared/buildTargets').BuildTarget
   projectDir: string
   editorFiles?: Record<string, string>
   arch?: string
@@ -140,8 +142,22 @@ export class CompilerService {
   }
 
   async compile(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
-    const entry = this.pickCompiler(request.projectDir, request.arch)
     const requested = readProjectCompilerId(request.projectDir) || this.deps.getDefaultCompilerId()
+    const zigStatic = request.target?.outputType === 'Project' && requested === ZIG_COMPILER_ID
+    if (request.target !== undefined) {
+      if (request.mode !== 'compile') return compileError('指定类型仅用于编译')
+      const error = validateBuildTarget(request.target, targetPlatform, request.arch)
+      if (error) return compileError(error)
+      if (requested && requested !== NATIVE_COMPILER_ID && !zigStatic) {
+        if (request.target.outputType === 'Project') return compileError('当前编译器不支持单文件静态编译，请切换为自动或自研原生编译器。')
+        return compileError('指定类型编译需要自研原生编译器，请在工程和设置中选择自研原生编译器或自动。')
+      }
+    }
+    const entry = request.target
+      ? this.listCompilers().find(c => c.id === (zigStatic ? ZIG_COMPILER_ID : NATIVE_COMPILER_ID))
+      : this.pickCompiler(request.projectDir, request.arch)
+    if (zigStatic && !entry) return compileError('请启用工程指定的 Zig 编译器插件后再静态编译。')
+    if (request.target && !entry) return compileError('指定类型编译需要启用自研原生编译器插件。')
     if (requested === NATIVE_COMPILER_ID && entry?.id !== requested) {
       return compileError('自研原生编译器当前不可用，请启用插件或更改项目的编译器设置。')
     }

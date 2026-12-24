@@ -22,7 +22,7 @@ import { filterWindowUnits, projectWindowUi, resolveWindowProviders, validatePro
 import { collectWindowUiProviders, readWindowUiProject, requireWindowUiProvider } from '../shared/plugin/windowUiProviders'
 import { buildContributionModel } from '../shared/plugin/contributions'
 import { resolveMenubar, type ResolvedMenuItem } from '../shared/plugin/contributions'
-import { buildRecentOpenedEntries, buildThemeEntries, RECENT_OPENED_SUBMENU, THEMES_SUBMENU } from '../shared/plugin/workbenchMenus'
+import { buildTargetMenus, buildRecentOpenedEntries, buildThemeEntries, RECENT_OPENED_SUBMENU, THEMES_SUBMENU } from '../shared/plugin/workbenchMenus'
 import {
   BUILTIN_DARK_THEME_ID,
   validateThemeImportConflictDecision,
@@ -1158,6 +1158,7 @@ function setupNativeMenu(): void {
     showMnemonics: false,
     context: { projectOpen: true, workspaceOpen: true, fileOpen: true, compilerAvailable: compilerService.listCompilers().length > 0 },
     dynamicSubmenus: {
+      ...buildTargetMenus(compilerService.listCompilers().length > 0),
       [RECENT_OPENED_SUBMENU]: buildRecentOpenedEntries(recentOpenedItems),
       [THEMES_SUBMENU]: buildThemeEntries(themeMenuState.themes, themeMenuState.currentTheme, BUILTIN_THEME_IDS),
     },
@@ -1203,6 +1204,7 @@ const builtinWindowCompiler = (entry: CompilerEntry): CompilerBackend => ({
         debug: request.debug,
         arch: request.arch,
         mode: request.mode,
+        target: request.target,
         breakpoints: request.breakpoints,
         previewWindow: request.previewWindow,
       }, request.editorFiles) : {
@@ -3242,12 +3244,12 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   // 编译器 IPC
-  ipcMain.handle('compiler:compile', async (_event, projectDir: string, editorFilesObj?: Record<string, string>, arch?: string) => {
+  ipcMain.handle('compiler:compile', async (_event, projectDir: string, editorFilesObj?: Record<string, string>, arch?: string, target?: import('../shared/buildTargets').BuildTarget) => {
     // 编译器由插件提供（内置 Zig 编译器走工作线程，避免阻塞主进程导致 IDE「停止响应」）。
     // 普通编译 = 发布编译：debug=false → 关掉断点/逐行调试输出（YC_DEBUG_BUILD=0），
     // 并让编译走用户在设置里选的优化级别（运行 F5 才强制 O0 保证响应速度）。
     const result = await compilerService.compile(
-      { projectDir, debug: false, arch, mode: 'compile', editorFiles: editorFilesObj },
+      { projectDir, debug: false, arch, mode: 'compile', editorFiles: editorFilesObj, target },
       readProjectValue(projectDir, 'Platform') || runtimePlatform,
     )
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })

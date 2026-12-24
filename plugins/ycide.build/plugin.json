@@ -3,7 +3,7 @@
   "displayName": "编译",
   "version": "1.0.0",
   "publisher": "ycide",
-  "description": "编译菜单：普通编译、编译运行。",
+  "description": "编译菜单：普通编译、指定类型编译、静态编译和运行。",
   "builtin": true,
   "engines": { "ycide": ">=0.0.5" },
   "contributes": {
@@ -12,11 +12,17 @@
     ],
     "commands": [
       { "id": "build:compile", "title": "普通编译", "enablement": "projectOpen && compilerAvailable" },
+      { "id": "build:static", "title": "静态编译", "enablement": "projectOpen && compilerAvailable" },
+      { "id": "build:as", "title": "编译为指定类型", "enablement": "projectOpen && compilerAvailable" },
+      { "id": "build:staticAs", "title": "静态编译为指定类型", "enablement": "projectOpen && compilerAvailable" },
       { "id": "build:run", "title": "编译运行", "enablement": "projectOpen && compilerAvailable" }
     ],
     "menus": {
       "menubar/build": [
         { "command": "build:compile", "mnemonic": "C", "group": "1_compile@1" },
+        { "command": "build:static", "mnemonic": "S", "group": "1_compile@2" },
+        { "submenu": "ycide.buildAs", "title": "编译为指定类型", "mnemonic": "M", "group": "1_targets@1" },
+        { "submenu": "ycide.staticBuildAs", "title": "静态编译为指定类型", "mnemonic": "T", "group": "1_targets@2" },
         { "command": "build:run", "mnemonic": "R", "group": "2_run@1" }
       ]
     },

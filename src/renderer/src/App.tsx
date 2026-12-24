@@ -28,6 +28,7 @@ import { mediaSymbol } from './components/Sidebar/ProjectTreeIcon'
 import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
 import { type RuntimePlatform } from './utils/shortcuts'
 import { documentVersion, DOCUMENT_VERSION_STALE } from '../../shared/plugin/documentVersion'
+import { isBuildOutput, type BuildTarget } from '../../shared/buildTargets'
 import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests } from './workbench/commands'
 import { runAgentTask, createProjectPathHelpers, collectEditableFiles, type AgentTaskResult, type AgentToolTrace, type AgentToolContext } from './workbench/aiAgent'
 import { collectAITools } from '../../shared/plugin/aiContributions'
@@ -1371,7 +1372,7 @@ function App(): React.JSX.Element {
   }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, targetPlatform, fileProblems, designProblems, debugPause, continueDebugRun, breakpointsByFile, sweepAndReportProjectErrors])
 
   // 普通编译
-  const handleCompile = useCallback(async () => {
+  const handleCompile = useCallback(async (target?: BuildTarget) => {
     if (!isProjectWorkspace || !currentProjectDir || isCompiling) return
     if (fileProblems.length > 0 || designProblems.length > 0) {
       setShowOutput(true)
@@ -1380,19 +1381,22 @@ function App(): React.JSX.Element {
       return
     }
     setIsCompiling(true)
-    editorRef.current?.save()
-    const editorFiles = editorRef.current?.getEditorFiles(true)
-    if (await sweepAndReportProjectErrors()) {
+    try {
+      editorRef.current?.save()
+      const editorFiles = editorRef.current?.getEditorFiles(true)
+      if (await sweepAndReportProjectErrors()) return
+      resetOutputMessages()
+      setShowOutput(true)
+      setForceOutputTab('compile')
+      await window.api.compiler.compile(currentProjectDir, editorFiles, targetArch, target)
+    } catch (error) {
+      setShowOutput(true)
+      appendOutputMessage({ type: 'error', text: error instanceof Error ? error.message : String(error) })
+    } finally {
       setIsCompiling(false)
-      return
+      setForceOutputTab(null)
     }
-    resetOutputMessages()
-    setShowOutput(true)
-    setForceOutputTab('compile')
-    await window.api.compiler.compile(currentProjectDir, editorFiles, targetArch)
-    setIsCompiling(false)
-    setForceOutputTab(null)
-  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, fileProblems, designProblems, sweepAndReportProjectErrors])
+  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, fileProblems, designProblems, sweepAndReportProjectErrors, resetOutputMessages, appendOutputMessage])
 
   // 窗口预览：编译运行【当前窗体】作为启动窗口，但跳过所有源代码转译（只出纯 UI 窗口，
   // 事件走 WEAK 空实现）。因不编译源代码，故不受问题面板(代码/设计错误)阻断。
@@ -3640,6 +3644,13 @@ function App(): React.JSX.Element {
     },
     'build:compile': () => {
       handleCompile()
+    },
+    'build:static': () => handleCompile({ outputType: 'Project', staticLink: true }),
+    'build:as': (outputType: unknown) => {
+      if (isBuildOutput(outputType)) return handleCompile({ outputType, staticLink: false })
+    },
+    'build:staticAs': (outputType: unknown) => {
+      if (isBuildOutput(outputType)) return handleCompile({ outputType, staticLink: true })
     },
     'build:run': () => {
       handleCompileRun()

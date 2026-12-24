@@ -5,7 +5,7 @@ import ycideLogo from '../../assets/peach/app/small.svg'
 import { toPluginHostPlatform, useEnabledManifests, usePluginModel } from '../../workbench/commands'
 import { collectCompilers } from '../../../../shared/plugin/compilerContributions'
 import { resolveMenubar, type ContributionModel, type ResolvedMenu, type ResolvedMenuItem } from '../../../../shared/plugin/contributions'
-import { buildRecentOpenedEntries, buildThemeEntries, RECENT_OPENED_SUBMENU, THEMES_SUBMENU, type RecentOpenedEntry } from '../../../../shared/plugin/workbenchMenus'
+import { buildTargetMenus, buildRecentOpenedEntries, buildThemeEntries, RECENT_OPENED_SUBMENU, THEMES_SUBMENU, type RecentOpenedEntry } from '../../../../shared/plugin/workbenchMenus'
 
 const BUILTIN_THEME_IDS = ['默认深色', '默认浅色']
 
@@ -16,6 +16,7 @@ function buildMenus(model: ContributionModel, compilerAvailable: boolean, runtim
     showMnemonics: true,
     context: { isWindows: runtimePlatform === 'windows', projectOpen: hasProject, workspaceOpen: hasWorkspace, fileOpen: hasOpenFile, compilerAvailable },
     dynamicSubmenus: {
+      ...buildTargetMenus(hasProject && compilerAvailable),
       [RECENT_OPENED_SUBMENU]: buildRecentOpenedEntries(recentOpened),
       [THEMES_SUBMENU]: buildThemeEntries(themes, currentTheme, BUILTIN_THEME_IDS),
     },

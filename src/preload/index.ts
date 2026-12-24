@@ -210,8 +210,8 @@ const api = {
   },
   // 编译
   compiler: {
-    compile: (projectDir: string, editorFiles?: Record<string, string>, arch?: string) =>
-      ipcRenderer.invoke('compiler:compile', projectDir, editorFiles, arch),
+    compile: (projectDir: string, editorFiles?: Record<string, string>, arch?: string, target?: import('../shared/buildTargets').BuildTarget) =>
+      ipcRenderer.invoke('compiler:compile', projectDir, editorFiles, arch, target),
     run: (
       projectDir: string,
       editorFiles?: Record<string, string>,

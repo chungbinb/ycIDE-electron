@@ -1,9 +1,20 @@
 // 工作台的动态子菜单内容（最近打开、主题列表）。自绘标题栏菜单与 macOS 原生菜单共用。
 
+import { windowsOutputs } from '../buildTargets'
 import type { DynamicMenuEntry } from './contributions'
 
 export const RECENT_OPENED_SUBMENU = 'ycide.recentOpened'
 export const THEMES_SUBMENU = 'ycide.themes'
+
+export function buildTargetMenus(enabled: boolean): Record<string, DynamicMenuEntry[]> {
+  const entries = (staticLink: boolean) => windowsOutputs.map(({type, label}, index) => ({
+    label: (index + 1) + '. ' + label,
+    command: staticLink ? 'build:staticAs' : 'build:as',
+    args: [type],
+    enabled,
+  }))
+  return { 'ycide.buildAs': entries(false), 'ycide.staticBuildAs': entries(true) }
+}
 
 export interface RecentOpenedEntry {
   type: 'project' | 'file'

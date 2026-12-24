@@ -45,6 +45,7 @@ function projectDir(eppLines: string[]): string {
 
 function makeService(manifests: PluginManifest[], opts: { defaultId?: string; languages?: Array<{ library: string; languages: string[] }> } = {}) {
   const zigBuild = vi.fn(async () => okResult('D:/out/zig.exe'))
+  const nativeBuild = vi.fn(async () => okResult('D:/out/native.exe'))
   const zigRun = vi.fn(async () => true)
   const zig: CompilerBackend = {
     id: 'ycide.zig', displayName: 'Zig 编译器',
@@ -58,12 +59,15 @@ function makeService(manifests: PluginManifest[], opts: { defaultId?: string; la
   })
   const service = new CompilerService({
     getManifests: () => manifests,
-    builtinBackends: { 'ycide.zig': () => zig },
+    builtinBackends: {
+      'ycide.zig': () => zig,
+      'ycide.native': () => ({ ...zig, id: 'ycide.native', build: nativeBuild }),
+    },
     executeCommand,
     getDefaultCompilerId: () => opts.defaultId ?? '',
     getLibraryImplementationLanguages: () => opts.languages ?? [{ library: 'krnln', languages: ['cpp'] }],
   })
-  return { service, zigBuild, zigRun, executeCommand }
+  return { service, zigBuild, zigRun, nativeBuild, executeCommand }
 }
 
 describe('编译器贡献点与选择', () => {
@@ -88,9 +92,31 @@ describe('编译器贡献点与选择', () => {
     const consoleProject = projectDir(['OutputType=Console', 'Platform=windows'])
     const windowProject = projectDir(['OutputType=WindowsApp', 'Platform=windows'])
     expect(service.pickCompiler(consoleProject)?.id).toBe('ycide.native')
-    expect(service.pickCompiler(consoleProject, 'x86')?.id).toBe('ycide.zig')
+    expect(service.pickCompiler(consoleProject, 'x86')?.id).toBe('ycide.native')
+    expect(service.pickCompiler(consoleProject, 'arm64')?.id).toBe('ycide.zig')
     expect(service.pickCompiler(windowProject)?.id).toBe('ycide.zig')
     expect(makeService(all, { defaultId: 'ycide.zig' }).service.pickCompiler(consoleProject)?.id).toBe('ycide.zig')
+  })
+
+  it('指定类型仅本次走原生后端，尊重固定编译器和插件状态', async () => {
+    const { service, nativeBuild, zigBuild } = makeService(builtinManifests)
+    const projectDirPath = projectDir(['OutputType=WindowsApp', 'Platform=windows'])
+    const request = { projectDir: projectDirPath, mode: 'compile' as const, debug: false }
+    const targeted = { ...request, target: { outputType: 'Console' as const, staticLink: true } }
+    expect(await service.compile(targeted, 'windows')).toEqual(okResult('D:/out/native.exe'))
+    expect(nativeBuild).toHaveBeenCalledWith(targeted)
+    expect(await service.compile(request, 'windows')).toEqual(okResult('D:/out/zig.exe'))
+    expect(zigBuild).toHaveBeenCalledWith(request)
+    const fixed = makeService(builtinManifests, { defaultId: 'ycide.zig' })
+    expect(await fixed.service.compile(targeted, 'windows')).toMatchObject({ success: false, error: expect.stringContaining('自动') })
+    expect(fixed.zigBuild).not.toHaveBeenCalled()
+    const singleFile = { ...request, target: { outputType: 'Project', staticLink: true } as const }
+    expect(await fixed.service.compile(singleFile, 'windows')).toEqual(okResult('D:/out/zig.exe'))
+    expect(fixed.zigBuild).toHaveBeenCalledWith(singleFile)
+    expect(await service.compile(singleFile, 'windows')).toEqual(okResult('D:/out/native.exe'))
+    expect(nativeBuild).toHaveBeenCalledWith(singleFile)
+    const disabled = makeService(builtinManifests.filter(m => m.id !== 'ycide.compiler-native'))
+    expect(await disabled.service.compile(targeted, 'windows')).toMatchObject({ success: false, error: expect.stringContaining('启用') })
   })
 
   it('停用 Zig 后，自动选择不会用原生后端编译窗口工程', async () => {

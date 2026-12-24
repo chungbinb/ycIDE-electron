@@ -1,4 +1,5 @@
 // Build adapters from repository-owned library protocols, never from user programs.
+import { gzipSync } from 'node:zlib'
 import { coreAdapter } from './krnln.mjs'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -69,7 +70,9 @@ const legacy={
 }
 const inline=new Set(['portio','shellex','script'])
 const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
-const ids=process.argv.slice(2).filter(id=>id!=='--x86')
+const staticRuntime=process.argv.includes('--static')
+const ids=staticRuntime?['krnln','console','ecompress']:process.argv.slice(2).filter(id=>id!=='--x86')
+const staticIndex={}
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
 const catalog=fs.existsSync(output+'/catalog.json')?json(output+'/catalog.json'):{}
 const scalar={长整数型:'long long',小数型:'float',双精度小数型:'double',日期时间型:'double',整数型:'int',短整数型:'int',字节型:'int',逻辑型:'bool',文本型:'Text',字节集:'Bytes'}
@@ -1386,10 +1389,12 @@ function generate(id) {
   }
   code+='default:throw "unknown command";}}catch(...){ExitProcess(1);}}\n'
   if(id==='krnln'){
-    const host=spawnSync('compiler/zig/zig.exe',['cc','-target','x86-windows-gnu','-Os','-s','scripts/native/core-host.c','-lbcrypt','-o',join(output,'yc-core-host.exe')],{encoding:'utf8',windowsHide:true})
-    if(host.status!==0)throw Error(host.stderr)
-    const hostHash=createHash('sha256').update(fs.readFileSync(join(output,'yc-core-host.exe'))).digest('hex')
-    fs.writeFileSync(join(output,'core-host.json'),JSON.stringify({dll:'yc-core-host.exe',sha256:hostHash})+'\n')
+    if(!staticRuntime){
+      const host=spawnSync('compiler/zig/zig.exe',['cc','-target','x86-windows-gnu','-Os','-s','scripts/native/core-host.c','-lbcrypt','-o',join(output,'yc-core-host.exe')],{encoding:'utf8',windowsHide:true})
+      if(host.status!==0)throw Error(host.stderr)
+      const hostHash=createHash('sha256').update(fs.readFileSync(join(output,'yc-core-host.exe'))).digest('hex')
+      fs.writeFileSync(join(output,'core-host.json'),JSON.stringify({dll:'yc-core-host.exe',sha256:hostHash})+'\n')
+    }
     const core=coreAdapter()
     constructors['对象']=10001
     constructors['变体型']=10002
@@ -1448,6 +1453,22 @@ function generate(id) {
         for(const file of fs.readdirSync(folder).sort())if(file.endsWith('.cxx'))extras.push(join(folder,file))
       }
     }
+    if(staticRuntime){
+      // Give each dispatch table a private link name to avoid collisions.
+      const symbol='yc_static_'+id
+      let source=fs.readFileSync(cpp,'utf8').replaceAll('__declspec(dllexport)','').replaceAll('yc_invoke',symbol)
+      if(id!=='krnln'&&!inline.has(id)&&!cLibraries.has(id))source+='\n#include "'+process.cwd().replaceAll('\\','/')+'/'+root+'impl/windows.cpp"\n'
+      fs.writeFileSync(cpp,source)
+      const obj=join(temp,id+'.obj')
+      const build=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-Os','-g0','-c',cpp,...extras,'-o',obj],{encoding:'utf8',windowsHide:true})
+      if(build.status!==0)throw Error(build.stderr||String(build.error))
+      const bytes=gzipSync(fs.readFileSync(obj),{level:9})
+      const file='yc-'+id+'.obj.gz'
+      fs.writeFileSync(join(output,file),bytes)
+      staticIndex[dll]={file,symbol,libs:config[id],sha256:createHash('sha256').update(bytes).digest('hex')}
+      console.log(file,bytes.length)
+      return
+    }
     const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-shared','-O1','-s',cpp,...(id==='krnln'||cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
     if(result.status!==0){
       fs.writeFileSync(join(os.tmpdir(),id+'-adapter.log'),result.stderr||String(result.error))
@@ -1462,6 +1483,7 @@ function generate(id) {
 fs.mkdirSync('out',{recursive:true})
 for(const id of ids.length?ids:Object.keys(config)){
   if(!Object.hasOwn(config,id))throw Error('unknown library '+id)
-  try{generate(id);fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')}catch(e){console.error(e.message);process.exitCode=1}
+  try{generate(id);if(!staticRuntime)fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')}catch(e){console.error(e.message);process.exitCode=1}
 }
-fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')
+if(staticRuntime){if(!process.exitCode)fs.writeFileSync(join(output,'static.json'),JSON.stringify(staticIndex,null,2)+'\n')}
+else fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')

@@ -1,5 +1,8 @@
+import { buildTargetFolder, resolveBuildTarget, validateBuildTarget, windowsOutputs } from '../../../shared/buildTargets'
+import { getRuntimeEnv, hasRuntimeEnv } from '../../runtimeEnv'
+import { buildSourceModule } from './moduleOutput'
 import { installedComPackage, type ComPackage } from './comPackage'
-import { copyEditorSettings, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
+import { copyCompatibilityAssets, editorSettingsAssets, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
 import { linkModules } from '../../moduleLinker'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
@@ -56,6 +59,16 @@ export function buildNativeProject(
   return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, started, com))
 }
 
+function writeImage(outputFile:string, image:Buffer) {
+  const temporaryFile = outputFile+'.'+randomUUID()+'.tmp'
+  try {
+    writeFileSync(temporaryFile, image, { flag: 'wx' })
+    renameSync(temporaryFile, outputFile)
+  } finally {
+    rmSync(temporaryFile, { force: true })
+  }
+}
+
 function buildWithAdapters(
   options: NativeBuildOptions, editorFiles: Map<string, string> | undefined,
   emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, started: number, com?:ComPackage,
@@ -73,10 +86,19 @@ function buildWithAdapters(
     }
     const project = projectFile && parseEppFile(join(options.projectDir, projectFile))
     if (!projectFile || !project) throw new Error('项目目录中找不到可读取的 .epp 文件')
+    if (options.target !== undefined) {
+      const error = validateBuildTarget(options.target, project.platform, options.arch)
+      if (error) throw Error(error)
+      if (options.mode === 'run') throw Error('指定类型和静态编译不能用于运行')
+    }
+    const choice = options.target && resolveBuildTarget(options.target, project.outputType)
+    if (choice) project.outputType = choice.outputType
+    const moduleOutput = choice?.outputType === 'Module'
     const dllOutput = project.outputType === 'DynamicLibrary'
     if(dllOutput&&options.mode==='run')throw Error('动态链接库不能直接运行，请编译后通过宿主程序调用')
-    const isWindow = project.outputType === 'WindowsApp' || (dllOutput && project.files.some(f=>f.type==='EFW'))
-    if (!dllOutput && !isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
+    const hasForms = project.files.some(f=>f.type==='EFW')
+    const isWindow = choice && options.target?.outputType !== 'Project' ? !moduleOutput && hasForms : project.outputType === 'WindowsApp' || (dllOutput && hasForms)
+    if (!choice && !dllOutput && !isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
       throw new Error('自研原生编译器当前仅支持 Windows x86/x64 控制台、Win32 窗口和 DLL 工程')
     }
     if (isWindow && project.uiProvider !== LEGACY_WINDOW_UI_PROVIDER) {
@@ -92,8 +114,13 @@ function buildWithAdapters(
       throw new Error('自研原生编译器当前仅支持 Windows x86/x64 目标')
     }
 
-    emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows '+arch+' 程序…' })
-    stageCompatibilityAssets(options.projectDir,undefined,options.modulesEnabled)
+    const directory = join(options.projectDir, 'build', 'native', 'windows-'+arch, choice ? buildTargetFolder(choice) : '')
+    const baseName = projectFile.slice(0, -extname(projectFile).length)
+    if (choice) emit?.({type:'info',text:(choice.staticLink?'静态编译':'编译')+'为 '+windowsOutputs.find(o=>o.type===choice.outputType)!.label+' · '+arch})
+    else emit?.({ type: 'info', text: '正在使用 ycIDE 自研原生编译器构建 Windows '+arch+' 程序…' })
+    const singleFile = !!choice?.staticLink && !moduleOutput
+    if (singleFile && com?.assets.size) throw Error('静态编译无法合并 COM 外部文件：' + [...com.assets.keys()].join('、'))
+    stageCompatibilityAssets(options.projectDir, undefined, options.modulesEnabled, arch, singleFile)
     const buffers = matchEditorFiles(project, editorFiles)
     function readProjectFile(fileName: string): string {
       const sourcePath = resolve(options.projectDir, fileName)
@@ -102,6 +129,21 @@ function buildWithAdapters(
         throw new Error(`源码文件必须位于工程目录内：${fileName}`)
       }
       return buffers.get(fileName) ?? readFileSync(sourcePath, 'utf8')
+    }
+    if (moduleOutput) {
+      if (!options.modulesEnabled) throw Error('导出 .ycm 需要启用模块引用表插件')
+      for (const file of project.files) if (file.type === 'EYC') {
+        if (sources.has(file.fileName)) throw Error('工程重复引用源码「'+file.fileName+'」')
+        sources.set(file.fileName,readProjectFile(file.fileName))
+      }
+      const {image,count}=buildSourceModule(sources)
+      const outputFile=join(directory,baseName+'.ycm')
+      if (!options.checkOnly) {
+        mkdirSync(directory,{recursive:true})
+        writeImage(outputFile,image)
+        emit?.({type:'success',text:'已导出 '+count+' 个公开子程序的可读源码，引用时编入目标程序：'+outputFile})
+      }
+      return {success:true,outputFile:options.checkOnly?'':outputFile,errorCount:0,warningCount:0,elapsedMs:Date.now()-started}
     }
     const forms: string[] = []
     const resources = new Map<string, Buffer>()
@@ -160,12 +202,22 @@ function buildWithAdapters(
     }
     if(jet)
       lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces),windows)
+    const settings = editorSettingsAssets(options.projectDir, sources.values())
+    if (singleFile && settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
     const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
-    if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
+    // Electron 按块打包后 __dirname 指向 out/main/chunks，worker 也可能没有 resourcesPath。
+    if (hasRuntimeEnv()) {
+      const { isPackaged, appPath } = getRuntimeEnv()
+      roots.unshift(isPackaged
+        ? join(process.resourcesPath || resolve(process.execPath, '../resources'), 'native')
+        : join(appPath, 'resources', 'native'))
+    } else if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
     const pe32=arch==='x86'
-    const program=pe32||dllOutput?encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32,options.projectDir):encodeX64(ir)
+    const program=pe32||dllOutput||choice?.staticLink
+      ? encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32,options.projectDir,choice) : encodeX64(ir)
+    if(choice && 'subsystem' in program)program.subsystem=choice.outputType==='WindowsApp'?2:3
     const image='image' in program ? program.image : writePeImage(program)
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
@@ -207,20 +259,20 @@ function buildWithAdapters(
       }
       if (!runtimes.has(dll)) throw new Error('缺少经过校验的运行库 ' + dll)
     }
+    if (singleFile && runtimes.size) throw Error('静态编译需要外部运行库：' + [...runtimes.keys()].join('、'))
     if (options.checkOnly) {
       return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
     }
-    const directory = join(options.projectDir, 'build', 'native', 'windows-'+arch)
     mkdirSync(directory, { recursive: true })
-    copyEditorSettings(options.projectDir,directory,sources.values())
-    const runtimeWarning=stageCompatibilityAssets(options.projectDir,directory,options.modulesEnabled,arch)
+    if (!singleFile) copyCompatibilityAssets(options.projectDir,directory,settings)
+    const runtimeWarning = singleFile ? undefined : stageCompatibilityAssets(options.projectDir,directory,options.modulesEnabled,arch)
     if(runtimeWarning)emit?.({type:'warning',text:runtimeWarning})
-    if(com)for(const [relative,source] of com.assets){
+    if(!singleFile && com)for(const [relative,source] of com.assets){
       const to=join(directory,relative)
       mkdirSync(resolve(to,'..'),{recursive:true})
       if(!existsSync(to))copyFileSync(source,to,constants.COPYFILE_EXCL)
     }
-    const outputFile = join(directory, projectFile.slice(0, -extname(projectFile).length) + (dllOutput?'.dll':'.exe'))
+    const outputFile = join(directory, baseName + (dllOutput?'.dll':'.exe'))
     for (const [dll, runtime] of runtimes) {
       const target = join(directory, dll)
       // 同一目录的另一个程序可能正加载此 DLL。内容一致时不重写。
@@ -240,13 +292,7 @@ function buildWithAdapters(
         }
       }
     }
-    const temporaryFile = join(directory, `.${randomUUID()}.tmp`)
-    try {
-      writeFileSync(temporaryFile, image, { flag: 'wx' })
-      renameSync(temporaryFile, outputFile)
-    } finally {
-      rmSync(temporaryFile, { force: true })
-    }
+    writeImage(outputFile,image)
     emit?.({ type: 'success', text: `原生编译成功：${outputFile}` })
     return { success: true, outputFile, errorCount: 0, warningCount: runtimeWarning?1:0, elapsedMs: Date.now() - started }
   } catch (error) {

@@ -16,6 +16,8 @@ import { parseVarDeclFromLine, type EycVarDecl } from './transpiler/varDeclAst'
 import { buildEuiProject, type EuiFormInput, type EuiUserCode } from './euiCompiler'
 import { EUI_WINDOW_UI_PROVIDER, LEGACY_WINDOW_UI_PROVIDER } from '../shared/plugin/windowUiProviders'
 import { findWindowControlUnit } from '../shared/plugin/windowControls'
+import { buildTargetFolder, resolveBuildTarget, validateBuildTarget } from '../shared/buildTargets'
+import { editorSettingsAssets, stageCompatibilityAssets } from './eproject/sourceCompatibility'
 import { snapshotProjectSources } from './compilers/sourceSnapshot'
 import { parseEppFile, type ProjectInfo } from './compilers/project'
 import type { CompileMessage, CompileOptions, CompileResult } from './compilers/types'
@@ -11430,6 +11432,17 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     if (!options.previewWindow) editorFiles = snapshotProjectSources(project, editorFiles)
 
     const buildMode = options.mode || 'compile'
+    const singleFile = options.target?.outputType === 'Project' && options.target.staticLink
+    if (options.target) {
+      if (!singleFile || buildMode !== 'compile') throw Error('Zig 只支持按当前工程类型静态编译')
+      const error = validateBuildTarget(options.target, project.platform, options.arch)
+      if (error) throw Error(error)
+      if (project.outputType === 'Module') throw Error('ycIDE模块需要自研原生编译器')
+      if (project.uiProvider === EUI_WINDOW_UI_PROVIDER) throw Error('EUI 需要独立运行文件，当前无法静态编译')
+      stageCompatibilityAssets(projectDir, undefined, options.modulesEnabled, options.arch, true)
+      const settings = editorSettingsAssets(projectDir, editorFiles?.values() ?? [])
+      if (settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
+    }
     const hostPlatform = getHostTargetPlatform()
     const hostArch = getHostTargetArch()
     const projectPlatform = normalizeTargetPlatform(project.platform)
@@ -11513,7 +11526,8 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 
     // 准备目录
     const tempDir = join(projectDir, 'temp')
-    const outputDir = join(projectDir, 'output', targetPlatform, targetArch)
+    const outputDir = join(projectDir, 'output', targetPlatform, targetArch,
+      options.target ? buildTargetFolder(resolveBuildTarget(options.target, project.outputType)) : '')
     mkdirSync(tempDir, { recursive: true })
     mkdirSync(outputDir, { recursive: true })
     compileLogMark('准备临时/输出目录')
@@ -11527,7 +11541,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     compileLogMark('  收集支持库: collectGenericFallbackLibraryFileNames')
     const libsToLink = loadedLibs.filter(l => usedLibraryNames.has(l.name))
     compileLogMark(`收集支持库链接信息（已加载 ${loadedLibs.length} / 使用 ${libsToLink.length}）`)
-    sendMessage({ type: 'info', text: '编译模式: 普通编译' })
+    sendMessage({ type: 'info', text: singleFile ? '编译模式: 静态编译（单文件）' : '编译模式: 普通编译' })
 
     // 仅对“本次会静态链接”的支持库生成命令分发表引用，避免动态路径下出现未定义符号。
     const staticCmdDispatchLibs: string[] = []
@@ -11545,6 +11559,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       copyFileSync(join(getAppDirectory(), 'lib/krnln/include/yc_window.hpp'), join(tempDir,'yc_window.hpp'))
     }
     if (targetPlatform === 'windows' && additionalCFiles.some(file => readFileSync(file, 'utf8').includes('yc_core::'))) {
+      if (singleFile) throw Error('该工程依赖核心库兼容进程，无法静态编译，请使用普通编译')
       const appDir = getAppDirectory()
       copyFileSync(join(appDir, 'lib/krnln/impl/core-session.hpp'), join(tempDir, 'core-session.hpp'))
       const host = readFileSync(join(getRuntimeEnv().isPackaged ? process.resourcesPath : join(appDir, 'resources'), 'native', coreHostBinary.dll))
@@ -11727,10 +11742,16 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
         args.push(lib.libraryPath, ...extraDeps)
         sendMessage({ type: 'info', text: `  ${lib.libName} (${lib.name}) - platform source: ${basename(lib.libraryPath)}` })
       } else {
+        if (singleFile) throw Error(`支持库 ${lib.libName} 未提供静态库或可编译源码，请使用普通编译`)
         sendMessage({ type: 'warning', text: `  ○ ${lib.libName} (${lib.name}) - 未找到静态库，跳过链接` })
       }
     }
 
+    if (singleFile) {
+      args.push('-s')
+      if (project.outputType === 'DynamicLibrary') args.push('-Xlinker', '--out-implib', '-Xlinker', join(tempDir, 'static-import.lib'))
+      else args.push('-static')
+    }
     args.push('-target', targetTriple)
 
     // 源文件/执行字符集均使用 UTF-8，确保中文字符串字面量不被 MSVC 模式按 GBK 解析
