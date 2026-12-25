@@ -1,5 +1,6 @@
 import { buildTargetFolder, resolveBuildTarget, validateBuildTarget, windowsOutputs } from '../../../shared/buildTargets'
 import { getRuntimeEnv, hasRuntimeEnv } from '../../runtimeEnv'
+import { adaptLegacyControls } from './legacyControls'
 import { buildSourceModule } from './moduleOutput'
 import { installedComPackage, type ComPackage } from './comPackage'
 import { copyCompatibilityAssets, editorSettingsAssets, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
@@ -222,6 +223,7 @@ function buildWithAdapters(
       lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces),windows)
     const settings = editorSettingsAssets(options.projectDir, sources.values())
     if (singleFile && settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
+    if(project.legacyReferenceTemps && isWindow && !singleFile)adaptLegacyControls(sources)
     const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles,project.legacyByteText)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]

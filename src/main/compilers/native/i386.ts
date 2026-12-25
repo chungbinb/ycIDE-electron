@@ -74,6 +74,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   }
   function foreign(c:RuntimeCall,inputs:Arg[]){
     const dll=c.dll!,unicode=dll.entry.endsWith('W')
+    if (c.dllPrepare) statements(c.dllPrepare)
     const args:Arg[]=[],cleanup:(()=>void)[]=[]
     const text=(v:Arg)=>{
       if(unicode)return expr('fromWide',v)
@@ -111,7 +112,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
             store(address(f.slot),temp())
           })
         })
-        args.push(buf)
+        args.push(record.indexed ? add(buf,v) : buf)
       }else if(value.kind==='arrayPointer')args.push(field(v))
       else if(type==='text'){
         const w=temp(expr('wide',p))
@@ -168,7 +169,10 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     }else if(c.resultType==='bool')truth()
     else if(dll.result==='字节型')emit(0x0f,0xb6,0xc0)
     else if(dll.result==='短整数型')emit(0x0f,0xbf,0xc0)
-    keep(()=>cleanup.forEach(f=>f()))
+    keep(()=>{
+      cleanup.forEach(f=>f())
+      if (c.dllWriteBack) statements(c.dllWriteBack)
+    })
   }
   function runtime(c:RuntimeCall){
     if(c.scan){

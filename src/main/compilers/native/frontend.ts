@@ -17,7 +17,7 @@ import {
 } from './declarations'
 import type {
   ArithmeticOperator, ComparisonOperator, NativeArray, NativeCall, NativeElement, NativeFunction, NativeProgram, NativeSlot,
-  NativeStatement, NativeValue, NativeWindow, NativeType, TypedValue,
+  NativeStatement, NativeValue, NativeWindow, NativeType, RuntimeCall, TypedValue,
 } from './ir'
 import { isManaged, storageSlots, typeName } from './ir'
 import { bindRuntime, hasRuntimeCommand, runtimeValue } from './runtimeBinding'
@@ -148,6 +148,9 @@ function lowerFunction(
   const matrixWidths = new Map<string, number>()
   const initializers: NativeStatement[] = []
   const managedLocals: NativeSlot[] = []
+  // Shared only across completed DLL calls in this function. Each call stages
+  // its columns after evaluating arguments, so nested calls cannot alias them.
+  const dllScratch = new Map<string,NativeArray>()
   let localCount = 0
   let position = 0
   let maxCallArgs = 0
@@ -682,6 +685,46 @@ function lowerFunction(
     const unpack=invoke(adapters.krnln,12203,[{type:'int',value:{kind:'arrayPointer',array:{...temp,length:0}}},
       numberArg(tag[type]),{type:'bytes',value:{kind:'element',target}},numberArg(record.lengths.get(field)!)],'int',[8,1,4,1])
     return {unpack,name}
+  }
+
+  // A fixed array nested in a record array is stored as one managed payload
+  // per row. Decode with the normal record codec and stage only plain integers.
+  function dllColumn(column: NativeArray, first: number, rows: number, count: number, ordinal: number,
+    location: string, before: NativeStatement[], after: NativeStatement[]): NativeSlot {
+    const fixed = (role:string,n:number):NativeArray => {
+      const key = role+ordinal+'_'+n
+      const existing = dllScratch.get(key)
+      if (existing) return existing
+      const array = {...addLocal('$dllArray'+localCount,'int',location,n),length:n}
+      dllScratch.set(key,array)
+      return array
+    }
+    const flat = fixed('column',rows * count), row = fixed('row',count)
+    const cursor = addLocal('$dllRow'+localCount,'int',location)
+    const index:NativeValue = {kind:'load',source:cursor}
+    const literal = (value:number):NativeValue => ({kind:'literal',value})
+    const increment = (value:NativeValue,n:number):NativeValue => ({kind:'binary',operator:'+',left:value,right:literal(n)})
+    const pointer:TypedValue = {type:'int',value:{kind:'arrayPointer',array:row}}
+    const target = {array:column,index:increment(index,first),location}
+    const read = invoke(adapters.krnln,10324,[pointer,numberArg(tag.int),
+      {type:'bytes',value:{kind:'element',target}},numberArg(count)],'int',[8,1,4,1])
+    const write = invoke(adapters.krnln,10323,[pointer,numberArg(tag.int)],'bytes',[8,1])
+    const load:NativeStatement[] = [read], save:NativeStatement[] = []
+    const start:NativeValue = {kind:'binary',operator:'*',left:index,right:literal(count)}
+    for (let k=1;k<=count;k++) {
+      const from = {array:row,index:literal(k),location}
+      const to = {array:flat,index:increment(start,k),location}
+      load.push({kind:'storeElement',target:to,value:{kind:'element',target:from}})
+      save.push({kind:'storeElement',target:from,value:{kind:'element',target:to}})
+    }
+    save.push({kind:'storeElement',target,value:write})
+    for (const [dest, body] of [[before,load],[after,save]]) {
+      body.push({kind:'store',target:cursor,value:increment(index,1)})
+      dest.push({kind:'store',target:cursor,value:literal(0)},
+        {kind:'while',condition:{kind:'binary',operator:'<',left:index,right:literal(rows)},body})
+    }
+    maxCallArgs=Math.max(maxCallArgs,4)
+    return flat
   }
 
   function numberArg(value: number): TypedValue {
@@ -1764,7 +1807,9 @@ function lowerFunction(
           return {type:'int',value:invoke(adapters.krnln,12001,args,'int',[1,1,8,8,8,8,8,8,8])}
         }
       }
-      const dllRecords = new Map<number, {instance?:boolean;copyBack?:boolean;size:number;fields:{offset:number;width:number;slot:NativeSlot}[]}>()
+      const dllRecords: NonNullable<RuntimeCall['dllRecords']> = new Map()
+      const dllPrepare: NativeStatement[] = [], dllWriteBack: NativeStatement[] = []
+      let columnIndex = 0
       let byteBuffer:'input'|'output'|undefined
       const args = dll.params.map((param, i): TypedValue => {
         const input = expr.args[i], expected = nativeType(param.type)
@@ -1792,33 +1837,75 @@ function lowerFunction(
             /^SendMessageCallback[AW]$/.test(dll.entry)?4:dll.entry==='CreateThread'?1:undefined)
         if(param.type==='子程序指针' && input.kind==='var' && procedures.has(input.name))
           return {type:'int',value:{kind:'callback',symbol:input.name,slot:procedures.get(input.name)}}
-        if (records.has(param.type) && input.kind === 'var') {
-          const record = scopeOf(input.name)?.records.get(input.name)
+        if (records.has(param.type) && (input.kind === 'var' || input.kind === 'arrayIdx')) {
+          const key = input.kind === 'var' ? input.name : input.arrayName
+          const record = scopeOf(key)?.records.get(key)
           if (!record || record.name !== param.type || record.refs.size || [...record.fields].some(([k,t])=>!record.widths.has(k)&&(t!=='long'||record.lengths.has(k)||record.arrayLength!==undefined)) || !record.fields.size)
             return fail(location,label + ' 需要定长整数成员结构 ' + param.type)
-          const rows=record.arrayLength??1
-          if(param.array!==(record.arrayLength!==undefined)||!rows || rows*record.fields.size>4096)
+          let first = 1
+          let dynamicIndex: NativeValue | undefined
+          const length = record.arrayLength ?? 1
+          if (input.kind === 'arrayIdx') {
+            const index = input.indexExprs[0]
+            if (!param.ref || param.array || !record.arrayLength || input.memberIndex || input.indexExprs.length !== 1)
+              return fail(location,label + ' 结构数组传址需要一维数组元素')
+            if (index.kind === 'number') {
+              if (index.value < 1n || index.value > BigInt(length))
+                return fail(location,label + ' 结构数组传址需要有效的常量下标')
+              first = Number(index.value)
+            } else {
+              dynamicIndex = coerce(lowerValue(index, location),'int').value
+            }
+          } else if (param.array !== (record.arrayLength !== undefined)) {
+            return fail(location,label+' 需要匹配的定长结构或结构数组')
+          }
+          // A reference to row n may also denote the start of a contiguous
+          // range. Marshal the suffix so subsequent records remain addressable.
+          const rows = length - first + 1
+          const cells = [...record.fields.keys()].reduce((n,k)=>n+(record.lengths.get(k)??1),0)
+          if (!length || rows*record.fields.size>4096 || rows*cells>16384)
             return fail(location,label+' 需要匹配的定长结构或结构数组')
           let size = 0, alignment = 1
-          const fields = [...record.fields].flatMap(([key,type]) => {
-            const width=type==='long'?8:record.widths.get(key)!
+          const layout = [...record.fields].map(([field,type]) => {
+            const width=type==='long'?8:record.widths.get(field)!
             alignment = Math.max(alignment,width)
             const offset = Math.ceil(size/width)*width
-            const count=record.lengths.get(key)??1
-            const slot=variable(input.name+'.'+key,location,true)
-            if(!count || (slot.length!==undefined && (slot.indirect || rows*count!==slot.length || count>1024)))
+            const count=record.lengths.get(field)??1
+            let slot:NativeSlot=variable(key+'.'+field,location,true)
+            if (!count || count>1024 || (slot.length!==undefined && slot.indirect))
               return fail(location,label+' 需要不超过 1024 个成员的内嵌定长数组')
+            if (record.arrayLength !== undefined && record.lengths.has(field)) {
+              if (slot.type!=='bytes' || type!=='int' || slot.length!==length)
+                return fail(location,label+' 结构数组内仅支持定长整数数组成员')
+              slot = dllColumn({...slot,type:'bytes',length},first,rows,count,columnIndex++,location,dllPrepare,dllWriteBack)
+            } else {
+              if (slot.length !== undefined && slot.length !== length*count)
+                return fail(location,label+' 结构数组成员数量不匹配')
+              slot={...slot,slot:slot.slot+first-1}
+            }
             size = offset+width*count
-            return Array.from({length:count},(_,index)=>({offset:offset+width*index,width,
-              slot:{...slot,length:undefined,slot:slot.slot+index}}))
+            return {offset,width,slot,count}
           })
           const stride=Math.ceil(size/alignment)*alignment
-          // 结构数组在程序内部按字段存储，传给 DLL 时逐行交错排列。
-          // Imported .ec declarations can omit 参考 on output structures.
-          // Match the x86 marshaller for these detached legacy record buffers.
-          dllRecords.set(i,{copyBack:legacyReferenceTemps,size:stride*rows,fields:rows===1?fields:Array.from({length:rows},(_,row)=>
-            fields.map(({offset,width,slot})=>({offset:offset+row*stride,width,slot:{...slot,slot:slot.slot+row}}))).flat()})
-          return numberArg(0)
+          const fields = []
+          for(let row=0;row<rows;row++) for(const {offset,width,slot,count} of layout) {
+            for(let n=0;n<count;n++) fields.push({offset:row*stride+offset+n*width,width,
+              slot:{...slot,length:undefined,slot:slot.slot+row*count+n}})
+          }
+          dllRecords.set(i,{indexed:!!dynamicIndex,copyBack:legacyReferenceTemps,size:stride*rows,fields})
+          if (!dynamicIndex) return numberArg(0)
+          // Evaluate a computed subscript once, in argument order. Both backends
+          // add the checked byte offset to the contiguous array after staging it.
+          const row = addLocal('$dllSubscript'+localCount,'int',location)
+          const current: NativeValue = {kind:'load',source:row}
+          const outside: NativeValue = {kind:'binary',operator:'||',
+            left:{kind:'binary',operator:'<',left:current,right:numberArg(1).value},
+            right:{kind:'binary',operator:'>',left:current,right:numberArg(length).value}}
+          return {type:'int',value:{kind:'sequence',statements:[
+            {kind:'store',target:row,value:dynamicIndex},
+            {kind:'if',condition:outside,yes:[{kind:'runtimeError',message:location+'：结构数组下标越界'}],no:[]},
+          ],result:{kind:'binary',operator:'*',right:numberArg(stride).value,
+            left:{kind:'binary',operator:'-',left:current,right:numberArg(1).value}}}}
         }
         if (param.array && (param.type==='小数型'||param.type==='双精度小数型')) {
           const array=arrayVariable(input,location,name)
@@ -1833,8 +1920,39 @@ function lowerFunction(
         if (param.array && (param.type==='字节型'||param.type==='短整数型')) {
           const array=arrayVariable(input,location,name)
           const width=param.type==='字节型'?1:2
-          if(array.type!=='int'||array.indirect||!array.length||array.length>1024)
-            return fail(location,label+' 需要不超过 1024 个成员的定长整数数组')
+          if (array.type!=='int') return fail(location,label+' 需要整数数组')
+          if (!array.length || array.indirect || array.length>1024) {
+            // Native integer cells are 32 bits. Keep a separate, owned packed
+            // payload alive through the call instead of exposing those cells.
+            const data = addLocal('$dllPayload'+localCount,'bytes',location)
+            const cursor = addLocal('$dllIndex'+localCount,'int',location)
+            initializers.push({kind:'store',target:data,value:zero})
+            const pack = invoke(adapters.krnln,10064,[{type:'int',value:{kind:'arrayPointer',array}},numberArg(width)],'bytes',[8,1])
+            const index:NativeValue = {kind:'load',source:cursor}
+            const pos:NativeValue = width===1 ? index : {kind:'binary',operator:'-',
+              left:{kind:'binary',operator:'*',left:index,right:numberArg(width).value},right:numberArg(1).value}
+            const read = runtimeValue(width===1?'readByte':'readShort','int',
+              {type:'bytes',value:{kind:'load',source:data}},{type:'int',value:pos},numberArg(0))
+            const length:NativeValue = {kind:'arrayCount',array}
+            // A later argument or synchronous callback may resize the array.
+            // Never hand off or copy back a payload with a stale extent.
+            const extent = addLocal('$dllExtent'+localCount,'int',location)
+            const guard: NativeStatement = {kind:'if',
+              condition:{kind:'binary',operator:'!=',left:length,right:{kind:'load',source:extent}},
+              yes:[{kind:'runtimeError',message:location+'：DLL 调用期间数组成员数发生变化'}],no:[]}
+            dllPrepare.push(guard)
+            dllWriteBack.push(guard,
+              {kind:'store',target:cursor,value:numberArg(1).value},
+              {kind:'while',condition:{kind:'binary',operator:'<=',left:index,right:length},body:[
+                {kind:'storeElement',target:{array,index,location},value:read.value},
+                {kind:'store',target:cursor,value:{kind:'binary',operator:'+',left:index,right:numberArg(1).value}},
+              ]})
+            maxCallArgs = Math.max(maxCallArgs,3)
+            return {type:'bytes',value:{kind:'sequence',statements:[
+              {kind:'store',target:extent,value:length},
+              {kind:'store',target:data,value:pack},
+            ],result:{kind:'load',source:data}}}
+          }
           dllRecords.set(i,{size:array.length*width,fields:Array.from({length:array.length},(_,k)=>({
             offset:k*width,width,slot:{...array,length:undefined,slot:array.slot+k}
           }))})
@@ -1893,7 +2011,9 @@ function lowerFunction(
         return arg
       })
       maxCallArgs = Math.max(maxCallArgs, args.length)
-      return { type: resultType, value: { kind: 'runtime', operation: 'dll', dll, dllRecords, byteBuffer, args, resultType } }
+      return { type: resultType, value: { kind: 'runtime', operation: 'dll', dll, dllRecords, byteBuffer, args, resultType,
+        dllPrepare: dllPrepare.length ? dllPrepare : undefined,
+        dllWriteBack: dllWriteBack.length ? dllWriteBack : undefined } }
     }
     if (!parts && name==='读入数据' && expr.args.length>=2){
       const file=lowerValue(expr.args[0],location)
@@ -2756,6 +2876,12 @@ function lowerFunction(
         if (!callableNames.has(expr.name) && hasRuntimeCommand(expr.name, libraries)) {
           if(expr.name==='到文本' && expr.args.length===1){
             const arg=expr.args[0]
+            if (arg.kind==='arrayIdx' && !arg.memberIndex) {
+              const [root,...path]=arg.arrayName.split('.')
+              const record=rowRecord(root), field=path.join('.')
+              if (record?.arrayLength!==undefined && record.lengths.has(field) && record.widths.get(field)===1)
+                return lowerValue({...expr,args:[{kind:'call',name:'到字节集',args:[arg]}]},location)
+            }
             const name=arg.kind==='var'?arg.name:arg.kind==='ctrlProp'?arg.objectName+'.'+arg.propertyName:''
             const slot=scopeOf(name)?.get(name)
             if(slot?.length!==undefined && slot.integerBytes===1){
@@ -2988,13 +3114,17 @@ function lowerFunction(
     if (locals.size >= 1000) fail(line.location, '局部变量超过当前原生后端支持的数量')
     const matrix = (type || record) && type !== 'object' && /^["“]([1-9]\d*),\s*([1-9]\d*)(?:,\s*([1-9]\d*))?["”](?:,|$)/.exec(fields.slice(3).join(','))
     const declaredLength = arrayLength(matrix ? String(Number(matrix[1]) * Number(matrix[2]) * Number(matrix[3]??1)) : fields[3], line.location)
-    const growObjects = (type==='object'||type==='bytes'||(legacyReferenceTemps&&!!type)) && fn.lines.some(({text})=>/^(?:加入成员|重定义数组|插入成员|删除成员)\s*[(（]\s*([^,，\s]+)/.exec(text)?.[1]===declaration.name)
+    const growObjects = (type==='object'||type==='bytes'||(legacyReferenceTemps&&(!!type||!!record))) && fn.lines.some(({text})=>/^(?:加入成员|重定义数组|插入成员|删除成员)\s*[(（]\s*([^,，\s]+)/.exec(text)?.[1]===declaration.name)
     const copiedFromArray = legacyReferenceTemps && !!declaredLength && !!type && fn.lines.some(({text})=>{
       const copy=/^([\p{L}_][\p{L}\d_]*)\s*=\s*([\p{L}_][\p{L}\d_]*)$/u.exec(text)
       return copy?.[1]===declaration.name&&scopeOf(copy[2])?.get(copy[2])?.length===0
     })
-    const variableSize = !!declaredLength && !matrix && (type==='text'||growObjects||copiedFromArray) && !declaration.isStatic && fields[2]!=='静态' &&
-      (copiedFromArray || growObjects || (legacyReferenceTemps && fn.lines.some(({text})=>/^([\p{L}_][\p{L}0-9_]*)\s*[=＝]\s*\{/u.exec(text)?.[1]===declaration.name)) || fn.lines.some(({text})=>/^([\p{L}_][\p{L}0-9_]*)\s*[=＝]\s*(?:分割文本|分割字节集|取所有发音|取配置节名)\s*[(（]/u.exec(text)?.[1]===declaration.name))
+    // Large legacy byte/word buffers are held as 32-bit cells. Keep their
+    // declared extent but place the storage on the heap, leaving stack space
+    // for nested procedures and temporary DLL call frames on both backends.
+    const largeBuffer = type==='int' && !!declaredLength && declaredLength >= 16384
+    const variableSize = !!declaredLength && !matrix && (largeBuffer||type==='text'||growObjects||copiedFromArray) && !declaration.isStatic && fields[2]!=='静态' &&
+      (largeBuffer || copiedFromArray || growObjects || (legacyReferenceTemps && fn.lines.some(({text})=>/^([\p{L}_][\p{L}0-9_]*)\s*[=＝]\s*\{/u.exec(text)?.[1]===declaration.name)) || fn.lines.some(({text})=>/^([\p{L}_][\p{L}0-9_]*)\s*[=＝]\s*(?:分割文本|分割字节集|取所有发音|取配置节名)\s*[(（]/u.exec(text)?.[1]===declaration.name))
     let length=variableSize?0:declaredLength
     // Legacy byte buffers sometimes have no dimension in the declaration.
     // Infer a fixed extent only for contiguous, one-based literal writes.
@@ -3054,6 +3184,7 @@ function lowerFunction(
           initializers.push({kind:'store',target,value:zero})
           initializers.push({kind:'store',target,value:invoke(library,library.constructors[name],[],'object',[])})
         }else initializers.push({ kind: 'store', target, value: zero })
+        if(variableSize)initializers.push({kind:'resize',array:{...target,length:0},count:numberArg(declaredLength!).value,preserve:zero,location:line.location})
         if(grow&&inner)initializers.push({kind:'resize',array:{...target,length:0},count:numberArg(inner).value,preserve:zero,location:line.location})
       }
     } else if (type) {

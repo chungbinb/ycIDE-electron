@@ -1,3 +1,5 @@
+import { desktopBodies } from './ecDesktop'
+
 // Replacements only for the known Jingyi release. Preserve its actual
 // declaration (including optional/ByRef parameters) and module dependencies.
 // Both variants consume a response immediately on the calling thread. The
@@ -429,7 +431,7 @@ export function adaptSystem(name:string,part:string){
 返回 (取数组成员数 (${output}))
 `
   }
-  const body=operations.get(name)
+  const body=operations.get(name)??desktopBodies.get(name)
   if(body){
     const header=part.match(/^\.子程序 [^\n]*\n(?:\.参数 [^\n]*\n)*/)?.[0]
     if(header)return header+body+'\n'

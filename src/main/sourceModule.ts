@@ -16,6 +16,7 @@ import { adaptBuffer, adaptBufferMethod, needsBufferContract } from './ecBuffers
 import { declaredDllCalls, declaredDllBody } from './ecDeclaredDll'
 import { adaptJob, adaptJobClass } from './ecJobs'
 import { adaptSystem } from './ecSystem'
+import { desktopImports, systemInfoCall } from './ecDesktop'
 import { adaptText } from './ecText'
 import { adaptBitmap, adaptImage } from './ecBitmap'
 import { adapters } from './compilers/native/bridge'
@@ -218,6 +219,12 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
     if(!decls.has(name))decls.set(name,[])
     decls.get(name)!.push(part)
   }
+  if(isJingyi1035){
+    for(const text of desktopImports.split(/^(?=\.DLL命令 )/m)){
+      const name=text.split(',')[0].slice('.DLL命令 '.length)
+      add(name,{file:'_ycDesktop.ell',text})
+    }
+  }
   for(const [file,raw] of Object.entries(files)){
     const text=raw.replace(/\r\n?/g,'\n')
     if(file.endsWith('.eyc')){
@@ -338,7 +345,7 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
             calls.clear()
             throw Error(file+'：'+id+' 仅支持工程内声明，不能用于模块内部的动态地址调用')
           }
-          const needsShell=id==='系统_取DOS执行结果'||id==='系统_取DOS执行结果T'
+          const needsShell=(id==='系统_取DOS执行结果'&&line!==systemInfoCall)||id==='系统_取DOS执行结果T'
           if(callee&&isJingyi1035&&(needsBufferContract(id)||localInterface(id)||needsShell)){
             queue.clear()
             calls.clear()

@@ -561,6 +561,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       if (call.operation === 'dll') {
         const dll = call.dll!
         let next = slots.length ? slots[slots.length - 1] + 2 : scratch
+        if (call.dllPrepare) emitBlock(call.dllPrepare, undefined, next)
         const temporary: number[] = []
         const values = slots.slice()
         // SendMessageTimeout writes a DWORD_PTR. Legacy declarations often
@@ -607,6 +608,10 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             int32(localBase+base*4+offset)
           }
           stackOperand(base,0x48,0x8d)
+          if (record.indexed) {
+            moveRegister(1,slots[index],false) // edx = checked positive or zero offset
+            code.push(0x48,0x01,0xd0) // add rax,rdx
+          }
           stackOperand(next,0x48,0x89)
           values[index]=next
           next+=2
@@ -854,6 +859,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           callImport('msvcrt.dll', 'free')
         }
         releaseSlots(owned)
+        // The return value is saved at next..next+1 across nested conversions.
+        if (call.dllWriteBack) emitBlock(call.dllWriteBack, undefined, next + 2)
         if (call.resultType === 'real' || call.resultType === 'long') {
           code.push(0xb9)
           int32(8)
@@ -1121,8 +1128,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       }
     }
 
-    function branchIfZero(value: NativeValue, target: Label): void {
-      emitValue(value, fn.localCount)
+    function branchIfZero(value: NativeValue, target: Label, scratch = fn.localCount): void {
+      emitValue(value, scratch)
       code.push(0x85, 0xc0)
       relative(target, 0x0f, 0x84)
     }
@@ -1312,11 +1319,11 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           case 'if': {
             const otherwise = Symbol()
             const end = Symbol()
-            branchIfZero(stmt.condition, otherwise)
-            emitBlock(stmt.yes, loop)
+            branchIfZero(stmt.condition, otherwise, scratchBase)
+            emitBlock(stmt.yes, loop, scratchBase)
             if (stmt.no.length) relative(end, 0xe9)
             mark(otherwise)
-            emitBlock(stmt.no, loop)
+            emitBlock(stmt.no, loop, scratchBase)
             mark(end)
             break
           }
@@ -1327,9 +1334,9 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             const end = Symbol()
             if (stmt.kind === 'while') relative(test, 0xe9)
             mark(head)
-            emitBlock(stmt.body, { next: test, end })
+            emitBlock(stmt.body, { next: test, end }, scratchBase)
             mark(test)
-            branchIfZero(stmt.condition, end)
+            branchIfZero(stmt.condition, end, scratchBase)
             relative(head, 0xe9)
             mark(end)
             break

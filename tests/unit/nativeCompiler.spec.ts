@@ -29,6 +29,184 @@ function execute(file: string) {
 }
 
 describe('自研原生编译器', () => {
+  it.skipIf(!canRun)('导入工程追加结构数组成员保留原有长度和各列内容',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    const original=readFileSync(project,'utf8')+'\nFile=EDT|记录.edt|1\n'
+    writeFileSync(join(projectDir,'记录.edt'),`.版本 2
+.数据类型 项目记录
+.成员 标题, 文本型
+.成员 值, 整数型
+.成员 列, 整数型, , "1"`)
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 表, 项目记录, , "2"
+表[2].标题 = “初始”
+表[2].值 = 28
+表[2].列[1] = 60
+加入成员 (表, 表[2])
+表[2].列[1] = 1
+.如果真 (取数组成员数 (表) = 3 且 表[3].标题 = “初始” 且 表[3].值 = 28 且 表[3].列[1] = 60)
+    返回 (23)
+.如果真结束
+返回 (0)`)
+    for(const arch of ['x86','x64']){
+      writeFileSync(project,original)
+      expect(buildNativeProject({projectDir,arch,checkOnly:true}).error).toContain('需要动态数组')
+      writeFileSync(project,original+'LegacyReferenceTemps=1\n')
+      const result=buildNativeProject({projectDir,arch,mode:'compile'})
+      expect(result.error).toBeUndefined()
+      expect(execute(result.outputFile),arch).toBe(23)
+    }
+  },30000)
+
+  it.skipIf(!canRun)('双架构 DLL 结构数组从指定行传址，按字节与短整数宽度写回',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\nFile=EDT|记录.edt|1\n')
+    writeFileSync(join(projectDir,'记录.edt'),`.版本 2
+.数据类型 行数据
+.成员 序号, 整数型
+.成员 色值, 字节型, , "3"
+.成员 坐标, 短整数型, , "2"
+.成员 标记, 整数型`)
+    writeFileSync(join(projectDir,'接口.ell'),`.DLL命令 复制行, , kernel32.dll, RtlMoveMemory
+.参数 到, 行数据, 参考
+.参数 从, 行数据, 参考
+.参数 大小, 整数型`)
+    const code=`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 来源, 行数据, , "2"
+.局部变量 副本, 行数据, , "4"
+来源[1].序号 = 12
+来源[1].色值[2] = 255
+来源[2].色值[1] = 78
+来源[2].色值[2] = 79
+来源[2].色值[3] = 80
+来源[2].坐标[2] = -300
+来源[2].标记 = 712
+副本[1].坐标[1] = -1
+副本[4].色值[3] = 42
+复制行 (副本[2], 来源[1], 32)
+.如果真 (副本[2].序号 = 12 且 副本[2].色值[2] = 255 且 到文本 (副本[3].色值) = “NOP” 且 副本[3].坐标[2] = -300 且 副本[3].标记 = 712 且 副本[1].坐标[1] = -1 且 副本[4].色值[3] = 42)
+    返回 (37)
+.如果真结束
+返回 (0)`
+    const source=join(projectDir,'启动.eyc')
+    for (const arch of ['x86','x64']) {
+      writeFileSync(source,code)
+      const built=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(built.error).toBeUndefined()
+      expect(execute(built.outputFile),arch).toBe(37)
+      const computed = code.replace('.程序集 启动', `.程序集 启动
+.程序集变量 求值次数, 整数型
+.子程序 目标行, 整数型
+求值次数 = 求值次数 + 1
+返回 (2)`).replace('复制行 (副本[2]', '复制行 (副本[目标行 ()]').replace('返回 (37)', '返回 (36 + 求值次数)')
+      writeFileSync(source,computed)
+      const indexed=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(indexed.error).toBeUndefined()
+      expect(execute(indexed.outputFile),arch).toBe(37)
+      writeFileSync(source,computed.replace('返回 (2)', '返回 (0)'))
+      const invalid=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(invalid.error).toBeUndefined()
+      expect(execute(invalid.outputFile),arch).toBe(1)
+      writeFileSync(source,code.replace('复制行 (副本[2]', '复制行 (副本[5]'))
+      expect(buildNativeProject({projectDir,arch,checkOnly:true}).error).toContain('有效的常量下标')
+    }
+  },30000)
+
+  it.skipIf(!canRun)('双架构 DLL 动态字节与短整数数组按实际宽度读写',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\n')
+    writeFileSync(join(projectDir,'接口.ell'),['字节型','短整数型'].map((type,i)=>`.DLL命令 复制窄数组${i}, , kernel32.dll, RtlMoveMemory
+.参数 目标, ${type}, 数组
+.参数 来源, ${type}, 数组
+.参数 字节数, 整数型`).join('\n'))
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 数据, 字节型, , "0"
+.局部变量 副本, 字节型, , "0"
+.局部变量 坐标, 短整数型, , "0"
+.局部变量 结果, 短整数型, , "0"
+重定义数组 (数据, 假, 3)
+重定义数组 (副本, 假, 4)
+重定义数组 (坐标, 假, 2)
+重定义数组 (结果, 假, 2)
+数据[2] = 255
+数据[3] = 123
+副本[4] = 42
+坐标[1] = -250
+坐标[2] = 30000
+复制窄数组0 (副本, 数据, 3)
+复制窄数组1 (结果, 坐标, 4)
+.如果真 (副本[2] = 255 且 副本[3] = 123 且 副本[4] = 42 且 结果[1] = -250 且 结果[2] = 30000)
+    返回 (18)
+.如果真结束
+返回 (0)`)
+    for (const arch of ['x86','x64']) {
+      const built=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(built.error).toBeUndefined()
+      expect(execute(built.outputFile),arch).toBe(18)
+    }
+  },30000)
+
+  it.skipIf(!canRun)('DLL 数组实参在计算后续参数时改变长度会在调用前报错',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\n')
+    writeFileSync(join(projectDir,'接口.ell'),`.DLL命令 复制数据, , kernel32.dll, RtlMoveMemory
+.参数 目标, 字节型, 数组
+.参数 来源, 字节型, 数组
+.参数 大小, 整数型`)
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.程序集变量 目标, 字节型, , "0"
+.子程序 改长度, 整数型
+重定义数组 (目标, 假, 3)
+返回 (1)
+.子程序 _启动子程序, 整数型
+.局部变量 来源, 字节型, , "1"
+重定义数组 (目标, 假, 2)
+复制数据 (目标, 来源, 改长度 ())
+返回 (99)`)
+    for (const arch of ['x86','x64']) {
+      const built=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(built.error).toBeUndefined()
+      expect(execute(built.outputFile),arch).toBe(1)
+    }
+  },30000)
+
+  it.skipIf(!canRun)('大定长字节数组保留声明长度、首尾数据及 DLL 返回值',()=>{
+    const project=join(projectDir,'最小控制台.epp')
+    writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\n')
+    writeFileSync(join(projectDir,'接口.ell'),`.DLL命令 复制缓冲, , kernel32.dll, RtlMoveMemory
+.参数 目标, 字节型, 数组
+.参数 来源, 字节型, 数组
+.参数 大小, 整数型
+.DLL命令 相同长度, 整数型, ntdll.dll, RtlCompareMemory
+.参数 甲, 字节型, 数组
+.参数 乙, 字节型, 数组
+.参数 大小, 整数型`)
+    writeFileSync(join(projectDir,'启动.eyc'),`.版本 2
+.程序集 启动
+.子程序 _启动子程序, 整数型
+.局部变量 数据, 字节型, , "65536"
+.局部变量 副本, 字节型, , "65536"
+数据[1] = 71
+数据[65536] = 255
+复制缓冲 (副本, 数据, 65536)
+.如果真 (取数组成员数 (副本) = 65536 且 副本[1] = 71 且 副本[65536] = 255 且 相同长度 (数据, 副本, 65536) = 65536)
+    返回 (12)
+.如果真结束
+返回 (0)`)
+    for (const arch of ['x86','x64']) {
+      const built=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(built.error).toBeUndefined()
+      expect(execute(built.outputFile),arch).toBe(12)
+    }
+  },30000)
+
   it.skipIf(!canRun)('双架构 DLL 按连续单精度和双精度数组读写',()=>{
     const project=join(projectDir,'最小控制台.epp')
     writeFileSync(project,readFileSync(project,'utf8')+'\nFile=ELL|接口.ell|1\n')

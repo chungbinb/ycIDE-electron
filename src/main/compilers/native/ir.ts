@@ -65,7 +65,9 @@ export interface RuntimeCall {
   operation: RuntimeOperation | 'bridge' | 'dll'
   byteBuffer?: 'input'|'output'
   dll?: import('./dll').DllCommand
-  dllRecords?: Map<number, { instance?: boolean; copyBack?: boolean; size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
+  dllPrepare?: NativeStatement[]
+  dllWriteBack?: NativeStatement[]
+  dllRecords?: Map<number, { indexed?: boolean; instance?: boolean; copyBack?: boolean; size: number; fields: { offset: number; width: number; slot: NativeSlot }[] }>
   bridge?: { dll: string; op: number; tags: number[] }
   args: TypedValue[]
   resultType: NativeType
