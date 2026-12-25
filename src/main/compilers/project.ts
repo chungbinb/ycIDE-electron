@@ -19,6 +19,7 @@ export interface ProjectInfo {
   outputType: string
   startFromEntry?: boolean
   legacyReferenceTemps?: boolean
+  legacyByteText?: boolean
   platform: string
   files: ProjectFileEntry[]
   projectDir: string
@@ -55,6 +56,7 @@ export function parseEppFile(eppPath: string): ProjectInfo | null {
     outputType: info['OutputType'] || 'WindowsApp',
     startFromEntry:info['StartFromEntry']==='1',
     legacyReferenceTemps: info['LegacyReferenceTemps']==='1',
+    legacyByteText: info['LegacyTextCodePage']==='936',
     platform: info['Platform'] || 'x64',
     ...readWindowUiProject(content),
     files,

@@ -27,7 +27,7 @@
         "rootWindowType": "Window",
         "runtimeAdapter": "win32",
         "designerAdapter": "win32",
-        "compilerId": "ycide.zig",
+        "compilerId": "ycide.native",
         "controlAdapters": ["win32"]
       }
     ],

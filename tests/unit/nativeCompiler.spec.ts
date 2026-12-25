@@ -145,7 +145,7 @@ describe('自研原生编译器', () => {
     }
   },60000)
 
-  it.skipIf(!canRun)('两种架构的 DLL 支持中文导出、首次初始化和整数参考参数', () => {
+  it.skipIf(!canRun)('两种架构的 DLL 支持中文导出、按序号导入、首次初始化和整数参考参数', () => {
     const project = join(projectDir, '最小控制台.epp')
     writeFileSync(project, readFileSync(project,'utf8').replace('WindowsConsole','DynamicLibrary'))
     writeFileSync(join(projectDir,'计算.eyc'), '.版本 2\n.程序集 计算\n')
@@ -166,26 +166,41 @@ _临时子程序 ()
 乙 = 乙 + 数列[1] + 数列[2]
 返回 (乙)
 `)
-    const host = join(projectDir,'host.c')
-    writeFileSync(host, String.raw`#include <windows.h>
-int wmain(int argc, wchar_t **argv){
-  HMODULE m=LoadLibraryW(argv[1]);
-  if(!m)return 1;
-  int (WINAPI *add)(int,int*)=(void*)GetProcAddress(m,"\xbc\xd3\xb7\xa8");
-  if(!add)return 2;
-  int value[2]={2,99};
-  if(add(3,value)!=6 || add(4,value)!=11 || value[0]!=11 || value[1]!=99)return 3;
-  FreeLibrary(m);
-  return 0;
-}`)
+    const dllProject=readFileSync(project,'utf8')
+    writeFileSync(join(projectDir,'接口.ell'),`.版本 2
+.DLL命令 调用加法, 整数型, sample.dll, 加法
+.参数 甲, 整数型
+.参数 乙, 整数型, 传址
+.DLL命令 按序号加法, 整数型, sample.dll, #1
+.参数 甲, 整数型
+.参数 乙, 整数型, 传址`)
+    writeFileSync(join(projectDir,'宿主.eyc'),`.版本 2
+.程序集 宿主
+.子程序 _启动子程序, 整数型
+.局部变量 数值, 整数型, , "2"
+数值 [1] = 2
+数值 [2] = 99
+.如果真 (调用加法 (3, 数值 [1]) ≠ 6)
+返回 (1)
+.如果真结束
+.如果真 (按序号加法 (4, 数值 [1]) ≠ 11)
+返回 (2)
+.如果真结束
+.如果真 (数值 [1] ≠ 11 或 数值 [2] ≠ 99)
+返回 (3)
+.如果真结束
+返回 (0)`)
     for (const arch of ['x86','x64']) {
-      const built = buildNativeProject({projectDir,mode:'compile',arch})
+      writeFileSync(project,dllProject)
+      const built=buildNativeProject({projectDir,mode:'compile',arch})
       expect(built.error).toBeUndefined()
       expect(built.outputFile).toMatch(/\.dll$/i)
-      const exe = join(projectDir,arch+'.exe')
-      const cc = spawnSync('compiler/zig/zig.exe',['cc','-target',(arch==='x86'?'x86':'x86_64')+'-windows-gnu','-municode',host,'-o',exe])
-      expect(cc.status,cc.stderr.toString()).toBe(0)
-      expect(spawnSync(exe,[built.outputFile],{timeout:5000}).status).toBe(0)
+      expect(readFileSync(built.outputFile).includes(Buffer.from([0xbc,0xd3,0xb7,0xa8,0]))).toBe(true)
+      copyFileSync(built.outputFile,join(built.outputFile,'..','sample.dll'))
+      writeFileSync(project,'Platform=windows\nOutputType=WindowsConsole\nFile=EYC|宿主.eyc|1\nFile=ELL|接口.ell|0\n')
+      const host=buildNativeProject({projectDir,mode:'compile',arch})
+      expect(host.error).toBeUndefined()
+      expect(execute(host.outputFile),arch).toBe(0)
     }
   },60000)
 

@@ -366,6 +366,7 @@ const api = {
     getList: async () => (await loadSnap()).list,
     getStoreCards: async () => ({ ok: false, error: WEB_NOTICE, cards: [] }),
     getRemoteIndex: async () => ({ ok: false, error: WEB_NOTICE }),
+    installLocal: notSupported,
     installFromRemote: notSupported,
     removeInstalled: notSupported,
     getInfo: async (name: string) => (await loadSnap()).infos[name] ?? null,

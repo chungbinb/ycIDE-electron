@@ -443,6 +443,6 @@ export function adaptSystem(name:string,part:string){
   }
   if(!part.includes('FindWindowExA'))return part
   // Win32 distinguishes null (no filter) from a pointer to an empty string.
-  return part.replace(/FindWindowExA \(([\p{L}\d_]+), ([\p{L}\d_]+), 取指针文本_ \(([\p{L}\d_]+|“[^”\n]*”)\), (?:取指针文本_ \(([\p{L}\d_]+)\)|0)\)/gu,
+  return part.replace(/FindWindowExA \(([\p{L}\d_]+), ([\p{L}\d_]+), (?:取指针文本_|取指针_文本型) \(([\p{L}\d_]+|“[^”\n]*”)\), (?:(?:取指针文本_|取指针_文本型) \(([\p{L}\d_]+)\)|0)\)/gu,
     (_,parent,after,cls,title)=>'__ycFindWindow ('+[parent,after,cls,title??'“”'].join(', ')+')')
 }

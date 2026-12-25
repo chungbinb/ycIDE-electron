@@ -10,7 +10,9 @@ import { libraryManager } from '../../src/main/libraryManager'
 import { readSdkPackage } from '../../src/main/nativeSdk'
 import { buildNativeProject } from '../../src/main/compilers/native/build'
 
-const windows = process.platform === 'win32' && process.arch === 'x64' && existsSync('compiler/zig/zig.exe')
+// CI can supply the trusted, prebuilt SDK example and run without a C++ toolchain.
+const prebuilt = process.env.YCIDE_TEST_SDK_PACKAGE
+const windows = process.platform === 'win32' && process.arch === 'x64' && (!!prebuilt || existsSync('compiler/zig/zig.exe'))
 const root = mkdtempSync(join(tmpdir(), 'yc-sdk-test-'))
 const installed = join(root, 'libraries')
 const pkg = join(installed, 'democalc')
@@ -22,6 +24,14 @@ let binary: Buffer
 
 beforeAll(() => {
   if (!windows) return
+  if (prebuilt) {
+    const demo = readSdkPackage(prebuilt)
+    expect(demo.id).toBe('democalc')
+    expect(demo.targets.x86).toBeDefined()
+    expect(demo.targets.x64).toBeDefined()
+    binary = demo.targets.x64!
+    return
+  }
   const path = join(root, 'demo.dll')
   const result = spawnSync('compiler/zig/zig.exe', ['c++', '-std=c++17', '-target', 'x86_64-windows-gnu',
     '-shared', '-O1', '-s', 'sdk/native/example/demo.cpp', '-luser32', '-o', path], { encoding: 'utf8', windowsHide: true })
@@ -83,10 +93,12 @@ it('不把改名的旧 DLL 当作标准 ABI 库', () => {
 it.skipIf(!windows)('同一份 SDK 清单按目标选择校验过的 PE32 或 PE32+ 实现', () => {
   const entry = 'yc-democalc-v1-x86.dll'
   const path = join(root,'demo32.dll')
-  const result = spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86-windows-gnu',
-    '-shared','-O1','-s','sdk/native/example/demo.cpp','-luser32','-o',path],{encoding:'utf8',windowsHide:true})
-  expect(result.status,result.stderr).toBe(0)
-  const data = readFileSync(path)
+  if (!prebuilt) {
+    const result = spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target','x86-windows-gnu',
+      '-shared','-O1','-s','sdk/native/example/demo.cpp','-luser32','-o',path],{encoding:'utf8',windowsHide:true})
+    expect(result.status,result.stderr).toBe(0)
+  }
+  const data = prebuilt ? readSdkPackage(prebuilt).targets.x86! : readFileSync(path)
   const doc = template()
   doc.implementations.windows.sha256 = digest(binary)
   doc.implementations.windows.x86 = { entry, sha256:digest(data) }
@@ -132,13 +144,16 @@ it.skipIf(!windows)('第三方控件注册、读取设计器属性并派发被�
   expect(libraryManager.getAllWindowUnits('windows').some(u => u.name === '示例按钮')).toBe(true)
   const projectDir = join(root, 'window')
   cpSync('sdk/native/window', projectDir, { recursive: true })
-  const result = buildNativeProject({ projectDir, sdkLibraries: libraryManager.getNativeLibraries() })
-  expect(result.error).toBeUndefined()
-  const child = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File',
-    resolve('scripts/native/check-window.ps1'), result.outputFile, '1', 'native-sdk'],
-    { cwd: projectDir, encoding: 'utf8', windowsHide: true, timeout: 15000 })
-  expect(child.status, child.stderr).toBe(0)
-}, 20000)
+  for (const arch of prebuilt ? ['x86','x64'] : ['x64']) {
+    const sdkLibraries = prebuilt ? [{ directory: prebuilt }] : libraryManager.getNativeLibraries()
+    const result = buildNativeProject({ projectDir, arch, sdkLibraries })
+    expect(result.error).toBeUndefined()
+    const child = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File',
+      resolve('scripts/native/check-window.ps1'), result.outputFile, '1', 'native-sdk'],
+      { cwd: projectDir, encoding: 'utf8', windowsHide: true, timeout: 15000 })
+    expect(child.status, child.stderr).toBe(0)
+  }
+}, 40000)
 
 it.skipIf(!windows)('重复操作号和错误参数类型不得进入注册表', () => {
   const doc = JSON.parse(readFileSync(manifest, 'utf8'))

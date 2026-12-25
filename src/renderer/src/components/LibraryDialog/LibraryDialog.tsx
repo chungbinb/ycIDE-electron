@@ -188,6 +188,25 @@ function LibraryDialog({ open, onClose, targetPlatform = 'windows', detachedWind
     }
   }
 
+  const installLocal = async (): Promise<void> => {
+    setLoading(true)
+    try {
+      const result = await window.api.library.installLocal()
+      if (!result) return
+      if (!result.ok) {
+        setStatusText('安装失败：' + result.error)
+        return
+      }
+      await refreshList(true)
+      setSelected(prev => new Set(prev).add(result.library.id))
+      setStatusText(result.library.id + ' 已安装，点击“应用选择”加载')
+    } catch (err) {
+      setStatusText('安装失败：' + (err instanceof Error ? err.message : String(err)))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleInstall = async (id: string): Promise<void> => {
     setLoading(true)
     setBusyLibId(id)
@@ -264,6 +283,7 @@ function LibraryDialog({ open, onClose, targetPlatform = 'windows', detachedWind
         <div className="lib-dialog-toolbar">
           <button className="lib-btn" onClick={selectAll} disabled={loading || libs.length === 0}>全选</button>
           <button className="lib-btn" onClick={selectNone} disabled={loading || libs.length === 0}>全不选（保留核心）</button>
+          <button className="lib-btn" onClick={installLocal} disabled={loading}>安装本地 .yclib</button>
           <button className="lib-btn" onClick={refreshOnlineList} disabled={loading}>刷新在线列表</button>
           <button className="lib-btn lib-btn-primary" onClick={handleApplySelection} disabled={loading || libs.length === 0}>应用选择</button>
         </div>
@@ -271,7 +291,7 @@ function LibraryDialog({ open, onClose, targetPlatform = 'windows', detachedWind
         <div className="lib-dialog-list">
           {libs.length === 0 ? (
             <div className="lib-empty">
-              未找到支持库清单，请将 *.ycmd.json 文件放入 lib 子目录
+              未找到支持库，请点击“安装本地 .yclib”选择支持库包
             </div>
           ) : (
             <div className="lib-card-grid">

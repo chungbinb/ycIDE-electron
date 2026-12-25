@@ -1,53 +1,49 @@
 # ycIDE Windows x86/x64 第三方支持库 SDK v1
 
-解压 SDK 后在 SDK 根目录打开 PowerShell。使用 Node.js 22 运行随包提供的 ycc0。编译示例库时还需要支持对应 Windows 架构的 C++17 编译器，运行已经构建的用户程序不依赖 Node.js 或 Zig。
+## 使用已有支持库
 
-## 验证随包示例
+在支持库管理器选择“安装本地 .yclib”，安装成功后点击“应用选择”。命令行可以直接读取包，无需安装。使用 Node.js 22 在解压的 SDK 目录运行以下命令。
 
 ```powershell
-node ycc0.cjs check-library ./packages/democalc
-node ycc0.cjs run ./example/示例.epp --library ./packages/democalc
-node ycc0.cjs run ./window/交互.epp --library ./packages/democalc
+node ycc0.cjs check-library packages/democalc.yclib
+node ycc0.cjs run example/示例.epp --arch x86 --library packages/democalc.yclib
+node ycc0.cjs run example/示例.epp --arch x64 --library packages/democalc.yclib
+node ycc0.cjs run window/交互.epp --library packages/democalc.yclib
+node ycc0.cjs run source/示例.epp --library packages/srcmath.yclib
 ```
 
-控制台应该输出 42、42、你好，世界和引用写回结果。窗口中点击按钮两次，应先后显示 7 和 14。每个额外的库都使用一个单独的 `--library 目录` 参数。独立编译器不会自动信任工程中的 DLL。
+示例计算库输出 42、42、你好，世界和写回结果。源码计算库输出 42。每个额外的库单独追加 `--library 文件.yclib`。旧版已解包的 ABI v1 目录也可读取。普通编译输出到工程的 `build/native/windows-x86` 或 `build/native/windows-x64`。分发时带上配套 DLL 和资源，目标机无需安装 Node.js 或编译工具链。
 
-在源码仓库直接运行上述示例前，先在仓库根目录执行 `npm run build:native-sdk`，再解压 `out/native-sdk/ycIDE-native-sdk-v1.zip`。源码目录本身不包含示例 DLL 和独立编译器。
-
-## 开发和分发
-
-1. 复制 example 下的 demo.cpp 和 manifest.json。修改库标识、显示名称和版本，修改所有 commandId 前缀、窗口类名与 C++ 实现。库标识以小写英文字母开头，由小写字母、数字和下划线组成，最长 48 个字符。不得与内置库重名。
-2. 在一个 C++ 源文件中包含 yc-sdk.hpp 并实现 yc_dispatch。仅在需要控件时导出 yc_register。示例使用系统按钮类和自定义属性，编译时链接 user32。
-3. 构建 DLL 并运行 pack.mjs。以下命令使用 PATH 中的 Zig，输出到新目录。也可以用其他 C++17 工具链生成兼容的 DLL。
+## 打包纯源码支持库
 
 ```powershell
-zig c++ -std=c++17 -target x86_64-windows-gnu -shared -O1 -s example/demo.cpp -luser32 -o demo.dll
-node pack.mjs example/manifest.json demo.dll staging
-node ycc0.cjs check-library staging/democalc
-node ycc0.cjs run example/示例.epp --library staging/democalc
-Compress-Archive -Path staging/democalc/* -DestinationPath democalc.zip
+node pack.mjs source/manifest.json source/srcmath.eyc staging
+node ycc0.cjs check-library staging/srcmath.yclib
 ```
 
-4. 本地安装时，把 staging 下以库标识命名的目录复制到 ycIDE 用户数据目录的 libraries 下。打开或刷新支持库管理界面，勾选并应用。商店 ZIP 根目录直接放清单和 DLL，省略外层文件夹。独立插件使用插件目录。更新时先退出使用旧 DLL 的用户程序。
-5. 工程选择 ycIDE 自研原生编译器，在源码开头声明 `.支持库 democalc`。发布时把编译输出目录里的 DLL 与 EXE 一起分发。可选 Windows x86 和 x64。
+参考 source 示例。工程使用 `.支持库 srcmath` 并调用 `源码相加 (18, 24)`。打包工具写入 `language=yc-source-v1` 和 `target=windows`。一个 UTF-8 的 .eyc 文件中提供公开子程序，每个子程序对应一条清单命令，禁止启动入口。签名在加载时检查，程序体在工程编译时检查。对象、控件及常量请使用原生 ABI 实现。
 
-## 同时提供 x86 和 x64
+## 打包原生支持库
 
-主清单使用 windows-x64。将额外的 32 位 DLL 作为 pack.mjs 的最后一个参数。打包工具在 implementations.windows.x86 下写入 entry 和 sha256。加载时两份 DLL 均须通过架构、导出和摘要检查。
+作者使用自己的工具链构建实现了 yc-sdk.hpp 约定的 DLL。参考 example/demo.cpp。提供单架构时将清单的 target 设为 windows-x86 或 windows-x64。双架构包以 x64 为主实现，附加 x86 DLL。以下三条命令分别生成单架构闭源包、双架构闭源包和附带源码的双架构包。
 
 ```powershell
-zig c++ -std=c++17 -target x86-windows-gnu -shared -O1 -s example/demo.cpp -luser32 -o demo32.dll
+node pack.mjs example/manifest.json demo.dll single
 node pack.mjs example/manifest.json demo.dll dual demo32.dll
-node ycc0.cjs run example/示例.epp --arch x86 --library dual/democalc
+node pack.mjs example/manifest.json demo.dll open demo32.dll --source example/demo.cpp yc-sdk.hpp bridge.hpp
 ```
 
-x86 构建使用随 IDE 提供的 Zig 工具链。独立 SDK 需在 ycc0.cjs 同目录下放置完整的 compiler/zig 工具链。32 位和 64 位产物分别写入 build/native/windows-x86 和 build/native/windows-x64。单一架构的支持库只能用于匹配的目标。
+只打包显式列出的文件。原生库必须导出 yc_abi_v1 和 yc_invoke，窗口组件还需要 yc_register。闭源作者应在发布前自行检查 DLL 中的调试信息。附带的 C/C++ 文件不参与用户工程编译。自定义依赖需由作者自行链接，不允许额外打包未声明的 DLL。
+
+## 商店发布
+
+在 ycIDE 仓库根目录生成独立编译器后，运行 `npm run libraries:package -- --source <成品目录> --out <商店目录>`。工具仅扫描指定目录顶层的 .yclib，逐个调用 ycc0 校验，按原始字节复制，并生成包含摘要的 index.json。原先的开发目录需先执行 pack.mjs。省略 --source 时读取 out/native-sdk/packages 中的 SDK 示例。发布前只选取计划公开的包和对应索引。
 
 ## 包结构和清单
 
-目录名与 library 一致。只接收两个普通文件，清单为 UTF-8 无 BOM 的 `<id>.commands.ycmd.json`，DLL 为 `yc-<id>-v1.dll`。pack.mjs 填充 implementations.windows 的 entry、language 和 sha256。库必须自行链接非系统依赖，不在包中分发额外 DLL、编译脚本或旧版实现。清单不超过 4 MiB，DLL 不超过 128 MiB。
+`.yclib` 第一版由 ASCII 标记 `YCLIB1\r\n`、4 字节小端无符号索引长度、UTF-8 JSON 索引数组和依次排列的文件内容组成。索引项保存 name、size 和 sha256。只允许平铺的普通文件，禁止重复文件名和额外数据。整包最多 280 MiB、128 个文件。YCMD 清单与 .eyc 各不超过 4 MiB，单个 DLL 最多 128 MiB，单个可选 C/C++ 文件最多 8 MiB。文件校验不能代替发布者信任判断。
 
-完整字段见 example/manifest.json。contractVersion 为字符串 1.0，nativeAbi 为整数 1，target 可为 windows-x64 或 windows-x86。libraryVersion 与 libraryDisplayName 必填。建议将 loadByDefault 设为 false。所有操作号都必须在整个库内唯一，取值为 1 到 2147483647。
+库标识以小写英文字母开头，由小写字母、数字和下划线组成，最长 48 个字符，不得与内置库重名。完整字段见 example/manifest.json。contractVersion 为字符串 1.0，nativeAbi 为整数 1，libraryVersion 与 libraryDisplayName 必填。建议将 loadByDefault 设为 false。操作号在库内唯一，取值为 1 到 2147483647。pack.mjs 写入目标文件名、实现协议和摘要。
 
 | 字段 | 约定 |
 | --- | --- |

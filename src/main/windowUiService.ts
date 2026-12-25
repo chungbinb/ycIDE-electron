@@ -32,7 +32,7 @@ export function resolveWindowProviders(manifests: PluginManifest[], units: Libra
     } else if (provider.runtimeAdapter === 'eui') {
       if (provider.designerAdapter !== 'eui') reason = 'EUI 设计器适配器未注册'
       else if (!units.find(unit => unit.libraryName === provider.library && unit.englishName === provider.rootWindowType)?.previewTheme) reason = 'EUI 共享主题元数据未加载'
-      else try { getEuiBuildTools(appDir) } catch (error) { reason = error instanceof Error ? error.message : String(error) }
+      else try { getEuiBuildTools(appDir, target === 'windows-x86' ? 'x86' : 'x64') } catch (error) { reason = error instanceof Error ? error.message : String(error) }
     } else if (provider.runtimeAdapter !== 'win32' || provider.designerAdapter !== 'win32') {
       reason = '窗口适配器尚未注册'
     }

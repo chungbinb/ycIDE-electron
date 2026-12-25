@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.61",
+  "version": "0.0.5-beta.62",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -17,6 +17,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "build:static-runtime": "node scripts/native/build-bridges.mjs --static && node scripts/native/build-bridges.mjs --static --x86",
+    "test:static-runtime": "node scripts/native/check-static.mjs",
     "build:native-x86": "node scripts/native/build-bridges.mjs --x86 && node scripts/native/build-x86-runtime.mjs",
     "build:native-sdk": "node scripts/build-ycc0.mjs && node scripts/build-native-sdk.mjs",
     "com:install-samples": "node scripts/native/install-com-samples.mjs",
@@ -146,8 +147,8 @@
             "yc-core-host.exe",
             "*.dll",
             "x86/*.dll",
-            "*.obj.gz",
-            "x86/*.obj.gz"
+            "*.lib.gz",
+            "x86/*.lib.gz"
           ]
         },
         {

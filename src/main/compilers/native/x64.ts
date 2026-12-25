@@ -1,4 +1,5 @@
 import { adapters } from './bridge'
+import { liftCoffCall, type CoffExpression } from './coffExpressions'
 import { ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import { createRuntime } from './x64Runtime'
 import { emitControlText } from './win32Text'
@@ -11,7 +12,8 @@ const SHADOW_SPACE = 32
 const ARGUMENT_REGISTERS = [0x8c, 0x94, 0x84, 0x8c]
 type Label = string | symbol
 
-export function encodeX64(program: NativeProgram) {
+export function encodeX64(program: NativeProgram, dll = false, projectDir = '') {
+  const exports: {name:string;offset:number}[] | undefined = dll ? [] : undefined
   const hiddenArgs = program.window ? 1 : 0
   const code: number[] = []
   const fixups: Array<{ offset: number; label: Label }> = []
@@ -101,6 +103,12 @@ export function encodeX64(program: NativeProgram) {
   }
 
   const asm: WindowEmitter = {
+    reserve: () => { const slot = staticCount; staticCount += 2; return slot },
+    ref(slot:number,...opcode:number[]) {
+      code.push(...opcode)
+      staticRefs.push({offset:code.length,slot})
+      int32(0)
+    },
     emit: (...bytes) => { code.push(...bytes) }, int32, relative, mark, callImport, loadWide, prologue, frame,
   }
   const runtime = createRuntime({ ...asm, loadManaged, loadString })
@@ -110,6 +118,12 @@ export function encodeX64(program: NativeProgram) {
     runtime.call('resizeArray')
   }
   function initStatics() {
+    for(const name of program.runtimeInitializers??[]){
+      code.push(0x31,0xc9)
+      callImport('KERNEL32.dll','GetModuleHandleW')
+      code.push(0x48,0x89,0xc1,0xba,1,0,0,0,0x45,0x31,0xc0)
+      callImport(name,'$initialize')
+    }
     for (const target of program.managedStatics) {
       if(target.initialLength && target.length===0){
         code.push(0x48,0x8d,0x0d)
@@ -173,28 +187,40 @@ export function encodeX64(program: NativeProgram) {
       } else runtime.call('release')
     }
   }
+  const once=staticCount+(staticCount&1),initializer=Symbol()
+  if (dll) {
+    staticCount=once+2
+    code.push(0xb8,1,0,0,0,0xc3)
+    mark(initializer)
+    const start=prologue()
+    callImport('COMCTL32.dll','InitCommonControls')
+    initStatics()
+    if(program.functions.some(f=>f.name===program.entry)){
+      code.push(0x31,0xc9)
+      relative(program.entry,0xe8)
+    }
+    code.push(0xb8,1,0,0,0,0x48,0x81,0xc4)
+    int32(56)
+    code.push(0xc3)
+    frame(start,56)
+  }
   if (program.window) {
     const symbols = new Set(program.functions.map(fn => fn.name))
-    if (program.window.secondary?.length || program.window.usesLoad) {
+    if (dll || program.window.secondary?.length || program.window.usesLoad) {
       // The host owns the message loop and the lifetime of all form instances.
-      const reserve = () => { const slot = staticCount; staticCount += 2; return slot }
+      const {reserve,ref}=asm
       const live = reserve()
-      const ref = (slot:number,...opcode:number[]) => {
-        code.push(...opcode)
-        staticRefs.push({offset:code.length,slot})
-        int32(0)
-      }
       const startup=program.window.loadsFromEntry ? program.entry : undefined
       emitWindowHost(program.window.name,asm,initStatics,releaseStatics,()=>ref(live,0x8b,0x05),startup)
       for (const form of [program.window,...program.window.secondary ?? []]) {
         const handle=reserve()
         formSlots.set(form.name,handle)
         mark('$load:'+form.name)
-        emitWin32Window(form,symbols,form === program.window && !startup ? program.entry : '',asm,releaseStatics,initStatics,
+        emitWin32Window(form,symbols,!dll && form === program.window && !startup ? program.entry : '',asm,releaseStatics,initStatics,
           {live,handle,reserve,ref})
       }
     } else emitWin32Window(program.window, symbols, program.entry, asm, releaseStatics, initStatics)
-  } else {
+  } else if (!dll) {
     const start = prologue()
     initStatics()
     relative(program.entry, 0xe8)
@@ -210,6 +236,69 @@ export function encodeX64(program: NativeProgram) {
   }
 
   for (const fn of program.functions) {
+    if(exports && fn.exported) {
+      exports.push({name:fn.exportName??fn.name,offset:code.length})
+      const start=prologue()
+      const out=Math.max(32,(hiddenArgs+fn.parameters.length)*8)
+      const size=out*2+8
+      if(size>=4096)throw Error(fn.location+' DLL 导出参数过多')
+      const store=(i:number)=>{code.push(0x48,0x89,0x84,0x24);int32(i)}
+      const read=(i:number)=>{code.push(0x48,0x8b,0x84,0x24);int32(i)}
+      let n=0,self=0
+      const params=fn.parameters.map(p=>{
+        if(p.name.startsWith('$self.')){
+          if(!self)n++
+          return {p,idx:0,field:self++}
+        }
+        if(p.recordName||p.optional||p.array||p.generic||p.type==='bytes'||p.type==='object'||(p.byRef&&isManaged(p.type)))
+          throw Error(fn.location+' DLL 导出不支持此参数 '+p.name)
+        return {p,idx:n++,field:-1}
+      })
+      for(let i=0;i<n;i++){
+        const fp=params.some(({idx,p,field})=>field<0&&idx===i&&p.type==='real')
+        if(i<4){
+          if(fp)code.push(0xf2,0x0f,0x11,0x84+i*8,0x24)
+          else code.push(i<2?0x48:0x4c,0x89,ARGUMENT_REGISTERS[i],0x24)
+          int32(out+i*8)
+        }else{read(size+8+i*8);store(out+i*8)}
+      }
+      code.push(0x48,0x8d,0x0d);staticRefs.push({offset:code.length,slot:once});int32(0)
+      relative(initializer,0x48,0x8d,0x15)
+      code.push(0x45,0x31,0xc0,0x45,0x31,0xc9)
+      callImport('KERNEL32.dll','InitOnceExecuteOnce')
+      const finish=Symbol()
+      code.push(0x85,0xc0);relative(finish,0x0f,0x84)
+      for(let i=params.length-1;i>=0;i--){
+        const {p,idx,field}=params[i]
+        read(out+idx*8)
+        if(field>=0){code.push(0x48,0x05);int32(field*8)}
+        else if(p.type==='text'){code.push(0x48,0x89,0xc1);runtime.call('dllTextA')}
+        else if(isManaged(p.type)){
+          code.push(0xb9);int32(8);runtime.call('alloc')
+          code.push(0x48,0x8b,0x94,0x24);int32(out+idx*8);code.push(0x48,0x89,0x10)
+        }
+        store(out+(i+hiddenArgs)*8)
+      }
+      if(hiddenArgs)code.push(0x31,0xc9)
+      for(let i=hiddenArgs;i<params.length+hiddenArgs;i++){
+        if(i<4){code.push(i<2?0x48:0x4c,0x8b,ARGUMENT_REGISTERS[i],0x24);int32(out+i*8)}
+        else{read(out+i*8);store(i*8)}
+      }
+      relative(fn.name,0xe8)
+      if(fn.resultType==='text'){
+        const last=staticCount;staticCount+=2
+        store(out);code.push(0x48,0x89,0xc1);runtime.call('dllAnsi');store(out+8)
+        read(out);code.push(0x48,0x89,0xc1);runtime.call('release')
+        code.push(0x48,0x8b,0x0d);staticRefs.push({offset:code.length,slot:last});int32(0)
+        callImport('msvcrt.dll','free')
+        read(out+8);code.push(0x48,0x89,0x05);staticRefs.push({offset:code.length,slot:last});int32(0)
+      }else if(fn.resultType==='long'||fn.resultType==='real'){
+        code.push(0x48,0x89,0xc1,0x48,0x8b,0);store(out);runtime.call('release');read(out)
+        if(fn.resultType==='real')code.push(0x66,0x48,0x0f,0x6e,0xc0)
+      }else if(isManaged(fn.resultType))throw Error(fn.location+' DLL 不能直接返回托管对象')
+      mark(finish);code.push(0x48,0x81,0xc4);int32(size);code.push(0xc3)
+      frame(start,size)
+    }
     mark(fn.name)
     const start = prologue()
     const formHandle = Math.max(SHADOW_SPACE, (fn.maxCallArgs + hiddenArgs) * 8)
@@ -474,6 +563,20 @@ export function encodeX64(program: NativeProgram) {
         let next = slots.length ? slots[slots.length - 1] + 2 : scratch
         const temporary: number[] = []
         const values = slots.slice()
+        // SendMessageTimeout writes a DWORD_PTR. Legacy declarations often
+        // supply a four-byte integer next to another live local/array element.
+        const resultPointer = call.args[6]
+        const wideMessageResult = /^user32\.dll$/i.test(dll.dll) && /^SendMessageTimeout[AW]$/.test(dll.entry) &&
+          resultPointer?.value.kind === 'address' && dll.params[6]?.type === '整数型'
+        if (wideMessageResult) {
+          moveRegister(0, slots[6], false, true)
+          code.push(0x8b, 0x01)
+          stackOperand(next, 0x48, 0x89)
+          stackOperand(next, 0x48, 0x8d)
+          values[6] = next + 2
+          stackOperand(values[6], 0x48, 0x89)
+          next += 4
+        }
         const buffers = new Map<number,number>()
         for (const [index,record] of call.dllRecords ?? []) {
           if(record.instance)next+=(next&1) // native pointer alignment for class members
@@ -616,8 +719,63 @@ export function encodeX64(program: NativeProgram) {
             int32(8 * i)
           }
         })
-        if(dll.staticFiles)throw Error('当前 COFF 静态链接仅支持 x86，请切换目标架构：'+dll.dll)
-        callImport(dll.dll, dll.entry)
+        if(!dll.staticFiles)callImport(dll.dll,dll.entry)
+        else if(dll.dll.toLowerCase()==='user32.lib'){
+          const out=call.args[0].value
+          if(out.kind!=='load'||dll.entry!=='@_wsprintfA')throw Error('无效的 wsprintf 缓冲区或入口')
+          // _snprintf(buffer, capacity, format, string, integer).
+          const buffer=next+2
+          highSlot=Math.max(highSlot,buffer+256)
+          stackOperand(values[3],0x8b)
+          code.push(0x89,0x44,0x24,32)
+          moveRegister(3,values[2],false,true)
+          moveRegister(2,values[1],false,true)
+          code.push(0xba);int32(1024)
+          stackOperand(buffer,0x48,0x8d)
+          code.push(0x48,0x89,0xc1)
+          callImport('msvcrt.dll','_snprintf')
+          const valid=Symbol()
+          code.push(0x3d);int32(1024)
+          relative(valid,0x0f,0x82)
+          runtimeError('格式化文本过长')
+          mark(valid)
+          stackOperand(next,0x89)
+          variableOperand(out.source,0x8b,true)
+          runtime.call('release')
+          stackOperand(buffer,0x48,0x8d)
+          code.push(0x48,0x89,0xc1)
+          runtime.call('dllTextA')
+          variableOperand(out.source,0x89)
+          stackOperand(next,0x8b)
+        }else{
+          let remaining=2048
+          const emitExpression=(v:CoffExpression,temp:number):void=>{
+            if(--remaining<0||temp-next>256)throw Error('COFF 表达式过大')
+            switch(v.kind){
+              case 'arg':stackOperand(values[v.index],0x8b);break
+              case 'int':code.push(0xb8);int32(v.value);break
+              case 'add':case 'sub':
+                highSlot=Math.max(highSlot,temp+1)
+                emitExpression(v.right,temp)
+                stackOperand(temp,0x89)
+                emitExpression(v.left,temp+1)
+                stackOperand(temp,v.kind==='add'?0x03:0x2b)
+                break
+              case 'time':
+                code.push(0x31,0xc9)
+                callImport('msvcrt.dll','_time64')
+                break
+              case 'message':
+                loadString(v.title,'rdx')
+                code.push(0x49,0x89,0xd0,0x31,0xc9)
+                moveRegister(1,values[v.index],false,true)
+                code.push(0x41,0xb9);int32(v.style)
+                callImport('USER32.dll','MessageBoxA')
+                break
+            }
+          }
+          emitExpression(liftCoffCall(projectDir,dll),next)
+        }
         if (call.resultType === 'bool') code.push(0x85, 0xc0, 0x0f, 0x95, 0xc0, 0x0f, 0xb6, 0xc0)
         if (dll.result === '字节型') code.push(0x0f, 0xb6, 0xc0)
         if (dll.result === '短整数型') code.push(0x0f, 0xbf, 0xc0)
@@ -655,6 +813,11 @@ export function encodeX64(program: NativeProgram) {
             variableOperand(slot,0x89)
           }
         }
+        if (wideMessageResult) {
+          moveRegister(0, slots[6], false, true)
+          stackOperand(values[6] - 2, 0x8b)
+          code.push(0x89, 0x01)
+        }
         call.args.forEach(({type,value},i)=>{
           if (value.kind !== 'address' || !isManaged(type)) return
           moveRegister(0,slots[i],false,true)
@@ -683,6 +846,9 @@ export function encodeX64(program: NativeProgram) {
           moveRegister(0,slots[i],false,true)
           code.push(0x48,0x89,0x01)
         })
+        for(const {value} of call.args){
+          if(value.kind==='address'&&'array' in value.target)borrowElement(value.target,false)
+        }
         for (const slot of temporary) {
           moveRegister(0, slot, false, true)
           callImport('msvcrt.dll', 'free')
@@ -1237,5 +1403,5 @@ export function encodeX64(program: NativeProgram) {
     if (address === undefined) throw new Error(`找不到原生跳转目标「${String(label)}」`)
     bytes.writeInt32LE(address - (offset + 4), offset)
   }
-  return { bytes, frames, imports, strings, staticRefs, staticBytes: staticCount * 4, subsystem: program.window ? 2 : 3 }
+  return { bytes, frames, exports, imports, strings, staticRefs, staticBytes: staticCount * 4, subsystem: program.window ? 2 : 3 }
 }

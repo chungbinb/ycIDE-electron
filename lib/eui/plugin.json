@@ -7,22 +7,22 @@
   "engines": { "ycide": ">=0.0.5" },
   "runtime": { "type": "none" },
   "dependencies": { "ycide.krnln": "*" },
-  "targets": ["windows-x64"],
+  "targets": ["windows-x64", "windows-x86"],
   "description": "EUI-NEO v0.6.3 自绘窗口。Windows x64 发布包内置离线构建工具，系统读屏桥接尚未实现。",
   "contributes": {
     "libraries": [{ "name": "eui" }],
     "compilers": [{
       "id": "ycide.eui-msvc",
-      "displayName": "EUI Windows x64（实验）",
-      "targets": ["windows-x64"],
+      "displayName": "EUI Windows x86 / x64（实验）",
+      "targets": ["windows-x64", "windows-x86"],
       "acceptsImplementations": ["cpp", "c"]
     }],
     "windowUiProviders": [{
       "id": "ycide.eui.selfdraw",
-      "displayName": "EUI 跨平台自绘（当前仅 Windows x64 实验）",
+      "displayName": "EUI 跨平台自绘（Windows x86 / x64 实验）",
       "library": "eui",
       "apiVersion": 1,
-      "targets": ["windows-x64"],
+      "targets": ["windows-x64", "windows-x86"],
       "rootWindowType": "EuiWindow",
       "runtimeAdapter": "eui",
       "designerAdapter": "eui",

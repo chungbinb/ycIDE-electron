@@ -17,14 +17,16 @@ buildSync({
     export {sourceModule} from './src/main/sourceModule'
     export {lowerSources} from './src/main/compilers/native/frontend'
     export {writePeImage} from './src/main/compilers/native/pe'
-    export {encodeX86} from './src/main/compilers/native/x86'
+    export {encodeI386} from './src/main/compilers/native/i386'
+    export {lowerNativeIntrinsics} from './src/main/compilers/native/nativeIntrinsics'
     export {encodeX64} from './src/main/compilers/native/x64'
   `,resolveDir:repo},
   platform:'node',bundle:true,outfile:bundle,
   define:{__dirname:JSON.stringify(resolve(repo,'out/ycc0'))}
 })
-const {inspectModule,sourceModule,lowerSources,encodeX64,encodeX86,writePeImage}=createRequire(import.meta.url)(bundle)
+const {inspectModule,sourceModule,lowerSources,encodeX64,encodeI386,lowerNativeIntrinsics,writePeImage}=createRequire(import.meta.url)(bundle)
 const module=inspectModule(basename(file),readFileSync(file))
+const staticLink=process.argv.includes('--static')
 const prefix='_ycModule1_'
 const index=sourceModule(module.source,prefix,module.bodies)
 const arch=process.argv.includes('--x86')?'x86':'x64'
@@ -38,7 +40,7 @@ for(const {name,category,ownerTypeName} of module.info.symbols){
   if(category!=='子程序'&&!(method&&process.argv.includes('--classes')))continue
   const sources=new Map([['main.eyc','.版本 2\n.程序集 主程序集\n.子程序 _启动子程序\n返回 ()']])
   const resources=new Map()
-  const row={arch,name,category,ownerTypeName,compat:!method&&module.bodies.has(name)}
+  const row={arch,staticLink,name,category,ownerTypeName,compat:!method&&module.bodies.has(name)}
   try{
     if(method){
       if(!index.has(ownerTypeName))throw Error('未找到类实现')
@@ -54,8 +56,22 @@ for(const {name,category,ownerTypeName} of module.info.symbols){
     const ir=lowerSources(sources,true,undefined,resources,false,false,legacyFiles)
     if(!ir.functions.some(f=>method?/^_ycClass\d+_/.test(f.name)&&f.name.replace(/^_ycClass\d+_/,'')===name:f.name===prefix+name||f.name.startsWith(prefix+name+'$')))
       throw Error('未实例化子程序，需要提供具体实参类型')
-    const program=arch==='x86'?encodeX86(ir,[resolve(repo,'resources/native')],false,false,true,dir):encodeX64(ir)
-    const pe=Buffer.from('image' in program?program.image:writePeImage(program))
+    const missing=new Set()
+    lowerNativeIntrinsics(ir,missing,staticLink,arch==='x86')
+    if(missing.size)row.coreOps=[...missing]
+    const encode=()=>arch==='x86'?encodeI386(ir,false,dir):encodeX64(ir)
+    let program=encode()
+    const external=[...new Set(program.imports.map(i=>i.dll).filter(d=>/^yc-.*\.dll$/i.test(d)))]
+    const objects=new Map()
+    if(staticLink&&external.length){
+      for(const name of external){
+        if(!/^yc-[a-z0-9]+-v1\.dll$/.test(name))throw Error('未知支持库 '+name)
+        objects.set(name,readFileSync(join(repo,'resources/native',arch==='x86'?'x86':'',name)))
+      }
+      ir.runtimeInitializers=external
+      program=encode()
+    }
+    const pe=writePeImage(program,objects)
     if(pe.readUInt16LE(pe.readUInt32LE(60)+4)!==(arch==='x86'?0x14c:0x8664))throw Error('生成架构错误')
   }catch(e){
     row.error=e.message

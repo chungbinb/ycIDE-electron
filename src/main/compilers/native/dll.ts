@@ -2,6 +2,13 @@ import { staticPath } from './staticCoff'
 import { fail } from './diagnostic'
 import { identifier } from './declarations'
 
+// An ordinal occupies the low 16 bits of an IMAGE_THUNK_DATA entry.
+export function dllOrdinal(entry: string): number | undefined {
+  if (!/^#[1-9]\d{0,4}$/.test(entry)) return undefined
+  const ordinal = Number(entry.slice(1))
+  return ordinal <= 0xffff ? ordinal : undefined
+}
+
 export interface DllCommand {
   staticFiles?: string[]
   dll: string

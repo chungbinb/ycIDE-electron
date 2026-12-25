@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { readLibraryFile } from '../../sdk/native/yclib.mjs'
+import { collectDeclarations, nativeType } from './compilers/native/declarations'
 import type { Library, Method } from './compilers/native/bridge'
 
 // Reserved only inside the application's distribution directory. Installed and
@@ -84,19 +86,32 @@ function flag(v: unknown, key: string) {
   return Number(!!v)
 }
 const scalars = new Set(['整数型','逻辑型','文本型','字节集','长整数型','双精度小数型','日期时间型'])
-export interface SdkPackage { id: string; adapter: Library; bytes: Buffer; targets: Partial<Record<'x86'|'x64',Buffer>>; fingerprint: string }
+export interface SdkPackage { id: string; adapter: Library; sourceText?: string; bytes: Buffer; targets: Partial<Record<'x86'|'x64',Buffer>>; fingerprint: string }
 export interface SdkReference { directory: string; fingerprint?: string }
 
 export function readSdkPackage(directory: string, id = basename(directory)): SdkPackage {
+  if (/\.yclib$/i.test(directory) && !lstatSync(directory).isDirectory()) {
+    const archive = readLibraryFile(directory)
+    return validateSdkPackage(archive.id, archive.files)
+  }
+  return validateSdkPackage(id, undefined, directory)
+}
+
+export function validateSdkPackage(id: string, entries?: Map<string, Buffer>, directory = ''): SdkPackage {
   try {
     check(/^[a-z][a-z0-9_]{0,47}$/.test(id) && !isBundledId(id) && !(id in Object.prototype), '库 ID 无效或与内置库冲突')
-    check(lstatSync(directory).isDirectory(), '库目录不能使用链接')
+    check(entries || lstatSync(directory).isDirectory(), '库目录不能使用链接')
     const dll = 'yc-' + id + '-v1.dll'
     const manifest = id + '.commands.ycmd.json'
-    const files = readdirSync(directory)
+    const files = entries ? [...entries.keys()] : readdirSync(directory)
     check(files.includes(manifest), '缺少 ' + manifest)
     function read(name: string, limit: number) {
       check(files.includes(name), '缺少 ' + name)
+      if (entries) {
+        const bytes = entries.get(name)!
+        check(bytes.length > 0 && bytes.length <= limit, name + ' 大小不合法')
+        return bytes
+      }
       const path = join(directory, name)
       const stat = lstatSync(path)
       check(stat.isFile() && stat.size > 0 && stat.size <= limit, name + ' 大小或文件类型不合法')
@@ -104,7 +119,7 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
     }
     const source = read(manifest, 4 * 1024 * 1024)
     const doc = record(JSON.parse(source.toString('utf8')), manifest)
-    check(doc.contractVersion === '1.0' && doc.nativeAbi === 1 && (doc.target === 'windows-x64' || doc.target === 'windows-x86'), '需要 YCMD 1.0、nativeAbi 1 和 windows-x64 或 windows-x86')
+    check(doc.contractVersion === '1.0' && doc.nativeAbi === 1 && (doc.target === 'windows-x64' || doc.target === 'windows-x86' || doc.target === 'windows'), '需要 YCMD 1.0、nativeAbi 1 和 Windows 目标')
     check(doc.library === id && typeof doc.libraryVersion === 'string' && doc.libraryVersion.trim() &&
       typeof doc.libraryDisplayName === 'string' && doc.libraryDisplayName.trim(), '库标识、名称或版本无效')
     check(!doc.interfaceOnly && !doc.commandId && !doc.windowUnitsOnly, '不接受旧版清单或仅接口库')
@@ -116,17 +131,29 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
     windowsOnly(doc)
     const implementations = record(doc.implementations, 'implementations')
     const win = record(implementations.windows, 'implementations.windows')
-    check(Object.keys(implementations).length === 1 && win.entry === dll && win.language === 'yc-abi-v1', '实现必须为 yc-abi-v1 的 ' + dll)
+    const isSource = win.language === 'yc-source-v1'
+    const entry = isSource ? id + '.eyc' : dll
+    check(Object.keys(implementations).length === 1 && win.entry === entry &&
+      (isSource ? doc.target === 'windows' && !win.x86 && !win.sources : win.language === 'yc-abi-v1' && doc.target !== 'windows'),
+      '实现必须为 yc-abi-v1 的 ' + dll + ' 或 yc-source-v1 的 ' + id + '.eyc')
     const x86 = doc.target === 'windows-x86'
     const companion = win.x86 === undefined ? undefined : record(win.x86,'implementations.windows.x86')
     const file32 = 'yc-' + id + '-v1-x86.dll'
     if (companion) check(!x86 && companion.entry === file32, 'x86 附加实现必须为 '+file32)
-    check(files.every(f => f === manifest || f === dll || (companion && f === file32)), '只允许标准清单和声明的 DLL')
-    const bytes = read(dll, 128 * 1024 * 1024)
+    const allowed = new Set([manifest, entry])
+    if (companion) allowed.add(file32)
+    for (const src of list(win.sources ?? [], 'sources')) {
+      const name = src.entry
+      check(typeof name === 'string' && /^[\w-][\w.-]*\.(cpp|hpp|h|c)$/.test(name) && !allowed.has(name), '附带源码名称无效或重复')
+      allowed.add(name)
+      check(createHash('sha256').update(read(name, 8 * 1024 * 1024)).digest('hex') === src.sha256, name + ' SHA-256 不匹配')
+    }
+    check(files.every(f => allowed.has(f)), '只允许标准清单和声明的 DLL、源码')
+    const bytes = read(entry, (isSource ? 4 : 128) * 1024 * 1024)
     const sha256 = createHash('sha256').update(bytes).digest('hex')
-    check(win.sha256 === sha256, dll + ' SHA-256 不匹配')
-    const targets:SdkPackage['targets'] = x86 ? { x86:bytes } : { x64:bytes }
-    const exports = exportsOf(bytes,x86)
+    check(win.sha256 === sha256, entry + ' SHA-256 不匹配')
+    const targets:SdkPackage['targets'] = isSource ? {} : x86 ? { x86:bytes } : { x64:bytes }
+    const exports = isSource ? undefined : exportsOf(bytes,x86)
     let exports32:Set<string>|undefined
     if(companion){
       const data=read(file32,128*1024*1024)
@@ -220,11 +247,28 @@ export function readSdkPackage(directory: string, id = basename(directory)): Sdk
       check(params.length <= 64, name + ' 参数过多')
       adapter.methods.push({ owner, name, op: op(c.nativeOp, name), params, ret: base, array, table: false })
     }
-    for (const symbol of ['yc_abi_v1', 'yc_invoke', ...(adapter.units!.length ? ['yc_register'] : [])]) {
+    let sourceText: string | undefined
+    if (isSource) {
+      check(!owners.size && !adapter.constants!.length, '源码 v1 仅支持公开子程序')
+      sourceText = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+      const { ordered } = collectDeclarations([[entry, sourceText]])
+      check(ordered.length === commands.length, '源码子程序和命令数量不符')
+      const byName = new Map(ordered.map(fn => [fn.name, fn]))
+      for (const method of adapter.methods) {
+        const fn = byName.get(method.name)
+        check(fn && fn.exported && fn.name !== '_启动子程序' && !method.array && !fn.resultObject &&
+          fn.resultType === nativeType(method.ret) && fn.parameters.length === method.params.length &&
+          fn.parameters.every((p, i) => {
+            const [type, opt, ref, arr] = method.params[i]
+            return !p.generic && !p.procedure && p.type === nativeType(type) && p.optional === !!opt && p.byRef === !!ref && p.array === !!arr
+          }), method.name + ' 源码签名与清单不一致')
+      }
+    }
+    if (exports) for (const symbol of ['yc_abi_v1', 'yc_invoke', ...(adapter.units!.length ? ['yc_register'] : [])]) {
       if(exports32)check(exports32.has(symbol),file32+' 缺少导出 '+symbol)
       check(exports.has(symbol), 'DLL 缺少导出 ' + symbol)
     }
-    return { id, adapter, bytes, targets, fingerprint: createHash('sha256').update(source).digest('hex') }
+    return { id, adapter, bytes, targets, sourceText, fingerprint: createHash('sha256').update(source).digest('hex') }
   } catch (err) {
     throw new Error('第三方支持库「' + id + '」加载失败，' + (err instanceof Error ? err.message : String(err)))
   }

@@ -1,0 +1,5 @@
+Version=1
+ProjectName=源码库示例
+OutputType=WindowsConsole
+Platform=windows
+File=EYC|示例.eyc|1

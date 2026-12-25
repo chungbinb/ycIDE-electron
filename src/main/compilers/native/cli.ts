@@ -11,10 +11,10 @@ const help = [
   'ycc0  Windows x86/x64 原生引导编译器',
   '  ycc0 check-module 文件.ec|文件.e|文件.ycm [--json]   检查模块接口',
   '  ycc0 pack-module 源码.eyc 模块.ycm   导出仅含公开子程序的源码模块',
-  '  ycc0 check-library 库目录     静态检查第三方支持库',
-  '  check、build 和 run 可重复追加 --library 库目录（ABI v1）',
+  '  ycc0 check-library 文件.yclib|库目录     检查第三方支持库',
+  '  check、build 和 run 可重复追加 --library 文件.yclib|库目录',
   '  ycc0 check 工程.epp [--json]   检查源码和目标限制，不写入产物',
-  '  ycc0 build 工程.epp [--json]   生成 Windows 程序，check、build 和 run 可追加 --arch x86 或 --arch x64',
+  '  ycc0 build 工程.epp [--json] [--static]   生成 Windows 程序，check、build 和 run 可追加 --arch x86 或 --arch x64',
   '  ycc0 run 工程.epp              构建并运行，透传程序输出和退出码',
   '  ycc0 test                      在临时目录编译并运行内置样例',
 ].join('\n')
@@ -64,8 +64,8 @@ function main(argv: string[]): number {
     return 0
   }
   if (argv.length === 2 && argv[0] === 'check-library') {
-    const { id, adapter } = readSdkPackage(resolve(argv[1]))
-    console.log(id + ' 通过 ABI v1 检查，命令 ' + adapter.methods.length + ' 条，控件 ' + adapter.units!.length + ' 个')
+    const { id, adapter, sourceText, targets } = readSdkPackage(resolve(argv[1]))
+    console.log(id + ' 通过 ABI v1 检查，' + (sourceText ? '源码' : Object.keys(targets).join('/')) + '，命令 ' + adapter.methods.length + ' 条，控件 ' + adapter.units!.length + ' 个')
     return 0
   }
   let arch: string | undefined
@@ -75,6 +75,8 @@ function main(argv: string[]): number {
     if (arch !== 'x86' && arch !== 'x64') { console.error(help); return 2 }
     argv.splice(at, 2)
   }
+  const staticAt=argv.indexOf('--static')
+  if(staticAt>=0)argv.splice(staticAt,1)
   const sdkLibraries = []
   while (argv.includes('--library')) {
     const i = argv.indexOf('--library')
@@ -86,13 +88,14 @@ function main(argv: string[]): number {
   const json = argv.includes('--json')
   const [command, input] = argv.filter(arg => arg !== '--json')
   if (!['check', 'build', 'run'].includes(command) || !input || !/\.epp$/i.test(input) ||
-      argv.length !== (json ? 3 : 2) || (json && command === 'run')) {
+      argv.length !== (json ? 3 : 2) || ((json || staticAt>=0) && command === 'run')) {
     console.error(help)
     return 2
   }
   const path = resolve(input)
   const projectDir = dirname(path)
   const result = buildNativeProject({
+    target:staticAt>=0?{outputType:'Project',staticLink:true}:undefined,
     projectDir, arch, modulesEnabled: true, sdkLibraries, projectFile: basename(path), checkOnly: command === 'check', mode: command === 'run' ? 'run' : 'compile',
   })
   if (json) {

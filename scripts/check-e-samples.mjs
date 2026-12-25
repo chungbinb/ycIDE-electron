@@ -1,7 +1,8 @@
-// Build the real importer and x64 backend together, without starting Electron.
+// Build the real importer and native backend together, without starting Electron.
 import { buildE8 } from './e8-project.mjs'
 import { buildSync } from 'esbuild'
-import { createRequire } from 'node:module'
+import childProcess from 'node:child_process'
+import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +10,9 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)))
 const emit = process.argv.includes('--emit')
+const arch=process.argv.includes('--x86')?'x86':'x64'
+const machine=arch==='x86'?0x14c:0x8664
+const staticLink=process.argv.includes('--static')
 const mapPath=process.argv.find(arg=>arg.startsWith('--module-map='))?.slice('--module-map='.length)
 const moduleMap=mapPath?JSON.parse(readFileSync(mapPath,'utf8')):{}
 function expandConditions(source,vars,used){
@@ -61,7 +65,15 @@ buildSync({absWorkingDir:repo,stdin:{contents:[
   "export {writeImportedProject} from './src/main/eproject/ycProjectWriter'",
   "export {buildNativeProject} from './src/main/compilers/native/build'",
 ].join('\n'),resolveDir:repo},outfile:bundle,bundle:true,platform:'node',format:'cjs',define:{__dirname:JSON.stringify(join(repo,'out/ycc0'))}})
-const {parseNativeProjectSnapshot,writeImportedProject,buildNativeProject}=createRequire(import.meta.url)(bundle)
+// Bundle the TS driver first. From this point no child compiler/linker is permitted.
+const attempted=[]
+for(const key of ['spawn','exec','execFile','fork','spawnSync','execSync','execFileSync']){
+  childProcess[key]=exe=>{ attempted.push(String(exe)); throw Error('禁止调用外部工具 '+exe) }
+}
+syncBuiltinESMExports()
+const {parseNativeProjectSnapshot,writeImportedProject,buildNativeProject:compile}=createRequire(import.meta.url)(bundle)
+const buildNativeProject=options=>compile({...options,arch,modulesEnabled:true,
+  target:staticLink?{outputType:'Project',staticLink:true}:undefined})
 const files=readdirSync(root,{recursive:true,withFileTypes:true})
   .filter(f=>f.isFile() && /\.e$/i.test(f.name)).map(f=>join(f.parentPath,f.name)).sort()
 if (!files.length) throw Error('目录中未找到 .e 文件')
@@ -132,7 +144,7 @@ for (const eFilePath of files){
       const pe = readFileSync(result.outputFile)
       const offset = pe.readUInt32LE(0x3c)
       if (pe.readUInt16LE(0) !== 0x5a4d || pe.readUInt32LE(offset) !== 0x4550 ||
-          pe.readUInt16LE(offset+4) !== 0x8664) throw Error('无效的 Windows x64 程序')
+          pe.readUInt16LE(offset+4) !== machine) throw Error('无效的 Windows '+arch+' 程序')
       const dll = /\.dll$/i.test(result.outputFile)
       if (!!(pe.readUInt16LE(offset+22)&0x2000) !== dll) throw Error('PE 输出类型与扩展名不一致')
       row[dll?'dll':'exe'] = result.outputFile.slice(out.length+1)
@@ -153,8 +165,8 @@ if(process.argv.includes('--with-e8')){
       if(emit){
         const pe=readFileSync(join(out,item.exe))
         const offset=pe.readUInt32LE(0x3c)
-        if(pe.readUInt16LE(0)!==0x5a4d||pe.readUInt32LE(offset)!==0x4550||pe.readUInt16LE(offset+4)!==0x8664)
-          throw Error('E8 产物不是 x64 PE')
+        if(pe.readUInt16LE(0)!==0x5a4d||pe.readUInt32LE(offset)!==0x4550||pe.readUInt16LE(offset+4)!==machine)
+          throw Error('E8 产物不是 '+arch+' PE')
       }
       for(const id of item.ids){
         if(!groups.has(id))groups.set(id,[])
@@ -173,13 +185,15 @@ if(process.argv.includes('--with-e8')){
     row.stage='ok'
   }
 }
+if(attempted.length)throw Error('检测到外部工具调用 '+attempted.join('、'))
+writeFileSync(join(out,'target.json'),JSON.stringify({arch,staticLink,emit,attempted}))
 const passed = rows.filter(r=>r.stage==='ok').length
-const heading = emit ? '已生成 x64 EXE' : '通过编译检查'
+const heading = emit ? '已生成 '+arch+' EXE' : '通过编译检查'
 const report = [
   '# 易语言自带源码编译报告', '',
-  `共 ${rows.length} 个工程，${passed} 个${emit?`已生成 x64 文件（其中 DLL ${rows.filter(r=>r.dll).length} 个）`:heading}，其余 ${rows.length-passed} 个列出首个错误。此脚本不会运行生成的程序。`,
+  `共 ${rows.length} 个工程，${passed} 个${emit?`已生成 ${arch} ${staticLink?'静态':'普通'}文件（其中 DLL ${rows.filter(r=>r.dll).length} 个）`:heading}，其余 ${rows.length-passed} 个列出首个错误。此脚本不会运行生成的程序。`,
   '', '编号 | 源文件 | 源码支持库占位符数 | 未解析的控件类型或子程序 | 编译结果', '---:|---|---:|---|---',
-  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',[...new Set([...(r.missingControls??[]),...(r.missingMethods??[])])].join('、')||'—',r.error||(r.dll?'已生成 x64 DLL':r.e8?heading+'（E8 联编 '+r.e8.join('、')+'）':r.templateVariables?heading+'（已实例化模板）':r.moduleSource?heading+'（链接 '+r.moduleSource+'）':heading)]
+  ...rows.map(r=>[r.id,r.file,r.placeholders??'—',[...new Set([...(r.missingControls??[]),...(r.missingMethods??[])])].join('、')||'—',r.error||(r.dll?'已生成 '+arch+' DLL':r.e8?heading+'（E8 联编 '+r.e8.join('、')+'）':r.templateVariables?heading+'（已实例化模板）':r.moduleSource?heading+'（链接 '+r.moduleSource+'）':heading)]
     .map(v=>String(v).replaceAll('|','&#124;').replace(/[\r\n]+/g,' ')).join(' | ')),
 ]
 writeFileSync(join(out,'report.md'),report.join('\n')+'\n')

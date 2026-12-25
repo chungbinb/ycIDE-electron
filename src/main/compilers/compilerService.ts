@@ -3,7 +3,7 @@
 //   - 内置 Zig 编译器（ycide.compiler-zig）的实现在主进程里（compiler.ts + 编译工作线程）；
 //   - 第三方编译器插件用命令实现：commands.build / run / stop / isRunning / continueDebug，
 //     build 以 CompileRequest 调用、返回 CompileResult，输出经 ycide.output.append 写到编译输出面板。
-// 选择顺序：项目文件（.epp）里的 Compiler= → 设置里的默认编译器 → 第一个可用的编译器。
+// 选择顺序：项目文件（.epp）里的 Compiler= → 设置里的默认编译器 → 按目标选择。
 
 import { validateBuildTarget } from '../../shared/buildTargets'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -98,14 +98,14 @@ export class CompilerService {
       if (hit) return hit
     }
 
-    const output = projectDir ? readProjectValue(projectDir, 'OutputType') : ''
     const platform = projectDir ? readProjectValue(projectDir, 'Platform').toLowerCase() : ''
-    const supportsNative = !projectDir || (
-      ['Console', 'WindowsConsole'].includes(output) &&
-      ['', 'windows', 'win32', 'x64', 'x86', 'windows-x86', 'windows-x64'].includes(platform) &&
-      (!arch || ['x86','x64'].includes(arch.toLowerCase()))
-    )
-    const preferred = supportsNative ? DEFAULT_COMPILER_ID : ZIG_COMPILER_ID
+    // 在 Windows x86/x64 上，普通编译与指定类型编译使用同一后端。
+    // 原生插件缺失时不自动切换到外部工具链。
+    if (projectDir && /^(?:(?:windows|win32)(?:-x(?:64|86))?|x(?:64|86))?$/.test(platform) &&
+        (!arch || /^x(?:86|64)$/i.test(arch))) {
+      return compilers.find(c => c.id === NATIVE_COMPILER_ID) ?? null
+    }
+    const preferred = projectDir ? ZIG_COMPILER_ID : DEFAULT_COMPILER_ID
     return compilers.find(compiler => compiler.id === preferred)
       ?? compilers.find(compiler => compiler.id !== NATIVE_COMPILER_ID)
       ?? null
@@ -143,25 +143,27 @@ export class CompilerService {
 
   async compile(request: CompileRequest, targetPlatform: string): Promise<CompileResult & { error?: string }> {
     const requested = readProjectCompilerId(request.projectDir) || this.deps.getDefaultCompilerId()
-    const zigStatic = request.target?.outputType === 'Project' && requested === ZIG_COMPILER_ID
+    const euiStatic = requested === 'ycide.eui-msvc' && request.target?.staticLink &&
+      (request.target.outputType === 'Project' || request.target.outputType === 'WindowsApp')
+    const sourceStatic = euiStatic || (request.target?.outputType === 'Project' && requested === ZIG_COMPILER_ID)
     if (request.target !== undefined) {
       if (request.mode !== 'compile') return compileError('指定类型仅用于编译')
       const error = validateBuildTarget(request.target, targetPlatform, request.arch)
       if (error) return compileError(error)
-      if (requested && requested !== NATIVE_COMPILER_ID && !zigStatic) {
+      if (requested && requested !== NATIVE_COMPILER_ID && !sourceStatic) {
         if (request.target.outputType === 'Project') return compileError('当前编译器不支持单文件静态编译，请切换为自动或自研原生编译器。')
         return compileError('指定类型编译需要自研原生编译器，请在工程和设置中选择自研原生编译器或自动。')
       }
     }
     const entry = request.target
-      ? this.listCompilers().find(c => c.id === (zigStatic ? ZIG_COMPILER_ID : NATIVE_COMPILER_ID))
+      ? this.listCompilers().find(c => c.id === (sourceStatic ? requested : NATIVE_COMPILER_ID))
       : this.pickCompiler(request.projectDir, request.arch)
-    if (zigStatic && !entry) return compileError('请启用工程指定的 Zig 编译器插件后再静态编译。')
+    if (sourceStatic && !entry) return compileError('请启用工程指定的编译器插件后再静态编译。')
     if (request.target && !entry) return compileError('指定类型编译需要启用自研原生编译器插件。')
     if (requested === NATIVE_COMPILER_ID && entry?.id !== requested) {
       return compileError('自研原生编译器当前不可用，请启用插件或更改项目的编译器设置。')
     }
-    if (!entry) return compileError('没有可用的编译器：请在插件管理中启用编译器插件（如内置的 Zig 编译器）。')
+    if (!entry) return compileError('没有可用的编译器，请在插件管理中启用与目标平台匹配的编译器。Windows x86/x64 自动选择需要自研原生编译器。')
     const windowError = this.deps.validateWindowUi?.(request.projectDir, targetPlatform, entry.id)
     if (windowError) return compileError(windowError)
     const backend = this.createBackend(entry)

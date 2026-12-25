@@ -8,11 +8,24 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { adapters } from './bridge'
+import { adapters, type Library } from './bridge'
 import { isManaged, slotCount, type NativeProgram, type NativeValue, type NativeStatement, type NativeSlot, type NativeArray, type NativeElement, type RuntimeCall, type NativeMenuItem } from './ir'
 import { dllExports } from './dllExports'
 import { importNameBytes, manifestXml } from './pe'
 import { runtime32 } from './runtime32'
+
+// Command metadata is identical across target architectures. These two libraries
+// use source implementations in the Zig backend and have no dynamic native adapter.
+export function staticAdapters(): Record<string, Library> {
+  const result: Record<string, Library> = {}
+  for (const [dll, spec] of Object.entries(index64)) {
+    if ('definition' in spec) {
+      const id = dll.slice(3, -7)
+      result[id] = { ...spec.definition, dll, sha256: spec.sha256 } as Library
+    }
+  }
+  return result
+}
 
 // The assembler backend remains independent. i686 lowers the same typed IR
 // through the bundled Zig C toolchain. No source identifiers enter C syntax.
@@ -20,7 +33,7 @@ function wide(s:string) {
   return '((const wchar_t[]){'+s.split('').map(c=>c.charCodeAt(0)).concat(0).join(',')+'})'
 }
 export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=false, x86=true, projectDir='', target?: BuildTarget) {
-  const staticIndex: Record<string,{file:string;symbol:string;libs:string[];sha256:string}>=x86?index32:index64
+  const staticIndex: Record<string,{file:string;symbol:string;register?:string;libs:string[];sha256:string}>=x86?index32:index64
   const staticParts = new Map<string,Buffer>()
   const systemLibs = new Set<string>()
   const windowSubsystem = target ? target.outputType==='WindowsApp' : !!p.window
@@ -139,13 +152,19 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       const {begin,next,condition,accept}=c.scan
       return '({for(W more='+runtime(begin)+';more;more='+runtime(next)+'){if('+value(condition)+')'+runtime(accept)+';}'+runtime({...c,scan:undefined})+';})'
     }
+    if (target?.staticLink && c.operation.startsWith('iconv')) {
+      const op = ['iconvConvert','iconvOpen','iconvRun','iconvClose'].indexOf(c.operation)
+      if (op < 0) throw Error('未知编码转换操作')
+      return runtime({...c, operation:'bridge', bridge:{dll:'yc-iconv-v1.dll', op:op+1, tags:[]}})
+    }
     const args=c.args.map(a=>value(a.value))
     const [a,b,d]=args
     const op=c.operation
     if(op==='dll')return foreign(c,args)
     if(op==='bridge'){
       const br=c.bridge!
-      if(target?.staticLink && br.dll===adapters.krnln.dll && adapters.krnln.methods.some(m=>m.coreHost&&m.op===br.op))
+      if (target?.staticLink && ((br.dll===adapters.krnln.dll && adapters.krnln.methods.some(m=>m.coreHost&&m.op===br.op)) ||
+          (br.dll===adapters.dp1.dll && adapters.dp1.methods.some(m=>m.op===br.op && ['数字签名','签名验证'].includes(m.name)))))
         throw Error('该命令依赖核心库兼容进程，请使用普通编译')
       if(args.length>32)throw Error('x86 支持库参数过多')
       const mask=c.args.reduce((m,x,i)=>isManaged(x.type)&&!['arrayPointer','address','widget','callback'].includes(x.value.kind)?m|(1<<i):m,0)
@@ -361,12 +380,16 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
   for(const [dll,id] of dlls){
     if(target?.staticLink){
       const spec=staticIndex[dll]
-      if(!spec || registered.has(dll))throw Error('支持库 '+dll+' 未提供静态实现，请使用普通编译')
+      if(!spec || (registered.has(dll) && !spec.register))throw Error('支持库 '+dll+' 未提供静态实现，请使用普通编译')
       const path=roots.map(root=>join(root,x86?'x86':'',spec.file)).find(existsSync)
       if(!path)throw Error('缺少静态运行库 '+spec.file+'，请运行 npm run build:static-runtime 或重新安装 IDE')
       const bytes=readFileSync(path)
       if(createHash('sha256').update(bytes).digest('hex')!==spec.sha256)throw Error('静态运行库校验失败 '+spec.file)
       staticParts.set(spec.symbol,gunzipSync(bytes))
+      if (registered.has(dll)) {
+        globals += 'extern void '+spec.register+'(HINSTANCE);\n'
+        loader += spec.register+'(GetModuleHandleW(NULL));\n'
+      }
       for(const lib of spec.libs)systemLibs.add(lib)
       globals+='extern W '+spec.symbol+'(int,Arg*,Hooks*);static Invoke lib'+id+'='+spec.symbol+';\n'
       continue
@@ -399,7 +422,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       return path
     })
     for(const [symbol,bytes] of staticParts){
-      const path=join(tmp,symbol+'.obj')
+      const path=join(tmp,symbol+'.lib')
       writeFileSync(path,bytes)
       linkInputs.push(path)
     }
@@ -408,7 +431,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     writeFileSync(join(tmp,'app.manifest'),manifestXml(x86?'x86':'amd64'))
     writeFileSync(join(tmp,'app.rc'),(dll?'2':'1')+' 24 "app.manifest"\n')
     execFileSync(zig,['cc','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-w','-fwrapv','-O0','-g0',file,...check?['-c','-o','program.obj']:['app.rc',...linkInputs,...runtimeFlags,'-s','-luser32','-lgdi32','-lole32','-lcomctl32',...dll?['-shared']:['-Xlinker','--subsystem','-Xlinker',windowSubsystem?'windows':'console'],'-o',exe]],{cwd:tmp,windowsHide:true,stdio:'pipe'})
-    return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),imports:target?.staticLink?[]:[...dlls.keys()].map(dll=>({dll}))}
+    return {image:check?Buffer.alloc(0):exports?exports.finish(readFileSync(exe)):readFileSync(exe),staticLibraries:target?.staticLink?[...dlls.keys()]:[],imports:target?.staticLink?[]:[...dlls.keys()].map(dll=>({dll}))}
   }catch(e){
     throw Error((x86?'x86':'x64')+' 代码生成失败 '+String((e as {stderr?:Buffer}).stderr||e).slice(0,800))
   }finally{rmSync(tmp,{recursive:true,force:true})}

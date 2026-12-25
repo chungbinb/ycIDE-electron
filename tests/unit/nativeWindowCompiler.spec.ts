@@ -21,6 +21,25 @@ beforeEach(() => {
 })
 afterEach(() => rm(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 
+it.skipIf(!canRun).each(['x86','x64'])('%s 编辑框修改触发内容被改变事件',arch=>{
+  const source=`.版本 2
+.程序集 窗口程序集1
+.子程序 __启动窗口_创建完毕
+编辑框1.内容 = “测试”
+销毁 ()
+.子程序 _编辑框1_内容被改变
+调试输出 (编辑框1.内容)`
+  for(const staticLink of [false,true]){
+    const result=buildNativeProject({projectDir,arch,mode:'compile',target:staticLink?{outputType:'Project',staticLink}:undefined},
+      new Map([['_启动窗口.eyc',source]]))
+    expect(result.error).toBeUndefined()
+    const child=spawnSync(result.outputFile,[],{timeout:4000,windowsHide:true,encoding:'utf8'})
+    expect(child.error).toBeUndefined()
+    expect(child.status).toBe(0)
+    expect(child.stdout.trim()).toBe('* 测试')
+  }
+})
+
 it('生成 Windows GUI PE，并使用未保存的窗口标题', () => {
   const form = JSON.parse(readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
   form.title = '未保存的标题'

@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { execFile } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setRuntimeEnv } from '../../src/main/runtimeEnv'
@@ -13,6 +13,13 @@ import { collectWindowUiProviders, EUI_WINDOW_UI_PROVIDER, LEGACY_WINDOW_UI_PROV
 import { validatePluginManifest, type PluginManifest } from '../../src/shared/plugin/manifest'
 import { findWindowControlUnit, windowUnitKey } from '../../src/shared/plugin/windowControls'
 
+// The cross-library fixture supplies C++ sources, which are supported only in
+// a bundled library. Installed SDK libraries must still pass ABI validation.
+vi.mock('../../src/main/nativeSdk', async importOriginal => {
+  const sdk = await importOriginal<typeof import('../../src/main/nativeSdk')>()
+  return { ...sdk, isBundledId: (id: string) => id === 'fixturecontrols' || sdk.isBundledId(id) }
+})
+
 const { createEuiControlLibrary } = require('../fixtures/eui-control-library.cjs')
 
 const root = resolve(__dirname, '..', '..')
@@ -21,18 +28,51 @@ const manifests = [
   JSON.parse(readFileSync(join(root, 'plugins', 'ycide.compiler-zig', 'plugin.json'), 'utf8')) as PluginManifest,
 ]
 const temporary: string[] = []
+function importedLibraries(pe: Buffer) {
+  const header = pe.readUInt32LE(60)
+  const optional = header + 24
+  const sections = optional + pe.readUInt16LE(header + 20)
+  function offset(rva: number) {
+    for (let i = 0; i < pe.readUInt16LE(header + 6); i++) {
+      const section = sections + i * 40
+      const delta = rva - pe.readUInt32LE(section + 12)
+      if (delta >= 0 && delta < pe.readUInt32LE(section + 16)) return pe.readUInt32LE(section + 20) + delta
+    }
+    throw new Error('无效的 PE 导入地址')
+  }
+  const entries = optional + (pe.readUInt16LE(optional) === 0x10b ? 96 : 112)
+  const names: string[] = []
+  for (let i = offset(pe.readUInt32LE(entries + 8)); pe.readUInt32LE(i + 12); i += 20) {
+    const name = offset(pe.readUInt32LE(i + 12))
+    names.push(pe.toString('ascii', name, pe.indexOf(0, name)))
+  }
+  return names
+}
+
+function staticSdkAvailable(arch: 'x86' | 'x64') {
+  try { getEuiBuildTools(root, arch, true); return true } catch { return false }
+}
 let buildAvailable = false
+let x86Available = false
+try { getEuiBuildTools(root, 'x86'); x86Available = true } catch { /* Optional x86 SDK. */ }
 try { getEuiBuildTools(root); buildAvailable = true } catch { /* Optional local native toolchain. */ }
 
 beforeAll(() => {
   const userDataPath = mkdtempSync(join(tmpdir(), 'ycide-eui-user-'))
   temporary.push(userDataPath)
-  createEuiControlLibrary(userDataPath, root)
+  const distribution = join(userDataPath, 'test-app', 'libraries')
+  createEuiControlLibrary(join(userDataPath, 'test-app'), root)
+  for (const name of ['eui', 'krnln', 'webview2', 'script', 'spec']) {
+    cpSync(join(root, 'lib', name), join(distribution, name), {
+      recursive: true, filter: path => !/[\\/](sdk|portable)$/.test(path),
+    })
+  }
+  vi.spyOn(libraryManager, 'getLibFolder').mockReturnValue(distribution)
   setRuntimeEnv({ appPath: root, isPackaged: false, userDataPath, appVersion: 'test' })
   setCompilerHost({ emitOutput: () => {}, requestFocusIdeWindow: () => {}, notifyProcessExit: () => {}, openPathExternally: async () => '' })
   libraryManager.scanAndAutoLoad()
 })
-afterAll(() => { for (const dir of temporary) rmSync(dir, { recursive: true, force: true }) })
+afterAll(() => { vi.restoreAllMocks(); for (const dir of temporary) rmSync(dir, { recursive: true, force: true }) })
 
 describe('window UI provider integration', () => {
   it('validates provider namespaces and prevents silent replacement or version upgrades', () => {
@@ -51,6 +91,10 @@ describe('window UI provider integration', () => {
   it('separates provider host adapters from control libraries and target support', () => {
     const units = libraryManager.getAllWindowUnits('windows')
     const eui = filterWindowUnits(units, EUI_WINDOW_UI_PROVIDER, 'windows-x64')
+    expect(resolveWindowProviders(manifests, units, 'windows-x86', root)
+      .find(entry => entry.id === EUI_WINDOW_UI_PROVIDER)?.available).toBe(x86Available)
+    const eui32 = filterWindowUnits(units, EUI_WINDOW_UI_PROVIDER, 'windows-x86')
+    expect(eui32.some(unit => unit.englishName === 'EuiWindow' && unit.topLevel && unit.targetSupported !== false)).toBe(true)
     expect(eui.some(unit => unit.englishName === 'EuiWindow' && unit.topLevel)).toBe(true)
     expect(eui.some(unit => unit.name === 'EUI按钮')).toBe(true)
     expect(eui.some(unit => unit.libraryName === 'fixturecontrols')).toBe(true)
@@ -149,6 +193,39 @@ describe('window UI provider integration', () => {
     invalidRange.controls.find(control => control.typeId === 'SliderBar')!.properties = { 最小位置: 10, 最大位置: 10, 位置: 10 }
     expect(() => readEuiForms(project, units, new Map([['compatible.efw', JSON.stringify(invalidRange)]]))).toThrow('位置无效')
   })
+
+  for (const arch of ['x86', 'x64'] as const) it.skipIf(!staticSdkAvailable(arch))(`static EUI ${arch} embeds image resources and launches from an empty folder`, async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'yc-eui-static-'))
+    const run = mkdtempSync(join(tmpdir(), 'yc-eui-alone-'))
+    temporary.push(dir, run)
+    writeFileSync(join(dir, 'test.epp'), [
+      'Version=1', 'ProjectName=StaticEui', 'OutputType=WindowsApp', 'Platform=windows',
+      `UiProvider=${EUI_WINDOW_UI_PROVIDER}`, 'UiProviderApiVersion=1', 'UiProviderPluginVersion=0.1.0',
+      'Compiler=ycide.eui-msvc', 'File=EFW|_启动窗口.efw|1', 'File=EYC|_启动窗口.eyc|0',
+    ].join('\n'))
+    writeFileSync(join(dir, '_启动窗口.efw'), JSON.stringify({
+      name:'_启动窗口', title:'EUI static', width:320, height:200, sourceFile:'_启动窗口.eyc',
+      controls: [{ id:'image', name:'图片1', type:'EUI图片框', libraryId:'eui', typeId:'EuiImage',
+        left:10, top:10, width:80, height:80, properties:{ 图片:join(root,'lib','eui-poc','assets','layout-preview.svg') } }],
+    }))
+    writeFileSync(join(dir, '_启动窗口.eyc'), '.版本 2\n.程序集 窗口程序集_启动窗口\n.子程序 __启动窗口_创建完毕\n销毁 ()\n')
+    const messages: string[] = []
+    setCompilerHost({ emitOutput: m=>messages.push(m.text), requestFocusIdeWindow:()=>{}, notifyProcessExit:()=>{}, openPathExternally:async()=>'' })
+    const target = {outputType:'Project',staticLink:true} as const
+    const result = await compileProject({ projectDir: dir, mode:'compile', arch, target })
+    expect(result.success, messages.join('\n')).toBe(true)
+    expect(readdirSync(join(dir,'output','windows',arch,'static-window'))).toEqual(['StaticEui.exe'])
+    const exe=join(run,'test.exe')
+    copyFileSync(result.outputFile,exe)
+    const pe = readFileSync(exe)
+    expect(pe.readUInt16LE(pe.readUInt32LE(60) + 4)).toBe(arch === 'x86' ? 0x14c : 0x8664)
+    const imports = importedLibraries(pe)
+    expect(imports.join(' ')).toMatch(/kernel32\.dll/i)
+    expect(imports.join(' ')).not.toMatch(/(?:yc-\S+|vcruntime\w+|msvcp\d+\w*|libc\+\+|libunwind|libwinpthread-1)\.dll/i)
+    expect(pe.includes(readFileSync(join(root,'lib','eui-poc','assets','layout-preview.svg')))).toBe(true)
+    await new Promise<void>((ok, fail) => execFile(exe, [], { cwd:run, timeout:15000 }, error=>error?fail(error):ok()))
+    expect(readdirSync(run)).toEqual(['test.exe'])
+  }, 180000)
 
   it.skipIf(!buildAvailable)('compiles cross-library controls, their native property bindings and image resources', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ycide-eui-project-'))

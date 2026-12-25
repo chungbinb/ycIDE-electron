@@ -10,7 +10,9 @@ struct API{
     template<class F>F load(const char* name){
         auto p=dll?GetProcAddress(dll,name):nullptr;if(!p)ok=false;return reinterpret_cast<F>(p);
     }
-#define SQL_FN(ret,n,...) ret (*n)(__VA_ARGS__)=load<ret(*)(__VA_ARGS__)>("sqlite3_" #n)
+// winsqlite3.h uses SQLITE_APICALL (__stdcall on Windows 10 RS1+).
+// Use the same ABI for the stored pointer and GetProcAddress conversion.
+#define SQL_FN(ret,n,...) ret (WINAPI *n)(__VA_ARGS__)=load<ret(WINAPI *)(__VA_ARGS__)>("sqlite3_" #n)
     SQL_FN(int,open_v2,const char*,Ptr*,int,const char*);
     SQL_FN(int,close_v2,Ptr);
     SQL_FN(int,exec,Ptr,const char*,Ptr,Ptr,Ptr);

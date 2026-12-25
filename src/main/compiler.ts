@@ -11432,13 +11432,14 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     if (!options.previewWindow) editorFiles = snapshotProjectSources(project, editorFiles)
 
     const buildMode = options.mode || 'compile'
-    const singleFile = options.target?.outputType === 'Project' && options.target.staticLink
+    const eui = project.outputType === 'WindowsApp' && project.uiProvider === EUI_WINDOW_UI_PROVIDER
+    const singleFile = options.target?.staticLink && (options.target.outputType === 'Project' ||
+      (eui && options.target.outputType === 'WindowsApp'))
     if (options.target) {
       if (!singleFile || buildMode !== 'compile') throw Error('Zig 只支持按当前工程类型静态编译')
       const error = validateBuildTarget(options.target, project.platform, options.arch)
       if (error) throw Error(error)
       if (project.outputType === 'Module') throw Error('ycIDE模块需要自研原生编译器')
-      if (project.uiProvider === EUI_WINDOW_UI_PROVIDER) throw Error('EUI 需要独立运行文件，当前无法静态编译')
       stageCompatibilityAssets(projectDir, undefined, options.modulesEnabled, options.arch, true)
       const settings = editorSettingsAssets(projectDir, editorFiles?.values() ?? [])
       if (settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
@@ -11487,12 +11488,12 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     sendMessage({ type: 'info', text: `目标平台: ${targetPlatform}, 目标架构: ${targetArch}` })
 
     if (project.outputType === 'WindowsApp' && project.uiProvider === EUI_WINDOW_UI_PROVIDER) {
-      if (projectPlatform !== 'windows' || targetPlatform !== 'windows' || targetArch !== 'x64') throw new Error('EUI 当前只支持 Windows x64 项目及本机运行，不会自动改目标平台')
+      if (projectPlatform !== 'windows' || targetPlatform !== 'windows' || (targetArch !== 'x64' && targetArch !== 'x86')) throw new Error('EUI 当前只支持 Windows x86 和 x64 目标，不会自动改目标平台')
       if (project.uiProviderApiVersion !== 1 || project.uiProviderPluginVersion !== '0.1.0') throw new Error('EUI 项目协议或支持库版本不兼容')
       if (Object.values(options.breakpoints || {}).some(points => points.length)) throw new Error('EUI 实验后端尚未支持断点调试，请清除断点后普通运行')
       const built = await buildEuiProject(project, getAppDirectory(), libraryManager.getAllWindowUnits('windows'),
         (forms, temp) => generateEuiUserSources(project, forms, temp, editorFiles, !!options.previewWindow),
-        sendMessage, compileLogRaw, editorFiles, options.previewWindow)
+        sendMessage, compileLogRaw, editorFiles, options.previewWindow, singleFile, targetArch)
       built.elapsedMs = Date.now() - startTime
       sendMessage({ type: 'success', text: `编译成功 (${formatElapsedDuration(built.elapsedMs)})` })
       sendMessage({ type: 'info', text: `输出文件: ${built.outputFile}` })

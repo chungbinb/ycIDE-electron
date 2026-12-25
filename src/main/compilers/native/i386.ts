@@ -1,0 +1,614 @@
+import { initializeSqlite, legacyDatabase } from './sqliteAbi'
+import { linkProjectCoff, type CoffCall } from './coffLink'
+import { adapters } from './bridge'
+import { i386Assembler, type Arg, type Label } from './i386Assembler'
+import { runtimeI386 } from './i386Runtime'
+import { isManaged, slotCount, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
+import type { RealExpression, NativeMenuItem } from './ir'
+import type { MachineImage } from './pe'
+
+export function encodeI386(program:NativeProgram, dll=false, projectDir=''):MachineImage {
+  const coff:CoffCall[]=[]
+  const a=i386Assembler()
+  const {emit,branch,label,cmp,test,begin,end,load,call,save,temp,field,plus,local,arg,addr,reserve,store,crt,kernel,user,literal,pointer,global,api}=a
+  const rt=runtimeI386(a)
+  const {expr,invoke,bad,add,mul,keep}=rt
+  const forms=program.window?[program.window,...program.window.secondary??[]]:[]
+  const handles=program.staticCount,live=global(handles+forms.length)
+  const handle=(name:string)=>{
+    const i=forms.findIndex(f=>f.name===name)
+    if(i<0)throw Error('未知窗口 '+name)
+    return field(global(handles+i))
+  }
+  const wide=(s:string)=>literal(s,'utf16le')
+  const exports:MachineImage['exports']=dll?[]:undefined
+  const callbacks:(()=>void)[]=[]
+  let locals=0
+  const slot=(s:NativeSlot)=>s.storage==='local'?addr(locals+4*s.slot):global(s.slot)
+  const address=(s:NativeSlot)=>s.indirect?field(slot(s)):slot(s)
+  const variable=(s:NativeSlot)=>field(address(s))
+  const width=(s:NativeSlot)=>isManaged(s.type)?8:4
+  const array=(s:NativeArray)=>{
+    if(!s.length)return address(s)
+    const d=addr(reserve(6))
+    store(d,address(s));store(d,s.length,4);store(d,-1,8);store(d,0,12)
+    store(d,s.columns??0,16);store(d,s.depth??0,20)
+    return d
+  }
+  const element=(s:NativeElement)=>{
+    const descriptor=array(s.array)
+    const i=temp(plus(value(s.index),-1))
+    cmp(i,field(descriptor,4));branch(rt.trap(s.location+'：数组下标越界'),0x83)
+    return add(field(descriptor),mul(i,4))
+  }
+  function borrow(target:NativeElement,acquire:boolean){
+    if(target.array.length)return
+    address(target.array)()
+    emit(0xff,acquire?0x40:0x48,12)
+  }
+  function releaseBorrowed(args:TypedValue[]){
+    if(args.some(v=>v.value.kind==='address'&&'array' in v.value.target))
+      keep(()=>{for(const {value} of args)if(value.kind==='address'&&'array' in value.target)borrow(value.target,false)})
+  }
+  const read=(s:NativeSlot,v:Arg)=>isManaged(s.type)?invoke('retain',v):load(v)
+  function put(s:NativeSlot,p:Arg,v:Arg){
+    const dest=temp(p)
+    load(v)
+    if(isManaged(s.type))keep(()=>invoke('release',field(dest)))
+    else if(s.integerBytes===1)emit(0x0f,0xb6,0xc0)
+    else if(s.integerBytes===2)emit(0x0f,0xbf,0xc0)
+    const result=temp()
+    store(dest,result)
+  }
+  const widget=(id:number,form?:string):Arg=>{
+    const h=form?handle(form):arg(0)
+    return id<0?h:()=>user('GetDlgItem',h,id)
+  }
+  const owned=(v:TypedValue)=>isManaged(v.type)&&!['address','arrayPointer','widget','callback'].includes(v.value.kind)
+  function bridge(dll:string,op:number,inputs:Arg[],tags:number[]){
+    const args=reserve(Math.max(1,inputs.length)*3),hooks=reserve(3)
+    inputs.forEach((input,i)=>{save(args+i*12,input);save(args+i*12+4,tags[i]??0)})
+    save(args+8,inputs.length)
+    ;['alloc','release','resize'].forEach((key,i)=>save(hooks+i*4,pointer(rt.name(key))))
+    api(dll,'yc_invoke',[op,addr(args),addr(hooks)],true)
+  }
+  function foreign(c:RuntimeCall,inputs:Arg[]){
+    const dll=c.dll!,unicode=dll.entry.endsWith('W')
+    const args:Arg[]=[],cleanup:(()=>void)[]=[]
+    const text=(v:Arg)=>{
+      if(unicode)return expr('fromWide',v)
+      const w=temp(expr('ansiWide',v))
+      const s=temp(expr('fromWide',w));crt('free',w);return s
+    }
+    c.args.forEach(({type,value},i)=>{
+      const v=inputs[i],ref=value.kind==='address',p=ref?field(v):v
+      const record=c.dllRecords?.get(i)
+      if(record){
+        const buf=addr(reserve(Math.max(record.fields.length,Math.ceil(record.size/4))))
+        record.fields.forEach((f,j)=>{
+          const dest=plus(buf,record.instance?j*4:f.offset)
+          const size=record.instance?4:f.width
+          if(!record.instance && (f.slot.type==='real'||size===8)){
+            const cell=f.slot.type==='real'?plus(address(record.fields[0].slot),f.offset/f.width*4):address(f.slot)
+            const p=temp(expr('wideNumber',field(cell)))
+            if(size===4) {p();emit(0xdd,0);dest();emit(0xd9,0x18)}
+            else {store(dest,field(p));store(dest,field(p,4),4)}
+            cleanup.push(()=>{
+              const buffer=reserve(2)
+              if(size===4){dest();emit(0xd9,0,0xdd,0x9d);a.word(buffer)}
+              put(f.slot,cell,expr('bytes',size===4?addr(buffer):dest,8))
+            })
+            return
+          }
+          if(!record.instance && isManaged(f.slot.type))throw Error('x86 DLL 记录字段需要类型转换 '+dll.entry)
+          a.push(variable(f.slot));dest();emit(0x59)
+          if(size===2)emit(0x66)
+          emit(size===1?0x88:0x89,8)
+          cleanup.push(()=>{
+            dest()
+            if(size===4)emit(0x8b,0)
+            else emit(0x0f,size===2?0xbf:0xb6,0)
+            store(address(f.slot),temp())
+          })
+        })
+        args.push(buf)
+      }else if(value.kind==='arrayPointer')args.push(field(v))
+      else if(type==='text'){
+        const w=temp(expr('wide',p))
+        const buf=unicode?w:temp(expr('ansi',w))
+        args.push(buf)
+        cleanup.push(()=>{
+          if(ref)put({storage:'local',slot:0,type},v,text(buf))
+          if(!unicode)invoke('release',buf)
+          crt('free',w)
+        })
+      }else if(type==='long'||type==='real'){
+        const data=temp(expr('wideNumber',p))
+        const single=dll.params[i]?.type==='小数型'
+        const raw=reserve(2)
+        if(single){data();emit(0xdd,0,0xd9,0x9d);a.word(raw)}
+        else{save(raw,field(data));save(raw+4,field(data,4))}
+        if(ref){
+          args.push(addr(raw))
+          cleanup.push(()=>{
+            if(single){emit(0xd9,0x85);a.word(raw);emit(0xdd,0x9d);a.word(raw)}
+            put({storage:'local',slot:0,type},v,expr('bytes',addr(raw),8))
+          })
+        }else {args.push(local(raw));if(!single)args.push(local(raw+4))}
+      }else if(type==='bytes'&&ref){
+        const buf=temp(expr('bytes',p,expr('byteLength',p)))
+        args.push(buf);cleanup.push(()=>put({storage:'local',slot:0,type},v,buf))
+      }else args.push(v)
+    })
+    if(c.byteBuffer){cmp(inputs[2],expr('byteLength',args[1]));branch(rt.trap('DLL 缓冲区长度超出字节集范围'),0x87)}
+    if(dll.staticFiles){
+      if(dll.dll.toLowerCase()==='user32.lib'){
+        const target=c.args[0].value
+        if(target.kind!=='load'||dll.entry!=='@_wsprintfA')throw Error('无效的 wsprintf 缓冲区或入口')
+        const buf=addr(reserve(256))
+        crt('_snprintf',buf,1024,...args.slice(1))
+        const n=temp()
+        cmp(n,1024);branch(bad,0x83)
+        put(target.source,address(target.source),text(buf));n()
+      }else{
+        const cdecl=dll.entry.startsWith('@')
+        for(let i=args.length-1;i>=0;i--)a.push(args[i])
+        emit(0xe8)
+        coff.push({files:dll.staticFiles,symbol:cdecl?dll.entry.slice(1):dll.entry,offset:a.position()})
+        a.word(0)
+        if(cdecl){emit(0x81,0xc4);a.word(args.length*4)}
+      }
+    }else api(dll.dll,dll.entry,args,/^msvcrt(?:\.dll)?$/i.test(dll.dll))
+    if(c.resultType==='text')load(text(temp()))
+    else if(c.resultType==='long'||c.resultType==='real'){
+      const buf=reserve(2)
+      if(c.resultType==='real'){emit(0xdd,0x9d);a.word(buf)}
+      else {save(buf);emit(0x89,0x95);a.word(buf+4)}
+      invoke('bytes',addr(buf),8)
+    }else if(c.resultType==='bool')truth()
+    else if(dll.result==='字节型')emit(0x0f,0xb6,0xc0)
+    else if(dll.result==='短整数型')emit(0x0f,0xbf,0xc0)
+    keep(()=>cleanup.forEach(f=>f()))
+  }
+  function runtime(c:RuntimeCall){
+    if(c.scan){
+      const start=Symbol(),next=Symbol(),end=Symbol(),check=Symbol()
+      runtime(c.scan.begin);branch(check)
+      label(start);test(value(c.scan.condition),next)
+      runtime(c.scan.accept);label(next);runtime(c.scan.next)
+      label(check);emit(0x85,0xc0);branch(start,0x85);label(end)
+    }
+    const inputs=c.args.map(v=>temp(value(v.value)))
+    if(c.operation==='bridge')bridge(c.bridge!.dll,c.bridge!.op,inputs,c.bridge!.tags)
+    else if(c.operation==='dll')foreign(c,inputs)
+    else invoke(c.operation,...inputs,...Array(Math.max(0,4-inputs.length)).fill(0))
+    releaseBorrowed(c.args)
+    if(c.args.some(owned))keep(()=>c.args.forEach((v,i)=>{if(owned(v))invoke('release',inputs[i])}))
+  }
+  const truth=(not=false)=>emit(0x85,0xc0,0x0f,not?0x94:0x95,0xc0,0x0f,0xb6,0xc0)
+  const value=(v:NativeValue):()=>void=>()=>evaluate(v)
+  function evaluate(v:NativeValue):void {
+    switch(v.kind){
+      case 'literal':load(v.value);break
+      case 'string':literal(v.value,v.binary?'latin1':'managed')();break
+      case 'load':read(v.source,variable(v.source));break
+      case 'element':read(v.target.array,field(element(v.target)));break
+      case 'address':{
+        const p='array' in v.target?element(v.target):address(v.target)
+        if('array' in v.target)borrow(v.target,true)
+        if(v.initialValue)store(p,value(v.initialValue))
+        load(p);break
+      }
+      case 'arrayCount':case 'arrayDepth':case 'arrayWidth':
+        field(array(v.array),v.kind==='arrayCount'?4:v.kind==='arrayWidth'?16:20)();break
+      case 'arrayPointer':{
+        const p=array(v.array)
+        if(v.literal){
+          invoke('resize',p,v.literal.items.length,0,width(v.array))
+          v.literal.items.forEach((item,i)=>store(field(p),value(item.value),i*4))
+        }else if(v.populate)evaluate(v.populate)
+        p();break
+      }
+      case 'unary':evaluate(v.operand);if(v.operator==='!')truth(true);else emit(0xf7,0xd8);break
+      case 'binary':case 'divide':{
+        evaluate(v.left)
+        const op=v.operator
+        if(op==='&&'||op==='||'){
+          const end=Symbol()
+          truth();emit(0x85,0xc0);branch(end,op==='&&'?0x84:0x85)
+          evaluate(v.right);truth();label(end);break
+        }
+        emit(0x50);evaluate(v.right);emit(0x89,0xc1,0x58)
+        if(op==='+')emit(1,0xc8)
+        else if(op==='-')emit(0x29,0xc8)
+        else if(op==='*')emit(0x0f,0xaf,0xc1)
+        else if(op==='/'||op==='%'){
+          const normal=Symbol(),end=Symbol()
+          emit(0x85,0xc9);branch(rt.trap((v.kind==='divide'?v.location:'')+'：除数不能为 0'),0x84)
+          emit(0x83,0xf9,0xff);branch(normal,0x85)
+          if(op==='%')emit(0x31,0xc0);else emit(0xf7,0xd8)
+          branch(end);label(normal);emit(0x99,0xf7,0xf9)
+          if(op==='%')emit(0x89,0xd0)
+          label(end)
+        }else emit(0x39,0xc8,0x0f,{'==':0x94,'!=':0x95,'<':0x9c,'<=':0x9e,'>':0x9f,'>=':0x9d}[op],0xc0,0x0f,0xb6,0xc0)
+        break
+      }
+      case 'select':{
+        const i=temp(value(v.index)),done=Symbol()
+        v.options.forEach((option,k)=>{
+          const next=Symbol()
+          cmp(i,k+1);branch(next,0x85);evaluate(option);branch(done);label(next)
+        })
+        branch(bad);label(done);break
+      }
+      case 'choose':{
+        const no=Symbol(),done=Symbol()
+        test(value(v.condition),no);evaluate(v.yes);branch(done)
+        label(no);evaluate(v.no);label(done);break
+      }
+      case 'runtime':runtime(v);break
+      case 'sequence':statements(v.statements);evaluate(v.result);break
+      case 'widget':load(widget(v.control,v.form));break
+      case 'control':invoke('getText',widget(v.control));break
+      case 'callback':{
+        if(v.foreign){
+          const key=Symbol(),sig=v.foreign
+          callbacks.push(()=>{
+            begin(key)
+            call(v.symbol,sig.form?handle(sig.form):0,...Array.from({length:sig.args},(_,i)=>arg(i)))
+            end(sig.stackArgs)
+          })
+          pointer(key)()
+        }else if(v.slot!==undefined)local(locals+v.slot*4)()
+        else pointer(v.symbol)()
+        break
+      }
+      case 'call':{
+        statements(v.prepareRow??[])
+        const args=v.args.map(a=>temp(value(a.value)))
+        const owner=v.ownerHandle?value(v.ownerHandle):v.form?handle(v.form):arg(0)
+        if(v.callbackSlot!==undefined){
+          const target=local(locals+v.callbackSlot*4),skip=Symbol()
+          test(target,skip);call(target,owner,...args);label(skip)
+        }else call(v.name,owner,...args)
+        releaseBorrowed(v.args)
+        if(v.writeRow)keep(()=>statements(v.writeRow!))
+        break
+      }
+    }
+  }
+  // Spill floating-point intermediates before calls. This also bounds x87
+  // depth independently of the nesting depth of the source expression.
+  function realValue(e:RealExpression):number {
+    const buf=reserve(2)
+    switch(e.kind){
+      case 'constant':{
+        const bytes=Buffer.alloc(8);bytes.writeDoubleLE(e.value)
+        save(buf,bytes.readInt32LE());save(buf+4,bytes.readInt32LE(4))
+        return buf
+      }
+      case 'integer':save(buf,value(e.value));emit(0xdb,0x85);a.word(buf);break
+      case 'parse':{
+        const s=temp(expr('getText',widget(e.control)))
+        crt('atof',s);emit(0xdd,0x9d);a.word(buf);invoke('release',s);return buf
+      }
+      case 'math':{
+        const p=realValue(e.arg);crt(e.operation,local(p),local(p+4));break
+      }
+      case 'operation':{
+        const left=realValue(e.left),right=realValue(e.right)
+        if(e.operator==='pow')crt('pow',local(left),local(left+4),local(right),local(right+4))
+        else{
+          emit(0xdd,0x85);a.word(left)
+          emit(0xdc,{'+':0x85,'-':0xa5,'*':0x8d,'/':0xb5}[e.operator]);a.word(right)
+        }
+        break
+      }
+    }
+    emit(0xdd,0x9d);a.word(buf);return buf
+  }
+  function formatted(e:RealExpression){
+    const p=realValue(e),text=addr(reserve(24))
+    crt('sprintf',text,literal('%.15g'),local(p),local(p+4))
+    return expr('bytes',text,temp())
+  }
+  let epilogue:Label,result:number
+  function statements(body:NativeStatement[],loop?:{exit:Label;next:Label}){
+    for(const s of body){
+      const checkpoint=a.checkpoint()
+      switch(s.kind){
+        case 'call':case 'runtime':evaluate(s);if(isManaged(s.resultType))invoke('release',temp());break
+        case 'invalidSwap':crt('puts',literal(s.location+'：整数不包含本地暂存的文本引用'));branch(bad);break
+        case 'runtimeError':crt('puts',literal(s.message));branch(bad);break
+        case 'store':put(s.target,address(s.target),value(s.value));break
+        case 'storeElement':{
+          const dest=temp(element(s.target))
+          borrow(s.target,true)
+          put(s.target.array,dest,value(s.value))
+          borrow(s.target,false)
+          break
+        }
+        case 'defaultReference':{
+          const skip=Symbol()
+          test(variable(s.omitted),skip)
+          save(locals+s.slot*4,addr(locals+s.fallback*4));label(skip);break
+        }
+        case 'clear':crt('memset',addr(locals+s.slot*4),0,s.bytes);break
+        case 'resize':{
+          const p=array(s.array)
+          invoke('resize',p,temp(value(s.count)),temp(value(s.preserve)),width(s.array))
+          store(p,s.width?variable(s.width):0,16)
+          store(p,s.depth?variable(s.depth):0,20)
+          break
+        }
+        case 'append':{
+          const p=array(s.array),n=temp(field(p,4))
+          invoke('resize',p,plus(n,s.values.length),1,width(s.array))
+          s.values.forEach((v,i)=>store(add(field(p),mul(n,4)),value(v.value),i*4));break
+        }
+        case 'trace':{
+          const values=s.values.map(v=>temp(value(v.value)))
+          crt('printf',literal('* '))
+          s.values.forEach(({type},i)=>{
+            if(i)crt('printf',literal('  '))
+            const v=values[i]
+            if(type==='bool')crt('printf',literal('%s'),expr('booleanText',v))
+            else if(type==='text'){
+              const skip=Symbol()
+              test(v,skip);crt('printf',literal('%s'),v);label(skip)
+            }else if(type==='long'||type==='real'){
+              const p=temp(expr('wideNumber',v))
+              crt('printf',literal(type==='long'?'%I64d':'%.15g'),field(p),field(p,4))
+            }else crt('printf',literal('%d'),v)
+            if(isManaged(type))invoke('release',v)
+          })
+          crt('putchar',10);crt('fflush',0);break
+        }
+        case 'return':save(result,value(s.value));branch(epilogue);break
+        case 'if':{
+          const no=Symbol(),done=Symbol()
+          test(value(s.condition),no);statements(s.yes,loop);branch(done)
+          label(no);statements(s.no,loop);label(done);break
+        }
+        case 'break':case 'continue':
+          if(!loop)throw Error('循环外的跳转')
+          branch(s.kind==='break'?loop.exit:loop.next);break
+        case 'while':case 'do':{
+          const exit=Symbol(),next=Symbol(),start=Symbol()
+          if(s.kind==='while')branch(next)
+          label(start);statements(s.body,{exit,next});label(next)
+          test(value(s.condition),start,true);label(exit);break
+        }
+        case 'for':{
+          const exit=Symbol(),next=Symbol(),start=Symbol(),descending=Symbol(),enter=Symbol()
+          const first=temp(value(s.start)),limit=temp(value(s.limit)),step=temp(value(s.step))
+          const counter=variable(s.counter)
+          test(step,rt.trap(s.location+'：递增值不能为 0'));store(address(s.counter),first)
+          label(start);cmp(step,0);branch(descending,0x8c)
+          cmp(counter,limit);branch(exit,0x8f);branch(enter)
+          label(descending);cmp(counter,limit);branch(exit,0x8c);label(enter)
+          if(s.record)store(address(s.record),counter)
+          statements(s.body,{exit,next});label(next)
+          add(counter,step)();branch(exit,0x80);store(address(s.counter),temp())
+          branch(start);label(exit);break
+        }
+        case 'setText':{
+          const v=temp(s.text.kind==='managed'?value(s.text.value):formatted(s.text.expression)),w=temp(expr('wide',v))
+          user('SetWindowTextW',widget(s.control),w)
+          crt('free',w);invoke('release',v);break
+        }
+        case 'setProgress':user('SendMessageW',widget(s.control),0x402,value(s.value),0);break
+      }
+      a.reset(checkpoint)
+    }
+  }
+  function drop(s:NativeSlot) {
+    if(s.indirect)return
+    if(s.length===0)invoke('resize',address(s),0,0,width(s))
+    else if(isManaged(s.type)){
+      const pos=reserve(),again=Symbol()
+      save(pos,s.length??1);label(again)
+      save(pos,plus(local(pos),-1))
+      invoke('release',field(add(address(s),mul(local(pos),4))))
+      test(local(pos),again,true)
+    }
+  }
+  function init(){
+    for(const s of program.managedStatics){
+      if(s.length===0){
+        if(s.initialLength)invoke('resize',address(s),s.initialLength,0,width(s))
+        store(address(s),s.initialWidth??0,16)
+        store(address(s),s.initialDepth??0,20)
+      }else if(s.objectName){
+        const type=s.objectName
+        const lib=Object.values(adapters).find(l=>l.dll===s.objectDll && Object.prototype.hasOwnProperty.call(l.constructors,type))
+        if(!lib)throw Error('缺少对象构造器 '+type)
+        const pos=reserve(),again=Symbol()
+        save(pos,s.length??1);label(again);save(pos,plus(local(pos),-1))
+        bridge(lib.dll,lib.constructors[type],[],[])
+        store(add(address(s),mul(local(pos),4)),temp());test(local(pos),again,true)
+      }
+    }
+  }
+  const pump=Symbol()
+  begin(Symbol('entry'))
+  const once=handles+forms.length+1,initializer=Symbol()
+  let staticCount=once+Number(dll)
+  function initializeLibraries(){
+    for(const name of program.runtimeInitializers??[]){
+      api(name,'$initialize',[()=>kernel('GetModuleHandleW',0),1,0])
+      if(legacyDatabase(name))initializeSqlite(a,name,callbacks)
+    }
+  }
+  if(dll){
+    // User code and constructors must never execute under the Windows loader lock.
+    load(1);end(3)
+    begin(initializer);initializeLibraries();api('COMCTL32.dll','InitCommonControls',[]);init()
+    if(program.functions.some(f=>f.name===program.entry))call(program.entry,0)
+    load(1);end(3)
+  }else {
+    initializeLibraries()
+    api('COMCTL32.dll','InitCommonControls',[])
+    api('ole32.dll','OleInitialize',[0])
+    for(const dll of new Set(forms.flatMap(f=>f.controls.flatMap(c=>c.adapter&&c.className&&c.adapter.id!=='krnln'?[c.adapter.dll]:[]))))
+      api(dll,'yc_register',[()=>kernel('GetModuleHandleW',0)],true)
+    init()
+    if(program.window&&!program.window.loadsFromEntry)call('$load:'+program.window.name,0,0,0)
+    else call(program.entry,0)
+    const status=temp()
+    if(forms.length)call(pump,0)
+    program.managedStatics.forEach(drop)
+    api('ole32.dll','OleUninitialize',[])
+    kernel('ExitProcess',forms.length?0:status)
+    end()
+  }
+  if(forms.length){
+    begin(pump)
+    const msg=addr(reserve(8)),again=Symbol(),next=Symbol(),exit=Symbol()
+    label(again);test(live,exit);test(arg(0),next)
+    user('IsWindow',arg(0));emit(0x85,0xc0);branch(exit,0x84)
+    label(next);user('GetMessageW',msg,0,0,0);emit(0x85,0xc0);branch(exit,0x8e)
+    user('TranslateMessage',msg);user('DispatchMessageW',msg);branch(again)
+    label(exit);end()
+  }
+  forms.forEach((form,index)=>{
+    const wndProc=Symbol(),saved=global(handles+index),cls=wide('ycIDE.NativeWindow.'+form.name)
+    const prefix='_'+form.name+'_'
+    function event(name:string,h:Arg){
+      const id=form.handlers?form.handlers.get(name):name
+      const fn=program.functions.find(f=>f.name===id)
+      if(fn)call(fn.name,h,...Array(fn.parameters.length+fn.parameters.filter(p=>p.optional).length).fill(0))
+    }
+    begin('$load:'+form.name)
+    const created=Symbol(),ready=Symbol()
+    test(field(saved),created);user('ShowWindow',field(saved),5);branch(ready)
+    label(created)
+    const inst=temp(()=>kernel('GetModuleHandleW',0)),wc=addr(reserve(10))
+    store(wc,pointer(wndProc),4);store(wc,inst,16);store(wc,()=>user('LoadCursorW',0,32512),24)
+    store(wc,16,28);store(wc,cls,36);user('RegisterClassW',wc)
+    const style=form.borderless?0x80000000:0xcf0000
+    const rect=addr(reserve(4))
+    store(rect,form.width,8);store(rect,form.height,12)
+    const menus=new Map<number,string>()
+    function appendMenu(parent:Arg,item:NativeMenuItem){
+      if(item.hidden)return
+      const id=40000+menus.size
+      menus.set(id,'_'+item.name+'_被选择')
+      const popup=item.children.length?temp(()=>user('CreatePopupMenu')):undefined
+      if(popup)for(const child of item.children)appendMenu(popup,child)
+      user('AppendMenuW',parent,item.flags|(popup?16:0),popup??id,wide(item.caption))
+    }
+    const menu=form.menu?.some(item=>!item.hidden)?temp(()=>user('CreateMenu')):0
+    for(const item of form.menu??[])appendMenu(menu,item)
+    user('AdjustWindowRect',rect,style,Number(!!menu))
+    user('CreateWindowExW',0,cls,wide(form.title),style,0x80000000,0x80000000,
+      rt.sub(field(rect,8),field(rect)),rt.sub(field(rect,12),field(rect,4)),arg(0),menu,inst,0)
+    const h=temp();test(h,bad);store(live,plus(field(live),1))
+    form.controls.forEach((c,i)=>{
+      if(!c.className)return
+      const style=0x40000000|(c.adapter?.style??0)|(c.visible?0x10000000:0)|(c.disabled?0x08000000:0)|
+        (c.className==='EDIT'?(c.multiline?0xa11044:0x810080):c.className==='BUTTON'?(c.buttonStyle??0)|0x10000:c.align===2?2:c.align===1?1:0)
+      user('CreateWindowExW',0,wide(c.className),wide(c.text),style,c.x,c.y,c.width,c.height+(c.className==='COMBOBOX'?160:0),h,i+1,inst,0)
+      const child=temp();test(child,bad)
+      user('SendMessageW',child,48,()=>api('GDI32.dll','GetStockObject',[17]),0)
+      if(c.checked)user('SendMessageW',child,241,1,0)
+      for(const [key,v] of c.initialProps??[])user('SendMessageW',child,0x8001,key,v)
+    })
+    store(saved,h)
+    if(!index&&!form.loadsFromEntry&&program.functions.some(f=>f.name===program.entry))call(program.entry,h)
+    event(prefix+'创建完毕',h)
+    user('ShowWindow',h,5)
+    test(arg(1),ready);user('EnableWindow',arg(0),0);call(pump,h);user('EnableWindow',arg(0),1);user('SetActiveWindow',arg(0))
+    label(ready);load(1);end()
+    begin(wndProc)
+    const def=Symbol(),finish=Symbol()
+    cmp(arg(0),field(saved));branch(def,0x85)
+    const closing=prefix+'可否被关闭'
+    if(form.handlers?.has(closing)??program.functions.some(f=>f.name===closing)){
+      const next=Symbol()
+      cmp(arg(1),16);branch(next,0x85)
+      event(closing,arg(0))
+      emit(0x85,0xc0);branch(finish,0x84)
+      label(next)
+    }
+    for(const [msg,name] of [[5,'尺寸被改变'],[16,'将被销毁']] as const){
+      const skip=Symbol()
+      cmp(arg(1),msg);branch(skip,0x85);event(prefix+name,arg(0));branch(def);label(skip)
+    }
+    const command=Symbol()
+    cmp(arg(1),2);branch(command,0x85)
+    store(saved,0);store(live,plus(field(live),-1));test(field(live),def,true)
+    if(!dll)user('PostQuitMessage',0)
+    branch(def)
+    label(command);cmp(arg(1),273);branch(def,0x85)
+    for(const [id,name] of menus){
+      const skip=Symbol()
+      cmp(arg(2),id);branch(skip,0x85);event(name,arg(0));branch(finish);label(skip)
+    }
+    form.controls.forEach((c,i)=>{
+      for(const [id,name] of [[0,'被单击'],[0x300,'内容被改变'],[1,'列表项被选择']] as const){
+        const skip=Symbol()
+        cmp(arg(2),id*65536+i+1);branch(skip,0x85);event('_'+c.name+'_'+name,arg(0));branch(finish);label(skip)
+      }
+    })
+    label(finish);load(0)
+    const ret=Symbol()
+    branch(ret);label(def);user('DefWindowProcW',arg(0),arg(1),arg(2),arg(3))
+    label(ret);end(4)
+  })
+  for(const fn of program.functions){
+    begin(fn.name)
+    locals=reserve(fn.localCount)
+    result=reserve();epilogue=Symbol()
+    let pos=locals
+    fn.parameters.forEach((p,i)=>{
+      save(pos,arg(i+1))
+      pos+=p.procedure||p.byRef||p.array||isManaged(p.type)?8:4
+    })
+    fn.parameters.filter(p=>p.optional).forEach((_,i)=>save(pos+i*4,arg(1+fn.parameters.length+i)))
+    statements(fn.body)
+    label(epilogue);statements(fn.finalizers??[]);fn.managedLocals.forEach(drop)
+    local(result)();end()
+    if(exports&&fn.exported){
+      exports.push({name:fn.exportName??fn.name,offset:a.position()})
+      begin(Symbol())
+      kernel('InitOnceExecuteOnce',global(once),pointer(initializer),0,0)
+      emit(0x85,0xc0);branch(bad,0x84)
+      let actual=0,self=0
+      const values=fn.parameters.map(p=>{
+        if(p.name.startsWith('$self.')){
+          if(!self)actual++
+          return plus(arg(0),self++*4)
+        }
+        if(p.array||p.optional||p.recordName||p.generic||p.type==='object'||p.type==='bytes'||(p.byRef&&isManaged(p.type)))
+          throw Error(fn.location+' DLL 导出不支持此参数 '+p.name)
+        const index=actual++
+        if(p.type==='text'){
+          const w=temp(expr('ansiWide',arg(index)))
+          const s=temp(expr('fromWide',w));crt('free',w);return s
+        }
+        if(p.type==='long'||p.type==='real'){
+          actual++
+          return temp(expr('bytes',addr(8+index*4),8))
+        }
+        return arg(index)
+      })
+      call(fn.name,0,...values)
+      if(fn.resultType==='text'){
+        const v=temp(),w=temp(expr('wide',v)),s=temp(expr('ansi',w))
+        const last=global(staticCount++)
+        crt('free',w);invoke('release',v);invoke('release',field(last));store(last,s);s()
+      }else if(fn.resultType==='real'||fn.resultType==='long'){
+        const v=temp(),p=temp(expr('wideNumber',v)),buf=reserve(2)
+        save(buf,field(p));save(buf+4,field(p,4));invoke('release',v)
+        if(fn.resultType==='real'){emit(0xdd,0x85);a.word(buf)}
+        else{emit(0x8b,0x95);a.word(buf+4);local(buf)()}
+      }else if(isManaged(fn.resultType))throw Error(fn.location+' DLL 不能直接返回托管对象')
+      end(!actual&&fn.name==='TerminateExtension'?1:actual)
+    }
+  }
+  callbacks.forEach(f=>f());rt.finish()
+  const image={...a.finish(),exports,staticBytes:4*staticCount,subsystem:forms.length?2:3}
+  linkProjectCoff(image,projectDir,coff)
+  return image
+}

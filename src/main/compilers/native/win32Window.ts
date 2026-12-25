@@ -1,6 +1,8 @@
 import type { NativeWindow } from './ir'
 
 export interface WindowEmitter {
+  reserve: () => number
+  ref: (slot:number,...opcode:number[]) => void
   emit: (...bytes: number[]) => void
   int32: (value: number) => void
   relative: (label: string | symbol, ...opcode: number[]) => void
@@ -66,6 +68,9 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   const classId = state ? WINDOW_CLASS_NAME+'.'+window.name : WINDOW_CLASS_NAME
   const handler = (name:string) => window.handlers?.get(name) ?? name
   const handles = (name:string) => window.handlers ? window.handlers.has(name) : functions.has(name)
+  // Creating an EDIT with initial text can send EN_CHANGE synchronously.
+  // The handler may need siblings which have not been created yet.
+  const creating = window.controls.some(c=>c.className==='EDIT'&&handles('_'+c.name+'_内容被改变')) ? asm.reserve() : undefined
   const wndProc = Symbol()
   const failure = Symbol()
   const exit = Symbol()
@@ -265,6 +270,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     state.ref(state.live,0xff,0x05)
   }
   stackAt(HWND, 0x48, 0x89)
+  if(creating!==undefined)asm.ref(creating,0xff,0x05) // inc dword [rip+slot]
 
   for (const [index, control] of window.controls.entries()) {
     if (!control.className) continue
@@ -312,6 +318,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     emit(0x45, 0x31, 0xc9)
     user32('SendMessageW')
   }
+  if(creating!==undefined)asm.ref(creating,0xff,0x0d) // dec dword [rip+slot]
   if (state) {
     const skip=Symbol()
     stackAt(MODAL,0x8b)
@@ -578,13 +585,19 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   relative(fallback,0xe9)
   mark(notification)
   for (const [index, control] of window.controls.entries()) {
-    if (['YcJediDir','YcJediFile','YcJediEdit'].includes(control.className)) {
+    if (['EDIT','YcJediDir','YcJediFile','YcJediEdit'].includes(control.className)) {
       for (const [message, suffix] of [[0,'按钮被单击'],[0x300,'内容被改变']] as const) {
+        if(control.className==='EDIT'&&message!==0x300)continue
         const event='_'+control.name+'_'+suffix
         if (!handles(event)) continue
         const next=Symbol()
         emit(0x41,0x81,0xf8); int32((message<<16)|(index+1))
         relative(next,0x0f,0x85)
+        if(control.className==='EDIT'&&creating!==undefined){
+          asm.ref(creating,0x8b,0x05)
+          emit(0x85,0xc0)
+          relative(fallback,0x0f,0x85)
+        }
         relative(handler(event),0xe8)
         emit(0x31,0xc0)
         relative(leave,0xe9)

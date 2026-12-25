@@ -2,11 +2,12 @@
 import { gzipSync } from 'node:zlib'
 import { coreAdapter } from './krnln.mjs'
 import fs from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import os from 'node:os'
+import { promisify } from 'node:util'
 process.chdir(fileURLToPath(new URL('../..', import.meta.url)))
 const x86=process.argv.includes('--x86')
 const output=x86?'resources/native/x86':'resources/native'
@@ -71,12 +72,51 @@ const legacy={
 const inline=new Set(['portio','shellex','script'])
 const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
 const staticRuntime=process.argv.includes('--static')
-const ids=staticRuntime?['krnln','console','ecompress']:process.argv.slice(2).filter(id=>id!=='--x86')
-const staticIndex={}
+const ids=process.argv.slice(2).filter(id=>!['--static','--x86'].includes(id))
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
 const catalog=fs.existsSync(output+'/catalog.json')?json(output+'/catalog.json'):{}
 const scalar={长整数型:'long long',小数型:'float',双精度小数型:'double',日期时间型:'double',整数型:'int',短整数型:'int',字节型:'int',逻辑型:'bool',文本型:'Text',字节集:'Bytes'}
-function generate(id) {
+const staticPath = join(output, 'static.json')
+const staticIndex = staticRuntime && ids.length && fs.existsSync(staticPath) ? json(staticPath) : {}
+// Publish only after every selected adapter compiled and passed validation.
+const pendingArchives = new Map()
+const zig = promisify(execFile)
+const tool = 'compiler/zig/zig.exe'
+async function buildStaticArchive(id, temp, inputs, flags, symbol, register) {
+  const dll = "yc-"+id+"-v1.dll"
+  const objects = []
+  for (const input of inputs) {
+    const obj = join(temp, id + objects.length + '.obj')
+    await zig(tool, ['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu',
+      '-Os','-g0','-c',input,...flags,'-o',obj], {windowsHide:true})
+    objects.push(obj)
+  }
+  const archive = join(temp, id+'.lib')
+  await zig(tool, ['ar','rcs',archive,...objects], {windowsHide:true})
+  const bytes = gzipSync(fs.readFileSync(archive),{level:9})
+  const file = 'yc-'+id+'.lib.gz'
+  pendingArchives.set(file, bytes)
+  staticIndex[dll]={file,symbol,register,libs:config[id],sha256:createHash('sha256').update(bytes).digest('hex')}
+  console.log(file,bytes.length)
+}
+
+// These libraries are implemented directly by the Zig source backend and have no native DLL.
+const staticOnly = new Set(['webview2', 'ycplugin'])
+if (staticRuntime) {
+  config.iconv=[]
+  for (const id of staticOnly) {
+    config[id]=link
+    cLibraries.add(id)
+  }
+  controls.add('webview2')
+}
+async function generate(id) {
+  if (staticRuntime && id==='iconv') {
+    const dir = fs.mkdtempSync(join(os.tmpdir(),'yc-iconv-'))
+    try { await buildStaticArchive(id, dir, ['scripts/native/static-iconv.cpp'], [], 'yc_static_iconv') }
+    finally { fs.rmSync(dir,{recursive:true,force:true}) }
+    return
+  }
   const root='lib/'+id+'/', base=root+id
   const protocolFile=base+(['console','figures','echartbar'].includes(id)?'.window-units.json':'.compile-protocol.json')
   const protocol=fs.existsSync(protocolFile)?json(protocolFile):{}
@@ -1454,19 +1494,21 @@ function generate(id) {
       }
     }
     if(staticRuntime){
-      // Give each dispatch table a private link name to avoid collisions.
-      const symbol='yc_static_'+id
-      let source=fs.readFileSync(cpp,'utf8').replaceAll('__declspec(dllexport)','').replaceAll('yc_invoke',symbol)
-      if(id!=='krnln'&&!inline.has(id)&&!cLibraries.has(id))source+='\n#include "'+process.cwd().replaceAll('\\','/')+'/'+root+'impl/windows.cpp"\n'
+      // Keep implementations in separate translation units (some use private macros and typedefs).
+      const symbol = 'yc_static_' + id
+      const register = controls.has(id) ? symbol + '_register' : undefined
+      const source = fs.readFileSync(cpp,'utf8').replaceAll('__declspec(dllexport)','')
+        .replaceAll('yc_invoke',symbol).replaceAll('yc_register', register || 'yc_register')
       fs.writeFileSync(cpp,source)
-      const obj=join(temp,id+'.obj')
-      const build=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-Os','-g0','-c',cpp,...extras,'-o',obj],{encoding:'utf8',windowsHide:true})
-      if(build.status!==0)throw Error(build.stderr||String(build.error))
-      const bytes=gzipSync(fs.readFileSync(obj),{level:9})
-      const file='yc-'+id+'.obj.gz'
-      fs.writeFileSync(join(output,file),bytes)
-      staticIndex[dll]={file,symbol,libs:config[id],sha256:createHash('sha256').update(bytes).digest('hex')}
-      console.log(file,bytes.length)
+      const inputs = [cpp]
+      if (id !== 'krnln' && !inline.has(id) && !cLibraries.has(id)) inputs.push(root+'impl/windows.cpp')
+      const flags = extras.filter(v=>v.startsWith('-I'))
+      inputs.push(...extras.filter(v=>!v.startsWith('-I')))
+      await buildStaticArchive(id, temp, inputs, flags, symbol, register)
+      if (staticOnly.has(id)) {
+        if (unsupported.length || methods.length !== commands.length) throw Error(id+' 静态命令不完整 '+unsupported.join(','))
+        staticIndex[dll].definition = { constructors, methods, units, properties }
+      }
       return
     }
     const result=spawnSync('compiler/zig/zig.exe',['c++','-std=c++17','-target',x86?'x86-windows-gnu':'x86_64-windows-gnu','-shared','-O1','-s',cpp,...(id==='krnln'||cLibraries.has(id)||inline.has(id)?[]:[root+'impl/windows.cpp']),...extras,...config[id].map(l=>'-l'+l),'-o',join(temp,dll)],{encoding:'utf8',windowsHide:true})
@@ -1481,9 +1523,24 @@ function generate(id) {
   }finally{fs.rmSync(temp,{recursive:true,force:true})}
 }
 fs.mkdirSync('out',{recursive:true})
-for(const id of ids.length?ids:Object.keys(config)){
-  if(!Object.hasOwn(config,id))throw Error('unknown library '+id)
-  try{generate(id);if(!staticRuntime)fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')}catch(e){console.error(e.message);process.exitCode=1}
+const queue = ids.length ? [...ids] : Object.keys(config)
+if (staticRuntime) queue.sort((a,b)=>Number(b==='codestyleedit')-Number(a==='codestyleedit'))
+async function work() {
+  while (queue.length) {
+    const id=queue.shift()
+    if(!Object.hasOwn(config,id)) throw Error('unknown library '+id)
+    try {
+      await generate(id)
+      if(!staticRuntime)fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')
+    } catch(e) {
+      console.error('FAILED',id,e.stderr||e.message)
+      process.exitCode=1
+    }
+  }
 }
-if(staticRuntime){if(!process.exitCode)fs.writeFileSync(join(output,'static.json'),JSON.stringify(staticIndex,null,2)+'\n')}
-else fs.writeFileSync(join(output,'catalog.json'),JSON.stringify(catalog,null,1)+'\n')
+await Promise.all(Array.from({length:staticRuntime?6:1},work))
+if(staticRuntime && !process.exitCode) {
+  const sorted=Object.fromEntries(Object.keys(staticIndex).sort().map(key=>[key,staticIndex[key]]))
+  for (const [file, bytes] of pendingArchives) fs.writeFileSync(join(output, file), bytes)
+  fs.writeFileSync(staticPath,JSON.stringify(sorted,null,2)+'\n')
+}

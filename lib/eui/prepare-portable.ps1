@@ -1,8 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $portable = Join-Path $PSScriptRoot 'portable'
-$ready = Join-Path $portable 'ready-v1'
+$ready = Join-Path $portable 'ready-v2'
 if ((Test-Path -LiteralPath $ready) -and
+    (Test-Path -LiteralPath (Join-Path $portable 'sdk-x86/lib/cmake/EuiNeo/EuiNeoConfig.cmake')) -and
+    (Test-Path -LiteralPath (Join-Path $portable 'toolchain/bin/i686-w64-mingw32-clang++.exe')) -and
     (Test-Path -LiteralPath (Join-Path $portable 'sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake')) -and
     (Test-Path -LiteralPath (Join-Path $portable 'toolchain/bin/x86_64-w64-mingw32-clang++.exe')) -and
     (Test-Path -LiteralPath (Join-Path $portable 'cmake/bin/cmake.exe')) -and
@@ -14,7 +16,8 @@ if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
     throw 'Prepare the EUI portable build bundle on Windows x64.'
 }
 
-$cache = (Join-Path $PSScriptRoot 'sdk/portable-build').Replace('\', '/')
+$cacheRoot = if ($env:YCIDE_EUI_CACHE) { $env:YCIDE_EUI_CACHE } else { Join-Path $PSScriptRoot 'sdk/portable-build' }
+$cache = $cacheRoot.Replace('\', '/')
 New-Item -ItemType Directory -Path $cache, $portable -Force | Out-Null
 
 function Invoke-Checked([string] $Command, [string[]] $Arguments) {
@@ -55,28 +58,31 @@ function Expand-PinnedArchive([string] $Name, [string] $Url, [string] $Sha256, [
 }
 
 $llvm = "$cache/llvm-mingw-20251104-ucrt-x86_64"
-$cmakeRoot = "$cache/cmake-3.31.12-windows-x86_64"
-$source = "$cache/EUI-NEO-3f951ff1f47e4c9b50cdef59337a62f98c5490a8"
+$cmakeRoot = "$cache/cmake-4.3.1-windows-x86_64"
+. (Join-Path $PSScriptRoot 'prepare-source.ps1')
+$source = Get-EuiBuildSource $cache
 $ninja = "$cache/ninja.exe"
 Expand-PinnedArchive 'llvm.zip' 'https://github.com/mstorsjo/llvm-mingw/releases/download/20251104/llvm-mingw-20251104-ucrt-x86_64.zip' '171b298f46fa4b5653dc7b01cc5e709caca645991be8e1b0724466c4a282a1ac' "$llvm/bin/clang-21.exe"
-Expand-PinnedArchive 'cmake.zip' 'https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-windows-x86_64.zip' '0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c' "$cmakeRoot/bin/cmake.exe"
+Expand-PinnedArchive 'cmake-4.3.1.zip' 'https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1-windows-x86_64.zip' '03a610be931546474e46a442d171ef10532f4fc847de9cf76b7a8065bbef6a23' "$cmakeRoot/bin/cmake.exe"
 Expand-PinnedArchive 'ninja.zip' 'https://github.com/ninja-build/ninja/releases/download/v1.13.1/ninja-win.zip' '26a40fa8595694dec2fad4911e62d29e10525d2133c9a4230b66397774ae25bf' $ninja
-Expand-PinnedArchive 'source.zip' 'https://codeload.github.com/sudoevolve/EUI-NEO/zip/3f951ff1f47e4c9b50cdef59337a62f98c5490a8' 'd7b838360651d0fbe26657f4bbd3d43c79caefd93f5e47a26675e138a8523388' "$source/CMakeLists.txt"
 $ninjaLicense = Get-PinnedFile 'ninja-LICENSE' 'https://raw.githubusercontent.com/ninja-build/ninja/v1.13.1/COPYING' 'eb7e9ab9690124c5c9f42bdc81383d886a3dede26345b6ed15bbad7caf81f7ea'
 
 $cmake = "$cmakeRoot/bin/cmake.exe"
-$build = "$cache/gnu-build2"
-$sdk = "$cache/gnu-sdk"
-Invoke-Checked $cmake @(
-    '-S', $source, '-B', $build, '-G', 'Ninja',
-    "-DCMAKE_MAKE_PROGRAM=$ninja", "-DCMAKE_C_COMPILER=$llvm/bin/x86_64-w64-mingw32-clang.exe",
-    "-DCMAKE_CXX_COMPILER=$llvm/bin/x86_64-w64-mingw32-clang++.exe",
-    "-DCMAKE_RC_COMPILER=$llvm/bin/x86_64-w64-mingw32-windres.exe",
-    "-DCMAKE_INSTALL_PREFIX=$sdk", '-DCMAKE_BUILD_TYPE=Release',
-    '-DEUI_BUILD_APPS=OFF', '-DEUI_BUILD_USER_APPS=OFF', '-DEUI_ENABLE_MODULES=OFF', '-DEUI_ENABLE_INSTALL=ON'
-)
-Invoke-Checked $cmake @('--build', $build, '--parallel', '4')
-Invoke-Checked $cmake @('--install', $build)
+foreach ($driver in @('i686', 'x86_64')) {
+    $suffix = if ($driver -eq 'i686') { '-x86' } else { '' }
+    $build = "$cache/gnu-build-4.3.1$suffix"
+    $sdk = "$cache/gnu-sdk3$suffix"
+    Invoke-Checked $cmake @(
+        '-S', $source, '-B', $build, '-G', 'Ninja',
+        "-DCMAKE_MAKE_PROGRAM=$ninja", "-DCMAKE_C_COMPILER=$llvm/bin/$driver-w64-mingw32-clang.exe",
+        "-DCMAKE_CXX_COMPILER=$llvm/bin/$driver-w64-mingw32-clang++.exe",
+        "-DCMAKE_RC_COMPILER=$llvm/bin/$driver-w64-mingw32-windres.exe",
+        "-DCMAKE_INSTALL_PREFIX=$sdk", '-DCMAKE_BUILD_TYPE=Release',
+        '-DEUI_BUILD_APPS=OFF', '-DEUI_BUILD_USER_APPS=OFF', '-DEUI_ENABLE_MODULES=OFF', '-DEUI_ENABLE_INSTALL=ON'
+    )
+    Invoke-Checked $cmake @('--build', $build, '--parallel', '6')
+    Invoke-Checked $cmake @('--install', $build)
+}
 
 function Copy-Files([string] $SourceDir, [string] $TargetDir, [string[]] $Names) {
     New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
@@ -85,14 +91,17 @@ function Copy-Files([string] $SourceDir, [string] $TargetDir, [string[]] $Names)
     }
 }
 
-Copy-Files $sdk "$portable/sdk" @('include', 'lib', 'share')
+Copy-Files "$cache/gnu-sdk3-x86" "$portable/sdk-x86" @('include', 'lib', 'share')
+Copy-Files "$cache/gnu-sdk3" "$portable/sdk" @('include', 'lib', 'share')
 Copy-Files $cmakeRoot "$portable/cmake" @('share', 'doc')
 Copy-Files "$cmakeRoot/bin" "$portable/cmake/bin" @('cmake.exe')
-Copy-Files $llvm "$portable/toolchain" @('include', 'lib', 'x86_64-w64-mingw32', 'LICENSE.TXT')
+Copy-Files $llvm "$portable/toolchain" @('include', 'lib', 'i686-w64-mingw32', 'x86_64-w64-mingw32', 'LICENSE.TXT')
 $compilerBinaries = @(
     'clang.exe', 'clang++.exe', 'clang-21.exe', 'ld.lld.exe',
     'libLLVM-21.dll', 'libclang-cpp.dll', 'libc++.dll', 'libunwind.dll', 'libwinpthread-1.dll', 'libffi-8.dll',
     'llvm-ar.exe', 'llvm-ranlib.exe', 'llvm-rc.exe', 'llvm-windres.exe',
+    'i686-w64-mingw32-clang.exe', 'i686-w64-mingw32-clang++.exe', 'i686-w64-mingw32-windres.exe',
+    'i686-w64-mingw32-ar.exe', 'i686-w64-mingw32-ranlib.exe',
     'x86_64-w64-mingw32-clang.exe', 'x86_64-w64-mingw32-clang++.exe', 'x86_64-w64-mingw32-windres.exe',
     'x86_64-w64-mingw32-ar.exe', 'x86_64-w64-mingw32-ranlib.exe'
 )

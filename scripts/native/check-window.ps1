@@ -20,7 +20,7 @@ public static System.IntPtr FindOwned(uint pid) {
     if(owner==pid) {
       var s=new System.Text.StringBuilder(256);
       GetClassNameW(h,s,256);
-      if(s.ToString()=="ycIDE.NativeWindow"){found=h;return false;}
+      if(s.ToString()=="ycIDE.NativeWindow" || s.ToString().StartsWith("ycIDE.NativeWindow.",System.StringComparison.Ordinal)){found=h;return false;}
     }
     return true;
   }, System.IntPtr.Zero);

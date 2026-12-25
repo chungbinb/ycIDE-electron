@@ -35,7 +35,8 @@ for (const output of Object.values(artifact.metafile.outputs)) {
   }
 }
 const inputs = Object.keys(artifact.metafile.inputs).filter(path => path !== '<define:__YCC_LIBS__>').sort()
-if (inputs.some(path => path.includes('node_modules/') || path === 'src/main/compiler.ts')) {
+if (inputs.some(path => path.includes('node_modules/') || path === 'src/main/compiler.ts' ||
+    /^src\/main\/compilers\/native\/(x86|runtime32)\.ts$/.test(path))) {
   throw new Error('ycc0 不应打包 IDE 或旧编译器的运行时依赖')
 }
 const bytes = artifact.outputFiles[0].contents

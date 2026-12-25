@@ -13,7 +13,7 @@
 - **表格式代码编辑器**：.eyc 源码按易语言风格以表格 + 代码行显示，带流程线、补全、语法检查；支持按行拖选、Shift / Ctrl 多选、代码预览缩略图。
 - **声明编辑器**：全局变量、常量表、自定义数据类型、资源表、DLL 命令都有对应的表格编辑器，编辑时项目管理器即时刷新。
 - **窗口设计器**：可视化设计窗口与组件，双击组件跳转到事件子程序。
-- **编译与运行**：内置 Zig 编译链，编译、运行、调试（断点、逐过程 / 逐语句、运行到光标处、暂停时查看变量）。
+- **编译与运行**：Windows x86 和 x64 普通编译支持自研后端。断点调试可通过 Zig 编译器插件使用。
 - **AI 代码助手**：对话、编辑、Plan、Agent 四种模式；内置 DeepSeek、GLM，也可接入任意 OpenAI 兼容模型。Windows x64 版的计划和 Agent 可选用 [OpenCode 引擎](docs/OpenCode智能体.md)。
 - **外部 Agent 接入**：在插件管理中启用内置的 [本机 MCP 服务](docs/IDE-MCP.md)，可连接 Codex 等客户端，新建项目、编辑代码和窗口、执行工作台命令、创建插件及验证原生编译器改动。
 - **插件系统**：菜单、快捷键、主题、AI 模型、AI 工具、编译器、支持库、编辑器都由插件提供，可单独启用或停用；第三方插件可以用 JavaScript、易语言或任意语言编写（见下文「插件开发」）。
@@ -24,7 +24,7 @@
 - **前端**：React 19 + TypeScript + Vite
 - **桌面框架**：Electron 43
 - **编辑器**：Monaco Editor（文本文件）+ 自研表格式代码编辑器（.eyc 源码）
-- **编译器**：内置 Windows x64 原生后端和可选的 Zig 转译后端，可经编译器插件替换
+- **编译器**：内置 Windows x86/x64 原生后端和可选的 Zig 转译后端，可经编译器插件替换
 - **插件系统**：插件清单 + 独立插件宿主进程（JSON-RPC），第三方插件运行在受限进程中
 - **构建工具**：electron-vite + electron-builder
 
@@ -34,7 +34,9 @@
 
 - [易承语言双版本与双自举总体设计](docs/易承语言双版本与双自举总体设计.md) 说明 `.版本 2` 兼容目标、`.版本 3` 扩展规则，以及编译器和 IDE 的自举路线。
 - [迭代计划与验收用例](docs/编译器与IDE自举迭代计划.md) 列出当前能力、首轮任务和测试入口。
-- [原生编译器实施方案](docs/自研原生编译器实施方案.md) 记录现有 Windows x64 后端的设计与实现。
+- [原生编译器实施方案](docs/自研原生编译器实施方案.md) 记录 Windows 双架构后端的设计与实现。
+- [第三方支持库 SDK](sdk/native/README.md) 介绍 `.yclib` 源码包、闭源双架构 DLL 包和附带原生源码的包。打开支持库管理，点击“安装本地 .yclib”，再点击“应用选择”。
+- [Windows 自研编译器验证](docs/静态支持库验证.md) 分别记录编译检查、独立运行和未覆盖的范围。
 - [ycc0 命令行与验收](docs/ycc0.md) 说明如何使用 Node.js 单独检查、构建和运行原生工程。
 - [数据与运行时验收](docs/原生数据与运行时验收.md) 包含可运行的[记事本](examples/native-notepad/记事本.epp)、[递归 JSON 解析器](examples/native-json/JSON解析器.epp)和[版本 2 词法分析器](bootstrap/lexer/词法分析器.epp)。
 
@@ -48,7 +50,7 @@ node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
 
 ## 编译器环境准备（首次拉取后必读）
 
-原生编译器直接生成 Windows x64 程序。使用 Zig 插件时需要 `Zig (windows-gnu)`，仓库不包含 `compiler/zig/` 二进制文件。可按以下步骤配置。
+自研原生编译器直接生成 Windows x86 或 x64 程序。第三方原生支持库需要提供与目标架构匹配的运行库。使用 Zig 插件时需要 `Zig (windows-gnu)`，仓库不包含 `compiler/zig/` 二进制文件。可按以下步骤配置。
 
 1. 从 [Zig 官方下载页](https://ziglang.org/download/) 按宿主平台下载：
    - Windows x64：`zig-windows-x86_64-*.zip`

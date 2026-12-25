@@ -261,7 +261,8 @@
         "ycide.eui.selfdraw"
       ],
       "supportedTargets": [
-        "windows-x64"
+        "windows-x64",
+        "windows-x86"
       ],
       "previewTheme": {
         "bodyFontSize": 16,
@@ -913,7 +914,8 @@
         "eui"
       ],
       "supportedTargets": [
-        "windows-x64"
+        "windows-x64",
+        "windows-x86"
       ],
       "runtimeType": "EuiButton",
       "iconFileName": "Button.svg",
@@ -1038,7 +1040,8 @@
         "eui"
       ],
       "supportedTargets": [
-        "windows-x64"
+        "windows-x64",
+        "windows-x86"
       ],
       "runtimeType": "EuiInput",
       "iconFileName": "TextBox.svg",
@@ -1177,7 +1180,8 @@
         "eui"
       ],
       "supportedTargets": [
-        "windows-x64"
+        "windows-x64",
+        "windows-x86"
       ],
       "runtimeType": "EuiLabel",
       "iconFileName": "Label.svg",
@@ -1296,7 +1300,8 @@
         "eui"
       ],
       "supportedTargets": [
-        "windows-x64"
+        "windows-x64",
+        "windows-x86"
       ],
       "runtimeType": "EuiImage",
       "iconFileName": "Image.svg",

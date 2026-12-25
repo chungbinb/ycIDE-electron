@@ -16,7 +16,10 @@ import type { CompileMessage, CompileOptions, CompileResult } from '../types'
 import { lowerComChains } from './comChains'
 import { lowerSources } from './frontend'
 import { writePeImage } from './pe'
-import { encodeX86 } from './x86'
+import { legacyDatabase } from './sqliteAbi'
+import { isRuntimeObject } from './runtimeObject'
+import { builtinAdapters, lowerNativeIntrinsics } from './nativeIntrinsics'
+import { encodeI386 } from './i386'
 import hashes32 from '../../../../resources/native/x86/hashes.json'
 import { encodeX64 } from './x64'
 import { readNativeWindow } from './windowModel'
@@ -38,9 +41,10 @@ export function buildNativeProject(
   emit?: (message: CompileMessage) => void,
 ): CompileResult & { error?: string } {
   const started = Date.now()
-  const extra: Record<string, Library> = {}
+  const extra: Record<string, Library> = builtinAdapters()
   let com:ComPackage|undefined
   const binaries = new Map<string, Buffer>()
+  const sourceLibraries = new Map<string, string>()
   try {
     com=installedComPackage(options.projectDir,options.projectFile,options.arch)
     if(com)Object.assign(extra,com.libraries)
@@ -48,7 +52,10 @@ export function buildNativeProject(
       const pkg = readSdkPackage(ref.directory)
       if (ref.fingerprint && ref.fingerprint !== pkg.fingerprint) throw new Error(pkg.id + ' 清单已改变，请重新加载支持库')
       if (Object.prototype.hasOwnProperty.call(extra, pkg.id)) throw new Error('重复的第三方支持库 ' + pkg.id)
-      extra[pkg.id] = pkg.adapter
+      if (pkg.sourceText !== undefined) sourceLibraries.set(pkg.id, pkg.sourceText)
+      // The frontend resolves source commands as ordinary functions. Register
+      // only the library ID here to avoid creating a second native DLL binding.
+      extra[pkg.id] = pkg.sourceText === undefined ? pkg.adapter : { ...pkg.adapter, methods: [] }
       for(const [arch,bytes] of Object.entries(pkg.targets))binaries.set(arch+'/'+pkg.adapter.dll,bytes!)
     }
   } catch (error) {
@@ -56,7 +63,7 @@ export function buildNativeProject(
     return { success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: Date.now() - started,
       error: message, diagnostics: [getDiagnostic(error, new Map())] }
   }
-  return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, started, com))
+  return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, sourceLibraries, started, com))
 }
 
 function writeImage(outputFile:string, image:Buffer) {
@@ -71,7 +78,7 @@ function writeImage(outputFile:string, image:Buffer) {
 
 function buildWithAdapters(
   options: NativeBuildOptions, editorFiles: Map<string, string> | undefined,
-  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, started: number, com?:ComPackage,
+  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, sourceLibraries: Map<string, string>, started: number, com?:ComPackage,
 ): CompileResult & { error?: string } {
   const sources = new Map<string, string>()
   try {
@@ -165,7 +172,7 @@ function buildWithAdapters(
     if (isWindow && !forms.length) throw new Error('窗口工程缺少 .efw 窗口文件')
     const windows = forms.map(file => readNativeWindow(file, readProjectFile(file)))
     const jet=adapters['ycjet.npk']
-    if(jet && arch==='x64'){
+    if(jet){
       const usesAccess=windows.some(w=>w.controls.some(c=>c.adapter?.id.endsWith('.npk'))) && [...sources.values()].some(text=>/^[^'\n]*\.连接Access\s*\(/m.test(text))
       if(usesAccess)for(const [file,text] of sources){
         if(file.endsWith('.eyc'))sources.set(file,text.replace(/^(\.(?:局部变量|参数|程序集变量)\s+[^,\n]+,\s*)(记录集|数据库连接)(?=,|\s*$)/gm,'$1COM$2'))
@@ -192,6 +199,17 @@ function buildWithAdapters(
       if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
       linkModules(options.projectDir, project.modules, sources,resources,legacyFiles)
     }
+    if (sourceLibraries.size) {
+      const requested = new Set<string>()
+      for (const [file, text] of sources) if (/\.eyc$/i.test(file)) {
+        for (const match of text.matchAll(/^\s*\.支持库[ \t]+([\w-]+)[ \t]*(?:'[^\n]*)?\r?$/gmi)) requested.add(match[1].toLowerCase())
+      }
+      for (const [id, text] of sourceLibraries) if (requested.has(id)) {
+        const file = '$yclib_' + id + '.eyc'
+        if (sources.has(file)) throw Error('工程与支持库文件同名 ' + file)
+        sources.set(file, text)
+      }
+    }
     if(window&&project.startFromEntry){window.usesLoad=true;window.loadsFromEntry=true}
     if(com?.assets.size && com.libraries['gregn45.npk']){
       // Legacy demos expect a specific installation layout. Redirect only their
@@ -204,7 +222,7 @@ function buildWithAdapters(
       lowerComChains(sources,Object.values(adapters).filter(lib=>lib.surfaces),windows)
     const settings = editorSettingsAssets(options.projectDir, sources.values())
     if (singleFile && settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
-    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles)
+    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles,project.legacyByteText)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     // Electron 按块打包后 __dirname 指向 out/main/chunks，worker 也可能没有 resourcesPath。
@@ -214,12 +232,13 @@ function buildWithAdapters(
         ? join(process.resourcesPath || resolve(process.execPath, '../resources'), 'native')
         : join(appPath, 'resources', 'native'))
     } else if (process.resourcesPath) roots.unshift(join(process.resourcesPath, 'native'))
+    const linked=lowerNativeIntrinsics(ir,undefined,singleFile,arch==='x86')
     const pe32=arch==='x86'
-    const program=pe32||dllOutput||choice?.staticLink
-      ? encodeX86(ir,roots,!!options.checkOnly,dllOutput,pe32,options.projectDir,choice) : encodeX64(ir)
-    if(choice && 'subsystem' in program)program.subsystem=choice.outputType==='WindowsApp'?2:3
-    const image='image' in program ? program.image : writePeImage(program)
+    const encode=()=>pe32 ? encodeI386(ir,dllOutput,options.projectDir) : encodeX64(ir,dllOutput,options.projectDir)
+    let program=encode()
+    const objects=new Map<string,Buffer>()
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
+      if(singleFile&&dll===coreHost.dll)continue
       const dependency = dll === coreHost.dll ? adapters.krnln.dll : dll
       if (!program.imports.some(entry => entry.dll === dependency || (dll===coreHost.dll&&entry.dll===adapters.dp1.dll))) continue
       if(com && dll==='yc-com-v1.dll'){
@@ -234,8 +253,8 @@ function buildWithAdapters(
       }
       if(pe32&&dll!==coreHost.dll){
         const hash=(hashes32 as Record<string,string>)[dll]
-        const path=roots.map(r=>join(r,'x86',dll)).find(existsSync)
         const embedded=typeof __YCC_LIBS__!=='undefined' ? __YCC_LIBS__['x86/'+dll] : undefined
+        const path=embedded ? undefined : roots.map(r=>join(r,'x86',dll)).find(existsSync)
         const data=embedded?Buffer.from(embedded,'base64'):path?readFileSync(path):undefined
         if(!data||!hash)throw Error('缺少 x86 支持库 '+dll)
         if(createHash('sha256').update(data).digest('hex')!==hash)throw Error('x86 运行库校验失败 '+dll)
@@ -259,7 +278,22 @@ function buildWithAdapters(
       }
       if (!runtimes.has(dll)) throw new Error('缺少经过校验的运行库 ' + dll)
     }
+    if(singleFile||pe32){
+      for(const [name,data] of runtimes){
+        if(!isRuntimeObject(name)||(!singleFile&&!legacyDatabase(name)))continue
+        objects.set(name,data)
+        runtimes.delete(name)
+        linked.add(name.slice(3,-7))
+      }
+      if(objects.size){
+        ir.runtimeInitializers=[...objects.keys()]
+        program=encode()
+      }
+    }
+    if(choice)program.subsystem=choice.outputType==='WindowsApp'?2:3
+    const image=writePeImage(program,objects)
     if (singleFile && runtimes.size) throw Error('静态编译需要外部运行库：' + [...runtimes.keys()].join('、'))
+    if (singleFile && linked.size) emit?.({type:'info',text:'静态链接支持库：'+[...linked].join('、')})
     if (options.checkOnly) {
       return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
     }
@@ -293,6 +327,7 @@ function buildWithAdapters(
       }
     }
     writeImage(outputFile,image)
+    if (!singleFile && runtimes.size) emit?.({type:'info',text:'随程序分发的运行库（' + arch + '）' + [...runtimes.keys()].join('、')})
     emit?.({ type: 'success', text: `原生编译成功：${outputFile}` })
     return { success: true, outputFile, errorCount: 0, warningCount: runtimeWarning?1:0, elapsedMs: Date.now() - started }
   } catch (error) {

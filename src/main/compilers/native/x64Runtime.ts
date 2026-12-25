@@ -1,3 +1,4 @@
+import { trimRange, webViewKey } from './textIntrinsics'
 import type { RuntimeOperation } from './ir'
 import type { WindowEmitter } from './win32Window'
 
@@ -52,7 +53,81 @@ export function createRuntime(asm: RuntimeEmitter) {
     emit(0xcc)
   }
 
+  function changeCase(upper:boolean){
+    call('wide')
+    save(a,'rax')
+    load('rcx',a)
+    kernel('lstrlenW')
+    emit(0x89,0xc2)
+    load('rcx',a)
+    callImport('USER32.dll',upper?'CharUpperBuffW':'CharLowerBuffW')
+    load('rcx',a)
+    call('dllTextW')
+    save(b,'rax')
+    load('rcx',a)
+    crt('free')
+    load('rax',b)
+  }
   const bodies: Record<Helper, (end: symbol) => void> = {
+    textReal(){
+      set('rdx',0);callImport('ucrtbase.dll','strtod')
+      emit(0x66,0x48,0x0f,0x7e,0xc0)
+      boxNumber()
+    },
+    shiftLeft(){
+      emit(0x89,0xc8,0x89,0xd1,0xd3,0xe0,0x31,0xd2,0x83,0xf9,32,0x0f,0x43,0xc2)
+    },
+    shiftRight(){
+      emit(0x89,0xc8,0x89,0xd1,0xd3,0xf8,0x31,0xd2,0x83,0xf9,32,0x0f,0x43,0xc2)
+    },
+    joinWord(){emit(0x0f,0xb7,0xc1,0xc1,0xe2,16,0x09,0xd0)},
+    joinByte(){emit(0x0f,0xb6,0xc1,0x0f,0xb6,0xd2,0xc1,0xe2,8,0x09,0xd0)},
+    bitAnd(){emit(0x89,0xc8,0x21,0xd0)},
+    bitOr(){emit(0x89,0xc8,0x09,0xd0)},
+    bitXor(){emit(0x89,0xc8,0x31,0xd0)},
+    spaces(){
+      call('blank')
+      emit(0x48,0x89,0xc1,0x44,0x8b,0x40,0xfc)
+      set('rdx',32);crt('memset')
+    },
+    trimText(){
+      save(a,'rdx')
+      trimRange(emit,mark,(target,cc)=>relative(target,0x0f,cc),()=>emit(0xf6,0x44,0x24,a))
+      emit(0x41,0x89,0xd0,0x8d,0x50,1)
+      call('byteMid')
+    },
+    webViewVersion(){
+      const read=Symbol(),finish=Symbol()
+      set('rcx',520);set('rdx',2);crt('calloc');save(b,'rax')
+      for(const hive of [0x80000002,0x80000001]){
+        set('rax',1040);save(c,'rax')
+        emit(0x48,0x8d,0x44,0x24,c);save(48,'rax')
+        load('rax',b);save(40,'rax');set('rax',0);save(32,'rax')
+        emit(0x48,0xc7,0xc1);int32(hive)
+        loadWide(webViewKey,'rdx');loadWide('EBWebView','r8');set('r9',0x10020006)
+        callImport('ADVAPI32.dll','RegGetValueW')
+        emit(0x85,0xc0);branch('eq',read)
+      }
+      loadManaged('');jump(finish)
+      mark(read)
+      load('rcx',b);set('rdx',92);crt('wcsrchr')
+      load('rcx',b)
+      emit(0x48,0x8d,0x50,2,0x48,0x85,0xc0,0x48,0x0f,0x45,0xca)
+      call('dllTextW')
+      mark(finish)
+      save(c,'rax');load('rcx',b);crt('free');load('rax',c)
+    },
+    uppercase(){ changeCase(true) },
+    lowercase(){ changeCase(false) },
+    writeStandard(){
+      save(a,'rcx');save(b,'rdx')
+      set('rcx',0);crt('fflush')
+      load('rcx',a);load('rdx',b)
+      emit(0x83,0xf9,2,0x0f,0x94,0xc1,0x0f,0xb6,0xc9,0xff,0xc1)
+      emit(0x44,0x8b,0x42,0xfc)
+      crt('_write')
+      set('rax',0)
+    },
     // cncnv：前 64 字节留给八参数 Win32 调用。两个临时缓冲区归本例程所有。
     cnConvert(end) {
       const mode = 64, wide = 72, temp = 80, count = 88, lost = 96, page = 104, result = 112
@@ -302,6 +377,21 @@ export function createRuntime(asm: RuntimeEmitter) {
       relative(end, 0x0f, 0x81)
       mark(bad)
       error('二维数组下标越界')
+    },
+    setByte(){
+      const valid=Symbol(),copy=Symbol(),store=Symbol()
+      emit(0xff,0xca,0x3b,0x51,0xfc)
+      branch('below',valid)
+      error('字节集下标越界')
+      mark(valid)
+      save(b,'rdx');save(c,'r8')
+      // Only the destination variable and its temporary argument own it.
+      emit(0x83,0x79,0xf8,2);branch('ne',copy)
+      call('retain');jump(store)
+      mark(copy)
+      set('rdx',1);emit(0x44,0x8b,0x41,0xfc);call('byteMid')
+      mark(store)
+      load('rdx',b);load('r8',c);emit(0x44,0x88,0x04,0x10)
     },
     byteAt() {
       const valid = Symbol()

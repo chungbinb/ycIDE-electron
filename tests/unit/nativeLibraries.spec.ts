@@ -18,10 +18,14 @@ it('实际生成主示例的 PE 镜像并校验运行库，检查模式不写入
   expect(examples.size).toBe(73)
   for (const [id, path] of examples) {
     if (['wnet', 'cnvpe'].includes(id)) continue
-    const result = buildNativeProject({ projectDir: dirname(path), projectFile: basename(path), checkOnly: true })
-    expect(result.error, id).toBeUndefined()
-    expect(result.success, id).toBe(true)
-    expect(result.outputFile).toBe('')
+    for (const arch of ['x86','x64']) for (const single of [false,true]) {
+      const result = buildNativeProject({ projectDir: dirname(path), projectFile: basename(path), modulesEnabled: true,
+        arch, checkOnly: true, target: single ? {outputType:'Project',staticLink:true} : undefined })
+      const mode = id + ' ' + arch + (single ? ' 静态' : ' 普通')
+      expect(result.error, mode).toBeUndefined()
+      expect(result.success, mode).toBe(true)
+      expect(result.outputFile, mode).toBe('')
+    }
   }
 }, 30000)
 
@@ -112,13 +116,21 @@ it.skipIf(!windows).each([
           '.程序集变量 数据库, Sqlite数据库\n.子程序 _启动子程序'))
       }
     }
-    const result = buildNativeProject({ projectDir, projectFile: basename(path) }, sources)
-    expect(result.error).toBeUndefined()
-    expect(readdirSync(dirname(result.outputFile)).filter(f => f.endsWith('.dll'))).toEqual(id === 'shellex' ? [] : ['yc-' + id + '-v1.dll'])
-    const child = spawnSync(result.outputFile, [], { cwd: projectDir, encoding: 'utf8', windowsHide: true, timeout: 5000 })
-    expect(child.status).toBe(0)
-    expect(child.stdout).toContain(expected)
+    for (const arch of ['x86','x64']) for (const single of [false,true]) {
+      const mode = arch + (single ? ' 静态' : ' 普通')
+      const result = buildNativeProject({ projectDir, projectFile: basename(path), arch,
+        target: single ? {outputType:'Project',staticLink:true} : undefined }, sources)
+      expect(result.error, mode).toBeUndefined()
+      const files = readdirSync(dirname(result.outputFile))
+      const linked = single || id === 'shellex' || (arch==='x86' && id.startsWith('sqlite'))
+      expect(files.filter(f => f.endsWith('.dll')), mode).toEqual(linked ? [] : ['yc-' + id + '-v1.dll'])
+      if (single) expect(files, mode).toEqual([basename(result.outputFile)])
+      const child = spawnSync(result.outputFile, [], { cwd: projectDir, encoding: 'utf8', windowsHide: true, timeout: 5000 })
+      expect(child.error, mode).toBeUndefined()
+      expect(child.status, mode + ' ' + child.stdout + child.stderr).toBe(0)
+      expect(child.stdout, mode).toContain(expected)
+    }
   } finally {
     rmSync(projectDir, { recursive: true, force: true, maxRetries: 5 })
   }
-}, 10000)
+}, 30000)

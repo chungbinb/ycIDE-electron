@@ -117,7 +117,8 @@ for (const f of files.filter(name => name.endsWith('.e'))) it('逐项核对精�
   expect(internal.map(m => m.name)).toEqual(expect.arrayContaining(['__make_list', '取变量地址_短整数']))
 })
 
-for (const f of files) it('精易 10.3.5 引用及原生运行 ' + f, async () => {
+for (const f of files) for (const staticLink of f.endsWith('.ec') ? [false, true] : [false])
+it('精易 10.3.5 ' + (staticLink ? '静态编译' : '普通编译') + '引用及原生运行 ' + f, async () => {
   file = join(samples, f)
   const { modules: [item] } = await manage('add')
   expect(item.metadata).toMatchObject({ name: '精易模块', author: '广大易友', version: '10.3' })
@@ -164,8 +165,25 @@ for (const f of files) it('精易 10.3.5 引用及原生运行 ' + f, async () =
 标准输出 (, “|”, 处理器.取核心数 (99), “|”, 位图.取宽度2 (), “|”, 位图.取高度2 ())`)
   const targets: ('x86'|'x64')[]=f.endsWith('.ec')&&process.platform==='win32'?['x86','x64']:['x64']
   if(f.endsWith('.ec'))expect(readdirSync(join(root,'modules')).map(n=>n.slice(-3))).toEqual(['.ec'])
+  if(staticLink)for(const arch of targets){
+    const simple=`.版本 2
+.程序集 主程序集
+.子程序 _启动子程序
+.局部变量 时间, 精易_时间
+时间.年 = 2026
+标准输出 (, 时间.年, “|”, 取字节集长度 (#FMTID_AudioSummaryInformation), “|”, 精易模块.运算_求阶乘 (6), “|”, 精易模块.文本_取行数 (“ABC”), “|”, 合并长整数 (-1, 1))`
+    const result=buildNativeProject({projectDir:root,modulesEnabled:true,mode:'compile',arch,target:{outputType:'Project',staticLink:true}},new Map([['启动.eyc',simple]]))
+    expect(result.error).toBeUndefined()
+    expect(readdirSync(join(result.outputFile,'..'))).toEqual(['工程.exe'])
+    if(process.platform==='win32'){
+      const child=spawnSync(result.outputFile,[],{encoding:'utf8',timeout:5000,windowsHide:true})
+      expect(child.status).toBe(0)
+      expect(child.stdout).toBe('2026|16|720|1|8589934591')
+    }
+  }
   for(const arch of targets){
-  const integration=buildNativeProject({projectDir:root,modulesEnabled:true,mode:'compile',arch})
+  const integration=buildNativeProject({projectDir:root,modulesEnabled:true,mode:'compile',arch,
+    target:staticLink?{outputType:'Project',staticLink:true}:undefined})
   expect(integration.error).toBeUndefined()
   const image=readFileSync(integration.outputFile!)
   expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)

@@ -34,6 +34,17 @@ node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
 
 目前可用版本 2 开发处理中文文本和二进制文件的控制台与单窗体程序。可用的参数标志、容器、类型和编码约定见[数据与运行时验收](原生数据与运行时验收.md)。运行示例和 IDE 运行按钮使用相同的工作目录。第三方插件和旧 Zig 后端保留原有行为。
 
+## 普通编译使用第三方支持库
+
+```powershell
+node sdk/native/pack.mjs sdk/native/source/manifest.json sdk/native/source/srcmath.eyc "$env:TEMP/yc-packages"
+node out/ycc0/ycc0.cjs check-library "$env:TEMP/yc-packages/srcmath.yclib"
+node out/ycc0/ycc0.cjs run sdk/native/source/示例.epp --arch x86 --library "$env:TEMP/yc-packages/srcmath.yclib"
+node out/ycc0/ycc0.cjs run sdk/native/source/示例.epp --arch x64 --library "$env:TEMP/yc-packages/srcmath.yclib"
+```
+
+两次运行均应输出 42。闭源 DLL 包使用同一参数，命令、控件和运行库要求见 [SDK 文档](../sdk/native/README.md)。
+
 ## 验证引导产物
 
 `out/ycc0/build.json` 记录基线提交、源码摘要、构建工具、运行平台目标、依赖输入和引导产物摘要。工作区未提交时需同时留存改动。固定相同输入，运行两次构建并比较产物哈希。诊断和程序行为另做独立验证。

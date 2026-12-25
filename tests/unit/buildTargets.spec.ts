@@ -1,7 +1,7 @@
 import AdmZip from 'adm-zip'
 import { expect, it } from 'vitest'
-import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { loadPlugins } from '../../src/shared/plugin/builtinPlugins'
@@ -51,7 +51,6 @@ it('拒绝无效目标和无法独立引用的源码模块',()=>{
   expect(()=>pack('.子程序 入口, , 公开\n内部 ()\n.子程序 内部')).toThrow(/内部/)
 })
 
-const zig=resolve('compiler/zig/zig.exe')
 const config='OutputType=Console\nPlatform=windows\nFile=EYC|主.eyc|1\n'
 const content=`.版本 2
 .程序集 主程序集
@@ -63,7 +62,7 @@ const content=`.版本 2
 返回 (数 + 5)`
 
 for(const arch of ['x86','x64'] as const){
-  it.skipIf(process.platform!=='win32'||!existsSync(zig))(arch+' 静态编译合并多个源文件、引用模块、资源和压缩库，单独复制可执行',()=>{
+  it.skipIf(process.platform!=='win32')(arch+' 静态编译合并多个源文件、引用模块、资源和压缩库，单独复制可执行',()=>{
     const dir=mkdtempSync(join(tmpdir(),'yc-single-'))
     const projectDir=join(dir,'工程'), isolated=join(dir,'发布')
     try {
@@ -96,7 +95,7 @@ for(const arch of ['x86','x64'] as const){
     } finally { rmSync(dir,{recursive:true,force:true,maxRetries:3}) }
   },90000)
 
-  it.skipIf(process.platform!=='win32'||!existsSync(zig))(arch+' 窗口工程切换子系统后保留窗口事件并可静态调用核心库',()=>{
+  it.skipIf(process.platform!=='win32')(arch+' 窗口工程切换子系统后保留窗口事件并可静态调用核心库',()=>{
     const projectDir=mkdtempSync(join(tmpdir(),'yc-form-target-'))
     try {
       for(const file of ['原生窗口.epp','_启动窗口.efw','_启动窗口.eyc']){
@@ -120,10 +119,10 @@ for(const arch of ['x86','x64'] as const){
     } finally { rmSync(projectDir,{recursive:true,force:true,maxRetries:3}) }
   },60000)
 
-  it.skipIf(process.platform!=='win32'||!existsSync(zig))(arch+' 普通和静态四种产物可运行、加载或引用，工程类型保持不变',()=>{
+  it.skipIf(process.platform!=='win32')(arch+' 普通和静态四种产物可运行、加载或引用，工程类型保持不变',()=>{
     const projectDir=mkdtempSync(join(tmpdir(),'yc-target-'))
     try{
-      const project=join(projectDir,'演示.epp')
+      const project=join(projectDir,'demo.epp')
       writeFileSync(project,config)
       writeFileSync(join(projectDir,'主.eyc'),content.replace('数 + 5','数 + 2'))
       const editor=new Map([['主.eyc',content]])
@@ -131,15 +130,15 @@ for(const arch of ['x86','x64'] as const){
       mkdirSync(join(consumer,'modules'),{recursive:true})
       writeFileSync(join(consumer,'使用.epp'),config+'Module=modules/demo.ycm\n')
       writeFileSync(join(consumer,'主.eyc'),'.版本 2\n.程序集 调用\n.子程序 _启动子程序, 整数型\n返回 (Add (10))')
-      writeFileSync(join(projectDir,'host.c'),`#include <windows.h>
-int main(void){
-  HMODULE lib=LoadLibraryW(L"演示.dll");
-  if(!lib)return 80;
-  int (WINAPI *fn)(int)=(void*)GetProcAddress(lib,"Add");
-  return fn?fn(6):81;
-}`)
-      const host=join(projectDir,'host.exe')
-      execFileSync(zig,['cc','-target',arch==='x86'?'x86-windows-gnu':'x86_64-windows-gnu','host.c','-o',host],{cwd:projectDir,windowsHide:true})
+      // Build the DLL consumer with the same independent compiler.
+      const hostDir=join(projectDir,'host')
+      mkdirSync(hostDir)
+      writeFileSync(join(hostDir,'host.epp'),config+'File=ELL|DLL.ell|0\n')
+      writeFileSync(join(hostDir,'DLL.ell'),'.版本 2\n.DLL命令 求和, 整数型, demo.dll, Add\n.参数 数, 整数型')
+      writeFileSync(join(hostDir,'主.eyc'),'.版本 2\n.程序集 宿主\n.子程序 _启动子程序, 整数型\n返回 (求和 (6))')
+      const builtHost=buildNativeProject({projectDir:hostDir,arch,mode:'compile'})
+      expect(builtHost.error).toBeUndefined()
+      const host=builtHost.outputFile
       const paths=new Set<string>()
       for(const staticLink of [false,true])for(const {type:outputType} of windowsOutputs){
         const r=buildNativeProject({projectDir,arch,mode:'compile',modulesEnabled:true,target:{outputType,staticLink}},editor)
@@ -161,7 +160,7 @@ int main(void){
         const dll=outputType==='DynamicLibrary'
         expect(!!(image.readUInt16LE(pe+22)&0x2000)).toBe(dll)
         if(!dll)expect(image.readUInt16LE(pe+92)).toBe(outputType==='WindowsApp'?2:3)
-        if(staticLink)expect(readdirSync(dir)).toEqual(['演示.'+(dll?'dll':'exe')])
+        if(staticLink)expect(readdirSync(dir)).toEqual(['demo.'+(dll?'dll':'exe')])
         if(dll)copyFileSync(host,join(dir,'host.exe'))
         const run=spawnSync(dll?join(dir,'host.exe'):file,[],{cwd:dir,encoding:'utf8',windowsHide:true,timeout:10000})
         expect(run.status,JSON.stringify([outputType,staticLink,run.stderr])).toBe(dll?11:7)
@@ -175,7 +174,7 @@ int main(void){
       writeFileSync(project,config.replace('Console','DynamicLibrary'))
       const current=buildNativeProject({projectDir,arch,mode:'compile',target:{outputType:'Project',staticLink:true}},editor)
       expect(current.error).toBeUndefined()
-      expect(current.outputFile).toBe(join(projectDir,'build','native','windows-'+arch,'static-dll','演示.dll'))
+      expect(current.outputFile).toBe(join(projectDir,'build','native','windows-'+arch,'static-dll','demo.dll'))
       expect(spawnSync(join(dirname(current.outputFile),'host.exe'),[],{cwd:dirname(current.outputFile),windowsHide:true,timeout:10000}).status).toBe(11)
     }finally{rmSync(projectDir,{recursive:true,force:true,maxRetries:3})}
   },120000)

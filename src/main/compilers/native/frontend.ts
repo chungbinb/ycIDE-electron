@@ -4,7 +4,7 @@ import { dialogIntrinsics } from './ecDialogs'
 import { wizardProjectFiles } from '../../eproject/ycProjectWriter'
 import { parseNativeProjectSnapshot } from '../../eproject/sections'
 import { type Library, adapters, bridgeType, findOwner, invoke, tag } from './bridge'
-import { readDllCommands, type DllCommand } from './dll'
+import { dllOrdinal, readDllCommands, type DllCommand } from './dll'
 import { bindLibraries, type NativeLibraries } from './libraryBinding'
 import { controlIndex, lowerControlAssignment } from './controlAssignment'
 import { parseDateLiteral, parseExpr, type Expr } from '../../transpiler/parser'
@@ -190,7 +190,7 @@ function lowerFunction(
   }
   // Procedure values are opaque, full-width references to project functions.
   const localCallbacks = new Map<string,string[]>()
-  const dataRefs = new Map<string,{name:string,type:'text'|'bytes'}>()
+  const dataRefs = new Map<string,{name:string,type:'text'|'bytes',assigned:NativeSlot}>()
   const procedures = new Map<string,number>()
   for (const param of parameters) {
     if (param.procedure) {
@@ -1576,13 +1576,15 @@ function lowerFunction(
       if(dll.staticFiles){
         if(!/^@?[\w?$@]+$/.test(dll.entry))return fail(location,'无效的静态链接符号')
         if(dll.dll.toLowerCase()==='user32.lib'){
+          maxCallArgs=Math.max(maxCallArgs,5) // bounded formatting also takes a capacity
           const [out,format]=expr.args
-          if(dll.entry!=='@_wsprintfA'||out?.kind!=='var'||format?.kind!=='text'||!/^([^%]|%%)*%s([^%]|%%)*%[Xxdu]([^%]|%%)*$/.test(format.value)
+          if(expr.args.length!==4||dll.params.some(p=>p.optional)||dll.entry!=='@_wsprintfA'||out?.kind!=='var'||format?.kind!=='text'||!/^([^%]|%%)*%s([^%]|%%)*%[Xxdu]([^%]|%%)*$/.test(format.value)
             ||dll.params.map(p=>p.type).join()!=='文本型,文本型,文本型,整数型'||dll.params.some(p=>p.ref||p.array))
             return fail(location,'静态 wsprintfA 需要文本缓冲区和匹配的文本、整数格式')
         }
-      }else if (!/^[\w-][\w.-]*\.dll$/i.test(dll.dll) || !/^[\w\p{Script=Han}?$@][\w\p{Script=Han}?$@.]*$/u.test(dll.entry))
-        fail(location, name + ' 需要 DLL 文件名和按名称导出的入口')
+      }else if (!/^[\w-][\w.-]*\.dll$/i.test(dll.dll) ||
+        (!/^[\w\p{Script=Han}?$@][\w\p{Script=Han}?$@.]*$/u.test(dll.entry) && dllOrdinal(dll.entry) === undefined))
+        fail(location, name + ' 需要 DLL 文件名和导出名称或序号（#1 到 #65535）')
       const drawing=['GetWindowRect','GetClientRect','DrawFocusRect','ClipCursor','FillRect','ClientToScreen','ScreenToClient'].indexOf(dll.entry)
       if(/^user32\.dll$/i.test(dll.dll)&&drawing>=0&&expr.args.length===(drawing===3?1:drawing===4?3:2)){
         const pos=drawing===3?0:1
@@ -1868,6 +1870,12 @@ function lowerFunction(
           }
         }
         if (param.ref) {
+          if(input.kind==='arrayIdx' && (expected==='int'||expected==='bool') &&
+              scopeOf(input.arrayName)?.get(input.arrayName)?.length!==undefined){
+            const target=element(input,location)
+            if(target.array.type!==expected)fail(location,label+' 传址类型不匹配')
+            return {type:expected,value:{kind:'address',target}}
+          }
           if(legacyReferenceTemps && input.kind!=='var' && ['int','bool','text','long','real'].includes(expected)){
             const item=coerce(lowerValue(input,location),expected)
             if(item.type!==expected)return fail(location,label+' 传址类型不匹配')
@@ -2822,7 +2830,9 @@ function lowerFunction(
             const byRef=index.value.kind==='address'
             return {type:'text',value:invoke(adapters.krnln,10065,[args[0],index,numberArg(Number(byRef))],'text',[4,byRef?8:1,1])}
           }
-          if(legacyReferenceTemps && expr.name==='到文本' && args.length===1 && args[0].type==='bytes' && expr.args[0].kind==='call' && expr.args[0].name==='读入文件')
+          if(legacyReferenceTemps && expr.name==='到文本' && args.length===1 && args[0].type==='bytes' &&
+             ((expr.args[0].kind==='call' && expr.args[0].name==='读入文件')||
+              (args[0].value.kind==='string'&&args[0].value.binary)))
             return {type:'text',value:invoke(adapters.krnln,10065,[args[0],numberArg(1),numberArg(0)],'text',[4,1,1])}
           if(expr.name==='写到文件')return bindRuntime(expr.name,args.map((v,i)=>i?coerce(v,'bytes'):v),location,libraries)
           return bindRuntime(expr.name, args, location, libraries)
@@ -2842,6 +2852,17 @@ function lowerFunction(
         return { type, value: { kind: 'unary', operator: expr.operator, operand: value } }
       }
       case 'binop': {
+        // A managed local snapshot can be tested for presence without ever
+        // exposing its address. A conditional assignment may not have run.
+        if(expr.operator==='='||expr.operator==='=='||expr.operator==='!='){
+          const key=expr.left.kind==='var'?expr.left:expr.right
+          const other=key===expr.left?expr.right:expr.left
+          const ref=key.kind==='var'&&dataRefs.get(key.name)
+          if(ref&&other.kind==='number'&&!other.isFloat&&other.value===0n){
+            return {type:'bool',value:{kind:'binary',operator:expr.operator==='!='?'!=':'==',
+              left:{kind:'load',source:ref.assigned},right:zero}}
+          }
+        }
         function operand(item:Expr,expected?:NativeType):TypedValue{
           if((expected==='long'||expected==='real')&&item.kind==='number'&&!item.isFloat&&
             (item.value>2147483647n||item.value< -2147483648n)&&BigInt.asIntN(64,item.value)===item.value){
@@ -2861,6 +2882,14 @@ function lowerFunction(
         }
         const left = widen(lhs, rhs.type), right = widen(rhs, lhs.type)
         const operator = expr.operator === '=' ? '==' : expr.operator
+        if(operator==='=='||operator==='!='){
+          const obj=left.type==='object'?left:right
+          const nil=obj===left?right:left
+          if(obj.type==='object'&&obj.objectName==='对象'&&nil.type==='int'&&nil.value.kind==='literal'&&nil.value.value===0){
+            const empty=invoke(adapters.krnln,430,[obj,numberArg(0)],'bool',[tag.object,tag.int])
+            return {type:'bool',value:operator==='=='?empty:{kind:'unary',operator:'!',operand:empty}}
+          }
+        }
         if (left.type !== right.type) fail(location, '二元运算的操作数类型不匹配')
         if (left.type === 'long' || left.type === 'real') {
           const compare = ['==', '!=', '<', '<=', '>', '>='].indexOf(operator)
@@ -3893,13 +3922,16 @@ function lowerFunction(
             if(arg.type!=='text'&&arg.type!=='bytes')return fail(location,'取指针地址需要文本型或字节集')
             let ref=dataRefs.get(assignment[1])
             if(!ref){
-              ref={name:'$dataRef'+localCount,type:arg.type}
+              const assigned=addLocal('$dataAssigned'+localCount,'bool',location)
+              initializers.push({kind:'store',target:assigned,value:zero})
+              ref={name:'$dataRef'+localCount,type:arg.type,assigned}
               dataRefs.set(assignment[1],ref)
               const copy=addLocal(ref.name,arg.type,location)
               initializers.push({kind:'store',target:copy,value:zero})
             }
             if(ref.type!==arg.type)return fail(location,'数据引用类型不一致')
             statements.push({kind:'store',target:variable(ref.name,location),value:arg.value})
+            statements.push({kind:'store',target:ref.assigned,value:{kind:'literal',value:1}})
             continue
           }
           if(dataRefs.has(assignment[1]))return fail(location,'数据引用不能改写为整数')
@@ -4848,7 +4880,7 @@ function readConstants(file: string, source: string, constants: Map<string, Type
   }
 }
 
-export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set()): NativeProgram {
+export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false): NativeProgram {
   const dlls = new Map<string, DllCommand>()
   const constants = new Map<string, TypedValue>()
   for (const [name, data] of resources) constants.set(name, { type: 'bytes', value: { kind: 'string', binary: true, value: data.toString('latin1') } })
@@ -4952,6 +4984,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       const fn = queue[lowered.length]
       lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,
         legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0])))
+      if(legacyByteText&&!legacyFiles.has(fn.location.split(':')[0]))lowered[lowered.length-1].legacyByteText=true
     }
   }
   drain()

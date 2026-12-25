@@ -1,0 +1,29 @@
+{
+  "contractVersion": "1.0",
+  "nativeAbi": 1,
+  "target": "windows",
+  "library": "srcmath",
+  "libraryDisplayName": "源码计算库",
+  "libraryVersion": "1.0.0",
+  "loadByDefault": false,
+  "commands": [
+    {
+      "commandId": "srcmath.Add",
+      "commandIndex": 0,
+      "displayName": "源码相加",
+      "category": "示例",
+      "nativeOp": 1,
+      "returnType": "整数型",
+      "params": [
+        {
+          "name": "左值",
+          "type": "整数型"
+        },
+        {
+          "name": "右值",
+          "type": "整数型"
+        }
+      ]
+    }
+  ]
+}

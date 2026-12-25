@@ -2,10 +2,11 @@
  * 支持库管理器（ycmd 版）
  * 扫描 lib 目录中的 *.ycmd.json 清单，并补充窗口单元元数据。
  */
-import { isBundledId, readSdkPackage, type SdkReference } from './nativeSdk'
+import { decodeLibrary, maxSize } from '../../sdk/native/yclib.mjs'
+import { isBundledId, readSdkPackage, validateSdkPackage, type SdkReference } from './nativeSdk'
 import { getRuntimeEnv } from './runtimeEnv'
 import { parseEuiControlType, type EuiControlType } from '../shared/plugin/windowControls'
-import { createHash } from 'crypto'
+import { createHash, randomUUID } from 'crypto'
 import AdmZip from 'adm-zip'
 import { dirname, join, resolve, sep } from 'path'
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs'
@@ -379,7 +380,8 @@ function normalizeRemoteIndex(raw: unknown): LibraryRemoteIndex {
       .filter(item => !!item && typeof item === 'object')
       .map(item => {
         const id = normalizeLibraryId(item.id)
-        const packageFileName = typeof item.packageFileName === 'string' ? item.packageFileName.trim() : `${id}.zip`
+        const packageFileName = typeof item.packageFileName === 'string' ? item.packageFileName.trim()
+          : item.kind === 'plugin' || item.kind === 'theme' || /\.zip(?:[?#]|$)/i.test(item.packageUrl ?? '') ? `${id}.zip` : `${id}.yclib`
         const platforms = Array.isArray(item.supportedPlatforms)
           ? item.supportedPlatforms.filter((platform): platform is Platform => STORE_PLATFORM_ORDER.includes(platform as Platform))
           : []
@@ -516,56 +518,74 @@ class LibraryManager {
     return this.installPackage(entry)
   }
 
-  private async installPackage(entry: LibraryPackageEntry): Promise<LibraryInstallResult> {
+  async installLocal(path: string): Promise<LibraryInstallResult> {
+    try {
+      const stat = lstatSync(path)
+      if (!/\.yclib$/i.test(path) || !stat.isFile() || stat.size > maxSize) throw Error('请选择有效的 .yclib 文件')
+      const buffer = readFileSync(path)
+      const { id, files } = decodeLibrary(buffer)
+      const meta = JSON.parse(files.get(id + '.commands.ycmd.json')!.toString('utf8'))
+      return await this.installPackage({ id, displayName: id, version: meta.libraryVersion,
+        packageFileName: id + '.yclib', packageUrl: '', packageSha256: sha256Buffer(buffer), supportedPlatforms: ['windows'] }, buffer)
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }
+
+  private async installPackage(entry: LibraryPackageEntry, local?: Buffer): Promise<LibraryInstallResult> {
     const libraryId = normalizeLibraryId(entry.id)
     if (this.isCore(libraryId)) return { ok: false, error: '核心支持库随 ycIDE 版本发布，不支持从服务器安装' }
+    if (!/^[a-z][a-z0-9_]{0,47}$/.test(libraryId) || isBundledId(libraryId)) return { ok: false, error: '库 ID 无效或与内置库冲突' }
     const installRoot = this.getInstalledLibraryRoot(libraryId)
-    const tempRoot = join(this.getInstalledRootPath(), `.install-${libraryId}-${Date.now()}`)
+    const tempRoot = join(this.getInstalledRootPath(), `.install-${libraryId}-${randomUUID()}`)
     try {
-      const response = await fetch(entry.packageUrl, { cache: 'no-store' })
-      if (!response.ok) return { ok: false, error: `下载 ${entry.displayName || libraryId} 失败: HTTP ${response.status}` }
-      const buffer = Buffer.from(await response.arrayBuffer())
+      let buffer = local
+      if (!buffer) {
+        const response = await fetch(entry.packageUrl, { cache: 'no-store' })
+        if (!response.ok) return { ok: false, error: `下载 ${entry.displayName || libraryId} 失败: HTTP ${response.status}` }
+        if (Number(response.headers?.get('content-length')) > maxSize) throw Error('支持库包过大')
+        buffer = Buffer.from(await response.arrayBuffer())
+      }
+      if (buffer.length > maxSize) throw Error('支持库包过大')
       const actualHash = sha256Buffer(buffer)
       if (entry.packageSha256 && actualHash !== entry.packageSha256.toLowerCase()) {
         return { ok: false, error: `支持库包校验失败: ${actualHash}` }
       }
 
-      mkdirSync(tempRoot, { recursive: true })
-      const zip = new AdmZip(buffer)
-      const files: string[] = []
-      let totalExtractedBytes = 0
-      const entries = zip.getEntries()
-      if (entries.length > MAX_ZIP_ENTRIES) {
-        throw new Error(`zip 条目过多（${entries.length} > ${MAX_ZIP_ENTRIES}），疑似恶意压缩包`)
-      }
-      for (const zipEntry of entries) {
-        if (zipEntry.isDirectory) continue
-        const relativePath = assertSafeZipEntry(zipEntry.entryName)
-        if (![libraryId + '.commands.ycmd.json', 'yc-' + libraryId + '-v1.dll'].includes(relativePath) || files.includes(relativePath)) {
-          throw new Error('第三方支持库文件不符合 ABI v1 或重复：' + relativePath)
+      let entries: Map<string, Buffer>
+      if (local || /\.yclib$/i.test(entry.packageFileName ?? '') || buffer.toString('ascii', 0, 6) === 'YCLIB1') {
+        const archive = decodeLibrary(buffer)
+        if (archive.id !== libraryId) throw Error('支持库包标识与索引不匹配')
+        entries = archive.files
+      } else {
+        // Keep existing signed index entries for legacy flat ABI v1 ZIPs readable.
+        entries = new Map()
+        const zip = new AdmZip(buffer).getEntries()
+        if (zip.length > MAX_ZIP_ENTRIES) throw Error('ZIP 条目过多')
+        let total = 0
+        for (const item of zip) {
+          if (item.isDirectory) continue
+          const name = assertSafeZipEntry(item.entryName)
+          if (name !== item.entryName || ![libraryId + '.commands.ycmd.json', 'yc-' + libraryId + '-v1.dll',
+            'yc-' + libraryId + '-v1-x86.dll'].includes(name) || entries.has(name)) throw Error('第三方支持库文件不符合 ABI v1 或重复：' + name)
+          total += item.header.size
+          if (total > MAX_ZIP_TOTAL_BYTES) throw Error('ZIP 解压总大小超过限制')
+          entries.set(name, item.getData())
         }
-        const outputPath = resolve(tempRoot, relativePath)
-        if (!outputPath.startsWith(resolve(tempRoot))) throw new Error(`zip 内含越界路径: ${zipEntry.entryName}`)
-        const data = zipEntry.getData()
-        totalExtractedBytes += data.length
-        if (totalExtractedBytes > MAX_ZIP_TOTAL_BYTES) {
-          throw new Error(`zip 解压总大小超过限制（${Math.round(MAX_ZIP_TOTAL_BYTES / 1024 / 1024)}MB），疑似恶意压缩包`)
-        }
-        mkdirSync(dirname(outputPath), { recursive: true })
-        writeFileSync(outputPath, data)
-        files.push(relativePath)
       }
-      if (!files.some(file => file.toLowerCase().endsWith('.ycmd.json'))) {
-        throw new Error('支持库包中未找到 *.ycmd.json 清单')
-      }
-
-      // Reject incompatible packages before touching a previously working installation.
-      readSdkPackage(tempRoot, libraryId)
-      rmSync(installRoot, { recursive: true, force: true })
+      validateSdkPackage(libraryId, entries)
+      const files = [...entries.keys()]
       mkdirSync(this.getInstalledRootPath(), { recursive: true })
-      renameSync(tempRoot, installRoot)
-
+      mkdirSync(tempRoot)
+      for (const [name, bytes] of entries) writeFileSync(join(tempRoot, name), bytes, { flag: 'wx' })
       const state = this.readInstallState()
+      const backup = tempRoot + '-previous'
+      const replacing = existsSync(installRoot)
+      if (replacing) {
+        if (!lstatSync(installRoot).isDirectory()) throw Error('安装目标不是普通目录')
+        if (!state.libraries[libraryId]?.installed) readSdkPackage(installRoot, libraryId)
+        renameSync(installRoot, backup)
+      }
       const previousLoaded = state.libraries[libraryId]?.loaded ?? this.libraries.find(lib => lib.name === libraryId)?.loaded ?? false
       const installed: InstalledLibraryState = {
         id: libraryId,
@@ -583,7 +603,17 @@ class LibraryManager {
         source: 'installed',
       }
       state.libraries[libraryId] = installed
-      this.writeInstallState(state)
+      let swapped = false
+      try {
+        renameSync(tempRoot, installRoot)
+        swapped = true
+        this.writeInstallState(state)
+      } catch (err) {
+        if (swapped) renameSync(installRoot, tempRoot)
+        if (replacing) renameSync(backup, installRoot)
+        throw err
+      }
+      if (replacing) rmSync(backup, { recursive: true, force: true })
       this.metadataCache.clear()
       this.scan()
       return { ok: true, library: installed }

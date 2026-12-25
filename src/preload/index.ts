@@ -242,6 +242,7 @@ const api = {
     getList: () => ipcRenderer.invoke('library:getList'),
     getStoreCards: () => ipcRenderer.invoke('library:getStoreCards'),
     getRemoteIndex: () => ipcRenderer.invoke('library:getRemoteIndex'),
+    installLocal: (): Promise<import('../shared/library-store').LibraryInstallResult | null> => ipcRenderer.invoke('library:installLocal'),
     installFromRemote: (name: string) => ipcRenderer.invoke('library:installFromRemote', name),
     removeInstalled: (name: string) => ipcRenderer.invoke('library:removeInstalled', name),
     getInfo: (name: string) => ipcRenderer.invoke('library:getInfo', name),

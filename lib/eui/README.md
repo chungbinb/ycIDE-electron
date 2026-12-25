@@ -4,7 +4,7 @@
 
 ## 准备与使用
 
-当前支持 **Windows x64 宿主与目标**。Windows x64 发布包包含 EUI-NEO 预编译静态库、头文件、资源和 LLVM-MinGW、CMake、Ninja。解压启动 IDE 后即可创建、预览和构建 EUI 工程，用户机器无需安装 Visual Studio、Windows SDK 或 CMake。
+当前支持 **Windows x64 宿主，x86 和 x64 目标**。Windows x64 发布包包含 EUI-NEO 预编译静态库、头文件、资源和 LLVM-MinGW、CMake、Ninja。解压启动 IDE 后即可创建、预览和构建 EUI 工程，用户机器无需安装 Visual Studio、Windows SDK 或 CMake。
 
 在仓库根目录执行：
 
@@ -13,13 +13,13 @@ npm.cmd run prepare:eui:windows
 npm.cmd run dev
 ```
 
-源码运行和 Windows 打包均可复用准备脚本生成的 `lib/eui/portable`。脚本校验固定版本的下载，先构建 EUI-NEO 静态库，再把离线构建所需的文件放入发布目录：
+源码运行和 Windows 打包均可复用准备脚本生成的 `lib/eui/portable`。脚本使用 Git 获取固定提交的源码和 SDK 资源，校验工具链下载，再分别构建两个架构的 EUI-NEO 静态库。设置 `YCIDE_EUI_CACHE` 可指定下载和构建缓存目录。
 
 - 上游 commit：`3f951ff1f47e4c9b50cdef59337a62f98c5490a8`。
-- 工具链：LLVM-MinGW 20251104 UCRT、CMake 3.31.12、Ninja 1.13.1。
+- 工具链：LLVM-MinGW 20251104 UCRT、CMake 4.3.1、Ninja 1.13.1。
 - 窗口/渲染后端：GLFW + OpenGL。
 
-首次准备发布包需要联网；此后用户构建应用时使用随包提供的工具与静态库。现有项目的 `Compiler=ycide.eui-msvc` 继续有效，IDE 有便携构建包时优先使用它。开发人员也可通过 `prepare-sdk.ps1` 和本机 MSVC 使用原来的构建方式。
+首次准备发布包需要联网；此后用户构建应用时使用随包提供的工具与静态库。现有项目的 `Compiler=ycide.eui-msvc` 继续有效，IDE 有便携构建包时优先使用它。开发人员也可用 `lib/eui/prepare-sdk.ps1` 和本机 MSVC 构建两个架构的静态运行库。需要安装 Git、Visual Studio 的 x86/x64 C++ 工具和 CMake。
 
 新建 → Windows → 窗口程序 → 选择 EUI → 勾选实验确认，或直接打开 [EUI窗口示例.epp](../../examples/eui-window/EUI窗口示例.epp)。在工具箱选择“EUI自绘控件”，双击控件编辑事件，保存后编译/运行。示例说明见 [项目 README](../../examples/eui-window/README.md)。
 
@@ -42,7 +42,9 @@ npm.cmd run dev
 - 运行时和设计器共享 [主题数据](theme-tokens.json)。修改后执行 `node .\lib\eui\generate-metadata.mjs`，同时提交生成的 JSON 和头文件。
 - 设计器是明确标记的布局模拟；实际预览编译原生窗口，不执行用户事件源码。
 
-输出位于项目的 `output\windows\x64`。运行时须保留同目录 `assets`；支持从其他工作目录启动。F5 目前普通运行并明确警告，不支持断点调试。
+普通编译输出位于项目的 `output/windows/<架构>/`，运行时保留同目录的 `assets`。F5 目前普通运行并明确警告，不支持断点调试。
+
+“静态编译”在 `output/windows/<架构>/static-window/` 输出一个 EXE。工程图片、图标和帮助文件会嵌入 Windows 资源。需要文件路径时，程序将资源写入进程独有的临时目录，正常退出后自动清理。静态编译不会附带 SDK 演示素材。WebView2 控件仍需系统安装 WebView2 Runtime。
 
 ## 使用其他支持库的控件
 

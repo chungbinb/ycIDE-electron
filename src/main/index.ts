@@ -2464,6 +2464,17 @@ if (primaryInstance) void app.whenReady().then(() => {
     const settings = readIDESettings()
     return libraryManager.getRemoteIndex(settings.libraryStoreIndexUrl)
   })
+  ipcMain.handle('library:installLocal', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return null
+    const choice = await dialog.showOpenDialog(win, {
+      title: '安装本地支持库', filters: [{ name: 'ycIDE 支持库', extensions: ['yclib'] }], properties: ['openFile'],
+    })
+    if (choice.canceled || !choice.filePaths[0]) return null
+    const result = await libraryManager.installLocal(choice.filePaths[0])
+    if (result.ok) broadcastLibrariesChanged()
+    return result
+  })
   ipcMain.handle('library:installFromRemote', async (_event, name: string) => {
     const settings = readIDESettings()
     const result = await libraryManager.installFromRemote(name, settings.libraryStoreIndexUrl)
@@ -3276,7 +3287,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
     // 内置 Zig 编译器：编译在工作线程完成（不卡界面）；运行 exe 仍在主进程（本就用子进程，不阻塞，且涉及调试交互）。
     const result = await compilerService.compileAndRun(
-      { projectDir, debug: compilerService.pickCompiler(projectDir)?.id !== NATIVE_COMPILER_ID, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
+      { projectDir, debug: compilerService.pickCompiler(projectDir, arch)?.id !== NATIVE_COMPILER_ID, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
       runtimePlatform,
     )
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })

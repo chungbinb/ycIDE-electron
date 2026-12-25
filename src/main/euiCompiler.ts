@@ -112,7 +112,11 @@ export function readEuiForms(project: EuiProjectInput, units: LibraryWindowUnit[
   })
 }
 
-export function generateEuiMain(forms: EuiFormInput[], units: LibraryWindowUnit[], code: EuiUserCode, startup: number): string {
+export function generateEuiMain(forms: EuiFormInput[], units: LibraryWindowUnit[], code: EuiUserCode, startup: number, assets: string[] = []): string {
+  const asset = (value: string) => {
+    const index = assets.indexOf(value)
+    return index < 0 ? cpp(value) : `yc_eui::projectAsset(${index + 1}, ${cpp(value.split('/').pop()!)})`
+  }
   const declarations = new Set<string>()
   const handler = (name: string) => {
     const found = code.handlers.find(handler => handler.name === name)
@@ -158,7 +162,8 @@ export function generateEuiMain(forms: EuiFormInput[], units: LibraryWindowUnit[
         initialize = `[] { script_dispose(${name}); script_set_text(${name}, 0, L${cpp(String(properties['语言'] ?? 'JScript'))}); script_set_int(${name}, 2, ${properties['超时'] ?? 0}); }`
         dispose = `[] { script_dispose(${name}); }`
       }
-      return `{${cpp(control.name)},${cpp(runtimeType)},${cpp(text)},${cpp(radioGroup)},${cpp(text)},${properties['左边'] ?? control.left ?? control.x ?? 0},${properties['顶边'] ?? control.top ?? control.y ?? 0},${properties['宽度'] ?? control.width},${properties['高度'] ?? control.height},${value},${minimum},${maximum},${properties['可视'] ?? control.visible !== false},${properties['禁止'] ?? control.enabled === false},${properties['是否允许多行'] === true},${properties['选中'] === true},nullptr,${10000 + startup * 1000 + forms.indexOf(form) * 1000 + form.controls.indexOf(control)},${callback},${initialize},${dispose}}`
+      const content = ['EuiImage','Win32Image'].includes(runtimeType) ? asset(text) : cpp(text)
+      return `{${cpp(control.name)},${cpp(runtimeType)},${content},${cpp(radioGroup)},${content},${properties['左边'] ?? control.left ?? control.x ?? 0},${properties['顶边'] ?? control.top ?? control.y ?? 0},${properties['宽度'] ?? control.width},${properties['高度'] ?? control.height},${value},${minimum},${maximum},${properties['可视'] ?? control.visible !== false},${properties['禁止'] ?? control.enabled === false},${properties['是否允许多行'] === true},${properties['选中'] === true},nullptr,${10000 + startup * 1000 + forms.indexOf(form) * 1000 + form.controls.indexOf(control)},${callback},${initialize},${dispose}}`
     })
     const properties = form.properties ?? {}
     const caption = ['控制按钮', '最小化按钮', '最大化按钮', '关闭按钮'].map(name => properties[name] !== false)
@@ -169,12 +174,13 @@ export function generateEuiMain(forms: EuiFormInput[], units: LibraryWindowUnit[
       properties['可视'] !== false, properties['禁止'] === true, properties['可否移动'] !== false, properties['回车下移焦点'] === true,
       properties['Esc键关闭'] === true, properties['在任务条中显示'] !== false, properties['随意移动'] === true, properties['总在最前'] === true,
       properties['保持标题条激活'] === true,
-      ...['标记', '底图', '图标', '帮助文件名'].map(name => cpp(String(properties[name] ?? ''))),
+      ...['标记', '底图', '图标', '帮助文件名'].map(name => (name === '标记' ? cpp : asset)(String(properties[name] ?? ''))),
       properties['帮助标志值'] ?? 0, properties['F1键打开帮助'] === true]
     return `{${cpp(form.name)},${cpp(String(properties['标题'] ?? form.title))},${properties['宽度'] ?? form.width},${properties['高度'] ?? form.height},${properties['深色主题'] === true},false,{${controls.join(',\n')}},${handler(`_${form.name}_创建完毕`)},{${caption.join(',')}},{${options.join(',')}}}`
   })
   return `#include "runtime.h"
 #include <windows.h>
+${assets.length ? '#include "project-assets.hpp"' : ''}
 ${declarations.size ? [...declarations].join('\n') : ''}
 ${code.definitions}
 namespace {
@@ -243,10 +249,10 @@ export async function buildEuiProject(
   project: EuiProjectInput, appDir: string, units: LibraryWindowUnit[],
   generateUserCode: (forms: EuiFormInput[], temp: string) => EuiUserCode,
   emit: (message: CompileMessage) => void, log: (text: string) => void,
-  editorFiles?: Map<string, string>, previewWindow?: string,
+  editorFiles?: Map<string, string>, previewWindow?: string, singleFile = false, arch: 'x86' | 'x64' = 'x64',
 ): Promise<CompileResult> {
   const started = Date.now()
-  const tools = getEuiBuildTools(appDir)
+  const tools = getEuiBuildTools(appDir, arch, singleFile)
   const forms = readEuiForms(project, units, editorFiles)
   if (!forms.length) throw new Error('EUI 窗口项目至少需要一个 .efw')
   const startupFile = project.files.find(file => file.type === 'EFW' && file.flag === 1)?.fileName
@@ -255,8 +261,9 @@ export async function buildEuiProject(
     file.fileName === wanted || forms[index].name === wanted) : 0
   if (startup < 0) throw new Error(`找不到 EUI 启动窗口：${wanted}`)
   if (previewWindow) forms[startup].properties = { ...forms[startup].properties, 可视: true, 禁止: false }
-  const temp = join(project.projectDir, 'temp', 'eui')
-  const output = join(project.projectDir, 'output', 'windows', 'x64')
+  const temp = join(project.projectDir, 'temp', (singleFile ? 'eui-static' : 'eui') + (arch === 'x86' ? '-x86' : ''))
+  const output = join(project.projectDir, 'output', 'windows', arch, singleFile ? 'static-window' : '')
+  const assets: string[] = []
   const staging = join(temp, 'staging')
   mkdirSync(temp, { recursive: true })
   mkdirSync(output, { recursive: true })
@@ -283,6 +290,7 @@ export async function buildEuiProject(
       if (statSync(file).size > 50 * 1024 * 1024) throw new Error('EUI 图片超过 50 MiB')
       copyFileSync(file, destination)
     }
+    if (singleFile) assets.push(relativePath)
     return relativePath
   }
   for (const form of forms) {
@@ -297,6 +305,7 @@ export async function buildEuiProject(
       const relativePath = `assets/project-images/help-${imageIndex++}${extension}`
       mkdirSync(stagedImages, { recursive: true })
       copyFileSync(resolve(project.projectDir, help), join(staging, relativePath))
+      if (singleFile) assets.push(relativePath)
       form.properties = { ...form.properties, 帮助文件名: relativePath }
     }
     for (const control of form.controls) {
@@ -307,17 +316,24 @@ export async function buildEuiProject(
     }
   }
   const code = generateUserCode(forms, temp)
-  writeFileSync(join(temp, 'main.cpp'), generateEuiMain(forms, units, code, startup), 'utf8')
+  writeFileSync(join(temp, 'main.cpp'), generateEuiMain(forms, units, code, startup, assets), 'utf8')
+  if (assets.length) {
+    if (assets.length > 65535) throw Error('EUI 内嵌资源数量超出限制')
+    // Resource names are generated from an ordinal and a validated extension.
+    writeFileSync(join(temp, 'project-assets.rc'), assets.map((name, index) =>
+      `${index + 1} RCDATA "staging/${name}"\n`).join(''))
+  }
   const libraryDir = join(appDir, 'lib', 'eui')
   const webViewLibraryDir = join(appDir, 'lib', 'webview2')
   const hasWebView = forms.some(form => form.controls.some(control => {
     const unit = findWindowControlUnit(units, control)
     return !!unit && euiRuntimeControlType(unit) === 'EuiWebView'
   }))
-  const sources = ['main.cpp', ...code.sources, ...(hasWebView ? [join(webViewLibraryDir, 'impl', 'windows.cpp')] : [])].map(cmakePath).join('\n')
+  const sources = ['main.cpp', ...(assets.length ? ['project-assets.rc'] : []), ...code.sources, ...(hasWebView ? [join(webViewLibraryDir, 'impl', 'windows.cpp')] : [])].map(cmakePath).join('\n')
   const includeDirectories = [libraryDir, ...(hasWebView ? [join(webViewLibraryDir, 'include')] : [])].map(cmakePath).join(' ')
   writeFileSync(join(temp, 'CMakeLists.txt'), `cmake_minimum_required(VERSION 3.24)
-project(ycide_eui LANGUAGES C CXX)
+project(ycide_eui LANGUAGES C CXX${assets.length ? ' RC' : ''})
+${tools.kind === 'msvc' && existsSync(join(tools.sdk, 'static-crt')) ? 'set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)' : ''}
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(EuiNeo 0.6.3 EXACT CONFIG REQUIRED)
@@ -325,7 +341,7 @@ if(NOT EUI_NEO_WINDOW_BACKEND STREQUAL "glfw" OR NOT EUI_NEO_RENDER_BACKEND STRE
   message(FATAL_ERROR "The current EUI adapter requires GLFW + OpenGL.")
 endif()
 add_executable(ycide_app ${sources} ${cmakePath(join(libraryDir, 'runtime.cpp'))})
-target_include_directories(ycide_app PRIVATE ${includeDirectories})
+target_include_directories(ycide_app PRIVATE ${includeDirectories} ${cmakePath(temp)})
 target_compile_definitions(ycide_app PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS${hasWebView ? ' YC_EUI_HAS_WEBVIEW2' : ''})
 if(MSVC)
   target_compile_options(ycide_app PRIVATE /utf-8 /Gy /Gw)
@@ -336,6 +352,7 @@ else()
 endif()
 target_link_libraries(ycide_app PRIVATE user32 gdi32 comctl32 oleaut32 advapi32 ole32 gdiplus comdlg32 shell32 ws2_32)
 set_target_properties(ycide_app PROPERTIES OUTPUT_NAME ${cmakePath(project.projectName)} RUNTIME_OUTPUT_DIRECTORY_RELEASE ${cmakePath(staging)})
+${singleFile ? 'set_property(GLOBAL PROPERTY EUI_NEO_APP_ASSETS_DIR "")' : ''}
 eui_neo_configure_app(ycide_app)
 `, 'utf8')
   const env = tools.kind === 'msvc' ? getMsvcEnvironment(tools.vcvars) : { ...process.env }
@@ -369,12 +386,13 @@ eui_neo_configure_app(ycide_app)
   const fresh = existsSync(cache) && (!existsSync(buildLocation) || readFileSync(buildLocation, 'utf8') !== location)
   if (fresh) rmSync(buildLocation, { force: true })
   const cmakeFile = (file: string): string => file.replace(/\\/g, '/')
-  const configure = tools.kind === 'msvc' ? ['-A', 'x64'] : [
+  const driver = arch === 'x86' ? 'i686' : 'x86_64'
+  const configure = tools.kind === 'msvc' ? ['-A', arch === 'x86' ? 'Win32' : 'x64'] : [
     '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
     `-DCMAKE_MAKE_PROGRAM=${cmakeFile(tools.ninja)}`,
-    `-DCMAKE_C_COMPILER=${cmakeFile(join(tools.bin, 'x86_64-w64-mingw32-clang.exe'))}`,
-    `-DCMAKE_CXX_COMPILER=${cmakeFile(join(tools.bin, 'x86_64-w64-mingw32-clang++.exe'))}`,
-    `-DCMAKE_RC_COMPILER=${cmakeFile(join(tools.bin, 'x86_64-w64-mingw32-windres.exe'))}`,
+    `-DCMAKE_C_COMPILER=${cmakeFile(join(tools.bin, driver + '-w64-mingw32-clang.exe'))}`,
+    `-DCMAKE_CXX_COMPILER=${cmakeFile(join(tools.bin, driver + '-w64-mingw32-clang++.exe'))}`,
+    `-DCMAKE_RC_COMPILER=${cmakeFile(join(tools.bin, driver + '-w64-mingw32-windres.exe'))}`,
   ]
   emit({ type: 'info', text: `正在配置 EUI 构建（${tools.kind === 'portable' ? '便携 Clang / Ninja' : 'MSVC'}）…` })
   await execute('配置', [...(fresh ? ['--fresh'] : []), '-S', temp, '-B', buildDir, ...configure, `-DCMAKE_PREFIX_PATH=${cmakeFile(tools.sdk)}`])
@@ -385,7 +403,9 @@ eui_neo_configure_app(ycide_app)
   const stagedBinary = join(staging, `${project.projectName}.exe`)
   if (!existsSync(stagedBinary)) throw new Error('EUI 构建结束但没有生成可执行文件')
   copyFileSync(stagedBinary, outputFile)
-  rmSync(join(output, 'assets', 'project-images'), { recursive: true, force: true })
-  if (existsSync(join(staging, 'assets'))) cpSync(join(staging, 'assets'), join(output, 'assets'), { recursive: true })
+  if (!singleFile) {
+    rmSync(join(output, 'assets', 'project-images'), { recursive: true, force: true })
+    if (existsSync(join(staging, 'assets'))) cpSync(join(staging, 'assets'), join(output, 'assets'), { recursive: true })
+  }
   return { success: true, outputFile, errorCount: 0, warningCount: warnings.size, elapsedMs: Date.now() - started }
 }
