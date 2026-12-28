@@ -4,10 +4,23 @@ import { mkdtemp, readdir, rm, stat, readFile, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import { createZstdCompress } from 'node:zlib'
+import { createZstdCompress, zstdCompressSync } from 'node:zlib'
+import { Transform } from 'node:stream'
 import semver from 'semver'
 
 export const sha = data => createHash('sha256').update(data).digest('hex')
+// 独立 Zstd 帧串联，旧客户端可继续整文件解压。清单记录帧长与原始块摘要。
+function exeFrames(blocks) {
+  return new Transform({
+    transform(chunk, _, callback) {
+      try {
+        const frame = zstdCompressSync(chunk)
+        blocks.push([frame.length, sha(chunk)])
+        callback(null, frame)
+      } catch (error) { callback(error) }
+    }
+  })
+}
 const json = value => Buffer.from(JSON.stringify(value))
 
 export function checkRelease(channel, version) {
@@ -27,10 +40,11 @@ async function scan(root, cache) {
       seen.add(path.toLowerCase())
       if (entry.isDirectory()) { await walk(path + '/'); continue }
       if (!entry.isFile()) throw Error('不允许链接或特殊文件 ' + path)
-      const input = createReadStream(join(root, path))
+      const blocks = path === 'ycIDE.exe' ? [] : undefined
+      const input = createReadStream(join(root, path), { highWaterMark: 65536 })
       const hash = createHash('sha256')
       input.on('data', chunk => hash.update(chunk))
-      const packed = createZstdCompress()
+      const packed = blocks ? exeFrames(blocks) : createZstdCompress()
       const digest = createHash('sha256')
       packed.on('data', chunk => digest.update(chunk))
       const local = join(cache, String(files.length))
@@ -39,7 +53,8 @@ async function scan(root, cache) {
       const compressedSha256 = digest.digest('hex')
       const compressedSize = (await stat(local)).size
       objects.set(compressedSha256, { local, compressedSize, compressedSha256 })
-      files.push({ path, size: input.bytesRead, sha256, compressedSize, compressedSha256 })
+      if (blocks && blocks.length !== Math.ceil(input.bytesRead / 65536)) throw Error('主程序分块不完整')
+      files.push({ path, size: input.bytesRead, sha256, compressedSize, compressedSha256, blocks })
     }
   }
   await walk('')

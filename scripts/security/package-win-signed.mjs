@@ -53,6 +53,7 @@ if (publisherName) {
 
 console.log('[签名打包] 准备 EUI 便携构建包...')
 run(npmCmd, ['run', 'prepare:eui:windows'], 'prepare:eui:windows')
+run(npmCmd, ['run', 'build:updater'], 'build:updater')
 
 console.log('[签名打包] Step 1/2: 执行前端与主进程构建...')
 run(npmCmd, ['run', 'build'], 'electron-vite build')

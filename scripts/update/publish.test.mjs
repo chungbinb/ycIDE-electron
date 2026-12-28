@@ -85,6 +85,32 @@ test('上传中断保留旧入口，重发复用已传对象，入口被篡改�
   await assert.rejects(run('1.0.2'), /签名/)
 })
 
+test('主程序按 64 KiB 分块，旧客户端仍可整文件解压，新客户端只取差异帧', async t => {
+  const { run, data, publicKey, put } = await fixture(t)
+  const before = Buffer.alloc(2 * 65536 + 37, 65)
+  const after = Buffer.from(before)
+  after[65536] = 66
+  await put('ycIDE.exe', after)
+  await run('1.0.0-beta.2')
+  const info = decodeLatest(data.get('beta/latest.json'), publicKey, 'beta')
+  const file = JSON.parse(data.get(info.manifest)).files.find(f => f.path === 'ycIDE.exe')
+  const bytes = data.get(file.object).subarray(file.offset, file.offset + file.compressedSize)
+  assert.deepEqual(zstdDecompressSync(bytes), after)
+  const result = Buffer.from(before)
+  let cursor = 0, fetched = 0
+  for (const [i, [length, digest]] of file.blocks.entries()) {
+    const start = i * 65536
+    if (sha(before.subarray(start, start + 65536)) !== digest) {
+      zstdDecompressSync(bytes.subarray(cursor, cursor + length)).copy(result, start)
+      fetched++
+    }
+    cursor += length
+  }
+  assert.equal(fetched, 1)
+  assert.equal(cursor, file.compressedSize)
+  assert.equal(sha(result), file.sha256)
+})
+
 test('大文件独立成包，历史清单或文件包损坏时不切换版本', async t => {
   const { run, data, publicKey, put } = await fixture(t)
   const { randomBytes } = await import('node:crypto')

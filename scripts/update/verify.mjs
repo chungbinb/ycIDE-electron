@@ -32,6 +32,17 @@ export async function verifyOnline(channel, pub) {
         throw Error('压缩数据错误 ' + f.path)
       const raw = zstdDecompressSync(frame,{maxOutputLength:Math.max(1,f.size)})
       if (raw.length !== f.size || sha(raw) !== f.sha256) throw Error('解压校验失败 ' + f.path)
+      if (f.blocks) {
+        let cursor = 0
+        for (const [i, [size, digest]] of f.blocks.entries()) {
+          const chunk = zstdDecompressSync(frame.subarray(cursor, cursor + size), { maxOutputLength: 65536 })
+          if (sha(chunk) !== digest || !chunk.equals(raw.subarray(i * 65536, (i + 1) * 65536)))
+            throw Error('主程序分块校验失败 ' + i)
+          cursor += size
+        }
+        if (cursor !== frame.length || f.blocks.length !== Math.ceil(raw.length / 65536))
+          throw Error('主程序分块长度错误')
+      }
     }
   }
   console.log('公网验签及解压校验通过',info.version,{files:manifest.files.length,packs:groups.size,total,range:!!sample})

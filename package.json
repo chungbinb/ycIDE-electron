@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.71",
+  "version": "0.0.5-beta.72",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "MIT",
   "author": "chungbinb",
@@ -65,7 +65,9 @@
     "libraries:help": "node scripts/migration/check-eyuyan-help.mjs",
     "libraries:status": "node scripts/migration/runtime-status.mjs",
     "prepare:eui:windows": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File lib/eui/prepare-portable.ps1",
-    "package:win": "npm run prepare:eui:windows && electron-vite build && electron-builder --win",
+    "build:updater": "node scripts/update/build-native.mjs",
+    "test:updater": "node scripts/update/build-native.mjs --test",
+    "package:win": "npm run prepare:eui:windows && npm run build:updater && electron-vite build && electron-builder --win",
     "package:win:zip": "npm run package:win && node scripts/package-win-zip.mjs",
     "package:win:signed": "node scripts/security/package-win-signed.mjs",
     "package:mac": "electron-vite build && electron-builder --mac",
@@ -100,6 +102,8 @@
       "node_modules/opencode-windows-x64/**"
     ],
     "extraFiles": [
+      { "from": ".local-build-cache/updater/Updater.exe", "to": "Updater.exe" },
+      { "from": ".local-build-cache/updater/updater-licenses.txt", "to": "updater-licenses.txt" },
       {
         "from": "scripts/native",
         "to": "scripts/native",
