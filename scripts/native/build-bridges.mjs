@@ -1280,6 +1280,8 @@ async function generate(id) {
           call='(args[0].tag==4?yceapi::installFont(bytes(f.raw(0))):yceapi::installFont(wide((void*)f.raw(0)).c_str()))'
         }else if(id==='eapi'&&symbol==='RemoveFont'){
           call='(args[0].tag==3?yceapi::uninstallFont(wide((void*)f.raw(0)).c_str()):yceapi::uninstallFont(int(f.raw(0))))'
+        }else if(id==='eapi'&&symbol==='DeleteButtonFromIE'){
+          call='(args['+k+'].tag==3?yceapi::deleteButtonFromIE(wide((void*)'+raw+').c_str()):false)'
         }else if(id==='eapi'&&symbol==='GetShortCutTarget'){
           prepare+='int key=0;Text label;\n'
           call=call.replace('yceapi::out({6|nullptr})','(args[6].tag==3?yceapi::HotKey(&label):yceapi::HotKey(&key))')
