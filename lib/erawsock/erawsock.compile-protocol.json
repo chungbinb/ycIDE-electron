@@ -20,6 +20,24 @@
       "call": "{h}.icmp({0}, {1})"
     },
     {
+      "unit": "原始套接字",
+      "member": "构造IP报头",
+      "memberEnglishName": "FillIPHeader",
+      "call": "{h}.fillIP({0})"
+    },
+    {
+      "unit": "原始套接字",
+      "member": "构造TCP报头",
+      "memberEnglishName": "FillTCPHeader",
+      "call": "{h}.fillTCP({0})"
+    },
+    {
+      "unit": "原始套接字",
+      "member": "构造ICMP报头",
+      "memberEnglishName": "FillICMPHeader",
+      "call": "{h}.fillICMP({0})"
+    },
+    {
       "unit": "ARP协议",
       "member": "取IP报头",
       "memberEnglishName": "GetArpIPHeader",
@@ -36,6 +54,18 @@
       "member": "取ARP头",
       "memberEnglishName": "GetArpHeader",
       "call": "{h}.arp({0}, {1})"
+    },
+    {
+      "unit": "ARP协议",
+      "member": "构造以太网头",
+      "memberEnglishName": "FillEthHeader",
+      "call": "{h}.fillEthernet({0})"
+    },
+    {
+      "unit": "ARP协议",
+      "member": "构造ARP头",
+      "memberEnglishName": "FillArpHeader",
+      "call": "{h}.fillARP({0})"
     }
   ]
 }

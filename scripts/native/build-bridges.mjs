@@ -169,7 +169,7 @@ async function generate(id) {
     constructors[name]=++op
     code+='case '+op+': return f.create<'+type+'>();\n'
   }
-  const fields = {sqlite3:['Sqlite字段信息'],sqlitedb:['Sqlite字段信息'],iext2:['字符格式','段落格式'],opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['平面','变换矩阵','设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息','下载设置信息','任务信息'],downlib:['任务参数'],eapi:['显示模式信息','网卡信息','文件版本信息','矩形数据','打印信息'],erawsock:['IP报头','ICMP报头']}
+  const fields = {sqlite3:['Sqlite字段信息'],sqlitedb:['Sqlite字段信息'],iext2:['字符格式','段落格式'],opengl:['像素格式'],shellex:['字体'],eoalib:['字体'],mysql:['字段信息类型'],edirectx:['调色板单元','矩形'],ethread:['线程池信息'],exmlrpc:['远程服务'],ogrelib:['平面','变换矩阵','设备参数','矩形','三维向量','二维向量','四维向量'],sock:['对方信息'],btdownload:['发布文件信息','下载设置信息','任务信息'],downlib:['任务参数'],eapi:['显示模式信息','网卡信息','文件版本信息','矩形数据','打印信息'],erawsock:['IP报头','TCP报头','ICMP报头','以太网头','ARP头']}
   const properties=[]
   if(id==='script'){
     const owner='脚本组件'
