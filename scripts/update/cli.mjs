@@ -1,16 +1,101 @@
-import { createPrivateKey } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { createStore } from './ftps.mjs'
-import { publish } from './publish.mjs'
+import { execFileSync } from 'node:child_process'
+import { createPrivateKey, createPublicKey } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
 
-const { UPDATE_FTP_USER, UPDATE_FTP_PASSWORD, UPDATE_SIGN_PRIVATE_KEY } = process.env
-if (!UPDATE_SIGN_PRIVATE_KEY) throw Error('未配置 UPDATE_SIGN_PRIVATE_KEY（Ed25519 PKCS#8 PEM）')
-const key = createPrivateKey(UPDATE_SIGN_PRIVATE_KEY)
-const [root, channel, version, notesPath] = process.argv.slice(2)
-const notes = await readFile(notesPath, 'utf8')
-const store = createStore(UPDATE_FTP_USER, UPDATE_FTP_PASSWORD)
-try {
-  await publish({ root, channel, version, notes, key, store })
-} finally {
-  store.close()
+const [mode, target] = process.argv.slice(2)
+const channel = ['beta', 'stable'].includes(mode) ? mode : target ?? 'beta'
+if (!['beta','stable'].includes(channel) || !['setup','check','preview','upload','verify','beta','stable'].includes(mode))
+  throw Error('无效的命令或通道')
+const account = process.env.YCIDE_FTP_USER || 'update_ycide'
+function credential(action) {
+  return execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File',
+    'scripts/update/credential.ps1', action, account], {
+    stdio: action === 'get' ? ['ignore','pipe','inherit'] : 'inherit'
+  })?.toString('utf16le')
 }
+if (mode === 'setup') {
+  credential('save')
+  process.exit(0)
+}
+if (process.platform !== 'win32' || Number(process.versions.node.split('.')[0]) < 24)
+  throw Error('需要 Windows 和 Node.js 24+')
+const run = (file, args, env = process.env) => execFileSync(file, args, { stdio: 'inherit', env })
+const npm = (...args) => run(process.execPath, [process.env.npm_execpath, ...args])
+if (!existsSync('scripts/update/node_modules/basic-ftp') || !existsSync('scripts/update/node_modules/semver'))
+  npm('ci', '--prefix', 'scripts/update', '--ignore-scripts')
+const { createStore } = await import('./ftps.mjs')
+const { decodeLatest, publish, sha } = await import('./publish.mjs')
+const read = path => readFileSync(path, 'utf8')
+let dir = process.env.YCIDE_SIGNING_DIR
+if (!dir) {
+  const parent = join(homedir(), 'ycIDE-signing')
+  const keys = readdirSync(parent).filter(name => name.startsWith('keys-'))
+  if (keys.length !== 1) throw Error('请设置 YCIDE_SIGNING_DIR')
+  dir = join(parent, keys[0])
+}
+const pub = createPublicKey(read(join(dir, channel + '-public.pem')))
+if (mode === 'verify') {
+  const { verifyOnline } = await import('./verify.mjs')
+  await verifyOnline(channel, pub)
+  process.exit(0)
+}
+function signingKey() {
+  const key = createPrivateKey(read(join(dir, channel + '-private.pem')))
+  if (key.asymmetricKeyType !== 'ed25519' || !pub.equals(createPublicKey(key))) throw Error('签名密钥不匹配')
+  return key
+}
+const connect = () => createStore(account, credential('get'))
+const git = (...args) => execFileSync('git', ['-c', 'safe.directory=' + process.cwd().replaceAll('\\','/'), ...args], { encoding:'utf8' }).trim()
+const version = JSON.parse(read('package.json')).version
+const branch = channel === 'beta' ? 'dev' : 'main'
+if (git('branch','--show-current') !== branch || !(channel === 'beta' ? /^\d+\.\d+\.\d+-beta\.\d+$/ : /^\d+\.\d+\.\d+$/).test(version))
+  throw Error('请检查分支和版本，目标为 ' + branch + ' ' + channel)
+const notes = read('版本更新说明.md').split(/^## /m).slice(1).find(s => s.includes('v' + version + '('))?.trim()
+if (!notes) throw Error('缺少本版本更新说明')
+const commit = git('rev-parse','HEAD')
+function guard() {
+  if (git('status','--porcelain') || git('rev-parse','HEAD') !== commit) throw Error('代码有变动，请先提交再发布')
+}
+signingKey()
+const probe = connect()
+try {
+  const bytes = await probe.readLatest(channel + '/latest.json')
+  console.log('FTPS 和密钥检查通过，线上版本', bytes ? decodeLatest(bytes,pub,channel).version : '未发布')
+} finally { probe.close() }
+if (mode === 'check') process.exit(0)
+guard()
+const cache = resolve('.local-build-cache')
+mkdirSync(cache, {recursive:true})
+const stamp = join(cache, channel + '.json')
+const base = resolve('dist','ycIDE-win-unpacked-v' + version)
+if (mode === channel || (mode === 'preview' && !existsSync(stamp))) {
+  if (!existsSync('node_modules/.bin/electron-builder.cmd')) npm('ci')
+  mkdirSync('compiler', {recursive:true})
+  const installer = resolve('node_modules/electron-winstaller')
+  const vendor = join(installer,'vendor')
+  if (!existsSync(join(vendor,'7z.exe')) && existsSync(join(installer,'script/select-7z-arch.js')))
+    execFileSync(process.execPath,['script/select-7z-arch.js'],{cwd:installer,stdio:'inherit'})
+  const env = {...process.env, ELECTRON_CACHE: join(cache,'electron')}
+  const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path')
+  env[pathKey] = vendor + ';' + env[pathKey]
+  run(process.execPath,[process.env.npm_execpath,'run','package:win:zip'],env)
+  guard()
+  const ext = ['.7z','.zip'].find(e => existsSync(base + e))
+  if (!ext) throw Error('未找到完整包')
+  writeFileSync(stamp, JSON.stringify({commit, version, ext, digest:sha(readFileSync(base + ext))}))
+}
+const saved = JSON.parse(read(stamp))
+if (saved.commit !== commit || saved.version !== version || !['.7z','.zip'].includes(saved.ext) ||
+    saved.digest !== sha(readFileSync(base + saved.ext))) throw Error('完整包与当前提交不匹配，请重新打包')
+const root = mkdtempSync(join(cache,'release-'))
+try {
+  run('tar.exe',['-xf',base + saved.ext,'-C',root])
+  guard()
+  const store = connect()
+  try {
+    await publish({root,channel,version,notes,key:signingKey(),store,preview:mode === 'preview'})
+    console.log(mode === 'preview' ? '预览结束，未写入服务器' : '发布完成', version, commit)
+  } finally { store.close() }
+} finally { rmSync(root,{recursive:true,force:true}) }

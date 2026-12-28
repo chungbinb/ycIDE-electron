@@ -1,0 +1,38 @@
+import { zstdDecompressSync } from 'node:zlib'
+import { decodeLatest, sha } from './publish.mjs'
+
+export async function verifyOnline(channel, pub) {
+  async function download(path, range) {
+    const res = await fetch('https://update.ycide.dev:65510/' + path, {
+      redirect:'error', signal:AbortSignal.timeout(300000), headers:range ? {Range: range} : {}
+    })
+    if (res.status !== (range ? 206 : 200)) throw Error(path + ' HTTP ' + res.status)
+    return Buffer.from(await res.arrayBuffer())
+  }
+  const info = decodeLatest(await download(channel + '/latest.json'),pub,channel)
+  const bytes = await download(info.manifest)
+  if (sha(bytes) !== info.manifestSha256) throw Error('清单摘要错误')
+  const manifest = JSON.parse(bytes)
+  if (['version','platform','channel','schema'].some(k => manifest[k] !== info[k]) ||
+      manifest.compression !== 'zstd') throw Error('清单信息不匹配')
+  const groups = Map.groupBy(manifest.files,f => f.object)
+  const sample = manifest.files.find(f => f.compressedSize < f.objectSize)
+  if (sample) {
+    const frame = await download(sample.object,'bytes=' + sample.offset + '-' + (sample.offset + sample.compressedSize - 1))
+    if (sha(frame) !== sample.compressedSha256) throw Error('Range 校验失败')
+  }
+  let total = 0
+  for (const [path, files] of groups) {
+    const pack = await download(path)
+    if (path !== 'objects/v1/' + sha(pack) + '.pack') throw Error(path)
+    total += pack.length
+    for (const f of files) {
+      const frame = pack.subarray(f.offset,f.offset + f.compressedSize)
+      if (pack.length !== f.objectSize || frame.length !== f.compressedSize || sha(frame) !== f.compressedSha256)
+        throw Error('压缩数据错误 ' + f.path)
+      const raw = zstdDecompressSync(frame,{maxOutputLength:Math.max(1,f.size)})
+      if (raw.length !== f.size || sha(raw) !== f.sha256) throw Error('解压校验失败 ' + f.path)
+    }
+  }
+  console.log('公网验签及解压校验通过',info.version,{files:manifest.files.length,packs:groups.size,total,range:!!sample})
+}

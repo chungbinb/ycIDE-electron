@@ -105,7 +105,7 @@ export function decodeLatest(bytes, key, channel) {
   return info
 }
 
-export async function publish({ root, channel, version, notes, key, store }) {
+export async function publish({ root, channel, version, notes, key, store, preview = false }) {
   checkRelease(channel, version)
   if (key.asymmetricKeyType !== 'ed25519') throw Error('需要 Ed25519 私钥')
   const latest = channel + '/latest.json'
@@ -144,6 +144,12 @@ export async function publish({ root, channel, version, notes, key, store }) {
     if (pending.some(([, obj]) => !obj.local)) throw Error('历史文件包缺失或大小不符，需从备份恢复')
     const bytes = pending.reduce((n, [, obj]) => n + obj.compressedSize, 0)
     console.log({ version, files: files.length, unique: objects.size, uploads: pending.length, bytes })
+    if (preview || (old?.version === version && !pending.length && old.notes === notes))
+      return { uploads: pending.length, bytes }
+    if (!old && store.verifyExisting) {
+      const needed = new Set(pending.map(([path]) => path))
+      await store.verifyExisting([...transfers].filter(([path]) => !needed.has(path)))
+    }
     await store.upload(pending)
     await store.putMetadata(path, manifest)
     check(await current())

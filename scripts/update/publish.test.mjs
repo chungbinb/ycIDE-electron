@@ -28,14 +28,16 @@ async function fixture(t) {
     },
     putMetadata(path, bytes) { data.set(path, bytes) }
   }
-  function run(version, channel = 'beta') {
-    return publish({ root, channel, version, key: privateKey, notes: '说明', store })
+  function run(version, channel = 'beta', preview = false) {
+    return publish({ root, channel, version, key: privateKey, notes: '说明', store, preview })
   }
   return { data, store, publicKey, run, put }
 }
 
 test('清单签名覆盖元数据和清单摘要，内容去重，排除工具链，跨通道复用', async t => {
   const { run, put, data, publicKey } = await fixture(t)
+  assert.equal((await run('1.0.0-beta.1', 'beta', true)).uploads, 1)
+  assert.equal(data.size, 0)
   assert.equal((await run('1.0.0-beta.1')).uploads, 1)
   const first = data.get('beta/latest.json')
   const info = decodeLatest(first, publicKey, 'beta')

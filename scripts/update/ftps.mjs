@@ -42,22 +42,21 @@ export function createStore(user, password, prefix = '') {
     }))
     if (failure) throw failure
   }
-  let origin = 'https://' + host
+  async function listFolder(ftp, folder) {
+    let path = '/'
+    for (const segment of (prefix + folder).split('/').filter(Boolean)) {
+      if (!(await ftp.list(path)).some(f => f.isDirectory && f.name === segment)) return []
+      path += segment + '/'
+    }
+    return ftp.list(path)
+  }
+  const origin = 'https://' + host + ':65510'
   async function get(path, headers = {}) {
     const target = remote(path) + '?verify=' + randomUUID()
     const request = base => fetch(base + target, {
       headers, redirect: 'error', signal: AbortSignal.timeout(300000)
     })
-    try {
-      return await request(origin)
-    } catch (error) {
-      if (origin.endsWith(':65510')) throw error
-      const alternate = 'https://' + host + ':65510'
-      const res = await request(alternate)
-      origin = alternate
-      console.log('切换 HTTPS 校验地址', origin)
-      return res
-    }
+    return request(origin)
   }
   async function verifyWeb(path, digest) {
     const res = await get(path)
@@ -89,8 +88,7 @@ export function createStore(user, password, prefix = '') {
     },
     readLatest(path) {
       return run(clients[0], async ftp => {
-        await ftp.ensureDir(remote(dir(path)))
-        if (!(await ftp.list()).some(f => f.name === 'latest.json')) return null
+        if (!(await listFolder(ftp, dir(path))).some(f => f.name === 'latest.json')) return null
         const chunks = []
         await ftp.downloadTo(new Writable({
           write(chunk, enc, done) { chunks.push(chunk); done() }
@@ -103,15 +101,19 @@ export function createStore(user, password, prefix = '') {
       const pending = []
       console.log('检查远程对象目录', groups.size)
       await pool([...groups], async (ftp, [folder, entries]) => {
-        await ftp.ensureDir(remote(folder))
-        const sizes = new Map((await ftp.list()).filter(f => f.isFile).map(f => [f.name, f.size]))
+        const sizes = new Map((await listFolder(ftp, folder)).filter(f => f.isFile).map(f => [f.name, f.size]))
         for (const entry of entries) {
           if (sizes.get(entry[0].slice(folder.length + 1)) !== entry[1].compressedSize) pending.push(entry)
         }
       })
       return pending
     },
-    upload(entries) {
+    verifyExisting(entries) {
+      return pool(entries, (_, [path, obj]) => verifyWeb(path, obj.compressedSha256))
+    },
+    async upload(entries) {
+      for (const folder of new Set(entries.map(([path]) => dir(path))))
+        await run(clients[0], ftp => ftp.ensureDir(remote(folder)))
       console.log('上传并校验新增对象', entries.length)
       return pool(entries, (ftp, [path, obj]) => put(ftp, path, obj.local, obj.compressedSha256))
     },
