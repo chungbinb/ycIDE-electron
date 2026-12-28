@@ -1,8 +1,8 @@
-const path = require('node:path')
-const { test, expect, _electron: electron } = require('@playwright/test')
+const { launchIsolatedApp } = require('./helpers/launch-app')
+const { test, expect } = require('@playwright/test')
 const { createLibraryStoreFixtures, createLibraryInfoFixture } = require('./helpers/library-store-fixtures')
 
-async function openLibraryDialog(window) {
+async function openLibraryPanel(window) {
   await window.getByRole('menuitem', { name: '查看(V)' }).click()
   await window.getByRole('menuitem', { name: '支持库', exact: true }).click()
   await expect(window.getByText('支持库管理')).toBeVisible()
@@ -10,12 +10,7 @@ async function openLibraryDialog(window) {
 
 test.describe('library store status', () => {
   test('keeps not-downloaded badge while loaded status updates after apply selection', async () => {
-    const appRoot = path.resolve(__dirname, '..', '..')
-    const electronApp = await electron.launch({
-      args: [appRoot],
-      cwd: appRoot,
-      env: { ...process.env, CI: '1' },
-    })
+    const { app: electronApp } = await launchIsolatedApp()
 
     try {
       const fixtures = createLibraryStoreFixtures()
@@ -34,11 +29,11 @@ test.describe('library store status', () => {
           currentCards = currentCards.map(card => ({ ...card, isLoaded: selectedNames.includes(card.id) }))
           return { loadedCount: selectedNames.length, unloadedCount: 0, failed: [] }
         })
-      }, { cards: [fixtures.notDownloaded], infoMap: details })
+      }, { cards: [{ ...fixtures.notDownloaded, supportedPlatforms: ['windows'], isInstalled: true }], infoMap: details })
 
       await window.waitForLoadState('domcontentloaded')
 
-      await openLibraryDialog(window)
+      await openLibraryPanel(window)
 
       const card = window.locator('.lib-card', {
         has: window.locator('.lib-card-subtitle', { hasText: 'missing-library' }),

@@ -209,6 +209,8 @@ const api = {
   },
   clipboard: { restoreEycLongTexts: async () => null },
   about: {
+    checkUpdate: () => window.alert('网页版无需手动更新'),
+    onUpdateStatus: () => () => {},
     getInfo: async () => ({
       appVersion: `${__APP_VERSION__} (网页版)`,
       author: 'chungbinb',

@@ -13,7 +13,7 @@ import Icon from './components/Icon/Icon'
 import Editor, { type EditorTab, type EditorHandle } from './components/Editor/Editor'
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
 import StatusBar from './components/StatusBar/StatusBar'
-import LibraryDialog from './components/LibraryDialog/LibraryDialog'
+import { LibraryBrowser } from './components/LibraryDialog/LibraryDialog'
 import NewProjectDialog from './components/NewProjectDialog/NewProjectDialog'
 import EProjectImportDialog, { type EProjectImportDialogSubmit } from './components/EProjectImportDialog/EProjectImportDialog'
 import ThemeSettingsDialog from './components/ThemeSettingsDialog/ThemeSettingsDialog'
@@ -646,8 +646,6 @@ function App(): React.JSX.Element {
   const setOutputHeight = useUiLayoutStore(s => s.setOutputHeight)
   const showOutput = useUiLayoutStore(s => s.showOutput)
   const setShowOutput = useUiLayoutStore(s => s.setShowOutput)
-  const showLibrary = useUiLayoutStore(s => s.showLibrary)
-  const setShowLibrary = useUiLayoutStore(s => s.setShowLibrary)
   const showNewProject = useUiLayoutStore(s => s.showNewProject)
   const setShowNewProject = useUiLayoutStore(s => s.setShowNewProject)
   const [showThemeSettings, setShowThemeSettings] = useState(false)
@@ -662,8 +660,6 @@ function App(): React.JSX.Element {
   const ideSettingsRef = useRef(ideSettings)
   ideSettingsRef.current = ideSettings
   const setIdeSettings = useSettingsStore(s => s.setIdeSettings)
-  const libraryWindowRef = useRef<Window | null>(null)
-  const [libraryPortalRoot, setLibraryPortalRoot] = useState<HTMLElement | null>(null)
   const [themeListRoot, setThemeListRoot] = useState<HTMLDivElement | null>(null)
   const [themeManagerPortalRoot, setThemeManagerPortalRoot] = useState<HTMLElement | null>(null)
   const settingsWindowRef = useRef<Window | null>(null)
@@ -2542,70 +2538,6 @@ function App(): React.JSX.Element {
     }
   }, [showThemeManager, themeManagerCommittedThemeId, currentTheme, themeList])
 
-  useEffect(() => {
-    if (!showLibrary) {
-      if (libraryWindowRef.current && !libraryWindowRef.current.closed) {
-        libraryWindowRef.current.close()
-      }
-      libraryWindowRef.current = null
-      setLibraryPortalRoot(null)
-      return
-    }
-
-    if (!libraryWindowRef.current || libraryWindowRef.current.closed) {
-      const popup = window.open('about:blank', 'ycIDE-library-manager', 'popup=yes,width=1080,height=820,left=140,top=90')
-      if (!popup) {
-        pushThemeNotice('library-manager-popup-blocked', '[支持库] 无法打开独立支持库管理窗口，请检查系统拦截设置。')
-        setShowLibrary(false)
-        return
-      }
-      popup.document.title = '支持库管理 - ycIDE'
-      popup.document.body.innerHTML = ''
-      popup.document.body.style.margin = '0'
-      popup.document.body.style.overflow = 'hidden'
-
-      const root = popup.document.createElement('div')
-      root.id = 'library-manager-root'
-      root.style.width = '100%'
-      root.style.height = '100%'
-      popup.document.body.appendChild(root)
-
-      popup.document.head.innerHTML = ''
-      document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
-        popup.document.head.appendChild(node.cloneNode(true))
-      })
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-
-      const handlePopupClosed = (): void => {
-        libraryWindowRef.current = null
-        setLibraryPortalRoot(null)
-        setShowLibrary(false)
-      }
-      popup.addEventListener('beforeunload', handlePopupClosed)
-
-      libraryWindowRef.current = popup
-      setLibraryPortalRoot(root)
-    } else {
-      const popup = libraryWindowRef.current
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-      popup.focus()
-      const root = popup.document.getElementById('library-manager-root') as HTMLElement | null
-      setLibraryPortalRoot(root)
-    }
-  }, [showLibrary, pushThemeNotice])
-
-  useEffect(() => {
-    const popup = libraryWindowRef.current
-    if (!popup || popup.closed) return
-    popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-  }, [themeTokenValues, currentTheme])
-
-  useEffect(() => () => {
-    if (libraryWindowRef.current && !libraryWindowRef.current.closed) {
-      libraryWindowRef.current.close()
-    }
-  }, [])
-
   // ── 系统设置独立窗口 ──
   useEffect(() => {
     if (!showSettings) {
@@ -3726,11 +3658,11 @@ function App(): React.JSX.Element {
       setShowOutput(prev => !prev)
     },
     'view:library': () => {
-      setShowLibrary(true)
+      openSidebarPanel('libraries')
     },
     'tools:com': () => { void window.api.library.convertCom?.() },
     'tools:library': () => {
-      setShowLibrary(true)
+      openSidebarPanel('libraries')
     },
     'tools:settings': () => {
       setShowSettings(true)
@@ -3738,6 +3670,7 @@ function App(): React.JSX.Element {
     'tools:themeManager': () => {
       openSidebarPanel('themes')
     },
+    'help:update': () => window.api?.about?.checkUpdate?.(),
     'help:about': () => {
       setShowAbout(true)
     },
@@ -4547,12 +4480,12 @@ function App(): React.JSX.Element {
       // 已被子组件处理
       if (e.defaultPrevented) return
       // 弹窗打开时不处理快捷键
-      if (showLibrary || showNewProject) return
+      if (showNewProject) return
       dispatchKeybinding(e)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [showLibrary, showNewProject])
+  }, [showNewProject])
 
   const openSidebarPanel = (panel: SidebarTab): void => {
     setSidebarCollapsed(false)
@@ -5587,6 +5520,17 @@ function App(): React.JSX.Element {
           </button>
           <button
             type="button"
+            className={`activity-button${!sidebarCollapsed && sidebarTab === 'libraries' ? ' active' : ''}`}
+            aria-pressed={!sidebarCollapsed && sidebarTab === 'libraries'}
+            aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
+            title="支持库管理"
+            aria-label="支持库管理"
+            onClick={() => void executeCommand('tools:library')}
+          >
+            <Icon preserveOriginalColors className="activity-icon-original" name="library-manager" size={ideSettings.toolbarIconSize} />
+          </button>
+          <button
+            type="button"
             className={`activity-button${!sidebarCollapsed && sidebarTab === 'plugins' ? ' active' : ''}`}
             aria-pressed={!sidebarCollapsed && sidebarTab === 'plugins'}
             aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
@@ -5644,6 +5588,8 @@ function App(): React.JSX.Element {
           </div>
         )}
         <div className="app-content">
+          <LibraryBrowser visible={!sidebarCollapsed && sidebarTab === 'libraries'} targetPlatform={targetPlatform}
+            openDetail={name => editorRef.current?.openLibraryDetail(name)}>
           <PluginBrowser visible={!sidebarCollapsed && sidebarTab === 'plugins'} storeIndexUrl={ideSettings.libraryStoreIndexUrl}
             openDetail={name => editorRef.current?.openPluginDetail(name)}>
           <div className="app-workspace">
@@ -5697,6 +5643,7 @@ function App(): React.JSX.Element {
             </div>
           </div>
           </PluginBrowser>
+          </LibraryBrowser>
           {showOutput && (
             <OutputPanel
               height={outputHeight}
@@ -5764,10 +5711,6 @@ function App(): React.JSX.Element {
         onReopenWithEncoding={handleReopenWithEncodingClick}
         compilerWarmup={warmupState}
       />
-      {showLibrary && libraryPortalRoot && createPortal(
-        <LibraryDialog open={showLibrary} onClose={() => setShowLibrary(false)} targetPlatform={targetPlatform} detachedWindow={true} />,
-        libraryPortalRoot,
-      )}
       <NewProjectDialog open={showNewProject} onClose={() => setShowNewProject(false)} onConfirm={handleNewProjectConfirm} />
       <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} />
       <EProjectImportDialog

@@ -9,7 +9,7 @@ import { create } from 'zustand'
  */
 
 export type ActivityBarSide = 'left' | 'right'
-export type SidebarTab = 'project' | 'library' | 'property' | 'plugins' | 'themes'
+export type SidebarTab = 'project' | 'library' | 'property' | 'libraries' | 'plugins' | 'themes'
 
 const ACTIVITY_BAR_SIDE_KEY = 'ycide.activityBar.side.v1'
 const AI_PANEL_OPEN_KEY = 'ycide.aiPanel.open.v1'
@@ -44,7 +44,6 @@ export interface UiLayoutState {
   sidebarTab: SidebarTab
   activityBarSide: ActivityBarSide
   activityBarContextMenu: { x: number; y: number } | null
-  showLibrary: boolean
   showNewProject: boolean
   showThemeManager: boolean
   showSettings: boolean
@@ -57,7 +56,6 @@ export interface UiLayoutState {
   setSidebarTab: (next: Updater<SidebarTab>) => void
   setActivityBarSide: (next: Updater<ActivityBarSide>) => void
   setActivityBarContextMenu: (next: Updater<{ x: number; y: number } | null>) => void
-  setShowLibrary: (next: Updater<boolean>) => void
   setShowNewProject: (next: Updater<boolean>) => void
   setShowThemeManager: (next: Updater<boolean>) => void
   setShowSettings: (next: Updater<boolean>) => void
@@ -74,7 +72,6 @@ export const useUiLayoutStore = create<UiLayoutState>((set) => ({
   sidebarTab: 'project',
   activityBarSide: readInitialActivityBarSide(),
   activityBarContextMenu: null,
-  showLibrary: false,
   showNewProject: false,
   showThemeManager: false,
   showSettings: false,
@@ -95,7 +92,6 @@ export const useUiLayoutStore = create<UiLayoutState>((set) => ({
     return { activityBarSide: value }
   }),
   setActivityBarContextMenu: (next) => set(s => ({ activityBarContextMenu: applyUpdater(s.activityBarContextMenu, next) })),
-  setShowLibrary: (next) => set(s => ({ showLibrary: applyUpdater(s.showLibrary, next) })),
   setShowNewProject: (next) => set(s => ({ showNewProject: applyUpdater(s.showNewProject, next) })),
   setShowThemeManager: (next) => set(s => ({ showThemeManager: applyUpdater(s.showThemeManager, next) })),
   setShowSettings: (next) => set(s => ({ showSettings: applyUpdater(s.showSettings, next) })),

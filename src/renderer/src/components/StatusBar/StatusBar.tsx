@@ -26,6 +26,12 @@ function CursorPositionIndicator(): React.JSX.Element | null {
   return <span className="statusbar-item">行 {line}, 列 {column}</span>
 }
 
+function UpdateStatus(): React.JSX.Element | null {
+  const [text, setText] = useState('')
+  useEffect(() => window.api?.about?.onUpdateStatus?.(setText), [])
+  return text ? <span className="statusbar-item" role="status">{text}</span> : null
+}
+
 function StatusBar({
   onToggleOutput,
   activity = 'ready',
@@ -71,6 +77,7 @@ function StatusBar({
   return (
     <footer className="statusbar" role="contentinfo" aria-label="状态栏">
       <div className="statusbar-left">
+        <UpdateStatus />
         <button className="statusbar-item" onClick={onToggleOutput}>
           <img width="20" height="20" src={faces['../../assets/peach/status/' + face + '.svg']} alt="" draggable={false} />
           {label}

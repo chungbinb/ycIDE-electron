@@ -1,410 +1,202 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import Icon from '../Icon/Icon'
+import '../PluginManagerDialog/PluginManagerDialog.css'
 import './LibraryDialog.css'
-import type { Platform, StoreLibraryCard } from '../../../../shared/library-store'
+import type { Platform, StoreLibraryCard as Card } from '../../../../shared/library-store'
 
-interface LibInfoDetail {
-  name: string
+interface Detail {
   guid: string
-  version: string
   description: string
   author: string
-  zipCode: string
-  address: string
-  phone: string
   qq: string
   email: string
   homePage: string
   otherInfo: string
-  fileName: string
-  commands: Array<{ name: string }>
-  dataTypes: Array<{ name: string }>
-  constants: Array<{ name: string }>
+  commands: { name: string }[]
+  dataTypes: { name: string }[]
+  constants: { name: string }[]
 }
 
-interface LibraryDialogProps {
-  open: boolean
-  onClose: () => void
-  targetPlatform?: Platform
-  detachedWindow?: boolean
+const labels: Record<Platform, string> = {
+  windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS', harmony: 'HarmonyOS',
+}
+const nameOf = (lib: Card) => lib.displayName || lib.id
+const compatible = (lib: Card, platform: Platform) =>
+  lib.isCore || !lib.supportedPlatforms.length || lib.supportedPlatforms.includes(platform)
+
+interface Props {
+  visible: boolean
+  targetPlatform: Platform
+  openDetail: (name: string) => void
+  children: ReactNode
 }
 
-const platformLabelMap: Record<string, string> = {
-  windows: 'Windows',
-  macos: 'macOS',
-  linux: 'Linux',
-  android: 'Android',
-  ios: 'iOS',
-  harmony: 'HarmonyOS',
+function useLibraries({ visible, targetPlatform, openDetail }: Props) {
+  const [libs, setLibs] = useState<Card[]>([])
+  const [activeId, setActiveId] = useState('')
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('all')
+  // 仅记录未应用的勾选差异，切换详情和刷新索引时保留用户选择。
+  const [draft, setDraft] = useState<Map<string, boolean>>(new Map())
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const run = useCallback(async (task: () => Promise<void>) => {
+    setBusy(true)
+    setMessage('')
+    try { await task() }
+    catch (error) { setMessage('操作失败：' + (error instanceof Error ? error.message : String(error))) }
+    finally { setBusy(false) }
+  }, [])
+  const refresh = useCallback(async () => {
+    const list = await window.api.library.getStoreCards()
+    if (!Array.isArray(list)) throw Error(list?.error || '无法读取支持库列表')
+    setLibs(list)
+  }, [])
+  useEffect(() => {
+    if (visible) void run(refresh)
+  }, [visible, refresh, run])
+
+  const enabled = (lib: Card) => compatible(lib, targetPlatform)
+  const checked = (lib: Card) => lib.isCore || (!!lib.isInstalled && enabled(lib) && (draft.get(lib.id) ?? lib.isLoaded))
+  const toggle = (id: string, value: boolean) => setDraft(prev => new Map(prev).set(id, value))
+  const select = (all: boolean) => setDraft(new Map(libs.filter(lib => !lib.isCore && lib.isInstalled && enabled(lib)).map(lib => [lib.id, all])))
+  const apply = () => run(async () => {
+    const result = await window.api.library.applySelection(libs.filter(checked).map(lib => lib.id))
+    await refresh()
+    setDraft(new Map())
+    const errors = result.failed.map((f: {name: string; error: string}) => f.name + '：' + f.error)
+    setMessage(['已加载 ' + result.loadedCount + ' 个，卸载 ' + result.unloadedCount + ' 个', ...errors].join('；'))
+  })
+  const install = (remoteId?: string) => run(async () => {
+    const result = remoteId ? await window.api.library.installFromRemote(remoteId) : await window.api.library.installLocal()
+    if (!result) return
+    if (!result.ok) throw Error(result.error)
+    const id = remoteId ?? result.library.id
+    await refresh()
+    toggle(id, true)
+    setMessage(id + ' 已安装，请应用选择以加载')
+  })
+  const remove = (id: string) => run(async () => {
+    const result = await window.api.library.removeInstalled(id)
+    if (!result.ok) throw Error(result.error)
+    toggle(id, false)
+    await refresh()
+    setMessage(id + ' 已移除')
+  })
+  function open(lib: Card) {
+    setActiveId(lib.id)
+    openDetail(nameOf(lib))
+  }
+  return { libs, activeId, query, setQuery, filter, setFilter, busy, message, targetPlatform, enabled, checked,
+    toggle, select, apply, install, remove, open, reload: () => run(refresh) }
 }
 
-function LibraryDialog({ open, onClose, targetPlatform = 'windows', detachedWindow = false }: LibraryDialogProps): React.JSX.Element | null {
-  const [libs, setLibs] = useState<StoreLibraryCard[]>([])
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [loading, setLoading] = useState(false)
-  const [busyLibId, setBusyLibId] = useState('')
-  const [statusText, setStatusText] = useState('')
-  const [detailText, setDetailText] = useState('')
-  const [selectedLibId, setSelectedLibId] = useState<string>('')
-  const headerRef = useRef<HTMLDivElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
+const LibraryContext = createContext<ReturnType<typeof useLibraries> | null>(null)
+export function LibraryBrowser(props: Props) {
+  const value = useLibraries(props)
+  return <LibraryContext.Provider value={value}>{props.children}</LibraryContext.Provider>
+}
 
-  useEffect(() => {
-    const header = headerRef.current
-    const closeButton = closeButtonRef.current
-    if (!header || !closeButton) return
+function useBrowser() {
+  const browser = useContext(LibraryContext)
+  if (!browser) throw Error('缺少 LibraryBrowser')
+  return browser
+}
 
-    if (detachedWindow) {
-      header.style.setProperty('-webkit-app-region', 'drag')
-      closeButton.style.setProperty('-webkit-app-region', 'no-drag')
-      return () => {
-        header.style.removeProperty('-webkit-app-region')
-        closeButton.style.removeProperty('-webkit-app-region')
-      }
-    }
-
-    header.style.removeProperty('-webkit-app-region')
-    closeButton.style.removeProperty('-webkit-app-region')
-    return undefined
-  }, [detachedWindow])
-
-  const isCompatibleWithTargetPlatform = (lib: StoreLibraryCard): boolean => {
-    if (lib.isCore) return true
-    if (!lib.supportedPlatforms || lib.supportedPlatforms.length === 0) return true
-    return lib.supportedPlatforms.includes(targetPlatform)
-  }
-
-  const formatLibDetail = (lib: StoreLibraryCard, info: LibInfoDetail | null): string => {
-    if (!info) {
-      return [
-        '支持库标识：',
-        lib.id,
-        '',
-        `在线版本：${lib.remoteVersion || '-'}`,
-        `包文件：${lib.packageFileName || '-'}`,
-        `状态：${lib.isInstalled ? '已安装' : '未安装'}`,
-        lib.lastError ? `最近错误：${lib.lastError}` : '',
-        '',
-        '未能读取该支持库详细信息。',
-      ].filter(Boolean).join('\n')
-    }
-    return [
-      '支持库标识：',
-      lib.id,
-      '',
-      `数字签名：${info.guid || '-'}`,
-      `说明： ${info.description || '-'}`,
-      `提供了${info.dataTypes.length}种类型定义，${info.commands.length}种命令，${info.constants.length}个常量。`,
-      '',
-      '----- 支持库的作者信息 -----',
-      `作者姓名：${info.author || '-'}`,
-      `QQ号码：${info.qq || '-'}`,
-      `电子信箱：${info.email || '-'}`,
-      `主页地址：${info.homePage || '-'}`,
-      `其它信息：${info.otherInfo || '-'}`,
-    ].join('\n')
-  }
-
-  const refreshList = useCallback(async (preserveStatusText = false) => {
-    try {
-      const list = await window.api.library.getStoreCards()
-      setLibs(list)
-      const defaultSelected = new Set<string>(list.filter((lib: StoreLibraryCard) => lib.isLoaded && isCompatibleWithTargetPlatform(lib)).map((lib: StoreLibraryCard) => lib.id))
-      setSelected(defaultSelected)
-      if (list.length === 0) {
-        setSelectedLibId('')
-        setDetailText('')
-        return
-      }
-      const preferId = selectedLibId && list.some((lib: StoreLibraryCard) => lib.id === selectedLibId) ? selectedLibId : list[0].id
-      const target = list.find((lib: StoreLibraryCard) => lib.id === preferId)
-      if (!target) return
-      setSelectedLibId(preferId)
-      const info = await window.api.library.getInfo(preferId) as LibInfoDetail | null
-      setDetailText(formatLibDetail(target, info))
-      if (!preserveStatusText) setStatusText('')
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      setStatusText(`刷新支持库列表失败：${message}`)
-    }
-  }, [selectedLibId, targetPlatform])
-
-  useEffect(() => {
-    if (open) refreshList()
-  }, [open, refreshList])
-
-  useEffect(() => {
-    setSelected(prev => new Set([...prev].filter(id => {
-      const lib = libs.find(item => item.id === id)
-      return !!lib && isCompatibleWithTargetPlatform(lib)
-    })))
-  }, [libs, targetPlatform])
-
-  const toggleOne = (name: string, checked: boolean): void => {
-    setSelected(prev => {
-      const next = new Set(prev)
-      if (checked) next.add(name)
-      else next.delete(name)
-      return next
-    })
-  }
-
-  const selectAll = (): void => {
-    setSelected(new Set(libs.filter(lib => lib.isInstalled && isCompatibleWithTargetPlatform(lib)).map(lib => lib.id)))
-  }
-
-  const selectNone = (): void => {
-    const coreNames = libs.filter(lib => lib.isCore).map(lib => lib.id)
-    setSelected(new Set(coreNames))
-  }
-
-  const handleApplySelection = async (): Promise<void> => {
-    setLoading(true)
-    setStatusText('正在同步支持库清单...')
-    try {
-      const selectedToApply = libs
-        .filter(lib => selected.has(lib.id) && isCompatibleWithTargetPlatform(lib))
-        .map(lib => lib.id)
-      const result = await window.api.library.applySelection(selectedToApply)
-      if (result.failed.length > 0) {
-        const failText = result.failed.map((f: { name: string; error: string }) => `${f.name}: ${f.error}`).join('；')
-        setStatusText(`已完成：加载 ${result.loadedCount} 个，卸载 ${result.unloadedCount} 个；失败 ${result.failed.length} 个（${failText}）`)
-      } else {
-        setStatusText(`已完成：加载 ${result.loadedCount} 个，卸载 ${result.unloadedCount} 个`)
-      }
-      await refreshList(true)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const refreshOnlineList = async (): Promise<void> => {
-    setLoading(true)
-    setStatusText('正在刷新在线支持库索引...')
-    try {
-      await refreshList(true)
-      setStatusText('在线支持库索引已刷新')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const installLocal = async (): Promise<void> => {
-    setLoading(true)
-    try {
-      const result = await window.api.library.installLocal()
-      if (!result) return
-      if (!result.ok) {
-        setStatusText('安装失败：' + result.error)
-        return
-      }
-      await refreshList(true)
-      setSelected(prev => new Set(prev).add(result.library.id))
-      setStatusText(result.library.id + ' 已安装，点击“应用选择”加载')
-    } catch (err) {
-      setStatusText('安装失败：' + (err instanceof Error ? err.message : String(err)))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleInstall = async (id: string): Promise<void> => {
-    setLoading(true)
-    setBusyLibId(id)
-    setStatusText(`正在下载并安装 ${id}...`)
-    try {
-      const result = await window.api.library.installFromRemote(id)
-      if (result.ok) {
-        setStatusText(`${id} 已安装到本地支持库目录`)
-        setSelected(prev => new Set(prev).add(id))
-      } else {
-        setStatusText(`${id} 安装失败：${result.error}`)
-      }
-      await refreshList(true)
-    } finally {
-      setBusyLibId('')
-      setLoading(false)
-    }
-  }
-
-  const handleRemoveInstalled = async (id: string): Promise<void> => {
-    setLoading(true)
-    setBusyLibId(id)
-    setStatusText(`正在移除 ${id} 的本地安装...`)
-    try {
-      const result = await window.api.library.removeInstalled(id)
-      if (result.ok) {
-        setStatusText(`${id} 的本地安装已移除`)
-        setSelected(prev => {
-          const next = new Set(prev)
-          next.delete(id)
-          return next
-        })
-      } else {
-        setStatusText(`${id} 移除失败：${result.error}`)
-      }
-      await refreshList(true)
-    } finally {
-      setBusyLibId('')
-      setLoading(false)
-    }
-  }
-
-  const showLibDetail = async (id: string): Promise<void> => {
-    const lib = libs.find(item => item.id === id)
-    if (!lib) return
-    setSelectedLibId(id)
-    const info = await window.api.library.getInfo(id) as LibInfoDetail | null
-    setDetailText(formatLibDetail(lib, info))
-    setStatusText('')
-  }
-
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, id: string): void => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    void showLibDetail(id)
-  }
-
-  if (!open) return null
-
-  return (
-    <div className={`lib-dialog-overlay${detachedWindow ? ' detached' : ''}`} onClick={detachedWindow ? undefined : onClose}>
-      <div
-        className={`lib-dialog${detachedWindow ? ' detached' : ''}`}
-        onClick={e => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="library-dialog-title"
-      >
-        <div ref={headerRef} className="lib-dialog-header">
-          <h2 id="library-dialog-title" className="lib-dialog-title">支持库管理</h2>
-          <button ref={closeButtonRef} className="lib-dialog-close" onClick={onClose} aria-label="关闭支持库管理窗口" title="关闭">×</button>
-        </div>
-
-        <div className="lib-dialog-toolbar">
-          <button className="lib-btn" onClick={selectAll} disabled={loading || libs.length === 0}>全选</button>
-          <button className="lib-btn" onClick={selectNone} disabled={loading || libs.length === 0}>全不选（保留核心）</button>
-          <button className="lib-btn" onClick={installLocal} disabled={loading}>安装本地 .yclib</button>
-          <button className="lib-btn" onClick={refreshOnlineList} disabled={loading}>刷新在线列表</button>
-          <button className="lib-btn lib-btn-primary" onClick={handleApplySelection} disabled={loading || libs.length === 0}>应用选择</button>
-        </div>
-
-        <div className="lib-dialog-list">
-          {libs.length === 0 ? (
-            <div className="lib-empty">
-              未找到支持库，请点击“安装本地 .yclib”选择支持库包
-            </div>
-          ) : (
-            <div className="lib-card-grid">
-              {libs.map(lib => {
-                const targetPlatformDisabled = !isCompatibleWithTargetPlatform(lib)
-                return (
-                <div
-                  key={lib.id}
-                  className={`lib-card ${lib.isLoaded && !targetPlatformDisabled ? 'lib-card-loaded' : ''} ${selectedLibId === lib.id ? 'lib-card-selected' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`查看支持库 ${lib.displayName || lib.id} 说明`}
-                  onClick={() => { void showLibDetail(lib.id) }}
-                  onKeyDown={(event) => handleCardKeyDown(event, lib.id)}
-                >
-                  <div className="lib-card-header">
-                    <input
-                      type="checkbox"
-                      className="lib-checkbox"
-                      checked={selected.has(lib.id) && !targetPlatformDisabled}
-                      disabled={loading || lib.isCore || !lib.isInstalled || targetPlatformDisabled}
-                      onChange={e => toggleOne(lib.id, e.target.checked)}
-                      aria-label={`${lib.displayName || lib.id} 加载状态`}
-                      title={targetPlatformDisabled ? `不支持当前目标平台 ${platformLabelMap[targetPlatform] || targetPlatform}` : undefined}
-                    />
-                    <button
-                      className={`lib-link ${selectedLibId === lib.id ? 'lib-link-active' : ''}`}
-                      disabled={loading}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        void showLibDetail(lib.id)
-                      }}
-                    >
-                      {lib.displayName || lib.id}{lib.isCore ? ' (核心)' : ''}
-                    </button>
-                  </div>
-                  <div className="lib-card-subtitle">{lib.id}</div>
-                  <div className="lib-card-version">版本：{lib.version || '-'}</div>
-                  <div className="lib-card-platforms">
-                    {lib.supportedPlatforms.map(platform => (
-                      <span key={`${lib.id}-${platform}`} className="lib-platform-tag">
-                        {platformLabelMap[platform] || platform}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="lib-card-states">
-                    {!lib.isCore ? (
-                      <span className={`lib-state-badge ${lib.isDownloaded ? 'lib-state-downloaded' : 'lib-state-missing'}`}>
-                        {lib.isDownloaded ? '已下载' : '未下载'}
-                      </span>
-                    ) : null}
-                    <span className={`lib-state-badge ${lib.isInstalled ? 'lib-state-installed' : 'lib-state-missing'}`}>
-                      {lib.isInstalled ? '已安装' : '未安装'}
-                    </span>
-                    {lib.updateAvailable ? (
-                      <span className="lib-state-badge lib-state-update">可更新</span>
-                    ) : null}
-                    {lib.lastError ? (
-                      <span className="lib-state-badge lib-state-error" title={lib.lastError}>失败</span>
-                    ) : null}
-                    <span className={`lib-state-badge ${lib.isLoaded ? 'lib-state-loaded' : ''}`}>
-                      {lib.isLoaded ? '已加载' : '未加载'}
-                    </span>
-                    {targetPlatformDisabled ? (
-                      <span className="lib-state-badge lib-state-error">当前平台禁用</span>
-                    ) : null}
-                  </div>
-                  <div className="lib-card-actions">
-                    {lib.packageUrl ? (
-                      <button
-                        className="lib-btn lib-btn-sm"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          void handleInstall(lib.id)
-                        }}
-                        disabled={loading || busyLibId === lib.id}
-                      >
-                        {busyLibId === lib.id ? '处理中' : lib.updateAvailable ? '更新' : lib.isInstalled ? '重新下载' : '下载'}
-                      </button>
-                    ) : null}
-                    {lib.isInstalled && lib.source === 'installed' && !lib.isCore ? (
-                      <button
-                        className="lib-btn lib-btn-sm"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          void handleRemoveInstalled(lib.id)
-                        }}
-                        disabled={loading || busyLibId === lib.id}
-                      >
-                        移除本地
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              )})}
-            </div>
-          )}
-        </div>
-
-        <div className="lib-dialog-status-line" role="status" aria-live="polite">
-          {statusText}
-        </div>
-
-        <textarea
-          className="lib-dialog-status"
-          value={detailText}
-          readOnly
-          spellCheck={false}
-          aria-label="所选支持库详情"
-        />
-      </div>
+export function LibrarySidebar() {
+  const b = useBrowser()
+  const search = b.query.trim().toLowerCase()
+  const cards = b.libs.filter(lib => (b.filter === 'all' || (b.filter === 'installed' ? lib.isInstalled : lib.isLoaded)) &&
+    (nameOf(lib) + ' ' + lib.id).toLowerCase().includes(search))
+  return <section id="sidebar-panel-libraries" aria-label="支持库管理">
+    <div className="sidebar-tree-search">
+      <input type="search" className="sidebar-tree-search-input" aria-label="搜索支持库" placeholder="搜索支持库…"
+        value={b.query} onChange={e => b.setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') b.setQuery('') }} />
+      <button className="pm-reload" title="刷新在线列表" aria-label="刷新在线列表" disabled={b.busy} onClick={b.reload}>↻</button>
     </div>
-  )
+    <div className="pm-tabs" role="tablist" aria-label="支持库筛选">
+      {[['all','全部'],['installed','已安装'],['loaded','已加载']].map(([key,label]) =>
+        <button key={key} role="tab" className="pm-tab" aria-selected={b.filter === key} onClick={() => b.setFilter(key)}>{label}</button>)}
+    </div>
+      {(b.message || b.busy) && <div className="pm-message" role="status">{b.message || '正在处理支持库…'}</div>}
+    <div className="pm-list">
+      {!cards.length && <div className="pm-empty">{b.busy ? '正在读取支持库…' : '没有匹配的支持库'}</div>}
+      {cards.map(lib => <div key={lib.id} className="lib-card" data-library-id={lib.id}>
+        <input type="checkbox" aria-label={nameOf(lib) + ' 加载状态'} checked={b.checked(lib)}
+          disabled={b.busy || lib.isCore || !lib.isInstalled || !b.enabled(lib)} onChange={e => b.toggle(lib.id,e.target.checked)} />
+        <button className="pm-row" aria-pressed={b.activeId === lib.id} onClick={() => b.open(lib)} title={nameOf(lib)}>
+          <span className="pm-row-text">
+            <strong>{nameOf(lib)}</strong>
+            <small className="lib-card-subtitle">{lib.id} · {lib.version || lib.remoteVersion || '—'}</small>
+            <small>{lib.supportedPlatforms.map(p => <span className="lib-platform-tag" key={p}>{labels[p]}</span>)}</small>
+          </span>
+          <span className="pm-row-state">
+            {lib.isCore && <span>核心</span>}
+            {!lib.isCore && !lib.isDownloaded && <span>未下载</span>}
+            {lib.updateAvailable && <span className="lib-accent">可更新</span>}
+            <span className={lib.isLoaded && b.enabled(lib) ? 'lib-accent' : ''}>{!b.enabled(lib) ? '不兼容' : lib.isLoaded ? '已加载' : '未加载'}</span>
+          </span>
+        </button>
+      </div>)}
+    </div>
+    <div className="lib-toolbar">
+      <button className="pm-btn" disabled={b.busy} onClick={() => b.select(true)}>全选</button>
+      <button className="pm-btn" disabled={b.busy} title="保留核心支持库" onClick={() => b.select(false)}>全不选</button>
+      <button className="pm-btn" disabled={b.busy} title="安装本地 .yclib" onClick={() => b.install()}>本地安装</button>
+      <button className="pm-btn pm-btn-primary" disabled={b.busy || !b.libs.length} onClick={b.apply}>应用选择</button>
+    </div>
+  </section>
 }
 
-export default LibraryDialog
+export function LibraryDetail({ onActivate }: { onActivate: () => void }) {
+  const b = useBrowser()
+  const lib = b.libs.find(item => item.id === b.activeId)
+  return <div className="pm-dialog editor-content" role="region" aria-label="支持库详情" onPointerDownCapture={onActivate}>
+    <div className="pm-body">
+      {lib ? <LibraryInfo key={lib.id} lib={lib} /> : <div className="pm-empty">该支持库已不在列表中</div>}
+    </div>
+  </div>
+}
+
+function LibraryInfo({ lib }: {lib: Card}) {
+  const b = useBrowser()
+  const [info, setInfo] = useState<Detail | null>()
+  useEffect(() => {
+    let alive = true
+    void window.api.library.getInfo(lib.id).then((data: Detail | null) => { if (alive) setInfo(data) })
+      .catch(() => { if (alive) setInfo(null) })
+    return () => { alive = false }
+  }, [lib])
+  return <article className="pm-item lib-detail">
+    <div className="pm-item-head">
+      <span className="pm-mark"><Icon name="library-manager" size={22} /></span>
+      <span className="pm-item-name">{nameOf(lib)}</span>
+      <span className="pm-item-meta">{lib.id} · {lib.version || lib.remoteVersion || '—'}</span>
+      <span className="pm-status">{lib.isCore ? '核心支持库' : lib.isInstalled ? '已安装' : '未安装'}</span>
+      <span className="pm-status">{lib.isLoaded ? '已加载' : '未加载'}</span>
+    </div>
+    {info?.description && <p className="pm-description">{info.description}</p>}
+    {!b.enabled(lib) && <p>不支持当前目标平台 {labels[b.targetPlatform]}</p>}
+    {lib.lastError && <p role="alert">{lib.lastError}</p>}
+    <div className="pm-item-actions">
+      {lib.packageUrl && <button className="pm-btn pm-btn-primary" disabled={b.busy} onClick={() => b.install(lib.id)}>
+        {lib.updateAvailable ? '更新' : lib.isInstalled ? '重新下载' : '下载并安装'}</button>}
+      {lib.isInstalled && lib.source === 'installed' && !lib.isCore &&
+        <button className="pm-btn pm-btn-danger" disabled={b.busy} onClick={() => b.remove(lib.id)}>移除本地</button>}
+    </div>
+    <h3>支持库信息</h3>
+    <dl className="pm-facts">
+      <dt>支持平台</dt><dd>{lib.supportedPlatforms.map(p => labels[p]).join(' · ') || '未限制'}</dd>
+      <dt>在线版本</dt><dd>{lib.remoteVersion || '—'}</dd>
+      <dt>包文件</dt><dd>{lib.packageFileName || '—'}</dd>
+      {info && <><dt>GUID</dt><dd>{info.guid || '—'}</dd><dt>作者</dt><dd>{info.author || '—'}</dd>
+        <dt>QQ</dt><dd>{info.qq || '—'}</dd><dt>电子邮箱</dt><dd>{info.email || '—'}</dd>
+        <dt>主页</dt><dd>{info.homePage || '—'}</dd><dt>其他信息</dt><dd>{info.otherInfo || '—'}</dd></>}
+    </dl>
+    {!info ? <p>{info === undefined ? '正在读取详情…' : '暂无本地命令及类型信息'}</p> :
+      ([['命令',info.commands],['数据类型',info.dataTypes],['常量',info.constants]] as const).map(([label,items]) =>
+        <details key={label}><summary>{label}（{items.length}）</summary>
+          <div className="lib-members">{items.map((item,i) => <span key={i}>{item.name}</span>)}</div>
+        </details>)}
+  </article>
+}

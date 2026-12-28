@@ -1,4 +1,5 @@
 import { convertCom, comMetadata } from './comSupport'
+import { attachUpdater, prepareUpdateOnExit } from './updater'
 import { registerIdeMcp, syncIdeMcp } from './ideMcp'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
@@ -1048,6 +1049,7 @@ function createWindow(): void {
     }
   })
   externalOpenWindow = mainWindow
+  attachUpdater(mainWindow)
   mainWindow.webContents.on('did-stop-loading', syncIdeMcp)
   mainWindow.on('closed', () => {
     if (externalOpenWindow === mainWindow) externalOpenWindow = undefined
@@ -1491,9 +1493,20 @@ if (primaryInstance) void app.whenReady().then(() => {
     if (typeof opacity !== 'number' || !Number.isFinite(opacity)) return
     BrowserWindow.fromWebContents(event.sender)?.setOpacity(Math.max(0.3, Math.min(1, opacity)))
   })
-  ipcMain.on('window:forceClose', (event) => {
+  const preparingClose = new Set<number>()
+  ipcMain.on('window:forceClose', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender)
-    if (!win) return
+    if (!win || preparingClose.has(win.id)) return
+    const id = win.id
+    preparingClose.add(id)
+    try {
+      await prepareUpdateOnExit(win)
+    } catch (error) {
+      dialog.showErrorBox('更新程序启动失败，本次退出不安装',String(error))
+    } finally {
+      preparingClose.delete(id)
+    }
+    if (win.isDestroyed()) return
     closeBypassWindowIds.add(win.id)
     win.close()
   })

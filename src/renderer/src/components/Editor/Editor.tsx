@@ -1,3 +1,4 @@
+import { LibraryDetail } from '../LibraryDialog/LibraryDialog'
 import { SourceDecorations, SourceTextEditor } from './SourceDecorations'
 import { createPortal } from 'react-dom'
 import { EditorWindow, useTabWindows } from './useTabWindows'
@@ -334,6 +335,7 @@ export interface EditorHandle {
   saveAll: () => void
   saveProject: (projectDir: string) => void
   openThemeDetail: () => void
+  openLibraryDetail: (name: string) => void
   openPluginDetail: (name: string) => void
   closeActiveTab: () => void
   closeProjectTabs: (projectDir: string) => void
@@ -470,24 +472,26 @@ function SourceSymbols({ tab, resolve, children }: {
 
 const ignoreSelection = (): void => {}
 const THEME_PAGE_ID = 'ycide:theme'
-const isToolPage = (id: string | null) => id === THEME_PAGE_ID || id === pluginPage.id
+const isToolPage = (id: string | null) => id === THEME_PAGE_ID || id === pluginPage.id || id === libraryPage.id
 interface ThemePageProps {
   themeName?: string
   themeDirty?: boolean
   themeDetailRef?: React.Ref<HTMLDivElement>
   onCloseTheme?: () => Promise<boolean>
 }
+const libraryPage: EditorTab = { id: 'ycide:libraries', label: '支持库管理', language: 'libraries', value: '', savedValue: '' }
 const pluginPage: EditorTab = { id: 'ycide:plugins', label: '插件管理', language: 'plugins', value: '', savedValue: '' }
 
 const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'center', targetPlatform = 'windows', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
   const [tabs, setTabs] = useState<EditorTab[]>([])
   const [activeTabId, setActiveTabId] = useState<string | null>(null)
   // 工具页不参与项目保存、编译和源文件索引。
+  const [libraryTab, setLibraryTab] = useState<EditorTab | null>(null)
   const [pluginTab, setPluginTab] = useState<EditorTab | null>(null)
   const themeTab = useMemo<EditorTab | null>(() => themeName ? {
     id: THEME_PAGE_ID, label: '主题 · ' + themeName, language: 'theme', value: '', savedValue: '',
   } : null, [themeName])
-  const pages = useMemo(() => [...tabs, ...[pluginTab, themeTab].filter((t): t is EditorTab => !!t)], [tabs, pluginTab, themeTab])
+  const pages = useMemo(() => [...tabs, ...[pluginTab, libraryTab, themeTab].filter((t): t is EditorTab => !!t)], [tabs, pluginTab, libraryTab, themeTab])
   const { floating, current, docked, dock, gestures } = useTabWindows(pages, activeTabId, setActiveTabId)
   const lastFile = useRef<string | null>(null)
   useEffect(() => {
@@ -500,6 +504,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   const closeToolPage = useCallback(async (pageId: string) => {
     if (pageId === THEME_PAGE_ID) {
       if (onCloseTheme && !(await onCloseTheme())) return
+    } else if (pageId === libraryPage.id) {
+      setLibraryTab(null)
     } else {
       setPluginTab(null)
     }
@@ -507,6 +513,11 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     const previous = files.find(t => t.id === lastFile.current) ?? files[0]
     setActiveTabId(id => id === pageId ? previous?.id ?? null : id)
   }, [pages, floating, onCloseTheme])
+  const openLibraryDetail = useCallback((name: string) => {
+    setLibraryTab({ ...libraryPage, label: '支持库 · ' + name })
+    setActiveTabId(libraryPage.id)
+    floating.get(libraryPage.id)?.popup.focus()
+  }, [floating])
   const openPluginDetail = useCallback((name: string) => {
     setPluginTab({ ...pluginPage, label: '插件 · ' + name })
     setActiveTabId(pluginPage.id)
@@ -1031,6 +1042,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   // 清空全部标签（用于关闭项目）
   const clearAllTabs = useCallback(() => {
     setTabs([])
+    setLibraryTab(null)
     setPluginTab(null)
     setActiveTabId(null)
     setEycFallbackTabs({})
@@ -1435,6 +1447,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
 
   // 暴露给父组件的方法
   useImperativeHandle(ref, () => ({
+    openLibraryDetail,
     openPluginDetail,
     openThemeDetail,
     save: () => saveCurrentFile(),
@@ -1705,7 +1718,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
     },
     updateFormProperty,
     navigateToEventSub,
-  }), [referencedModules, floating, openThemeDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
+  }), [referencedModules, floating, openThemeDetail, openLibraryDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
 
   // 接收外部打开的项目文件
   useEffect(() => {
@@ -1732,7 +1745,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
       const langMap: Record<string, string> = { eyc: '易语言源码', egv: '全局变量', ecs: '常量表', edt: '自定义数据类型', ell: 'DLL命令', erc: '资源表', efw: '窗口设计', typescript: 'TypeScript', javascript: 'JavaScript', html: 'HTML', css: 'CSS', json: 'JSON', python: 'Python', plaintext: '纯文本' }
       onDocTypeChange?.(langMap[activeTab.language] || activeTab.language)
     } else {
-      onDocTypeChange?.(activeTabId === THEME_PAGE_ID ? '主题配置' : activeTabId === pluginPage.id ? '插件详情' : '')
+      onDocTypeChange?.(activeTabId === THEME_PAGE_ID ? '主题配置' : activeTabId === libraryPage.id ? '支持库详情' : activeTabId === pluginPage.id ? '插件详情' : '')
     }
   }, [activeTabId])
 
@@ -2553,6 +2566,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
   }, [tabContextMenu, activeTabId, tabs, eycEditorModeTabs, eycFallbackTabs])
 
   const renderPage = (activeTab: EditorTab | null) => {
+    if (activeTab?.id === libraryPage.id) return <LibraryDetail onActivate={() => setActiveTabId(libraryPage.id)} />
     if (activeTab?.id === THEME_PAGE_ID) {
       return <div className="editor-content theme-page" ref={themeDetailRef} onPointerDownCapture={() => setActiveTabId(THEME_PAGE_ID)} />
     }
@@ -2820,7 +2834,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { onSelectControl?: (ta
             title={(tab.filePath || tab.label) + ' · 双击或拖动以独立显示'}
           >
             <span className="editor-tab-icon">
-              {tab === themeTab ? <Icon name="color-picker" /> : tab === pluginTab ? <Icon name="extension" /> : <FileIcon icon={fileIconKey(tab.filePath || tab.id, tab.language) ?? 'text'} />}
+              {tab === themeTab ? <Icon name="color-picker" /> : tab === libraryTab ? <Icon name="library-manager" /> : tab === pluginTab ? <Icon name="extension" /> : <FileIcon icon={fileIconKey(tab.filePath || tab.id, tab.language) ?? 'text'} />}
             </span>
             <span className={`editor-tab-label ${getTabLabelClass(tab.language)}`}>{tab.label}</span>
             {isModified(tab) && (

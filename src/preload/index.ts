@@ -132,6 +132,12 @@ const api = {
       ipcRenderer.invoke('clipboard:restoreEycLongTexts', pastedText) as Promise<{ text: string; restored: number } | null>,
   },
   about: {
+    checkUpdate: () => ipcRenderer.send('update:check'),
+    onUpdateStatus: (callback: (text: string) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, text: string) => callback(text)
+      ipcRenderer.on('update:status', listener)
+      return () => { ipcRenderer.removeListener('update:status', listener) }
+    },
     /** 关于窗口的版本信息（ycIDE / 运行时 / 编译器 / 框架库） */
     getInfo: () => ipcRenderer.invoke('about:getInfo') as Promise<AboutInfo>,
     /** 用系统默认浏览器打开外部链接（主进程只放行 http/https） */

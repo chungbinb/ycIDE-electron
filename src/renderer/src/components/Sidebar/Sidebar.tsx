@@ -1,3 +1,4 @@
+import { LibrarySidebar } from '../LibraryDialog/LibraryDialog'
 import { PluginSidebar } from '../PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { findWindowControlUnit } from '../../../../shared/plugin/windowControls'
@@ -2184,6 +2185,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
 
   const tabTitle = activeTab === 'project' ? '项目管理器'
     : activeTab === 'library' ? '支持库'
+    : activeTab === 'libraries' ? '支持库管理'
     : activeTab === 'plugins' ? '插件管理'
     : activeTab === 'themes' ? '主题管理器'
     : '属性'
@@ -2445,6 +2447,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
           </div>
         )}
         {activeTab === 'themes' && <div id="sidebar-panel-themes" ref={themeListRef} />}
+        {activeTab === 'libraries' && <LibrarySidebar />}
         {activeTab === 'plugins' && <PluginSidebar />}
         {activeTab === 'library' && (
           <div id="sidebar-panel-library">

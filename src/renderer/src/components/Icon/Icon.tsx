@@ -12,6 +12,7 @@ import SaveSvg from '../../assets/icons/Save.svg?raw'
 import UndoSvg from '../../assets/icons/Undo.svg?raw'
 import RedoSvg from '../../assets/icons/Redo.svg?raw'
 import RunSvg from '../../assets/icons/Run.svg?raw'
+import LibraryManagerSvg from '../../assets/icons/LibraryManager.svg?raw'
 import LibrarySvg from '../../assets/icons/Library.svg?raw'
 import ToolboxSvg from '../../assets/icons/Toolbox.svg?raw'
 import CollapseLeftSvg from '../../assets/icons/CollapseLeft.svg?raw'
@@ -111,6 +112,7 @@ export const ICON_MAP: Record<string, string> = {
   'run-to-cursor': GoToCurrentLineSvg,
   'go-to-previous': GoToPreviousSvg,
   'library': LibrarySvg,
+  'library-manager': LibraryManagerSvg,
   'toolbox': ToolboxSvg,
   'collapse-left': CollapseLeftSvg,
   'expand-right': ExpandRightSvg,

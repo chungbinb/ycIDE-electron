@@ -14,7 +14,7 @@ export default defineConfig({
       // hidden：产出 .map 供崩溃栈还原，但不在产物里引用（打包时经 build.files 排除，不进 asar）
       sourcemap: 'hidden',
       rollupOptions: {
-        external: ['fsevents'],
+        external: ['fsevents', 'original-fs'],
         // 主进程入口 + 编译工作线程入口 + 插件宿主进程入口，各自打包到 out/main/<name>.js
         input: {
           index: resolve('src/main/index.ts'),

@@ -61,6 +61,7 @@
       { "id": "aiTool:editFile", "title": "AI 工具：按说明修改文件" },
 
       { "id": "help:topics", "title": "帮助主题" },
+      { "id": "help:update", "title": "检查更新…" },
       { "id": "help:about", "title": "关于" }
     ],
     "menus": {
@@ -106,6 +107,7 @@
       ],
       "menubar/help": [
         { "command": "help:topics", "mnemonic": "H", "group": "1_help@1" },
+        { "command": "help:update", "mnemonic": "U", "group": "2_about@0" },
         { "command": "help:about", "mnemonic": "A", "group": "2_about@1" }
       ]
     },
