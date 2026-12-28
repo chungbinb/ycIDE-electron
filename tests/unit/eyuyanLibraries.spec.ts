@@ -209,7 +209,7 @@ describe('易语言支持库转换', () => {
         calls.push(receiver + '.' + command.name + ' (' + params + ')')
       }
     }
-    expect(calls).toHaveLength(212)
+    expect(calls).toHaveLength(215)
     const result = await build([...declarations, ...calls])
     expect(result.success, errors.join('\n')).toBe(true)
   }, 150000)

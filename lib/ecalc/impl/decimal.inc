@@ -170,6 +170,31 @@ Decimal Decimal::divide(Decimal b,int precision) const {
     r.normalize();
     return r;
 }
+// 整数指数快速幂；负指数按 max(32, 结果位数+16) 位小数求倒数，非整数或超范围指数返回 0。
+Decimal Decimal::pow(const Decimal& exp) const {
+    if(exp.scale || exp.digits.size() > 18) return {};
+    long long n = exp.integer();
+    if(n < -4096 || n > 4096) return {};
+    bool inv = n < 0;
+    unsigned long long e = inv ? (unsigned long long)(-n) : (unsigned long long)n;
+    Decimal base = *this, result;
+    result.digits = "1";
+    result.scale = 0;
+    result.negative = false;
+    while(e) {
+        if(e & 1) result = result.mul(base);
+        e >>= 1;
+        if(e) base = base.mul(base);
+    }
+    if(!inv) return result;
+    if(result.zero()) return {};
+    Decimal one;
+    one.digits = "1";
+    one.scale = 0;
+    one.negative = false;
+    int precision = std::max(32, std::min(2000, int(result.digits.size()) + 16));
+    return one.divide(result, precision);
+}
 Decimal Decimal::trunc(int n) const {
     Decimal d=*this;
     if(n>=scale) return d;

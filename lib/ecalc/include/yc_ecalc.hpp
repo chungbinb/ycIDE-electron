@@ -49,6 +49,7 @@ struct Decimal {
     Decimal add(Decimal) const;
     Decimal mul(const Decimal&) const;
     Decimal divide(Decimal,int) const;
+    Decimal pow(const Decimal&) const;
     Decimal trunc(int n=0) const;
     Decimal rounded(int) const;
     Decimal trig(int,int) const;

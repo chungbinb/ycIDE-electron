@@ -578,6 +578,24 @@
       "call": "{h}.trig(108,{0|3})"
     },
     {
+      "unit": "大数",
+      "member": "导出小数",
+      "memberEnglishName": "ExportFloat",
+      "call": "float(std::wcstold({h}.str().c_str(),nullptr))"
+    },
+    {
+      "unit": "大数",
+      "member": "导出双精度数",
+      "memberEnglishName": "ExportDouble",
+      "call": "double(std::wcstold({h}.str().c_str(),nullptr))"
+    },
+    {
+      "unit": "大数",
+      "member": "求次方",
+      "memberEnglishName": "Pow",
+      "call": "{h}.pow({0})"
+    },
+    {
       "unit": "算式解析",
       "member": "求积分表达式",
       "memberEnglishName": "CalcIntegrateExpression",

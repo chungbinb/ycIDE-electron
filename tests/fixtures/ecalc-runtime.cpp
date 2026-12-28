@@ -22,6 +22,13 @@ int main() {
     assert(a.parse(L"9.99") && a.rounded(1).str()==L"10.0");
     assert(!a.parse(L"4..0") && a.str()==L"9.99");
     assert(a.save(L"decimal.txt",true) && b.load(L"decimal.txt",false) && !a.compare(b));
+    Decimal base,powExp;
+    assert(base.parse(L"123456789") && powExp.parse(L"3"));
+    assert(base.pow(powExp).str()==L"1881676371789154860897069");
+    assert(powExp.parse(L"-2") && std::abs(std::wcstold(base.pow(powExp).str().c_str(),nullptr)
+        -1.0L/(123456789.0L*123456789.0L))<1e-30L);
+    assert(powExp.parse(L"0.5") && base.pow(powExp).zero());
+    assert(base.parse(L"-2") && powExp.parse(L"3") && base.pow(powExp).str()==L"-8");
     assert(!a.save(L"decimal.txt",false) && a.save(L"new.txt",false));
     auto m=vectorOf({2,1,1,2}),y=vectorOf({5,4});
     Array values,vectors,x,inv;
