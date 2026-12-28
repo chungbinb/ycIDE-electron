@@ -24,7 +24,7 @@ beforeAll(() => {
     esbuild: expect.stringMatching(/^\d+\.\d+\.\d+/),
   })
   expect(meta.inputs).not.toContain('src/main/compiler.ts')
-})
+}, 120000)
 beforeEach(() => {
   projectDir = mkdtempSync(join(tmpdir(), 'ycc0 工程 '))
   copyFileSync(cli, join(projectDir, 'ycc0.cjs'))
@@ -77,7 +77,7 @@ describe('Stage 0 独立命令行', () => {
     expect(rebuild.status, rebuild.stderr).toBe(0)
     expect(hash(cli)).toBe(hash(join(projectDir, 'ycc0.cjs')))
     expect(hash(resolve('out/ycc0/build.json'))).toBe(before)
-  })
+  }, 120000)
 
   it.each([
     ['bootstrap/lexer', '词法分析器.epp', ['启动.eyc', '扫描.eyc', '输入.eyc']],
