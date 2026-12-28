@@ -19,7 +19,7 @@ export function compileMethods(lib: ReturnType<typeof nativeLibrary>, id: string
     }
     for (const c of info.commands.filter(c => !c.isHidden && !c.interfaceOnly)) {
       const prefix = c.ownerTypeName ? variable(c.ownerTypeName) + '.' : ''
-      const args = c.params.map((p, i) => p.type === '子程序指针' ? '&处理消息' : variable(p.type === '通用型' ? (id === 'eapi' && ['安装字体', '取图片格式'].includes(c.name) ? '文本型' : '整数型') : p.type, !!p.isArray, i))
+      const args = c.params.map((p, i) => p.type === '子程序指针' ? '&处理消息' : variable(p.type === '通用型' ? (id === 'eapi' && ['安装字体', '取图片格式', '删除IE工具条按钮'].includes(c.name) ? '文本型' : '整数型') : p.type, !!p.isArray, i))
       expect(keys).toContain((c.ownerTypeName ? c.ownerTypeName + '.' : '') + c.name)
       calls.push(prefix + c.name + ' (' + args.join(', ') + ')')
     }
