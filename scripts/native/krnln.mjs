@@ -904,8 +904,20 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     SHELLEXECUTEINFOW info{sizeof(info)};
     info.fMask=ULONG(f.raw(0));
     if(f.raw(7)||f.raw(9)||f.raw(11)||(info.fMask&(SEE_MASK_NOCLOSEPROCESS|0x10 /* legacy SEE_MASK_ICON */|SEE_MASK_HMONITOR)))return 0;
-    auto verb=wide((void*)f.raw(2)),path=wide((void*)f.raw(3)),params=wide((void*)f.raw(4));
-    auto dir=wide((void*)f.raw(5)),cls=wide((void*)f.raw(8));
+    auto strArg=[&](int i)->Text{
+      if(args[i].tag==4){
+        auto p=(const unsigned char*)f.raw(i);int n=size(p);
+        if(n>0&&n%2==0){
+          Text t(n/2,0);
+          for(int j=0;j<n/2;++j)t[j]=wchar_t(p[j*2]|(p[j*2+1]<<8));
+          while(!t.empty()&&!t.back())t.pop_back();
+          return t;
+        }
+      }
+      return wide((void*)f.raw(i));
+    };
+    auto verb=strArg(2),path=strArg(3),params=strArg(4);
+    auto dir=strArg(5),cls=strArg(8);
     info.hwnd=(HWND)f.raw(1);info.lpVerb=verb.empty()?nullptr:verb.c_str();
     info.lpFile=path.c_str();info.lpParameters=params.empty()?nullptr:params.c_str();
     info.lpDirectory=dir.empty()?nullptr:dir.c_str();info.nShow=int(f.raw(6));

@@ -1625,7 +1625,7 @@ function lowerFunction(
             ||dll.params.map(p=>p.type).join()!=='文本型,文本型,文本型,整数型'||dll.params.some(p=>p.ref||p.array))
             return fail(location,'静态 wsprintfA 需要文本缓冲区和匹配的文本、整数格式')
         }
-      }else if (!/^[\w-][\w.-]*\.dll$/i.test(dll.dll) ||
+      }else if (!/^[\w-][\w.-]*\.(?:dll|ime|ocx|drv|cpl|exe|ax|acm)$/i.test(dll.dll) ||
         (!/^[\w\p{Script=Han}?$@][\w\p{Script=Han}?$@.]*$/u.test(dll.entry) && dllOrdinal(dll.entry) === undefined))
         fail(location, name + ' 需要 DLL 文件名和导出名称或序号（#1 到 #65535）')
       const drawing=['GetWindowRect','GetClientRect','DrawFocusRect','ClipCursor','FillRect','ClientToScreen','ScreenToClient'].indexOf(dll.entry)
@@ -1709,11 +1709,18 @@ function lowerFunction(
         const key=expr.args[0].name
         const record=scopeOf(key)?.records.get(key)
         if(record && record.name===dll.params[0].type && record.arrayLength===undefined&&!record.refs.size&&!record.lengths.size){
-          const fields='fMask hwnd lpVerb lpFile lpParameters lpDirectory nShow lpIDList lpClass hkeyClass dwHotKey hIcon'.split(' ')
-          const values=fields.map((name,i):TypedValue=>{
-            const field=[...record.fields.keys()].find(k=>k.toLowerCase()===name.toLowerCase())
-            const type=[2,3,4,5,8].includes(i)?'text':'int'
-            if(!field||record.fields.get(field)!==type)return fail(location,'ShellExecuteEx 结构成员不匹配「'+name+'」')
+          const named='fMask hwnd lpVerb lpFile lpParameters lpDirectory nShow lpIDList lpClass hkeyClass dwHotKey hIcon'.split(' ')
+          const keys=[...record.fields.keys()]
+          // 精易把结构成员混淆为 _StructMem_*，按 SHELLEXECUTEINFOW 的 15 字段顺序定位。
+          const full='cbSize fMask hwnd lpVerb lpFile lpParameters lpDirectory nShow hInstApp lpIDList lpClass hkeyClass dwHotKey hIcon hProcess'.split(' ')
+          const slots=keys.length===15
+            ? [1,2,3,4,5,6,7,9,10,11,12,13].map(i=>({name:full[i],field:keys[i],text:[3,4,5,6,10].includes(i)}))
+            : named.map((n,i)=>({name:n,field:keys.find(k=>k.toLowerCase()===n.toLowerCase()),text:[2,3,4,5,8].includes(i)}))
+          const values=slots.map(({name,field,text}):TypedValue=>{
+            const declared=field?record.fields.get(field):undefined
+            // 精易的 Unicode 结构把字符串成员声明为字节集，ANSI 结构沿用文本型。
+            const type=text?(declared==='bytes'?'bytes':'text'):'int'
+            if(!field||declared!==type)return fail(location,'ShellExecuteEx 结构成员不匹配「'+name+'」')
             return {type,value:{kind:'load',source:variable(key+'.'+field,location)}}
           })
           return {type:resultType,value:invoke(adapters.krnln,10306,values,resultType,values.map(v=>tag[v.type]))}
@@ -1837,6 +1844,16 @@ function lowerFunction(
             /^SendMessageCallback[AW]$/.test(dll.entry)?4:dll.entry==='CreateThread'?1:undefined)
         if(param.type==='子程序指针' && input.kind==='var' && procedures.has(input.name))
           return {type:'int',value:{kind:'callback',symbol:input.name,slot:procedures.get(input.name)}}
+        // 精易用 GlobalSize 取 RASENTRYNAME 等结构的大小，传入结构数组元素；
+        // 实际 API 只需要一个整数句柄，按首个整数成员的地址传址。
+        if(dll.dll.toLowerCase()==='kernel32.dll' && dll.entry==='GlobalSize' && i===0 &&
+           (input.kind==='var'||input.kind==='arrayIdx') && records.has(param.type)){
+          const key=input.kind==='var'?input.name:input.arrayName
+          const record=scopeOf(key)?.records.get(key)
+          const first=record?[...record.fields.keys()][0]:undefined
+          if(record&&record.name===param.type&&first&&record.fields.get(first)==='int')
+            return {type:'int',value:{kind:'address',target:input.kind==='arrayIdx'?element({...input,arrayName:key+'.'+first},location):variable(key+'.'+first,location)}}
+        }
         if (records.has(param.type) && (input.kind === 'var' || input.kind === 'arrayIdx')) {
           const key = input.kind === 'var' ? input.name : input.arrayName
           const record = scopeOf(key)?.records.get(key)
@@ -2000,6 +2017,13 @@ function lowerFunction(
             const target=addLocal('$dllRef'+localCount,item.type,location)
             if(isManaged(item.type))initializers.push({kind:'store',target,value:zero})
             return {type:item.type,value:{kind:'address',target,initialValue:item.value}}
+          }
+          // 易语言 DLL 的「字节集, 参考」传的是字节缓冲区首地址，不是变量槽地址。
+          if (expected === 'bytes') {
+            if (input.kind !== 'var') fail(location, label + ' 需要字节集变量')
+            const target = variable(input.name, location)
+            if (target.type !== 'bytes') fail(location, label + ' 传址类型不匹配')
+            return { type: 'bytes', value: { kind: 'load', source: target } }
           }
           if (input.kind !== 'var' || !['int','bool','long','real','text'].includes(expected)) fail(location, label + ' 需要可传址的数值、文本或逻辑变量')
           const target = variable(input.name, location)
@@ -2786,6 +2810,8 @@ function lowerFunction(
         }
         if (expr.name==='到整数' && !callableNames.has(expr.name) && expr.args.length===1) {
           const input=lowerValue(expr.args[0],location)
+          if(input.type==='bytes')
+            return runtimeValue('readInt','int',input,{type:'int',value:{kind:'literal',value:1}},{type:'int',value:{kind:'literal',value:0}})
           const result=coerce(input.type==='text'?lowerValue({...expr,name:'到数值'},location):input,'int')
           if(result.type!=='int')fail(location,'到整数需要文本或数值')
           return result
