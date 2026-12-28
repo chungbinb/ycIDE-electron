@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
+import { compileMethods } from './helpers/compileMethods'
 
 const lib = nativeLibrary('ecalc', '复数和函数')
+compileMethods(lib, 'ecalc')
 
 it.skipIf(!canBuild)('复数和函数通过 IDE 编译运行', async () => {
   expect(await lib.run()).toEqual(["6  8  5","24  0","26"])
@@ -51,6 +53,25 @@ it.skipIf(!canBuild)('高精度十进制、矩阵、频谱和表达式积分', a
 调试输出 (结果)
 `)
   expect(result).toEqual(['“123456789012345678901234567891.00”','0.5  0.25','1','1  0','1'])
+}, 150000)
+
+it.skipIf(!canBuild)('大数求次方与导出小数、双精度数', async () => {
+  const result = await lib.run(lib.source.split('.局部变量')[0] + `
+.局部变量 底数, 大数
+.局部变量 指数, 大数
+.局部变量 幂, 大数
+.局部变量 小数结果, 小数型
+.局部变量 双精度结果, 双精度小数型
+底数.导入文本 (“123456789”)
+指数.导入文本 (“3”)
+幂 ＝ 底数.求次方 (指数)
+调试输出 (幂.导出文本 ())
+底数.导入文本 (“3.5”)
+小数结果 ＝ 底数.导出小数 ()
+双精度结果 ＝ 底数.导出双精度数 ()
+调试输出 (小数结果, 双精度结果)
+`)
+  expect(result).toEqual(['“1881676371789154860897069”','3.5  3.5'])
 }, 150000)
 
 it.skipIf(!canBuild)('校验矩阵、特殊函数、统计拟合、微积分和大数的参考值与错误分支', () => {

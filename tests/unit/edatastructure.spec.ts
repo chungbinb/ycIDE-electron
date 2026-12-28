@@ -41,3 +41,7 @@ it.skipIf(!canBuild)('二叉树删除双子节点、字节集键覆盖、属性�
 `)
   expect(result).toEqual(['21','42  1  “数”','7  4  3','1'])
 },150000)
+
+it.skipIf(!canBuild)('校验多叉树深度、二叉搜索树深度和清空状态', () => {
+  lib.probe([])
+}, 150000)
