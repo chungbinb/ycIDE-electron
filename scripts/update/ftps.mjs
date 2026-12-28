@@ -30,11 +30,13 @@ export function createStore(user, password, prefix = '') {
   async function pool(items, fn) {
     const queue = items.values()
     let failure
+    let complete = 0
     await Promise.all(clients.map(async client => {
       try {
         for (const item of queue) {
           if (failure) break
           await run(client, ftp => fn(ftp, item))
+          if (++complete % 50 === 0 || complete === items.length) console.log('完成', complete, '/', items.length)
         }
       } catch (err) { failure = err }
     }))
@@ -78,6 +80,7 @@ export function createStore(user, password, prefix = '') {
     async missing(objects) {
       const groups = Map.groupBy([...objects], ([path]) => dir(path))
       const pending = []
+      console.log('检查远程对象目录', groups.size)
       await pool([...groups], async (ftp, [folder, entries]) => {
         await ftp.ensureDir(remote(folder))
         const sizes = new Map((await ftp.list()).filter(f => f.isFile).map(f => [f.name, f.size]))
@@ -88,6 +91,7 @@ export function createStore(user, password, prefix = '') {
       return pending
     },
     upload(entries) {
+      console.log('上传并校验新增对象', entries.length)
       return pool(entries, (ftp, [path, obj]) => put(ftp, path, obj.local, obj.compressedSha256))
     },
     putMetadata(path, data) {

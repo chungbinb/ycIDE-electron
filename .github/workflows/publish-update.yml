@@ -1,14 +1,6 @@
 name: Publish incremental update
 
 on:
-  workflow_call:
-    inputs:
-      channel:
-        required: true
-        type: string
-      version:
-        required: true
-        type: string
   workflow_dispatch:
     inputs:
       channel:
@@ -36,43 +28,11 @@ jobs:
       CHANNEL: ${{ inputs.channel }}
       VERSION: ${{ inputs.version }}
     steps:
-      - name: 验证来源分支
-        run: |
-          case "$CHANNEL:$GITHUB_REF" in
-            beta:refs/heads/dev|stable:refs/heads/main) ;;
-            *) echo "通道与分支不匹配"; exit 1 ;;
-          esac
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: scripts/update
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: 安装独立发布工具并自测
-        working-directory: scripts/update
-        run: |
-          npm ci --ignore-scripts
-          npm test
-          node --input-type=module -e "import {checkRelease} from './publish.mjs'; checkRelease(process.env.CHANNEL, process.env.VERSION)"
-      - name: 下载并校验 GitHub Release 中的 Windows 包
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag="v$VERSION"
-          if [[ "$CHANNEL" == beta ]]; then tag="dev-$tag"; fi
-          cd "$RUNNER_TEMP"
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > release.json
-          jq -e --arg channel "$CHANNEL" '(.draft == false) and (.prerelease == ($channel == "beta"))' release.json
-          jq -r '.body // ""' release.json > notes.md
-          base="ycIDE-win-unpacked-v$VERSION"
-          asset=$(jq -er --arg base "$base" '[.assets[] | select(.name == ($base+".7z") or .name == ($base+".zip"))] | select(length == 1) | .[0]' release.json)
-          digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$asset")
-          id=$(jq -er '.id' <<< "$asset")
-          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > package.bin
-          echo "${digest#sha256:}  package.bin" | sha256sum -c -
-          7z x -y -bb0 -ounpacked package.bin
+      - uses: ./scripts/update
       - name: 通过显式 FTPS 增量发布并从 HTTPS 校验
         env:
           UPDATE_FTP_USER: ${{ secrets.UPDATE_FTP_USER }}

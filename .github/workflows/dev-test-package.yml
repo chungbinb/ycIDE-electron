@@ -83,7 +83,24 @@ jobs:
     needs: package-windows
     permissions:
       contents: read
-    uses: ./.github/workflows/publish-update.yml
-    with:
-      channel: beta
-      version: ${{ needs.package-windows.outputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: ycide-beta
+    concurrency:
+      group: ycide-incremental-beta
+      cancel-in-progress: false
+    env:
+      CHANNEL: beta
+      VERSION: ${{ needs.package-windows.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/update
+      - uses: ./scripts/update
+      - name: 通过显式 FTPS 增量发布并从 HTTPS 校验
+        env:
+          UPDATE_FTP_USER: ${{ secrets.UPDATE_FTP_USER }}
+          UPDATE_FTP_PASSWORD: ${{ secrets.UPDATE_FTP_PASSWORD }}
+          UPDATE_SIGN_PRIVATE_KEY: ${{ secrets.UPDATE_SIGN_PRIVATE_KEY }}
+        run: node scripts/update/cli.mjs "$RUNNER_TEMP/unpacked" "$CHANNEL" "$VERSION" "$RUNNER_TEMP/notes.md"
