@@ -54,4 +54,27 @@ int main() {
     b.insert(b.end(), ipData.begin(), ipData.end());
     frame.ip(b, ip);
     REQUIRE(ip.总长度 == 48 && ip.目的IP地址 == L"192.0.2.2");
+    // 构造报头：默认值、文本规范化与校验和应满足与 Get* 一致的网络字节序。
+    IP makeIP;
+    makeIP.源IP地址 = L"192.0.2.10"; makeIP.目的IP地址 = L"192.0.2.20";
+    makeIP.总长度 = 28; makeIP.协议 = 1;
+    raw.fillIP(makeIP);
+    REQUIRE(makeIP.首部长度及版本号 == 0x45 && makeIP.生存时间 == 64 && makeIP.IP首部校验和 == 0xF6C2);
+    ICMP makeICMP;
+    makeICMP.标识符 = 42; makeICMP.序号 = 7;
+    raw.fillICMP(makeICMP);
+    REQUIRE(makeICMP.ICMP类型 == 8 && makeICMP.ICMP校验和 == 0xF7CE);
+    TCP makeTCP;
+    makeTCP.源端口 = 49153; makeTCP.目的端口 = 80;
+    raw.fillTCP(makeTCP);
+    REQUIRE(makeTCP.首部长度及保留字 == 0x50 && makeTCP.窗口大小 == 8192 && makeTCP.校验和 > 0);
+    Ethernet makeEth;
+    makeEth.以太网目的地址 = L"aa-bb-cc-dd-ee-ff";
+    frame.fillEthernet(makeEth);
+    REQUIRE(makeEth.以太网目的地址 == L"AA:BB:CC:DD:EE:FF" && makeEth.帧类型 == 0x0800);
+    ARP makeArp;
+    makeArp.发送端IP地址 = L"192.0.2.1"; makeArp.目的IP地址 = L"192.0.2.2";
+    frame.fillARP(makeArp);
+    REQUIRE(makeArp.硬件类型 == 1 && makeArp.协议类型 == 0x0800 && makeArp.操作类型 == 1);
+    REQUIRE(makeArp.发送端IP地址 == L"192.0.2.1" && makeArp.目的IP地址 == L"192.0.2.2");
 }
