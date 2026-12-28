@@ -42,10 +42,25 @@ export function createStore(user, password, prefix = '') {
     }))
     if (failure) throw failure
   }
-  async function verifyWeb(path, digest) {
-    const res = await fetch('https://' + host + remote(path) + '?verify=' + randomUUID(), {
-      redirect: 'error', signal: AbortSignal.timeout(180000)
+  let origin = 'https://' + host
+  async function get(path, headers = {}) {
+    const target = remote(path) + '?verify=' + randomUUID()
+    const request = base => fetch(base + target, {
+      headers, redirect: 'error', signal: AbortSignal.timeout(300000)
     })
+    try {
+      return await request(origin)
+    } catch (error) {
+      if (origin.endsWith(':65510')) throw error
+      const alternate = 'https://' + host + ':65510'
+      const res = await request(alternate)
+      origin = alternate
+      console.log('切换 HTTPS 校验地址', origin)
+      return res
+    }
+  }
+  async function verifyWeb(path, digest) {
+    const res = await get(path)
     if (res.status !== 200) throw Error('HTTPS ' + res.status + ' ' + path)
     const hash = createHash('sha256')
     for await (const part of res.body) hash.update(part)
@@ -66,6 +81,12 @@ export function createStore(user, password, prefix = '') {
   }
   return {
     close() { clients.forEach(c => c.close()) },
+    async readManifest(path) {
+      if (!/^manifests\/win-x64\/(beta|stable)\/[\w.-]+\.json$/.test(path)) throw Error('清单路径无效')
+      const res = await get(path)
+      if (res.status !== 200) throw Error('无法读取历史清单 ' + res.status)
+      return Buffer.from(await res.arrayBuffer())
+    },
     readLatest(path) {
       return run(clients[0], async ftp => {
         await ftp.ensureDir(remote(dir(path)))

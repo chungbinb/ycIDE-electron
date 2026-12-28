@@ -21,6 +21,7 @@ async function fixture(t) {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
   const store = {
     readLatest: path => data.get(path),
+    readManifest: path => data.get(path),
     missing: objects => [...objects].filter(([path]) => !data.has(path)),
     async upload(entries) {
       for (const [path, obj] of entries) data.set(path, await readFile(obj.local))
@@ -35,7 +36,7 @@ async function fixture(t) {
 
 test('清单签名覆盖元数据和清单摘要，内容去重，排除工具链，跨通道复用', async t => {
   const { run, put, data, publicKey } = await fixture(t)
-  assert.equal((await run('1.0.0-beta.1')).uploads, 2)
+  assert.equal((await run('1.0.0-beta.1')).uploads, 1)
   const first = data.get('beta/latest.json')
   const info = decodeLatest(first, publicKey, 'beta')
   assert.throws(() => decodeLatest(first, publicKey, 'stable'))
@@ -45,7 +46,8 @@ test('清单签名覆盖元数据和清单摘要，内容去重，排除工具�
   assert.equal(files.length, 3)
   for (const f of files) {
     assert.ok(!f.path.startsWith('compiler/'))
-    const blob = data.get(f.object)
+    assert.equal(f.objectSize, data.get(f.object).length)
+    const blob = data.get(f.object).subarray(f.offset, f.offset + f.compressedSize)
     assert.equal(sha(blob), f.compressedSha256)
     assert.equal(blob.length, f.compressedSize)
     const original = zstdDecompressSync(blob)
@@ -56,7 +58,12 @@ test('清单签名覆盖元数据和清单摘要，内容去重，排除工具�
   assert.equal(data.get('beta/latest.json'), first)
   await put('resources/app.asar', 'v2')
   await assert.rejects(run('1.0.0-beta.1'), /同版本/)
-  assert.equal((await run('1.0.0-beta.10')).uploads, 1)
+  const diff = await run('1.0.0-beta.10')
+  assert.equal(diff.uploads, 1)
+  const updated = decodeLatest(data.get('beta/latest.json'), publicKey, 'beta')
+  const next = JSON.parse(data.get(updated.manifest)).files
+  assert.equal(diff.bytes, next.find(f => f.path === 'resources/app.asar').compressedSize)
+  assert.deepEqual(next.find(f => f.path === 'ycIDE.exe'), files.find(f => f.path === 'ycIDE.exe'))
   assert.equal((await run('1.0.0-beta.10')).uploads, 0)
   await assert.rejects(run('1.0.0-beta.9'), /回退/)
 })
@@ -74,4 +81,23 @@ test('上传中断保留旧入口，重发复用已传对象，入口被篡改�
   assert.equal((await run('1.0.1')).uploads, 0)
   data.set('beta/latest.json', JSON.stringify({ payload: '', signature: '' }))
   await assert.rejects(run('1.0.2'), /签名/)
+})
+
+test('大文件独立成包，历史清单或文件包损坏时不切换版本', async t => {
+  const { run, data, publicKey, put } = await fixture(t)
+  const { randomBytes } = await import('node:crypto')
+  await put('big.bin', randomBytes(9 * 1024 * 1024))
+  await run('1.0.0')
+  const old = data.get('beta/latest.json')
+  const info = decodeLatest(old, publicKey, 'beta')
+  const manifest = data.get(info.manifest)
+  const big = JSON.parse(manifest).files.find(f => f.path === 'big.bin')
+  assert.equal(big.objectSize, big.compressedSize)
+  assert.equal(big.offset, 0)
+  data.set(info.manifest, Buffer.from('{}'))
+  await assert.rejects(run('1.0.1'), /历史清单/)
+  data.set(info.manifest, manifest)
+  data.delete(big.object)
+  await assert.rejects(run('1.0.1'), /历史文件包/)
+  assert.equal(data.get('beta/latest.json'), old)
 })

@@ -1,6 +1,6 @@
 import { createHash, createPublicKey, sign, verify } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, stat, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
@@ -38,15 +38,60 @@ async function scan(root, cache) {
       const sha256 = hash.digest('hex')
       const compressedSha256 = digest.digest('hex')
       const compressedSize = (await stat(local)).size
-      const object = 'objects/' + compressedSha256.slice(0, 2) + '/' + compressedSha256 + '.zst'
-      objects.set(object, { local, compressedSize, compressedSha256 })
-      files.push({ path, size: input.bytesRead, sha256, object, compressedSize, compressedSha256 })
+      objects.set(compressedSha256, { local, compressedSize, compressedSha256 })
+      files.push({ path, size: input.bytesRead, sha256, compressedSize, compressedSha256 })
     }
   }
   await walk('')
   if (!files.some(f => f.path === 'ycIDE.exe' && f.size) ||
       !files.some(f => f.path === 'resources/app.asar' && f.size)) throw Error('Windows 包不完整')
   return { files, objects }
+}
+
+// 每个文件仍是独立的 Zstd 帧。只拼接新增帧，旧文件沿用已签名的字节范围。
+async function pack(files, objects, previous, cache) {
+  const limit = 8 * 1024 * 1024
+  const locations = new Map(), transfers = new Map()
+  for (const f of previous) {
+    if (!objects.has(f.compressedSha256)) continue
+    const { object, offset, objectSize } = f
+    const match = /^objects\/v1\/([a-f0-9]{64})\.pack$/.exec(object)
+    if (!match) continue
+    locations.set(f.compressedSha256, { object, offset, objectSize })
+    transfers.set(object, { compressedSize: objectSize, compressedSha256: match[1] })
+  }
+  let batch = [], size = 0
+  async function flush() {
+    if (!batch.length) return
+    let { local, compressedSha256: digest } = batch[0]
+    if (batch.length > 1) {
+      const bytes = Buffer.allocUnsafe(size)
+      let cursor = 0
+      for (const obj of batch) cursor += (await readFile(obj.local)).copy(bytes, cursor)
+      if (cursor !== size) throw Error('临时压缩文件长度错误')
+      digest = sha(bytes)
+      local = join(cache, digest + '.pack')
+      await writeFile(local, bytes)
+    }
+    const object = 'objects/v1/' + digest + '.pack'
+    transfers.set(object, { local, compressedSize: size, compressedSha256: digest })
+    let offset = 0
+    for (const obj of batch) {
+      locations.set(obj.compressedSha256, { object, offset, objectSize: size })
+      offset += obj.compressedSize
+    }
+    batch = []
+    size = 0
+  }
+  for (const obj of objects.values()) {
+    if (locations.has(obj.compressedSha256)) continue
+    if (size + obj.compressedSize > limit) await flush()
+    batch.push(obj)
+    size += obj.compressedSize
+  }
+  await flush()
+  for (const file of files) Object.assign(file, locations.get(file.compressedSha256))
+  return transfers
 }
 
 export function decodeLatest(bytes, key, channel) {
@@ -74,9 +119,16 @@ export async function publish({ root, channel, version, notes, key, store }) {
     return old
   }
   const old = await current()
+  let previous = []
+  if (old) {
+    const bytes = await store.readManifest(old.manifest)
+    if (sha(bytes) !== old.manifestSha256) throw Error('历史清单校验失败')
+    previous = JSON.parse(bytes).files
+  }
   const cache = await mkdtemp(join(tmpdir(), 'ycide-zstd-'))
   try {
     const { files, objects } = await scan(root, cache)
+    const transfers = await pack(files, objects, previous, cache)
     const meta = { schema: 1, channel, platform: 'win-x64', version }
     const manifest = json({ ...meta, compression: 'zstd', files })
     const manifestSha256 = sha(manifest)
@@ -88,7 +140,8 @@ export async function publish({ root, channel, version, notes, key, store }) {
         throw Error('同版本清单发生变化，请提升版本号')
     }
     check(old)
-    const pending = await store.missing(objects)
+    const pending = await store.missing(transfers)
+    if (pending.some(([, obj]) => !obj.local)) throw Error('历史文件包缺失或大小不符，需从备份恢复')
     const bytes = pending.reduce((n, [, obj]) => n + obj.compressedSize, 0)
     console.log({ version, files: files.length, unique: objects.size, uploads: pending.length, bytes })
     await store.upload(pending)
