@@ -58,19 +58,27 @@ export function createStore(user, password, prefix = '') {
     })
     return request(origin)
   }
-  async function verifyWeb(path, digest) {
+  async function matches(path, digest) {
     const res = await get(path)
+    if (res.status === 404) {
+      await res.body?.cancel()
+      return false
+    }
     if (res.status !== 200) throw Error('HTTPS ' + res.status + ' ' + path)
     const hash = createHash('sha256')
     for await (const part of res.body) hash.update(part)
-    if (hash.digest('hex') !== digest) throw Error('HTTPS 校验失败 ' + path)
+    return hash.digest('hex') === digest
   }
-  async function put(ftp, path, source, digest) {
+  async function verifyWeb(path, digest) {
+    if (!await matches(path, digest)) throw Error('HTTPS 校验失败 ' + path)
+  }
+  async function put(ftp, path, source, digest, beforeReplace) {
     const staged = path + '.' + randomUUID() + '.part'
     const temp = remote(staged)
     try {
       await ftp.uploadFrom(source, temp)
       await verifyWeb(staged, digest)
+      await beforeReplace?.()
       await ftp.rename(temp, remote(path))
     } catch (err) {
       await ftp.remove(temp, true).catch(() => {})
@@ -116,6 +124,21 @@ export function createStore(user, password, prefix = '') {
         await run(clients[0], ftp => ftp.ensureDir(remote(folder)))
       console.log('上传并校验新增对象', entries.length)
       return pool(entries, (ftp, [path, obj]) => put(ftp, path, obj.local, obj.compressedSha256))
+    },
+    matches,
+    putArchive(path, local, digest, beforeReplace) {
+      return run(clients[1], async ftp => {
+        await ftp.ensureDir(remote(dir(path)))
+        await put(ftp, path, local, digest, beforeReplace)
+      })
+    },
+    pruneDownloads(folder, obsolete) {
+      if (!/^downloads\/(beta|stable)$/.test(folder)) throw Error('完整包目录无效')
+      return run(clients[2], async ftp => {
+        for (const f of await ftp.list(remote(folder))) {
+          if (f.isFile && obsolete(f.name)) await ftp.remove(remote(folder + '/' + f.name))
+        }
+      })
     },
     putMetadata(path, data) {
       return run(clients[0], async ftp => {

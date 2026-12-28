@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
+import { writeFileSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { zstdDecompressSync } from 'node:zlib'
 import { publish, decodeLatest, sha } from './publish.mjs'
+import { archivePaths, buildArchive, publishArchive } from './archive.mjs'
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'ycide-test-'))
@@ -31,8 +33,115 @@ async function fixture(t) {
   function run(version, channel = 'beta', preview = false) {
     return publish({ root, channel, version, key: privateKey, notes: '说明', store, preview })
   }
-  return { data, store, publicKey, run, put }
+  return { data, store, publicKey, run, put, root }
 }
+
+test('同一版本的旧 7z 不遮盖新生成的 ZIP，不接受只留下历史文件的构建', async t => {
+  const { root } = await fixture(t)
+  const base = join(root, 'test')
+  await writeFile(base + '.7z', 'old')
+  assert.equal(buildArchive(base, () => writeFileSync(base + '.zip', 'new')), '.zip')
+  assert.throws(() => buildArchive(base, () => {}), /无法确定/)
+})
+
+async function archiveFixture(t, channel = 'beta', ext = '.7z') {
+  const { root, store, publicKey, run, data } = await fixture(t)
+  const version = channel === 'beta' ? '1.0.0-beta.1' : '1.0.0'
+  const local = join(root, 'compiler', 'test' + ext)
+  const bytes = Buffer.from('test package')
+  await writeFile(local, bytes)
+  const digest = sha(bytes)
+  const paths = archivePaths(channel, version, ext)
+  const log = []
+  store.matches = (path, hash) => data.has(path) && sha(data.get(path)) === hash
+  store.putArchive = async (path, src, hash, check) => {
+    const staged = await readFile(src)
+    assert.equal(sha(staged), hash)
+    await check()
+    data.set(path, staged)
+    log.push(path)
+  }
+  store.pruneDownloads = (folder, obsolete) => {
+    assert.equal(folder, paths.folder)
+    for (const path of data.keys()) {
+      if (path.startsWith(folder + '/') && obsolete(path.slice(folder.length + 1))) data.delete(path)
+    }
+  }
+  const sync = (preview = false) => publishArchive({ store, pub: publicKey, channel, version, local, digest, preview })
+  await run(version, channel)
+  return { sync, log, paths, data, store, run, version, digest }
+}
+
+test('预览不写国内服务器，同版本可补传，重复执行复用已验证的完整包', async t => {
+  const { sync, log, paths, data, digest, run, version } = await archiveFixture(t)
+  const original = new Map(data)
+  await sync(true)
+  assert.deepEqual(data, original)
+  assert.equal((await run(version)).uploads, 0)
+  await sync()
+  assert.equal(sha(data.get(paths.path)), digest)
+  assert.equal(JSON.parse(data.get('downloads/beta/latest.json')).sha256, digest)
+  const marker = 'downloads/beta/ready-1.0.0-beta.1.7z.png'
+  assert.ok(data.has(marker))
+  data.delete(marker)
+  await sync()
+  assert.ok(data.has(marker))
+  assert.equal(log.length, 1)
+  data.set(paths.path, Buffer.from('bad'))
+  await sync()
+  assert.equal(log.length, 2)
+  assert.equal(data.get('beta/latest.json'), original.get('beta/latest.json'))
+})
+
+test('正式版 ZIP 和测试版 7z 分开，禁止版本跨通道或混入其他格式', async t => {
+  const { sync, data } = await archiveFixture(t, 'stable', '.zip')
+  await sync()
+  assert.ok(data.has('downloads/stable/ycIDE-win-x64-latest.zip'))
+  assert.ok(data.has('downloads/stable/ready-1.0.0.zip.png'))
+  assert.ok(!data.has('downloads/beta/latest.json'))
+  assert.throws(() => archivePaths('stable', '1.0.0-beta.1', '.7z'))
+  assert.throws(() => archivePaths('beta', '1.0.0', '.7z'))
+  assert.throws(() => archivePaths('stable', '1.0.0', '.exe'))
+})
+
+test('完整包上传失败或版本发生变化时保留原文件，不标记就绪', async t => {
+  const { sync, paths, store, data, run } = await archiveFixture(t)
+  data.set(paths.path, 'old')
+  const upload = store.putArchive
+  store.putArchive = async () => { throw Error('中断') }
+  await assert.rejects(sync(), /中断/)
+  assert.equal(data.get(paths.path), 'old')
+  store.putArchive = async (...args) => {
+    await run('1.0.0-beta.2')
+    await upload(...args)
+  }
+  await assert.rejects(sync(), /线上增量版本/)
+  assert.equal(data.get(paths.path), 'old')
+  assert.ok(!data.has(paths.folder + '/' + paths.marker))
+  assert.ok(!data.has(paths.folder + '/latest.json'))
+})
+
+test('覆盖前撤下旧标记，中断后可重试，切换压缩格式只清理本通道的旧下载', async t => {
+  const { sync, paths, store, data } = await archiveFixture(t)
+  const oldMarker = 'downloads/beta/ready-1.0.0-beta.0.7z.png'
+  const oldFormat = 'downloads/beta/ycIDE-win-x64-latest.zip'
+  const keep = ['downloads/stable/ycIDE-win-x64-latest.zip', 'downloads/beta/backup.7z', 'downloads/beta/ready-notes.png']
+  for (const path of [paths.path, oldMarker, oldFormat, ...keep]) data.set(path, 'old')
+  const upload = store.putArchive
+  store.putArchive = async (...args) => {
+    await upload(...args)
+    assert.ok(!data.has(oldMarker))
+    throw Error('重命名后中断')
+  }
+  await assert.rejects(sync(), /重命名后中断/)
+  assert.ok(!data.has(paths.folder + '/' + paths.marker))
+  assert.equal(data.get(oldFormat), 'old')
+  store.putArchive = upload
+  await sync()
+  assert.ok(!data.has(oldFormat))
+  assert.ok(data.has(paths.folder + '/' + paths.marker))
+  for (const path of keep) assert.equal(data.get(path), 'old')
+})
 
 test('清单签名覆盖元数据和清单摘要，内容去重，排除工具链，跨通道复用', async t => {
   const { run, put, data, publicKey } = await fixture(t)

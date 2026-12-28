@@ -27,6 +27,7 @@ if (!existsSync('scripts/update/node_modules/basic-ftp') || !existsSync('scripts
   npm('ci', '--prefix', 'scripts/update', '--ignore-scripts')
 const { createStore } = await import('./ftps.mjs')
 const { decodeLatest, publish, sha } = await import('./publish.mjs')
+const { buildArchive, publishArchive } = await import('./archive.mjs')
 const read = path => readFileSync(path, 'utf8')
 let dir = process.env.YCIDE_SIGNING_DIR
 if (!dir) {
@@ -80,10 +81,8 @@ if (mode === channel || (mode === 'preview' && !existsSync(stamp))) {
   const env = {...process.env, ELECTRON_CACHE: join(cache,'electron')}
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path')
   env[pathKey] = vendor + ';' + env[pathKey]
-  run(process.execPath,[process.env.npm_execpath,'run','package:win:zip'],env)
+  const ext = buildArchive(base, () => run(process.execPath,[process.env.npm_execpath,'run','package:win:zip'],env))
   guard()
-  const ext = ['.7z','.zip'].find(e => existsSync(base + e))
-  if (!ext) throw Error('未找到完整包')
   writeFileSync(stamp, JSON.stringify({commit, version, ext, digest:sha(readFileSync(base + ext))}))
 }
 const saved = JSON.parse(read(stamp))
@@ -95,7 +94,9 @@ try {
   guard()
   const store = connect()
   try {
-    await publish({root,channel,version,notes,key:signingKey(),store,preview:mode === 'preview'})
+    const preview = mode === 'preview'
+    await publish({root,channel,version,notes,key:signingKey(),store,preview})
+    await publishArchive({store, channel, version, pub, local: base + saved.ext, digest: saved.digest, preview})
     console.log(mode === 'preview' ? '预览结束，未写入服务器' : '发布完成', version, commit)
   } finally { store.close() }
 } finally { rmSync(root,{recursive:true,force:true}) }

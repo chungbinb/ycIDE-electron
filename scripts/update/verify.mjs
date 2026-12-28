@@ -1,4 +1,6 @@
 import { zstdDecompressSync } from 'node:zlib'
+import { extname } from 'node:path'
+import { archivePaths } from './archive.mjs'
 import { decodeLatest, sha } from './publish.mjs'
 
 export async function verifyOnline(channel, pub) {
@@ -46,4 +48,17 @@ export async function verifyOnline(channel, pub) {
     }
   }
   console.log('公网验签及解压校验通过',info.version,{files:manifest.files.length,packs:groups.size,total,range:!!sample})
+  const archive = JSON.parse(await download('downloads/' + channel + '/latest.json'))
+  const { folder, file, path, marker } = archivePaths(channel, info.version, extname(archive.file))
+  if (archive.version !== info.version || archive.channel !== channel || archive.platform !== info.platform || archive.file !== file)
+    throw Error('国内完整包与线上版本不一致')
+  const url = path + '?v=' + info.version
+  const packageData = await download(url)
+  if (packageData.length !== archive.size || sha(packageData) !== archive.sha256)
+    throw Error('国内完整包大小或摘要不匹配')
+  if (!(await download(url, 'bytes=0-31')).equals(packageData.subarray(0, 32)))
+    throw Error('国内完整包分段下载校验失败')
+  if (!(await download(folder + '/' + marker)).subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
+    throw Error('国内下载就绪图片无效')
+  console.log('国内完整包、分段下载及就绪图片校验通过', archive.version, archive.size, archive.sha256)
 }
