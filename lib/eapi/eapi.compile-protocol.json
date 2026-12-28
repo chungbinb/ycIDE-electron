@@ -364,6 +364,50 @@
     {
       "command": "窗口置顶",
       "nativeCall": "yceapi::onTop({0}, {1|false})"
+    },
+    {
+      "command": "设置自动运行",
+      "nativeCall": "yceapi::setAutoRun({0}, {1}, {2|0})"
+    },
+    {
+      "command": "清除历史记录",
+      "nativeCall": "yceapi::clearHistory({0|0})"
+    },
+    {
+      "command": "添加IE工具条按钮",
+      "nativeCall": "yceapi::addButtonToIE({0}, {1}, {2}, {3|nullptr}, {4|true})"
+    },
+    {
+      "command": "删除IE工具条按钮",
+      "nativeCall": "yceapi::deleteButtonFromIE({0})"
+    },
+    {
+      "command": "取远程网卡物理地址",
+      "nativeCall": "YC_TEXT(yceapi::remoteMac({0}))"
+    },
+    {
+      "command": "取网络工作组列表",
+      "nativeCall": "yc_ary_from_text(yceapi::groups({0|nullptr}))"
+    },
+    {
+      "command": "取网络计算机列表",
+      "nativeCall": "yc_ary_from_text(yceapi::computers({0|nullptr}))"
+    },
+    {
+      "command": "端口检测",
+      "nativeCall": "yceapi::checkPort({0}, {1|nullptr})"
+    },
+    {
+      "command": "取网络共享资源列表",
+      "nativeCall": "yc_ary_from_text(yceapi::shares({0|nullptr}, {1|0}))"
+    },
+    {
+      "command": "取消自动运行",
+      "nativeCall": "yceapi::cancelAutoRun({0})"
+    },
+    {
+      "command": "程序提权",
+      "nativeCall": "yceapi::upPrivilege()"
     }
   ]
 }

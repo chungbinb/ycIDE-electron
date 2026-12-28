@@ -1,4 +1,5 @@
 import { compileMethods } from './helpers/compileMethods'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
 
@@ -20,7 +21,7 @@ describe('应用接口支持库', () => {
   it('区分已实现命令和仅接口命令，兼容旧版中文名', () => {
     const visible = lib.info().commands.filter(c => !c.isHidden)
     expect(visible).toHaveLength(98)
-    expect(visible.filter(c => !c.interfaceOnly)).toHaveLength(87)
+    expect(visible.filter(c => !c.interfaceOnly)).toHaveLength(98)
     expect(visible.flatMap(c => c.aliases || []).sort()).toEqual(['打开监视器', '关闭监视器', '是否与互联网连接', '格式化文本'].sort())
   })
   it.skipIf(!canBuild)('运行显示模式和单位转换示例', async () => {
@@ -49,9 +50,27 @@ describe('应用接口支持库', () => {
 调试输出 (取图片宽度 (图), 取图片高度 (图), 取图片高度 (“不存在.bmp”), 取图片宽度 (1) ＞ 0)
 `)).toEqual(['2  1  0  1'])
   }, 120000)
-  it.skipIf(!canBuild)('部分实现库的占位命令禁止编译', async () => {
-    const { result, errors } = await lib.build(start + '程序提权 ()\n')
-    expect(result.success).toBe(false)
-    expect(errors).toContain('尚无运行时实现')
+  it('明确列出安全策略排除的命令', () => {
+    const catalog = JSON.parse(readFileSync('resources/native/catalog.json', 'utf8'))
+    expect(catalog.eapi.unsupported).toEqual(['模拟按键', '终止进程'])
+  })
+  it.skipIf(!canBuild)('端口检测、历史记录、远程网卡与自动运行闭环', async () => {
+    expect(await lib.run(start + `.局部变量 测试名, 文本型
+测试名 ＝ “ycapi_spec_autorun”
+调试输出 (端口检测 (0, “127.0.0.1”), 清除历史记录 (99))
+调试输出 (取文本长度 (取远程网卡物理地址 (“not-an-ip”)), 取数组成员数 (取网络共享资源列表 (“”, 99)))
+调试输出 (设置自动运行 (测试名, “C:\\Windows\\System32\\notepad.exe”, 0), 取消自动运行 (测试名))
+`)).toEqual(['0  0', '0  0', '1  1'])
+  }, 120000)
+  it.skipIf(!canBuild)('运行系统网络检测示例', async () => {
+    const source = readFileSync('examples/eapi/系统网络检测.eyc', 'utf8')
+    expect(await lib.run(source)).toEqual(['0  0', '0  0', '1  1'])
+  }, 120000)
+  it.skipIf(!canBuild)('非法共享类型返回空数组并尝试提权', async () => {
+    expect(await lib.run(start + `.局部变量 共享, 文本型, , "0"
+共享 ＝ 取网络共享资源列表 (“”, 99)
+调试输出 (取数组成员数 (共享))
+程序提权 ()
+`)).toEqual(['0'])
   }, 120000)
 })

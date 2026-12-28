@@ -137,8 +137,8 @@ describe('易语言支持库转换', () => {
   }, 120000)
 
   it.skipIf(!canBuild)('未实现的命令在转译时给出明确错误', async () => {
-    libraryManager.load('eapi')
-    const result = await build(['程序提权 ()'])
+    libraryManager.load('erawsock')
+    const result = await build(['.局部变量 套接字, 原始套接字', '套接字.创建 ()'])
     expect(result.success).toBe(false)
     expect(errors.join('\n')).toContain('尚无运行时实现')
   }, 90000)

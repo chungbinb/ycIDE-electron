@@ -1,0 +1,8 @@
+# YiCode Project File
+Version=1
+ProjectName=系统网络检测
+OutputType=Console
+Platform=windows
+Compiler=ycide.zig
+
+File=EYC|系统网络检测.eyc|0
