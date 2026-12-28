@@ -11,6 +11,7 @@ export default tseslint.config(
       '.claude/**',   // 工具目录：worktrees（会有多个候选 tsconfigRootDir 干扰 parser）、settings 等
       'out/**',
       'dist/**',
+      '.local-build-cache/**',
       'node_modules/**',
       'coverage/**',
       'EProjectFile/**',
