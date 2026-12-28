@@ -88,6 +88,7 @@ int Tree::depth() const {
         auto [key,level]=q.front();q.pop_front();
         auto& e=nodes.at(key);d=level;
         for(int child:{e.left,e.right}) if(child>=0) q.emplace_back(child,level+1);
+        for(int child:e.children) if(child>=0) q.emplace_back(child,level+1);
     }
     return d;
 }

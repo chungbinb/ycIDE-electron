@@ -2052,10 +2052,9 @@
       "summary": "导出本对象到小数型数据，注意：本对象当前所存储的数据必须是吻合小数型的数据",
       "category": "大数",
       "ownerTypeName": "大数",
-      "isHidden": true,
+      "isHidden": false,
       "params": [],
-      "returnType": "小数型",
-      "interfaceOnly": true
+      "returnType": "小数型"
     },
     {
       "commandId": "ecalc.ExportDouble",
@@ -2064,10 +2063,9 @@
       "summary": "导出本对象到双精度型数据，注意：本对象当前所存储的数据必须是吻合双精度型的数据",
       "category": "大数",
       "ownerTypeName": "大数",
-      "isHidden": true,
+      "isHidden": false,
       "params": [],
-      "returnType": "双精度小数型",
-      "interfaceOnly": true
+      "returnType": "双精度小数型"
     },
     {
       "commandId": "ecalc.CopyTo",
@@ -2338,7 +2336,7 @@
       "summary": "计算并返回本对象的指定次方",
       "category": "大数",
       "ownerTypeName": "大数",
-      "isHidden": true,
+      "isHidden": false,
       "params": [
         {
           "name": "次方数",
@@ -2347,8 +2345,7 @@
           "optional": false
         }
       ],
-      "returnType": "大数",
-      "interfaceOnly": true
+      "returnType": "大数"
     },
     {
       "commandId": "ecalc.Abs",

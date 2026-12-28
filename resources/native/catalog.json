@@ -15530,7 +15530,7 @@
  },
  "edatastructure": {
   "dll": "yc-edatastructure-v1.dll",
-  "sha256": "9101bfb778924416e9b34b61928fa9958ee92c1655d0e2a6d181c142e479b828",
+  "sha256": "20787b5ced1e3fb3a8b8ee505393e989ba8dbd6cbe9e4612aea8fef034530e0a",
   "constructors": {
    "节点": 1,
    "链表": 2,
@@ -18370,7 +18370,7 @@
  },
  "ecalc": {
   "dll": "yc-ecalc-v1.dll",
-  "sha256": "96934cbd420182b9f7b3c988f923f9ad81da6d014bd84442917dd91e48597b54",
+  "sha256": "50b6024343d53297005a312f6d68ea3f561574a3f1cbf536300af79c315c133a",
   "constructors": {
    "复数运算": 1,
    "矩阵运算": 2,
@@ -20043,8 +20043,26 @@
    },
    {
     "owner": "大数",
-    "name": "复制到",
+    "name": "导出小数",
     "op": 81,
+    "params": [],
+    "ret": "小数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "导出双精度数",
+    "op": 82,
+    "params": [],
+    "ret": "双精度小数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "复制到",
+    "op": 83,
     "params": [
      [
       "大数",
@@ -20060,24 +20078,6 @@
    {
     "owner": "大数",
     "name": "取符号",
-    "op": 82,
-    "params": [],
-    "ret": "逻辑型",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "大数",
-    "name": "是否有小数",
-    "op": 83,
-    "params": [],
-    "ret": "逻辑型",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "大数",
-    "name": "是否为零",
     "op": 84,
     "params": [],
     "ret": "逻辑型",
@@ -20086,39 +20086,25 @@
    },
    {
     "owner": "大数",
-    "name": "等于",
+    "name": "是否有小数",
     "op": 85,
-    "params": [
-     [
-      "大数",
-      0,
-      0,
-      0
-     ]
-    ],
+    "params": [],
     "ret": "逻辑型",
     "array": false,
     "table": false
    },
    {
     "owner": "大数",
-    "name": "大于",
+    "name": "是否为零",
     "op": 86,
-    "params": [
-     [
-      "大数",
-      0,
-      0,
-      0
-     ]
-    ],
+    "params": [],
     "ret": "逻辑型",
     "array": false,
     "table": false
    },
    {
     "owner": "大数",
-    "name": "小于",
+    "name": "等于",
     "op": 87,
     "params": [
      [
@@ -20134,7 +20120,7 @@
    },
    {
     "owner": "大数",
-    "name": "大于等于",
+    "name": "大于",
     "op": 88,
     "params": [
      [
@@ -20150,7 +20136,7 @@
    },
    {
     "owner": "大数",
-    "name": "小于等于",
+    "name": "小于",
     "op": 89,
     "params": [
      [
@@ -20166,8 +20152,40 @@
    },
    {
     "owner": "大数",
-    "name": "取整数",
+    "name": "大于等于",
     "op": 90,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "小于等于",
+    "op": 91,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "取整数",
+    "op": 92,
     "params": [],
     "ret": "大数",
     "array": false,
@@ -20176,7 +20194,7 @@
    {
     "owner": "大数",
     "name": "取小数",
-    "op": 91,
+    "op": 93,
     "params": [],
     "ret": "大数",
     "array": false,
@@ -20185,38 +20203,6 @@
    {
     "owner": "大数",
     "name": "加",
-    "op": 92,
-    "params": [
-     [
-      "大数",
-      0,
-      0,
-      0
-     ]
-    ],
-    "ret": "大数",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "大数",
-    "name": "减",
-    "op": 93,
-    "params": [
-     [
-      "大数",
-      0,
-      0,
-      0
-     ]
-    ],
-    "ret": "大数",
-    "array": false,
-    "table": false
-   },
-   {
-    "owner": "大数",
-    "name": "乘",
     "op": 94,
     "params": [
      [
@@ -20232,8 +20218,40 @@
    },
    {
     "owner": "大数",
-    "name": "除",
+    "name": "减",
     "op": 95,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "大数",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "乘",
+    "op": 96,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "大数",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "除",
+    "op": 97,
     "params": [
      [
       "大数",
@@ -20255,7 +20273,7 @@
    {
     "owner": "大数",
     "name": "整除",
-    "op": 96,
+    "op": 98,
     "params": [
      [
       "大数",
@@ -20271,7 +20289,23 @@
    {
     "owner": "大数",
     "name": "求余",
-    "op": 97,
+    "op": 99,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "大数",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "求次方",
+    "op": 100,
     "params": [
      [
       "大数",
@@ -20287,7 +20321,7 @@
    {
     "owner": "大数",
     "name": "取绝对值",
-    "op": 98,
+    "op": 101,
     "params": [],
     "ret": "大数",
     "array": false,
@@ -20296,7 +20330,7 @@
    {
     "owner": "大数",
     "name": "负",
-    "op": 99,
+    "op": 102,
     "params": [],
     "ret": "逻辑型",
     "array": false,
@@ -20305,7 +20339,7 @@
    {
     "owner": "大数",
     "name": "四舍五入",
-    "op": 100,
+    "op": 103,
     "params": [
      [
       "整数型",
@@ -20321,7 +20355,7 @@
    {
     "owner": "大数",
     "name": "清除小数",
-    "op": 101,
+    "op": 104,
     "params": [],
     "ret": "逻辑型",
     "array": false,
@@ -20330,7 +20364,7 @@
    {
     "owner": "大数",
     "name": "清除整数",
-    "op": 102,
+    "op": 105,
     "params": [],
     "ret": "逻辑型",
     "array": false,
@@ -20339,7 +20373,7 @@
    {
     "owner": "大数",
     "name": "清除尾导零",
-    "op": 103,
+    "op": 106,
     "params": [],
     "ret": "逻辑型",
     "array": false,
@@ -20348,7 +20382,7 @@
    {
     "owner": "大数",
     "name": "求正弦",
-    "op": 104,
+    "op": 107,
     "params": [
      [
       "整数型",
@@ -20364,7 +20398,7 @@
    {
     "owner": "大数",
     "name": "求余弦",
-    "op": 105,
+    "op": 108,
     "params": [
      [
       "整数型",
@@ -20380,7 +20414,7 @@
    {
     "owner": "大数",
     "name": "求正切",
-    "op": 106,
+    "op": 109,
     "params": [
      [
       "整数型",
@@ -20396,7 +20430,7 @@
    {
     "owner": "大数",
     "name": "求余切",
-    "op": 107,
+    "op": 110,
     "params": [
      [
       "整数型",
@@ -20412,7 +20446,7 @@
    {
     "owner": "算式解析",
     "name": "求积分表达式",
-    "op": 108,
+    "op": 111,
     "params": [
      [
       "文本型",
