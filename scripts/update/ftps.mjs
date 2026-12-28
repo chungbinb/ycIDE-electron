@@ -1,0 +1,100 @@
+import { Client } from 'basic-ftp'
+import { createHash, randomUUID } from 'node:crypto'
+import { Readable, Writable } from 'node:stream'
+import { setTimeout as delay } from 'node:timers/promises'
+import { sha } from './publish.mjs'
+
+const host = 'update.ycide.dev'
+const dir = path => path.slice(0, path.lastIndexOf('/'))
+
+export function createStore(user, password, prefix = '') {
+  if (!user || !password) throw Error('缺少 FTPS 账户或密码')
+  const clients = Array.from({ length: 3 }, () => new Client(60000))
+  const remote = path => '/' + prefix + path
+  async function run(client, action) {
+    for (let i = 0; ; i++) {
+      try {
+        if (client.closed) await client.access({
+          host, user, password, secure: true,
+          secureOptions: { servername: host, rejectUnauthorized: true, minVersion: 'TLSv1.2' }
+        })
+        return await action(client)
+      } catch (err) {
+        client.close()
+        if (i === 2 || err.code === 530 || err.code === 550) throw err
+        console.warn('重试 FTPS 操作', err.code ?? err.message)
+        await delay(1000 * (i + 1))
+      }
+    }
+  }
+  async function pool(items, fn) {
+    const queue = items.values()
+    let failure
+    await Promise.all(clients.map(async client => {
+      try {
+        for (const item of queue) {
+          if (failure) break
+          await run(client, ftp => fn(ftp, item))
+        }
+      } catch (err) { failure = err }
+    }))
+    if (failure) throw failure
+  }
+  async function verifyWeb(path, digest) {
+    const res = await fetch('https://' + host + remote(path) + '?verify=' + randomUUID(), {
+      redirect: 'error', signal: AbortSignal.timeout(180000)
+    })
+    if (res.status !== 200) throw Error('HTTPS ' + res.status + ' ' + path)
+    const hash = createHash('sha256')
+    for await (const part of res.body) hash.update(part)
+    if (hash.digest('hex') !== digest) throw Error('HTTPS 校验失败 ' + path)
+  }
+  async function put(ftp, path, source, digest) {
+    const staged = path + '.' + randomUUID() + '.part'
+    const temp = remote(staged)
+    try {
+      await ftp.uploadFrom(source, temp)
+      await verifyWeb(staged, digest)
+      await ftp.rename(temp, remote(path))
+    } catch (err) {
+      await ftp.remove(temp, true).catch(() => {})
+      throw err
+    }
+    if (path.endsWith('.json')) await verifyWeb(path, digest)
+  }
+  return {
+    close() { clients.forEach(c => c.close()) },
+    readLatest(path) {
+      return run(clients[0], async ftp => {
+        await ftp.ensureDir(remote(dir(path)))
+        if (!(await ftp.list()).some(f => f.name === 'latest.json')) return null
+        const chunks = []
+        await ftp.downloadTo(new Writable({
+          write(chunk, enc, done) { chunks.push(chunk); done() }
+        }), remote(path))
+        return Buffer.concat(chunks)
+      })
+    },
+    async missing(objects) {
+      const groups = Map.groupBy([...objects], ([path]) => dir(path))
+      const pending = []
+      await pool([...groups], async (ftp, [folder, entries]) => {
+        await ftp.ensureDir(remote(folder))
+        const sizes = new Map((await ftp.list()).filter(f => f.isFile).map(f => [f.name, f.size]))
+        for (const entry of entries) {
+          if (sizes.get(entry[0].slice(folder.length + 1)) !== entry[1].compressedSize) pending.push(entry)
+        }
+      })
+      return pending
+    },
+    upload(entries) {
+      return pool(entries, (ftp, [path, obj]) => put(ftp, path, obj.local, obj.compressedSha256))
+    },
+    putMetadata(path, data) {
+      return run(clients[0], async ftp => {
+        await ftp.ensureDir(remote(dir(path)))
+        await put(ftp, path, Readable.from([data]), sha(data))
+      })
+    }
+  }
+}

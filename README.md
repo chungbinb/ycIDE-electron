@@ -140,6 +140,8 @@ npm run security:av:report -- --sample "<你的exe路径>" --compiler "zig c++" 
 
 ## 分支与发版
 
+Windows Release 发布后通过 FTPS 部署增量更新。首次启用、环境密钥和失败重发见[增量发布说明](docs/增量发布.md)。
+
 - **`dev`**：日常开发分支。每次推送到 dev 会自动构建测试包并发布到 Release（标签 `dev-v<版本号>`），所以每次发测试包都要先升版本号。
 - **`main`**：稳定版分支。从 dev 向 main 发起的 PR **合并后**自动构建稳定版。
 - 推送到 dev / main 以及每个 PR 都会自动跑类型检查、lint、单元测试与契约测试。

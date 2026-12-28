@@ -117,3 +117,10 @@ jobs:
           if (!(Test-Path -LiteralPath $notesPath)) { throw '构建任务未提供项目更新说明。' }
 
           gh release create $tag $packages[0].FullName --target $sha --title "ycIDE v$version 稳定版 · $shortSha" --notes-file $notesPath --latest
+
+  deploy-update:
+    needs: [package-windows, publish-release]
+    uses: ./.github/workflows/publish-update.yml
+    with:
+      channel: stable
+      version: ${{ needs.package-windows.outputs.version }}

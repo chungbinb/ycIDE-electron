@@ -1,0 +1,12 @@
+{
+  "name": "ycide-update-publisher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test publish.test.mjs"
+  },
+  "dependencies": {
+    "basic-ftp": "6.2.8",
+    "semver": "7.8.6"
+  }
+}
