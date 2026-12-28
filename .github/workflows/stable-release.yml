@@ -116,28 +116,6 @@ jobs:
           $notesPath = 'release-package/release-notes.md'
           if (!(Test-Path -LiteralPath $notesPath)) { throw '构建任务未提供项目更新说明。' }
 
-          gh release create $tag $packages[0].FullName --target $sha --title "ycIDE v$version 稳定版 · $shortSha" --notes-file $notesPath --latest
-
-  deploy-update:
-    needs: [package-windows, publish-release]
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    environment: ycide-stable
-    concurrency:
-      group: ycide-incremental-stable
-      cancel-in-progress: false
-    env:
-      CHANNEL: stable
-      VERSION: ${{ needs.package-windows.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts/update
-      - uses: ./scripts/update
-      - name: 通过显式 FTPS 增量发布并从 HTTPS 校验
-        env:
-          UPDATE_FTP_USER: ${{ secrets.UPDATE_FTP_USER }}
-          UPDATE_FTP_PASSWORD: ${{ secrets.UPDATE_FTP_PASSWORD }}
-          UPDATE_SIGN_PRIVATE_KEY: ${{ secrets.UPDATE_SIGN_PRIVATE_KEY }}
-        run: node scripts/update/cli.mjs "$RUNNER_TEMP/unpacked" "$CHANNEL" "$VERSION" "$RUNNER_TEMP/notes.md"
+          $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $packages[0].FullName).Hash.ToLowerInvariant()
+          @{ commit = $sha; file = $packages[0].Name; sha256 = $digest } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM windows-package.json
+          gh release create $tag $packages[0].FullName windows-package.json --target $sha --title "ycIDE v$version 稳定版 · $shortSha" --notes-file $notesPath --latest

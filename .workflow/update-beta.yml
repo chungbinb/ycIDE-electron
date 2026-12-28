@@ -1,0 +1,18 @@
+version: '1.0'
+name: update-beta
+displayName: Windows 增量发布 beta
+triggers:
+  push:
+    branches:
+      precise:
+        - dev
+stages:
+  - name: publish
+    displayName: 校验完整包并增量发布
+    steps:
+      - step: build@nodejs
+        name: publish_update
+        displayName: 发布 beta
+        nodeVersion: 14.16.0
+        commands:
+          - bash scripts/update/gitee.sh beta
