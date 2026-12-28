@@ -30,6 +30,7 @@ describe('第 14 项 网络通讯支持库二', () => {
     expect(await lib.run(writeSource)).toEqual([
       '69  “192.0.2.10”  “192.0.2.20”  63170',
       '8  63438',
+      '0  65486',
       '“AA:BB:CC:DD:EE:FF”  2048  1  1',
     ])
   }, 120000)

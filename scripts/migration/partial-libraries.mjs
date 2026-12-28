@@ -106,7 +106,10 @@ export function configurePartial(id, files) {
     if (config.types[t.name]) t.nativeType = config.types[t.name]
   }
   const controlMethodBindings = [], commandBindings = []
-  for (const c of manifest.commands) {
+  // 新公开的大数方法追加到原有大数方法之后，不改变命令表原始槽号。
+  const order = c => [79, 80, 98].includes(c.commandIndex) ? 109 : c.commandIndex
+  const commands = id === 'ecalc' ? [...manifest.commands].sort((a, b) => order(a) - order(b)) : manifest.commands
+  for (const c of commands) {
     let call = config.calls[c.commandIndex]
     if (!call || c.isHidden) { c.interfaceOnly = true; continue }
     if (!c.ownerTypeName) {

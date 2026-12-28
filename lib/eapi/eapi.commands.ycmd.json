@@ -432,7 +432,7 @@
       "commandId": "eapi.SetAutoRun",
       "commandIndex": 25,
       "displayName": "设置自动运行",
-      "summary": "设置程序在开机时自动运行。本命令为初级命令",
+      "summary": "仅支持当前用户的注册表或启动组，程序文件名应为绝对路径。",
       "category": "系统处理",
       "params": [
         {
@@ -476,7 +476,7 @@
       "commandId": "eapi.ClearHistory",
       "commandIndex": 27,
       "displayName": "清除历史记录",
-      "summary": "清除指定类型的历史记录。成功返回真；失败返回假。",
+      "summary": "仅清除当前用户指定的历史列表值，支持类型 0、5、6、7、8。其他类型或操作失败返回假，不删除文件、密码或收藏夹。",
       "category": "系统处理",
       "params": [
         {
@@ -1719,7 +1719,8 @@
       "summary": "提升本程序的权限",
       "category": "系统处理",
       "params": [],
-      "returnType": "逻辑型"
+      "returnType": "逻辑型",
+      "interfaceOnly": true
     }
   ]
 }

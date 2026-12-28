@@ -27,7 +27,19 @@ int main() {
     assert(base.pow(powExp).str()==L"1881676371789154860897069");
     assert(powExp.parse(L"-2") && std::abs(std::wcstold(base.pow(powExp).str().c_str(),nullptr)
         -1.0L/(123456789.0L*123456789.0L))<1e-30L);
-    assert(powExp.parse(L"0.5") && base.pow(powExp).zero());
+    assert(powExp.parse(L"0.5"));
+    Decimal invalid=base.pow(powExp);
+    assert(invalid.str()==L"NaN" && !invalid.zero() && !invalid.valid());
+    assert(!invalid.add(base).valid() && !base.mul(invalid).valid() && std::isnan(base.compare(invalid)));
+    assert(base.parse(L"0") && powExp.parse(L"-1") && !base.pow(powExp).valid());
+    assert(powExp.parse(L"0") && base.pow(powExp).str()==L"1");
+    assert(powExp.parse(L"1") && base.pow(powExp).zero());
+    assert(base.parse(L"1") && powExp.parse(L"4096") && base.pow(powExp).str()==L"1");
+    assert(powExp.parse(L"-4096") && !base.pow(powExp).compare(base));
+    assert(powExp.parse(L"4097") && !base.pow(powExp).valid());
+    assert(powExp.parse(L"-4097") && !base.pow(powExp).valid());
+    assert(base.parse(L"10") && powExp.parse(L"-2001") && !base.pow(powExp).zero());
+    assert(base.parse(L"-2") && powExp.parse(L"3.00") && base.pow(powExp).str()==L"-8");
     assert(base.parse(L"-2") && powExp.parse(L"3") && base.pow(powExp).str()==L"-8");
     assert(!a.save(L"decimal.txt",false) && a.save(L"new.txt",false));
     auto m=vectorOf({2,1,1,2}),y=vectorOf({5,4});

@@ -48,7 +48,7 @@
       "commandId": "erawsock.FillIPHeader",
       "commandIndex": 2,
       "displayName": "构造IP报头",
-      "summary": "自行填充IP报头数据。",
+      "summary": "离线构造无选项的 IPv4 首部。请填写源、目的 IP 地址。地址或字段无效、含选项时，IP 首部校验和为 -1。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -65,7 +65,7 @@
       "commandId": "erawsock.FillTCPHeader",
       "commandIndex": 3,
       "displayName": "构造TCP报头",
-      "summary": "自行填充TCP报头数据。",
+      "summary": "补齐 TCP 首部长度。缺少伪首部和载荷时无法计算完整校验和，本命令保留原校验和及窗口大小。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -82,7 +82,7 @@
       "commandId": "erawsock.FillICMPHeader",
       "commandIndex": 4,
       "displayName": "构造ICMP报头",
-      "summary": "自行填充ICMP报头数据。",
+      "summary": "按无载荷回送报文计算校验和。类型 0 为应答，8 为请求。类型或字段不支持时，校验和为 -1。",
       "category": "原始套接字",
       "ownerTypeName": "原始套接字",
       "params": [
@@ -284,7 +284,7 @@
       "commandId": "erawsock.FillEthHeader",
       "commandIndex": 13,
       "displayName": "构造以太网头",
-      "summary": "自行填充以太网头数据。",
+      "summary": "规范化以太网源地址及目的地址，补齐帧类型。任一地址缺失或格式错误时保留原字段。",
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [
@@ -301,7 +301,7 @@
       "commandId": "erawsock.FillArpHeader",
       "commandIndex": 14,
       "displayName": "构造ARP头",
-      "summary": "自行填充ARP头数据。",
+      "summary": "补齐 ARP 头默认字段并规范化已填写的地址。地址为空时保留空值，格式错误时保留原字段。",
       "category": "ARP协议",
       "ownerTypeName": "ARP协议",
       "params": [

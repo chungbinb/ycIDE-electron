@@ -19,38 +19,6 @@ static bool regDeleteValue(HKEY root, const wchar_t* sub, const wchar_t* name) {
     RegCloseKey(key);
     return ok;
 }
-static bool regClearValues(HKEY root, const wchar_t* sub) {
-    HKEY key = nullptr;
-    if (RegOpenKeyExW(root, sub, 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS) return false;
-    bool ok = true;
-    wchar_t name[512]{};
-    for (;;) {
-        DWORD size = DWORD(std::size(name));
-        if (RegEnumValueW(key, 0, name, &size, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS) break;
-        if (RegDeleteValueW(key, name) != ERROR_SUCCESS) ok = false;
-    }
-    RegCloseKey(key);
-    return ok;
-}
-static bool clearFolderFiles(const wchar_t* folder) {
-    std::wstring pattern = folder;
-    if (!pattern.empty() && pattern.back() != L'\\') pattern += L'\\';
-    pattern += L'*';
-    WIN32_FIND_DATAW data{};
-    HANDLE h = FindFirstFileW(pattern.c_str(), &data);
-    if (h == INVALID_HANDLE_VALUE) return false;
-    bool ok = true;
-    do {
-        if (data.cFileName[0] == L'.') continue;
-        std::wstring path = pattern.substr(0, pattern.size() - 1) + data.cFileName;
-        bool removed = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-            ? RemoveDirectoryW(path.c_str()) != FALSE
-            : DeleteFileW(path.c_str()) != FALSE;
-        if (!removed) ok = false;
-    } while (FindNextFileW(h, &data));
-    FindClose(h);
-    return ok;
-}
 static std::wstring specialFolder(int csidl) {
     wchar_t path[MAX_PATH]{};
     return SHGetFolderPathW(nullptr, csidl, nullptr, 0, path) == S_OK ? std::wstring(path) : L"";
@@ -60,84 +28,96 @@ static std::wstring toolbarGuid(const wchar_t* title) {
     for (const wchar_t* p = title; *p; ++p) { h ^= (unsigned long)*p; h *= 16777619UL; }
     wchar_t buf[64]{};
     swprintf(buf, std::size(buf), L"{%08lX-0000-0000-0000-%012llX}",
-        h & 0xffffffffUL, (unsigned long long)h * 2654435761ULL);
+        h & 0xffffffffUL, ((unsigned long long)h * 2654435761ULL) & 0xffffffffffffULL);
     return buf;
 }
 
+static bool validName(const wchar_t* name) {
+    return name && *name && std::wcslen(name) <= 200 && !std::wcspbrk(name, L"\\/:*?\"<>|") && !std::wcschr(name, L'\n') && !std::wcschr(name, L'\r');
+}
 bool setAutoRun(const wchar_t* name, const wchar_t* path, int location) {
-    if (!name || !*name || !path || !*path) return false;
+    if (!validName(name) || !path || !*path || (location != 0 && location != 1) || !std::filesystem::path(path).is_absolute()) return false;
     if (location == 1) {
         std::wstring dir = specialFolder(CSIDL_STARTUP);
         if (dir.empty()) return false;
         std::wstring target = dir + L"\\" + name + L".lnk";
-        CoInitialize(nullptr);
+        const HRESULT init = CoInitialize(nullptr);
+        if (FAILED(init) && init != RPC_E_CHANGED_MODE) return false;
+        struct Cleanup { bool active; ~Cleanup() { if (active) CoUninitialize(); } } cleanup{SUCCEEDED(init)};
         IShellLinkW* link = nullptr;
         if (CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, (void**)&link) != S_OK) return false;
-        link->SetPath(path);
+        if (FAILED(link->SetPath(path))) { link->Release(); return false; }
         IPersistFile* persist = nullptr;
         bool ok = link->QueryInterface(IID_IPersistFile, (void**)&persist) == S_OK;
         if (ok) { ok = persist->Save(target.c_str(), TRUE) >= 0; persist->Release(); }
         link->Release();
         return ok;
     }
-    HKEY root = location == 2 ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
+    HKEY root = HKEY_CURRENT_USER;
     return regWriteValue(root, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", name, path);
 }
 bool cancelAutoRun(const wchar_t* name) {
-    if (!name || !*name) return false;
+    if (!validName(name)) return false;
     bool ok = false;
     if (regDeleteValue(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", name)) ok = true;
-    if (regDeleteValue(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", name)) ok = true;
     std::wstring dir = specialFolder(CSIDL_STARTUP);
     if (!dir.empty() && DeleteFileW((dir + L"\\" + name + L".lnk").c_str())) ok = true;
     return ok;
 }
+// Only values in the selected current-user MRU key are eligible. Never
+// substitute a filesystem folder or a credential store for a missing type.
 bool clearHistory(int kind) {
-    static const wchar_t* keys[] = {
-        L"Software\\Microsoft\\Internet Explorer\\TypedURLs",
-        L"Software\\Microsoft\\Internet Explorer\\IntelliForms\\Storage2",
-        L"Software\\Microsoft\\Internet Explorer\\IntelliForms\\SPW",
-        L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs",
-        L"",
-        L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU",
-        L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Map Network Drive MRU",
-        L"Software\\Microsoft\\Terminal Server Client\\Servers",
-        nullptr
-    };
-    if (kind < 0 || kind > 9) return false;
-    if (kind == 3) {
-        std::wstring fav = specialFolder(CSIDL_FAVORITES);
-        return !fav.empty() && clearFolderFiles(fav.c_str());
+    const wchar_t* key = nullptr;
+    switch (kind) {
+    case 0: key = L"Software\\Microsoft\\Internet Explorer\\TypedURLs"; break;
+    case 5: key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU"; break;
+    case 6: key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs"; break;
+    case 7: key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Map Network Drive MRU"; break;
+    case 8: key = L"Software\\Microsoft\\Terminal Server Client\\Default"; break;
+    default: return false;
     }
-    if (kind == 0 || kind == 9) {
-        std::wstring hist = specialFolder(CSIDL_HISTORY);
-        bool ok = !hist.empty() && clearFolderFiles(hist.c_str());
-        if (regClearValues(HKEY_CURRENT_USER, L"Software\\Microsoft\\Internet Explorer\\TypedURLs")) ok = true;
-        return ok;
+    HKEY handle = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, key, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &handle) != ERROR_SUCCESS)
+        return false;
+    bool ok = true;
+    // Snapshot the names before removal. Never retry a failed deletion in a loop.
+    vector<wstring> names;
+    wchar_t name[16384];
+    for (DWORD index = 0;; ++index) {
+        DWORD size = DWORD(std::size(name));
+        LONG status = RegEnumValueW(handle, index, name, &size, nullptr, nullptr, nullptr, nullptr);
+        if (status == ERROR_NO_MORE_ITEMS) break;
+        if (status != ERROR_SUCCESS) { RegCloseKey(handle); return false; }
+        if (!size) continue;
+        if (kind == 8 || kind == 0) {
+            const wchar_t* prefix = kind == 8 ? L"MRU" : L"url";
+            if (_wcsnicmp(name, prefix, 3) || size <= 3 || std::wcsspn(name + 3, L"0123456789") != size - 3) continue;
+        }
+        names.emplace_back(name, size);
     }
-    if (kind == 4) {
-        std::wstring cookies = specialFolder(CSIDL_COOKIES);
-        return !cookies.empty() && clearFolderFiles(cookies.c_str());
+    for (const auto& value : names) {
+        if (RegDeleteValueW(handle, value.c_str()) != ERROR_SUCCESS) ok = false;
     }
-    const wchar_t* key = keys[kind];
-    return key && *key && regClearValues(HKEY_CURRENT_USER, key);
+    RegCloseKey(handle);
+    return ok;
 }
 bool addButtonToIE(const wchar_t* title, const wchar_t* icon, const wchar_t* action, const wchar_t* hotIcon, bool visible) {
     if (!title || !*title || !action || !*action) return false;
     std::wstring sub = L"Software\\Microsoft\\Internet Explorer\\Extensions\\" + toolbarGuid(title);
     HKEY key = nullptr;
     if (RegCreateKeyExW(HKEY_CURRENT_USER, sub.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS) return false;
+    bool ok = true;
     auto set = [&](const wchar_t* name, const wchar_t* value) {
-        if (value && *value) RegSetValueExW(key, name, 0, REG_SZ, (const BYTE*)value, DWORD((std::wcslen(value) + 1) * sizeof(wchar_t)));
+        if (value && *value && RegSetValueExW(key, name, 0, REG_SZ, (const BYTE*)value, DWORD((std::wcslen(value) + 1) * sizeof(wchar_t))) != ERROR_SUCCESS) ok = false;
     };
     set(L"ButtonText", title);
     set(L"Icon", icon);
     set(L"Exec", action);
     set(L"HotIcon", hotIcon && *hotIcon ? hotIcon : icon);
     DWORD flags = visible ? 1 : 0;
-    RegSetValueExW(key, L"Flags", 0, REG_DWORD, (const BYTE*)&flags, sizeof(flags));
+    if (RegSetValueExW(key, L"Flags", 0, REG_DWORD, (const BYTE*)&flags, sizeof(flags)) != ERROR_SUCCESS) ok = false;
     RegCloseKey(key);
-    return true;
+    return ok;
 }
 bool deleteButtonFromIE(const wchar_t* title) {
     if (!title || !*title) return false;
@@ -196,8 +176,8 @@ vector<wstring> shares(const wchar_t* server, int kind) {
         MAX_PREFERRED_LENGTH, &read, &total, &resume);
     if (st != NERR_Success && st != ERROR_MORE_DATA) return out;
     for (DWORD i = 0; i < read; ++i) {
-        DWORD t = buf[i].shi1_type;
-        if ((kind == 1 && !(t & STYPE_DISKTREE)) || (kind == 2 && !(t & STYPE_PRINTQ))) continue;
+        DWORD t = buf[i].shi1_type & ~(STYPE_SPECIAL | STYPE_TEMPORARY);
+        if ((kind == 1 && t != STYPE_DISKTREE) || (kind == 2 && t != STYPE_PRINTQ)) continue;
         if (buf[i].shi1_netname) out.emplace_back(buf[i].shi1_netname);
     }
     NetApiBufferFree(buf);
@@ -210,7 +190,7 @@ bool checkPort(int port, const wchar_t* ip) {
     SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (s == INVALID_SOCKET) { WSACleanup(); return false; }
     u_long nonblock = 1;
-    ioctlsocket(s, FIONBIO, &nonblock);
+    if (ioctlsocket(s, FIONBIO, &nonblock) != 0) { closesocket(s); WSACleanup(); return false; }
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_port = htons((u_short)port);
@@ -235,21 +215,6 @@ bool checkPort(int port, const wchar_t* ip) {
     }
     closesocket(s);
     WSACleanup();
-    return ok;
-}
-bool upPrivilege() {
-    HANDLE token = nullptr;
-    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &token)) return false;
-    LUID luid{};
-    bool ok = LookupPrivilegeValueW(nullptr, L"SeDebugPrivilege", &luid) != FALSE;
-    if (ok) {
-        TOKEN_PRIVILEGES tp{};
-        tp.PrivilegeCount = 1;
-        tp.Privileges[0].Luid = luid;
-        tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
-        ok = AdjustTokenPrivileges(token, FALSE, &tp, 0, nullptr, nullptr) != FALSE && GetLastError() == ERROR_SUCCESS;
-    }
-    CloseHandle(token);
     return ok;
 }
 }

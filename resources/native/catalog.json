@@ -15530,7 +15530,7 @@
  },
  "edatastructure": {
   "dll": "yc-edatastructure-v1.dll",
-  "sha256": "9101bfb778924416e9b34b61928fa9958ee92c1655d0e2a6d181c142e479b828",
+  "sha256": "afc8dd4f146eb7f8ae2fc807f22b7f1735b6cc2f528ea952b688144e3dd5568f",
   "constructors": {
    "节点": 1,
    "链表": 2,
@@ -18370,7 +18370,7 @@
  },
  "ecalc": {
   "dll": "yc-ecalc-v1.dll",
-  "sha256": "96934cbd420182b9f7b3c988f923f9ad81da6d014bd84442917dd91e48597b54",
+  "sha256": "34fe848d7e62f77fb74a5d5250269a5efef19b16c034cff9f8cdd86c36dd27f2",
   "constructors": {
    "复数运算": 1,
    "矩阵运算": 2,
@@ -20446,6 +20446,40 @@
      ]
     ],
     "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "导出小数",
+    "op": 109,
+    "params": [],
+    "ret": "小数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "导出双精度数",
+    "op": 110,
+    "params": [],
+    "ret": "双精度小数型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "大数",
+    "name": "求次方",
+    "op": 111,
+    "params": [
+     [
+      "大数",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "大数",
     "array": false,
     "table": false
    }
@@ -41214,7 +41248,7 @@
   "enums": [
    "接口常量"
   ],
-  "sha256": "7857586f67a9d4dccda72eea727236bdf510848d617fc7c5f9404a690a6ce7c1",
+  "sha256": "5f98ed602d9fe5e8fa44a3581a04cc416f5628de371582a0bcfad799f64839e4",
   "constructors": {
    "矩形数据": 1,
    "CPU信息": 2,
@@ -42649,6 +42683,214 @@
      [
       "逻辑型",
       1,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "设置自动运行",
+    "op": 166,
+    "params": [
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "清除历史记录",
+    "op": 167,
+    "params": [
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "添加IE工具条按钮",
+    "op": 168,
+    "params": [
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ],
+     [
+      "逻辑型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "删除IE工具条按钮",
+    "op": 169,
+    "params": [
+     [
+      "通用型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "取远程网卡物理地址",
+    "op": 170,
+    "params": [
+     [
+      "文本型",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "文本型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "取网络工作组列表",
+    "op": 171,
+    "params": [
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "文本型",
+    "array": true,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "取网络计算机列表",
+    "op": 172,
+    "params": [
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "文本型",
+    "array": true,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "端口检测",
+    "op": 173,
+    "params": [
+     [
+      "短整数型",
+      0,
+      0,
+      0
+     ],
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "逻辑型",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "取网络共享资源列表",
+    "op": 174,
+    "params": [
+     [
+      "文本型",
+      1,
+      0,
+      0
+     ],
+     [
+      "整数型",
+      1,
+      0,
+      0
+     ]
+    ],
+    "ret": "文本型",
+    "array": true,
+    "table": false
+   },
+   {
+    "owner": "",
+    "name": "取消自动运行",
+    "op": 175,
+    "params": [
+     [
+      "文本型",
+      0,
       0,
       0
      ]
@@ -57609,7 +57851,11 @@
  },
  "erawsock": {
   "dll": "yc-erawsock-v1.dll",
-  "sha256": "2d194dbb80fb0d0e2fc9ccf15c669807b0fe2da82feaef4f135d2b85ff7a2448",
+  "enums": [
+   "协议类型常量",
+   "ARP常量"
+  ],
+  "sha256": "b8a26b8ea55425820b556c89675719c3465f83d85dd4328c287afe52fc2b7d79",
   "constructors": {
    "原始套接字": 1,
    "ARP协议": 2,
@@ -57751,6 +57997,86 @@
     "ret": "无返回值",
     "array": false,
     "table": false
+   },
+   {
+    "owner": "原始套接字",
+    "name": "构造IP报头",
+    "op": 46,
+    "params": [
+     [
+      "IP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "原始套接字",
+    "name": "构造TCP报头",
+    "op": 47,
+    "params": [
+     [
+      "TCP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "原始套接字",
+    "name": "构造ICMP报头",
+    "op": 48,
+    "params": [
+     [
+      "ICMP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "ARP协议",
+    "name": "构造以太网头",
+    "op": 49,
+    "params": [
+     [
+      "以太网头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "ARP协议",
+    "name": "构造ARP头",
+    "op": 50,
+    "params": [
+     [
+      "ARP头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
    }
   ],
   "properties": [
@@ -57865,6 +58191,160 @@
     "type": "整数型",
     "read": 38,
     "write": 39
+   },
+   {
+    "owner": "TCP报头",
+    "name": "源端口",
+    "type": "整数型",
+    "read": 51,
+    "write": 52
+   },
+   {
+    "owner": "TCP报头",
+    "name": "目的端口",
+    "type": "整数型",
+    "read": 53,
+    "write": 54
+   },
+   {
+    "owner": "TCP报头",
+    "name": "序列号",
+    "type": "长整数型",
+    "read": 55,
+    "write": 56
+   },
+   {
+    "owner": "TCP报头",
+    "name": "确认号",
+    "type": "长整数型",
+    "read": 57,
+    "write": 58
+   },
+   {
+    "owner": "TCP报头",
+    "name": "首部长度及保留字",
+    "type": "字节型",
+    "read": 59,
+    "write": 60
+   },
+   {
+    "owner": "TCP报头",
+    "name": "标志位",
+    "type": "字节型",
+    "read": 61,
+    "write": 62
+   },
+   {
+    "owner": "TCP报头",
+    "name": "窗口大小",
+    "type": "整数型",
+    "read": 63,
+    "write": 64
+   },
+   {
+    "owner": "TCP报头",
+    "name": "校验和",
+    "type": "整数型",
+    "read": 65,
+    "write": 66
+   },
+   {
+    "owner": "TCP报头",
+    "name": "紧急数据偏移量",
+    "type": "整数型",
+    "read": 67,
+    "write": 68
+   },
+   {
+    "owner": "TCP报头",
+    "name": "选项和填充",
+    "type": "长整数型",
+    "read": 69,
+    "write": 70
+   },
+   {
+    "owner": "以太网头",
+    "name": "以太网目的地址",
+    "type": "文本型",
+    "read": 71,
+    "write": 72
+   },
+   {
+    "owner": "以太网头",
+    "name": "以太网源地址",
+    "type": "文本型",
+    "read": 73,
+    "write": 74
+   },
+   {
+    "owner": "以太网头",
+    "name": "帧类型",
+    "type": "整数型",
+    "read": 75,
+    "write": 76
+   },
+   {
+    "owner": "ARP头",
+    "name": "硬件类型",
+    "type": "整数型",
+    "read": 77,
+    "write": 78
+   },
+   {
+    "owner": "ARP头",
+    "name": "协议类型",
+    "type": "整数型",
+    "read": 79,
+    "write": 80
+   },
+   {
+    "owner": "ARP头",
+    "name": "硬件地址长度",
+    "type": "字节型",
+    "read": 81,
+    "write": 82
+   },
+   {
+    "owner": "ARP头",
+    "name": "协议地址长度",
+    "type": "字节型",
+    "read": 83,
+    "write": 84
+   },
+   {
+    "owner": "ARP头",
+    "name": "操作类型",
+    "type": "整数型",
+    "read": 85,
+    "write": 86
+   },
+   {
+    "owner": "ARP头",
+    "name": "发送端以太网地址",
+    "type": "文本型",
+    "read": 87,
+    "write": 88
+   },
+   {
+    "owner": "ARP头",
+    "name": "发送端IP地址",
+    "type": "文本型",
+    "read": 89,
+    "write": 90
+   },
+   {
+    "owner": "ARP头",
+    "name": "目的以太网地址",
+    "type": "文本型",
+    "read": 91,
+    "write": 92
+   },
+   {
+    "owner": "ARP头",
+    "name": "目的IP地址",
+    "type": "文本型",
+    "read": 93,
+    "write": 94
    }
   ],
   "units": [],
@@ -74805,7 +75285,7 @@
   "enums": [
    "变体类型"
   ],
-  "sha256": "cb64fdd5780e3024c95d69b61a4717d61bc4197a1d0e003ab4e7ff5ab5941c91",
+  "sha256": "2a6b65404fe524bae143fe865fbb409f9f08aa000b8acb1be0724ef3eef1c34f",
   "constructors": {
    "字体": 10006,
    "字段信息": 10019,

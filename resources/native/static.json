@@ -325,7 +325,7 @@
       "mpr",
       "netapi32"
     ],
-    "sha256": "c1b11e009f5cb2f08994dde97f7995a122101c4c2dcddfb5e97b27d1b92f9266"
+    "sha256": "c31b4f72217d0cd768ff8381d6f363cf935ba5743de26ec56f94b9a20047f947"
   },
   "yc-ecalc-v1.dll": {
     "file": "yc-ecalc.lib.gz",
@@ -357,7 +357,7 @@
       "dwmapi",
       "urlmon"
     ],
-    "sha256": "a0d0ea7d58c659a516ba0169b9bbc220005829b01a4ad152b6e9054719cc8642"
+    "sha256": "5a04d2e59c48f637fc136e6267ca5cd47f0d2892e2fac5ef7cebdcf94901edce"
   },
   "yc-echartbar-v1.dll": {
     "file": "yc-echartbar.lib.gz",
@@ -455,7 +455,7 @@
       "dwmapi",
       "urlmon"
     ],
-    "sha256": "194628d7c19ea37cae754e7f7efc6b776863cb83fea963d22e7ca0eff251aee2"
+    "sha256": "b40f3387bf745079ba31db6183fbddbacd1418a012dc5e9257e3326d03bb3c61"
   },
   "yc-edb-v1.dll": {
     "file": "yc-edb.lib.gz",
@@ -845,7 +845,7 @@
       "dwmapi",
       "urlmon"
     ],
-    "sha256": "eeb34d01d7620d538ffd247cfc3be30b158e359a488e801fe994c16506b75076"
+    "sha256": "8017afc7aed57b5c9efba487f7809ef8183a75e91ae9eb31458896e58e07f2de"
   },
   "yc-espeechengine-v1.dll": {
     "file": "yc-espeechengine.lib.gz",
@@ -1485,7 +1485,7 @@
       "version",
       "iphlpapi"
     ],
-    "sha256": "0ab737ac5c25a3179abcd93d4214688a40e7f9cd12ecfe53b2ad96088fd8ae65"
+    "sha256": "7e85fa55995cbac64ff7ba4d777debe14b12164eddabe798e18262031e296c0c"
   },
   "yc-mysql-v1.dll": {
     "file": "yc-mysql.lib.gz",

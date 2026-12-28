@@ -404,10 +404,6 @@
     {
       "command": "取消自动运行",
       "nativeCall": "yceapi::cancelAutoRun({0})"
-    },
-    {
-      "command": "程序提权",
-      "nativeCall": "yceapi::upPrivilege()"
     }
   ]
 }

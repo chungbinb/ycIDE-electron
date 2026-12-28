@@ -2333,7 +2333,7 @@
       "commandId": "ecalc.Pow",
       "commandIndex": 98,
       "displayName": "求次方",
-      "summary": "计算并返回本对象的指定次方",
+      "summary": "计算整数次方，零次方返回 1。负指数按至少 32 位小数求倒数。非整数、指数超范围、零的负次方或精度超限时返回无效大数，导出文本为 NaN。",
       "category": "大数",
       "ownerTypeName": "大数",
       "isHidden": false,
@@ -2341,7 +2341,7 @@
         {
           "name": "次方数",
           "type": "大数",
-          "description": "该参数指定对欲求次方数值的运算指数",
+          "description": "指定 -4096 至 4096 范围内的整数指数，允许小数部分全为零。",
           "optional": false
         }
       ],

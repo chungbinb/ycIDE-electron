@@ -904,20 +904,21 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     SHELLEXECUTEINFOW info{sizeof(info)};
     info.fMask=ULONG(f.raw(0));
     if(f.raw(7)||f.raw(9)||f.raw(11)||(info.fMask&(SEE_MASK_NOCLOSEPROCESS|0x10 /* legacy SEE_MASK_ICON */|SEE_MASK_HMONITOR)))return 0;
-    auto strArg=[&](int i)->Text{
-      if(args[i].tag==4){
-        auto p=(const unsigned char*)f.raw(i);int n=size(p);
-        if(n>0&&n%2==0){
-          Text t(n/2,0);
-          for(int j=0;j<n/2;++j)t[j]=wchar_t(p[j*2]|(p[j*2+1]<<8));
-          while(!t.empty()&&!t.back())t.pop_back();
-          return t;
-        }
-      }
-      return wide((void*)f.raw(i));
+    auto strArg=[&](int i,Text& out){
+      if(args[i].tag==3)out=wide((void*)f.raw(i));
+      else if(args[i].tag==4){
+        auto p=(const unsigned char*)f.raw(i);
+        int n=size(p);
+        if(n<0 || n%2)return false;
+        out.resize(n/2);
+        for(int j=0;j<n/2;++j)out[j]=wchar_t(p[j*2]|(p[j*2+1]<<8));
+        if(n && !WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,out.data(),n/2,nullptr,0,nullptr,nullptr))return false;
+      }else return false;
+      while(!out.empty()&&!out.back())out.pop_back();
+      return out.find(wchar_t(0))==Text::npos;
     };
-    auto verb=strArg(2),path=strArg(3),params=strArg(4);
-    auto dir=strArg(5),cls=strArg(8);
+    Text verb,path,params,dir,cls;
+    if(!strArg(2,verb)||!strArg(3,path)||path.empty()||!strArg(4,params)||!strArg(5,dir)||!strArg(8,cls))return 0;
     info.hwnd=(HWND)f.raw(1);info.lpVerb=verb.empty()?nullptr:verb.c_str();
     info.lpFile=path.c_str();info.lpParameters=params.empty()?nullptr:params.c_str();
     info.lpDirectory=dir.empty()?nullptr:dir.c_str();info.nShow=int(f.raw(6));

@@ -7,8 +7,7 @@ namespace {
 unsigned u16(const unsigned char* p) { return (unsigned(p[0]) << 8) | p[1]; }
 uint32_t u32(const unsigned char* p) { return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | u16(p + 2); }
 void put16(unsigned char* p, unsigned v) { p[0] = static_cast<unsigned char>(v >> 8); p[1] = static_cast<unsigned char>(v & 255); }
-void put32(unsigned char* p, uint32_t v) { put16(p, v >> 16); put16(p + 2, v & 0xFFFF); }
-// 网络字节序反码求和，用于 IPv4 / ICMP / TCP 首部校验和。
+// 仅处理数据结构完整表达的 IPv4 首部和无载荷 ICMP 回送报文。
 unsigned checksum16(const unsigned char* p, size_t n) {
     uint32_t sum = 0;
     for (size_t i = 0; i + 1 < n; i += 2) sum += (uint32_t(p[i]) << 8) | p[i + 1];
@@ -24,7 +23,7 @@ bool parseIPv4(const std::wstring& s, unsigned char out[4]) {
         unsigned n = 0, digits = 0;
         while (pos < s.size() && s[pos] >= L'0' && s[pos] <= L'9') {
             n = n * 10 + unsigned(s[pos] - L'0');
-            if (n > 255) return false;
+            if (n > 255 || digits >= 3) return false;
             ++pos; ++digits;
         }
         if (!digits || (i < 3 && (pos >= s.size() || s[pos] != L'.'))) return false;
@@ -36,6 +35,7 @@ bool parseIPv4(const std::wstring& s, unsigned char out[4]) {
     return true;
 }
 bool parseMac(const std::wstring& s, unsigned char out[6]) {
+    if (s.size() != 17 || (s[2] != L':' && s[2] != L'-')) return false;
     unsigned char v[6] = {};
     auto hex = [](wchar_t c) -> int {
         if (c >= L'0' && c <= L'9') return c - L'0';
@@ -51,7 +51,7 @@ bool parseMac(const std::wstring& s, unsigned char out[6]) {
         v[i] = static_cast<unsigned char>((hi << 4) | lo);
         pos += 2;
         if (i < 5) {
-            if (s[pos] != L':' && s[pos] != L'-') return false;
+            if (s[pos] != s[2]) return false;
             ++pos;
         }
     }
@@ -150,34 +150,32 @@ void FrameReader::arp(const Bytes& b, ARP& out) const {
     out.发送端以太网地址 = mac(p + 8); out.发送端IP地址 = ipText(p + 14);
     out.目的以太网地址 = mac(p + 18); out.目的IP地址 = ipText(p + 24);
 }
-// 构造报头：按结构体已填字段补齐默认值与网络字节序校验和，并与 Get* 解析格式保持一致。
-// 注：TCP 校验和不含 IPv4 伪首部（结构体不携带源/目的 IP）；发包与抓包仍仅提供接口。
+// 无返回值的命令以 -1 表示当前数据无法计算校验和，避免误用上次的结果。
 void RawReader::fillIP(IP& h) const {
-    if (!h.首部长度及版本号) h.首部长度及版本号 = 0x45;
-    if (!h.生存时间) h.生存时间 = 64;
-    if (!h.协议) h.协议 = 1; // ICMP
-    if (h.总长度 < 20) h.总长度 = 20;
     unsigned char p[20] = {};
+    h.IP首部校验和 = -1;
+    if ((h.首部长度及版本号 && h.首部长度及版本号 != 0x45) || h.选项和填充 ||
+        (h.总长度 && h.总长度 < 20) || h.总长度 > 65535 ||
+        unsigned(h.标识) > 65535 || unsigned(h.标志位) > 65535 ||
+        !parseIPv4(h.源IP地址, p + 12) || !parseIPv4(h.目的IP地址, p + 16)) return;
+    h.首部长度及版本号 = 0x45;
+    if (!h.总长度) h.总长度 = 20;
     p[0] = h.首部长度及版本号; p[1] = h.服务类型;
     put16(p + 2, unsigned(h.总长度)); put16(p + 4, unsigned(h.标识)); put16(p + 6, unsigned(h.标志位));
     p[8] = h.生存时间; p[9] = h.协议;
-    if (!parseIPv4(h.源IP地址, p + 12)) put32(p + 12, 0x7F000001u);
-    if (!parseIPv4(h.目的IP地址, p + 16)) put32(p + 16, 0x7F000001u);
     h.IP首部校验和 = int(checksum16(p, 20));
     h.源IP地址 = ipText(p + 12); h.目的IP地址 = ipText(p + 16);
 }
 void RawReader::fillTCP(TCP& h) const {
-    if (!h.首部长度及保留字) h.首部长度及保留字 = 0x50;
-    if (!h.窗口大小) h.窗口大小 = 8192;
-    unsigned char p[20] = {};
-    put16(p, unsigned(h.源端口)); put16(p + 2, unsigned(h.目的端口));
-    put32(p + 4, uint32_t(h.序列号)); put32(p + 8, uint32_t(h.确认号));
-    p[12] = h.首部长度及保留字; p[13] = h.标志位;
-    put16(p + 14, unsigned(h.窗口大小)); put16(p + 18, unsigned(h.紧急数据偏移量));
-    h.校验和 = int(checksum16(p, 20));
+    // 缺少伪首部和载荷，保留调用方的校验和。零窗口也是合法值。
+    if (!h.首部长度及保留字) h.首部长度及保留字 = h.选项和填充 ? 0x60 : 0x50;
 }
 void RawReader::fillICMP(ICMP& h) const {
-    if (!h.ICMP类型) h.ICMP类型 = 8; // 回送请求
+    if ((h.ICMP类型 != 0 && h.ICMP类型 != 8) || h.子类型码 ||
+        unsigned(h.标识符) > 65535 || unsigned(h.序号) > 65535) {
+        h.ICMP校验和 = -1;
+        return;
+    }
     unsigned char p[8] = {};
     p[0] = h.ICMP类型; p[1] = h.子类型码;
     put16(p + 4, unsigned(h.标识符)); put16(p + 6, unsigned(h.序号));
@@ -185,23 +183,24 @@ void RawReader::fillICMP(ICMP& h) const {
 }
 void FrameReader::fillEthernet(Ethernet& h) const {
     unsigned char dst[6], src[6];
-    if (!parseMac(h.以太网目的地址, dst)) std::fill(dst, dst + 6, 0xFF);
-    if (!parseMac(h.以太网源地址, src)) std::fill(src, src + 6, 0);
+    if (!parseMac(h.以太网目的地址, dst) || !parseMac(h.以太网源地址, src)) return;
     if (!h.帧类型) h.帧类型 = 0x0800;
     h.以太网目的地址 = mac(dst); h.以太网源地址 = mac(src);
 }
 void FrameReader::fillARP(ARP& h) const {
+    unsigned char sha[6], tha[6], sip[4], tip[4];
+    if ((!h.发送端以太网地址.empty() && !parseMac(h.发送端以太网地址, sha)) ||
+        (!h.目的以太网地址.empty() && !parseMac(h.目的以太网地址, tha)) ||
+        (!h.发送端IP地址.empty() && !parseIPv4(h.发送端IP地址, sip)) ||
+        (!h.目的IP地址.empty() && !parseIPv4(h.目的IP地址, tip))) return;
     if (!h.硬件类型) h.硬件类型 = 1;
     if (!h.协议类型) h.协议类型 = 0x0800;
     if (!h.硬件地址长度) h.硬件地址长度 = 6;
     if (!h.协议地址长度) h.协议地址长度 = 4;
     if (!h.操作类型) h.操作类型 = 1; // ARP 请求
-    unsigned char sha[6], tha[6], sip[4], tip[4];
-    if (!parseMac(h.发送端以太网地址, sha)) std::fill(sha, sha + 6, 0);
-    if (!parseMac(h.目的以太网地址, tha)) std::fill(tha, tha + 6, 0);
-    if (!parseIPv4(h.发送端IP地址, sip)) put32(sip, 0x7F000001u);
-    if (!parseIPv4(h.目的IP地址, tip)) put32(tip, 0x7F000001u);
-    h.发送端以太网地址 = mac(sha); h.目的以太网地址 = mac(tha);
-    h.发送端IP地址 = ipText(sip); h.目的IP地址 = ipText(tip);
+    if (!h.发送端以太网地址.empty()) h.发送端以太网地址 = mac(sha);
+    if (!h.目的以太网地址.empty()) h.目的以太网地址 = mac(tha);
+    if (!h.发送端IP地址.empty()) h.发送端IP地址 = ipText(sip);
+    if (!h.目的IP地址.empty()) h.目的IP地址 = ipText(tip);
 }
 }

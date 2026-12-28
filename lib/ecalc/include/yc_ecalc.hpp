@@ -44,7 +44,10 @@ struct Decimal {
     int character(int i) const;
     long long integer() const;
     bool zero() const { return digits=="0"; }
-    int compare(const Decimal&) const;
+    // 空数字串只表示无效结果，普通的零始终有一个数字。
+    static Decimal invalid() { return Decimal{""}; }
+    bool valid() const { return !digits.empty(); }
+    double compare(const Decimal&) const;
     Decimal neg() const;
     Decimal add(Decimal) const;
     Decimal mul(const Decimal&) const;

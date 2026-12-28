@@ -54,7 +54,7 @@ bool Decimal::load(const wchar_t* path,bool ignore) {
     return ok && parse(s.c_str());
 }
 bool Decimal::save(const wchar_t* path,bool overwrite) const {
-    if(!path || !*path) return false;
+    if(!valid() || !path || !*path) return false;
     FILE* f=nullptr;
     if(overwrite) f=_wfopen(path,L"wb");
     else {
@@ -70,6 +70,7 @@ bool Decimal::save(const wchar_t* path,bool overwrite) const {
     return fclose(f)==0 && ok;
 }
 std::wstring Decimal::str() const {
+    if(!valid()) return L"NaN";
     std::wstring s(digits.begin(),digits.end());
     if(scale) {
         if(s.size()<=size_t(scale)) s.insert(0,scale+1-s.size(),'0');
@@ -86,6 +87,7 @@ long long Decimal::integer() const {
     return std::wcstoll(str().c_str(),nullptr,10);
 }
 int Decimal::type() const {
+    if(!valid()) return 0;
     if(scale) return digits.size()<=7 ? 5 : digits.size()<=15 ? 6 : 0;
     if(digits.size()>19 || (digits.size()==19 && digits>(negative?"9223372036854775808":"9223372036854775807"))) return 0;
     auto v=integer();
@@ -102,13 +104,15 @@ static int alignScale(Decimal& a,Decimal& b) {
     if(!b.zero()) b.digits.append(n-b.scale,'0');
     return n;
 }
-int Decimal::compare(const Decimal& other) const {
+double Decimal::compare(const Decimal& other) const {
+    if(!valid() || !other.valid()) return std::numeric_limits<double>::quiet_NaN();
     if(negative!=other.negative) return negative?-1:1;
     Decimal a=*this,b=other;
     alignScale(a,b);
     return cmp(a.digits,b.digits)*(negative?-1:1);
 }
 Decimal Decimal::neg() const {
+    if(!valid()) return invalid();
     Decimal a=*this;
     a.negative=!a.negative && !zero();
     return a;
@@ -126,6 +130,7 @@ static void combine(Digits& a,const Digits& b,int sign) {
     strip(a);
 }
 Decimal Decimal::add(Decimal b) const {
+    if(!valid() || !b.valid()) return invalid();
     Decimal a=*this;
     int n=alignScale(a,b);
     if(cmp(a.digits,b.digits)<0) std::swap(a,b);
@@ -135,6 +140,7 @@ Decimal Decimal::add(Decimal b) const {
     return a;
 }
 Decimal Decimal::mul(const Decimal& b) const {
+    if(!valid() || !b.valid()) return invalid();
     Decimal r;
     r.digits.assign(digits.size()+b.digits.size(),'0');
     for(int i=int(digits.size())-1;i>=0;--i) {
@@ -152,6 +158,7 @@ Decimal Decimal::mul(const Decimal& b) const {
     return r;
 }
 Decimal Decimal::divide(Decimal b,int precision) const {
+    if(!valid() || !b.valid()) return invalid();
     if(b.zero() || precision<0 || precision>1000000) return {};
     Decimal a=*this,r;
     alignScale(a,b);
@@ -170,13 +177,16 @@ Decimal Decimal::divide(Decimal b,int precision) const {
     r.normalize();
     return r;
 }
-// 整数指数快速幂；负指数按 max(32, 结果位数+16) 位小数求倒数，非整数或超范围指数返回 0。
+// 整数指数快速幂。先去掉指数的小数尾零，避免把 3.00 当作非整数。
 Decimal Decimal::pow(const Decimal& exp) const {
-    if(exp.scale || exp.digits.size() > 18) return {};
-    long long n = exp.integer();
-    if(n < -4096 || n > 4096) return {};
-    bool inv = n < 0;
-    unsigned long long e = inv ? (unsigned long long)(-n) : (unsigned long long)n;
+    if(!valid() || !exp.valid()) return invalid();
+    Decimal exponent = exp;
+    exponent.trim();
+    if(exponent.scale || exponent.digits.size() > 4) return invalid();
+    int n = int(exponent.integer());
+    if(n < -4096 || n > 4096 || (n < 0 && zero())) return invalid();
+    int e = std::abs(n);
+    if(e && scale > std::numeric_limits<int>::max() / e) return invalid();
     Decimal base = *this, result;
     result.digits = "1";
     result.scale = 0;
@@ -186,16 +196,19 @@ Decimal Decimal::pow(const Decimal& exp) const {
         e >>= 1;
         if(e) base = base.mul(base);
     }
-    if(!inv) return result;
-    if(result.zero()) return {};
+    if(n >= 0) return result;
     Decimal one;
     one.digits = "1";
     one.scale = 0;
     one.negative = false;
-    int precision = std::max(32, std::min(2000, int(result.digits.size()) + 16));
+    // 固定截到 2000 位会把 10^-2001 这样的非零结果截成零。
+    auto places = (long long)result.digits.size() - result.scale + 16;
+    if(places > 1000000) return invalid(); // divide 的精度上限
+    int precision = std::max(32, int(places));
     return one.divide(result, precision);
 }
 Decimal Decimal::trunc(int n) const {
+    if(!valid()) return invalid();
     Decimal d=*this;
     if(n>=scale) return d;
     long long lost=(long long)scale-n;
@@ -206,6 +219,7 @@ Decimal Decimal::trunc(int n) const {
     return d;
 }
 Decimal Decimal::rounded(int n) const {
+    if(!valid()) return invalid();
     if(n>=scale) return *this;
     long long cut=(long long)digits.size()-scale+n;
     if(cut<0) return {};
@@ -219,11 +233,13 @@ Decimal Decimal::rounded(int n) const {
     return r.add(unit);
 }
 bool Decimal::trim() {
+    if(!valid()) return false;
     if(zero()) scale=0;
     while(scale && digits.back()=='0') { digits.pop_back(); --scale; }
     return true;
 }
 Decimal Decimal::trig(int kind,int precision) const {
+    if(!valid()) return invalid();
     long double x=std::wcstold(trunc().str().c_str(),nullptr);
     long double y=kind==105 ? std::sin(x) : kind==106 ? std::cos(x) : kind==107 ? std::tan(x) : 1/std::tan(x);
     Decimal r;

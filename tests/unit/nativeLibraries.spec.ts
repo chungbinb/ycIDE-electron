@@ -15,7 +15,7 @@ for (const row of readFileSync('docs/支持库运行进度.md', 'utf8').split('\
 }
 
 it('实际生成主示例的 PE 镜像并校验运行库，检查模式不写入示例', () => {
-  expect(examples.size).toBe(73)
+  expect(examples.size).toBe(75)
   for (const [id, path] of examples) {
     if (['wnet', 'cnvpe'].includes(id)) continue
     for (const arch of ['x86','x64']) for (const single of [false,true]) {

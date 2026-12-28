@@ -128,6 +128,17 @@ async function generate(id) {
   for(const t of data.filter(t=>t.isEnum))for(const m of t.members||[])constants.push({name:t.name+'.'+m.name,type:'number',value:m.value})
   const types=Object.fromEntries(data.filter(t=>t.nativeType).map(t=>[t.name,t.nativeType]))
   const commands=json(base+'.commands.ycmd.json').commands.filter(c=>!c.isHidden&&!c.interfaceOnly)
+  // The v1 DLL is shared with older executables. Append new commands after
+  // beta.73's operations even when their public commandIndex is in the middle.
+  const appended = {
+    ecalc: [79,80,98],
+    eapi: [25,27,35,36,45,50,51,54,81,83,97],
+    erawsock: [2,3,4,13,14]
+  }[id]
+  if(appended){
+    const added=c=>Number(appended.includes(c.commandIndex))
+    commands.sort((a,b)=>added(a)-added(b))
+  }
   if(id==='wnet'){
     // Keep the original four operations at 2..5 for existing executables.
     const added=c=>Number([2,3,5,6,7,8].includes(c.commandIndex))
@@ -1001,7 +1012,9 @@ async function generate(id) {
     properties.push({owner:'电话控制',name:'线路号',type:'整数型',read,write})
     code+='case '+read+':return f.object<ycphone::Phone>(0).line();case '+write+':f.object<ycphone::Phone>(0).choose(int(f.raw(1)));return 0;\n'
   }
-  for(const t of data.filter(t=>fields[id]?.includes(t.name))){
+  // Preserve the original IP/ICMP field IDs and Get* IDs 40..45.
+  const laterFields=[]
+  function addFields(t){
     for(const m of t.members||[]){
       const type=scalar[m.type]
       if(!type||m.isArray||m.type==='子程序指针')continue
@@ -1014,6 +1027,10 @@ async function generate(id) {
       const set=numeric?'f.number<'+kind+'>(f.raw(1))':type==='Text'?'wide((void*)f.raw(1))':type==='Bytes'?'bytes(f.raw(1))':'int(f.raw(1))'
       code+='case '+read+':return '+get+';case '+write+':'+target+'='+set+';return 0;\n'
     }
+  }
+  for(const t of data.filter(t=>fields[id]?.includes(t.name))){
+    if(id==='erawsock' && !['IP报头','ICMP报头'].includes(t.name)) laterFields.push(t)
+    else addFields(t)
   }
   if(id==='iext6'||id==='ycui'){
     for(const [name,type,index] of id==='iext6'?[['最大位置','整数型',6],['位置','整数型',7]]:[['圆角半径','整数型',1],['主色模式','逻辑型',2]]){
@@ -1403,6 +1420,7 @@ async function generate(id) {
     else code+='return Word(v);'
     code+='}\n'
   }
+  laterFields.forEach(addFields)
   // Sprites share the display element ABI with vector buttons.
   if(id==='evectoraframe'){
     for(const owner of ['矢量图形','精灵','矢量按钮','矢量编辑框']){

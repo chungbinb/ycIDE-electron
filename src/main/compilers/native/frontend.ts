@@ -1704,27 +1704,36 @@ function lowerFunction(
         })
         return {type:resultType,value:invoke(adapters.krnln,10933+which,args,resultType,args.map((v,i)=>sig[i].startsWith('&')?8:tag[v.type]))}
       }
-      if(/^shell32\.dll$/i.test(dll.dll)&&/^ShellExecuteEx[AW]$/.test(dll.entry)&&dll.params.length===1&&
-        expr.args[0]?.kind==='var' && (resultType==='int'||resultType==='bool')){
+      if(/^shell32\.dll$/i.test(dll.dll)&&/^ShellExecuteEx[AW]$/.test(dll.entry)){
+        if(dll.params.length!==1 || dll.params[0].array || expr.args[0]?.kind!=='var' || (resultType!=='int'&&resultType!=='bool'))
+          return fail(location,'ShellExecuteEx 需要单个执行信息结构变量')
         const key=expr.args[0].name
         const record=scopeOf(key)?.records.get(key)
         if(record && record.name===dll.params[0].type && record.arrayLength===undefined&&!record.refs.size&&!record.lengths.size){
-          const named='fMask hwnd lpVerb lpFile lpParameters lpDirectory nShow lpIDList lpClass hkeyClass dwHotKey hIcon'.split(' ')
           const keys=[...record.fields.keys()]
-          // 精易把结构成员混淆为 _StructMem_*，按 SHELLEXECUTEINFOW 的 15 字段顺序定位。
           const full='cbSize fMask hwnd lpVerb lpFile lpParameters lpDirectory nShow hInstApp lpIDList lpClass hkeyClass dwHotKey hIcon hProcess'.split(' ')
-          const slots=keys.length===15
-            ? [1,2,3,4,5,6,7,9,10,11,12,13].map(i=>({name:full[i],field:keys[i],text:[3,4,5,6,10].includes(i)}))
-            : named.map((n,i)=>({name:n,field:keys.find(k=>k.toLowerCase()===n.toLowerCase()),text:[2,3,4,5,8].includes(i)}))
-          const values=slots.map(({name,field,text}):TypedValue=>{
-            const declared=field?record.fields.get(field):undefined
-            // 精易的 Unicode 结构把字符串成员声明为字节集，ANSI 结构沿用文本型。
-            const type=text?(declared==='bytes'?'bytes':'text'):'int'
-            if(!field||declared!==type)return fail(location,'ShellExecuteEx 结构成员不匹配「'+name+'」')
+          // 仅精易混淆字段按布局读取。具名结构始终按字段名查找，兼容原有的 12 项声明。
+          const hidden=keys.length===full.length && (
+            keys.every(k=>/^_StructMem_0x[\da-f]+$/i.test(k)) || keys.every((k,i)=>k==='_StructMem_'+i))
+          const fields=full.map((name,i)=>hidden?keys[i]:keys.find(k=>k.toLowerCase()===name.toLowerCase()))
+          for(const i of [0,8,14]){
+            const field=fields[i]
+            if(field && (record.fields.get(field)!=='int'||record.widths.get(field)!==4))
+              return fail(location,'ShellExecuteEx 结构成员不匹配「'+full[i]+'」')
+          }
+          const values=[1,2,3,4,5,6,7,9,10,11,12,13].map((i):TypedValue=>{
+            const field=fields[i]
+            const type=field && record.fields.get(field)
+            const text=[3,4,5,6,10].includes(i)
+            if(!field || !type || (text
+              ? type!=='text' && !(type==='bytes'&&dll.entry==='ShellExecuteExW')
+              : type!=='int' || record.widths.get(field)!==4))
+              return fail(location,'ShellExecuteEx 结构成员不匹配「'+full[i]+'」')
             return {type,value:{kind:'load',source:variable(key+'.'+field,location)}}
           })
           return {type:resultType,value:invoke(adapters.krnln,10306,values,resultType,values.map(v=>tag[v.type]))}
         }
+        return fail(location,'ShellExecuteEx 需要匹配的执行信息结构')
       }
       // 旧工程的通用对话框把指针声明为 32 位整数。按字段传址，由运行库构造本机结构。
       const preview=/^msvfw32\.dll$/i.test(dll.dll)&&/^Get(?:Open|Save)FileNamePreviewA?$/.test(dll.entry)
@@ -1844,16 +1853,9 @@ function lowerFunction(
             /^SendMessageCallback[AW]$/.test(dll.entry)?4:dll.entry==='CreateThread'?1:undefined)
         if(param.type==='子程序指针' && input.kind==='var' && procedures.has(input.name))
           return {type:'int',value:{kind:'callback',symbol:input.name,slot:procedures.get(input.name)}}
-        // 精易用 GlobalSize 取 RASENTRYNAME 等结构的大小，传入结构数组元素；
-        // 实际 API 只需要一个整数句柄，按首个整数成员的地址传址。
-        if(dll.dll.toLowerCase()==='kernel32.dll' && dll.entry==='GlobalSize' && i===0 &&
-           (input.kind==='var'||input.kind==='arrayIdx') && records.has(param.type)){
-          const key=input.kind==='var'?input.name:input.arrayName
-          const record=scopeOf(key)?.records.get(key)
-          const first=record?[...record.fields.keys()][0]:undefined
-          if(record&&record.name===param.type&&first&&record.fields.get(first)==='int')
-            return {type:'int',value:{kind:'address',target:input.kind==='arrayIdx'?element({...input,arrayName:key+'.'+first},location):variable(key+'.'+first,location)}}
-        }
+        // GlobalSize 查询 HGLOBAL 对象大小，不能将结构体地址当作句柄传入。
+        if(/^kernel32\.dll$/i.test(dll.dll) && dll.entry==='GlobalSize' && i===0 && records.has(param.type))
+          return fail(location,'GlobalSize 需要全局内存句柄，不能传入结构体')
         if (records.has(param.type) && (input.kind === 'var' || input.kind === 'arrayIdx')) {
           const key = input.kind === 'var' ? input.name : input.arrayName
           const record = scopeOf(key)?.records.get(key)

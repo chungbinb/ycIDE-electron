@@ -133,5 +133,5 @@ bool setAutoRun(const wchar_t*,const wchar_t*,int);bool cancelAutoRun(const wcha
 bool clearHistory(int);bool addButtonToIE(const wchar_t*,const wchar_t*,const wchar_t*,const wchar_t*,bool);
 bool deleteButtonFromIE(const wchar_t*);wstring remoteMac(const wchar_t*);
 vector<wstring> groups(const wchar_t*);vector<wstring> computers(const wchar_t*);
-vector<wstring> shares(const wchar_t*,int);bool checkPort(int,const wchar_t*);bool upPrivilege();
+vector<wstring> shares(const wchar_t*,int);bool checkPort(int,const wchar_t*);
 }

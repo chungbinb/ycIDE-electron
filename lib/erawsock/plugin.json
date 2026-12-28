@@ -3,7 +3,7 @@
   "displayName": "网络通讯支持库二（部分实现）",
   "version": "2.0.4",
   "publisher": "ycide",
-  "description": "离线解析 IPv4、TCP、ICMP、以太网及 ARP 报头。发包、抓包和网卡操作仅提供接口。",
+  "description": "离线构造与解析 IPv4、TCP、ICMP、以太网及 ARP 报头。发包、抓包和网卡操作仅提供接口。",
   "builtin": true,
   "engines": {
     "ycide": ">=0.0.5"

@@ -95,15 +95,21 @@ export function runtimeI386(a:Assembler32) {
             test(local(count),skip)
             crt('memchr',x,0,local(count));emit(0x85,0xc0);branch(other,0x84)
             emit(0x2b,0x45,8);save(count)
+            // 首字节是 NUL 时文本为空，不能把零长度传给 UTF-8 校验。
+            test(local(count),skip)
             label(other)
             kernel('MultiByteToWideChar',65001,8,x,local(count),0,0)
-            emit(0x85,0xc0);branch(trap('字节集不是有效的 UTF-8 文本'),0x84);label(skip)
+            emit(0x85,0xc0);branch(trap('字节集不是有效的 UTF-8 文本'),0x84)
           }
         }
         const wide=temp(()=>crt('calloc',plus(local(count),1),2));test(wide,bad)
         kernel('MultiByteToWideChar',local(cp),0,x,local(count),wide,local(count))
-        if(op==='decode'){invoke('fromWide',wide);keep(()=>crt('free',wide))}
-        else wide()
+        if(op==='decode'){
+          invoke('fromWide',wide)
+          keep(()=>crt('free',wide))
+          branch(done)
+          label(skip);invoke('alloc',0)
+        }else wide()
         break
       }
       case 'fromWide':case 'ansi':{

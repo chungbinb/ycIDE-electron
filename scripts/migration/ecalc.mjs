@@ -44,6 +44,8 @@ export const mathCalls = {
   76: '(short){h}.integer()',
   77: '(int){h}.integer()',
   78: '{h}.integer()',
+  79: 'float(std::wcstold({h}.str().c_str(),nullptr))',
+  80: 'double(std::wcstold({h}.str().c_str(),nullptr))',
   81: '({0}={h},true)',
   82: '(!{h}.negative)',
   83: '({h}.scale>0)',
@@ -61,6 +63,7 @@ export const mathCalls = {
   95: '{h}.divide({0},{1|1})',
   96: '{h}.divide({0},0)',
   97: '{h}.add({h}.divide({0},0).mul({0}).neg())',
+  98: '{h}.pow({0})',
   99: '({h}.negative?{h}.neg():{h})',
   100: '({h}={h}.neg(),true)',
   101: '{h}.rounded({0|0})',
@@ -80,6 +83,11 @@ export function prepareMath(info, manifest) {
     info.dataTypes.push({ name: '多重回归', englishName: 'MultipleRegression', isWindowUnit: false })
   }
   for (const c of manifest.commands) {
+    if ([79, 80, 98].includes(c.commandIndex)) c.isHidden = false
+    if (c.commandIndex === 98) {
+      c.summary = '计算整数次方，零次方返回 1。负指数按至少 32 位小数求倒数。非整数、指数超范围、零的负次方或精度超限时返回无效大数，导出文本为 NaN。'
+      c.params[0].description = '指定 -4096 至 4096 范围内的整数指数，允许小数部分全为零。'
+    }
     if (c.commandIndex === 30 || c.commandIndex === 31) {
       c.params.push({ name: '函数表达式', type: '文本型', optional: false,
         description: '用 x 表示自变量，微分方程还可以使用 y。如 x^2 或 x+y。' })

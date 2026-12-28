@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { extname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import type { CompileMessage, CompileResult } from './compiler'
 import type { LibraryWindowUnit } from './libraryManager'
 import { getEuiBuildTools, getMsvcEnvironment } from './euiBuildTools'
@@ -324,12 +324,16 @@ export async function buildEuiProject(
       `${index + 1} RCDATA "staging/${name}"\n`).join(''))
   }
   const libraryDir = join(appDir, 'lib', 'eui')
-  const webViewLibraryDir = join(appDir, 'lib', 'webview2')
   const hasWebView = forms.some(form => form.controls.some(control => {
     const unit = findWindowControlUnit(units, control)
     return !!unit && euiRuntimeControlType(unit) === 'EuiWebView'
   }))
-  const sources = ['main.cpp', ...(assets.length ? ['project-assets.rc'] : []), ...code.sources, ...(hasWebView ? [join(webViewLibraryDir, 'impl', 'windows.cpp')] : [])].map(cmakePath).join('\n')
+  // 已加载的 WebView2 可能来自独立的支持库目录，避免再链接一份内置实现。
+  const webViewSource = code.sources.find(path => /(?:^|[\\/])webview2[\\/]impl[\\/]windows\.cpp$/i.test(path))
+  const webViewLibraryDir = webViewSource ? dirname(dirname(webViewSource)) : join(appDir, 'lib', 'webview2')
+  const sources = ['main.cpp', ...(assets.length ? ['project-assets.rc'] : []), ...code.sources,
+    ...(hasWebView && !webViewSource ? [join(webViewLibraryDir, 'impl', 'windows.cpp')] : []),
+  ].map(cmakePath).join('\n')
   const includeDirectories = [libraryDir, ...(hasWebView ? [join(webViewLibraryDir, 'include')] : [])].map(cmakePath).join(' ')
   writeFileSync(join(temp, 'CMakeLists.txt'), `cmake_minimum_required(VERSION 3.24)
 project(ycide_eui LANGUAGES C CXX${assets.length ? ' RC' : ''})

@@ -1,4 +1,5 @@
 #include "../../lib/eapi/include/yc_eapi.hpp"
+#include <winsock2.h>
 #include <windows.h>
 #include <cassert>
 #include <cmath>
@@ -55,30 +56,45 @@ int main() {
     assert(remoteMac(L"not-an-ip").empty());
     auto mac=remoteMac(L"127.0.0.1");
     assert(mac.empty() || mac.size()==17);
-    // 网络枚举与提权：不依赖具体网络环境，仅验证 API 可安全调用
+    // Only invalid, local arguments here. No changes to Startup or privileges.
     assert(shares(nullptr,9).empty());
-    upPrivilege();
-    assert(!clearHistory(99));
-    // 自动运行与 IE 工具条：使用唯一测试键，写入后立即清理
-    const wchar_t* key=L"ycapi_probe_autorun_test";
-    HKEY runKey=nullptr;
-    assert(RegOpenKeyExW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",0,KEY_QUERY_VALUE,&runKey)==ERROR_SUCCESS);
-    wchar_t value[512]{};
-    DWORD size=sizeof(value);
-    assert(RegGetValueW(runKey,nullptr,key,RRF_RT_REG_SZ,nullptr,value,&size)!=ERROR_SUCCESS);
-    RegCloseKey(runKey);
-    assert(setAutoRun(key,L"C:\\Windows\\System32\\notepad.exe",0));
-    assert(RegOpenKeyExW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",0,KEY_QUERY_VALUE,&runKey)==ERROR_SUCCESS);
-    size=sizeof(value);
-    assert(RegGetValueW(runKey,nullptr,key,RRF_RT_REG_SZ,nullptr,value,&size)==ERROR_SUCCESS && wcscmp(value,L"C:\\Windows\\System32\\notepad.exe")==0);
-    RegCloseKey(runKey);
-    assert(cancelAutoRun(key));
-    assert(RegOpenKeyExW(HKEY_CURRENT_USER,L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",0,KEY_QUERY_VALUE,&runKey)==ERROR_SUCCESS);
-    assert(RegGetValueW(runKey,nullptr,key,RRF_RT_REG_SZ,nullptr,value,&size)!=ERROR_SUCCESS);
-    RegCloseKey(runKey);
-    assert(!cancelAutoRun(L"ycapi_probe_nonexistent_key"));
-    const wchar_t* button=L"ycapi_probe_button";
-    assert(addButtonToIE(button,L"C:\\test.ico",L"C:\\test.exe",nullptr,true));
-    assert(deleteButtonFromIE(button));
+    assert(!setAutoRun(L"..\\invalid",L"invalid",1));
+    assert(!cancelAutoRun(L"..\\invalid"));
+    assert(!setAutoRun(L"invalid",L"invalid",2));
     assert(!addButtonToIE(L"",L"",L"",nullptr,true) && !deleteButtonFromIE(L""));
+
+    // Redirect the process's current-user registry to a disposable test key.
+    std::wstring temp = L"Software\\ycide-test-" + std::to_wstring(GetCurrentProcessId());
+    HKEY sandbox = nullptr;
+    DWORD disposition = 0;
+    assert(RegCreateKeyExW(HKEY_CURRENT_USER, temp.c_str(), 0, nullptr, REG_OPTION_VOLATILE,
+        KEY_ALL_ACCESS, nullptr, &sandbox, &disposition) == ERROR_SUCCESS && disposition == REG_CREATED_NEW_KEY);
+    assert(RegOverridePredefKey(HKEY_CURRENT_USER, sandbox) == ERROR_SUCCESS);
+    struct Entry { int kind; const wchar_t* path; const wchar_t* value; };
+    const Entry cases[] = {
+        {0,L"Software\\Microsoft\\Internet Explorer\\TypedURLs",L"url1"},
+        {5,L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU",L"a"},
+        {6,L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs",L"0"},
+        {7,L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Map Network Drive MRU",L"a"},
+        {8,L"Software\\Microsoft\\Terminal Server Client\\Default",L"MRU0"}
+    };
+    for (const auto& item : cases) {
+        HKEY sub = nullptr;
+        assert(RegCreateKeyExW(sandbox,item.path,0,nullptr,REG_OPTION_VOLATILE,KEY_ALL_ACCESS,
+            nullptr,&sub,nullptr)==ERROR_SUCCESS);
+        assert(RegSetValueExW(sub,item.value,0,REG_SZ,(const BYTE*)L"x",4)==ERROR_SUCCESS);
+        RegCloseKey(sub);
+    }
+    for (int kind : {-1,1,2,3,4,9,99}) assert(!clearHistory(kind));
+    for (const auto& item : cases) {
+        assert(clearHistory(item.kind));
+        for (const auto& check : cases) {
+            DWORD bytes=0;
+            LONG status=RegGetValueW(sandbox,check.path,check.value,RRF_RT_REG_SZ,nullptr,nullptr,&bytes);
+            assert(status==(check.kind<=item.kind?ERROR_FILE_NOT_FOUND:ERROR_SUCCESS));
+        }
+    }
+    assert(RegOverridePredefKey(HKEY_CURRENT_USER,nullptr)==ERROR_SUCCESS);
+    RegCloseKey(sandbox);
+    assert(RegDeleteTreeW(HKEY_CURRENT_USER,temp.c_str())==ERROR_SUCCESS);
 }

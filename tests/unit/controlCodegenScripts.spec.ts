@@ -32,7 +32,8 @@ describe('组件代码生成脚本', () => {
       .map(line => line.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/.*$/, ''))
       .join('\n')
     for (const name of ['底色', '外形', '子夹标题', '所属选择夹', '时钟周期', '电子邮件地址', '被单击', '被销毁', '创建完毕', '某键被放开', '窗口尺寸被改变', '被选择', '鼠标左键被按下', '滚轮被滚动', '画饼', '取子夹数目', '最大化按钮']) {
-      expect(code, name).not.toContain(name)
+      // 检查独立的属性/事件名，避免将窗口方法「置外形图片」当成属性「外形」。
+      expect(code, name).not.toMatch(new RegExp(`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`, 'u'))
     }
   })
 
