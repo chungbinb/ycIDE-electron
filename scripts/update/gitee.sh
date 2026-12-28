@@ -7,6 +7,10 @@ case "$channel:${GITEE_BRANCH:-}" in
   beta:dev|stable:main) ;;
   *) echo 'Gitee 触发分支和发布通道不匹配' >&2; exit 1 ;;
 esac
+if [[ "$channel" == stable ]]; then
+  UPDATE_SIGN_PRIVATE_KEY=${UPDATE_STABLE_SIGN_PRIVATE_KEY:?缺少正式版签名凭据}
+fi
+unset UPDATE_STABLE_SIGN_PRIVATE_KEY
 : "${UPDATE_FTP_USER:?缺少 FTPS 账户}" "${UPDATE_FTP_PASSWORD:?缺少 FTPS 密码}" "${UPDATE_SIGN_PRIVATE_KEY:?缺少签名密钥}"
 commit=$(git rev-parse HEAD)
 [[ "$commit" == "${GITEE_COMMIT:?缺少 Gitee 提交标识}" ]] || exit 1

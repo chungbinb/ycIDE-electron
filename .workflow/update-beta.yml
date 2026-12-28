@@ -2,6 +2,7 @@ version: '1.0'
 name: update-beta
 displayName: Windows 增量发布 beta
 triggers:
+  trigger: auto
   push:
     branches:
       precise:
@@ -16,3 +17,7 @@ stages:
         nodeVersion: 14.16.0
         commands:
           - bash scripts/update/gitee.sh beta
+ref_variable:
+  - UPDATE_FTP_USER
+  - UPDATE_FTP_PASSWORD
+  - UPDATE_SIGN_PRIVATE_KEY
