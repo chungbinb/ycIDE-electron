@@ -59,8 +59,7 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "erawsock.FillTCPHeader",
@@ -77,8 +76,7 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "erawsock.FillICMPHeader",
@@ -95,8 +93,7 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "erawsock.recvfrom",
@@ -298,8 +295,7 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "erawsock.FillArpHeader",
@@ -316,8 +312,7 @@
           "optional": false
         }
       ],
-      "returnType": "无返回值",
-      "interfaceOnly": true
+      "returnType": "无返回值"
     },
     {
       "commandId": "erawsock.SendArpPacket",

@@ -57609,7 +57609,11 @@
  },
  "erawsock": {
   "dll": "yc-erawsock-v1.dll",
-  "sha256": "2d194dbb80fb0d0e2fc9ccf15c669807b0fe2da82feaef4f135d2b85ff7a2448",
+  "enums": [
+   "协议类型常量",
+   "ARP常量"
+  ],
+  "sha256": "9c67e38b2dc115a1847d6617d79faf811d42dffb6872e2039a72d3c67d2118fe",
   "constructors": {
    "原始套接字": 1,
    "ARP协议": 2,
@@ -57622,8 +57626,56 @@
   "methods": [
    {
     "owner": "原始套接字",
+    "name": "构造IP报头",
+    "op": 84,
+    "params": [
+     [
+      "IP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "原始套接字",
+    "name": "构造TCP报头",
+    "op": 85,
+    "params": [
+     [
+      "TCP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "原始套接字",
+    "name": "构造ICMP报头",
+    "op": 86,
+    "params": [
+     [
+      "ICMP报头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "原始套接字",
     "name": "取IP报头",
-    "op": 40,
+    "op": 87,
     "params": [
      [
       "字节集",
@@ -57645,7 +57697,7 @@
    {
     "owner": "原始套接字",
     "name": "取TCP报头",
-    "op": 41,
+    "op": 88,
     "params": [
      [
       "字节集",
@@ -57667,7 +57719,7 @@
    {
     "owner": "原始套接字",
     "name": "取ICMP报头",
-    "op": 42,
+    "op": 89,
     "params": [
      [
       "字节集",
@@ -57688,8 +57740,40 @@
    },
    {
     "owner": "ARP协议",
+    "name": "构造以太网头",
+    "op": 90,
+    "params": [
+     [
+      "以太网头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "ARP协议",
+    "name": "构造ARP头",
+    "op": 91,
+    "params": [
+     [
+      "ARP头",
+      0,
+      0,
+      0
+     ]
+    ],
+    "ret": "无返回值",
+    "array": false,
+    "table": false
+   },
+   {
+    "owner": "ARP协议",
     "name": "取IP报头",
-    "op": 43,
+    "op": 92,
     "params": [
      [
       "字节集",
@@ -57711,7 +57795,7 @@
    {
     "owner": "ARP协议",
     "name": "取以太网头",
-    "op": 44,
+    "op": 93,
     "params": [
      [
       "字节集",
@@ -57733,7 +57817,7 @@
    {
     "owner": "ARP协议",
     "name": "取ARP头",
-    "op": 45,
+    "op": 94,
     "params": [
      [
       "字节集",
@@ -57832,39 +57916,193 @@
     "write": 29
    },
    {
+    "owner": "TCP报头",
+    "name": "源端口",
+    "type": "整数型",
+    "read": 30,
+    "write": 31
+   },
+   {
+    "owner": "TCP报头",
+    "name": "目的端口",
+    "type": "整数型",
+    "read": 32,
+    "write": 33
+   },
+   {
+    "owner": "TCP报头",
+    "name": "序列号",
+    "type": "长整数型",
+    "read": 34,
+    "write": 35
+   },
+   {
+    "owner": "TCP报头",
+    "name": "确认号",
+    "type": "长整数型",
+    "read": 36,
+    "write": 37
+   },
+   {
+    "owner": "TCP报头",
+    "name": "首部长度及保留字",
+    "type": "字节型",
+    "read": 38,
+    "write": 39
+   },
+   {
+    "owner": "TCP报头",
+    "name": "标志位",
+    "type": "字节型",
+    "read": 40,
+    "write": 41
+   },
+   {
+    "owner": "TCP报头",
+    "name": "窗口大小",
+    "type": "整数型",
+    "read": 42,
+    "write": 43
+   },
+   {
+    "owner": "TCP报头",
+    "name": "校验和",
+    "type": "整数型",
+    "read": 44,
+    "write": 45
+   },
+   {
+    "owner": "TCP报头",
+    "name": "紧急数据偏移量",
+    "type": "整数型",
+    "read": 46,
+    "write": 47
+   },
+   {
+    "owner": "TCP报头",
+    "name": "选项和填充",
+    "type": "长整数型",
+    "read": 48,
+    "write": 49
+   },
+   {
     "owner": "ICMP报头",
     "name": "ICMP类型",
     "type": "字节型",
-    "read": 30,
-    "write": 31
+    "read": 50,
+    "write": 51
    },
    {
     "owner": "ICMP报头",
     "name": "子类型码",
     "type": "字节型",
-    "read": 32,
-    "write": 33
+    "read": 52,
+    "write": 53
    },
    {
     "owner": "ICMP报头",
     "name": "ICMP校验和",
     "type": "整数型",
-    "read": 34,
-    "write": 35
+    "read": 54,
+    "write": 55
    },
    {
     "owner": "ICMP报头",
     "name": "序号",
     "type": "整数型",
-    "read": 36,
-    "write": 37
+    "read": 56,
+    "write": 57
    },
    {
     "owner": "ICMP报头",
     "name": "标识符",
     "type": "整数型",
-    "read": 38,
-    "write": 39
+    "read": 58,
+    "write": 59
+   },
+   {
+    "owner": "以太网头",
+    "name": "以太网目的地址",
+    "type": "文本型",
+    "read": 60,
+    "write": 61
+   },
+   {
+    "owner": "以太网头",
+    "name": "以太网源地址",
+    "type": "文本型",
+    "read": 62,
+    "write": 63
+   },
+   {
+    "owner": "以太网头",
+    "name": "帧类型",
+    "type": "整数型",
+    "read": 64,
+    "write": 65
+   },
+   {
+    "owner": "ARP头",
+    "name": "硬件类型",
+    "type": "整数型",
+    "read": 66,
+    "write": 67
+   },
+   {
+    "owner": "ARP头",
+    "name": "协议类型",
+    "type": "整数型",
+    "read": 68,
+    "write": 69
+   },
+   {
+    "owner": "ARP头",
+    "name": "硬件地址长度",
+    "type": "字节型",
+    "read": 70,
+    "write": 71
+   },
+   {
+    "owner": "ARP头",
+    "name": "协议地址长度",
+    "type": "字节型",
+    "read": 72,
+    "write": 73
+   },
+   {
+    "owner": "ARP头",
+    "name": "操作类型",
+    "type": "整数型",
+    "read": 74,
+    "write": 75
+   },
+   {
+    "owner": "ARP头",
+    "name": "发送端以太网地址",
+    "type": "文本型",
+    "read": 76,
+    "write": 77
+   },
+   {
+    "owner": "ARP头",
+    "name": "发送端IP地址",
+    "type": "文本型",
+    "read": 78,
+    "write": 79
+   },
+   {
+    "owner": "ARP头",
+    "name": "目的以太网地址",
+    "type": "文本型",
+    "read": 80,
+    "write": 81
+   },
+   {
+    "owner": "ARP头",
+    "name": "目的IP地址",
+    "type": "文本型",
+    "read": 82,
+    "write": 83
    }
   ],
   "units": [],

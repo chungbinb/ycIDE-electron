@@ -1,6 +1,6 @@
 {
   "guid": "0166C2B421554aae940E6F74D9EEAE99",
-  "description": "离线解析 IPv4、TCP、ICMP、以太网及 ARP 报头。发包、抓包和网卡操作仅提供接口。",
+  "description": "离线构造与解析 IPv4、TCP、ICMP、以太网及 ARP 报头。发包、抓包和网卡操作仅提供接口。",
   "author": "大有吴涛易语言软件公司",
   "email": "service@dywt.com.cn",
   "homePage": "http://www.eyuyan.com",

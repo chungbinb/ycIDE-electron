@@ -36,10 +36,15 @@ struct RawReader {
     void ip(const Bytes&, IP&) const;
     void tcp(const Bytes&, TCP&) const;
     void icmp(const Bytes&, ICMP&) const;
+    void fillIP(IP&) const;
+    void fillTCP(TCP&) const;
+    void fillICMP(ICMP&) const;
 };
 struct FrameReader {
     void ip(const Bytes&, IP&) const;
     void ethernet(const Bytes&, Ethernet&) const;
     void arp(const Bytes&, ARP&) const;
+    void fillEthernet(Ethernet&) const;
+    void fillARP(ARP&) const;
 };
 }
