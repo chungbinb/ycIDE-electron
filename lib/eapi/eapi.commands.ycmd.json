@@ -454,8 +454,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.DeleteTempFile",
@@ -487,8 +486,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.GetFontList",
@@ -644,8 +642,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.DeleteButtonFromIE",
@@ -661,8 +658,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.CreateProgramGroup",
@@ -890,8 +886,7 @@
           "optional": false
         }
       ],
-      "returnType": "文本型",
-      "interfaceOnly": true
+      "returnType": "文本型"
     },
     {
       "commandId": "eapi.GetRemoteName",
@@ -964,8 +959,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.GetComputerList",
@@ -981,8 +975,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.IsConnectToInternet",
@@ -1025,8 +1018,7 @@
           "optional": true
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.OpenSysWindow",
@@ -1478,8 +1470,7 @@
           "optional": true
         }
       ],
-      "returnType": "文本型数组",
-      "interfaceOnly": true
+      "returnType": "文本型数组"
     },
     {
       "commandId": "eapi.CancelNetConnection",
@@ -1511,8 +1502,7 @@
           "optional": false
         }
       ],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     },
     {
       "commandId": "eapi.sprintf",
@@ -1729,8 +1719,7 @@
       "summary": "提升本程序的权限",
       "category": "系统处理",
       "params": [],
-      "returnType": "逻辑型",
-      "interfaceOnly": true
+      "returnType": "逻辑型"
     }
   ]
 }
