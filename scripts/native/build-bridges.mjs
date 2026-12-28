@@ -1270,7 +1270,8 @@ async function generate(id) {
       }else if(types[t]){
         expr='f.object<'+T+'>('+k+')'
         if(id==='iext2'&&t==='动画物体')expr='(args['+k+'].tag==8?ycmedia::scene((void*)'+raw+'):'+expr+')'
-        if(!p.optional)prepare+='auto& '+n+'='+expr+';\n',expr=n
+        if(!p.optional)prepare+='auto& '+n+'='+expr+';\n'
+        expr=n
       }else if(t==='通用型'){
         if(id==='ogrelib'&&symbol==='SetTexture'){
           call='([&](){if(args[2].tag==1)return yc3::texture(self,a0,int(f.raw(2)));auto b=(Box*)f.raw(2);if(size(b)!=-1)return false;'+
