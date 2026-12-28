@@ -17,6 +17,9 @@ export interface AIModelEndpoint {
   modelName: string
   /** 设置里没有 Key 时读取的环境变量 */
   envKey?: string
+  /** 仅在主进程给社区模型绑定，不接受来自插件或配置文件的请求函数 */
+  request?: typeof fetch
+  session?: symbol
 }
 
 export interface AIChatMessage {

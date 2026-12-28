@@ -1,8 +1,8 @@
 {
   "name": "ycide",
-  "version": "0.0.5-beta.74",
+  "version": "0.1.0",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "chungbinb",
   "repository": {
     "type": "git",
@@ -13,7 +13,7 @@
   },
   "main": "./out/main/index.js",
   "scripts": {
-    "release:beta": "node scripts/update/cli.mjs beta",
+    "release:internal": "node scripts/update/cli.mjs internal",
     "release:stable": "node scripts/update/cli.mjs stable",
     "release:check": "node scripts/update/cli.mjs check",
     "release:preview": "node scripts/update/cli.mjs preview",
@@ -87,6 +87,7 @@
       "!resources/file-icons/**/*",
       "!resources/native/**/*",
       "!out/**/*.map",
+      "!out/web/**",
       "!out/ycc0/**",
       "node_modules/node-pty/**/*",
       "!node_modules/node-pty/**/*.pdb",
@@ -103,6 +104,8 @@
       "node_modules/opencode-windows-x64/**"
     ],
     "extraFiles": [
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "NOTICE", "to": "NOTICE" },
       { "from": ".local-build-cache/updater/Updater.exe", "to": "Updater.exe" },
       { "from": ".local-build-cache/updater/updater-licenses.txt", "to": "updater-licenses.txt" },
       {

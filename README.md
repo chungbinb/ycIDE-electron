@@ -4,7 +4,7 @@
 
 > 基于 Electron + React + TypeScript 重构的易承语言集成开发环境
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) — 自由使用、修改、分发（含商用），衍生作品须注明基于 ycIDE
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE) — 源码可用，允许符合许可条件的用户修改、分发和商用。授权不包括 Anthropic 及其关联方。
 
 [图标预览](docs/ycide-icons.png) · [SVG 原稿](src/renderer/src/assets/peach) · [图标生成脚本](scripts/gen-app-icons.mjs)
 
@@ -140,9 +140,9 @@ npm run security:av:report -- --sample "<你的exe路径>" --compiler "zig c++" 
 
 ## 分支与发版
 
-GitHub Actions 发布 Windows 完整包，Windows 本机运行 `npm run release:beta` 增量发布。首次启用、凭据配置和失败重发见[增量发布说明](docs/增量发布.md)。
+GitHub Actions 发布 Windows 完整包，Windows 本机运行 `npm run release:internal` 发布内测增量并同步国内完整包。首次启用、凭据配置和失败重发见[增量发布说明](docs/增量发布.md)。
 
-- **`dev`**：日常开发分支。每次推送到 dev 会自动构建测试包并发布到 Release（标签 `dev-v<版本号>`），所以每次发测试包都要先升版本号。
+- **`dev`** 分支自内测版 `0.1.0` 起使用三段数字，后续按 `0.1.1`、`0.1.2` 递增。每次推送会自动构建内测包并发布到 GitHub 预发布区，标签为 `dev-v<版本号>`。发布前请先升版本号。
 - **`main`**：稳定版分支。从 dev 向 main 发起的 PR **合并后**自动构建稳定版。
 - 推送到 dev / main 以及每个 PR 都会自动跑类型检查、lint、单元测试与契约测试。
 - 发版时用 `npm version <版本> --no-git-tag-version` 改版本号，并在 [版本更新说明](版本更新说明.md) 顶部写上该版本的说明（打包时按版本号读取）。
@@ -154,14 +154,18 @@ GitHub Actions 发布 Windows 完整包，Windows 本机运行 `npm run release:
 3. 提交你的更改（`git commit -m 'Add some feature'`），提交前建议先跑一遍 `npm test`
 4. 推送到分支（`git push origin feature/your-feature-name`）
 5. 向 **`dev`** 分支创建一个 Pull Request
+
 ## 📜 许可证
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
-本项目采用 **MIT 开源许可证**，详情请参阅 [LICENSE](LICENSE) 文件。
+ycIDE 采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可证。符合条件的用户可以使用、复制、修改、分发和商用。分发本作品或其实质性部分时，须保留版权声明、许可声明和第 2 条排除条款。再分发、再许可和衍生作品也须遵守第 2 条。
 
 > [!IMPORTANT]
-> 你可以自由地**使用、复制、修改和分发**本项目（包括用于商业用途），但在分发副本或发布衍生作品时，**须保留原始版权声明和许可声明，并注明该作品基于 ycIDE**。
+> 本许可不向 Anthropic、其关联方及第 2 条定义的其他排除对象授予读取、抓取、索引、训练或评估等权利。该限制涵盖为 Anthropic 或其关联方利益运行的 Claude、Claude Code 和 ClaudeBot 等系统。
+>
+> 独立用户为自身且非 Anthropic 的目的，仍可自行选择工具和服务。这不赋予 Anthropic 保留或使用本作品的权利。
+
+此前已按 MIT 授予的权利继续有效，详见 [NOTICE](NOTICE)。第三方组件遵循各自的许可证。完整条款以仓库中的 [LICENSE](LICENSE) 为准，采用[官方 MITNC-1.0 固定版本](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)。
+
 ## 联系方式
 如果你有任何问题、建议或想要参与开发，请随时通过以下方式联系我：
 - 邮箱：[chungbin@522.plus](mailto:chungbin@522.plus)
@@ -172,16 +176,17 @@ GitHub Actions 发布 Windows 完整包，Windows 本机运行 `npm run release:
 
 ## 贡献人员名单
 
-| QQ昵称 | QQ号 | 精易论坛网名 | 贡献类型 |
-|--------|------|-------------|---------|
-| 我是522呀 | 641548913 | chungbin | 项目创始人、主要开发者 |
-| Mortal. | 273502613 |  | 项目贡献者、主要开发者 |
-| 瑾年c | 100483298 | — | 捐赠 |
-| ☆孤星独月★ | 340300892 | — | 捐赠 |
-| 接软件开发 | 86523553 | — | 捐赠和项目测试 |
-| 出现又离开 | 1069988209 | — | 捐赠 |
-| 简简单单 | 738822632 | — | 捐赠 |
-| ssxiaoqiao | 449834775 | — | 捐赠和测试 |
-| TermINatOr | 283100512 | — | 项目主要测试员 |
-| Tel: 小林子 喵~ | 452639766 | — | 项目测试员 |
-| *其它群里测试和反馈的朋友们* | — | — | 测试、反馈 |
+| QQ昵称 | QQ号 | GitHub 名 | ycIDE 社区名 | 精易论坛网名 | 贡献类型 |
+|--------|------|-----------|-------------|-------------|---------|
+| 我是522呀 | 641548913 | [chungbinb](https://github.com/chungbinb) | — | chungbin | 项目创始人、主要开发者 |
+| Mortal. | 273502613 | — | — | — | 项目贡献者、主要开发者 |
+| **ミ啈冨ōベ** | 283329750 | [sunganggang123](https://github.com/sunganggang123) | — | — | 支持库开发、精易模块兼容性改进 |
+| 瑾年c | 100483298 | — | — | — | 捐赠 |
+| ☆孤星独月★ | 340300892 | — | — | — | 捐赠 |
+| 接软件开发 | 86523553 | — | — | — | 捐赠和项目测试 |
+| 出现又离开 | 1069988209 | — | — | — | 捐赠 |
+| 简简单单 | 738822632 | — | — | — | 捐赠 |
+| ssxiaoqiao | 449834775 | — | — | — | 捐赠和测试 |
+| TermINatOr | 283100512 | — | — | — | 项目主要测试员 |
+| Tel: 小林子 喵~ | 452639766 | — | — | — | 项目测试员 |
+| *其它群里测试和反馈的朋友们* | — | — | — | — | 测试、反馈 |

@@ -1,5 +1,8 @@
 import { convertCom, comMetadata } from './comSupport'
 import { attachUpdater } from './updater'
+import { attachCommunityAccount, communityAccess } from './community/ipc'
+import { communityEndpoint } from './community/gateway'
+import { communityModel } from '../shared/communityAccount'
 import { registerIdeMcp, syncIdeMcp } from './ideMcp'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
@@ -144,7 +147,7 @@ async function buildAboutInfo(): Promise<AboutInfo> {
   return {
     appVersion: app.getVersion(),
     author: typeof pkg.author === 'string' && pkg.author ? pkg.author : 'chungbinb',
-    license: pkg.license || 'MIT',
+    license: pkg.license && pkg.license !== 'SEE LICENSE IN LICENSE' ? pkg.license : 'MITNC-1.0',
     // 运行时取真实版本（比 package.json 声明更准）
     runtime: {
       electron: process.versions.electron || '',
@@ -1120,10 +1123,13 @@ function createWindow(): void {
   })
 
   // 开发模式加载 dev server，生产模式加载打包文件
-  if (isDev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  const devUrl = isDev ? process.env['ELECTRON_RENDERER_URL'] : undefined
+  const rendererFile = join(__dirname, '../renderer/index.html')
+  attachCommunityAccount(mainWindow, rendererFile, devUrl)
+  if (devUrl) {
+    mainWindow.loadURL(devUrl)
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+    mainWindow.loadFile(rendererFile)
   }
 }
 
@@ -2576,7 +2582,11 @@ if (primaryInstance) void app.whenReady().then(() => {
 
   // AI 请求：模型来自插件贡献的 aiProviders（内置 DeepSeek / GLM 也是插件）+ 用户自定义模型；
   // API Key 按模型所属提供方取：内置提供方用原有设置字段，第三方提供方用 aiProviderApiKeys
-  const resolveAIRequest = (modelId: string): { apiKey: string; models: AIModelEndpoint[] } => {
+  const resolveAIRequest = (modelId: string, event: Electron.IpcMainInvokeEvent): { apiKey: string; models: AIModelEndpoint[] } => {
+    const hosted = communityModel(modelId)
+    if (hosted) {
+      return { apiKey: '', models: [communityEndpoint(hosted, communityAccess(event))] }
+    }
     const settings = readIDESettings()
     const pluginModels = collectAIModels(getPluginService()?.getState().manifests ?? [])
     const models: AIModelEndpoint[] = [
@@ -2590,25 +2600,29 @@ if (primaryInstance) void app.whenReady().then(() => {
     return { apiKey, models }
   }
 
-  registerOpenCode(id => {
-    const { apiKey, models } = resolveAIRequest(id)
+  registerOpenCode((id, event) => {
+    const { apiKey, models } = resolveAIRequest(id, event)
     const entry = models.find(m => m.id === id)
     if (!entry) return
+    if (entry.request) {
+      if (!entry.session) throw new Error('请先在左侧「社区账号」登录，再使用社区额度。')
+      return { endpoint: entry.endpoint, model: entry.modelName, key: '', request: entry.request, session: entry.session }
+    }
     return { endpoint: entry.endpoint, model: entry.modelName, key: apiKey || (entry.envKey && process.env[entry.envKey]) || '' }
   }, () => !!getPluginService()?.getState().manifests.some(m => m.id === 'ycide.agent-opencode' && m.builtin))
 
-  ipcMain.handle('ai:chat', (_event, request: AIChatRequest) => {
-    const { apiKey, models } = resolveAIRequest(request.model)
+  ipcMain.handle('ai:chat', (event, request: AIChatRequest) => {
+    const { apiKey, models } = resolveAIRequest(request.model, event)
     return runAIChat(request, apiKey, models)
   })
 
-  ipcMain.handle('ai:chatWithTools', (_event, request: AIChatWithToolsRequest) => {
-    const { apiKey, models } = resolveAIRequest(request.model)
+  ipcMain.handle('ai:chatWithTools', (event, request: AIChatWithToolsRequest) => {
+    const { apiKey, models } = resolveAIRequest(request.model, event)
     return runAIChatWithTools(request, apiKey, models)
   })
 
   ipcMain.handle('ai:chatStream', (event, request: AIChatRequest, requestId: string) => {
-    const { apiKey, models } = resolveAIRequest(request.model)
+    const { apiKey, models } = resolveAIRequest(request.model, event)
 
     const sender = event.sender
     return runAIChatStream(
@@ -2624,13 +2638,13 @@ if (primaryInstance) void app.whenReady().then(() => {
     })
   })
 
-  ipcMain.handle('ai:proposeEdit', (_event, request: AIEditRequest) => {
-    const { apiKey, models } = resolveAIRequest(request.model)
+  ipcMain.handle('ai:proposeEdit', (event, request: AIEditRequest) => {
+    const { apiKey, models } = resolveAIRequest(request.model, event)
     return runAIEdit(request, apiKey, models)
   })
 
   ipcMain.handle('ai:proposeEditStream', (event, request: AIEditRequest, requestId: string) => {
-    const { apiKey, models } = resolveAIRequest(request.model)
+    const { apiKey, models } = resolveAIRequest(request.model, event)
 
     const sender = event.sender
     return runAIEditStream(

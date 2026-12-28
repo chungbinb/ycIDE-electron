@@ -6,9 +6,11 @@ import react from '@vitejs/plugin-react'
 // 版本号单一来源：只维护 package.json 的 version，构建时注入渲染层全局 __APP_VERSION__，
 // 避免改版本号时还要同步 App.tsx / StatusBar.tsx 等多处硬编码。
 const appVersion: string = JSON.parse(readFileSync(resolve('package.json'), 'utf-8')).version
+const channelDefine = { __YCIDE_CHANNEL__: JSON.stringify(process.env.YCIDE_RELEASE_CHANNEL ?? 'internal') }
 
 export default defineConfig({
   main: {
+    define: channelDefine,
     plugins: [externalizeDepsPlugin()],
     build: {
       // hidden：产出 .map 供崩溃栈还原，但不在产物里引用（打包时经 build.files 排除，不进 asar）
@@ -36,6 +38,7 @@ export default defineConfig({
   },
   renderer: {
     define: {
+      ...channelDefine,
       __APP_VERSION__: JSON.stringify(appVersion)
     },
     resolve: {

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import './AboutDialog.css'
 import ycideLogo from '../../assets/peach/app/avatar.svg'
 import { COMPONENT_LOGOS } from './componentLogos'
+import { releaseLabel } from '../../../../shared/releaseChannel'
 
 type AboutInfo = {
   appVersion: string
@@ -186,7 +187,7 @@ function AboutDialog({ open, onClose }: AboutDialogProps): React.JSX.Element | n
           <div className="about-brand">
             <img className="about-logo" src={ycideLogo} alt="ycIDE" draggable={false} />
             <div className="about-brand-text">
-              <div className="about-name">ycIDE <span className="about-version">v{info?.appVersion ?? '…'}</span></div>
+              <div className="about-name">ycIDE <span className="about-version">v{info?.appVersion ?? '…'} · {releaseLabel}</span></div>
               <div className="about-tagline">易承语言集成开发环境 · 将易语言/易承语言转译为 C++ 再用 Zig 编译</div>
             </div>
           </div>
@@ -223,7 +224,7 @@ function AboutDialog({ open, onClose }: AboutDialogProps): React.JSX.Element | n
 
           {/* 说明区 */}
           <div className="about-section">
-            <div className="about-section-title">开源地址</div>
+            <div className="about-section-title">源码仓库</div>
             <div className="about-links">
               <button type="button" className="about-link" onClick={() => openExternal(REPO_GDI)} title={REPO_GDI}>
                 GitHub · GDI 版 <span className="about-comp-link" aria-hidden="true">↗</span>
@@ -258,7 +259,7 @@ function AboutDialog({ open, onClose }: AboutDialogProps): React.JSX.Element | n
           <div className="about-meta">
             <div className="about-meta-row"><span className="about-meta-key">交流群</span><span>QQ 767523155（ycIDE 易承语言交流群）</span></div>
             <div className="about-meta-row"><span className="about-meta-key">作者</span><span>{info?.author ?? 'chungbinb'}</span></div>
-            <div className="about-meta-row"><span className="about-meta-key">版权</span><span>© {info?.author ?? 'chungbinb'} · 基于 {info?.license ?? 'MIT'} 协议开源</span></div>
+            <div className="about-meta-row"><span className="about-meta-key">版权</span><span>© {info?.author ?? 'chungbinb'}{info?.license && ` · ${info.license}`}</span></div>
           </div>
         </div>
       </div>

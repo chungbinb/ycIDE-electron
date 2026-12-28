@@ -1,0 +1,27 @@
+{
+  "Title": "Discuz! Plugin",
+  "Data": {
+    "plugin": {
+      "available": "0",
+      "adminid": "1",
+      "name": "ycIDE 社区服务",
+      "identifier": "ycide",
+      "description": "使用现有社区账号登录 ycIDE，管理已授权的桌面设备。",
+      "datatables": "",
+      "directory": "ycide/",
+      "copyright": "ycIDE",
+      "version": "1.0.0",
+      "__modules": [
+        { "name": "api", "menu": "", "url": "", "type": "13", "adminid": "0", "displayorder": "0" },
+        { "name": "authorize", "menu": "", "url": "", "type": "13", "adminid": "0", "displayorder": "1" },
+        { "name": "devices", "menu": "ycIDE 授权设备", "url": "", "type": "13", "adminid": "0", "displayorder": "2" }
+      ]
+    },
+    "version": "X5.0",
+    "var": [],
+    "intro": "请先启用论坛 Redis。登录需要用户在浏览器确认，设备管理入口为 plugin.php?id=ycide:devices。卸载会撤销所有 ycIDE 设备登录，不会删除社区账号。",
+    "installfile": "install.php",
+    "upgradefile": "install.php",
+    "uninstallfile": "uninstall.php"
+  }
+}

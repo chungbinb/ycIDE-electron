@@ -1,0 +1,37 @@
+.ycide-quota {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ycide-quota > span {
+  flex: 1 1 95px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.community-body .ycide-quota {
+  margin-top: 11px;
+  background: var(--bg-secondary);
+  padding: 8px;
+  border-radius: 5px;
+}
+.community-body .ycide-quota button, .ai-composer .ycide-quota button {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  border: 0;
+  border-radius: 4px;
+  width: auto;
+  min-height: 22px;
+  margin: 0;
+  padding: 2px 4px;
+  color: var(--text-primary);
+}
+.ycide-quota button:hover { background: var(--bg-hover); }
+.ycide-quota button:disabled { opacity: .55; cursor: default; }
+.ycide-quota button:focus-visible { outline: 1px solid var(--border-focus); }

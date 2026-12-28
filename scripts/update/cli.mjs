@@ -5,8 +5,8 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const [mode, target] = process.argv.slice(2)
-const channel = ['beta', 'stable'].includes(mode) ? mode : target ?? 'beta'
-if (!['beta','stable'].includes(channel) || !['setup','check','preview','upload','verify','beta','stable'].includes(mode))
+const channel = ['internal', 'stable'].includes(mode) ? mode : target ?? 'internal'
+if (!['internal','stable'].includes(channel) || !['setup','check','preview','upload','verify','internal','stable'].includes(mode))
   throw Error('无效的命令或通道')
 const account = process.env.YCIDE_FTP_USER || 'update_ycide'
 function credential(action) {
@@ -26,7 +26,7 @@ const npm = (...args) => run(process.execPath, [process.env.npm_execpath, ...arg
 if (!existsSync('scripts/update/node_modules/basic-ftp') || !existsSync('scripts/update/node_modules/semver'))
   npm('ci', '--prefix', 'scripts/update', '--ignore-scripts')
 const { createStore } = await import('./ftps.mjs')
-const { decodeLatest, publish, sha } = await import('./publish.mjs')
+const { decodeLatest, publish, publishLegacyTransition, sha } = await import('./publish.mjs')
 const { buildArchive, publishArchive } = await import('./archive.mjs')
 const read = path => readFileSync(path, 'utf8')
 let dir = process.env.YCIDE_SIGNING_DIR
@@ -36,22 +36,24 @@ if (!dir) {
   if (keys.length !== 1) throw Error('请设置 YCIDE_SIGNING_DIR')
   dir = join(parent, keys[0])
 }
-const pub = createPublicKey(read(join(dir, channel + '-public.pem')))
+// 内测沿用测试签名密钥，正式版的密钥与服务器目录均独立。
+const keyName = channel === 'internal' ? 'beta' : 'stable'
+const pub = createPublicKey(read(join(dir, keyName + '-public.pem')))
 if (mode === 'verify') {
   const { verifyOnline } = await import('./verify.mjs')
   await verifyOnline(channel, pub)
   process.exit(0)
 }
 function signingKey() {
-  const key = createPrivateKey(read(join(dir, channel + '-private.pem')))
+  const key = createPrivateKey(read(join(dir, keyName + '-private.pem')))
   if (key.asymmetricKeyType !== 'ed25519' || !pub.equals(createPublicKey(key))) throw Error('签名密钥不匹配')
   return key
 }
 const connect = () => createStore(account, credential('get'))
 const git = (...args) => execFileSync('git', ['-c', 'safe.directory=' + process.cwd().replaceAll('\\','/'), ...args], { encoding:'utf8' }).trim()
 const version = JSON.parse(read('package.json')).version
-const branch = channel === 'beta' ? 'dev' : 'main'
-if (git('branch','--show-current') !== branch || !(channel === 'beta' ? /^\d+\.\d+\.\d+-beta\.\d+$/ : /^\d+\.\d+\.\d+$/).test(version))
+const branch = channel === 'internal' ? 'dev' : 'main'
+if (git('branch','--show-current') !== branch || !/^\d+\.\d+\.\d+$/.test(version))
   throw Error('请检查分支和版本，目标为 ' + branch + ' ' + channel)
 const notes = read('版本更新说明.md').split(/^## /m).slice(1).find(s => s.includes('v' + version + '('))?.trim()
 if (!notes) throw Error('缺少本版本更新说明')
@@ -78,7 +80,7 @@ if (mode === channel || (mode === 'preview' && !existsSync(stamp))) {
   const vendor = join(installer,'vendor')
   if (!existsSync(join(vendor,'7z.exe')) && existsSync(join(installer,'script/select-7z-arch.js')))
     execFileSync(process.execPath,['script/select-7z-arch.js'],{cwd:installer,stdio:'inherit'})
-  const env = {...process.env, ELECTRON_CACHE: join(cache,'electron')}
+  const env = {...process.env, YCIDE_RELEASE_CHANNEL: channel, ELECTRON_CACHE: join(cache,'electron')}
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path')
   env[pathKey] = vendor + ';' + env[pathKey]
   const ext = buildArchive(base, () => run(process.execPath,[process.env.npm_execpath,'run','package:win:zip'],env))
@@ -97,6 +99,8 @@ try {
     const preview = mode === 'preview'
     await publish({root,channel,version,notes,key:signingKey(),store,preview})
     await publishArchive({store, channel, version, pub, local: base + saved.ext, digest: saved.digest, preview})
+    if (channel === 'internal' && version === '0.1.0')
+      await publishLegacyTransition({store, key: signingKey(), preview})
     console.log(mode === 'preview' ? '预览结束，未写入服务器' : '发布完成', version, commit)
   } finally { store.close() }
 } finally { rmSync(root,{recursive:true,force:true}) }

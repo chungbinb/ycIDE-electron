@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { zstdDecompressSync } from 'node:zlib'
-import { publish, decodeLatest, sha } from './publish.mjs'
+import { publish, publishLegacyTransition, decodeLatest, sha } from './publish.mjs'
 import { archivePaths, buildArchive, publishArchive } from './archive.mjs'
 
 async function fixture(t) {
@@ -33,8 +33,66 @@ async function fixture(t) {
   function run(version, channel = 'beta', preview = false) {
     return publish({ root, channel, version, key: privateKey, notes: '说明', store, preview })
   }
-  return { data, store, publicKey, run, put, root }
+  return { data, store, publicKey, run, put, root,
+    bridge: (preview = false) => publishLegacyTransition({store, key: privateKey, preview}) }
 }
+
+test('旧版只迁移一次，内测与正式版使用独立的纯数字版本和完整包目录', async t => {
+  const { data, run, put, publicKey, bridge } = await fixture(t)
+  await run('0.0.5-beta.74')
+  const old = data.get('beta/latest.json')
+  await put('Updater.exe', 'internal updater')
+  await put('resources/app.asar', 'internal 0.1.0')
+  await run('0.1.0', 'internal')
+  const current = data.get('internal/latest.json')
+  const info = decodeLatest(current, publicKey, 'internal')
+  assert.equal(info.version, '0.1.0')
+  assert.throws(() => decodeLatest(current, publicKey, 'beta'))
+  assert.throws(() => decodeLatest(current, publicKey, 'stable'))
+  const files = JSON.parse(data.get(info.manifest)).files
+  const oldFiles = JSON.parse(data.get(decodeLatest(old, publicKey, 'beta').manifest)).files
+  assert.deepEqual(files.find(f => f.path === 'ycIDE.exe'), oldFiles.find(f => f.path === 'ycIDE.exe'))
+  await bridge(true)
+  assert.equal(data.get('beta/latest.json'), old)
+  const before = data.size
+  await bridge()
+  const compat = data.get('beta/latest.json')
+  const alias = decodeLatest(compat, publicKey, 'beta')
+  assert.equal(alias.version, '0.0.5-beta.75')
+  assert.match(alias.notes, /内测版 v0\.1\.0/)
+  assert.deepEqual(JSON.parse(data.get(alias.manifest)).files, files)
+  assert.equal(data.size, before + 1)
+  await bridge()
+  assert.equal(data.get('beta/latest.json'), compat)
+  assert.equal(data.get('stable/latest.json'), undefined)
+  await run('0.1.1', 'internal')
+  await assert.rejects(bridge(), /停止迁移/)
+  await assert.rejects(run('0.1.0', 'internal'), /回退/)
+  await assert.rejects(run('0.1.2-beta.1', 'internal'), /版本号/)
+  assert.equal(data.get('beta/latest.json'), compat)
+  const a = await archiveFixture(t, 'internal')
+  await a.sync()
+  assert.ok(a.data.has('downloads/internal/ready-1.0.0.7z.png'))
+  assert.ok(!a.data.has('downloads/stable/latest.json'))
+})
+
+test('兼容清单发布中断不能改变旧入口或混用新清单', async t => {
+  const { data, store, run, put, bridge, publicKey } = await fixture(t)
+  await run('0.0.5-beta.74')
+  const old = data.get('beta/latest.json')
+  await run('0.1.0', 'internal')
+  await assert.rejects(bridge(), /缺少新更新器/)
+  const info = decodeLatest(data.get('internal/latest.json'), publicKey, 'internal')
+  data.set(info.manifest, Buffer.from('{}'))
+  await assert.rejects(bridge(), /历史清单校验失败/)
+  assert.equal(data.get('beta/latest.json'), old)
+  data.delete('internal/latest.json')
+  await put('Updater.exe', 'updater')
+  await run('0.1.0', 'internal')
+  store.putMetadata = () => { throw Error('中断') }
+  await assert.rejects(bridge(), /中断/)
+  assert.equal(data.get('beta/latest.json'), old)
+})
 
 test('同一版本的旧 7z 不遮盖新生成的 ZIP，不接受只留下历史文件的构建', async t => {
   const { root } = await fixture(t)

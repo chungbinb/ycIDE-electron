@@ -7,6 +7,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom'
 import { useTabWindows } from '../Editor/useTabWindows'
 import { collectAIModels } from '../../../../shared/plugin/aiContributions'
+import { communityModel } from '../../../../shared/communityAccount'
+import { ComposerQuota } from '../CommunityAccount/Quota'
+import { modelOptionsFor } from '../CommunityAccount/models'
 import { useEnabledManifests } from '../../workbench/commands'
 import type { AIPermission, AIChatMessage, AICustomModelConfig, AIEditResult, AISupportedModel } from '../../../../shared/ai'
 import { DEFAULT_IDE_SETTINGS, resolveIDESettings } from '../../../../shared/settings'
@@ -389,15 +392,14 @@ function ConversationPanel({
       window.api?.ai?.openCodeStop?.()
     }
   }, [projectDir, useOpenCode, model, cancel, finishTiming])
-  const pluginModelIds = useMemo(() => collectAIModels(pluginManifests).map(m => m.id), [pluginManifests])
+  const pluginModels = useMemo(() => collectAIModels(pluginManifests), [pluginManifests])
+  const pluginModelIds = pluginModels.filter(m => !communityModel(m.id)).map(m => m.id)
+  const hostedModel = communityModel(model)
   const fallbackModel = pluginModelIds.includes(DEFAULT_IDE_SETTINGS.aiModel)
     ? DEFAULT_IDE_SETTINGS.aiModel
     : pluginModelIds[0]
-  const modelOptions: Array<{ value: AISupportedModel; label: string }> = useMemo(() => {
-    const fromPlugins = collectAIModels(pluginManifests).map(m => ({ value: m.id, label: m.label }))
-    const customs = (customModels || []).map((item) => ({ value: item.id, label: item.label }))
-    return [...fromPlugins, ...customs]
-  }, [customModels, pluginManifests])
+  const modelOptions = useMemo(() => modelOptionsFor(pluginModels, customModels || [], !!window.api?.account?.supportsAI),
+    [customModels, pluginModels])
 
   const resolvedEditTarget = activeFilePath || ''
 
@@ -1136,7 +1138,7 @@ function ConversationPanel({
         .filter(item => item.label && item.endpoint && item.modelName)
 
       const currentModelIsCustom = !!sanitizedCustomModels.find(item => item.id === configModel)
-      const nextModel = pluginModelIds.includes(configModel) || currentModelIsCustom
+      const nextModel = pluginModelIds.includes(configModel) || currentModelIsCustom || (window.api.account.supportsAI && communityModel(configModel))
         ? configModel
         : (fallbackModel ?? sanitizedCustomModels[0]?.id ?? DEFAULT_IDE_SETTINGS.aiModel)
 
@@ -1322,6 +1324,7 @@ function ConversationPanel({
         </section>
       )}
       <div className="ai-composer" aria-label="AI 输入框">
+        {hostedModel && window.api.account.supportsAI && <ComposerQuota busy={busy} pro={hostedModel.id === 'ycide:deepseek-pro'} />}
         {images.length > 0 && (
           <div className="ai-attachments" aria-label="图片附件">
             {images.map((url, i) => (
@@ -1389,6 +1392,7 @@ function ConversationPanel({
                 onModelChange(value as AISupportedModel, true)
               }}
               aria-label="AI 模型"
+              title={modelOptions.find(item => item.value === model)?.label}
             >
               {modelOptions.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
@@ -1456,6 +1460,9 @@ function ConversationPanel({
         <div className="ai-modal-backdrop" role="presentation">
           <div className="ai-modal" role="dialog" aria-modal="true" aria-label="模型配置">
             <h4 className="ai-modal-title">模型配置</h4>
+            {window.api.account.supportsAI && <div className="ai-modal-status">
+              社区模型经 ycIDE 网关转发到 DeepSeek，按输入和输出 Token 扣减。自带 Key 直连服务商。
+            </div>}
             <div className="ai-modal-row">
               <span className="ai-modal-label">默认模型</span>
               <select

@@ -24,7 +24,8 @@ function exeFrames(blocks) {
 const json = value => Buffer.from(JSON.stringify(value))
 
 export function checkRelease(channel, version) {
-  if (!['beta', 'stable'].includes(channel) || !version || semver.valid(version) !== version)
+  if (!['internal', 'beta', 'stable'].includes(channel) || !version || semver.valid(version) !== version ||
+      (channel !== 'beta' && !/^\d+\.\d+\.\d+$/.test(version)))
     throw Error('无效的更新通道或版本号')
 }
 
@@ -117,7 +118,57 @@ export function decodeLatest(bytes, key, channel) {
   if (info.schema !== 1 || info.channel !== channel || info.platform !== 'win-x64')
     throw Error('更新通道或格式不符')
   checkRelease(channel, info.version)
+  if (!/^[a-f0-9]{64}$/.test(info.manifestSha256) ||
+      info.manifest !== 'manifests/win-x64/' + channel + '/' + info.version + '-' + info.manifestSha256 + '.json')
+    throw Error('清单地址不匹配')
   return info
+}
+
+function signedRelease(meta, files, notes, key) {
+  const manifest = json({ ...meta, compression: 'zstd', files })
+  const manifestSha256 = sha(manifest)
+  const path = 'manifests/win-x64/' + meta.channel + '/' + meta.version + '-' + manifestSha256 + '.json'
+  const raw = json({ ...meta, notes, manifest: path, manifestSha256 })
+  const signed = json({ payload: raw.toString('base64'), signature: sign(null, raw, key).toString('base64') })
+  return { manifest, manifestSha256, path, signed }
+}
+
+async function verifiedFiles(store, info) {
+  const bytes = await store.readManifest(info.manifest)
+  if (sha(bytes) !== info.manifestSha256) throw Error('历史清单校验失败')
+  const manifest = JSON.parse(bytes)
+  if (['version','platform','channel','schema'].some(k => manifest[k] !== info[k]) ||
+      manifest.compression !== 'zstd' || !Array.isArray(manifest.files)) throw Error('历史清单信息不匹配')
+  return manifest.files
+}
+
+// 只为旧更新器保留最后一份兼容入口。它们会拒绝纯数字版本，安装后改走 internal。
+// 引用同一批已发布的文件，不重新打包，也不向正式版目录写入数据。
+export async function publishLegacyTransition({ store, key, preview = false }) {
+  const target = '0.1.0', version = '0.0.5-beta.75', pub = createPublicKey(key)
+  const previous = await store.readLatest('beta/latest.json')
+  if (!previous) return
+  const old = decodeLatest(previous, pub, 'beta')
+  if (old.version !== '0.0.5-beta.74' && old.version !== version) throw Error('旧通道版本变化，停止迁移')
+  if (preview) return
+  const current = await store.readLatest('internal/latest.json')
+  const info = decodeLatest(current, pub, 'internal')
+  if (info.version !== target) throw Error('内测版已经变化，停止迁移')
+  const files = await verifiedFiles(store, info)
+  if (!files.some(f => f.path === 'Updater.exe' && f.size > 0)) throw Error('内测包缺少新更新器')
+  const notes = '本次更新会直接安装内测版 v0.1.0。旧更新器显示的版本号仅用于此次迁移。\n\n' + info.notes
+  const { manifest, manifestSha256, path, signed } = signedRelease(
+    { schema: 1, channel: 'beta', platform: 'win-x64', version }, files, notes, key)
+  if (old.version === version) {
+    if (old.manifestSha256 !== manifestSha256) throw Error('旧版迁移清单已存在且内容不同')
+    await verifiedFiles(store, old)
+    return
+  }
+  await store.putMetadata(path, manifest)
+  if (!previous.equals(await store.readLatest('beta/latest.json')) ||
+      !current.equals(await store.readLatest('internal/latest.json'))) throw Error('发布入口发生变化，停止迁移')
+  await store.putMetadata('beta/latest.json', signed)
+  console.log('旧客户端迁移入口已就绪，安装版本', target)
 }
 
 export async function publish({ root, channel, version, notes, key, store, preview = false }) {
@@ -134,22 +185,16 @@ export async function publish({ root, channel, version, notes, key, store, previ
     return old
   }
   const old = await current()
-  let previous = []
-  if (old) {
-    const bytes = await store.readManifest(old.manifest)
-    if (sha(bytes) !== old.manifestSha256) throw Error('历史清单校验失败')
-    previous = JSON.parse(bytes).files
-  }
+  // 首次内测继承旧测试版已签名的对象位置，避免重新拼接未变化的文件。
+  const legacy = !old && channel === 'internal' ? await store.readLatest('beta/latest.json') : null
+  const base = old ?? (legacy && decodeLatest(legacy, pub, 'beta'))
+  const previous = base ? await verifiedFiles(store, base) : []
   const cache = await mkdtemp(join(tmpdir(), 'ycide-zstd-'))
   try {
     const { files, objects } = await scan(root, cache)
     const transfers = await pack(files, objects, previous, cache)
     const meta = { schema: 1, channel, platform: 'win-x64', version }
-    const manifest = json({ ...meta, compression: 'zstd', files })
-    const manifestSha256 = sha(manifest)
-    const path = 'manifests/win-x64/' + channel + '/' + version + '-' + manifestSha256 + '.json'
-    const raw = json({ ...meta, notes, manifest: path, manifestSha256 })
-    const signed = json({ payload: raw.toString('base64'), signature: sign(null, raw, key).toString('base64') })
+    const { manifest, manifestSha256, path, signed } = signedRelease(meta, files, notes, key)
     const check = info => {
       if (info?.version === version && info.manifestSha256 !== manifestSha256)
         throw Error('同版本清单发生变化，请提升版本号')

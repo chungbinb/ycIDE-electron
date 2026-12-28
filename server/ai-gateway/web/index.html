@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 额度中心 · ycIDE</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="bar">
+<a href="https://bbs.ycide.dev/" class="brand"><img src="logo.svg" alt="">ycIDE</a>
+<span class="section">AI 额度中心</span>
+<span id="identity"></span>
+<button type="button" id="logout" hidden>退出中心</button>
+</div></header>
+<main>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="entry" class="panel centered"><h1>AI 额度中心</h1><p id="hint">正在读取社区账号…</p><a class="primary" href="https://bbs.ycide.dev/plugin.php?id=ycideai:portal">从社区进入</a></div>
+<section id="workspace" hidden>
+<nav aria-label="额度中心"><button data-view="mine" type="button">我的额度</button><button data-view="campaigns" type="button">赠送活动</button><button data-view="admin" type="button" hidden>后台管理</button><button id="reload" type="button">刷新</button></nav>
+<div id="page"></div>
+</section>
+</main>
+<footer>ycIDE 社区服务　·　时间为北京时间　·　网页授权 15 分钟后失效</footer>
+</body>
+</html>

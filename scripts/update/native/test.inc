@@ -32,7 +32,7 @@ void renderTest(){
         ofstream out(path,ios::binary);
         out.write((char*)&header,sizeof(header)).write((char*)&h,sizeof(h)).write((char*)pixels,780*443*4);
     };
-    ui.phase=Offer;ui.current=L"0.0.5-beta.71";ui.target=L"0.0.5-beta.72";ui.verified=true;
+    ui.phase=Offer;ui.current=L"0.1.0";ui.target=L"0.1.1";ui.verified=true;
     ui.notes=L"• Windows 版改用独立 C++ Updater.exe 完成差异比对、下载、校验、安装和失败回滚。支持按 64 KiB 数据块更新 ycIDE.exe。\n\n• 更新窗口跟随 ycIDE 主题，可随时切换更新说明和文件列表，下载完成后再确认安装。";
     ui.rows={{L"ycIDE.exe",6962},{L"Updater.exe",524288},{L"resources/app.asar",4613734},{L"updater-licenses.txt",2150}};
     ui.total=5147134;
@@ -76,7 +76,8 @@ int wmain(int argc,wchar_t** argv){
         if(argc==2){
             const fs::path root=argv[1];
             Server server;
-            auto info=verifyLatest(server.get("beta/latest.json",131072),"beta");
+            string channel=versionParts(versionOf(root/Target)).size()==4?"beta":BuildChannel;
+            auto info=verifyLatest(server.get(channel+"/latest.json",131072),channel);
             auto data=server.get(info.at("manifest"),32*1024*1024);
             require(sha(data)==info.at("manifestSha256"),"manifest");
             auto m=Json::parse(data);
@@ -115,6 +116,7 @@ int wmain(int argc,wchar_t** argv){
             require(failed,"unsafe path");
         }
         require(versionParts("1.0.0-beta.10")>versionParts("1.0.0-beta.9"),"version");
+        require(versionParts("0.1.0").size()==3 && versionParts("0.1.10")>versionParts("0.1.9"),"internal version");
         auto a=dir/"a",b=dir/"b";
         writeFile(a,"old");writeFile(b,"locked");
         vector<File> updates;

@@ -20,6 +20,7 @@ import ThemeSettingsDialog from './components/ThemeSettingsDialog/ThemeSettingsD
 import ThemeManager from './components/ThemeManager/ThemeManager'
 import SettingsDialog from './components/SettingsDialog/SettingsDialog'
 import AboutDialog from './components/AboutDialog/AboutDialog'
+import CommunityAccount from './components/CommunityAccount/CommunityAccount'
 import { agentProjectInfo, createProjectTool } from '../../shared/agentProject'
 import AIAssistantPanel from './components/AIAssistantPanel/AIAssistantPanel'
 import type { SelectionTarget, DesignForm, DesignControl, LibWindowUnit } from './components/Editor/VisualDesigner'
@@ -4515,11 +4516,6 @@ function App(): React.JSX.Element {
     toggleAIPanel()
   }, [toggleAIPanel])
 
-  const openUserPanel = useCallback(() => {
-    setShowOutput(true)
-    setOutputMessages(prev => [...prev, { type: 'info', text: '用户功能正在开发中。' }])
-  }, [])
-
   const getActiveEditorTab = useCallback((): EditorTab | null => {
     const activeId = activeFileIdRef.current
     if (!activeId) return null
@@ -5560,15 +5556,7 @@ function App(): React.JSX.Element {
           >
             <Icon preserveOriginalColors className="activity-icon-original" name="spy" size={ideSettings.toolbarIconSize} />
           </button>
-          <button
-            type="button"
-            className="activity-button activity-button-bottom"
-            title="用户"
-            aria-label="用户"
-            onClick={openUserPanel}
-          >
-            <Icon preserveOriginalColors className="activity-icon-original" name="account" size={ideSettings.toolbarIconSize} />
-          </button>
+          <CommunityAccount iconSize={ideSettings.toolbarIconSize} />
         </aside>
         {activityBarContextMenu && (
           <div

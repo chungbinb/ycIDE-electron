@@ -10,7 +10,8 @@ struct UpdateView {
     vector<Row> rows;
     size_t value=0,total=1,index=0;
     ULONGLONG started=0;
-    bool beta=true,verified=false,showNotes=true,finished=false,follow=true;
+    string channel=BuildChannel;
+    bool verified=false,showNotes=true,finished=false,follow=true;
     int scroll=0,limit=0,hover=0,focus=0;
 } ui;
 
@@ -282,6 +283,7 @@ void paint(HDC dc,int width,int height){
     }
     g.box(0,419,780,24,theme("statusbar-bg",accent),"statusbar-bg");
     g.arrow(19,431,foot);g.text(32,431,120,L"增量更新",foot,12);
-    g.text(480,431,287,ui.beta?L"测试版   |   Windows x64":L"正式版   |   Windows x64",foot,12,DT_RIGHT);
+    g.text(480,431,287,ui.channel=="internal"?L"内测版   |   Windows x64":
+        ui.channel=="beta"?L"开发测试版   |   Windows x64":L"正式版   |   Windows x64",foot,12,DT_RIGHT);
     RestoreDC(dc,save);
 }

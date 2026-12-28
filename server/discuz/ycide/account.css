@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light dark;
+  --surface: #fff;
+  --canvas: #f2f5f9;
+  --text: #1c283b;
+  --muted: #506176;
+  --stroke: #dce3eb;
+  --tint: #edf5ff;
+  --ink: #115db2;
+  --button: #1264c3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #21262e;
+    --canvas: #161a20;
+    --text: #ebf0f6;
+    --muted: #afbccc;
+    --stroke: #384453;
+    --tint: #192f49;
+    --ink: #91c5ff;
+    --button: #1767be;
+  }
+}
+body {
+  margin: 0; padding: clamp(16px, 7vh, 92px) 16px;
+  min-height: 100vh; display: grid; place-items: center;
+  font: 15px/1.75 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  background: var(--canvas); color: var(--text);
+}
+main {
+  width: min(100%, 462px); padding: clamp(20px, 6vw, 34px);
+  background: var(--surface); border: 1px solid var(--stroke);
+  border-radius: 16px; box-shadow: 0 14px 50px #101c3010;
+}
+header { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; color: var(--text);
+  font-size: 20px; font-weight: 650; letter-spacing: -.5px;
+}
+.brand::before { content: ""; width: 33px; height: 33px; background: url(logo.svg) center / contain no-repeat; }
+h1 { font-size: 23px; line-height: 1.4; margin: 28px 0 10px; }
+p { font-size: 14px; margin: 8px 0; color: var(--muted); overflow-wrap: anywhere; }
+strong { color: var(--text); }
+.match { text-align: center; padding: 16px; margin: 22px 0; background: var(--tint); border-radius: 10px; }
+.match span { color: var(--muted); font-size: 13px; }
+.match b { color: var(--ink); display: block; font: 600 32px/1.35 Consolas, monospace; letter-spacing: .18em; padding-left: .18em; }
+.security { font-size: 13px; }
+form { display: flex; align-items: center; gap: 10px; margin-top: 26px; }
+button {
+  flex: 1; padding: 10px 16px; border: 1px solid transparent; font: inherit;
+  border-radius: 7px; cursor: pointer; color: #fff; background: var(--button);
+}
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+button:hover { filter: brightness(1.1); }
+.secondary { flex: none; background: var(--surface); color: var(--text); border-color: var(--stroke); }
+.secondary:hover { background: var(--canvas); }
+.device { padding-top: 16px; border-top: 1px solid var(--stroke); justify-content: space-between; flex-wrap: wrap; }
+.device small { display: block; color: var(--muted); font-size: 12px; }
+.device button { font-size: 13px; padding: 6px 12px; }

@@ -2,6 +2,7 @@ import './SettingsDialog.css'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { DEFAULT_IDE_SETTINGS, MAX_FROSTED_BLUR, MIN_FOREGROUND_OPACITY, MIN_WINDOW_OPACITY, type IDESettings } from '../../../../shared/settings'
 import { collectAIModels, collectProviderKeySlots } from '../../../../shared/plugin/aiContributions'
+import { modelOptionsFor } from '../CommunityAccount/models'
 import { collectCompilers } from '../../../../shared/plugin/compilerContributions'
 import { collectRenderers, renderersForSurface } from '../../../../shared/plugin/rendererContributions'
 import { useEnabledManifests } from '../../workbench/commands'
@@ -77,10 +78,7 @@ function SettingsDialog({ settings, onClose, onSave, onChange }: SettingsDialogP
 
   // 模型列表来自插件贡献的 aiProviders + 用户自定义模型
   const manifests = useEnabledManifests()
-  const aiModelOptions = [
-    ...collectAIModels(manifests).map(m => ({ label: m.label, value: m.id })),
-    ...draft.aiCustomModels.map(m => ({ label: m.label, value: m.id })),
-  ]
+  const aiModelOptions = modelOptionsFor(collectAIModels(manifests), draft.aiCustomModels, !!window.api?.account?.supportsAI)
   const providerKeySlots = collectProviderKeySlots(manifests)
   const compilers = collectCompilers(manifests)
   const flowLineRenderers = renderersForSurface('eycTable.flowLines', collectRenderers(manifests))
@@ -482,10 +480,10 @@ function SettingsDialog({ settings, onClose, onSave, onChange }: SettingsDialogP
             <input
               type="password"
               className="settings-input"
-              title="DeepSeek API Key"
+              title="仅供自带 Key 的模型直连 DeepSeek，社区模型无需填写"
               value={draft.aiDeepseekApiKey}
               onChange={(e) => updateDraft('aiDeepseekApiKey', e.target.value)}
-              placeholder="sk-..."
+              placeholder="sk-...（社区模型无需填写）"
               autoComplete="off"
             />
             <span className="settings-unit" />

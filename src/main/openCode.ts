@@ -14,6 +14,8 @@ export interface AgentProvider {
   endpoint: string
   model: string
   key: string
+  request?: typeof fetch
+  session?: symbol
 }
 export class OpenCodeSetupError extends Error {}
 
@@ -77,9 +79,10 @@ export class OpenCodeSession {
       else body.messages.unshift({ role: 'system', content: assistantLanguage })
       // OpenAI 兼容适配器不保留多轮思考字段。工具模式显式关闭 DeepSeek 思考，避免下一轮请求丢失上下文。
       if (new URL(endpoint).hostname === 'api.deepseek.com') body.thinking = { type: 'disabled' }
-      const response = await fetch(endpoint, {
+      const send = this.provider.request ?? fetch
+      const response = await send(endpoint, {
         method: 'POST', redirect: 'error', signal: this.abort.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+        headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) },
         body: JSON.stringify(body),
       })
       res.writeHead(response.status, { 'content-type': response.headers.get('content-type') || 'application/json' })

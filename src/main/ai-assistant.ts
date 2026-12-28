@@ -16,6 +16,7 @@ type ProviderConfig = {
   endpoint: string
   model: string
   envKey?: string
+  request?: typeof fetch
 }
 
 type OpenAIMessage = {
@@ -83,6 +84,7 @@ function resolveProvider(model: AISupportedModel, models: AIModelEndpoint[] = []
     endpoint: entry.endpoint,
     model: entry.modelName,
     envKey: entry.envKey,
+    request: entry.request,
   }
 }
 
@@ -139,7 +141,7 @@ async function requestCompletion(
 
   const envKey = provider.envKey
   const apiKey = (apiKeyOverride || '').trim() || (envKey ? process.env[envKey] : '')
-  if (!apiKey) {
+  if (!apiKey && !provider.request) {
     return {
       ok: false,
       error: envKey
@@ -148,7 +150,7 @@ async function requestCompletion(
     }
   }
 
-  const fetchFn = (globalThis as { fetch?: (input: string, init?: unknown) => Promise<{ ok: boolean; status: number; json: () => Promise<OpenAIResponse> }> }).fetch
+  const fetchFn = provider.request ?? globalThis.fetch
   if (!fetchFn) {
     return {
       ok: false,
@@ -161,7 +163,7 @@ async function requestCompletion(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
       body: JSON.stringify({
         model: provider.model,
@@ -171,7 +173,7 @@ async function requestCompletion(
       }),
     })
 
-    const payload = await response.json()
+    const payload = await response.json() as OpenAIResponse
     const message = payload.choices?.[0]?.message
     const messageContent = readTextContent(message?.content)
     const toolCalls = Array.isArray(message?.tool_calls) ? message.tool_calls : []
@@ -219,7 +221,7 @@ async function requestCompletionStream(
 
   const envKey = provider.envKey
   const apiKey = (apiKeyOverride || '').trim() || (envKey ? process.env[envKey] : '')
-  if (!apiKey) {
+  if (!apiKey && !provider.request) {
     return {
       ok: false,
       error: envKey
@@ -228,14 +230,7 @@ async function requestCompletionStream(
     }
   }
 
-  const fetchFn = (globalThis as {
-    fetch?: (input: string, init?: unknown) => Promise<{
-      ok: boolean
-      status: number
-      body?: { getReader: () => { read: () => Promise<{ done: boolean; value?: Uint8Array }> } } | null
-      json: () => Promise<OpenAIResponse>
-    }>
-  }).fetch
+  const fetchFn = provider.request ?? globalThis.fetch
 
   if (!fetchFn) {
     return {
@@ -249,7 +244,7 @@ async function requestCompletionStream(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
       body: JSON.stringify({
         model: provider.model,
@@ -260,7 +255,7 @@ async function requestCompletionStream(
     })
 
     if (!response.ok) {
-      const payload = await response.json()
+      const payload = await response.json() as OpenAIResponse
       return {
         ok: false,
         error: payload.error?.message || `AI 服务请求失败 (${response.status})`,
@@ -278,6 +273,7 @@ async function requestCompletionStream(
     const decoder = new TextDecoder('utf-8')
     let buffer = ''
     let merged = ''
+    let streamError = ''
 
     const processBufferLine = (line: string): boolean => {
       const trimmed = line.trim()
@@ -289,6 +285,10 @@ async function requestCompletionStream(
 
       try {
         const chunk = JSON.parse(data) as OpenAIStreamChunk
+        if (chunk.error) {
+          streamError = chunk.error.message || 'AI 返回异常，回复未完成。'
+          return true
+        }
         const delta = readTextContent(chunk.choices?.[0]?.delta?.content)
         if (delta) {
           merged += delta
@@ -308,7 +308,7 @@ async function requestCompletionStream(
     while (!doneFromStream) {
       const { done, value } = await reader.read()
       if (done) break
-      buffer += decoder.decode(value, { stream: true })
+      buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
 
       let sepIndex = buffer.indexOf('\n\n')
       while (sepIndex >= 0) {
@@ -326,6 +326,10 @@ async function requestCompletionStream(
       }
     }
 
+    if (streamError) return { ok: false, error: streamError }
+    if (!doneFromStream && provider.request) {
+      return { ok: false, error: '社区 AI 响应中断，请检查额度记录后再试。' }
+    }
     if (!merged.trim()) {
       return {
         ok: false,

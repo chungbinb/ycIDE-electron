@@ -24,6 +24,11 @@ using Json = nlohmann::json;
 using Bytes = vector<unsigned char>;
 constexpr size_t Block = 65536;
 constexpr auto Target = L"ycIDE.exe";
+#ifdef YCIDE_INTERNAL
+constexpr auto BuildChannel = "internal";
+#else
+constexpr auto BuildChannel = "stable";
+#endif
 const wchar_t* Title = L"ycIDE 更新程序";
 HWND windowHandle;
 atomic_bool cancelled{false};
@@ -116,9 +121,10 @@ string versionOf(const fs::path& exe){
     return string(text.begin(),text.end());
 }
 Json verifyLatest(const Bytes& bytes,const string& channel){
+    require(channel=="internal" || channel=="beta" || channel=="stable","未知更新通道");
     auto env=Json::parse(bytes);
     auto payload=decode(env.at("payload")), sig=decode(env.at("signature"));
-    const auto key=decode(channel=="beta" ? "MCowBQYDK2VwAyEA9dX6sMQgAQIYRgyDdagF6A3R+75I88NB1EWcyDZxS4s="
+    const auto key=decode(channel!="stable" ? "MCowBQYDK2VwAyEA9dX6sMQgAQIYRgyDdagF6A3R+75I88NB1EWcyDZxS4s="
                                         : "MCowBQYDK2VwAyEAZY/JjJDSIMvC4cAPYsFTENjH2WVlfDOKkCUwYkPVULg=");
     require(sig.size()==64 && key.size()==44 && crypto_ed25519_check(sig.data(),key.data()+12,payload.data(),payload.size())==0,"更新签名无效");
     auto info=Json::parse(payload);
@@ -352,8 +358,8 @@ void update(const fs::path& root,DWORD parent,const string& expected){
     Server server;
     auto current=versionOf(root/Target);
     auto local=versionParts(current);
-    string channel=local.size()==4 ? "beta" : "stable";
-    change([&]{ui.current=wide(current);ui.beta=channel=="beta";});
+    string channel=local.size()==4 ? "beta" : BuildChannel;
+    change([&]{ui.current=wide(current);ui.channel=channel;});
     auto info=verifyLatest(server.get(channel+"/latest.json",131072),channel);
     string version=info.at("version");
     bool latest=versionParts(version)<=local;

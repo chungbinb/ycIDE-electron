@@ -14,6 +14,7 @@ export default defineConfig({
   publicDir: resolve('src/web/public'),
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
+    __YCIDE_CHANNEL__: JSON.stringify(process.env.YCIDE_RELEASE_CHANNEL ?? 'internal'),
   },
   resolve: {
     alias: {
@@ -38,5 +39,15 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'ycide-license-notices',
+      generateBundle() {
+        for (const fileName of ['LICENSE', 'NOTICE']) {
+          this.emitFile({ type: 'asset', fileName, source: readFileSync(resolve(fileName)) })
+        }
+      },
+    },
+  ],
 })

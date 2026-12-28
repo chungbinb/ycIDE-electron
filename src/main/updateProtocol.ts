@@ -1,8 +1,11 @@
 import { verify } from 'node:crypto'
 import { Readable } from 'node:stream'
+import { releaseChannel } from '../shared/releaseChannel'
 
+const testKey = 'MCowBQYDK2VwAyEA9dX6sMQgAQIYRgyDdagF6A3R+75I88NB1EWcyDZxS4s='
 const keys = {
-  beta: 'MCowBQYDK2VwAyEA9dX6sMQgAQIYRgyDdagF6A3R+75I88NB1EWcyDZxS4s=',
+  internal: testKey,
+  beta: testKey,
   stable: 'MCowBQYDK2VwAyEAZY/JjJDSIMvC4cAPYsFTENjH2WVlfDOKkCUwYkPVULg='
 }
 type Channel = keyof typeof keys
@@ -18,7 +21,7 @@ function parts(version: string) {
   return numbers
 }
 export function channelOf(version: string): Channel {
-  return parts(version).length === 4 ? 'beta' : 'stable'
+  return parts(version).length === 4 ? 'beta' : releaseChannel
 }
 export function newer(next: string, local: string) {
   const a = parts(next), b = parts(local)
@@ -35,7 +38,7 @@ export function decodeRelease(bytes: Buffer, channel: Channel): Release {
     throw Error('更新签名无效')
   const info: Release = JSON.parse(raw.toString())
   if (info.schema !== 1 || info.platform !== 'win-x64' || info.channel !== channel ||
-      channelOf(info.version) !== channel || !hex.test(info.manifestSha256) || typeof info.notes !== 'string' ||
+      (parts(info.version).length === 4) !== (channel === 'beta') || !hex.test(info.manifestSha256) || typeof info.notes !== 'string' ||
       info.manifest !== 'manifests/win-x64/' + channel + '/' + info.version + '-' + info.manifestSha256 + '.json')
     throw Error('更新通道或版本信息错误')
   return info

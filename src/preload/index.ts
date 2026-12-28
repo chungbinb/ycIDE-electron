@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { normalizeRuntimePlatform } from '../shared/platform'
 import { THEME_CONFIG_VERSION } from '../shared/theme'
 import type { IDESettings } from '../shared/settings'
+import type { CommunityAccountState, CommunityAction, CommunityQuotaResult } from '../shared/communityAccount'
 import type { PluginManifest } from '../shared/plugin/manifest'
 import type { WindowUiProviderEntry } from '../shared/plugin/windowUiProviders'
 import type { AIChatRequest, AIChatResult, AIChatWithToolsRequest, AIChatWithToolsResult, AIEditRequest, AIEditResult } from '../shared/ai'
@@ -104,6 +105,16 @@ type ThemeImportCommitResult =
 
 // 向渲染进程安全暴露的 API
 const api = {
+  account: {
+    supportsAI: true,
+    quota: () => ipcRenderer.invoke('account:quota') as Promise<CommunityQuotaResult>,
+    run: (action: CommunityAction) => ipcRenderer.invoke('account:run', action) as Promise<CommunityAccountState>,
+    onChange: (callback: (state: CommunityAccountState) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: CommunityAccountState): void => callback(state)
+      ipcRenderer.on('account:changed', listener)
+      return () => { ipcRenderer.removeListener('account:changed', listener) }
+    },
+  },
   // 窗口控制
   window: {
     ensureWorkspaceWidth: (width: number, side: 'left' | 'right') =>

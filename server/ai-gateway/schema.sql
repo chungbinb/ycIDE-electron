@@ -1,0 +1,82 @@
+CREATE TABLE IF NOT EXISTS ai_policy (
+  id TINYINT NOT NULL PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  pro_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  daily_cap BIGINT NOT NULL DEFAULT 1000000,
+  output_limit INT NOT NULL DEFAULT 8192,
+  rpm INT NOT NULL DEFAULT 15
+) ENGINE=InnoDB;
+INSERT IGNORE INTO ai_policy (id) VALUES (1);
+CREATE TABLE IF NOT EXISTS ai_wallet (
+  uid BIGINT NOT NULL PRIMARY KEY,
+  available BIGINT NOT NULL DEFAULT 0,
+  held BIGINT NOT NULL DEFAULT 0,
+  used BIGINT NOT NULL DEFAULT 0,
+  blocked BOOLEAN NOT NULL DEFAULT FALSE,
+  CHECK (available >= 0 AND held >= 0 AND used >= 0)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ai_daily (
+  day INT NOT NULL PRIMARY KEY,
+  held BIGINT NOT NULL DEFAULT 0,
+  used BIGINT NOT NULL DEFAULT 0,
+  CHECK (held >= 0 AND used >= 0)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ai_request (
+  uid BIGINT NOT NULL,
+  request_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  model VARCHAR(48) NOT NULL,
+  status VARCHAR(16) NOT NULL,
+  day INT NOT NULL,
+  reserved BIGINT NOT NULL,
+  input_tokens BIGINT NOT NULL DEFAULT 0,
+  output_tokens BIGINT NOT NULL DEFAULT 0,
+  charged BIGINT NOT NULL DEFAULT 0,
+  reason VARCHAR(60) NOT NULL DEFAULT '',
+  created BIGINT NOT NULL,
+  settled BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (uid, request_id),
+  KEY uid_created (uid, created),
+  KEY status_created (status, created),
+  KEY day_status (day, status)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ai_ledger (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  uid BIGINT NOT NULL,
+  delta BIGINT NOT NULL,
+  ref VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  actor BIGINT NOT NULL,
+  note VARCHAR(180) NOT NULL,
+  created BIGINT NOT NULL,
+  UNIQUE KEY unique_entry (uid, ref),
+  KEY uid_id (uid,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS ai_campaign (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(80) NOT NULL,
+  kind VARCHAR(16) NOT NULL,
+  amount BIGINT NOT NULL,
+  slots INT NOT NULL,
+  starts BIGINT NOT NULL,
+  ends BIGINT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'open',
+  participants INT NOT NULL DEFAULT 0,
+  winners INT NOT NULL DEFAULT 0,
+  KEY status_ends (status, ends)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS ai_entry (
+  campaign BIGINT NOT NULL,
+  uid BIGINT NOT NULL,
+  joined BIGINT NOT NULL,
+  won BOOLEAN NOT NULL DEFAULT FALSE,
+  PRIMARY KEY (campaign, uid),
+  KEY uid_joined (uid,joined)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ai_audit (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  actor BIGINT NOT NULL,
+  operation CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  action VARCHAR(24) NOT NULL,
+  details VARCHAR(400) NOT NULL,
+  created BIGINT NOT NULL,
+  UNIQUE KEY unique_operation (actor, operation)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

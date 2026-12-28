@@ -64,6 +64,8 @@ jobs:
         run: New-Item -ItemType Directory -Force compiler | Out-Null
 
       - name: 打包 Windows 稳定版
+        env:
+          YCIDE_RELEASE_CHANNEL: stable
         run: npm run package:win:zip
 
       - name: 暂存稳定包供发布任务使用

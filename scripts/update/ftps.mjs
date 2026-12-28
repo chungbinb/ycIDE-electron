@@ -89,7 +89,7 @@ export function createStore(user, password, prefix = '') {
   return {
     close() { clients.forEach(c => c.close()) },
     async readManifest(path) {
-      if (!/^manifests\/win-x64\/(beta|stable)\/[\w.-]+\.json$/.test(path)) throw Error('清单路径无效')
+      if (!/^manifests\/win-x64\/(internal|beta|stable)\/[\w.-]+\.json$/.test(path)) throw Error('清单路径无效')
       const res = await get(path)
       if (res.status !== 200) throw Error('无法读取历史清单 ' + res.status)
       return Buffer.from(await res.arrayBuffer())
@@ -133,7 +133,7 @@ export function createStore(user, password, prefix = '') {
       })
     },
     pruneDownloads(folder, obsolete) {
-      if (!/^downloads\/(beta|stable)$/.test(folder)) throw Error('完整包目录无效')
+      if (!/^downloads\/(internal|beta|stable)$/.test(folder)) throw Error('完整包目录无效')
       return run(clients[2], async ftp => {
         for (const f of await ftp.list(remote(folder))) {
           if (f.isFile && obsolete(f.name)) await ftp.remove(remote(folder + '/' + f.name))

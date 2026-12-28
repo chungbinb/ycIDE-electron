@@ -1,0 +1,29 @@
+[Unit]
+Description=ycIDE AI gateway
+Wants=network-online.target
+After=network-online.target mysql.service mysqld.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/ycide-ai
+ExecStart=/opt/ycide-ai/ycide-ai-gateway
+EnvironmentFile=/etc/ycide-ai/gateway.env
+LoadCredential=YCIDE_DB_PASSWORD:/etc/ycide-ai/YCIDE_DB_PASSWORD
+LoadCredential=DEEPSEEK_API_KEY:/etc/ycide-ai/DEEPSEEK_API_KEY
+Restart=on-failure
+RestartSec=8s
+TimeoutStopSec=315s
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

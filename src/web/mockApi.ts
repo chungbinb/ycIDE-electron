@@ -194,6 +194,12 @@ const showNotice = (): void => { window.alert(WEB_NOTICE) }
 const dirOf = (p: string): string => p.replace(/[\\/][^\\/]*$/, '')
 
 const api = {
+  account: {
+    supportsAI: false,
+    quota: async () => ({ ok: false as const, error: WEB_NOTICE }),
+    run: async () => ({ phase: 'unavailable' as const }),
+    onChange: () => () => {},
+  },
   window: {
     minimize: () => {},
     maximize: () => {},
@@ -214,7 +220,7 @@ const api = {
     getInfo: async () => ({
       appVersion: `${__APP_VERSION__} (网页版)`,
       author: 'chungbinb',
-      license: 'MIT',
+      license: 'MITNC-1.0',
       runtime: { electron: '-', chromium: navigator.userAgent, node: '-', v8: '-' },
       zig: '-',
       libs: { react: '19', monaco: '-', xterm: '-', nodePty: '-', vite: '-', typescript: '-' },

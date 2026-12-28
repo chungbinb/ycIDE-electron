@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, memo } from 'react'
 import { useCursorPos } from '../../stores/cursorPosStore'
+import { releaseLabel } from '../../../../shared/releaseChannel'
 import './StatusBar.css'
 
 const faces = import.meta.glob<string>('../../assets/peach/status/*.svg', { eager: true, import: 'default' })
@@ -141,7 +142,7 @@ function StatusBar({
         )}
         <CursorPositionIndicator />
         {docType && <span className="statusbar-item">{docType}</span>}
-        <span className="statusbar-item">ycIDE v{__APP_VERSION__}</span>
+        <span className="statusbar-item">ycIDE v{__APP_VERSION__} · {releaseLabel}</span>
       </div>
     </footer>
   )

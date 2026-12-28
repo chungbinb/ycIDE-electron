@@ -1,0 +1,23 @@
+{
+  "Title": "Discuz! Plugin",
+  "Data": {
+    "plugin": {
+      "available": "0",
+      "adminid": "1",
+      "name": "ycIDE AI 额度中心",
+      "identifier": "ycideai",
+      "description": "通过社区账号使用 ycIDE AI，查看用量、参与活动和管理额度。",
+      "datatables": "",
+      "directory": "ycideai/",
+      "copyright": "ycIDE",
+      "version": "1.0.0",
+      "__modules": [
+        { "name": "portal", "menu": "AI 额度中心", "url": "", "type": "13", "adminid": "0", "displayorder": "0" },
+        { "name": "api", "menu": "", "url": "", "type": "13", "adminid": "0", "displayorder": "1" }
+      ]
+    },
+    "version": "X5.0",
+    "var": [],
+    "intro": "需先启用 ycIDE 社区服务与 Redis。入口 plugin.php?id=ycideai:portal。管理员还须列入网关的 UID 白名单。本插件不保存模型密钥。"
+  }
+}

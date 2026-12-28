@@ -1,12 +1,12 @@
 import { approvalPrompt } from './openCodeTools'
-import { app, ipcMain, type WebContents } from 'electron'
+import { app, ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { OpenCodeSession, OpenCodeSetupError, type AgentProvider } from './openCode'
 import type { OpenCodeRequest, OpenCodeResult, OpenCodeToolResult } from '../shared/openCode'
 
-export function registerOpenCode(getProvider: (id: string) => AgentProvider | undefined, enabled: () => boolean) {
+export function registerOpenCode(getProvider: (id: string, event: IpcMainInvokeEvent) => AgentProvider | undefined, enabled: () => boolean) {
   const binary = join(app.isPackaged ? join(process.resourcesPath, 'app.asar.unpacked') : app.getAppPath(),
     'node_modules', 'opencode-windows-x64', 'bin', 'opencode.exe')
   const sessions = new Map<WebContents, OpenCodeSession>()
@@ -41,12 +41,13 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
     if (entry?.owner === sender) entry.finish(result)
   })
   ipcMain.handle('ai:openCodeAvailable', () => process.platform === 'win32' && process.arch === 'x64' && existsSync(binary))
-  ipcMain.handle('ai:openCode', async ({ sender }, request: OpenCodeRequest): Promise<OpenCodeResult> => {
+  ipcMain.handle('ai:openCode', async (event, request: OpenCodeRequest): Promise<OpenCodeResult> => {
+    const { sender } = event
     try {
       if (!enabled() || !existsSync(binary)) throw new Error('OpenCode 不可用，可切换至自研引擎。')
       if (typeof request.projectDir !== 'string' || !request.prompt.trim()) throw new Error('请输入任务。')
-      const provider = getProvider(request.model)
-      if (!provider?.key) throw new Error('请在模型配置中设置当前模型的 API Key。')
+      const provider = getProvider(request.model, event)
+      if (!provider?.key && !provider?.request) throw new Error('请在模型配置中设置当前模型的 API Key。')
       if (!/^https?:\/\//i.test(provider.endpoint)) throw new Error('模型地址无效。')
       const createSession = () => {
         const next = new OpenCodeSession(binary, request.projectDir, provider)
@@ -60,7 +61,8 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
       let session = sessions.get(sender)
       if (session?.busy) throw new Error('OpenCode 正在执行任务。')
       if (!session || session.closed || previous?.activeId !== conversationId || session.project !== request.projectDir ||
-        session.provider.key !== provider.key || session.provider.model !== provider.model || session.provider.endpoint !== provider.endpoint) {
+        session.provider.key !== provider.key || session.provider.session !== provider.session ||
+        session.provider.model !== provider.model || session.provider.endpoint !== provider.endpoint) {
         if (!watched.has(sender)) {
           watched.add(sender)
           const cleanup = () => {
@@ -80,7 +82,7 @@ export function registerOpenCode(getProvider: (id: string) => AgentProvider | un
       }
       const histories = previous && previous.project === request.projectDir &&
         previous.provider.model === provider.model && previous.provider.endpoint === provider.endpoint &&
-        previous.provider.key === provider.key ? previous.histories : new Map<string, string[]>()
+        previous.provider.key === provider.key && previous.provider.session === provider.session ? previous.histories : new Map<string, string[]>()
       const turns = histories.get(conversationId) ?? []
       histories.delete(conversationId)
       histories.set(conversationId, turns)

@@ -5,6 +5,8 @@ import { resolve, join } from 'node:path'
 
 const cache = resolve('.local-build-cache/updater')
 const bin = resolve('lib/eui/portable/toolchain/bin')
+const channel = process.env.YCIDE_RELEASE_CHANNEL ?? 'internal'
+if (!['internal', 'stable'].includes(channel)) throw Error('无效的构建通道')
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: cache, stdio: 'inherit' })
 mkdirSync(cache, { recursive: true })
 function dependency(name, source, hash, folder, dirs) {
@@ -29,6 +31,7 @@ writeFileSync(join(cache,'updater.rc'), '101 ICON "' + resolve('resources/icon.i
 run(join(bin,'x86_64-w64-mingw32-windres.exe'),['-i','updater.rc','-O','coff','-o','icon.o'])
 const test = process.argv.includes('--test')
 run(join(bin,'x86_64-w64-mingw32-clang++.exe'),['-O2','-std=c++17','-static','-municode','-s',
+  ...(channel === 'internal' ? ['-DYCIDE_INTERNAL'] : []),
   ...(test ? ['-DUPDATER_TEST'] : ['-mwindows']),...inc,resolve('scripts/update/native/main.cpp'),
   'zstddeclib-in.o','monocypher.o','monocypher-ed25519.o','-lwinhttp','-lbcrypt','-lcrypt32','-lversion','icon.o','-lgdi32','-lmsimg32',
   '-o',test ? 'UpdaterTest.exe' : 'Updater.exe'])
