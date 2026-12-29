@@ -88,6 +88,8 @@ export function runtimeI386(a:Assembler32) {
       case 'wide':case 'decode':case 'ansiWide':{
         const count=reserve(),cp=reserve()
         if(op==='ansiWide'){
+          // ANSI DLL 边界统一使用 GBK（936），不依赖系统 ANSI 代码页；同时初始化 cp 避免栈残留。
+          save(cp,936)
           test(x,skip);crt('strlen',x);save(count);label(skip)
         }else {
           save(count,len(x));save(cp,65001)
@@ -113,7 +115,7 @@ export function runtimeI386(a:Assembler32) {
         break
       }
       case 'fromWide':case 'ansi':{
-        const cp=op==='ansi'?0:65001
+        const cp=op==='ansi'?936:65001
         const n=temp(()=>kernel('WideCharToMultiByte',cp,0,x,-1,0,0,0,0))
         test(n,done)
         const r=alloc(plus(n,-1))

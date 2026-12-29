@@ -869,7 +869,8 @@ export function createRuntime(asm: RuntimeEmitter) {
       branch('eq',empty)
       save(c,'rcx')
       for (const write of [false,true]) {
-        set('rcx',0)
+        // ANSI DLL 文本统一按 GBK（936）往返，不依赖系统 ANSI 代码页。
+        set('rcx',936)
         set('rdx',0)
         load('r8',c)
         set('r9',-1)
@@ -935,7 +936,7 @@ export function createRuntime(asm: RuntimeEmitter) {
         save(32, 'rax')
         if (write) load('rax', length)
         save(40, 'rax')
-        set('rcx', 0)
+        set('rcx', 936)
         set('rdx', 0)
         load('r8', source)
         set('r9', -1)

@@ -3410,6 +3410,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     })
   }, [])
 
+  // 一键折叠/展开当前文档的所有子程序（沿用 collapsedSubNames 的子程序名 key）
+  const foldAllSubs = useCallback(() => {
+    setCollapsedSubNames(new Set(subFoldRanges.map(range => range.name)))
+  }, [subFoldRanges])
+  const unfoldAllSubs = useCallback(() => setCollapsedSubNames(new Set()), [])
+
   // 编辑落在折叠范围内时自动展开该子程序（键盘导航/搜索跳转等路径兜底）
   const expandSubContainingLine = useCallback((lineIndex: number, includeHeader = false) => {
     const hit = collapsedSubRangesRef.current.find(range => (lineIndex > range.startLine || (includeHeader && lineIndex === range.startLine)) && lineIndex <= range.endLine)
@@ -7545,11 +7551,21 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (key === 'b') {
         event.preventDefault()
         applyEditorContextAction('unblock')
+        return
+      }
+      if (key === 'a' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
+        event.preventDefault()
+        foldAllSubs()
+        return
+      }
+      if (key === 'd' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
+        event.preventDefault()
+        unfoldAllSubs()
       }
     }
     view.addEventListener('keydown', onKeyDown)
     return () => view.removeEventListener('keydown', onKeyDown)
-  }, [view, applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection])
+  }, [view, applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection, localRouteLanguage, isResourceTableDoc, subFoldRanges.length, foldAllSubs, unfoldAllSubs])
 
   const navigateToSubprogramInternal = useCallback((subName: string, fallbackLine?: number, preferredHeaderIndex?: number) => {
     const navSeq = ++subNavSeqRef.current
@@ -10010,6 +10026,17 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
               <button type="button" className="eyc-editor-context-menu-item" onClick={() => applyEditorContextAction('unblock')}>
                 <span className="eyc-editor-context-menu-item-label">B.解除屏蔽</span>
                 <span className="eyc-editor-context-menu-item-shortcut">Ctrl+M</span>
+              </button>
+            </>
+          )}
+          {!localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0 && (
+            <>
+              <div className="eyc-editor-context-menu-sep" />
+              <button type="button" className="eyc-editor-context-menu-item" onClick={foldAllSubs} disabled={collapsedSubRanges.length >= subFoldRanges.length}>
+                <span className="eyc-editor-context-menu-item-label">A.全部折叠子程序</span>
+              </button>
+              <button type="button" className="eyc-editor-context-menu-item" onClick={unfoldAllSubs} disabled={collapsedSubRanges.length === 0}>
+                <span className="eyc-editor-context-menu-item-label">D.全部展开子程序</span>
               </button>
             </>
           )}
