@@ -6,11 +6,12 @@ import { runtimeI386 } from './i386Runtime'
 import { isManaged, slotCount, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import type { RealExpression, NativeMenuItem } from './ir'
 import type { MachineImage } from './pe'
+import { matchWideElementUpdate, matchWideUpdate, pureIndex, type WideElementUpdate, type WideUpdate } from './wideUpdate'
 
 export function encodeI386(program:NativeProgram, dll=false, projectDir=''):MachineImage {
   const coff:CoffCall[]=[]
   const a=i386Assembler()
-  const {emit,branch,label,cmp,test,begin,end,load,call,save,temp,field,plus,local,arg,addr,reserve,store,crt,kernel,user,literal,pointer,global,api}=a
+  const {emit,word,branch,label,cmp,test,begin,end,load,call,save,temp,field,plus,local,arg,addr,reserve,store,crt,kernel,user,literal,pointer,global,api}=a
   const rt=runtimeI386(a)
   const {expr,invoke,bad,add,mul,keep}=rt
   const forms=program.window?[program.window,...program.window.secondary??[]]:[]
@@ -37,9 +38,24 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   }
   const element=(s:NativeElement)=>{
     const descriptor=array(s.array)
-    const i=temp(plus(value(s.index),-1))
-    cmp(i,field(descriptor,4));branch(rt.trap(s.location+'：数组下标越界'),0x83)
-    return add(field(descriptor),mul(i,4))
+    let i:Arg
+    const index=s.index
+    if(index.kind==='runtime'&&index.operation==='tableIndex'&&!index.scan&&index.args.length>=3&&pureIndex(index)){
+      const row=temp(value(index.args[0].value)),col=temp(value(index.args[1].value)),wid=temp(value(index.args[2].value))
+      const prod=reserve(),bad=rt.trap('二维数组下标越界')
+      const inline:Arg=()=>{
+        cmp(row,0);branch(bad,0x8e)
+        cmp(col,0);branch(bad,0x8e)
+        cmp(col,wid);branch(bad,0x8f)
+        mul(plus(row,-1),wid)();branch(bad,0x80)
+        save(prod)
+        add(local(prod),col)();branch(bad,0x80)
+      }
+      i=temp(inline)
+    } else i=temp(value(index))
+    const j=temp(plus(i,-1))
+    cmp(j,field(descriptor,4));branch(rt.trap(s.location+'：数组下标越界'),0x83)
+    return add(field(descriptor),mul(j,4))
   }
   function borrow(target:NativeElement,acquire:boolean){
     if(target.array.length)return
@@ -316,6 +332,235 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     crt('sprintf',text,literal('%.15g'),local(p),local(p+4))
     return expr('bytes',text,temp())
   }
+  function emitRawWide(v: NativeValue, type: 'long' | 'real', out: number) {
+    const extract = () => {
+      const zero = Symbol(), done = Symbol()
+      emit(0x85, 0xc0); branch(zero, 0x84)
+      emit(0x83, 0x78, 0xfc, 0x08); branch(zero, 0x85) // cmp dword [eax-4], 8
+      emit(0x89, 0xc1)
+      save(out, () => emit(0x8b, 0x01))
+      save(out + 4, () => emit(0x8b, 0x41, 0x04))
+      branch(done)
+      label(zero)
+      save(out, 0); save(out + 4, 0)
+      label(done)
+    }
+    const loadInt = (x: NativeValue) => {
+      if (x.kind === 'literal') load(x.value)
+      else if (x.kind === 'load') evaluate(x)
+      else throw new Error('宽数值更新包含不支持的整数操作数')
+    }
+    if (v.kind === 'string') {
+      literal(v.value, 'latin1')()
+      emit(0x89, 0xc1)
+      save(out, () => emit(0x8b, 0x01))
+      save(out + 4, () => emit(0x8b, 0x41, 0x04))
+      return
+    }
+    if (v.kind === 'load') {
+      variable(v.source)()
+      extract()
+      return
+    }
+    if (v.kind === 'element') {
+      field(element(v.target))()
+      extract()
+      return
+    }
+    if (v.kind === 'runtime') {
+      if (v.operation === 'toLong') {
+        loadInt(v.args[0].value)
+        emit(0x99) // cdq
+        save(out)
+        save(out + 4, () => emit(0x89, 0xd0)) // mov eax, edx
+        return
+      }
+      if (v.operation === 'toReal') {
+        loadInt(v.args[0].value)
+        save(out)
+        emit(0xdb, 0x85); word(out) // fild dword [ebp+out]
+        emit(0xdd, 0x9d); word(out) // fstp qword [ebp+out]
+        return
+      }
+      if (v.operation === 'longToReal') {
+        const temp = reserve(2)
+        emitRawWide(v.args[0].value, 'long', temp)
+        emit(0xdf, 0xad); word(temp) // fild qword [ebp+temp]
+        emit(0xdd, 0x9d); word(out) // fstp qword [ebp+out]
+        return
+      }
+      if (v.operation === 'wideMath' && v.args.length >= 4) {
+        const opArg = v.args[2].value, realArg = v.args[3].value
+        if (opArg.kind !== 'literal' || realArg.kind !== 'literal') throw new Error('宽数值更新包含不支持的操作数')
+        const op = opArg.value, isReal = realArg.value === 1
+        const left = reserve(2), right = reserve(2)
+        emitRawWide(v.args[0].value, type, left)
+        emitRawWide(v.args[1].value, type, right)
+        if (isReal) {
+          emit(0xdd, 0x85); word(left) // fld qword [ebp+left]
+          emit(0xdc, [0x85, 0xa5, 0x8d, 0xb5][op]); word(right) // fadd/fsub/fmul/fdiv qword [ebp+right]
+          emit(0xdd, 0x9d); word(out) // fstp qword [ebp+out]
+        } else if (op === 0 || op === 1) {
+          emit(0x8b, 0x8d); word(left)
+          emit(0x8b, 0x95); word(left + 4)
+          if (op === 0) {
+            emit(0x03, 0x8d); word(right)
+            emit(0x13, 0x95); word(right + 4)
+          } else {
+            emit(0x2b, 0x8d); word(right)
+            emit(0x1b, 0x95); word(right + 4)
+          }
+          emit(0x89, 0x8d); word(out)
+          emit(0x89, 0x95); word(out + 4)
+        } else {
+          emit(0xdf, 0xad); word(left)
+          emit(0xdf, 0xad); word(right)
+          emit(0xde, 0xc9)
+          emit(0xdd, 0x9d); word(out)
+        }
+        return
+      }
+    }
+    throw new Error('宽数值更新包含不支持的操作数')
+  }
+  function emitApplyWideOp(op: number, isReal: boolean, rhs: number) {
+    if (isReal) {
+      emit(0xdd, 0x00) // fld qword [eax]
+      emit(0xdc, [0x85, 0xa5, 0x8d, 0xb5][op]); word(rhs) // fadd/fsub/fmul/fdiv qword [ebp+rhs]
+      emit(0xdd, 0x18) // fstp qword [eax]
+    } else if (op === 0 || op === 1) {
+      emit(0x8b, 0x08) // mov ecx, [eax]
+      emit(0x8b, 0x50, 0x04) // mov edx, [eax+4]
+      if (op === 0) {
+        emit(0x03, 0x8d); word(rhs)
+        emit(0x13, 0x95); word(rhs + 4)
+      } else {
+        emit(0x2b, 0x8d); word(rhs)
+        emit(0x1b, 0x95); word(rhs + 4)
+      }
+      emit(0x89, 0x08)
+      emit(0x89, 0x50, 0x04)
+    } else {
+      emit(0xdf, 0x28)
+      emit(0xdf, 0xad); word(rhs)
+      emit(0xde, 0xc9)
+      emit(0xdd, 0x08)
+    }
+  }
+  function emitStoreElementGeneric(s: Extract<NativeStatement, { kind: 'storeElement' }>) {
+    const dest = temp(element(s.target))
+    borrow(s.target, true)
+    put(s.target.array, dest, value(s.value))
+    borrow(s.target, false)
+  }
+  function emitWideUpdate(update: WideUpdate) {
+    const { target, op, isReal, right, statement } = update
+    const rhs = reserve(2)
+    emitRawWide(right.value, target.type as 'long' | 'real', rhs)
+    const slow = Symbol(), done = Symbol()
+    variable(target)()
+    emit(0x85, 0xc0); branch(slow, 0x84)
+    emit(0x83, 0x78, 0xf8, 0x01); branch(slow, 0x85) // cmp dword [eax-8], 1
+    emitApplyWideOp(op, isReal, rhs)
+    branch(done)
+    label(slow)
+    put(target, address(target), value(statement.value))
+    label(done)
+  }
+  function emitWideElementUpdate(update: WideElementUpdate) {
+    const { target, op, isReal, right, statement } = update
+    const addr = reserve(), rhs = reserve(2)
+    element(target)(); save(addr)
+    emitRawWide(right.value, target.array.type as 'long' | 'real', rhs)
+    const slow = Symbol(), done = Symbol()
+    local(addr)(); emit(0x8b, 0x00) // eax = [element] box pointer
+    emit(0x85, 0xc0); branch(slow, 0x84)
+    emit(0x83, 0x78, 0xf8, 0x01); branch(slow, 0x85)
+    emitApplyWideOp(op, isReal, rhs)
+    branch(done)
+    label(slow)
+    emitStoreElementGeneric(statement)
+    label(done)
+  }
+  function forWideUpdate(s: Extract<NativeStatement, { kind: 'for' }>): WideUpdate | undefined {
+    if (s.record) return
+    if (s.step.kind !== 'literal' || (s.step.value !== 1 && s.step.value !== -1)) return
+    if (s.body.length !== 1 || s.body[0].kind !== 'store') return
+    const update = matchWideUpdate(s.body[0])
+    if (!update) return
+    const target = update.target
+    if (target.storage === s.counter.storage && target.slot === s.counter.slot) return
+    if (target.type === 'long' && update.op === 2) return
+    const value = update.right.value
+    if (value.kind === 'string') return value.binary && Buffer.byteLength(value.value, 'latin1') === 8 ? update : undefined
+    if (value.kind === 'runtime' && !value.scan && value.args.length === 1) {
+      if (value.operation !== (target.type === 'long' ? 'toLong' : 'toReal')) return
+      const arg = value.args[0].value
+      if (arg.kind === 'literal') return update
+      if (arg.kind === 'load' && arg.source.storage === s.counter.storage && arg.source.slot === s.counter.slot) return update
+    }
+    return undefined
+  }
+  function emitForWideUpdate(s: Extract<NativeStatement, { kind: 'for' }>, update: WideUpdate, fallback: Label, done: Label, limit: Arg) {
+    const { target, op, isReal, right } = update
+    const positive = s.step.kind === 'literal' && s.step.value > 0
+    const value = right.value
+    const rhsCounter = value.kind === 'runtime' && value.args.length === 1 && value.args[0].value.kind === 'load'
+    const cslot = reserve(2), ctmp = reserve(), rtmp = reserve()
+    if (!rhsCounter) emitRawWide(value, target.type as 'long' | 'real', cslot)
+    variable(target)()
+    emit(0x85, 0xc0); branch(fallback, 0x84)
+    emit(0x83, 0x78, 0xf8, 0x01); branch(fallback, 0x85)
+    emit(0x53, 0x56, 0x57) // push ebx; push esi; push edi
+    emit(0x89, 0xc3) // mov ebx, eax
+    variable(s.counter)(); emit(0x89, 0xc6) // mov esi, eax
+    load(limit); emit(0x89, 0xc7) // mov edi, eax
+    if (isReal) emit(0xdd, 0x03) // fld qword [ebx]
+    else { emit(0x8b, 0x0b); emit(0x8b, 0x53, 0x04) } // mov ecx,[ebx]; mov edx,[ebx+4]
+    const loop = Symbol(), end = Symbol(), overflow = Symbol()
+    emit(0x39, 0xfe); branch(end, positive ? 0x8f : 0x8c) // cmp esi, edi; jg/jl
+    label(loop)
+    if (isReal) {
+      if (rhsCounter) {
+        emit(0x89, 0xf0); save(rtmp) // mov eax, esi; store counter
+        emit(0xdb, 0x85); word(rtmp) // fild dword [ebp+rtmp]
+        emit(0xde, [0xc1, 0xe9, 0xc9, 0xf1][op]) // faddp/fsubp/fmulp/fdivp st(1), st(0)
+      } else {
+        emit(0xdc, [0x85, 0xa5, 0x8d, 0xb5][op]); word(cslot) // fadd/fsub/fmul/fdiv qword [ebp+cslot]
+      }
+    } else if (rhsCounter) {
+      emit(0x89, 0xf0, 0xc1, 0xf8, 0x1f); save(rtmp) // mov eax,esi; sar eax,31; store sign
+      if (op === 0) {
+        emit(0x01, 0xf1) // add ecx, esi
+        emit(0x13, 0x95); word(rtmp) // adc edx, [ebp+rtmp]
+      } else {
+        emit(0x29, 0xf1) // sub ecx, esi
+        emit(0x1b, 0x95); word(rtmp) // sbb edx, [ebp+rtmp]
+      }
+    } else if (op === 0) {
+      emit(0x03, 0x8d); word(cslot)
+      emit(0x13, 0x95); word(cslot + 4)
+    } else {
+      emit(0x2b, 0x8d); word(cslot)
+      emit(0x1b, 0x95); word(cslot + 4)
+    }
+    if (positive) emit(0x83, 0xc6, 0x01) // add esi, 1
+    else emit(0x83, 0xee, 0x01) // sub esi, 1
+    branch(overflow, 0x80) // jo
+    emit(0x39, 0xfe) // cmp esi, edi
+    branch(loop, positive ? 0x8e : 0x8d) // jle/jge
+    branch(end)
+    label(overflow)
+    if (positive) emit(0x83, 0xee, 0x01)
+    else emit(0x83, 0xc6, 0x01)
+    label(end)
+    if (isReal) emit(0xdd, 0x1b) // fstp qword [ebx]
+    else { emit(0x89, 0x0b); emit(0x89, 0x53, 0x04) } // mov [ebx],ecx; mov [ebx+4],edx
+    emit(0x89, 0xf0); save(ctmp) // save counter value
+    emit(0x5f, 0x5e, 0x5b) // pop edi; pop esi; pop ebx
+    store(address(s.counter), local(ctmp))
+    branch(done)
+  }
   let epilogue:Label,result:number
   function statements(body:NativeStatement[],loop?:{exit:Label;next:Label}){
     for(const s of body){
@@ -324,12 +569,16 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         case 'call':case 'runtime':evaluate(s);if(isManaged(s.resultType))invoke('release',temp());break
         case 'invalidSwap':crt('puts',literal(s.location+'：整数不包含本地暂存的文本引用'));branch(bad);break
         case 'runtimeError':crt('puts',literal(s.message));branch(bad);break
-        case 'store':put(s.target,address(s.target),value(s.value));break
+        case 'store':{
+          const update=matchWideUpdate(s)
+          if(update)emitWideUpdate(update)
+          else put(s.target,address(s.target),value(s.value))
+          break
+        }
         case 'storeElement':{
-          const dest=temp(element(s.target))
-          borrow(s.target,true)
-          put(s.target.array,dest,value(s.value))
-          borrow(s.target,false)
+          const update=matchWideElementUpdate(s)
+          if(update)emitWideElementUpdate(update)
+          else emitStoreElementGeneric(s)
           break
         }
         case 'defaultReference':{
@@ -388,13 +637,23 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           const first=temp(value(s.start)),limit=temp(value(s.limit)),step=temp(value(s.step))
           const counter=variable(s.counter)
           test(step,rt.trap(s.location+'：递增值不能为 0'));store(address(s.counter),first)
+          const update=forWideUpdate(s)
+          let fastDone:Label|undefined
+          if(update){
+            const fallback=Symbol()
+            fastDone=Symbol()
+            emitForWideUpdate(s,update,fallback,fastDone,limit)
+            label(fallback)
+          }
           label(start);cmp(step,0);branch(descending,0x8c)
           cmp(counter,limit);branch(exit,0x8f);branch(enter)
           label(descending);cmp(counter,limit);branch(exit,0x8c);label(enter)
           if(s.record)store(address(s.record),counter)
           statements(s.body,{exit,next});label(next)
           add(counter,step)();branch(exit,0x80);store(address(s.counter),temp())
-          branch(start);label(exit);break
+          branch(start);label(exit)
+          if(fastDone)label(fastDone)
+          break
         }
         case 'setText':{
           const v=temp(s.text.kind==='managed'?value(s.text.value):formatted(s.text.expression)),w=temp(expr('wide',v))
