@@ -191,6 +191,7 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
   image.write('MZ', 0, 'ascii')
   u32(0x3c, PE_OFFSET)
   image.write('PE\0\0', PE_OFFSET, 'ascii')
+  u32(PE_OFFSET + 8, 0x5f5e1000)
   u16(PE_OFFSET + 4, i386 ? 0x14c : 0x8664)
   u16(PE_OFFSET + 6, sectionCount)
   u16(PE_OFFSET + 20, optionalSize)
