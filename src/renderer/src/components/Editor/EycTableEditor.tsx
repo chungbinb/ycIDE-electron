@@ -7553,14 +7553,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         applyEditorContextAction('unblock')
         return
       }
-      if (key === 'a' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
-        event.preventDefault()
-        foldAllSubs()
-        return
-      }
-      if (key === 'd' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
+      if (key === 'z' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
         event.preventDefault()
         unfoldAllSubs()
+        return
+      }
+      if (key === 'v' && !localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0) {
+        event.preventDefault()
+        foldAllSubs()
       }
     }
     view.addEventListener('keydown', onKeyDown)
@@ -10000,6 +10000,17 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
             <span className="eyc-editor-context-menu-item-label">F.全选</span>
             <span className="eyc-editor-context-menu-item-shortcut">Ctrl+A</span>
           </button>
+          {!localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0 && (
+            <>
+              <div className="eyc-editor-context-menu-sep" />
+              <button type="button" className="eyc-editor-context-menu-item" onClick={unfoldAllSubs} disabled={collapsedSubRanges.length === 0}>
+                <span className="eyc-editor-context-menu-item-label">Z.展开所有子程序</span>
+              </button>
+              <button type="button" className="eyc-editor-context-menu-item" onClick={foldAllSubs} disabled={collapsedSubRanges.length >= subFoldRanges.length}>
+                <span className="eyc-editor-context-menu-item-label">V.收缩所有子程序</span>
+              </button>
+            </>
+          )}
           <div className="eyc-editor-context-menu-sep" />
           <button type="button" className="eyc-editor-context-menu-item" onClick={() => applyEditorContextAction('delete')}>
             <span className="eyc-editor-context-menu-item-label">E.删除行</span>
@@ -10026,17 +10037,6 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
               <button type="button" className="eyc-editor-context-menu-item" onClick={() => applyEditorContextAction('unblock')}>
                 <span className="eyc-editor-context-menu-item-label">B.解除屏蔽</span>
                 <span className="eyc-editor-context-menu-item-shortcut">Ctrl+M</span>
-              </button>
-            </>
-          )}
-          {!localRouteLanguage && !isResourceTableDoc && subFoldRanges.length > 0 && (
-            <>
-              <div className="eyc-editor-context-menu-sep" />
-              <button type="button" className="eyc-editor-context-menu-item" onClick={foldAllSubs} disabled={collapsedSubRanges.length >= subFoldRanges.length}>
-                <span className="eyc-editor-context-menu-item-label">A.全部折叠子程序</span>
-              </button>
-              <button type="button" className="eyc-editor-context-menu-item" onClick={unfoldAllSubs} disabled={collapsedSubRanges.length === 0}>
-                <span className="eyc-editor-context-menu-item-label">D.全部展开子程序</span>
               </button>
             </>
           )}
