@@ -3398,6 +3398,21 @@ function App(): React.JSX.Element {
 
   const openFileByPath = useCallback(async (filePath: string, targetLine?: number) => {
     const ext = filePath.split('.').pop()?.toLowerCase()
+    // 原生 .e/.ec 工程走导入解包流程，不按纯文本打开；菜单「打开文件」与拖入文件共用此入口。
+    if (ext === 'e' || ext === 'ec') {
+      const fileName = filePath.split(/[\\/]/).pop() || filePath
+      const projectName = fileName.replace(/\.[^.]+$/, '')
+      const baseDir = filePath.slice(0, filePath.length - fileName.length).replace(/[\\/]+$/, '')
+      await runEProjectImport({
+        eFilePath: filePath,
+        projectName,
+        targetDir: joinPath(baseDir, projectName),
+        targetExists: false,
+        needsPassword: false,
+        passwordInvalid: false,
+      })
+      return true
+    }
     if (ext === 'epp') {
       return openProjectByEppPath(filePath)
     }
@@ -3414,7 +3429,7 @@ function App(): React.JSX.Element {
     const label = getBaseName(filePath) || filePath
     pushRecentOpened({ type: 'file', path: filePath, label })
     return true
-  }, [buildTabFromPath, getBaseName, openProjectByEppPath, pushRecentOpened])
+  }, [buildTabFromPath, getBaseName, joinPath, openProjectByEppPath, pushRecentOpened, runEProjectImport])
 
   useEffect(() => {
     openFileByPathRef.current = openFileByPath
