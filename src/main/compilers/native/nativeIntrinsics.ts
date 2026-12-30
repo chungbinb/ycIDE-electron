@@ -55,11 +55,22 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
     if(node instanceof Map){for(const item of node.values())visit(item);return}
     if(Array.isArray(node)){node.forEach(visit);return}
     const c=node as RuntimeCall
-    if(caller.legacyByteText&&c.kind==='runtime'&&c.args[0]?.type==='text'){
-      const search=c.bridge?.dll===adapters.krnln.dll&&c.bridge.op===10054
-      const method=search?'查找':({length:'字长',codePoint:'字码',right:'右侧',mid:'截取',find:'查找'} as Record<string,string>)[c.operation]
+    if(caller.legacyByteText&&c.kind==='runtime'){
+      // The three-argument intrinsic and the optional-argument form must
+      // agree on byte offsets. Keep the ABI tags (omitted is not zero).
+      if(c.operation==='find'){
+        c.args.push({type:'bool',value:{kind:'literal',value:0}})
+        c.operation='bridge'
+        c.bridge={dll:adapters.krnln.dll,op:10054,tags:[tag.text,tag.text,tag.int,tag.bool]}
+        caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
+      }
+      if(c.bridge?.dll===adapters.krnln.dll&&[186,10054,10055,10063].includes(c.bridge.op)){
+        // Private per-call flag shared with scripts/native/krnln.mjs. A
+        // module and its caller can use different text conventions.
+        c.bridge.op |= 0x10000
+      }
+      const method=c.args[0]?.type==='text'&&({length:'字长',codePoint:'字码',right:'右侧',mid:'截取'} as Record<string,string>)[c.operation]
       if(method){
-        if(method==='查找'&&c.args.length===3)c.args.push({type:'bool',value:{kind:'literal',value:0}})
         caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
         linkBuiltinLibrary(program,c,'legacyText',method)
       }
@@ -150,7 +161,7 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
       used.add('dp1')
     }
     if(c.kind==='runtime'&&c.operation==='bridge'&&c.bridge?.dll===adapters.krnln.dll&&
-       (staticLink||caller.name.startsWith('$builtin.')||c.bridge.op===10062)) {
+       (staticLink||caller.name.startsWith('$builtin.')||c.bridge.op===10062||c.bridge.op===234)) {
       switch(c.bridge.op){
         case 306:case 311:case 10059:case 153:{
           const op=c.bridge.op

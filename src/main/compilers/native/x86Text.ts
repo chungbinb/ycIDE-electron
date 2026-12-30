@@ -2,7 +2,23 @@
 // EDX holds the byte count, EAX returns the code point count. SSE2 only.
 export function emitUtfCount(x86: boolean, emit: (...bytes: number[]) => void,
   mark: (key: symbol) => void, branch: (key: symbol, condition: number) => void) {
-  const vector = Symbol(), tail = Symbol(), scalar = Symbol(), done = Symbol()
+  const ascii = Symbol(), count = Symbol(), vector = Symbol(), tail = Symbol(), scalar = Symbol(), done = Symbol()
+  // Strip whole ASCII blocks from the end. OR before extracting sign bits
+  // so that one test covers 64 bytes. No load crosses the supplied range.
+  // XMM5 holds the number of bytes skipped (also their code point count).
+  emit(0x66, 0x0f, 0x6e, 0xea, 0x83, 0xfa, 64) // movd xmm5,edx
+  branch(count, 0x82)
+  mark(ascii)
+  for (let i = 0; i < 4; i++) {
+    emit(0xf3, 0x0f, 0x6f, 0x44 + 8 * i, 0x11, 0xc0 + 16 * i) // [cx+dx-64+16*i]
+  }
+  emit(0x66, 0x0f, 0xeb, 0xc1, 0x66, 0x0f, 0xeb, 0xd3, 0x66, 0x0f, 0xeb, 0xc2)
+  emit(0x66, 0x0f, 0xd7, 0xc0, 0x85, 0xc0) // pmovmskb eax,xmm0
+  branch(count, 0x85)
+  emit(0x83, 0xea, 64, 0x83, 0xfa, 64)
+  branch(ascii, 0x83)
+  mark(count)
+  emit(0x66, 0x0f, 0x7e, 0xe8, 0x29, 0xd0, 0x66, 0x0f, 0x6e, 0xe8)
   emit(0x31, 0xc0, 0x83, 0xfa, 16)
   branch(tail, 0x82)
   emit(0xb8, 0xbf, 0xbf, 0xbf, 0xbf, 0x66, 0x0f, 0x6e, 0xd0)
@@ -28,4 +44,5 @@ export function emitUtfCount(x86: boolean, emit: (...bytes: number[]) => void,
   emit(0xff, 0xca)
   branch(scalar, 0x85)
   mark(done)
+  emit(0x66, 0x0f, 0x7e, 0xea, 0x01, 0xd0) // movd edx,xmm5; add eax,edx
 }

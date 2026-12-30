@@ -1,6 +1,6 @@
 import { emitDebugProbe } from './debugProbe'
 import { compareBranch, emitBaseCase } from './callOptimization'
-import { borrowText } from './textOptimization'
+import { borrowText, matchRefill } from './textOptimization'
 import { emitRegisterLoop } from './registerLoop'
 import { emitImmediate, emitReduction } from './x86Reduction'
 import { initializeSqlite, legacyDatabase } from './sqliteAbi'
@@ -610,6 +610,13 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         case 'invalidSwap':crt('puts',literal(s.location+'：整数不包含本地暂存的文本引用'));branch(bad);break
         case 'runtimeError':crt('puts',literal(s.message));branch(bad);break
         case 'store':{
+          const fill = matchRefill(s)
+          if (fill) {
+            const count = temp(value(fill.size))
+            invoke('refill', variable(s.target), count, fill.byte)
+            save(locals + 4 * s.target.slot)
+            break
+          }
           const update=matchWideUpdate(s)
           if(update)emitWideUpdate(update)
           else if (s.target.type === 'int' && !s.target.indirect && s.target.storage === 'local' && (s.target.integerBytes ?? 4) === 4) {

@@ -6,19 +6,78 @@ struct Buffer {
   int kind=0;
   void* slot=nullptr;
   Bytes data;
+  unsigned* owner=nullptr;
+  // References are views of the current value of a registered variable.
+  // Only integer scalars live in the slot itself. Managed payloads can be
+  // replaced on assignment, so never cache a pointer to their contents.
+  const void* payload() const {
+    if(!kind)return data.data();
+    if(kind==1)return slot;
+    if(kind==8)return nullptr;
+    return *static_cast<void* const*>(slot);
+  }
+  size_t length() const {
+    if(!kind)return data.size();
+    if(kind==1)return sizeof(int);
+    return size_t(std::max(0,ycbridge::size(payload())));
+  }
 };
 struct Session {
   Text rules[4]={L"`",L"~",L"~",L"%"};
   std::map<unsigned,Buffer> buffers;
-  unsigned next=1;
+  // Leave the word before each id available for a byte array length query.
+  // Retired frame ids are never recycled into an unrelated registration.
+  unsigned next=8;
   Text group;
   int passed=0,failed=0;
   Word allocate(Buffer value){
-    if(value.slot)for(auto& pair:buffers)if(pair.second.slot==value.slot&&pair.second.kind==value.kind)return pair.first;
-    while(!next||buffers.count(next))++next;
-    auto key=next++;buffers.emplace(key,std::move(value));return key;
+    if(value.slot&&!value.owner)for(auto& pair:buffers)if(pair.second.slot==value.slot&&pair.second.kind==value.kind)return pair.first;
+    if(next>0x7ffffff8u)throw "spec handle limit";
+    auto key=next;next+=8;
+    buffers.emplace(key,std::move(value));return key;
   }
 };
+inline Session& current(){
+  static thread_local Session s;
+  return s;
+}
+// A spec command can receive an integer or a boxed long integer. Never
+// truncate a full-width pointer into an unrelated buffer registration.
+inline unsigned handle(Frame& f,int index){
+  if(f.args[index].tag==1)return unsigned(f.raw(index));
+  if(f.args[index].tag!=6)return 0;
+  auto n=f.number<long long>(f.raw(index));
+  return n>0&&n<=0x7fffffff?unsigned(n):0;
+}
+inline Word copyBytes(Frame& f,const Buffer& b,size_t n){
+  if(!n||n>b.length())return Word(f.hooks->alloc(0));
+  auto p=f.hooks->alloc(int(n));
+  std::memcpy(p,b.payload(),n);
+  return Word(p);
+}
+// The two core pointer commands already take long integers. Resolve the
+// thread's registered spec ids before applying their ordinary pointer ABI.
+// Retired ids have no payload and must not be treated as live addresses.
+inline Word read(Frame& f,bool text){
+  auto address=f.number<long long>(f.raw(0));
+  auto& s=current();
+  if(address<4||address>=s.next||(address&3))
+    return text?f.text(fromUtf8(krnln_pstr(address))):Word(krnln_p2int(address));
+  const unsigned key=unsigned(address);
+  if(!text&&(key&7u)==4){
+    auto it=s.buffers.find(key+4);
+    return it!=s.buffers.end()&&it->second.kind==4?it->second.length():0;
+  }
+  auto it=s.buffers.find(key);
+  if(text){
+    if(it==s.buffers.end()||it->second.kind!=3)return Word(f.hooks->alloc(0));
+    return copyBytes(f,it->second,it->second.length());
+  }
+  if(it==s.buffers.end()||it->second.length()<sizeof(int))return 0;
+  int value;
+  std::memcpy(&value,it->second.payload(),sizeof(value));
+  return Word(value);
+}
 inline void print(const Text& s){
   auto text=wideToUtf8((s+L"\r\n").c_str());
   DWORD n=0;WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),text.data(),DWORD(text.size()),&n,nullptr);
@@ -78,7 +137,7 @@ inline Text format(Frame& f,Session& s){
   return out;
 }
 inline Word execute(Frame& f,int op){
-  static thread_local Session s;
+  auto& s=current();
   int count=op==10964?0:f.args[0].reserved;
   auto text=[&](int i){return render(f,f.args[i].tag,f.raw(i));};
   switch(op){
@@ -96,22 +155,31 @@ inline Word execute(Frame& f,int op){
     case 10967:if(!f.raw(0))OutputDebugStringW(L"验证失败\n");return !!f.raw(0);
     case 10968:case 10969:{
       auto slot=(void*)f.raw(0);
-      if(!slot||(op==10969&&size(*(void**)slot)<=0))return 0;
-      return s.allocate({f.args[0].tag-20,slot,{}});
+      int kind=f.args[0].tag-20;
+      if(!slot||((kind==3||kind==4)&&size(*(void**)slot)<=0))return 0;
+      auto owner=count==2?reinterpret_cast<unsigned*>(f.raw(1)):nullptr;
+      if(owner&&*owner)return *owner;
+      auto key=s.allocate({kind,slot,{},owner});
+      if(owner)*owner=unsigned(key);
+      return key;
     }
     case 10970:{
       if(f.raw(0)>64*1024*1024)return 0;
       return s.allocate({0,nullptr,Bytes(f.raw(0),count>1?uint8_t(f.raw(1)):0)});
     }
-    case 10971:return s.buffers.erase(unsigned(f.raw(0)));
+    case 10971:{
+      auto it=s.buffers.find(handle(f,0));
+      if(it==s.buffers.end()||it->second.owner)return 0;
+      s.buffers.erase(it);return 1;
+    }
     case 10972:{
-      auto it=s.buffers.find(unsigned(f.raw(1)));if(it==s.buffers.end())return 0;
+      auto it=s.buffers.find(handle(f,1));if(it==s.buffers.end())return 0;
       auto& b=it->second;Bytes data;
       if(f.args[0].tag==1){data.resize(4);memcpy(data.data(),&f.args[0].raw,4);}
       else if(f.args[0].tag==3||f.args[0].tag==4)data=bytes(f.raw(0));
       else return 0;
       if(count>2&&f.has(2)&&f.raw(2)<data.size())data.resize(f.raw(2));
-      if(b.kind==8)return 0;
+      if(b.owner||b.kind>=6)return 0;
       if(b.kind==1){
         if(data.size()>4)return 0;
         if(!data.empty())memcpy(b.slot,data.data(),data.size());
@@ -124,15 +192,13 @@ inline Word execute(Frame& f,int op){
       return 1;
     }
     case 10973:{
-      auto it=s.buffers.find(unsigned(f.raw(0)));if(it==s.buffers.end())return 0;
-      auto& b=it->second;if(b.kind==1||b.kind==8)return 0;
-      if(b.kind)b.data=bytes(*(Word*)b.slot);
-      if(f.raw(1)>b.data.size())return 0;
-      return f.bin(Bytes(b.data.begin(),b.data.begin()+f.raw(1)));
+      auto it=s.buffers.find(handle(f,0));
+      if(it==s.buffers.end())return Word(f.hooks->alloc(0));
+      return copyBytes(f,it->second,f.raw(1));
     }
     case 10974:{
-      auto it=s.buffers.find(unsigned(f.raw(2)));
-      if(f.raw(0)!=1006||f.raw(1)!=1||it==s.buffers.end()||it->second.kind!=3)return 0;
+      auto it=s.buffers.find(handle(f,2));
+      if(f.raw(0)!=1006||f.raw(1)!=1||it==s.buffers.end()||it->second.kind!=3||it->second.owner)return 0;
       auto slot=(Word*)it->second.slot;
       wchar_t path[32768]{};DWORD n=GetModuleFileNameW(nullptr,path,32768);
       if(!n||n>=32768)return 0;
@@ -140,6 +206,14 @@ inline Word execute(Frame& f,int op){
       f.hooks->release((void*)old);return 1;
     }
     case 10975:return s.allocate({8,(void*)f.raw(0),{}});
+    case 10976:{
+      auto owner=reinterpret_cast<unsigned*>(f.raw(0));
+      if(!owner||!*owner)return 0;
+      auto it=s.buffers.find(*owner);
+      if(it!=s.buffers.end()&&it->second.owner==owner)s.buffers.erase(it);
+      *owner=0;
+      return 0;
+    }
   }
   return 0;
 }

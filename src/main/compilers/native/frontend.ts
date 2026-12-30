@@ -200,6 +200,8 @@ function lowerFunction(
   // Procedure values are opaque, full-width references to project functions.
   const localCallbacks = new Map<string,string[]>()
   const dataRefs = new Map<string,{name:string,type:'text'|'bytes',assigned:NativeSlot}>()
+  // One opaque spec handle per local per invocation, including recursive calls.
+  const localDataHandles = new Map<number, NativeSlot>()
   const procedures = new Map<string,number>()
   for (const param of parameters) {
     if (param.procedure) {
@@ -1022,7 +1024,7 @@ function lowerFunction(
         if(count<[1,4,4,1,0,2,1,1,1,1,1,1,2,2,3,1][ix]||count>[30,4,4,1,0,2,1,1,1,1,2,1,3,2,3,1][ix])
           return fail(location,expr.name+' 参数数量错误')
         const tags:number[]=[]
-        const args=expr.args.map((e,i):TypedValue=>{
+        const args=expr.args.map((e):TypedValue=>{
           if(e.kind==='omitted'){tags.push(0);return numberArg(0)}
           if(ix===15&&e.kind==='var'&&e.name.startsWith('&')){
             tags.push(8)
@@ -1036,14 +1038,40 @@ function lowerFunction(
           }
           const v=lowerValue(e,location)
           if(ix===2||ix===8||ix===9){
-            if(v.value.kind!=='load'||(ix===2?v.type!=='text':ix===8?v.type!=='int':!['bytes','text'].includes(v.type)))return fail(location,expr.name+' 需要匹配类型的变量')
-            if(ix!==2&&v.value.source.storage!=='static')return fail(location,'变量地址只能绑定到静态存储区')
+            if(v.value.kind!=='load'||(ix===2?v.type!=='text':ix===8?v.type!=='int':!['bytes','text','int','long','real'].includes(v.type)))return fail(location,expr.name+' 需要匹配类型的变量')
+            if(ix===8&&v.value.source.storage!=='static')return fail(location,'变量地址只能绑定到静态存储区')
+            if(ix===9&&(v.value.source.indirect||v.value.source.single||(v.value.source.integerBytes??4)!==4))
+              return fail(location,'取变量数据地址需要直接存储的文本、字节集、整数、长整数或双精度变量')
             tags.push(20+tag[v.type])
             return {type:'int',value:{kind:'address',target:v.value.source}}
           }
           if(ix===15||v.type==='object')return fail(location,'不支持的扩展命令参数')
           tags.push(tag[v.type]);return v
         })
+        const input = args[0]?.value
+        if (ix === 9 && input?.kind === 'address' && 'storage' in input.target && input.target.storage === 'local') {
+          let handle = localDataHandles.get(input.target.slot)
+          if (!handle) {
+            handle = addLocal('$specHandle' + localCount, 'int', location)
+            initializers.push({ kind: 'store', target: handle, value: zero })
+            localDataHandles.set(input.target.slot, handle)
+          }
+          args.push({ type: 'int', value: { kind: 'address', target: handle } })
+          tags.push(8)
+          if (!statement) {
+            // Registration is needed once per frame. A text/byte value can
+            // become empty after registration, so still check its live size.
+            const cached: NativeValue = { kind: 'load', source: handle }
+            const register = invoke(adapters.krnln, 10969, args, 'int', tags)
+            const current: NativeValue = { kind: 'choose', condition: cached, yes: cached, no: register }
+            const slot = input.target
+            if (slot.type === 'text' || slot.type === 'bytes') {
+              const length = runtimeValue('byteLength', 'int', { type: slot.type, value: { kind: 'load', source: slot } })
+              return { type: 'int', value: { kind: 'choose', condition: length.value, yes: current, no: zero } }
+            }
+            return { type: 'int', value: current }
+          }
+        }
         const type=ix===0?'text':ix===13?'bytes':[1,2,5,7].includes(ix)?'bool':'int'
         return {type,value:invoke(adapters.krnln,10960+ix,args,type,tags)}
       }
@@ -3794,6 +3822,19 @@ function lowerFunction(
         if (values.some(item => item.type === 'object')) fail(location, '请输出对象成员')
         statements.push({ kind: 'trace', values:values.map(item=>item.type==='bytes'
           ? {type:'text',value:invoke(adapters.krnln,10256,[item],'text',[4])}:item) })
+      } else if (name === '置入代码' && !callableNames.has(name) && !dlls.has(name)) {
+        // Lift a complete legacy RDTSC / LEAVE / RET leaf to a typed read.
+        // Never splice user bytes or an x86 epilogue into either target.
+        const input = command?.args.length === 1 ? expression(command.args[0], location) : undefined
+        const code = [0x0f, 0x31, 0xc9, 0xc3]
+        const placeholder = lines.length === 2 && /^返回\s*[(（]\s*0\s*[)）]$/.test(lines[1].text)
+        if (position !== 1 || (lines.length !== 1 && !placeholder) || fn.parameters.length ||
+            fn.resultType !== 'long' || input?.kind !== 'arrayLit' || input.elementExprs.length !== code.length ||
+            !input.elementExprs.every((v, i) => v.kind === 'number' && !v.isFloat && v.value === BigInt(code[i]))) {
+          fail(location, '原生编译器仅支持无参长整数型子程序中读取 CPU 时间戳并返回的置入代码')
+        }
+        statements.push({ kind: 'return', value: runtimeValue('timestampCounter', 'long').value })
+        position = lines.length
       } else if (name === '返回') {
         const args = command?.args ?? []
         if (!fn.resultType && args.length) fail(location, '无返回值子程序只能使用空返回')
@@ -5075,6 +5116,12 @@ function lowerFunction(
       (window && fn.resultType==='int' && fn.name.endsWith('_反馈事件') && fn.parameters.length===2))
     if (fn.resultType && !legacyFallthrough && !optionalEvent && !mouseEvent && !keyEvent) fail(fn.location, '存在没有返回值的执行路径')
     body.push({ kind: 'return', value: defaultResult })
+  }
+  // Remove registrations on every exit, before releasing any local payload.
+  for (const handle of localDataHandles.values()) {
+    finalizers.push(invoke(adapters.krnln, 10976, [
+      { type: 'int', value: { kind: 'address', target: handle } },
+    ], 'int', [8]))
   }
   return {
     debugLayout: layout, name: fn.symbol, location: fn.location, parameters, resultType: fn.resultRecord ? undefined : fn.resultType,

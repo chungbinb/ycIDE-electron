@@ -10,6 +10,7 @@ export function coreAdapter() {
 #include <winsock2.h>
 #include "../scripts/native/bridge.hpp"
 #include "../lib/krnln/impl/windows.cpp"
+#include "../scripts/native/krnln-text.hpp"
 #include "../lib/krnln/impl/core-session.hpp"
 static thread_local std::vector<yc_core::Scan> scans;
 
@@ -661,6 +662,9 @@ static void channelHooks(Frame& f,yc_automation::Channel& channel,int start){
   channel.state->onData=callback(1);channel.state->onEnter=callback(2);channel.state->onLeave=callback(3);
 }
 extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) noexcept {
+ // The native compiler marks calls from imported CP936 source files.
+ const bool legacyText = (op & 0x10000) != 0;
+ op &= ~0x10000;
  try { Frame f{args,hooks};switch(op){
 `
   properties.push({owner:'端口',name:'事件字符',type:'文本型',read:10231,write:10232})
@@ -1000,6 +1004,11 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     case 10234:{HWND h=(HWND)f.raw(0);HMENU menu=GetMenu(h);if(f.raw(1))menu=GetSubMenu(menu,int(f.raw(1))-1);
       if(!menu)return 0;bool ok=DeleteMenu(menu,int(f.raw(2)),MF_BYPOSITION);DrawMenuBar(h);return ok;}`
   const custom = {
+    InBin: 'return yc_text::findBytes(f,false,false);',
+    InBinRev: 'return yc_text::findBytes(f,true,legacyText);',
+    StrComp: 'return yc_text::compare(f);',
+    pstr: 'return yc_spec::read(f,true);',
+    p2int: 'return yc_spec::read(f,false);',
     InsText:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto s=wideToUtf8(f.any<yc_automation::Value>(i).text().c_str());data.insert(data.end(),s.begin(),s.end());}return krnln_InsBin(int(f.raw(1)),&data);`,
     InsBin:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto part=bytes(f.raw(i));data.insert(data.end(),part.begin(),part.end());}return krnln_InsBin((int)f.raw(1),&data);`,
     CompPY:'return ycComparePinyin(wide((void*)f.raw(0)),wide((void*)f.raw(1)),!!f.raw(2),!!f.raw(3),0);',
@@ -1673,7 +1682,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     krnln_SyncPlayMP3(stringArg(f,0).c_str(),int(f.raw(1)),progress?notify:nullptr,f.has(4)?stringArg(f,4).c_str():nullptr);
     return 0;}
   case 10960:case 10961:case 10962:case 10963:case 10964:case 10965:case 10966:case 10967:
-  case 10968:case 10969:case 10970:case 10971:case 10972:case 10973:case 10974:case 10975:return yc_spec::execute(f,op);
+  case 10968:case 10969:case 10970:case 10971:case 10972:case 10973:case 10974:case 10975:
+  case 10976:return yc_spec::execute(f,op);
   case 10910:case 10911:case 10912:case 10913:case 10914:
   case 10915:case 10916:case 10917:case 10918:case 10919:return yc_template::projectCommand(f,op);
   case 10810:case 10811:case 10812:case 10813:case 10814:return yc_template::command(f,op);
@@ -2211,23 +2221,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     f.array(0,result);return 0;
   }\n`
   methods.push({op:10063,name:'分割文本',owner:'',params:[['文本型',0,0,0],['文本型',1,0,0],['整数型',1,0,0]],ret:'文本型',array:true,table:false})
-  code+=`case 10063:{
-    Text src=wide((void*)f.raw(2));
-    Text sep=f.has(3)?wide((void*)f.raw(3)):L",";
-    int limit=int(f.raw(4));
-    std::vector<Text> parts;
-    if(!src.empty()){
-      size_t pos=0;
-      while(!sep.empty()&&(limit<=0||int(parts.size())<limit-1)){
-        auto next=src.find(sep,pos);
-        if(next==Text::npos)break;
-        parts.push_back(src.substr(pos,next-pos));
-        pos=next+sep.size();
-      }
-      parts.push_back(src.substr(pos));
-    }
-    f.array(0,parts);
-    return 0;}\n`
+  code+='case 10063:return yc_text::split(f,legacyText);\n'
   // Conversion intrinsics called directly by the typed native frontend.
   code+=`case 10309:{
     float value=float(f.number<double>(f.raw(0)));
@@ -2618,9 +2612,9 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     code+=`case ${read}:{auto h=f.object<yc_window::Unit>(0).h;${get}}
       case ${write}:{auto h=f.object<yc_window::Unit>(0).h;int v=int(f.raw(1));${set}return 0;}\n`
   }
-  for (const [op,name,fn] of [[10054,'寻找文本','krnln_InStr'],[10055,'倒找文本','krnln_InStrRev']]){
+  for (const [op,name] of [[10054,'寻找文本'],[10055,'倒找文本']]){
     methods.push({op,name,owner:'',params:[['文本型',0,0,0],['文本型',0,0,0],['整数型',1,0,0],['逻辑型',1,0,0]],ret:'整数型',array:false,table:false})
-    code+=`case ${op}:return ${fn}(stringArg(f,0).c_str(),stringArg(f,1).c_str(),int(f.raw(2)),int(f.raw(3)));\n`
+    code+=`case ${op}:return yc_text::findText(f,${op===10055},legacyText);\n`
   }
   methods.push({op:10056,name:'画直线',owner:'画板',params:Array.from({length:4},()=>['整数型',0,0,0]),ret:'无返回值',array:false,table:false})
   code+='case 10056:f.object<yc_window::Canvas>(0).line(int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)));return 0;\n'

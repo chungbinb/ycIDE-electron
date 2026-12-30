@@ -172,6 +172,29 @@ export function runtimeI386(a:Assembler32) {
         crt('memset',r,32,x);branch(done)
         label(skip);invoke('alloc',0);break
       }
+      case 'refill': {
+        // x is the owned old payload, y is the new length, z is 0 or 32.
+        test(x,skip)
+        emit(0x83,0x78,0xf8,1);branch(skip,0x85) // [eax-8] == 1
+        emit(0x8b,0x4d,12,0x39,0x48,0xfc);branch(skip,0x85) // [eax-4] == y
+        emit(0xc6,0x04,0x08,0) // restore trailing NUL after a shortened buffer
+        // Avoid a 32-bit CRT call for short whole-vector fills. The loop
+        // stores only complete blocks and leaves the result pointer in EAX.
+        const slow=Symbol(),block=Symbol()
+        emit(0x85,0xc9);branch(done,0x84)
+        emit(0x81,0xf9,0,1,0,0);branch(slow,0x87)
+        emit(0xf6,0xc1,15);branch(slow,0x85)
+        emit(0x69,0x55,16,1,1,1,1) // imul edx, z, 01010101h
+        emit(0x66,0x0f,0x6e,0xc2,0x66,0x0f,0x70,0xc0,0) // broadcast byte
+        label(block)
+        emit(0x83,0xe9,16,0xf3,0x0f,0x7f,0x04,0x08)
+        branch(block,0x85);branch(done)
+        label(slow)
+        crt('memset',x,z,y);branch(done)
+        label(skip);invoke('release',x)
+        test(z,other);invoke('spaces',y);branch(done)
+        label(other);invoke('blank',y);break
+      }
       case 'trimText':{
         emit(0x8b,0x4d,8)
         trimRange(emit,label,branch,()=>emit(0xf6,0x45,12))
@@ -443,6 +466,12 @@ export function runtimeI386(a:Assembler32) {
         const invalid=trap('二维数组下标越界')
         cmp(x,0);branch(invalid,0x8e);cmp(y,0);branch(invalid,0x8e);cmp(y,z);branch(invalid,0x8f)
         mul(plus(x,-1),z)();branch(invalid,0x80);emit(0x03,0x45,12);branch(invalid,0x80);break
+      }
+      case 'timestampCounter': {
+        invoke('alloc',8)
+        emit(0x89,0xc1,0x0f,0x31) // ecx = box, edx:eax = timestamp
+        emit(0x89,0x01,0x89,0x51,4,0x89,0xc8)
+        break
       }
       case 'tick':kernel('GetTickCount');break
       case 'xpStyle':{

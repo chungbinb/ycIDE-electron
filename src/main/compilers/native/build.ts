@@ -26,7 +26,7 @@ import hashes32 from '../../../../resources/native/x86/hashes.json'
 import { encodeX64 } from './x64'
 import { readNativeWindow } from './windowModel'
 import { matchEditorFiles } from '../sourceSnapshot'
-import { getDiagnostic } from './diagnostic'
+import { getDiagnostic, NativeDiagnosticError } from './diagnostic'
 import { LEGACY_WINDOW_UI_PROVIDER } from '../../../shared/plugin/windowUiProviders'
 
 // 独立 ycc0 单文件内嵌适配库，IDE 从随包资源读取同一份文件。
@@ -68,13 +68,72 @@ export function buildNativeProject(
   return withAdapters(extra, () => buildWithAdapters(options, editorFiles, emit, binaries, sourceLibraries, started, com))
 }
 
-function writeImage(outputFile:string, image:Buffer) {
-  const temporaryFile = outputFile+'.'+randomUUID()+'.tmp'
+type OutputStep = '创建输出目录' | '读取运行库' | '写入临时文件' | '保存编译结果'
+
+function outputError(error: unknown, step: OutputStep, target: string): never {
+  const code = (error as NodeJS.ErrnoException)?.code
+  const saving = step === '保存编译结果'
+  let hint: string
+  switch (code) {
+    case 'EPERM':
+    case 'EACCES':
+      if (saving) {
+        hint = '请先停止上次运行，或关闭占用此文件的程序，再重新编译。\n若仍失败，请检查输出目录的写入权限和安全软件的拦截记录。'
+      } else {
+        hint = step === '读取运行库' ? '请检查运行库的读取权限。' : '请检查输出目录的写入权限。'
+      }
+      break
+    case 'EBUSY':
+    case 'ETXTBSY':
+      hint = '文件正被占用。请关闭使用该文件的程序后重新编译。'
+      break
+    case 'ENOENT':
+      hint = saving
+        ? '找不到临时文件或输出目录。请确认目录仍然存在，并查看安全软件的隔离记录。'
+        : '找不到输出目录，请检查工程路径。'
+      break
+    case 'ENOSPC':
+    case 'EDQUOT':
+      hint = '可用磁盘空间或配额不足。请释放空间后重新编译。'
+      break
+    case 'EROFS':
+      hint = '输出目录位于只读磁盘上。请将工程移至可写位置后重新编译。'
+      break
+    case 'ENOTDIR':
+    case 'EISDIR':
+    case 'EEXIST':
+      hint = '文件与目录名称冲突。请检查输出路径中是否有同名文件或文件夹。'
+      break
+    default:
+      throw error
+  }
+  throw new NativeDiagnosticError({
+    code: 'output.failed',
+    message: `${step}失败：${basename(target)}（${code}）\n${hint}\n路径：${target}`,
+  })
+}
+
+function ensureOutputDirectory(directory: string) {
+  try {
+    mkdirSync(directory, { recursive: true })
+  } catch (error) {
+    outputError(error, '创建输出目录', directory)
+  }
+}
+
+function writeImage(outputFile: string, image: Buffer, temporaryFile = outputFile + '.' + randomUUID() + '.tmp') {
+  let step: OutputStep = '写入临时文件'
   try {
     writeFileSync(temporaryFile, image, { flag: 'wx' })
+    step = '保存编译结果'
     renameSync(temporaryFile, outputFile)
-  } finally {
-    rmSync(temporaryFile, { force: true })
+  } catch (error) {
+    // 清理失败不应覆盖原始错误。独占创建失败时，不能删除已有文件。
+    const reason = error as NodeJS.ErrnoException
+    if (step === '保存编译结果' || (reason.syscall !== 'open' && reason.code !== 'EEXIST')) {
+      try { rmSync(temporaryFile, { force: true }) } catch { /* 保留首次失败原因 */ }
+    }
+    outputError(error, step, outputFile)
   }
 }
 
@@ -146,7 +205,7 @@ function buildWithAdapters(
       const {image,count}=buildSourceModule(sources)
       const outputFile=join(directory,baseName+'.ycm')
       if (!options.checkOnly) {
-        mkdirSync(directory,{recursive:true})
+        ensureOutputDirectory(directory)
         writeImage(outputFile,image)
         emit?.({type:'success',text:'已导出 '+count+' 个公开子程序的可读源码，引用时编入目标程序：'+outputFile})
       }
@@ -305,13 +364,13 @@ function buildWithAdapters(
     if (options.checkOnly) {
       return { success: true, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: Date.now() - started }
     }
-    mkdirSync(directory, { recursive: true })
+    ensureOutputDirectory(directory)
     if (!singleFile) copyCompatibilityAssets(options.projectDir,directory,settings)
     const runtimeWarning = singleFile ? undefined : stageCompatibilityAssets(options.projectDir,directory,options.modulesEnabled,arch)
     if(runtimeWarning)emit?.({type:'warning',text:runtimeWarning})
     if(!singleFile && com)for(const [relative,source] of com.assets){
       const to=join(directory,relative)
-      mkdirSync(resolve(to,'..'),{recursive:true})
+      ensureOutputDirectory(resolve(to,'..'))
       if(!existsSync(to))copyFileSync(source,to,constants.COPYFILE_EXCL)
     }
     const outputFile = join(directory, baseName + (dllOutput?'.dll':'.exe'))
@@ -322,16 +381,10 @@ function buildWithAdapters(
       try {
         installed = runtime.equals(readFileSync(target))
       } catch (err) {
-        if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err
+        if ((err as NodeJS.ErrnoException).code !== 'ENOENT') outputError(err, '读取运行库', target)
       }
       if (!installed) {
-        const staging = join(directory, '.' + randomUUID() + '.tmp')
-        try {
-          writeFileSync(staging, runtime, { flag: 'wx' })
-          renameSync(staging, target)
-        } finally {
-          rmSync(staging, { force: true })
-        }
+        writeImage(target, runtime, join(directory, '.' + randomUUID() + '.tmp'))
       }
     }
     writeImage(outputFile,image)

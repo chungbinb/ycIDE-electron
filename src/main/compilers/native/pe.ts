@@ -1,6 +1,13 @@
 import { dllOrdinal } from './dll'
 import type { encodeX64 } from './x64'
 import { layoutRuntimes } from './runtimeObject'
+import { ycideCompilerReleasedAt } from '../../../../package.json'
+
+// The IDE and standalone ycc0 embed the same release timestamp. Reading the
+// build machine's clock here would change every EXE and DLL on every build.
+const compilerTimestamp = Date.parse(ycideCompilerReleasedAt) / 1000
+if (!Number.isInteger(compilerTimestamp) || compilerTimestamp <= 0 || compilerTimestamp >= 0xffffffff)
+  throw new Error('无效的 ycIDE 编译器发布时间')
 
 export type MachineImage = ReturnType<typeof encodeX64> & {
   i386?: boolean
@@ -191,9 +198,9 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
   image.write('MZ', 0, 'ascii')
   u32(0x3c, PE_OFFSET)
   image.write('PE\0\0', PE_OFFSET, 'ascii')
-  u32(PE_OFFSET + 8, Math.floor(Date.now() / 1000) >>> 0)
   u16(PE_OFFSET + 4, i386 ? 0x14c : 0x8664)
   u16(PE_OFFSET + 6, sectionCount)
+  u32(PE_OFFSET + 8, compilerTimestamp)
   u16(PE_OFFSET + 20, optionalSize)
   u16(PE_OFFSET + 22, (i386 ? 0x102 : 0x22) | (exports ? 0x2000 : 0) | (relocSize ? 0 : 1))
 

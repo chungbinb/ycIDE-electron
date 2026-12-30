@@ -2,7 +2,7 @@ import { emitDebugProbe } from './debugProbe'
 import { adapters } from './bridge'
 import { liftCoffCall, type CoffExpression } from './coffExpressions'
 import { compareBranch, emitBaseCase } from './callOptimization'
-import { borrowText } from './textOptimization'
+import { borrowText, matchRefill } from './textOptimization'
 import { emitRegisterLoop } from './registerLoop'
 import { emitImmediate, emitReduction } from './x86Reduction'
 import { storedValue, ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
@@ -1632,6 +1632,16 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
             break
           case 'store': {
+            const fill = matchRefill(stmt)
+            if (fill) {
+              emitValue(fill.size, scratchBase)
+              code.push(0x89, 0xc2, 0x41, 0xb8) // edx = length, r8d = byte
+              int32(fill.byte)
+              variableOperand(stmt.target, 0x8b, true)
+              runtime.call('refill')
+              variableOperand(stmt.target, 0x89)
+              break
+            }
             const update = matchWideUpdate(stmt)
             if (update) {
               emitWideUpdate(update, scratchBase)

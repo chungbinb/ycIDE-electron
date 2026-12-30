@@ -8,7 +8,7 @@ interface RuntimeEmitter extends WindowEmitter {
   loadString: (value: string, register: 'rcx' | 'rdx') => void
 }
 
-type Helper = RuntimeOperation | 'boxBits' | 'alloc' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'gbkText' | 'gbkAnsi' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
+type Helper = RuntimeOperation | 'boxBits' | 'alloc' | 'refill' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'gbkText' | 'gbkAnsi' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
 type Register = 'rax' | 'rcx' | 'rdx' | 'r8' | 'r9'
 const registers = { rax: 0, rcx: 1, rdx: 2, r8: 8, r9: 9 }
 const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f, below: 0x82, above: 0x87, sign: 0x88 }
@@ -171,6 +171,34 @@ export function createRuntime(asm: RuntimeEmitter) {
       call('blank')
       emit(0x48,0x89,0xc1,0x44,0x8b,0x40,0xfc)
       set('rdx',32);crt('memset')
+    },
+    // Consume the local's current reference. Never overwrite constants,
+    // shared values, or an allocation with a different logical length.
+    refill(end) {
+      const replace = Symbol(), zero = Symbol()
+      emit(0x48, 0x85, 0xc9)
+      branch('eq', replace)
+      emit(0x83, 0x79, 0xf8, 1)
+      branch('ne', replace)
+      emit(0x39, 0x51, 0xfc)
+      branch('ne', replace)
+      emit(0x48, 0xc7, 0x41, 0xf0, 0, 0, 0, 0) // discard the UTF-8 cursor
+      emit(0xc6, 0x04, 0x11, 0) // restore trailing NUL after a shortened buffer
+      emit(0x44, 0x87, 0xc2) // exchange edx and r8d for memset
+      crt('memset')
+      jump(end)
+      mark(replace)
+      save(a, 'rdx')
+      save(b, 'r8')
+      call('release')
+      load('rcx', a)
+      load('rdx', b)
+      emit(0x85, 0xd2)
+      branch('eq', zero)
+      call('spaces')
+      jump(end)
+      mark(zero)
+      call('blank')
     },
     trimText(){
       save(a,'rdx')
@@ -833,6 +861,10 @@ export function createRuntime(asm: RuntimeEmitter) {
     character(end) {
       const invalid = Symbol(), valid = Symbol()
       save(a, 'rcx')
+      // Like the x86 character constructor, code zero produces an empty
+      // string. Other text operations still preserve embedded NUL bytes.
+      emit(0x85, 0xc9)
+      branch('eq', invalid)
       emit(0x81, 0xf9)
       int32(0x10ffff)
       branch('above', invalid) // 同时排除负数
@@ -1083,6 +1115,10 @@ export function createRuntime(asm: RuntimeEmitter) {
       set('r8', 0)
       set('r9', 0)
       callImport('USER32.dll', 'PostMessageW')
+    },
+    timestampCounter() {
+      emit(0x0f, 0x31, 0x48, 0xc1, 0xe2, 32, 0x48, 0x09, 0xd0) // combine EDX:EAX
+      boxNumber()
     },
     tick() { kernel('GetTickCount') },
     removeFile(end) {
