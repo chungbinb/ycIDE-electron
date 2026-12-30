@@ -1485,7 +1485,7 @@
       "version",
       "iphlpapi"
     ],
-    "sha256": "7e85fa55995cbac64ff7ba4d777debe14b12164eddabe798e18262031e296c0c"
+    "sha256": "cfe7bec506ed9206110972fb377054051fab8cc4e994fdae629f3b918e1f72ef"
   },
   "yc-mysql-v1.dll": {
     "file": "yc-mysql.lib.gz",

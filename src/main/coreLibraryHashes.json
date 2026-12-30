@@ -13,7 +13,7 @@
   "impl/linux.cpp": "bd41519b441455201ac948cefafa0dd3d2367376ca3c786278c9fdc2194022f7",
   "impl/macos.mm": "dc43948eb94bd9a50723694ab97447a7b5fbd6a3fc1261e8b43cb352e7f46ba1",
   "impl/pinyin-table.inc": "dd70222f361e247007abaa4a5c441d9be2f5d54bfa89a777624ef2a52c93f504",
-  "impl/windows.cpp": "773feab1bb45bfb9b442496df1f1ca767fdc1a1a6a530a685df688bdad45f990",
+  "impl/windows.cpp": "605909fad2181827e11f3199c7ce45e34e58e2e519b878cb80fd6c503a130222",
   "krnln.commands.ycmd.json": "f3ed1fe54798007ab0a05ed57d23dae2a2519f2f3db67f09b95ec5962899818e",
   "krnln.constants.json": "a11f02a67fac640ee6b31f806ca2981140b5fc401c01052c1ac7e0bbcb794978",
   "krnln.library.json": "76458fa1dc019c5d46a69d61738001eacdace4fab10d3ad5de5f5dbb8e9c1354",

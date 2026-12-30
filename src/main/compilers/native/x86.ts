@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { adapters, type Library } from './bridge'
-import { isManaged, slotCount, type NativeProgram, type NativeValue, type NativeStatement, type NativeSlot, type NativeArray, type NativeElement, type RuntimeCall, type NativeMenuItem } from './ir'
+import { storedValue, isManaged, slotCount, type NativeProgram, type NativeValue, type NativeStatement, type NativeSlot, type NativeArray, type NativeElement, type RuntimeCall, type NativeMenuItem } from './ir'
 import { dllExports } from './dllExports'
 import { importNameBytes, manifestXml } from './pe'
 import { runtime32 } from './runtime32'
@@ -181,7 +181,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       byteLength:'len(x)',length:'({wchar_t*s=wide(x);W n=wcslen(s);free(s);n;})',
       blank:'(W)mem(x)',integerBytes:'bytes(&x,4)',decode:'decode(x)',
       integerText:'format(x,0)',booleanText:'str(x?"真":"假")',wideText:'format(y?(long double)real(x):(long double)integer(x),y)',
-      narrowInt:'(y?(W)real(x):(W)integer(x))',toReal:'num(x)',toLong:'lng(x)',longToReal:'num(integer(x))',realToLong:'lng(real(x))',
+      roundSingle:'num((float)real(x))',narrowInt:'(y?(W)real(x):(W)integer(x))',toReal:'num(x)',toLong:'lng(x)',longToReal:'num(integer(x))',realToLong:'lng(real(x))',
       wideCompare:'mathop(x,y,z,t,1)',wideMath:'mathop(x,y,z,t,0)',
       mid:'part(x,y,z,0,0)',right:'part(x,0,y,1,0)',byteMid:'part(x,y,z,0,1)',byteRight:'part(x,0,y,1,1)',
       character:'fromWide((wchar_t[]){x,0})',codePoint:'({wchar_t*s=wide(x);W n=y>0&&y<=wcslen(s)?s[y-1]:0;free(s);n;})',
@@ -259,8 +259,8 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     return body.map(s=>{
       switch(s.kind){
         case 'call':case 'runtime':return isManaged(s.resultType)?'release((void*)'+value(s)+');':value(s)+';'
-        case 'store':return put(s.target,address(s.target),value(s.value))
-        case 'storeElement':return put(s.target.array,elem(s.target),value(s.value))
+        case 'store':return put(s.target,address(s.target),value(storedValue(s.target,s.value)))
+        case 'storeElement':return put(s.target.array,elem(s.target),value(storedValue(s.target.array,s.value)))
         case 'runtimeError':return 'bad();'
         case 'if':return 'if('+value(s.condition)+'){'+statements(s.yes)+'}else{'+statements(s.no)+'}'
         case 'while':return 'while('+value(s.condition)+'){'+statements(s.body)+'}'

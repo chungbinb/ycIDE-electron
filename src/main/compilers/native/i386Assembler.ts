@@ -55,8 +55,16 @@ export function i386Assembler() {
     // Initialize the whole frame, touching every guard page.
     emit(0x85,0xc9,0x74,0x04,0x6a,0,0xe2,0xfc)
   }
-  function end(pop=0) {
-    patch(sizePatch,Math.max(high,frameSize)/4)
+  function end(pop=0, initialized = false) {
+    const size = Math.max(high, frameSize)
+    if (initialized && size < 4096) {
+      // Same prologue length, no guard page can be skipped. Scalar tail
+      // loops initialize all slots before use, including parallel copies.
+      code[sizePatch - 1] = 0x81
+      code[sizePatch] = 0xec
+      patch(sizePatch + 1, size)
+      code.splice(sizePatch + 5, 7, 0x0f, 0x1f, 0x80, 0, 0, 0, 0)
+    } else patch(sizePatch, size / 4)
     emit(0xc9)
     if(pop)emit(0xc2,pop*4&255,pop*4>>>8)
     else emit(0xc3)

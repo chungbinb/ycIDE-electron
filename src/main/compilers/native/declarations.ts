@@ -14,6 +14,7 @@ export interface SourceLine {
 }
 
 export interface SourceFunction {
+  single?: boolean
   commentedReturn?: boolean
   form?: NativeWindow
   name: string
@@ -111,7 +112,7 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
   if (index >= 1000) fail(location, '参数超过当前原生后端支持的数量')
   if (procedure && (array || byRef)) fail(location,label + '暂不支持子程序指针数组或传址')
   if (record && hasIndirectLayout(record)) fail(location,label + '暂不支持指针成员或嵌套结构数组')
-  return { name: param.name, menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
+  return { name: param.name, single: param.type === '小数型', menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
 }
 
 function windowEvents(window?: NativeWindow): Set<string> {
@@ -381,7 +382,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const resizable=!!length && type!=='object' && (kind==='全局变量'?resizedGlobals:resizedByFile[sourceIndex]).has(name)
         function addStorage(key: string, type: NativeType, count = length, objectName=declared): void {
           const length = resizable ? 0 : count
-          const target = { storage: 'static' as const, slot: staticCount, type, length, windowProc:declared==='子程序指针'&&length===undefined?{}:undefined, menu:declared==='菜单',integerBytes:declared==='字节型'?1:declared==='短整数型'?2:4, initialLength:resizable?count:undefined,
+          const target = { storage: 'static' as const, slot: staticCount, type, length, single: declared === '小数型', windowProc:declared==='子程序指针'&&length===undefined?{}:undefined, menu:declared==='菜单',integerBytes:declared==='字节型'?1:declared==='短整数型'?2:4, initialLength:resizable?count:undefined,
             depth:!resizable&&matrix&&matrix[3]?Number(matrix[3]):undefined,initialDepth:resizable&&matrix&&matrix[3]?Number(matrix[3]):undefined,initialWidth:resizable&&matrix?Number(matrix[2]):undefined,columns:!resizable&&matrix?Number(matrix[2]):undefined, location, objectName: type === 'object' ? objectName : undefined,
             objectDll: type === 'object' ? findOwner(objectName, libraries, location)?.dll : undefined }
           if (isManaged(type) || length === 0) managedStatics.push(target)
@@ -430,7 +431,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         if (name === ENTRY_NAME && resultType && resultType !== 'int') fail(location, '启动子程序仅支持整数型或无返回值')
         if (events.has(name) && resultType && !(name.endsWith('_被选择') && resultType==='bool' && version===2)) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
         // 同名私有子程序只在各自程序集内绑定。公开名称和唯一名称沿用原符号。
-        current = { form, name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
+        current = { single: returnType === '小数型', form, name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
         if(instance){
           current.instance=instance
           current.projectInternal=true

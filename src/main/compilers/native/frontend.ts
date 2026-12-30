@@ -19,7 +19,11 @@ import type {
   ArithmeticOperator, ComparisonOperator, NativeArray, NativeCall, NativeElement, NativeFunction, NativeProgram, NativeSlot,
   NativeStatement, NativeValue, NativeWindow, NativeType, RuntimeCall, TypedValue,
 } from './ir'
-import { isManaged, storageSlots, typeName } from './ir'
+import { optimizeSSA } from './ssa'
+import { optimizeScalarIR } from './scalarOptimization'
+import { optimizeCalls } from './callOptimization'
+import { optimizeTextLoops } from './textOptimization'
+import { storedValue, isManaged, storageSlots, typeName } from './ir'
 import { bindRuntime, hasRuntimeCommand, runtimeValue } from './runtimeBinding'
 
 export { ENTRY_NAME }
@@ -182,13 +186,13 @@ function lowerFunction(
     if (!param.recordName) return [param]
     const record = records.get(param.recordName)!
     locals.records.set(param.name,param.array?{...record,arrayLength:0}:record)
-    return [...record.fields].map(([key,type])=>({...param,byRef:param.byRef||(!param.array&&record.refs.has(key)),name:param.name+'.'+key,type:param.array&&record.lengths.has(key)?'bytes' as const:type,array:param.array||record.lengths.has(key)}))
+    return [...record.fields].map(([key,type])=>({...param,single:type==='real' && record.singles?.has(key),byRef:param.byRef||(!param.array&&record.refs.has(key)),name:param.name+'.'+key,type:param.array&&record.lengths.has(key)?'bytes' as const:type,array:param.array||record.lengths.has(key)}))
   })
   // Return records through caller-owned destinations, before optional flags.
   if (fn.resultRecord) {
     locals.records.set('$return',fn.resultRecord)
     for (const [key,type] of fn.resultRecord.fields) parameters.push({
-      name:'$return.'+key,type,byRef:true,array:fn.resultRecord.lengths.has(key),optional:false,location:fn.location,
+      name:'$return.'+key,type,single:fn.resultRecord.singles?.has(key),byRef:true,array:fn.resultRecord.lengths.has(key),optional:false,location:fn.location,
     })
   }
   // Procedure values are opaque, full-width references to project functions.
@@ -200,6 +204,7 @@ function lowerFunction(
       procedures.set(param.name,localCount)
       localCount+=2
     } else addLocal(param.name, param.type, param.location, param.array ? 0 : undefined, param.byRef || param.array)
+    if (param.single) locals.get(param.name)!.single = true
     if(param.menu)locals.get(param.name)!.menu=true
   }
   if(fn.instance){
@@ -572,7 +577,7 @@ function lowerFunction(
         }
         return { type: input.type, value: { kind: 'address', target: value.kind === 'load' ? value.source : value.target } }
       }
-      return input
+      return param.single ? { ...input, value: storedValue(param, input.value) } : input
     }).flat()
     if(job&&linked.startsWith('线程_启动_')){
       for(const [i,p] of job.parameters.entries()){
@@ -595,7 +600,7 @@ function lowerFunction(
     }
     inputs.push(...flags)
     maxCallArgs = Math.max(maxCallArgs, inputs.length)
-    return { kind: 'call', ...(prepareRow.length?{prepareRow,writeRow}:{}), form:target.form && target.form!==window?target.form.name:undefined, name: instantiate(target, types), args: inputs, resultType: target.resultRecord ? undefined : target.resultType, location }
+    return { kind: 'call', ...(prepareRow.length?{prepareRow,writeRow}:{}), form:target.form && target.form!==window?target.form.name:undefined, name: instantiate(target, types), single: target.single, args: inputs, resultType: target.resultRecord ? undefined : target.resultType, location }
   }
 
   function scopeOf(name: string): VariableMap | undefined {
@@ -2606,6 +2611,20 @@ function lowerFunction(
     return transform(input)
   }
 
+  function isSingle(v: NativeValue): boolean {
+    if (v.kind === 'load') return !!v.source.single
+    if (v.kind === 'element') return !!v.target.array.single
+    if (v.kind === 'call') return !!v.single
+    return v.kind === 'runtime' && v.operation === 'roundSingle'
+  }
+
+  function realMath(left: TypedValue, right: TypedValue, op: number): TypedValue {
+    const result = runtimeValue('wideMath', 'real', left, right, numberArg(op), numberArg(1))
+    // A wider destination must not recover bits lost by a float expression.
+    if (isSingle(left.value) && isSingle(right.value)) result.value = storedValue({ single: true }, result.value)
+    return result
+  }
+
   function lowerValue(expr: Expr, location: string): TypedValue {
     expr=expandLiteralMacro(expr,location)
     switch (expr.kind) {
@@ -3032,7 +3051,7 @@ function lowerFunction(
         if (expr.operator==='÷') {
           const left=widen(lhs,'real'), right=widen(rhs,'real')
           if(left.type!=='real'||right.type!=='real') fail(location,'相除需要数值型操作数')
-          return runtimeValue('wideMath','real',left,right,numberArg(3),numberArg(1))
+          return realMath(left, right, 3)
         }
         const left = widen(lhs, rhs.type), right = widen(rhs, lhs.type)
         const operator = expr.operator === '=' ? '==' : expr.operator
@@ -3049,6 +3068,7 @@ function lowerFunction(
           const compare = ['==', '!=', '<', '<=', '>', '>='].indexOf(operator)
           const op = ['+', '-', '*', '/', '%'].indexOf(operator)
           if (compare < 0 && op < 0) return fail(location, '不支持的宽数值运算')
+          if (compare < 0 && left.type === 'real') return realMath(left, right, op)
           return runtimeValue(compare < 0 ? 'wideMath' : 'wideCompare', compare < 0 ? left.type : 'bool',
             left, right, numberArg(compare < 0 ? op : compare), numberArg(Number(left.type === 'real')))
         }
@@ -3173,7 +3193,7 @@ function lowerFunction(
     if (declaration.isStatic || fields[2]==='静态') {
       if (!type || record || matrix || (library && length!==undefined)) fail(line.location,'暂不支持静态记录、矩阵或对象数组')
       const slot=allocateStatic(storageSlots(type,length))
-      const variable={storage:'static' as const,slot,type,length,location:line.location,
+      const variable={storage:'static' as const,slot,type,length,single:declaration.type==='小数型',location:line.location,
         objectName:library?declaration.type:undefined,objectDll:library ? library.dll : undefined}
       locals.set(declaration.name,variable)
       if (isManaged(type) || length===0) managedStatics.push(variable)
@@ -3202,6 +3222,7 @@ function lowerFunction(
         const count=length??(grow?0:inner)
         const storageType=nested?'bytes':fieldType
         const target = addLocal(path,storageType,line.location,count)
+        if (record.singles?.has(member)) locals.get(path)!.single = true
         if(matrix)Object.assign(target,{columns:Number(matrix[2]),depth:matrix[3]?Number(matrix[3]):undefined})
         if(fieldType==='int' && count!==undefined)locals.get(declaration.name+'.'+member)!.integerBytes=record.widths.get(member)??4
         if (count !== undefined) initializers.push({ kind: 'clear', slot: target.slot, bytes: storageSlots(storageType, count) * 4 })
@@ -3217,6 +3238,7 @@ function lowerFunction(
       }
     } else if (type) {
       const target = addLocal(declaration.name, type, line.location, length)
+      if (declaration.type === '小数型') locals.get(declaration.name)!.single = true
       if(matrix)Object.assign(target,{columns:Number(matrix[2]),depth:matrix[3]?Number(matrix[3]):undefined})
       if(declaration.type==='菜单') locals.get(declaration.name)!.menu=true
       if((length!==undefined || legacyReferenceTemps) && type==='int') locals.get(declaration.name)!.integerBytes=declaration.type==='字节型'?1:declaration.type==='短整数型'?2:4
@@ -3731,7 +3753,7 @@ function lowerFunction(
           const input = lowerValue(expression(args[0],location),location)
           if (input.objectName !== fn.resultObject) fail(location,'返回值需要「'+fn.resultObject+'」')
           statements.push({kind:'return',value:input.value})
-        } else statements.push({ kind: 'return', value: fn.resultType ? value(args[0], location, fn.resultType, true) : zero })
+        } else statements.push({ kind: 'return', value: fn.resultType ? storedValue(fn, value(args[0], location, fn.resultType, true)) : zero })
       } else {
         const member = /^([\p{L}_][\p{L}0-9_]*)\s*\.\s*([\p{L}_][\p{L}0-9_.]*)\s*[=＝](?!=)\s*(.+)$/u.exec(text)
         if(member&&member[2]==='事件'&&member[3].trim()!=='0'){
@@ -5153,5 +5175,9 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       drain()
     }
   }
+  optimizeCalls(lowered)
+  for (const fn of lowered) optimizeScalarIR(fn)
+  for (const fn of lowered) optimizeSSA(fn)
+  for (const fn of lowered) optimizeTextLoops(fn)
   return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
 }

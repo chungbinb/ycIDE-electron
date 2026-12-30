@@ -1,9 +1,13 @@
+import { compareBranch, emitBaseCase } from './callOptimization'
+import { borrowText } from './textOptimization'
+import { emitRegisterLoop } from './registerLoop'
+import { emitImmediate, emitReduction } from './x86Reduction'
 import { initializeSqlite, legacyDatabase } from './sqliteAbi'
 import { linkProjectCoff, type CoffCall } from './coffLink'
 import { adapters } from './bridge'
 import { i386Assembler, type Arg, type Label } from './i386Assembler'
 import { runtimeI386 } from './i386Runtime'
-import { isManaged, slotCount, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
+import { storedValue, isManaged, slotCount, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import type { RealExpression, NativeMenuItem } from './ir'
 import type { MachineImage } from './pe'
 
@@ -40,6 +44,16 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     const i=temp(plus(value(s.index),-1))
     cmp(i,field(descriptor,4));branch(rt.trap(s.location+'：数组下标越界'),0x83)
     return add(field(descriptor),mul(i,4))
+  }
+  // Direct fixed-array access has no resizeable descriptor. Check the
+  // one-based index once and use the scaled address before any further call.
+  function fixedElement(s: NativeElement) {
+    evaluate(s.index)
+    emit(0x48, 0x3d); a.word(s.array.length)
+    branch(rt.trap(s.location + '：数组下标越界'), 0x83)
+    emit(0x89, 0xc1)
+    address(s.array)()
+    emit(0x8d, 0x04, 0x88)
   }
   function borrow(target:NativeElement,acquire:boolean){
     if(target.array.length)return
@@ -182,12 +196,13 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       runtime(c.scan.accept);label(next);runtime(c.scan.next)
       label(check);emit(0x85,0xc0);branch(start,0x85);label(end)
     }
-    const inputs=c.args.map(v=>temp(value(v.value)))
+    const borrow = borrowText(c)
+    const inputs = c.args.map(({ value: v }) => temp(borrow && v.kind === 'load' ? variable(v.source) : value(v)))
     if(c.operation==='bridge')bridge(c.bridge!.dll,c.bridge!.op,inputs,c.bridge!.tags)
     else if(c.operation==='dll')foreign(c,inputs)
     else invoke(c.operation,...inputs,...Array(Math.max(0,4-inputs.length)).fill(0))
     releaseBorrowed(c.args)
-    if(c.args.some(owned))keep(()=>c.args.forEach((v,i)=>{if(owned(v))invoke('release',inputs[i])}))
+    if(!borrow && c.args.some(owned))keep(()=>c.args.forEach((v,i)=>{if(owned(v))invoke('release',inputs[i])}))
   }
   const truth=(not=false)=>emit(0x85,0xc0,0x0f,not?0x94:0x95,0xc0,0x0f,0xb6,0xc0)
   const value=(v:NativeValue):()=>void=>()=>evaluate(v)
@@ -195,8 +210,16 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     switch(v.kind){
       case 'literal':load(v.value);break
       case 'string':literal(v.value,v.binary?'latin1':'managed')();break
-      case 'load':read(v.source,variable(v.source));break
-      case 'element':read(v.target.array,field(element(v.target)));break
+      case 'load':
+        if (v.source.type === 'int' && !v.source.indirect && v.source.storage === 'local') local(locals + v.source.slot * 4)()
+        else read(v.source,variable(v.source))
+        break
+      case 'element':
+        if (v.target.array.length && v.target.array.type === 'int') {
+          fixedElement(v.target)
+          emit(0x8b, 0)
+        } else read(v.target.array,field(element(v.target)))
+        break
       case 'address':{
         const p='array' in v.target?element(v.target):address(v.target)
         if('array' in v.target)borrow(v.target,true)
@@ -216,11 +239,19 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       case 'unary':evaluate(v.operand);if(v.operator==='!')truth(true);else emit(0xf7,0xd8);break
       case 'binary':case 'divide':{
         evaluate(v.left)
+        if (emitImmediate(v, emit, a.word)) break
         const op=v.operator
         if(op==='&&'||op==='||'){
           const end=Symbol()
           truth();emit(0x85,0xc0);branch(end,op==='&&'?0x84:0x85)
           evaluate(v.right);truth();label(end);break
+        }
+        if ((op === '+' || op === '-' || op === '*') && v.right.kind === 'load' &&
+            v.right.source.storage === 'local' && !v.right.source.indirect && v.right.source.type === 'int') {
+          if (op === '*') emit(0x0f, 0xaf, 0x85)
+          else emit(op === '+' ? 0x03 : 0x2b, 0x85)
+          a.word(locals + 4 * v.right.source.slot)
+          break
         }
         emit(0x50);evaluate(v.right);emit(0x89,0xc1,0x58)
         if(op==='+')emit(1,0xc8)
@@ -269,7 +300,9 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       }
       case 'call':{
         statements(v.prepareRow??[])
-        const args=v.args.map(a=>temp(value(a.value)))
+        const args = v.args.length === 1 && v.args[0].type === 'int' && !v.ownerHandle &&
+          v.callbackSlot === undefined && v.args[0].value.kind !== 'address'
+          ? [value(v.args[0].value)] : v.args.map(a=>temp(value(a.value)))
         const owner=v.ownerHandle?value(v.ownerHandle):v.form?handle(v.form):arg(0)
         if(v.callbackSlot!==undefined){
           const target=local(locals+v.callbackSlot*4),skip=Symbol()
@@ -316,6 +349,14 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     crt('sprintf',text,literal('%.15g'),local(p),local(p+4))
     return expr('bytes',text,temp())
   }
+  function conditional(v: NativeValue, target: Label, onTrue = false) {
+    const cc = compareBranch(v, onTrue, evaluate,
+      n => { emit(0x3d); a.word(n) },
+      s => { emit(0x3b, 0x85); a.word(locals + 4 * s.slot) })
+    if (cc !== undefined) branch(target, cc)
+    else if (v.kind === 'literal') { if (!!v.value === onTrue) branch(target) }
+    else test(value(v), target, onTrue)
+  }
   let epilogue:Label,result:number
   function statements(body:NativeStatement[],loop?:{exit:Label;next:Label}){
     for(const s of body){
@@ -324,11 +365,20 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         case 'call':case 'runtime':evaluate(s);if(isManaged(s.resultType))invoke('release',temp());break
         case 'invalidSwap':crt('puts',literal(s.location+'：整数不包含本地暂存的文本引用'));branch(bad);break
         case 'runtimeError':crt('puts',literal(s.message));branch(bad);break
-        case 'store':put(s.target,address(s.target),value(s.value));break
+        case 'store':
+          if (s.target.type === 'int' && !s.target.indirect && s.target.storage === 'local' && (s.target.integerBytes ?? 4) === 4) {
+            save(locals + 4 * s.target.slot, value(s.value))
+          } else put(s.target,address(s.target),value(storedValue(s.target,s.value)))
+          break
         case 'storeElement':{
+          if (s.target.array.length && s.target.array.type === 'int') {
+            fixedElement(s.target)
+            put(s.target.array, temp(), value(s.value))
+            break
+          }
           const dest=temp(element(s.target))
           borrow(s.target,true)
-          put(s.target.array,dest,value(s.value))
+          put(s.target.array,dest,value(storedValue(s.target.array,s.value)))
           borrow(s.target,false)
           break
         }
@@ -346,9 +396,22 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           break
         }
         case 'append':{
-          const p=array(s.array),n=temp(field(p,4))
-          invoke('resize',p,plus(n,s.values.length),1,width(s.array))
-          s.values.forEach((v,i)=>store(add(field(p),mul(n,4)),value(v.value),i*4));break
+          // Evaluate before changing the descriptor, including self references.
+          const values = s.values.map(v => temp(value(storedValue(s.array, v.value))))
+          const p = array(s.array), n = temp(field(p, 4))
+          const grow = Symbol(), ready = Symbol()
+          p()
+          emit(0x83, 0x78, 12, 0); branch(grow, 0x85) // borrowed
+          emit(0x8b, 0x48, 4, 0x81, 0xc1); a.word(values.length)
+          emit(0x3b, 0x48, 8); branch(grow, 0x8f) // signed: includes fixed capacity -1
+          emit(0x89, 0x48, 4)
+          branch(ready)
+          label(grow)
+          invoke('resize', p, plus(n, values.length), 1, width(s.array))
+          label(ready)
+          const tail = temp(add(field(p), mul(n, 4)))
+          values.forEach((v, i) => store(tail, v, i * 4))
+          break
         }
         case 'trace':{
           const values=s.values.map(v=>temp(value(v.value)))
@@ -371,7 +434,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         case 'return':save(result,value(s.value));branch(epilogue);break
         case 'if':{
           const no=Symbol(),done=Symbol()
-          test(value(s.condition),no);statements(s.yes,loop);branch(done)
+          conditional(s.condition, no); statements(s.yes, loop); if (s.no.length) branch(done)
           label(no);statements(s.no,loop);label(done);break
         }
         case 'break':case 'continue':
@@ -379,9 +442,27 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           branch(s.kind==='break'?loop.exit:loop.next);break
         case 'while':case 'do':{
           const exit=Symbol(),next=Symbol(),start=Symbol()
+          if (emitReduction(s, {
+            x86: true, emit, int32: a.word, mark: label, afterSlow: exit,
+            relative: (target, opcode, condition) => branch(target, opcode === 0xe9 ? undefined : condition),
+            variableOperand(slot, opcode, ecx) {
+              emit(opcode, ecx ? 0x8d : 0x85)
+              a.word(locals + slot.slot * 4)
+            },
+            constant(bits, reg) {
+              literal(bits, 'latin1')()
+              emit(0xf2, 0x0f, 0x10, reg * 8)
+            },
+            spill(target, reg) {
+              const offset = reserve(2)
+              emit(0xf2, 0x0f, 0x11, 0x85 + reg * 8)
+              a.word(offset)
+              return () => put(target, address(target), expr('bytes', addr(offset), 8))
+            },
+          })) break
           if(s.kind==='while')branch(next)
           label(start);statements(s.body,{exit,next});label(next)
-          test(value(s.condition),start,true);label(exit);break
+          conditional(s.condition, start, true); label(exit); break
         }
         case 'for':{
           const exit=Symbol(),next=Symbol(),start=Symbol(),descending=Symbol(),enter=Symbol()
@@ -561,7 +642,9 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     label(ret);end(4)
   })
   for(const fn of program.functions){
-    begin(fn.name)
+    label(fn.name)
+    emitBaseCase(fn, true, emit, a.word)
+    begin(Symbol())
     locals=reserve(fn.localCount)
     result=reserve();epilogue=Symbol()
     let pos=locals
@@ -570,9 +653,17 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       pos+=p.procedure||p.byRef||p.array||isManaged(p.type)?8:4
     })
     fn.parameters.filter(p=>p.optional).forEach((_,i)=>save(pos+i*4,arg(1+fn.parameters.length+i)))
-    statements(fn.body)
+    if (!fn.finalizers?.length && emitRegisterLoop(fn.body, {
+      x86: true, emit, int32: a.word, mark: label,
+      relative: (target, opcode, condition) => branch(target, opcode === 0xe9 ? undefined : condition),
+      variableOperand(slot, opcode, ecx) {
+        emit(opcode, ecx ? 0x8d : 0x85)
+        a.word(locals + slot.slot * 4)
+      }
+    }, emitImmediate)) save(result)
+    else statements(fn.body)
     label(epilogue);statements(fn.finalizers??[]);fn.managedLocals.forEach(drop)
-    local(result)();end()
+    local(result)();end(0, fn.initializedScalarFrame)
     if(exports&&fn.exported){
       exports.push({name:fn.exportName??fn.name,offset:a.position()})
       begin(Symbol())

@@ -1,6 +1,10 @@
 import { adapters } from './bridge'
 import { liftCoffCall, type CoffExpression } from './coffExpressions'
-import { ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
+import { compareBranch, emitBaseCase } from './callOptimization'
+import { borrowText } from './textOptimization'
+import { emitRegisterLoop } from './registerLoop'
+import { emitImmediate, emitReduction } from './x86Reduction'
+import { storedValue, ARRAY_SLOTS, isManaged, slotCount, type NativeArray, type NativeCall, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import { createRuntime } from './x64Runtime'
 import { emitControlText } from './win32Text'
 import { emitWindowHost, emitWin32Window, type WindowEmitter } from './win32Window'
@@ -300,6 +304,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       frame(start,size)
     }
     mark(fn.name)
+    if (!hiddenArgs) emitBaseCase(fn, false, (...bytes) => code.push(...bytes), int32)
     const start = prologue()
     const formHandle = Math.max(SHADOW_SPACE, (fn.maxCallArgs + hiddenArgs) * 8)
     const localBase = formHandle + hiddenArgs * 8
@@ -435,7 +440,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       paramSlot += wide ? 2 : 1
     }
 
-    function evaluateArgs(args: TypedValue[], scratch: number): number[] {
+    function evaluateArgs(args: TypedValue[], scratch: number, borrow = false): number[] {
       const slots: number[] = []
       for (const arg of args) {
         if (arg.value.kind === 'arrayPointer' && arg.value.array.length) {
@@ -448,6 +453,13 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           }
           stackOperand(scratch, 0x48, 0x8d)
           scratch += ARRAY_SLOTS
+        } else if (borrow && arg.value.kind === 'load' && isManaged(arg.type)) {
+          variableOperand(arg.value.source, 0x8b)
+          const present = Symbol()
+          code.push(0x48, 0x85, 0xc0)
+          relative(present, 0x0f, 0x85)
+          loadManaged('')
+          mark(present)
         } else emitValue(arg.value, scratch)
         slots.push(scratch)
         const wide = isManaged(arg.type) || arg.value.kind === 'address' || arg.value.kind === 'arrayPointer' || arg.value.kind === 'widget' || arg.value.kind === 'callback'
@@ -460,6 +472,14 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     }
 
     function callUser(call: NativeCall, scratch: number): void {
+      if (!hiddenArgs && !call.ownerHandle && !call.form && !call.prepareRow && !call.writeRow &&
+          call.callbackSlot === undefined && call.args.length === 1 && call.args[0].type === 'int' &&
+          !['address', 'arrayPointer', 'callback', 'widget'].includes(call.args[0].value.kind)) {
+        emitValue(call.args[0].value, scratch)
+        code.push(0x89, 0xc1)
+        relative(call.name, 0xe8)
+        return
+      }
       if(call.prepareRow)emitBlock(call.prepareRow,undefined,scratch)
       const ownerSlot=scratch
       if(call.ownerHandle){
@@ -556,7 +576,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         relative(head,0xe9)
         mark(end)
       }
-      const slots = evaluateArgs(call.args, scratch)
+      const borrow = borrowText(call)
+      const slots = evaluateArgs(call.args, scratch, borrow)
       const owned: number[] = []
       if (call.operation === 'dll') {
         const dll = call.dll!
@@ -910,7 +931,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       }
       for (const [index, arg] of call.args.entries()) {
         const wide = isManaged(arg.type) || arg.value.kind === 'address' || arg.value.kind === 'widget'
-        if (isManaged(arg.type)) owned.push(slots[index])
+        if (!borrow && isManaged(arg.type)) owned.push(slots[index])
         moveRegister(index, slots[index], false, wide)
         scratch += wide ? 2 : 1
       }
@@ -1063,15 +1084,24 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           break
         case 'divide': {
           emitValue(value.left, scratch)
+          if (emitImmediate(value, (...bytes) => code.push(...bytes), int32)) break
           highSlot = Math.max(highSlot, scratch + 1)
           stackOperand(scratch, 0x89)
           emitValue(value.right, scratch + 1)
           requireNonZero(value.location + '：整除或求余数的除数不能为 0')
-          // 符号扩展后用 64 位整除，使 INT_MIN / -1 也能取低 32 位。
-          code.push(0x48, 0x63, 0xc8) // movsxd rcx, eax
-          stackOperand(scratch, 0x48, 0x63)
-          code.push(0x48, 0x99, 0x48, 0xf7, 0xf9) // cqo, idiv rcx
+          // Handle -1 separately to keep INT_MIN / -1 wrapping with 32-bit IDIV.
+          const normal = Symbol(), done = Symbol()
+          code.push(0x89, 0xc1)
+          stackOperand(scratch, 0x8b)
+          code.push(0x83, 0xf9, 0xff)
+          relative(normal, 0x0f, 0x85)
+          if (value.operator === '%') code.push(0x31, 0xc0)
+          else code.push(0xf7, 0xd8)
+          relative(done, 0xe9)
+          mark(normal)
+          code.push(0x99, 0xf7, 0xf9)
           if (value.operator === '%') code.push(0x89, 0xd0)
+          mark(done)
           break
         }
         case 'select': {
@@ -1103,6 +1133,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         }
         case 'binary': {
           emitValue(value.left, scratch)
+          if (emitImmediate(value, (...bytes) => code.push(...bytes), int32)) break
+          if ((value.operator === '+' || value.operator === '-') && value.right.kind === 'load' &&
+              value.right.source.type === 'int' && !value.right.source.indirect) {
+            variableOperand(value.right.source, value.operator === '+' ? 0x03 : 0x2b)
+            break
+          }
           if (value.operator === '&&' || value.operator === '||') {
             const end = Symbol()
             code.push(0x85, 0xc0) // test eax, eax
@@ -1129,6 +1165,16 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     }
 
     function branchIfZero(value: NativeValue, target: Label, scratch = fn.localCount): void {
+      if (value.kind === 'literal') {
+        if (!value.value) relative(target, 0xe9)
+        return
+      }
+      const cc = compareBranch(value, false, v => emitValue(v, scratch),
+        n => { code.push(0x3d); int32(n) }, s => variableOperand(s, 0x3b))
+      if (cc !== undefined) {
+        relative(target, 0x0f, cc)
+        return
+      }
       emitValue(value, scratch)
       code.push(0x85, 0xc0)
       relative(target, 0x0f, 0x84)
@@ -1224,14 +1270,25 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             break
           case 'append': {
             // 先求完全部实参，再扩一次容量。文本引用随写入移交给数组。
-            const slots = evaluateArgs(stmt.values, scratchBase)
+            const slots = evaluateArgs(stmt.array.single ? stmt.values.map(v => ({...v, value: storedValue(stmt.array, v.value)})) : stmt.values, scratchBase)
             const managed = isManaged(stmt.array.type)
             variableOperand(stmt.array, 0x8d, true)
             code.push(0x8b, 0x51, 8, 0x81, 0xc2)
             int32(slots.length)
+            const grow = Symbol(), ready = Symbol()
+            code.push(0x83, 0x79, 16, 0)
+            relative(grow, 0x0f, 0x85)
+            code.push(0x3b, 0x51, 12)
+            relative(grow, 0x0f, 0x8f) // fixed (-1) or insufficient capacity
+            // The following stores initialize every appended slot.
+            code.push(0x89, 0x51, 8, 0x48, 0xc7, 0x41, 20)
+            int32(0)
+            relative(ready, 0xe9)
+            mark(grow)
             code.push(0x41, 0xb8)
             int32(1)
             resizeArray(stmt.array, stmt.location)
+            mark(ready)
             variableOperand(stmt.array, 0x8d, true)
             code.push(0x8b, 0x51, 8, 0x48, 0x8b, 0x09)
             code.push(0x48, 0x8d, 0x0c, managed ? 0xd1 : 0x91) // rcx 指向最后一个成员之后
@@ -1249,7 +1306,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             borrowElement(stmt.target, true)
             highSlot = Math.max(highSlot, scratchBase + 2)
             stackOperand(scratchBase, 0x48, 0x89)
-            emitValue(stmt.value, scratchBase + 2)
+            emitValue(storedValue(stmt.target.array, stmt.value), scratchBase + 2)
             borrowElement(stmt.target, false)
             moveRegister(1, scratchBase, false, true)
             if (isManaged(stmt.target.array.type)) {
@@ -1288,7 +1345,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
             break
           case 'store':
-            emitValue(stmt.value, scratchBase)
+            emitValue(storedValue(stmt.target, stmt.value), scratchBase)
             if (isManaged(stmt.target.type) && stmt.value.kind !== 'literal') {
               variableOperand(stmt.target, 0x8b, true)
               variableOperand(stmt.target, 0x89)
@@ -1332,12 +1389,39 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             const head = Symbol()
             const test = Symbol()
             const end = Symbol()
+            if (emitReduction(stmt, {
+              emit: (...bytes) => code.push(...bytes), variableOperand, int32, relative, mark, afterSlow: end,
+              constant(bits, reg) {
+                code.push(0x48, 0xb8, ...Buffer.from(bits, 'latin1'), 0x66, 0x48, 0x0f, 0x6e, 0xc0 + reg * 8)
+              },
+              spill(target, reg) {
+                const slot = scratchBase + reg * 2
+                highSlot = Math.max(highSlot, slot + 2)
+                code.push(0xf2, 0x0f, 0x11, 0x84 + reg * 8, 0x24)
+                int32(localBase + slot * 4)
+                return () => {
+                  moveRegister(0, slot, false, true)
+                  runtime.call('boxBits')
+                  variableOperand(target, 0x8b, true)
+                  variableOperand(target, 0x89)
+                  runtime.call('release')
+                }
+              },
+            })) break
             if (stmt.kind === 'while') relative(test, 0xe9)
             mark(head)
             emitBlock(stmt.body, { next: test, end }, scratchBase)
             mark(test)
-            branchIfZero(stmt.condition, end, scratchBase)
-            relative(head, 0xe9)
+            const cc = compareBranch(stmt.condition, true, v => emitValue(v, scratchBase),
+              n => { code.push(0x3d); int32(n) }, s => variableOperand(s, 0x3b))
+            if (cc !== undefined) relative(head, 0x0f, cc)
+            else if (stmt.condition.kind === 'literal') {
+              if (stmt.condition.value) relative(head, 0xe9)
+            } else {
+              emitValue(stmt.condition, scratchBase)
+              code.push(0x85, 0xc0)
+              relative(head, 0x0f, 0x85)
+            }
             mark(end)
             break
           }
@@ -1391,7 +1475,9 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       }
     }
 
-    emitBlock(fn.body)
+    if (fn.finalizers?.length || !emitRegisterLoop(fn.body, {
+      emit: (...bytes) => code.push(...bytes), variableOperand, int32, relative, mark
+    }, emitImmediate)) emitBlock(fn.body)
     mark(epilogue)
     releaseLocals()
     const stackBytes = Math.ceil((Math.max(textBytes, localBase + highSlot * 4) + 8) / 16) * 16 - 8

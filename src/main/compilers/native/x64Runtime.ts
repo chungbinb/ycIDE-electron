@@ -1,3 +1,4 @@
+import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
 import type { RuntimeOperation } from './ir'
 import type { WindowEmitter } from './win32Window'
@@ -7,7 +8,7 @@ interface RuntimeEmitter extends WindowEmitter {
   loadString: (value: string, register: 'rcx' | 'rdx') => void
 }
 
-type Helper = RuntimeOperation | 'alloc' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
+type Helper = RuntimeOperation | 'boxBits' | 'alloc' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
 type Register = 'rax' | 'rcx' | 'rdx' | 'r8' | 'r9'
 const registers = { rax: 0, rcx: 1, rdx: 2, r8: 8, r9: 9 }
 const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f, below: 0x82, above: 0x87, sign: 0x88 }
@@ -347,6 +348,17 @@ export function createRuntime(asm: RuntimeEmitter) {
       load('rdx', c)
       emit(0x89, 0x42, 0xfc, 0x48, 0x89, 0xd0)
     },
+    boxBits() {
+      emit(0x48, 0x89, 0xc8)
+      boxNumber()
+    },
+    roundSingle() {
+      numberBits()
+      emit(0x66, 0x48, 0x0f, 0x6e, 0xc0)
+      emit(0xf2, 0x0f, 0x5a, 0xc0, 0xf3, 0x0f, 0x5a, 0xc0) // double -> float -> double
+      emit(0x66, 0x48, 0x0f, 0x7e, 0xc0)
+      boxNumber()
+    },
     wideMath() { wideOp(false) },
     wideCompare() { wideOp(true) },
     matrixSize(end) {
@@ -662,18 +674,9 @@ export function createRuntime(asm: RuntimeEmitter) {
       load('rcx', a)
       call('retain')
     },
-    length(end) {
-      const next = Symbol(), skip = Symbol()
-      emit(0x31, 0xc0, 0x8b, 0x51, 0xfc) // eax = 0, edx = len
-      mark(next)
-      emit(0x85, 0xd2)
-      branch('eq', end)
-      emit(0xff, 0xca, 0x44, 0x8a, 0x04, 0x11) // r8b = [rcx + --edx]
-      emit(0x41, 0x80, 0xe0, 0xc0, 0x41, 0x80, 0xf8, 0x80)
-      branch('eq', skip)
-      emit(0xff, 0xc0)
-      mark(skip)
-      jump(next)
+    length() {
+      emit(0x8b, 0x51, 0xfc)
+      emitUtfCount(false, emit, mark, (target, cc) => relative(target, 0x0f, cc))
     },
     // edx 为零基码点位置，返回字节偏移。前后查找均停在码点边界。
     // 词法扫描通常前进一位或回看刚读过的记号，复用堆对象的游标以避免重复遍历前缀。
@@ -824,7 +827,7 @@ export function createRuntime(asm: RuntimeEmitter) {
       call('mid')
     },
     find(end) {
-      const next = Symbol(), skip = Symbol(), match = Symbol(), absent = Symbol()
+      const next = Symbol(), match = Symbol(), absent = Symbol()
       set('rax', 1)
       emit(0x83, 0x7a, 0xfc, 0)
       branch('eq', end)
@@ -835,28 +838,37 @@ export function createRuntime(asm: RuntimeEmitter) {
       save(c, 'rax') // 最后一个可能匹配的起点
       emit(0x44, 0x89, 0xc2)
       clampPosition()
-      save(d, 'rdx')
       call('offset')
       mark(next)
-      load('rcx', c)
-      emit(0x39, 0xc8)
-      branch('above', absent)
-      save(e, 'rax')
+      load('r8', c)
+      emit(0x41, 0x29, 0xc0) // last start - byte offset
+      branch('below', absent)
+      emit(0x41, 0xff, 0xc0)
       load('rcx', a)
-      emit(0x48, 0x01, 0xc1, 0x8a, 0x01, 0x24, 0xc0, 0x3c, 0x80)
-      branch('eq', skip)
-      emit(0xff, 0x44, 0x24, d)
+      emit(0x48, 0x01, 0xc1)
+      load('rdx', b)
+      emit(0x0f, 0xb6, 0x12, 0x80, 0xfa, 0xc0)
+      branch('lt', absent) // a continuation byte cannot start a match
+      crt('memchr')
+      emit(0x48, 0x85, 0xc0)
+      branch('eq', absent)
+      save(e, 'rax')
+      emit(0x48, 0x89, 0xc1)
       load('rdx', b)
       emit(0x44, 0x8b, 0x42, 0xfc)
       crt('memcmp')
       emit(0x85, 0xc0)
       branch('eq', match)
-      mark(skip)
       load('rax', e)
-      emit(0xff, 0xc0)
+      load('rcx', a)
+      emit(0x48, 0x29, 0xc8, 0xff, 0xc0)
       jump(next)
       mark(match)
-      load('rax', d)
+      load('rcx', a)
+      load('rdx', e)
+      emit(0x48, 0x29, 0xca)
+      emitUtfCount(false, emit, mark, (target, cc) => relative(target, 0x0f, cc))
+      emit(0xff, 0xc0)
       jump(end)
       mark(absent)
       set('rax', -1)

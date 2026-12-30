@@ -20,6 +20,7 @@ export interface TypedValue {
 }
 
 export interface NativeParameter {
+  single?: boolean
   menu?: boolean
   procedure?: boolean
   textHandler?: boolean
@@ -35,6 +36,7 @@ export interface NativeParameter {
 }
 
 export interface NativeCall {
+  single?: boolean
   prepareRow?: NativeStatement[]
   writeRow?: NativeStatement[]
   ownerHandle?: NativeValue
@@ -52,7 +54,7 @@ export type RuntimeOperation =
   | 'setByte' | 'webViewVersion' | 'spaces' | 'trimText' | 'bitAnd' | 'bitOr' | 'bitXor'
   | 'writeStandard' | 'uppercase' | 'lowercase'
   | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'removeFile'
-  | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
+  | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'roundSingle' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt' | 'readLong' | 'textLong'
@@ -74,6 +76,7 @@ export interface RuntimeCall {
 }
 
 export interface NativeSlot {
+  single?: boolean
   menu?: boolean
   storage: 'local' | 'static'
   slot: number
@@ -122,6 +125,12 @@ export type NativeValue =
   | { kind: 'divide'; operator: '/' | '%'; left: NativeValue; right: NativeValue; location: string }
   | { kind: 'binary'; operator: ArithmeticOperator | ComparisonOperator | '&&' | '||'; left: NativeValue; right: NativeValue }
 
+// Preserve the shared real ABI. Narrow through a new value, never mutate a borrowed box.
+export function storedValue(target: { single?: boolean }, value: NativeValue): NativeValue {
+  if (!target.single || value.kind === 'literal' || (value.kind === 'runtime' && value.operation === 'roundSingle')) return value
+  return { kind: 'runtime', operation: 'roundSingle', resultType: 'real', args: [{ type: 'real', value }] }
+}
+
 export type RealExpression =
   | { kind: 'constant'; value: number }
   | { kind: 'integer'; value: NativeValue }
@@ -165,6 +174,7 @@ export type NativeStatement =
   | { kind: 'return'; value: NativeValue }
 
 export interface NativeFunction {
+  initializedScalarFrame?: boolean
   legacyByteText?: boolean
   name: string
   module: string

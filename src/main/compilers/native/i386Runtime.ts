@@ -1,3 +1,4 @@
+import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
 import type { Arg, Assembler32, Label } from './i386Assembler'
 
@@ -51,7 +52,7 @@ export function runtimeI386(a:Assembler32) {
         test(x,bad);test(field(x,12),trap('数组成员正被参考，不能改变成员数'),true);cmp(field(x,8),0);branch(trap('定长数组不能改变成员数'),0x8c)
         cmp(y,0x1fffffff);branch(trap('数组成员数超出范围'),0x87)
         const same=reserve(),i=reserve(),n=field(x,4),data=field(x)
-        const shrink=Symbol(),release=Symbol(),copy=Symbol(),zero=Symbol()
+        const shrink=Symbol(),release=Symbol(),copy=Symbol()
         test(z,shrink)
         cmp(n,y);branch(skip,0x8f);save(same,n);branch(shrink)
         label(skip);save(same,y)
@@ -61,11 +62,28 @@ export function runtimeI386(a:Assembler32) {
         invoke('release',field(add(data,mul(local(i),4))))
         save(i,plus(local(i),1));branch(release)
         label(copy)
-        const dest=reserve()
-        test(y,zero);crt('calloc',y,4);save(dest);test(local(dest),bad)
-        test(local(same),zero);crt('memcpy',local(dest),data,mul(local(same),4))
-        label(zero);crt('free',data)
-        store(x,local(dest));store(x,y,4);store(x,y,8)
+        // PE32 stores both integers and managed pointers in four-byte cells.
+        // Retain spare capacity on shrink, but release storage when cleared.
+        const capacity = field(x, 8), nonempty = Symbol(), ready = Symbol()
+        test(y, nonempty, true)
+        crt('free', data)
+        store(x, 0); store(x, 0, 4); store(x, 0, 8)
+        branch(done)
+        label(nonempty)
+        cmp(capacity, y); branch(ready, 0x83)
+        capacity()
+        emit(0x8d, 0x44, 0x00, 4, 0xb9); a.word(0x1fffffff)
+        emit(0x39, 0xc8, 0x0f, 0x47, 0xc1) // min(capacity * 2 + 4, max)
+        emit(0x3b, 0x45, 12, 0x0f, 0x42, 0x45, 12) // max(request, candidate)
+        const next = temp()
+        crt('realloc', data, mul(next, 4))
+        const dest = temp()
+        test(dest, bad)
+        store(x, dest); store(x, next, 8)
+        label(ready)
+        store(x, y, 4)
+        cmp(y, local(same)); branch(done, 0x84)
+        crt('memset', add(data, mul(local(same), 4)), 0, mul(sub(y, local(same)), 4))
         break
       }
       case 'bytes':{
@@ -225,7 +243,12 @@ export function runtimeI386(a:Assembler32) {
       }
       // One bounded scan serves both code-point counts and code-point to
       // byte offsets. No conversion via UTF-16 code-unit indices.
-      case 'utfCount':case 'offset':{
+      case 'utfCount': {
+        x(); emit(0x89, 0xc1, 0x8b, 0x55, 12)
+        emitUtfCount(true, emit, label, branch)
+        break
+      }
+      case 'offset':{
         const next=Symbol(),end=Symbol()
         x();emit(0x89,0xc1,0x31,0xc0,0x31,0xd2) // ECX payload, EAX bytes, EDX characters
         label(next)
@@ -236,7 +259,7 @@ export function runtimeI386(a:Assembler32) {
         if(op==='offset'){emit(0x3b,0x55,16);branch(end,0x83)}
         emit(0x42)
         label(other);emit(0x40);branch(next)
-        label(end);if(op==='utfCount')emit(0x89,0xd0)
+        label(end)
         break
       }
       case 'length':invoke('utfCount',x,len(x));break
@@ -306,10 +329,23 @@ export function runtimeI386(a:Assembler32) {
         const search=Symbol()
         test(len(y),search,true);load(1);branch(done);label(search)
         cmp(z,1);branch(other,0x8d);save(16,1);label(other)
-        const pos=temp(expr('offset',x,len(x),plus(z,-1)))
-        crt('strstr',add(x,pos),y)
-        emit(0x85,0xc0);branch(skip,0x84)
-        emit(0x2b,0x45,8);invoke('utfCount',x,temp());emit(0x40);branch(done);label(skip);load(-1);break
+        const n = temp(len(x)), m = temp(len(y))
+        const cursor = reserve(), next = Symbol(), match = Symbol()
+        save(cursor, expr('offset', x, n, plus(z, -1)))
+        const last = temp(sub(n, m))
+        y(); emit(0x0f, 0xb6, 0, 0x3c, 0xc0); branch(skip, 0x8c)
+        const first = temp()
+        label(next)
+        cmp(local(cursor), last); branch(skip, 0x8f)
+        crt('memchr', add(x, local(cursor)), first, plus(sub(last, local(cursor)), 1))
+        emit(0x85, 0xc0); branch(skip, 0x84)
+        const found = temp()
+        save(cursor, sub(found, x))
+        crt('memcmp', found, y, m)
+        emit(0x85, 0xc0); branch(match, 0x84)
+        save(cursor, plus(local(cursor), 1)); branch(next)
+        label(match); invoke('utfCount', x, local(cursor)); emit(0x40); branch(done)
+        label(skip); load(-1); break
       }
       case 'byteAt':case 'readByte':case 'readShort':case 'readInt':case 'readLong':{
         const width=op==='readLong'?8:op==='readInt'?4:op==='readShort'?2:1
@@ -333,6 +369,14 @@ export function runtimeI386(a:Assembler32) {
       case 'wideNumber':{
         cmp(len(x),8);branch(skip,0x85);x();branch(done)
         label(skip);literal('\0'.repeat(8),'latin1')();break
+      }
+      case 'roundSingle': {
+        const r = alloc(8)
+        invoke('wideNumber', x)
+        emit(0xdd, 0)
+        r()
+        emit(0xd9, 0x18, 0xd9, 0, 0xdd, 0x18) // store float, reload and widen
+        break
       }
       case 'toReal':case 'toLong':case 'longToReal':case 'realToLong':case 'narrowInt':case 'textLong':{
         const r=op==='narrowInt'?undefined:alloc(8)

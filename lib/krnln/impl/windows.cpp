@@ -2824,30 +2824,33 @@ extern "C" const char* krnln_RpSubText(const char* text,
   size_t pos = startPos > 0 ? yc_utf8_byte_off(src, static_cast<size_t>(startPos - 1)) : 0;   // 起始位置按码点
   if (pos > src.size()) return keepUtf8(src);
 
-  auto findNext = [&](size_t from) -> size_t {
-    if (caseSensitive) return src.find(needle, from);
-
-    std::string srcLower = src;
-    std::string needleLower = needle;
-    std::transform(srcLower.begin(), srcLower.end(), srcLower.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    std::transform(needleLower.begin(), needleLower.end(), needleLower.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return srcLower.find(needleLower, from);
-  };
-
+  // Search the original bytes only. Folding preserves byte offsets and the
+  // replacement itself must never be searched again.
+  std::string folded;
+  if (!caseSensitive) {
+    const auto lower = [](unsigned char c) { return static_cast<char>(std::tolower(c)); };
+    folded.resize(src.size());
+    std::transform(src.begin(), src.end(), folded.begin(), lower);
+    std::transform(needle.begin(), needle.end(), needle.begin(), lower);
+  }
+  const std::string& haystack = caseSensitive ? src : folded;
+  std::string result;
+  size_t copied = 0;
   int replaced = 0;
   while (pos <= src.size()) {
-    size_t at = findNext(pos);
+    size_t at = haystack.find(needle, pos);
     if (at == std::string::npos) break;
-
-    src.replace(at, needle.size(), repl);
-    pos = at + repl.size();
+    if (!replaced) result.reserve(src.size());
+    result.append(src, copied, at - copied);
+    result.append(repl);
+    copied = pos = at + needle.size();
     ++replaced;
     if (replaceCount > 0 && replaced >= replaceCount) break;
   }
 
-  return keepUtf8(src);
+  if (!replaced) return keepUtf8(src);
+  result.append(src, copied, std::string::npos);
+  return keepUtf8(result);
 }
 
 extern "C" const char* krnln_space(int count) {
