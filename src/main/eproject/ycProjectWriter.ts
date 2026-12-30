@@ -1,9 +1,18 @@
 import { copyEditorSettings, copyCompatibilityAssets, copyOgreRuntime, sourceCompatibility } from './sourceCompatibility'
 import { staticPath, readStatic } from '../compilers/native/staticCoff'
+import { createHash } from 'node:crypto'
 import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
+import { inspectModule, MAX_MODULE_BYTES } from '../modules'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
+import {
+  findReferencedModuleFile,
+  moduleInterface,
+  readNativeModuleReferences,
+  stripReferencedModuleDeclarations,
+  type ModuleInterface,
+} from './moduleRecord'
 import {
   classToText,
   methodToText,
@@ -276,10 +285,45 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
 
   if(!virtual)for(const sub of ['','logs','output','temp'])mkdirSync(join(options.projectDir,sub),{recursive:true})
 
+  // .e 会把被引用模块的公开声明一并存进工程段；导入时改写成 .epp 的模块引用表项，
+  // 把 .ec 拷进 modules/ 并从工程源码里剥离这些声明，保持「加载 e 源码 + 引用模块」。
+  const referencedModules: { name: string; ref: string; bytes: Buffer; interface: ModuleInterface }[] = []
+  if (!virtual && !compatibility && !options.moduleSource) {
+    for (const reference of readNativeModuleReferences(options.snapshot)) {
+      const file = findReferencedModuleFile(options.eFilePath, reference)
+      if (!file) {
+        warnings.push(`未找到引用的模块文件「${reference.path || reference.name}」，已按工程内嵌声明导入。`)
+        continue
+      }
+      try {
+        const bytes = readFileSync(file)
+        if (bytes.length > MAX_MODULE_BYTES) throw Error('模块超过 32 MB')
+        const { info } = inspectModule(file, bytes)
+        const ext = extname(file)
+        const id = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+        const fileName = basename(file, ext).replace(/-[a-f0-9]{12}$/, '') + '-' + id + ext
+        const ref = 'modules/' + fileName
+        if (referencedModules.some(item => item.ref === ref)) continue
+        referencedModules.push({
+          name: reference.name || basename(file, ext),
+          ref,
+          bytes,
+          interface: moduleInterface(info.symbols),
+        })
+      } catch (error) {
+        warnings.push(`模块「${reference.name || reference.path}」无法引用：${error instanceof Error ? error.message : String(error)}，已按工程内嵌声明导入。`)
+      }
+    }
+    if (referencedModules.length) {
+      mkdirSync(join(options.projectDir, 'modules'), { recursive: true })
+      for (const item of referencedModules) writeDiskFile(join(options.projectDir, item.ref), item.bytes, { flag: 'wx' })
+    }
+  }
+
   const sourceExt = extname(options.eFilePath).toLowerCase()
   const safeProjectName = sanitizeFileStem(options.projectName)
   const parsedProject = parseNativeProject(options.snapshot, sourceExt === '.ec')
-  const resolveName = createNameResolver(parsedProject)
+  let resolveName = createNameResolver(parsedProject)
   const files: string[] = []
 
   for(const form of parsedProject.forms??[]){
@@ -321,6 +365,11 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
   }
   bindPackages(parsedProject,options.snapshot)
   for(const {project,source} of dependencies)bindPackages(project,source.snapshot)
+  if (referencedModules.length) {
+    stripReferencedModuleDeclarations(parsedProject, referencedModules.map(item => item.interface))
+    resolveName = createNameResolver(parsedProject)
+    warnings.push('已引用模块 ' + referencedModules.map(item => item.name).join('、') + '（模块公开声明由模块引用表提供）')
+  }
   // Preserve the originating window for an unqualified binary event call.
   // Different forms often use the same default name for a button.
   const eventOwners=new Map<number,{owner:number;name:string}>()
@@ -520,6 +569,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     'Platform=x64',
     'LegacyReferenceTemps=1',
     'LegacyTextCodePage=936',
+    ...referencedModules.map(item => 'Module=' + item.ref),
     ...parsedProject.supportLibraries.flatMap(item=>{
       const id=basename(item.split(/[\r\n]/,1)[0].trim()).toLowerCase()
       return /^[\w-]+\.npk$/.test(id)?['ComLibrary='+id]:[]
