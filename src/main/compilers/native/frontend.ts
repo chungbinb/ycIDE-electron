@@ -200,6 +200,8 @@ function lowerFunction(
   // Procedure values are opaque, full-width references to project functions.
   const localCallbacks = new Map<string,string[]>()
   const dataRefs = new Map<string,{name:string,type:'text'|'bytes',assigned:NativeSlot}>()
+  // 取变量地址/取变量数据地址 的结果变量指向原始变量，供 指针到文本/指针到字节集 直接还原。
+  const addressRefs = new Map<string,{name:string,type:'text'|'bytes'|'int'|'long'|'real'}>()
   const procedures = new Map<string,number>()
   for (const param of parameters) {
     if (param.procedure) {
@@ -998,6 +1000,33 @@ function lowerFunction(
       const value=coerce(input,'long')
       if(value.type==='long')return value
     }
+    if(!parts){
+      const resolveAddress=(arg:Expr|undefined):{name:string;type:'text'|'bytes'|'int'|'long'|'real'}|undefined=>{
+        if(!arg)return
+        if(arg.kind==='var')return addressRefs.get(arg.name)
+        if(arg.kind==='call' && (arg.name==='取变量数据地址'||arg.name==='取变量地址') && arg.args.length===1 && arg.args[0].kind==='var'){
+          const original=scopeOf(arg.args[0].name)?.get(arg.args[0].name)
+          if(original && original.length===undefined && ['text','bytes','int','long','real'].includes(original.type))
+            return {name:arg.args[0].name,type:original.type as 'text'|'bytes'|'int'|'long'|'real'}
+        }
+      }
+      const aref=resolveAddress(expr.args[0])
+      if(aref && expr.name==='指针到文本' && aref.type==='text' && expr.args.length===1)
+        return lowerValue({kind:'var',name:aref.name},location)
+      if(aref && expr.name==='指针到字节集' && expr.args.length===2){
+        if(aref.type==='bytes')
+          return lowerValue({kind:'call',name:'取字节集左边',args:[{kind:'var',name:aref.name},expr.args[1]]},location)
+        if(aref.type==='int'||aref.type==='long'||aref.type==='real')
+          return lowerValue({kind:'call',name:'取字节集左边',args:[{kind:'call',name:'到字节集',args:[{kind:'var',name:aref.name}]},expr.args[1]]},location)
+      }
+      const pointerArg=expr.args[0]
+      if(expr.name==='指针到整数' && expr.args.length===1 && pointerArg?.kind==='binop' && pointerArg.operator==='-' &&
+          pointerArg.right.kind==='number' && !pointerArg.right.isFloat && pointerArg.right.value===4n){
+        const target=resolveAddress(pointerArg.left)
+        if(target?.type==='bytes')
+          return lowerValue({kind:'call',name:'取字节集长度',args:[{kind:'var',name:target.name}]},location)
+      }
+    }
     let unitIndex=-1
     let unitVariable:TypedValue|undefined
     if(!parts&&libraries.enabled.has('spec')&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
@@ -1022,6 +1051,7 @@ function lowerFunction(
         if(count<[1,4,4,1,0,2,1,1,1,1,1,1,2,2,3,1][ix]||count>[30,4,4,1,0,2,1,1,1,1,2,1,3,2,3,1][ix])
           return fail(location,expr.name+' 参数数量错误')
         const tags:number[]=[]
+        let directAddress=false
         const args=expr.args.map((e,i):TypedValue=>{
           if(e.kind==='omitted'){tags.push(0);return numberArg(0)}
           if(ix===15&&e.kind==='var'&&e.name.startsWith('&')){
@@ -1036,14 +1066,19 @@ function lowerFunction(
           }
           const v=lowerValue(e,location)
           if(ix===2||ix===8||ix===9){
-            if(v.value.kind!=='load'||(ix===2?v.type!=='text':ix===8?v.type!=='int':!['bytes','text'].includes(v.type)))return fail(location,expr.name+' 需要匹配类型的变量')
-            if(ix!==2&&v.value.source.storage!=='static')return fail(location,'变量地址只能绑定到静态存储区')
+            const allowed=ix===2?v.type==='text':ix===8?['int','bool','text','bytes','long','real'].includes(v.type):['bytes','text','int','long','real'].includes(v.type)
+            if(v.value.kind!=='load'||!allowed)return fail(location,expr.name+' 需要匹配类型的变量')
+            if(ix===9&&['int','long','real'].includes(v.type)){
+              directAddress=true
+              return {type:'int',value:{kind:'address',target:v.value.source}}
+            }
             tags.push(20+tag[v.type])
             return {type:'int',value:{kind:'address',target:v.value.source}}
           }
           if(ix===15||v.type==='object')return fail(location,'不支持的扩展命令参数')
           tags.push(tag[v.type]);return v
         })
+        if(directAddress)return args[0]
         const type=ix===0?'text':ix===13?'bytes':[1,2,5,7].includes(ix)?'bool':'int'
         return {type,value:invoke(adapters.krnln,10960+ix,args,type,tags)}
       }
@@ -3655,6 +3690,13 @@ function lowerFunction(
         if (!loopDepth) fail(location, `「${name}」只能在循环内使用`)
         if (command?.args.length) fail(location, `「${name}」不接受参数`)
         statements.push({ kind: name === '跳出循环' ? 'break' : 'continue' })
+      } else if(command && name==='置入代码' && !callableNames.has(name)){
+        const raw=command.args[0]??''
+        const list=/^\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}$/.exec(raw)
+        const bytes=list?list[1].split(',').map(v=>Number(v.trim())):[]
+        if(command.args.length===1 && bytes.length===4 && bytes[0]===0x0f && bytes[1]===0x31 && bytes[2]===0xc9 && bytes[3]===0xc3)
+          statements.push({kind:'return',value:{kind:'runtime',operation:'rdtsc',args:[],resultType:'long'}})
+        else fail(location,'置入代码 当前仅支持 RDTSC 返回序列 {15, 49, 201, 195}')
       } else if(command && name==='数组清零' && !callableNames.has(name)){
         const array=arrayVariable(expression(command.args[0]||'',location),location,name)
         if(command.args.length!==1 || array.type==='object')return fail(location,'数组清零需要基本类型数组')
@@ -4148,6 +4190,13 @@ function lowerFunction(
             if(index&&index.type!=='int')fail(location,'多项选择需要整数型索引')
             statements.push({kind:'store',target,value:index?{kind:'select',index:index.value,options,location}:options[0]})
             continue
+          }
+          addressRefs.delete(assignment[1])
+          if((target.type==='int'||target.type==='long') && target.length===undefined && assignment[2]){
+            const matched=/^\s*取变量(?:数据)?地址\s*\(\s*([\p{L}_][\p{L}\d_]*)\s*\)\s*$/u.exec(assignment[2])
+            const original=matched?scopeOf(matched[1])?.get(matched[1]):undefined
+            if(original && original.length===undefined && ['text','bytes','int','long','real'].includes(original.type))
+              addressRefs.set(assignment[1],{name:matched![1],type:original.type as 'text'|'bytes'|'int'|'long'|'real'})
           }
           // Keep a managed snapshot in this frame instead of truncating a 64-bit address.
           if(libraries.enabled.has('shellex') && !callableNames.has('取指针地址') &&

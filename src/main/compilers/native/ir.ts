@@ -67,7 +67,7 @@ export type RuntimeOperation =
   | 'textReal' | 'shiftLeft' | 'shiftRight' | 'joinWord' | 'joinByte'
   | 'setByte' | 'webViewVersion' | 'spaces' | 'trimText' | 'bitAnd' | 'bitOr' | 'bitXor'
   | 'writeStandard' | 'uppercase' | 'lowercase'
-  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'removeFile'
+  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'removeFile' | 'rdtsc'
   | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'roundSingle' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'

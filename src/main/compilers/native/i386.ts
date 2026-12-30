@@ -207,6 +207,19 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     })
   }
   function runtime(c:RuntimeCall){
+    if(c.operation==='rdtsc'&&!c.scan){
+      const p=temp(expr('alloc',8))
+      emit(0x0f,0x31)
+      const lo=reserve(),hi=reserve()
+      save(lo)
+      emit(0x89,0xd0);save(hi)
+      p()
+      emit(0x8b,0x8d);word(lo)
+      emit(0x89,0x08)
+      emit(0x8b,0x8d);word(hi)
+      emit(0x89,0x48,0x04)
+      return
+    }
     if(c.scan){
       const start=Symbol(),next=Symbol(),end=Symbol(),check=Symbol()
       runtime(c.scan.begin);branch(check)

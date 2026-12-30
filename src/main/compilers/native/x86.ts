@@ -175,6 +175,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     if(op==='closeForm')return 'PostMessageW((HWND)'+a+',WM_CLOSE,0,0)'
     if(op==='directory')return 'directory()'
     if(op==='tick')return '((W)GetTickCount())'
+    if(op==='rdtsc')return 'lng((long long)(({unsigned lo,hi;__asm__ volatile("rdtsc":"=a"(lo),"=d"(hi));((unsigned long long)hi<<32)|lo;})))'
     const file=['exists','removeFile','readFile','writeFile'].indexOf(op)
     const expr:Record<string,string>={
       concat:'cat(x,y)',equal:'(len(x)==len(y)&&(!len(x)||!memcmp((void*)x,(void*)y,len(x))))',

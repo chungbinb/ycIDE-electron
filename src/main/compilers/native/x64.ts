@@ -593,6 +593,13 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     }
 
     function callRuntime(call: RuntimeCall, scratch: number): void {
+      if (call.operation === 'rdtsc' && !call.scan) {
+        code.push(0xb9)
+        int32(8)
+        runtime.call('alloc')
+        code.push(0x48,0x89,0xc1,0x0f,0x31,0x48,0xc1,0xe2,0x20,0x48,0x09,0xd0,0x48,0x89,0x01,0x48,0x89,0xc8)
+        return
+      }
       if (call.scan) {
         const head = Symbol(), skip = Symbol(), end = Symbol()
         callRuntime(call.scan.begin, scratch)
