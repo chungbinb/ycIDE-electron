@@ -9,6 +9,7 @@ import { createRuntime } from './x64Runtime'
 import { emitControlText } from './win32Text'
 import { emitWindowHost, emitWin32Window, type WindowEmitter } from './win32Window'
 import { fail } from './diagnostic'
+import { matchWideElementUpdate, matchWideUpdate, pureIndex, type WideElementUpdate, type WideUpdate } from './wideUpdate'
 
 const compareOpcode = { '==': 0x94, '!=': 0x95, '<': 0x9c, '<=': 0x9e, '>': 0x9f, '>=': 0x9d }
 const SHADOW_SPACE = 32
@@ -367,8 +368,38 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       mark(valid)
     }
 
+    function emitInlineTableIndex(call: RuntimeCall, scratch: number): void {
+      highSlot = Math.max(highSlot, scratch + 3)
+      const argScratch = scratch + 3
+      for (const [i, arg] of call.args.slice(0, 3).entries()) {
+        emitValue(arg.value, argScratch)
+        stackOperand(scratch + i, 0x89)
+      }
+      const bad = Symbol(), done = Symbol()
+      stackOperand(scratch, 0x8b)
+      code.push(0x85, 0xc0); relative(bad, 0x0f, 0x8e) // test eax,eax; jle
+      code.push(0x89, 0xc1) // mov ecx, eax
+      stackOperand(scratch + 1, 0x8b)
+      code.push(0x85, 0xc0); relative(bad, 0x0f, 0x8e)
+      code.push(0x89, 0xc2) // mov edx, eax
+      stackOperand(scratch + 2, 0x8b)
+      code.push(0x39, 0xc2); relative(bad, 0x0f, 0x8f) // cmp edx, eax; jg
+      code.push(0x8d, 0x49, 0xff) // lea ecx, [rcx-1]
+      code.push(0x0f, 0xaf, 0xc8) // imul ecx, eax
+      relative(bad, 0x0f, 0x80) // jo
+      code.push(0x01, 0xd1) // add ecx, edx
+      relative(bad, 0x0f, 0x80) // jo
+      code.push(0x89, 0xc8) // mov eax, ecx
+      relative(done, 0xe9)
+      mark(bad)
+      runtimeError('二维数组下标越界')
+      mark(done)
+    }
+
     function elementAddress(target: NativeElement, scratch: number): void {
-      emitValue(target.index, scratch)
+      if (target.index.kind === 'runtime' && target.index.operation === 'tableIndex' && !target.index.scan && target.index.args.length >= 3 && pureIndex(target.index)) {
+        emitInlineTableIndex(target.index, scratch)
+      } else emitValue(target.index, scratch)
       code.push(0xff, 0xc8) // 一基下标转为零基。用无符号比较同时排除负数和超长下标。
       if (!target.array.length) {
         const valid = Symbol()
@@ -1236,6 +1267,252 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       callImport('msvcrt.dll', 'fflush')
     }
 
+    function emitRawWide(value: NativeValue, type: 'long' | 'real', out: number, cursor: { next: number }): void {
+      const storeRax = (slot: number) => stackOperand(slot, 0x48, 0x89)
+      const alloc = (slots: number) => {
+        const slot = cursor.next
+        cursor.next += slots
+        highSlot = Math.max(highSlot, cursor.next)
+        return slot
+      }
+      const payloadFromRax = () => {
+        const zero = Symbol()
+        code.push(0x31, 0xc9, 0x48, 0x85, 0xc0) // xor ecx,ecx; test rax,rax
+        relative(zero, 0x0f, 0x84)
+        code.push(0x83, 0x78, 0xfc, 0x08) // cmp dword [rax-4], 8
+        relative(zero, 0x0f, 0x85)
+        code.push(0x48, 0x8b, 0x00, 0x48, 0x89, 0xc1) // mov rax,[rax]; mov rcx,rax
+        mark(zero)
+        code.push(0x48, 0x89, 0xc8) // mov rax, rcx
+      }
+      if (value.kind === 'string') {
+        loadManaged(value.value, true)
+        code.push(0x48, 0x8b, 0x00) // mov rax, [rax]
+        storeRax(out)
+        return
+      }
+      if (value.kind === 'load') {
+        variableOperand(value.source, 0x8b)
+        payloadFromRax()
+        storeRax(out)
+        return
+      }
+      if (value.kind === 'element') {
+        const idx = alloc(6)
+        elementAddress(value.target, idx)
+        code.push(0x48, 0x8b, 0x00) // mov rax, [element]
+        payloadFromRax()
+        storeRax(out)
+        return
+      }
+      if (value.kind === 'runtime') {
+        if (value.operation === 'toLong' || value.operation === 'toReal') {
+          const arg = value.args[0].value
+          if (arg.kind === 'literal') {
+            code.push(0xb8); int32(arg.value)
+          } else if (arg.kind === 'load') variableOperand(arg.source, 0x8b)
+          else throw new Error('宽数值更新包含不支持的整数操作数')
+          if (value.operation === 'toLong') code.push(0x48, 0x63, 0xc0) // movsxd rax, eax
+          else code.push(0xf2, 0x0f, 0x2a, 0xc0, 0x66, 0x48, 0x0f, 0x7e, 0xc0) // cvtsi2sd; movq
+          storeRax(out)
+          return
+        }
+        if (value.operation === 'longToReal') {
+          const temp = alloc(2)
+          emitRawWide(value.args[0].value, 'long', temp, cursor)
+          stackOperand(temp, 0x48, 0x8b)
+          code.push(0xf2, 0x48, 0x0f, 0x2a, 0xc0, 0x66, 0x48, 0x0f, 0x7e, 0xc0) // cvtsi2sd xmm0, rax; movq rax, xmm0
+          storeRax(out)
+          return
+        }
+        if (value.operation === 'wideMath' && value.args.length >= 4) {
+          const opArg = value.args[2].value, realArg = value.args[3].value
+          if (opArg.kind !== 'literal' || realArg.kind !== 'literal') throw new Error('宽数值更新包含不支持的操作数')
+          const op = opArg.value, isReal = realArg.value === 1
+          const left = alloc(2), right = alloc(2)
+          emitRawWide(value.args[0].value, type, left, cursor)
+          emitRawWide(value.args[1].value, type, right, cursor)
+          if (isReal) {
+            code.push(0xf2, 0x0f, 0x10, 0x84, 0x24); int32(localBase + left * 4) // movsd xmm0, [left]
+            code.push(0xf2, 0x0f, 0x10, 0x8c, 0x24); int32(localBase + right * 4) // movsd xmm1, [right]
+            code.push(0xf2, 0x0f, [0x58, 0x5c, 0x59, 0x5e][op], 0xc1) // add/sub/mul/div xmm0, xmm1
+            code.push(0xf2, 0x0f, 0x11, 0x84, 0x24); int32(localBase + out * 4) // movsd [out], xmm0
+          } else {
+            stackOperand(left, 0x48, 0x8b) // mov rax, [left]
+            code.push(0x48, 0x8b, 0x8c, 0x24); int32(localBase + right * 4) // mov rcx, [right]
+            if (op === 0) code.push(0x48, 0x01, 0xc8) // add rax, rcx
+            else if (op === 1) code.push(0x48, 0x29, 0xc8) // sub rax, rcx
+            else code.push(0x48, 0x0f, 0xaf, 0xc1) // imul rax, rcx
+            storeRax(out)
+          }
+          return
+        }
+      }
+      throw new Error('宽数值更新包含不支持的操作数')
+    }
+
+    function emitApplyWideOp(op: number, isReal: boolean, rhs: number): void {
+      if (isReal) {
+        code.push(0xf2, 0x0f, 0x10, 0x00) // movsd xmm0, [rax]
+        code.push(0xf2, 0x0f, 0x10, 0x8c, 0x24)
+        int32(localBase + rhs * 4) // movsd xmm1, [rhs]
+        code.push(0xf2, 0x0f, [0x58, 0x5c, 0x59, 0x5e][op], 0xc1) // add/sub/mul/div xmm0, xmm1
+        code.push(0xf2, 0x0f, 0x11, 0x00) // movsd [rax], xmm0
+      } else {
+        code.push(0x48, 0x89, 0xc2) // mov rdx, rax
+        stackOperand(rhs, 0x48, 0x8b) // mov rax, [rhs]
+        if (op === 0) code.push(0x48, 0x01, 0x02) // add [rdx], rax
+        else if (op === 1) code.push(0x48, 0x29, 0x02) // sub [rdx], rax
+        else code.push(0x48, 0x8b, 0x0a, 0x48, 0x0f, 0xaf, 0xc8, 0x48, 0x89, 0x0a) // mov rcx,[rdx]; imul rcx,rax; mov [rdx],rcx
+      }
+    }
+
+    function emitStoreElementGeneric(statement: Extract<NativeStatement, { kind: 'storeElement' }>, scratchBase: number): void {
+      elementAddress(statement.target, scratchBase)
+      borrowElement(statement.target, true)
+      highSlot = Math.max(highSlot, scratchBase + 2)
+      stackOperand(scratchBase, 0x48, 0x89)
+      emitValue(storedValue(statement.target.array, statement.value), scratchBase + 2)
+      borrowElement(statement.target, false)
+      moveRegister(1, scratchBase, false, true)
+      if (isManaged(statement.target.array.type)) {
+        code.push(0x48, 0x8b, 0x0a, 0x48, 0x89, 0x02)
+        runtime.call('release')
+      } else code.push(0x89, 0x02)
+    }
+
+    function emitWideUpdate(update: WideUpdate, scratch: number): void {
+      const { target, op, isReal, right, statement } = update
+      const rhs = scratch
+      const cursor = { next: scratch + 2 }
+      highSlot = Math.max(highSlot, scratch + 2)
+      emitRawWide(right.value, target.type as 'long' | 'real', rhs, cursor)
+      const slow = Symbol(), done = Symbol()
+      variableOperand(target, 0x8b) // mov rax, [boxSlot]
+      code.push(0x48, 0x85, 0xc0) // test rax, rax
+      relative(slow, 0x0f, 0x84)
+      code.push(0x83, 0x78, 0xf8, 0x01) // cmp dword [rax-8], 1
+      relative(slow, 0x0f, 0x85)
+      emitApplyWideOp(op, isReal, rhs)
+      relative(done, 0xe9)
+      mark(slow)
+      emitValue(statement.value, scratch)
+      if (isManaged(target.type) && statement.value.kind !== 'literal') {
+        variableOperand(target, 0x8b, true)
+        variableOperand(target, 0x89)
+        runtime.call('release')
+      } else {
+        if (target.integerBytes === 1) code.push(0x0f, 0xb6, 0xc0)
+        if (target.integerBytes === 2) code.push(0x0f, 0xbf, 0xc0)
+        variableOperand(target, 0x89)
+      }
+      mark(done)
+    }
+
+    function emitWideElementUpdate(update: WideElementUpdate, scratch: number): void {
+      const { target, op, isReal, right, statement } = update
+      const addrSlot = scratch, rhs = scratch + 2
+      const cursor = { next: scratch + 4 }
+      highSlot = Math.max(highSlot, scratch + 4)
+      const idxScratch = cursor.next
+      cursor.next += 6
+      highSlot = Math.max(highSlot, cursor.next)
+      elementAddress(target, idxScratch)
+      stackOperand(addrSlot, 0x48, 0x89) // save element address
+      emitRawWide(right.value, target.array.type as 'long' | 'real', rhs, cursor)
+      const slow = Symbol(), done = Symbol()
+      stackOperand(addrSlot, 0x48, 0x8b) // rax = element address
+      code.push(0x48, 0x8b, 0x00) // rax = [element] box pointer
+      code.push(0x48, 0x85, 0xc0) // test rax, rax
+      relative(slow, 0x0f, 0x84)
+      code.push(0x83, 0x78, 0xf8, 0x01) // cmp dword [rax-8], 1
+      relative(slow, 0x0f, 0x85)
+      emitApplyWideOp(op, isReal, rhs)
+      relative(done, 0xe9)
+      mark(slow)
+      emitStoreElementGeneric(statement, scratch)
+      mark(done)
+    }
+
+    function forWideUpdate(stmt: Extract<NativeStatement, { kind: 'for' }>): WideUpdate | undefined {
+      if (stmt.record) return
+      if (stmt.step.kind !== 'literal' || (stmt.step.value !== 1 && stmt.step.value !== -1)) return
+      if (stmt.body.length !== 1 || stmt.body[0].kind !== 'store') return
+      const update = matchWideUpdate(stmt.body[0])
+      if (!update) return
+      const target = update.target
+      if (target.storage === stmt.counter.storage && target.slot === stmt.counter.slot) return
+      const value = update.right.value
+      if (value.kind === 'string') return value.binary && Buffer.byteLength(value.value, 'latin1') === 8 ? update : undefined
+      if (value.kind === 'runtime' && !value.scan && value.args.length === 1) {
+        if (value.operation !== (target.type === 'long' ? 'toLong' : 'toReal')) return
+        const arg = value.args[0].value
+        if (arg.kind === 'literal') return update
+        if (arg.kind === 'load' && arg.source.storage === stmt.counter.storage && arg.source.slot === stmt.counter.slot) return update
+      }
+      return undefined
+    }
+
+    function emitForWideUpdate(stmt: Extract<NativeStatement, { kind: 'for' }>, update: WideUpdate, fallback: Label, done: Label): void {
+      const { target, op, isReal, right } = update
+      const positive = stmt.step.kind === 'literal' && stmt.step.value > 0
+      variableOperand(target, 0x8b)
+      code.push(0x48, 0x85, 0xc0); relative(fallback, 0x0f, 0x84)
+      code.push(0x83, 0x78, 0xf8, 0x01); relative(fallback, 0x0f, 0x85)
+      code.push(0x49, 0x89, 0xc1) // mov r9, rax
+      if (isReal) code.push(0xf2, 0x41, 0x0f, 0x10, 0x01) // movsd xmm0, [r9]
+      else code.push(0x4d, 0x8b, 0x01) // mov r8, [r9]
+      stackOperand(stmt.limitSlot, 0x8b); code.push(0x41, 0x89, 0xc3) // mov r11d, eax
+      variableOperand(stmt.counter, 0x8b); code.push(0x41, 0x89, 0xc2) // mov r10d, eax
+      let rhsCounter = false
+      const value = right.value
+      if (value.kind === 'runtime' && value.args.length === 1) {
+        const arg = value.args[0].value
+        if (arg.kind === 'load') rhsCounter = true
+        else if (arg.kind === 'literal') {
+          code.push(0xb8); int32(arg.value)
+          if (isReal) code.push(0xf2, 0x0f, 0x2a, 0xc8) // cvtsi2sd xmm1, eax
+          else code.push(0x48, 0x63, 0xc8) // movsxd rcx, eax
+        }
+      } else if (value.kind === 'string') {
+        loadManaged(value.value, true)
+        if (isReal) code.push(0xf2, 0x0f, 0x10, 0x08) // movsd xmm1, [rax]
+        else code.push(0x48, 0x8b, 0x08) // mov rcx, [rax]
+      }
+      const loop = Symbol(), end = Symbol(), overflow = Symbol()
+      code.push(0x45, 0x39, 0xda) // cmp r10d, r11d
+      relative(end, 0x0f, positive ? 0x8f : 0x8c) // jg / jl
+      mark(loop)
+      if (isReal) {
+        if (rhsCounter) code.push(0xf2, 0x41, 0x0f, 0x2a, 0xca) // cvtsi2sd xmm1, r10d
+        code.push(0xf2, 0x0f, [0x58, 0x5c, 0x59, 0x5e][op], 0xc1) // add/sub/mul/div xmm0, xmm1
+      } else if (rhsCounter) {
+        code.push(0x49, 0x63, 0xc2) // movsxd rax, r10d
+        if (op === 0) code.push(0x49, 0x01, 0xc0) // add r8, rax
+        else if (op === 1) code.push(0x49, 0x29, 0xc0) // sub r8, rax
+        else code.push(0x4c, 0x0f, 0xaf, 0xc0) // imul r8, rax
+      } else {
+        if (op === 0) code.push(0x49, 0x01, 0xc8) // add r8, rcx
+        else if (op === 1) code.push(0x49, 0x29, 0xc8) // sub r8, rcx
+        else code.push(0x4c, 0x0f, 0xaf, 0xc1) // imul r8, rcx
+      }
+      if (positive) code.push(0x41, 0x83, 0xc2, 0x01) // add r10d, 1
+      else code.push(0x41, 0x83, 0xea, 0x01) // sub r10d, 1
+      relative(overflow, 0x0f, 0x80) // jo
+      code.push(0x45, 0x39, 0xda) // cmp r10d, r11d
+      relative(loop, 0x0f, positive ? 0x8e : 0x8d) // jle / jge
+      relative(end, 0xe9)
+      mark(overflow)
+      if (positive) code.push(0x41, 0x83, 0xea, 0x01)
+      else code.push(0x41, 0x83, 0xc2, 0x01)
+      mark(end)
+      if (isReal) code.push(0xf2, 0x41, 0x0f, 0x11, 0x01) // movsd [r9], xmm0
+      else code.push(0x4d, 0x89, 0x01) // mov [r9], r8
+      code.push(0x44, 0x89, 0xd0) // mov eax, r10d
+      variableOperand(stmt.counter, 0x89)
+      relative(done, 0xe9)
+    }
+
     function emitBlock(body: NativeStatement[], loop?: { next: Label; end: Label },scratchBase=fn.localCount): void {
       for (const stmt of body) {
         switch (stmt.kind) {
@@ -1305,19 +1582,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             }
             break
           }
-          case 'storeElement':
-            elementAddress(stmt.target, scratchBase)
-            borrowElement(stmt.target, true)
-            highSlot = Math.max(highSlot, scratchBase + 2)
-            stackOperand(scratchBase, 0x48, 0x89)
-            emitValue(storedValue(stmt.target.array, stmt.value), scratchBase + 2)
-            borrowElement(stmt.target, false)
-            moveRegister(1, scratchBase, false, true)
-            if (isManaged(stmt.target.array.type)) {
-              code.push(0x48, 0x8b, 0x0a, 0x48, 0x89, 0x02)
-              runtime.call('release')
-            } else code.push(0x89, 0x02)
+          case 'storeElement': {
+            const update = matchWideElementUpdate(stmt)
+            if (update) emitWideElementUpdate(update, scratchBase)
+            else emitStoreElementGeneric(stmt, scratchBase)
             break
+          }
           case 'setProgress':
             highSlot = Math.max(highSlot, scratchBase + 1)
             emitValue(stmt.value, scratchBase)
@@ -1348,7 +1618,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           case 'invalidSwap':
             runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
             break
-          case 'store':
+          case 'store': {
+            const update = matchWideUpdate(stmt)
+            if (update) {
+              emitWideUpdate(update, scratchBase)
+              break
+            }
             emitValue(storedValue(stmt.target, stmt.value), scratchBase)
             if (isManaged(stmt.target.type) && stmt.value.kind !== 'literal') {
               variableOperand(stmt.target, 0x8b, true)
@@ -1361,6 +1636,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             if (stmt.target.integerBytes === 2) code.push(0x0f,0xbf,0xc0)
             variableOperand(stmt.target, 0x89)
             break
+          }
           case 'call':
           case 'runtime':
             if (stmt.kind === 'call') callUser(stmt, scratchBase)
@@ -1446,6 +1722,14 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             stackOperand(stmt.stepSlot, 0x89)
             stackOperand(fn.localCount, 0x8b)
             variableOperand(stmt.counter, 0x89)
+            const update = forWideUpdate(stmt)
+            let fastDone: symbol | undefined
+            if (update) {
+              const fallback = Symbol()
+              fastDone = Symbol()
+              emitForWideUpdate(stmt, update, fallback, fastDone)
+              mark(fallback)
+            }
             mark(test)
             stackOperand(stmt.stepSlot, 0x8b)
             code.push(0x85, 0xc0)
@@ -1468,6 +1752,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             variableOperand(stmt.counter, 0x89)
             relative(test, 0xe9)
             mark(end)
+            if (fastDone) mark(fastDone)
             break
           }
           case 'break':
