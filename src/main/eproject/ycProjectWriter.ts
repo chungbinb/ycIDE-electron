@@ -4,6 +4,7 @@ import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
 import type { NativeProjectSnapshot } from './sections'
+import { importReferencedModules } from './moduleRecord'
 import {
   classToText,
   methodToText,
@@ -279,7 +280,11 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
   const sourceExt = extname(options.eFilePath).toLowerCase()
   const safeProjectName = sanitizeFileStem(options.projectName)
   const parsedProject = parseNativeProject(options.snapshot, sourceExt === '.ec')
+  // 模块声明不再单独输出，但工程代码仍会通过原始 ID 引用其类型、成员和命令。
   const resolveName = createNameResolver(parsedProject)
+  const referencedModules = !virtual && !options.moduleSource && sourceExt === '.e'
+    ? importReferencedModules(options, parsedProject, warnings)
+    : []
   const files: string[] = []
 
   for(const form of parsedProject.forms??[]){
@@ -520,6 +525,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     'Platform=x64',
     'LegacyReferenceTemps=1',
     'LegacyTextCodePage=936',
+    ...referencedModules.map(ref => 'Module=' + ref),
     ...parsedProject.supportLibraries.flatMap(item=>{
       const id=basename(item.split(/[\r\n]/,1)[0].trim()).toLowerCase()
       return /^[\w-]+\.npk$/.test(id)?['ComLibrary='+id]:[]

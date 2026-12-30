@@ -15,7 +15,7 @@ export function getEProjectImportTarget(eFilePath: string): { projectName: strin
   return { projectName, targetDir, targetExists: existsSync(targetDir) }
 }
 
-export function importEProjectFile(request: EProjectImportRequest, compatibilityEnabled = false): EProjectImportResult {
+export function importEProjectFile(request: EProjectImportRequest, compatibilityEnabled?: boolean): EProjectImportResult {
   const sourceExt = extname(request.eFilePath).toLowerCase()
   if (sourceExt !== '.e' && sourceExt !== '.ec') {
     return { status: 'error', code: 'invalidProjectFile', message: '仅支持导入 .e 或 .ec 文件。' }

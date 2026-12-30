@@ -1,8 +1,8 @@
 import { Worker } from 'node:worker_threads'
-import { join, basename, extname } from 'node:path'
+import { join, basename } from 'node:path'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, lstatSync } from 'node:fs'
-import { randomUUID, createHash } from 'node:crypto'
-import { moduleBytes, modulePath } from './modules'
+import { randomUUID } from 'node:crypto'
+import { moduleBytes, modulePath, moduleReference } from './modules'
 import type { ModuleInfo, ModuleAction, ModuleState } from '../shared/modules'
 
 function inspect(path: string, bytes: Buffer): Promise<ModuleInfo> {
@@ -46,9 +46,7 @@ export async function manageModules(
       if (!enabled()) return off
       if (selected) {
         const bytes = moduleBytes(selected)
-        const id = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
-        const ext = extname(selected)
-        const ref = 'modules/' + basename(selected, ext).replace(/-[a-f0-9]{12}$/, '') + '-' + id + ext
+        const ref = moduleReference(selected, bytes)
         if (refs().includes(ref) && current !== ref) throw Error('已引用此模块')
         added = await parse(ref, bytes)
         if (!enabled()) return off

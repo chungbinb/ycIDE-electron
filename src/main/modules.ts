@@ -5,6 +5,12 @@ import type { ModuleInfo, ModuleSymbol } from '../shared/modules'
 import { parseNativeProjectSnapshot } from './eproject/sections'
 import { createNameResolver, dataTypeName, methodToText, parseNativeProject, type NativeVariableInfo } from './eproject/nativeProject'
 
+export function moduleReference(path: string, bytes: Buffer): string {
+  const id = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+  const ext = extname(path)
+  return 'modules/' + basename(path, ext).replace(/-[a-f0-9]{12}$/, '') + '-' + id + ext
+}
+
 export function modulePath(root: string, ref: string): string {
   if (!/^modules\/[^\\/:*?"<>|\r\n]+[.](ec|e|ycm)$/i.test(ref)) throw Error('模块路径无效，请重新添加模块')
   const folder = join(root, 'modules')

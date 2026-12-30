@@ -21,7 +21,7 @@ beforeEach(() => {
   writeFileSync(join(root, '启动.eyc'), '.版本 2\n.程序集 启动\n.子程序 _启动子程序\n调试输出 (42)')
   writeFileSync(file, '.模块版本 1\n.子程序 两倍, 整数型, 公开\n.参数 数, 整数型\n返回 (加法 (数, 数))\n.子程序 加法, 整数型, 公开\n.参数 甲, 整数型\n.参数 乙, 整数型\n返回 (甲 + 乙)\n.子程序 未调用, 整数型, 公开\n返回 (不存在 ())')
 })
-afterEach(() => rmSync(root, { recursive: true, force: true }))
+afterEach(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }))
 
 describe('模块引用表', () => {
   it('停用后不触碰模块和工程，启用可恢复，移除不删除文件', async () => {
