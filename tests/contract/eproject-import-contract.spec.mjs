@@ -22,8 +22,14 @@ function loadTsModule(tsPath, mockRequire = {}) {
 
   const module = { exports: {} }
   const localRequire = (request) => {
+    if (request === '../compilers/native/comPackage') {
+      return { comRoot: () => path.resolve('tests/fixtures/.ycide-com') }
+    }
     if (Object.prototype.hasOwnProperty.call(mockRequire, request)) {
       return mockRequire[request]
+    }
+    if (request.startsWith('.') && !request.endsWith('.json')) {
+      return loadTsModule(path.resolve(path.dirname(tsPath), request + '.ts'))
     }
     return request.endsWith('.json') ? createRequire(path.resolve(tsPath))(request) : runtimeRequire(request)
   }
@@ -177,12 +183,16 @@ test('eproject writer: writes parsed structure files instead of import summary o
         classes: [{ id: 0x09000001, name: '程序集1', methods: [0x04000001], variables: [] }],
         methods: [{ id: 0x04000001, name: '测试子程序' }],
         globalVariables: [],
+        supportLibraries: [],
+        forms: [],
+        resources: [],
         structs: [],
         dllDeclares: [],
         constants: [],
         warnings: [],
       }),
       createNameResolver: () => (id) => id === 0x09000001 ? '程序集1' : '测试子程序',
+      createLibraryNameResolver: () => () => '',
       safeFileName: (name) => name,
       classToText: () => '.版本 2\n.程序集 程序集1\n\n.子程序 测试子程序\n',
       globalsToText: () => '',

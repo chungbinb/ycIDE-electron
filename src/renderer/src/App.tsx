@@ -3335,7 +3335,7 @@ function App(): React.JSX.Element {
     })
     if (!result) {
       setEProjectImportDialog(prev => prev ? { ...prev, busy: false, error: '导入接口不可用。' } : null)
-      return
+      return false
     }
 
     if (result.status === 'success') {
@@ -3354,8 +3354,7 @@ function App(): React.JSX.Element {
         setForceOutputTab('compile')
         window.setTimeout(() => setForceOutputTab(null), 100)
       }
-      await openProjectByEppPath(result.eppPath, { restoreSession: false })
-      return
+      return openProjectByEppPath(result.eppPath, { restoreSession: false })
     }
 
     if (result.status === 'passwordRequired' || result.status === 'passwordInvalid') {
@@ -3368,7 +3367,7 @@ function App(): React.JSX.Element {
         busy: false,
         error: undefined,
       }))
-      return
+      return false
     }
 
     if (result.status === 'targetConflict') {
@@ -3382,10 +3381,11 @@ function App(): React.JSX.Element {
         busy: false,
         error: undefined,
       }))
-      return
+      return false
     }
 
     setEProjectImportDialog(prev => prev ? { ...prev, busy: false, error: result.message } : null)
+    return false
   }, [openProjectByEppPath])
 
   const handleEProjectImportSubmit = useCallback((value: EProjectImportDialogSubmit) => {
@@ -3398,6 +3398,20 @@ function App(): React.JSX.Element {
 
   const openFileByPath = useCallback(async (filePath: string, targetLine?: number) => {
     const ext = filePath.split('.').pop()?.toLowerCase()
+    // 原生 .e/.ec 工程走导入解包流程，不按纯文本打开；菜单「打开文件」与拖入文件共用此入口。
+    if (ext === 'e' || ext === 'ec') {
+      const fileName = filePath.split(/[\\/]/).pop() || filePath
+      const projectName = fileName.replace(/\.[^.]+$/, '')
+      const baseDir = filePath.slice(0, filePath.length - fileName.length).replace(/[\\/]+$/, '')
+      return runEProjectImport({
+        eFilePath: filePath,
+        projectName,
+        targetDir: joinPath(baseDir, projectName),
+        targetExists: false,
+        needsPassword: false,
+        passwordInvalid: false,
+      })
+    }
     if (ext === 'epp') {
       return openProjectByEppPath(filePath)
     }
@@ -3414,7 +3428,7 @@ function App(): React.JSX.Element {
     const label = getBaseName(filePath) || filePath
     pushRecentOpened({ type: 'file', path: filePath, label })
     return true
-  }, [buildTabFromPath, getBaseName, openProjectByEppPath, pushRecentOpened])
+  }, [buildTabFromPath, getBaseName, joinPath, openProjectByEppPath, pushRecentOpened, runEProjectImport])
 
   useEffect(() => {
     openFileByPathRef.current = openFileByPath
