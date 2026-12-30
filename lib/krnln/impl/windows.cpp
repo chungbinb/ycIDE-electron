@@ -1516,7 +1516,12 @@ extern "C" int krnln_InStrRev(const char* source, const char* needle, int startP
   size_t total = yc_utf8_cp_count(s);
   if (n.empty()) return static_cast<int>(total);
   if (s.empty()) return -1;
-  if (startPos < 1) startPos = static_cast<int>(total);
+  if (startPos != INT_MIN) {
+    if (startPos <= 0) return -1;
+    if (startPos > static_cast<int>(total)) startPos = static_cast<int>(total);
+  } else {
+    startPos = static_cast<int>(total);
+  }
   size_t startCp = std::min(static_cast<size_t>(startPos - 1), total > 0 ? total - 1 : 0);
   size_t start = yc_utf8_byte_off(s, startCp);   // 起始位置按码点
   std::string hay = ignoreCase ? toLowerAscii(s) : s;
@@ -2397,6 +2402,9 @@ extern "C" int krnln_InBinRev(const void* sourceBin, const void* findBin, int st
   const YcBin& find = ycBinArg(findBin);
   if (source.empty()) return -1;
   if (find.empty()) return static_cast<int>(source.size());
+  if (startPos != INT_MIN) {
+    if (startPos <= 0) return -1;
+  }
 
   size_t start = source.size() - 1;
   if (startPos >= 1 && static_cast<size_t>(startPos) <= source.size()) {

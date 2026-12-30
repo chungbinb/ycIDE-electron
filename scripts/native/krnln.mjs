@@ -1001,6 +1001,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       if(!menu)return 0;bool ok=DeleteMenu(menu,int(f.raw(2)),MF_BYPOSITION);DrawMenuBar(h);return ok;}`
   const custom = {
     InsText:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto s=wideToUtf8(f.any<yc_automation::Value>(i).text().c_str());data.insert(data.end(),s.begin(),s.end());}return krnln_InsBin(int(f.raw(1)),&data);`,
+    InBinRev:`auto bin0=bytes(f.raw(0));auto bin1=bytes(f.raw(1));return krnln_InBinRev(f.has(0)?&bin0:nullptr,f.has(1)?&bin1:nullptr,f.has(2)?int(f.raw(2)):INT_MIN);`,
     InsBin:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto part=bytes(f.raw(i));data.insert(data.end(),part.begin(),part.end());}return krnln_InsBin((int)f.raw(1),&data);`,
     CompPY:'return ycComparePinyin(wide((void*)f.raw(0)),wide((void*)f.raw(1)),!!f.raw(2),!!f.raw(3),0);',
     CompPYCode:'return ycComparePinyin(wide((void*)f.raw(0)),wide((void*)f.raw(1)),!!f.raw(2),false,f.has(3)?int(f.raw(3)):3);',
@@ -2214,17 +2215,22 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   code+=`case 10063:{
     Text src=wide((void*)f.raw(2));
     Text sep=f.has(3)?wide((void*)f.raw(3)):L",";
-    int limit=int(f.raw(4));
+    bool limited=f.has(4);
+    int limit=limited?int(f.raw(4)):0;
     std::vector<Text> parts;
     if(!src.empty()){
-      size_t pos=0;
-      while(!sep.empty()&&(limit<=0||int(parts.size())<limit-1)){
-        auto next=src.find(sep,pos);
-        if(next==Text::npos)break;
-        parts.push_back(src.substr(pos,next-pos));
-        pos=next+sep.size();
+      if(sep.empty())parts.push_back(src);
+      else if(!limited||limit>0){
+        size_t pos=0;
+        while(!limited||int(parts.size())<limit){
+          auto next=src.find(sep,pos);
+          if(next==Text::npos)break;
+          parts.push_back(src.substr(pos,next-pos));
+          pos=next+sep.size();
+          if(limited&&int(parts.size())>=limit)break;
+        }
+        if((!limited||int(parts.size())<limit)&&(pos<src.size()||parts.empty()))parts.push_back(src.substr(pos));
       }
-      parts.push_back(src.substr(pos));
     }
     f.array(0,parts);
     return 0;}\n`
@@ -2620,7 +2626,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   }
   for (const [op,name,fn] of [[10054,'寻找文本','krnln_InStr'],[10055,'倒找文本','krnln_InStrRev']]){
     methods.push({op,name,owner:'',params:[['文本型',0,0,0],['文本型',0,0,0],['整数型',1,0,0],['逻辑型',1,0,0]],ret:'整数型',array:false,table:false})
-    code+=`case ${op}:return ${fn}(stringArg(f,0).c_str(),stringArg(f,1).c_str(),int(f.raw(2)),int(f.raw(3)));\n`
+    code+=`case ${op}:return ${fn}(stringArg(f,0).c_str(),stringArg(f,1).c_str(),${op===10055?'f.has(2)?int(f.raw(2)):INT_MIN':'int(f.raw(2))'},int(f.raw(3)));\n`
   }
   methods.push({op:10056,name:'画直线',owner:'画板',params:Array.from({length:4},()=>['整数型',0,0,0]),ret:'无返回值',array:false,table:false})
   code+='case 10056:f.object<yc_window::Canvas>(0).line(int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)));return 0;\n'

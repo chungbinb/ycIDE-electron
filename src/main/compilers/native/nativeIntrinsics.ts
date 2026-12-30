@@ -55,11 +55,21 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
     if(node instanceof Map){for(const item of node.values())visit(item);return}
     if(Array.isArray(node)){node.forEach(visit);return}
     const c=node as RuntimeCall
+    if(caller.legacyByteText&&c.kind==='runtime'&&c.operation==='character'){
+      caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
+      linkBuiltinLibrary(program,c,'legacyText','字符')
+    }
     if(caller.legacyByteText&&c.kind==='runtime'&&c.args[0]?.type==='text'){
       const search=c.bridge?.dll===adapters.krnln.dll&&c.bridge.op===10054
-      const method=search?'查找':({length:'字长',codePoint:'字码',right:'右侧',mid:'截取',find:'查找'} as Record<string,string>)[c.operation]
+      const reverse=c.bridge?.dll===adapters.krnln.dll&&c.bridge.op===10055
+      const method=reverse?'倒找':search?'查找':({length:'字长',codePoint:'字码',right:'右侧',mid:'截取',find:'查找'} as Record<string,string>)[c.operation]
       if(method){
         if(method==='查找'&&c.args.length===3)c.args.push({type:'bool',value:{kind:'literal',value:0}})
+        if(method==='倒找'){
+          if(c.args.length===2)c.args.push({type:'int',value:{kind:'literal',value:-2147483648}},{type:'bool',value:{kind:'literal',value:0}})
+          else if(c.args.length===3)c.args.push({type:'bool',value:{kind:'literal',value:0}})
+          if(c.args.length>=3&&c.bridge?.tags?.[2]===0)c.args[2]={type:'int',value:{kind:'literal',value:-2147483648}}
+        }
         caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
         linkBuiltinLibrary(program,c,'legacyText',method)
       }
