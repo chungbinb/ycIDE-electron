@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
+#include <io.h>      // _chsize_s（删除数据 截断文件）
 #include <share.h>   // _fsopen 的共享标志 _SH_DENY*（打开文件 的「共享方式」）
 #include <cstring>
 #include <cwchar>   // wcslen/wmemcpy（数组返回 ABI 的文本元素构造用；此前本文件未用过宽串 C 函数）
@@ -3661,19 +3662,41 @@ extern "C" int krnln_InsBin(int fileNo, const void* binData) {
 }
 
 extern "C" int krnln_InsText(int fileNo, const char* text) {
-  return krnln_WriteText(fileNo, text);
+  const char* safe = text ? text : "";
+  YcBin data(safe, safe + std::strlen(safe));
+  return krnln_InsBin(fileNo, &data);
 }
 
 extern "C" int krnln_InsLine(int fileNo, const char* text) {
-  return krnln_WriteLine(fileNo, text);
+  const char* safe = text ? text : "";
+  YcBin data(safe, safe + std::strlen(safe));
+  data.push_back('\n');
+  return krnln_InsBin(fileNo, &data);
 }
 
 extern "C" int krnln_RemoveData(int fileNo, int removeBytes) {
   FILE* fp = getFileById(fileNo);
   if (!fp || removeBytes <= 0) return 0;
 
-  if (std::fseek(fp, removeBytes, SEEK_CUR) != 0) return 0;
-  return 1;
+  auto start = _ftelli64(fp);
+  if (start < 0 || _fseeki64(fp, 0, SEEK_END) != 0) return 0;
+  auto end = _ftelli64(fp);
+  if (end < start) return 0;
+  auto cut = std::min<long long>(removeBytes, end - start);
+  long long newSize = end - cut;
+  if (cut == 0) return _fseeki64(fp, start, SEEK_SET) == 0 ? 1 : 0;
+
+  if (_fseeki64(fp, start + cut, SEEK_SET) != 0) return 0;
+  YcBin tail(static_cast<size_t>(newSize - start));
+  if (!tail.empty() && std::fread(tail.data(), 1, tail.size(), fp) != tail.size()) {
+    _fseeki64(fp, start, SEEK_SET);
+    return 0;
+  }
+  if (_fseeki64(fp, start, SEEK_SET) != 0) return 0;
+  if (!tail.empty() && std::fwrite(tail.data(), 1, tail.size(), fp) != tail.size()) return 0;
+  if (std::fflush(fp) != 0) return 0;
+  if (_chsize_s(_fileno(fp), newSize) != 0) return 0;
+  return _fseeki64(fp, start, SEEK_SET) == 0 ? 1 : 0;
 }
 
 extern "C" int krnln_CryptOpen(const char* fileName, int openMode, int shareMode, const char* /*password*/, int /*plainLen*/) {

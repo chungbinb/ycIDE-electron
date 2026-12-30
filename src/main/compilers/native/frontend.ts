@@ -4846,6 +4846,11 @@ function lowerFunction(
       initializers.push(invoke(adapters.krnln,10284,[formHandle,data],'int',[8,4]))
     }
     for (const [idx,control] of window.controls.entries()) {
+      initializers.push(invoke(adapters.krnln,10340,[
+        {type:'int',value:{kind:'widget',control:idx+1}},
+        {type:'text',value:{kind:'string',value:control.name}},
+        {type:'text',value:{kind:'string',value:control.adapter?.type ?? control.originalType ?? ''}}
+      ],'int',[8,3,3]))
       const surface=control.adapter && adapters[control.adapter.id].surfaces?.[control.adapter.type]
       if(surface && control.adapter){
         const api=adapters[control.adapter.id]
