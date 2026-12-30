@@ -19,6 +19,48 @@ function makeProject(directory, name) {
   return projectFile;
 }
 
+test('启动默认列出最近项目，点击打开后可切换到自动恢复', async () => {
+  test.setTimeout(60000);
+  const scratch = mkdtempSync(join(tmpdir(), 'ycide-startup-'));
+  const profile = '--user-data-dir=' + join(scratch, 'profile');
+  let app;
+  async function launch(...paths) {
+    await app?.close();
+    app = await electron.launch({ args: [root, profile, ...paths], cwd: root, env: { ...process.env, CI: '1' } });
+    const win = await app.firstWindow();
+    await win.locator('.titlebar').waitFor();
+    return win;
+  }
+  try {
+    const project = makeProject(join(scratch, '工程'), '示例项目');
+    const first = await launch(project);
+    await expect(first.locator('.editor-tab-label').first()).toContainText('程序');
+    const home = await launch();
+    const recent = home.locator('.editor-recent button').filter({ hasText: '示例项目' });
+    await expect(recent).toHaveAttribute('title', project);
+    await expect(home.locator('.editor-tab-label')).toHaveCount(0);
+    await recent.click();
+    await expect(home.locator('.editor-tab-label').first()).toContainText('程序');
+    const dialog = app.waitForEvent('window');
+    await home.getByRole('menuitem', { name: '工具(T)', exact: true }).click();
+    await home.getByRole('menuitem', { name: '系统设置(S)', exact: true }).click();
+    const settings = await dialog;
+    const mode = settings.getByLabel('启动 IDE 时');
+    await expect(mode).toHaveValue('recent');
+    await mode.selectOption('restore');
+    await settings.locator('.settings-btn-primary').click();
+    await expect.poll(() => home.evaluate(async () => (await window.api.settings.get()).restoreLastProject)).toBe(true);
+    const restored = await launch();
+    await expect(restored.locator('.editor-tab-label').first()).toContainText('程序');
+    const other = makeProject(join(scratch, '其他'), '指定项目');
+    const explicit = await launch(other);
+    await expect.poll(() => explicit.evaluate(() => localStorage.getItem('ycide.lastProject.epp.v1'))).toBe(other);
+  } finally {
+    await app?.close();
+    rmSync(scratch, { recursive: true, force: true, maxRetries: 5 });
+  }
+});
+
 test('启动参数、运行中的第二次启动和系统文件拖放共用打开入口', async () => {
   test.skip(process.platform !== 'win32');
   const scratch = mkdtempSync(join(tmpdir(), 'ycide-external-open-'));

@@ -523,10 +523,10 @@ ${locals}
     expect(result).toMatchObject({ success: false, outputFile: '', error: expect.stringContaining('缺少 _启动子程序') })
   })
 
-  it('定位不支持的源码，并在编译前拒绝调试及其他架构', () => {
+  it('定位不支持的源码，调试时同样诊断源码并拒绝其他架构', () => {
     const sources = new Map([['启动.eyc', '.子程序 _启动子程序\n未知调用 ()']])
     expect(buildNativeProject({ projectDir }, sources).error).toContain('启动.eyc:2：未知子程序')
-    expect(buildNativeProject({ projectDir, debug: true }).error).toContain('暂不支持断点')
+    expect(buildNativeProject({ projectDir, mode: 'run', breakpoints: { '启动.eyc': [2] } }, sources).error).toContain('启动.eyc:2：未知子程序')
     expect(buildNativeProject({ projectDir, arch: 'arm64' }).error).toContain('仅支持 Windows x86/x64')
   })
 })

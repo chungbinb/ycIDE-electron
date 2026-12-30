@@ -1,3 +1,4 @@
+import { emitDebugProbe } from './debugProbe'
 import { compareBranch, emitBaseCase } from './callOptimization'
 import { borrowText } from './textOptimization'
 import { emitRegisterLoop } from './registerLoop'
@@ -659,15 +660,58 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           break
         }
         case 'trace':{
+          if (s.probe) {
+            const limit = global(s.probe.limit.slot)
+            const point = s.probe
+            const { node, tick } = point.layout
+            const pos = locals + node.slot * 4, current = reserve()
+            emitDebugProbe(point, {
+              position: text => save(pos + 8, literal(text)),
+              frames: () => {
+                const loop = Symbol(), done = Symbol()
+                save(current, addr(pos))
+                label(loop)
+                test(local(current), done)
+                crt('printf', literal('%s'), field(local(current), 8))
+                save(current, field(local(current)))
+                branch(loop)
+                label(done)
+              },
+              pause: target => {
+                const skip = Symbol()
+                kernel('GetTickCount')
+                const now = temp()
+                cmp(now, field(global(tick.slot))); branch(skip, 0x84)
+                store(global(tick.slot), now)
+                crt('_wgetenv', literal('YCIDE_PAUSE_FILE', 'utf16le'))
+                const path = temp()
+                test(path, skip)
+                crt('_waccess', path, 0)
+                emit(0x85, 0xc0); branch(target, 0x84)
+                label(skip)
+              },
+              wide: false, emit, jump: branch, mark: label,
+              loadLimit: () => load(field(limit)),
+              saveLimit: () => store(limit, () => {}),
+              print: format => crt('printf', literal(format)),
+              readCommand: () => { crt('fflush', 0); api('yc-debug-v1.dll', 'yc_inspect', [addr(pos)], true) },
+            })
+            break
+          }
           const values=s.values.map(v=>temp(value(v.value)))
-          crt('printf',literal('* '))
+          crt('printf',literal(s.prefix ?? '* '))
           s.values.forEach(({type},i)=>{
             if(i)crt('printf',literal('  '))
             const v=values[i]
             if(type==='bool')crt('printf',literal('%s'),expr('booleanText',v))
             else if(type==='text'){
               const skip=Symbol()
-              test(v,skip);crt('printf',literal('%s'),v);label(skip)
+              test(v,skip)
+              if (s.prefix) {
+                crt('strcspn', v, literal('\r\n'))
+                crt('printf', literal('%.*s'), temp(), v)
+              } else crt('printf',literal('%s'),v)
+              label(skip)
             }else if(type==='long'||type==='real'){
               const p=temp(expr('wideNumber',v))
               crt('printf',literal(type==='long'?'%I64d':'%.15g'),field(p),field(p,4))
@@ -841,8 +885,15 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     const menu=form.menu?.some(item=>!item.hidden)?temp(()=>user('CreateMenu')):0
     for(const item of form.menu??[])appendMenu(menu,item)
     user('AdjustWindowRect',rect,style,Number(!!menu))
-    user('CreateWindowExW',0,cls,wide(form.title),style,0x80000000,0x80000000,
-      rt.sub(field(rect,8),field(rect)),rt.sub(field(rect,12),field(rect,4)),arg(0),menu,inst,0)
+    const width = rt.sub(field(rect,8),field(rect))
+    const height = rt.sub(field(rect,12),field(rect,4))
+    const center = (axis:number, size:Arg) => temp(() => {
+      load(rt.sub(() => user('GetSystemMetrics',axis),size))
+      emit(0xd1,0xf8) // sar eax, 1
+    })
+    const x = form.placement === 'center' ? center(0,width) : form.placement?.x ?? 0x80000000
+    const y = form.placement === 'center' ? center(1,height) : form.placement?.y ?? 0x80000000
+    user('CreateWindowExW',0,cls,wide(form.title),style,x,y,width,height,arg(0),menu,inst,0)
     const h=temp();test(h,bad);store(live,plus(field(live),1))
     form.controls.forEach((c,i)=>{
       if(!c.className)return
@@ -908,6 +959,20 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       pos+=p.procedure||p.byRef||p.array||isManaged(p.type)?8:4
     })
     fn.parameters.filter(p=>p.optional).forEach((_,i)=>save(pos+i*4,arg(1+fn.parameters.length+i)))
+    const debug = fn.debugLayout
+    if (debug) {
+      const pos = locals + debug.node.slot * 4
+      save(pos, field(global(debug.top.slot)))
+      save(pos + 8, literal(''))
+      // Keep property bridges in the import table even when only the debugger uses them.
+      for (const dll of new Set(debug.slots.map(s => s.bridge))) if (dll) a.symbol(dll, 'yc_invoke')
+      debug.slots.forEach(({ tag, source }, i) => {
+        save(pos + 16 + i * 16, literal(tag))
+        save(pos + 24 + i * 16, source ? address(source) : addr(8))
+      })
+      save(pos + 16 + debug.slots.length * 16, 0)
+      store(global(debug.top.slot), addr(pos))
+    }
     if (!fn.finalizers?.length && emitRegisterLoop(fn.body, {
       x86: true, emit, int32: a.word, mark: label,
       relative: (target, opcode, condition) => branch(target, opcode === 0xe9 ? undefined : condition),
@@ -918,6 +983,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     }, emitImmediate)) save(result)
     else statements(fn.body)
     label(epilogue);statements(fn.finalizers??[]);fn.managedLocals.forEach(drop)
+    if (debug) store(global(debug.top.slot), local(locals + debug.node.slot * 4))
     local(result)();end(0, fn.initializedScalarFrame)
     if(exports&&fn.exported){
       exports.push({name:fn.exportName??fn.name,offset:a.position()})

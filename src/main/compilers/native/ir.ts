@@ -13,6 +13,20 @@ export const ARRAY_SLOTS = 8
 export function storageSlots(type: NativeType, length?: number): number {
   return length === 0 ? ARRAY_SLOTS : slotCount(type) * (length ?? 1)
 }
+export interface DebugLayout {
+  top: NativeSlot
+  tick: NativeSlot
+  node: NativeSlot
+  slots: { tag: string; source?: NativeSlot; bridge?: string }[]
+}
+export interface DebugProbe {
+  layout: DebugLayout
+  name: string
+  file: string
+  line: number
+  stop: boolean
+  limit: NativeSlot
+}
 export interface TypedValue {
   objectName?: string
   type: NativeType
@@ -155,7 +169,7 @@ export type NativeStatement =
   | { kind: 'append'; array: NativeArray; values: TypedValue[]; location: string }
   | NativeCall
   | RuntimeCall
-  | { kind: 'trace'; values: TypedValue[] }
+  | { kind: 'trace'; values: TypedValue[]; prefix?: string; probe?: DebugProbe }
   | { kind: 'if'; condition: NativeValue; yes: NativeStatement[]; no: NativeStatement[] }
   | { kind: 'while' | 'do'; condition: NativeValue; body: NativeStatement[] }
   | {
@@ -174,6 +188,7 @@ export type NativeStatement =
   | { kind: 'return'; value: NativeValue }
 
 export interface NativeFunction {
+  debugLayout?: DebugLayout
   initializedScalarFrame?: boolean
   legacyByteText?: boolean
   name: string
@@ -210,6 +225,7 @@ export interface NativeMenuItem {
 }
 
 export interface NativeWindow {
+  placement?: 'center' | { x: number; y: number }
   borderless?: boolean
   backgroundMusic?: Buffer
   menu?: NativeMenuItem[]

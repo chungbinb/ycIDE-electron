@@ -48,6 +48,7 @@ interface ToolbarProps {
   runtimePlatform?: RuntimePlatform
   onCompileRun?: () => void
   onStop?: () => void
+  onDebugPause?: () => void
   onDebugStepOver?: () => void
   onDebugStepInto?: () => void
   onDebugStepOut?: () => void
@@ -79,6 +80,7 @@ function Toolbar({
   runtimePlatform = 'windows',
   onCompileRun,
   onStop,
+  onDebugPause,
   onDebugStepOver,
   onDebugStepInto,
   onDebugStepOut,
@@ -212,6 +214,9 @@ function Toolbar({
       <div className="toolbar-separator" aria-hidden="true" />
 
       <div className="toolbar-group">
+        <ToolbarButton className="toolbar-btn" aria-label="暂停" title="在下一条可执行语句暂停" disabled={!isRunning || isDebugPaused} onAction={onDebugPause}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg>
+        </ToolbarButton>
         <ToolbarButton className="toolbar-btn" aria-label="逐过程" title="逐过程 (F10)" disabled={!canStep} onAction={onDebugStepOver}>
           <ToolbarIcon name="step-over" colorMode={iconMode} />
         </ToolbarButton>

@@ -1,3 +1,4 @@
+import { emitDebugProbe } from './debugProbe'
 import { adapters } from './bridge'
 import { liftCoffCall, type CoffExpression } from './coffExpressions'
 import { compareBranch, emitBaseCase } from './callOptimization'
@@ -1215,7 +1216,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       relative(target, 0x0f, 0x84)
     }
 
-    function emitTrace(values: Extract<NativeStatement, { kind: 'trace' }>['values']): void {
+    function emitTrace(values: Extract<NativeStatement, { kind: 'trace' }>['values'], prefix = '* '): void {
       // Evaluate all arguments before writing the enclosing trace line.
       const slots = evaluateArgs(values, fn.localCount)
       if (!values.length) {
@@ -1234,11 +1235,23 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         }
         if (arg.type === 'text' || arg.type === 'long' || arg.type === 'real') {
           if (!index) {
-            loadString('* ', 'rcx')
+            loadString(prefix, 'rcx')
             callImport('msvcrt.dll', 'printf')
           }
           moveRegister(0, slots[index], false, true)
-          runtime.call('print')
+          if (arg.type === 'text' && prefix !== '* ') {
+            // Keep user text within one debugger protocol line.
+            const empty = Symbol()
+            code.push(0x48, 0x85, 0xc9)
+            relative(empty, 0x0f, 0x84)
+            loadString('\r\n', 'rdx')
+            callImport('msvcrt.dll', 'strcspn')
+            code.push(0x89, 0xc2)
+            moveRegister(2, slots[index], false, true)
+            loadString('%.*s', 'rcx')
+            callImport('msvcrt.dll', 'printf')
+            mark(empty)
+          } else runtime.call('print')
           loadString(index + 1 === values.length ? '\n' : '  ', 'rcx')
           callImport('msvcrt.dll', 'printf')
           continue
@@ -1257,7 +1270,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           loadString('假', 'rdx')
           mark(ready)
         }
-        const format = (index === 0 ? '* ' : '') + (arg.type === 'int' ? '%d' : '%s')
+        const format = (index === 0 ? prefix : '') + (arg.type === 'int' ? '%d' : '%s')
           + (index + 1 === values.length ? '\n' : '  ')
         loadString(format, 'rcx')
         callImport('msvcrt.dll', 'printf')
@@ -1647,7 +1660,62 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             }
             break
           case 'trace':
-            emitTrace(stmt.values)
+            if (!stmt.probe) emitTrace(stmt.values, stmt.prefix)
+            else {
+              const point = stmt.probe
+              const { node, tick } = point.layout
+              const cursor: NativeSlot = { storage: 'local', type: 'text', slot: fn.localCount }
+              highSlot = Math.max(highSlot, fn.localCount + 2)
+              emitDebugProbe(point, {
+                position: text => {
+                  loadString(text, 'rcx')
+                  moveRegister(0, node.slot + 2, true, true)
+                },
+                frames: () => {
+                  const loop = Symbol(), done = Symbol()
+                  variableOperand(node, 0x8d)
+                  mark(loop)
+                  code.push(0x48, 0x85, 0xc0)
+                  relative(done, 0x0f, 0x84)
+                  variableOperand(cursor, 0x89)
+                  code.push(0x48, 0x8b, 0x50, 8)
+                  loadString('%s', 'rcx')
+                  callImport('msvcrt.dll', 'printf')
+                  variableOperand(cursor, 0x8b)
+                  code.push(0x48, 0x8b, 0x00)
+                  relative(loop, 0xe9)
+                  mark(done)
+                },
+                pause: target => {
+                  const skip = Symbol()
+                  callImport('kernel32.dll', 'GetTickCount')
+                  variableOperand(tick, 0x3b)
+                  relative(skip, 0x0f, 0x84)
+                  variableOperand(tick, 0x89)
+                  loadWide('YCIDE_PAUSE_FILE', 'rax')
+                  code.push(0x48, 0x89, 0xc1)
+                  callImport('msvcrt.dll', '_wgetenv')
+                  code.push(0x48, 0x85, 0xc0)
+                  relative(skip, 0x0f, 0x84)
+                  code.push(0x48, 0x89, 0xc1, 0x31, 0xd2)
+                  callImport('msvcrt.dll', '_waccess')
+                  code.push(0x85, 0xc0)
+                  relative(target, 0x0f, 0x84)
+                  mark(skip)
+                },
+                wide: true, emit: (...bytes) => code.push(...bytes), mark,
+                jump: (key, cc) => cc === undefined ? relative(key, 0xe9) : relative(key, 0x0f, cc),
+                loadLimit: () => variableOperand(point.limit, 0x8b),
+                saveLimit: () => variableOperand(point.limit, 0x89),
+                print: format => { loadString(format, 'rcx'); callImport('msvcrt.dll', 'printf') },
+                readCommand: () => {
+                  code.push(0x31, 0xc9)
+                  callImport('msvcrt.dll', 'fflush')
+                  variableOperand(node, 0x8d, true)
+                  callImport('yc-debug-v1.dll', 'yc_inspect')
+                },
+              })
+            }
             break
           case 'return':
             emitValue(stmt.value, fn.localCount)
@@ -1764,11 +1832,41 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       }
     }
 
+    const debug = fn.debugLayout
+    if (debug) {
+      variableOperand(debug.top, 0x8b)
+      variableOperand(debug.node, 0x89)
+      loadString('', 'rcx')
+      moveRegister(0, debug.node.slot + 2, true, true)
+      // Load the IAT entry without calling the getter during frame setup.
+      for (const dll of new Set(debug.slots.map(s => s.bridge))) if (dll) {
+        code.push(0x48, 0x8b, 0x05)
+        imports.push({ offset: code.length, dll, name: 'yc_invoke' })
+        int32(0)
+      }
+      debug.slots.forEach(({ tag, source }, i) => {
+        loadString(tag, 'rcx')
+        moveRegister(0, debug.node.slot + 4 + 4 * i, true, true)
+        if (source) variableOperand(source, 0x8d)
+        else { code.push(0x48, 0x8d, 0x84, 0x24); int32(formHandle) }
+        stackOperand(debug.node.slot + 6 + 4 * i, 0x48, 0x89)
+      })
+      code.push(0x31, 0xc0)
+      stackOperand(debug.node.slot + 4 + debug.slots.length * 4, 0x48, 0x89)
+      variableOperand(debug.node, 0x8d)
+      variableOperand(debug.top, 0x89)
+    }
     if (fn.finalizers?.length || !emitRegisterLoop(fn.body, {
       emit: (...bytes) => code.push(...bytes), variableOperand, int32, relative, mark
     }, emitImmediate)) emitBlock(fn.body)
     mark(epilogue)
     releaseLocals()
+    if (debug) {
+      code.push(0x49, 0x89, 0xc3) // preserve return value in r11
+      variableOperand(debug.node, 0x8b)
+      variableOperand(debug.top, 0x89)
+      code.push(0x4c, 0x89, 0xd8)
+    }
     const stackBytes = Math.ceil((Math.max(textBytes, localBase + highSlot * 4) + 8) / 16) * 16 - 8
     if (stackBytes > 0xffff*8) fail(fn.location, '子程序「' + fn.name + '」的栈帧超过当前展开信息的大小限制', 'x64.stack')
     for (const { offset, position } of incoming) patchInt32(offset, stackBytes + 8 + position * 8)

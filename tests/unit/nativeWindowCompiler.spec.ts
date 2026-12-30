@@ -21,6 +21,40 @@ beforeEach(() => {
 })
 afterEach(() => rm(projectDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
 
+it.skipIf(!canRun).each(['x86','x64'])('%s 运行窗口按外框居中或按手工坐标启动', async arch => {
+  const form = JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
+  for (const position of [1,0]) {
+    form.properties = { 位置:position, 左边:73, 顶边:91, 边框:position ? 2 : 0 }
+    const result = buildNativeProject({projectDir,arch,mode:'compile'},new Map([
+      ['_启动窗口.efw', JSON.stringify(form)],
+      ['_启动窗口.eyc','.版本 2\n.程序集 窗口程序集1\n.子程序 __启动窗口_创建完毕\n']
+    ]))
+    expect(result.error).toBeUndefined()
+    const child = spawn(result.outputFile,[])
+    try {
+      const probe = spawnSync('powershell.exe',['-NoProfile','-Command',`
+        Add-Type -Name Screen -Namespace Test -MemberDefinition '
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, [Out] int[] rect);
+        '
+        $p=Get-Process -Id ${child.pid}
+        for($i=0;$i -lt 40 -and !$p.MainWindowHandle;$i++){Start-Sleep -Milliseconds 50;$p.Refresh()}
+        $r=New-Object int[] 4
+        if(![Test.Screen]::GetWindowRect($p.MainWindowHandle,$r)){exit 1}
+        $r;[Test.Screen]::GetSystemMetrics(0);[Test.Screen]::GetSystemMetrics(1)
+      `],{encoding:'utf8',timeout:6000})
+      expect(probe.status,probe.stderr).toBe(0)
+      const [left,top,right,bottom,width,height] = probe.stdout.trim().split(/\s+/).map(Number)
+      if (position) {
+        expect(Math.abs(left+right-width)).toBeLessThanOrEqual(1)
+        expect(Math.abs(top+bottom-height)).toBeLessThanOrEqual(1)
+      } else expect([left,top]).toEqual([73,91])
+    } finally {
+      if (child.exitCode === null && child.kill()) await new Promise(resolve=>child.once('exit',resolve))
+    }
+  }
+},20000)
+
 it.skipIf(!canRun).each(['x86','x64'])('%s 编辑框修改触发内容被改变事件',arch=>{
   const source=`.版本 2
 .程序集 窗口程序集1

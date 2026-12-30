@@ -156,11 +156,13 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
 
   // 打开时获取默认项目路径
   useEffect(() => {
-    if (open && !projectPath) {
-      window.api?.project?.getDefaultPath?.().then((p: string) => {
-        if (p) setProjectPath(p)
-      })
-    }
+    if (!open) return
+    let active = true
+    setProjectPath('')
+    window.api?.project?.getDefaultPath?.().then(p => {
+      if (active && p) setProjectPath(current => current || p)
+    }).catch(() => { /* 仍可手动选择目录 */ })
+    return () => { active = false }
   }, [open])
 
   useEffect(() => {
@@ -205,7 +207,7 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
   }
 
   const handleConfirm = async (): Promise<void> => {
-    if (!projectName.trim() || !providerReady) return
+    if (!projectName.trim() || !projectPath.trim() || !providerReady) return
     const result = await onConfirm({ name: projectName.trim(), path: projectPath, type: selectedType, platform: selectedPlatform, uiProvider: needsProvider ? providerId : undefined })
     if (result !== false) onClose()
   }
@@ -358,7 +360,7 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
           <button type="button" className="np-btn np-btn-secondary" onClick={onClose} aria-label="取消创建项目">
             取消
           </button>
-          <button type="button" className="np-btn np-btn-primary" onClick={handleConfirm} disabled={!projectName.trim() || !providerReady} aria-label="确认创建项目">
+          <button type="button" className="np-btn np-btn-primary" onClick={handleConfirm} disabled={!projectName.trim() || !projectPath.trim() || !providerReady} aria-label="确认创建项目">
             创建项目
           </button>
         </div>

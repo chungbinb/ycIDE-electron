@@ -6,9 +6,9 @@ const path = require('node:path')
 async function setup(app) {
   const page = await app.firstWindow()
   await page.getByRole('button', { name: 'AI 助手', exact: true }).click()
-  await app.evaluate(({ app, ipcMain, dialog, clipboard }) => {
-    ipcMain.removeHandler('project:getDefaultPath')
-    ipcMain.handle('project:getDefaultPath', () => app.getPath('userData'))
+  const directory = path.join(await app.evaluate(({app}) => app.getPath('userData')), '智能体 项目')
+  await page.evaluate(defaultProjectPath => window.api.settings.save({defaultProjectPath}).then(() => {}), directory)
+  await app.evaluate(({ dialog, clipboard }) => {
     clipboard.writeText = url => { global.url = url }
     clipboard.readText = () => global.url
     clipboard.clear = () => { global.url = '' }
@@ -16,6 +16,52 @@ async function setup(app) {
   })
   return page
 }
+
+test('默认项目目录由设置指定，取消不改变，手动创建后记住父目录', async () => {
+  const { app, userData } = await launchIsolatedApp()
+  try {
+    const page = await app.firstWindow()
+    const dir = path.join(userData, '指定 目录')
+    const other = path.join(userData, '手动选择')
+    fs.mkdirSync(dir)
+    fs.mkdirSync(other)
+    await app.evaluate(({dialog}, dir) => {
+      dialog.showOpenDialog = async () => ({canceled:false, filePaths:[dir]})
+    }, dir)
+    const popup = app.waitForEvent('window')
+    await page.getByRole('menuitem', {name:'工具(T)',exact:true}).click()
+    await page.getByRole('menuitem', {name:'系统设置(S)',exact:true}).click()
+    const settings = await popup
+    const row = settings.locator('.settings-row').filter({hasText:'默认项目目录'})
+    await row.getByText('浏览…').click()
+    await expect(row.locator('input')).toHaveValue(dir)
+    await settings.locator('.settings-btn-primary').click()
+    const read = () => page.evaluate(() => window.api.project.getDefaultPath())
+    await expect.poll(read).toBe(dir)
+    const dialog = page.getByRole('dialog', {name:'新建项目'})
+    const input = dialog.locator('.np-path-row input')
+    async function open(expected) {
+      await page.getByRole('menuitem', {name:'文件(F)',exact:true}).click()
+      await page.getByRole('menuitem', {name:/新建项目/}).click()
+      await expect(input).toHaveValue(expected)
+    }
+    await open(dir)
+    await input.fill(other)
+    await dialog.getByLabel('取消创建项目').click()
+    await open(dir)
+    await dialog.getByRole('button',{name:/^控制台程序/}).click()
+    await input.fill(other)
+    await dialog.getByLabel('项目名称：',{exact:true}).fill('目录测试')
+    await dialog.getByLabel('确认创建项目').click()
+    await expect.poll(read).toBe(other)
+    expect(fs.existsSync(path.join(other,'目录测试','目录测试.epp'))).toBe(true)
+    await open(other)
+    await dialog.getByLabel('取消创建项目').click()
+  } finally {
+    await app.close()
+    fs.rmSync(userData,{recursive:true,force:true,maxRetries:5})
+  }
+})
 
 test('本机 MCP 读写授权、命令、项目和停止服务', async () => {
   const { app, userData } = await launchIsolatedApp()
@@ -80,6 +126,7 @@ test('本机 MCP 读写授权、命令、项目和停止服务', async () => {
     expect(checked.passed, checked.output || checked.error).toBe(true)
     const created = await call('create_project', { name: '外部创建', type: 'windows-app' })
     expect(created, JSON.stringify(created)).toMatchObject({ status: 'created' })
+    expect(fs.existsSync(path.join(userData, '智能体 项目', '外部创建', '外部创建.epp'))).toBe(true)
     await expect.poll(() => call('get_project')).toContain('_启动窗口.efw')
     expect((await call('create_project', { name: '外部创建', type: 'console' })).error).toBeTruthy()
     if (!await row.isVisible()) await page.getByRole('button', { name: '插件', exact: true }).click()
@@ -161,7 +208,7 @@ test('无项目 Agent 创建控制台项目并接续原任务', async () => {
     await input.press('Enter')
     await page.getByRole('button', { name: '仅允许本次' }).click({ timeout: 8000 })
     await expect(page.getByText('接续成功')).toBeVisible({ timeout: 8000 })
-    expect(fs.existsSync(path.join(userData, '无项目测试', '无项目测试.epp'))).toBe(true)
+    expect(fs.existsSync(path.join(userData, '智能体 项目', '无项目测试', '无项目测试.epp'))).toBe(true)
   } finally { await app.close() }
 })
 

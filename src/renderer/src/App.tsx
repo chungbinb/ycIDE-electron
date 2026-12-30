@@ -11,6 +11,7 @@ import type { TreeNode, ProjectNodeAction } from './components/Sidebar/Sidebar'
 import { computeUnusedSubNames } from './components/Sidebar/unusedSubUtils'
 import Icon from './components/Icon/Icon'
 import Editor, { type EditorTab, type EditorHandle } from './components/Editor/Editor'
+import { addSnapshotValue, evaluateWatch } from '../../shared/debugExpression'
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
 import StatusBar from './components/StatusBar/StatusBar'
 import { LibraryBrowser } from './components/LibraryDialog/LibraryDialog'
@@ -68,6 +69,10 @@ type RecentOpenedItem = {
 }
 
 type DebugBreakAccumulator = {
+  native?: boolean
+  frame?: number
+  binding?: import('../../shared/debugExpression').DebugSlot
+  frames: NonNullable<DebugPauseState['frames']>
   file: string
   line: number
   variables: DebugPauseState['variables']
@@ -101,6 +106,7 @@ type EProjectImportDialogState = {
 
 const RECENT_OPENED_KEY = 'ycide.recentOpened.v1'
 // 活动栏方向 / AI 面板开关的持久化 key 已随状态迁入 stores/uiLayoutStore.ts
+const LAST_FOLDER_KEY = 'ycide.lastFolder.v1'
 const LAST_PROJECT_EPP_KEY = 'ycide.lastProject.epp.v1'
 const MAX_RECENT_OPENED = 10
 const DEFAULT_FILE_ENCODING = 'UTF-8'
@@ -766,6 +772,10 @@ function App(): React.JSX.Element {
   const [isRunning, setIsRunning] = useState(false)
   const [forceOutputTab, setForceOutputTab] = useState<'compile' | 'hint' | 'problems' | 'debug' | null>(null)
   const [breakpointsByFile, setBreakpointsByFile] = useState<Record<string, number[]>>({})
+  const [conditions, setConditions] = useState<Record<string, string>>({})
+  const conditionsRef = useRef(conditions)
+  conditionsRef.current = conditions
+  const bypassCondition = useRef(false)
   const debugBreakAccumRef = useRef<DebugBreakAccumulator | null>(null)
   const openFileByPathRef = useRef<(filePath: string, targetLine?: number) => Promise<boolean>>(async () => false)
     const untitledFileSeqRef = useRef(1)
@@ -787,6 +797,13 @@ function App(): React.JSX.Element {
   }, [])
 
   const pushRecentOpened = useCallback((item: RecentOpenedItem) => {
+    if (item.type === 'project') {
+      const folder = !/\.epp$/i.test(item.path)
+      try {
+        localStorage.removeItem(folder ? LAST_PROJECT_EPP_KEY : LAST_FOLDER_KEY)
+        localStorage.setItem(folder ? LAST_FOLDER_KEY : LAST_PROJECT_EPP_KEY, item.path)
+      } catch { /* 最近记录不可用时仍允许打开 */ }
+    }
     setRecentOpened(prev => {
       const lowerPath = item.path.toLowerCase()
       const next = [
@@ -841,13 +858,15 @@ function App(): React.JSX.Element {
     }
   }, [activityBarContextMenu])
 
+  const [settingsReady, setSettingsReady] = useState(false)
   // 加载系统设置
   useEffect(() => {
     void (async () => {
       try {
         const saved = await window.api?.settings?.get()
         if (saved) setIdeSettings(resolveIDESettings(saved))
-      } catch { /* ignore */ }
+      } catch { /* 使用默认设置 */ }
+      finally { setSettingsReady(true) }
     })()
   }, [])
 
@@ -958,6 +977,13 @@ function App(): React.JSX.Element {
       }
       return line
     })()
+    setConditions(prev => {
+      const key = fileKey + ':' + normalizedLine
+      if (!(key in prev)) return prev
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
     setBreakpointsByFile(prev => {
       const current = prev[fileKey] || []
       const exists = current.includes(normalizedLine)
@@ -969,13 +995,27 @@ function App(): React.JSX.Element {
     })
   }, [])
 
-  const continueDebugRun = useCallback(async () => {
-    const ok = await window.api.debug.continue()
-    if (ok) {
-      setDebugResumePending(true)
-      setShowOutput(true)
+  const continueDebugRun = useCallback(async (command: 'continue' | 'stepInto' | 'stepOver' | 'stepOut' = 'continue') => {
+    if (!debugPause || debugResumePending) return
+    // A fast child can already report the next stop before the IPC promise resolves.
+    setDebugResumePending(true)
+    bypassCondition.current = command !== 'continue'
+    const ok = await window.api.debug.continue(command).catch(() => false)
+    if (!ok) setDebugResumePending(false)
+    else setShowOutput(true)
+  }, [debugPause, debugResumePending, setShowOutput])
+
+  useEffect(() => {
+    if (!debugPause) return
+    const onStep = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || !['F10', 'F11'].includes(event.key)) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (!event.repeat) void continueDebugRun(event.key === 'F10' ? 'stepOver' : event.shiftKey ? 'stepOut' : 'stepInto')
     }
-  }, [])
+    window.addEventListener('keydown', onStep, true)
+    return () => window.removeEventListener('keydown', onStep, true)
+  }, [debugPause, continueDebugRun])
 
   // 输出消息带上限 + rAF 批量刷新：用户程序循环打印上万行时，避免逐条触发整个 App 重渲染
   // 与 O(n²) 数组拷贝、内存无界增长。高频编译/运行输出走 appendOutputMessage。
@@ -1109,17 +1149,45 @@ function App(): React.JSX.Element {
         const [, file = '', lineText = '0'] = text.split('|')
         setDebugResumePending(true)
         debugBreakAccumRef.current = {
-          file,
+          file, frames: [],
           line: Number.parseInt(lineText, 10) || 0,
           variables: [],
         }
         return
       }
+      if (text === '__YCDBG_NATIVE__') {
+        if (debugBreakAccumRef.current) debugBreakAccumRef.current.native = true
+        return
+      }
+      if (text.startsWith('__YCDBG_VIEW__|')) {
+        debugBreakAccumRef.current = { file: '', line: 0, frames: [], variables: [], frame: Number(text.split('|')[1]) }
+        return
+      }
+      if (text.startsWith('__YCDBG_SLOT__|')) {
+        const [, slot, offset, kind, resize, columns, depth, lazy] = text.split('|')
+        if (debugBreakAccumRef.current) debugBreakAccumRef.current.binding = { slot: Number(slot), offset: Number(offset), kind, resizable: resize === '1', columns: Number(columns) || 0, depth: Number(depth) || 0, lazy: lazy === '1' }
+        return
+      }
+      if (text.startsWith('__YCDBG_VIEW_END__|')) {
+        const view = debugBreakAccumRef.current
+        debugBreakAccumRef.current = null
+        if (view && view.frame !== undefined) {
+          setDebugPause(prev => prev?.native ? {
+            ...prev, frame: view.frame, variables: view.variables,
+            viewError: text.endsWith('|1') ? '' : '修改失败，请核对变量类型和下标。',
+          } : prev)
+        }
+        return
+      }
+      if (text.startsWith('__YCDBG_FRAME__|')) {
+        const [, name, file, line] = text.split('|')
+        if (name && file && Number(line) > 0) debugBreakAccumRef.current?.frames.push({ name, file, line: Number(line) })
+        return
+      }
       if (text.startsWith('__YCDBG_VAR__|')) {
         const current = debugBreakAccumRef.current
         if (current) {
-          const [, name = '', type = '', ...rest] = text.split('|')
-          current.variables.push({ name, type, value: rest.join('|') })
+          addSnapshotValue(current.variables, text, current.binding)
         }
         return
       }
@@ -1127,7 +1195,21 @@ function App(): React.JSX.Element {
         const current = debugBreakAccumRef.current
         if (current) {
           debugBreakAccumRef.current = null
+          const condition = conditionsRef.current[current.file + ':' + current.line]?.trim()
+          let conditionError = ''
+          if (condition && !bypassCondition.current) {
+            try {
+              if (!evaluateWatch(condition, current.variables)) {
+                void window.api.debug.continue().then(ok => {
+                  if (!ok) { setDebugPause(current); setDebugResumePending(false) }
+                })
+                return
+              }
+            } catch (err) { conditionError = String(err) }
+          }
+          bypassCondition.current = false
           const pauseState: DebugPauseState = {
+            frames: current.frames, conditionError, native: current.native, frame: 0,
             file: current.file,
             line: current.line,
             variables: current.variables,
@@ -1170,6 +1252,7 @@ function App(): React.JSX.Element {
   // 监听程序退出
   useEffect(() => {
     const handleExit = () => {
+      bypassCondition.current = false
       setIsRunning(false)
       setDebugDisplayLine(null)
       setDebugResumePending(false)
@@ -1413,6 +1496,7 @@ function App(): React.JSX.Element {
 
   // 停止运行
   const handleStop = useCallback(() => {
+    bypassCondition.current = false
     window.api.compiler.stop()
     setIsRunning(false)
     setDebugResumePending(false)
@@ -3130,9 +3214,10 @@ function App(): React.JSX.Element {
     setIsProjectWorkspace(false)
     setSelection(null)
     setSidebarTab('project')
+    setConditions({})
     setBreakpointsByFile({})
     if (clearLastProject) {
-      try { localStorage.removeItem(LAST_PROJECT_EPP_KEY) } catch {}
+      try { localStorage.removeItem(LAST_PROJECT_EPP_KEY); localStorage.removeItem(LAST_FOLDER_KEY) } catch {}
     }
     return true
   }, [projectTree])
@@ -3202,7 +3287,6 @@ function App(): React.JSX.Element {
       path: eppPath,
       label: eppInfo.projectName || (getBaseName(eppPath) || eppPath),
     })
-    try { localStorage.setItem(LAST_PROJECT_EPP_KEY, eppPath) } catch {}
     return true
   }, [buildProjectTreeFromEpp, buildTabFromPath, closeCurrentProject, getBaseName, getDirName, joinPath, pushRecentOpened])
 
@@ -3438,13 +3522,18 @@ function App(): React.JSX.Element {
   const startupRestoredRef = useRef(false)
   const externalOpenQueueRef = useRef(Promise.resolve())
   useEffect(() => {
+    if (!settingsReady) return
     const consume = (): void => {
       externalOpenQueueRef.current = externalOpenQueueRef.current.then(async () => {
         const files = await window.api?.file?.takeExternalOpenFiles?.() ?? []
         if (!startupRestoredRef.current) {
           startupRestoredRef.current = true
-          const lastEpp = files.length ? null : localStorage.getItem(LAST_PROJECT_EPP_KEY)
-          if (lastEpp) await openFileByPathRef.current(lastEpp)
+          if (!files.length && ideSettingsRef.current.restoreLastProject && !currentProjectDirRef.current) {
+            const lastEpp = localStorage.getItem(LAST_PROJECT_EPP_KEY)
+            const folder = localStorage.getItem(LAST_FOLDER_KEY)
+            if (lastEpp) await openFileByPathRef.current(lastEpp)
+            else if (folder) await openWorkspaceFolderByPath(folder)
+          }
         }
         for (const file of files) {
           try {
@@ -3463,7 +3552,7 @@ function App(): React.JSX.Element {
     const unsubscribe = window.api?.on('file:externalOpenPending', consume)
     consume()
     return () => unsubscribe?.()
-  }, [])
+  }, [settingsReady])
 
   // 命令处理函数。命令本身（标题、所在菜单、快捷键）由 plugins/*/plugin.json 声明，这里只负责实现；
   // 阶段 0 先集中留在 App.tsx，后续阶段再迁进各自的插件（见 docs/插件架构设计稿.md §11）。
@@ -3614,6 +3703,7 @@ function App(): React.JSX.Element {
       toggleBreakpoint(activeFileIdRef.current, cursorRef.current.sourceLine ?? cursorRef.current.line)
     },
     'debug:clearBreakpoints': () => {
+      setConditions({})
       setBreakpointsByFile({})
     },
     'debug:runToCursor': async () => {
@@ -3659,13 +3749,13 @@ function App(): React.JSX.Element {
       }
     },
     'debug:stepOver': async () => {
-      await continueDebugRun()
+      await continueDebugRun('stepOver')
     },
     'debug:stepInto': async () => {
-      await continueDebugRun()
+      await continueDebugRun('stepInto')
     },
     'debug:stepOut': async () => {
-      await continueDebugRun()
+      await continueDebugRun('stepOut')
     },
 
     // 查看/工具菜单
@@ -4404,6 +4494,15 @@ function App(): React.JSX.Element {
         result = overwritten
       }
 
+      // 只记住用户选择的父目录，自动创建的项目不改变偏好。
+      if (info.path !== ideSettingsRef.current.defaultProjectPath) {
+        try {
+          const saved = await window.api.settings.save({ defaultProjectPath: info.path })
+          if (saved) setIdeSettings(resolveIDESettings(saved))
+        } catch {
+          setOutputMessages(prev => [...prev, { type: 'error', text: '项目已创建，但未能保存默认项目目录。' }])
+        }
+      }
       setCurrentProjectDir(result.projectDir)
       setIsProjectWorkspace(true)
       const normalizedPlatform = normalizeTargetPlatform(info.platform)
@@ -4486,6 +4585,8 @@ function App(): React.JSX.Element {
       return true
     } catch (err) {
       console.error('创建项目失败:', err)
+      setOutputMessages(prev => [...prev, { type: 'error', text: '创建项目失败：' + String(err) }])
+      return false
     }
   }, [buildProjectTreeFromEpp, closeCurrentProject, joinPath, pushRecentOpened])
 
@@ -5013,7 +5114,7 @@ function App(): React.JSX.Element {
     if (dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
     if (name === 'create_project') return createAgentProject(args, goal ? { goal, engine: 'opencode', images } : undefined)
     if (!dir && name !== 'search_library') throw new Error('请先打开项目。')
-    if (name === 'debug') return { ok: true, data: { isRunning, paused: debugPause ? { file: debugPause.file, line: debugPause.line } : null } }
+    if (name === 'debug') return { ok: true, data: { isRunning, paused: debugPause && !debugResumePending ? { file: debugPause.file, line: debugPause.line } : null } }
     if (name === 'get_errors') {
       const diagnostics = await editorRef.current?.sweepProjectDiagnostics()
       return { ok: true, data: [...(diagnostics || fileProblems), ...designProblems] }
@@ -5464,6 +5565,10 @@ function App(): React.JSX.Element {
         preserveOriginalIconColors={themeIconConfig.preserveToolbarIconOriginalColors}
         onCompileRun={handleCompileRun}
         onStop={handleStop}
+        onDebugPause={() => {
+          bypassCondition.current = true
+          void window.api.debug.pause().then(ok => { if (!ok) bypassCondition.current = false })
+        }}
         onDebugStepOver={handleDebugStepOver}
         onDebugStepInto={handleDebugStepInto}
         onDebugStepOut={handleDebugStepOut}
@@ -5625,14 +5730,16 @@ function App(): React.JSX.Element {
                   projectDir={currentProjectDir}
                   onProjectTreeRefresh={refreshProjectTree}
                   breakpointsByFile={breakpointsByFile}
-                  debugLocation={debugPause ? { file: debugPause.file, line: debugPause.line } : null}
-                  debugVariables={debugPause?.variables || []}
+                  debugLocation={debugPause && !debugResumePending ? { file: debugPause.file, line: debugPause.line } : null}
+                  debugVariables={debugResumePending ? [] : debugPause?.variables || []}
                   currentTheme={currentTheme}
                   themeTokenValues={themeTokenValues}
                   editorFontFamily={ideSettings.editorFontFamily}
                   editorFontSize={ideSettings.editorFontSize}
                   editorLineHeight={ideSettings.editorLineHeight}
                   editorFreezeSubTableHeader={ideSettings.editorFreezeSubTableHeader}
+                  recentProjects={currentProjectDir ? undefined : recentOpened.filter(item => item.type === 'project')}
+                  onOpenRecentProject={item => void executeCommand('file:openRecent', { type: 'project', path: item.path })}
                   designerCanvasMode={ideSettings.designerCanvasMode}
                   editorShowMinimapPreview={ideSettings.editorShowMinimapPreview}
                   editorShowVarSummaryPanel={ideSettings.editorShowVarSummaryPanel}
@@ -5658,6 +5765,9 @@ function App(): React.JSX.Element {
               debugPause={displayDebugPause}
               isDebugPaused={!!debugPause && !debugResumePending}
               onDebugContinue={handleDebugContinueClick}
+              breakpoints={breakpointsByFile}
+              conditions={conditions}
+              onCondition={(key, value) => setConditions(prev => ({ ...prev, [key]: value }))}
               forceTab={forceOutputTab}
               onProblemClick={handleProblemClick}
               onLocationClick={openErrorLocation}

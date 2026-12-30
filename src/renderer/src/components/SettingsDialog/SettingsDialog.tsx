@@ -131,6 +131,37 @@ function SettingsDialog({ settings, onClose, onSave, onChange }: SettingsDialogP
       </header>
       <div className="settings-body">
         <div className="settings-group">
+          <h4 className="settings-group-title">启动</h4>
+          <div className="settings-row">
+            <span className="settings-label">启动 IDE 时</span>
+            <select className="settings-input" aria-label="启动 IDE 时"
+              value={draft.restoreLastProject ? 'restore' : 'recent'}
+              onChange={e => updateDraft('restoreLastProject', e.target.value === 'restore')}>
+              <option value="recent">显示最近打开的项目</option>
+              <option value="restore">恢复上次的项目和编辑器标签页</option>
+            </select>
+            <span className="settings-unit" />
+          </div>
+        </div>
+        <div className="settings-group">
+          <h4 className="settings-group-title">新建项目</h4>
+          <div className="settings-row">
+            <span className="settings-label">默认项目目录</span>
+            <input className="settings-input" aria-label="默认项目目录" readOnly
+              value={draft.defaultProjectPath} title={draft.defaultProjectPath || '文档目录下的 ycIDE Projects'}
+              placeholder="文档目录下的 ycIDE Projects" />
+            <div className="settings-row-actions">
+              <button type="button" className="settings-browse-btn" onClick={async () => {
+                const dir = await window.api?.project?.selectDirectory()
+                if (dir) updateDraft('defaultProjectPath', dir)
+              }}>浏览…</button>
+              <button type="button" className="settings-browse-btn" disabled={!draft.defaultProjectPath}
+                onClick={() => updateDraft('defaultProjectPath', '')}>恢复默认</button>
+            </div>
+          </div>
+          <p className="settings-hint">手动新建成功后记住所选目录。内置 AI 和 MCP 外部智能体也会在此目录下创建项目。</p>
+        </div>
+        <div className="settings-group">
           <h4 className="settings-group-title">布局</h4>
           <div className="settings-row">
             <span className="settings-label">标题栏菜单字体</span>

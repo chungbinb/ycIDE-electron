@@ -32,10 +32,12 @@ export interface IDESettings {
   editorShowVarSummaryPanel: boolean
   /**
    * 可视化设计器画布模式。
-   * 'center'：窗体居中显示，缩放以中心/光标为基准，按住空格可任意平移（默认）。
-   * 'topleft'：易语言风格，窗体固定在画布左上角，缩放以窗体左上角为基准，不支持空格平移。
+   * 'center'：窗体居中显示，缩放以中心/光标为基准，按住空格可任意平移。
+   * 'topleft'：易语言风格，窗体固定在画布左上角，缩放以窗体左上角为基准，不支持空格平移（默认）。
    */
   designerCanvasMode: 'center' | 'topleft'
+  restoreLastProject: boolean
+  defaultProjectPath: string
   /**
    * VC6 现代样式（默认启用）：编译出的 Windows 程序使用 comctl32 v6 视觉主题
    * （嵌入清单 + 启动时显式建立激活上下文）。关闭则不嵌清单，控件呈经典 Win32 灰样式。
@@ -115,7 +117,9 @@ export const DEFAULT_IDE_SETTINGS: IDESettings = {
   editorFreezeSubTableHeader: false,
   editorShowMinimapPreview: true,
   editorShowVarSummaryPanel: true,
-  designerCanvasMode: 'center',
+  designerCanvasMode: 'topleft',
+  restoreLastProject: false,
+  defaultProjectPath: '',
   designerVc6Style: true,
   backgroundImagePath: '',
   backgroundImageFit: 'cover',
@@ -191,6 +195,8 @@ export function resolveIDESettings(raw?: Partial<IDESettings> | null): IDESettin
     editorShowVarSummaryPanel: typeof raw.editorShowVarSummaryPanel === 'boolean'
       ? raw.editorShowVarSummaryPanel
       : d.editorShowVarSummaryPanel,
+    restoreLastProject: raw.restoreLastProject === true,
+    defaultProjectPath: typeof raw.defaultProjectPath === 'string' ? raw.defaultProjectPath.trim() : '',
     designerCanvasMode: resolveDesignerCanvasMode(raw.designerCanvasMode, d.designerCanvasMode),
     designerVc6Style: typeof raw.designerVc6Style === 'boolean' ? raw.designerVc6Style : d.designerVc6Style,
     backgroundImagePath: resolvePath(raw.backgroundImagePath, d.backgroundImagePath),

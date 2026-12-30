@@ -1,3 +1,4 @@
+import { debugCommands } from '../shared/debugCommand'
 import { convertCom, comMetadata } from './comSupport'
 import { attachUpdater } from './updater'
 import { attachCommunityAccount, communityAccess } from './community/ipc'
@@ -15,7 +16,7 @@ import iconv from 'iconv-lite'
 import { parseEClipLongTextConstants, restoreLongTextConstantsInPastedText } from './eclipClipboard'
 import { ensureCompilerWarm, getWarmupState, invalidateWarmup, onWarmupStateChange } from './compilerWarmup'
 import { libraryManager } from './libraryManager'
-import { runExecutable, stopExecutable, isRunning, continueDebugExecutable, setCompilerHost, findZigCompiler } from './compiler'
+import { runExecutable, stopExecutable, isRunning, readDebugMember, inspectDebugExecutable, pauseDebugExecutable, continueDebugExecutable, setCompilerHost, findZigCompiler } from './compiler'
 import { compileViaWorker, notifyWorkerLibrariesChanged, setWorkerCompilerSettingsReader } from './compileWorkerClient'
 import { setRuntimeEnv } from './runtimeEnv'
 import { buildAndRunAndroidProject, shouldRunAsAndroid } from './android-runner'
@@ -1226,7 +1227,7 @@ const builtinWindowCompiler = (entry: CompilerEntry): CompilerBackend => ({
       run: async outputFile => runExecutable(outputFile),
       stop: async () => stopExecutable(),
       isRunning: async () => isRunning(),
-      continueDebug: async () => continueDebugExecutable(),
+      continueDebug: async command => continueDebugExecutable(command),
     })
 const compilerService = new CompilerService({
   getManifests: () => getPluginService()?.getState().manifests ?? [],
@@ -1237,10 +1238,10 @@ const compilerService = new CompilerService({
       id: entry.id,
       displayName: entry.displayName,
       build: ({ editorFiles, ...options }) => compileViaWorker({ ...options, modulesEnabled: modulesEnabled(), backend: 'native' }, editorFiles),
-      run: async (outputFile, projectDir) => runExecutable(outputFile, projectDir),
+      run: async (outputFile, projectDir) => runExecutable(outputFile, projectDir, true),
       stop: async () => stopExecutable(),
       isRunning: async () => isRunning(),
-      continueDebug: async () => false,
+      continueDebug: async command => continueDebugExecutable(command),
     }),
   },
   validateWindowUi: (projectDir, target, compilerId) => {
@@ -1576,8 +1577,7 @@ if (primaryInstance) void app.whenReady().then(() => {
 
   // 项目管理 IPC
   ipcMain.handle('project:getDefaultPath', () => {
-    const docs = app.getPath('documents')
-    return join(docs, 'ycIDE Projects')
+    return readIDESettings().defaultProjectPath || join(app.getPath('documents'), 'ycIDE Projects')
   })
 
   ipcMain.handle('project:selectDirectory', async () => {
@@ -3303,7 +3303,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
     // 内置 Zig 编译器：编译在工作线程完成（不卡界面）；运行 exe 仍在主进程（本就用子进程，不阻塞，且涉及调试交互）。
     const result = await compilerService.compileAndRun(
-      { projectDir, debug: compilerService.pickCompiler(projectDir, arch)?.id !== NATIVE_COMPILER_ID, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
+      { projectDir, debug: true, arch, mode: 'run', breakpoints: debugOptions?.breakpoints || {}, previewWindow: debugOptions?.previewWindow, editorFiles: editorFilesObj },
       runtimePlatform,
     )
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })
@@ -3344,7 +3344,10 @@ if (primaryInstance) void app.whenReady().then(() => {
     return getRendererDebugLogPath()
   })
 
-  ipcMain.handle('debug:continue', () => compilerService.continueDebug())
+  ipcMain.handle('debug:readMember', (_, frame, slot, index) => readDebugMember(frame, slot, index))
+  ipcMain.handle('debug:inspect', (_, request) => inspectDebugExecutable(request))
+  ipcMain.handle('debug:pause', () => pauseDebugExecutable())
+  ipcMain.handle('debug:continue', (_, command = 'continue') => debugCommands.includes(command) && compilerService.continueDebug(command))
 
   // 核心支持库也是可卸载的插件（设计稿 §6.6）：校验失败不再退出，停用核心库并以空壳模式运行
   if (!coreLibraryDisabledByPlugin()) {

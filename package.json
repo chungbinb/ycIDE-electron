@@ -1,6 +1,6 @@
 {
   "name": "ycide",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "SEE LICENSE IN LICENSE",
   "author": "chungbinb",
@@ -104,14 +104,31 @@
       "node_modules/opencode-windows-x64/**"
     ],
     "extraFiles": [
-      { "from": "LICENSE", "to": "LICENSE" },
-      { "from": "NOTICE", "to": "NOTICE" },
-      { "from": ".local-build-cache/updater/Updater.exe", "to": "Updater.exe" },
-      { "from": ".local-build-cache/updater/updater-licenses.txt", "to": "updater-licenses.txt" },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "NOTICE",
+        "to": "NOTICE"
+      },
+      {
+        "from": ".local-build-cache/updater/Updater.exe",
+        "to": "Updater.exe"
+      },
+      {
+        "from": ".local-build-cache/updater/updater-licenses.txt",
+        "to": "updater-licenses.txt"
+      },
       {
         "from": "scripts/native",
         "to": "scripts/native",
-        "filter": ["ComCatalog.cs", "ComHost.cs", "convert-com.mjs", "install-com-samples.mjs"]
+        "filter": [
+          "ComCatalog.cs",
+          "ComHost.cs",
+          "convert-com.mjs",
+          "install-com-samples.mjs"
+        ]
       },
       {
         "from": "resources/native/catalog.json",

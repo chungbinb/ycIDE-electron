@@ -5,8 +5,8 @@ import { generateLinuxDebugRuntimeCode } from './linux'
 
 export type DebugRuntimeTargetPlatform = 'windows' | 'macos' | 'linux'
 
-export function generateDebugRuntimeCode(targetPlatform: DebugRuntimeTargetPlatform): string {
-  let result = generateCommonDebugRuntimeCode()
+export function generateDebugRuntimeCode(targetPlatform: DebugRuntimeTargetPlatform, stepping = false): string {
+  let result = generateCommonDebugRuntimeCode(stepping)
   if (targetPlatform === 'macos') {
     result += generateMacosDebugRuntimeCode()
   } else if (targetPlatform === 'linux') {

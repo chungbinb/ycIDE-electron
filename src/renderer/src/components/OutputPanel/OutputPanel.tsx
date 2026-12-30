@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useRef, useState, memo } from 'react'
+﻿import { debugDimensions, evaluateLiveWatch } from '../../../../shared/debugExpression'
+import { useCallback, useEffect, useRef, useState, memo } from 'react'
 import { Terminal, type ITheme } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import { WebLinksAddon } from '@xterm/addon-web-links'
@@ -55,13 +56,20 @@ export interface FileProblem {
   displayLine?: number
 }
 
+type Inspect = (request: import('../../../../shared/debugCommand').DebugViewRequest) => void
 export interface DebugVariable {
+  binding?: import('../../../../shared/debugExpression').DebugSlot
   name: string
   type: string
   value: string
 }
 
 export interface DebugPauseState {
+  native?: boolean
+  frame?: number
+  viewError?: string
+  frames?: { name: string; file: string; line: number }[]
+  conditionError?: string
   file: string
   line: number
   variables: DebugVariable[]
@@ -80,6 +88,9 @@ interface OutputPanelProps {
   commandDetail?: CommandDetail | null
   highlightParamIndex?: number
   problems?: FileProblem[]
+  breakpoints?: Record<string, number[]>
+  conditions?: Record<string, string>
+  onCondition?: (key: string, value: string) => void
   debugPause?: DebugPauseState | null
   debugDisplayLine?: number | null
   isDebugPaused?: boolean
@@ -142,7 +153,99 @@ function getXtermTheme(): ITheme {
   }
 }
 
-function OutputPanel({ height, onResize, onClose, messages = [], commandDetail, highlightParamIndex, problems = [], debugPause = null, debugDisplayLine = null, isDebugPaused = false, onDebugContinue, forceTab, onProblemClick, onLocationClick, errorTableLines, terminalRunning = false, terminalLastCommand = '', onTerminalInterrupt, onTerminalActivate }: OutputPanelProps): React.JSX.Element {
+function WatchValue({ expr, frame, variables }: { expr: string; frame: number; variables?: DebugVariable[] }) {
+  const [result, setResult] = useState('等待暂停')
+  useEffect(() => {
+    if (!variables) { setResult('等待暂停'); return }
+    let active = true
+    const read = (slot: number, index: number) => active ? window.api.debug.readMember(frame, slot, index) : Promise.resolve(null)
+    const finish = (value: unknown) => { if (active) setResult(String(value)) }
+    void evaluateLiveWatch(expr, variables, read).then(finish, finish)
+    return () => { active = false }
+  }, [expr, frame, variables])
+  return <span>{result}</span>
+}
+
+function VariableRows({ variables, frame, inspect, all }: { variables: DebugVariable[]; frame: number; inspect?: Inspect; all: DebugVariable[] }) {
+  const [editing, setEditing] = useState<DebugVariable | null>(null)
+  function show(v: DebugVariable) {
+    const binding = v.binding
+    if (!binding || !inspect) return v.value
+    const preview = <>{v.value}{binding.lazy && <button className="debug-edit" aria-label={'读取 ' + v.name}
+      onClick={() => inspect({ frame, slot: binding.slot, kind: 'p' })}>读取</button>}</>
+    if (binding.kind === '-') return preview
+    const resize = binding.resizable && !binding.index
+    const object = binding.kind === 'o'
+    const choices = object ? all.filter(other => other !== v && other.binding?.kind === 'o' && !other.name.includes('.') && other.type === v.type) : []
+    if (object && !choices.length) return preview
+    const action = resize ? '修改长度' : object ? '更换引用' : '修改'
+    if (editing !== v) return <>{preview} <button className="debug-edit" aria-label={action + ' ' + v.name} onClick={() => setEditing(v)}>{action}</button></>
+    return <form className="output-debug-toolbar" onSubmit={event => {
+      event.preventDefault()
+      const value = String(new FormData(event.currentTarget).get('value') ?? '')
+      inspect?.(resize ? { frame, slot: binding.slot, kind: 'r', value } : { frame, ...binding, value })
+      setEditing(null)
+    }}>
+      {object ? <select autoFocus name="value" aria-label={v.name + ' 的新引用'} className="output-debug-filter">
+        {choices.map(other => <option key={other.name} value={other.binding?.slot}>{other.name}</option>)}
+      </select> : binding.kind === 'x' ? <textarea autoFocus name="value" rows={4}
+        aria-label={v.name + ' 的新值'} defaultValue={v.value === '未读取' || v.value === '只写' ? '' : v.value}
+        className="output-debug-filter debug-byte-input" onKeyDown={e => {
+          e.stopPropagation()
+          if (e.key === 'Escape') setEditing(null)
+          if (e.key === 'Enter' && e.ctrlKey) e.currentTarget.form?.requestSubmit()
+        }} /> : <input autoFocus name="value" aria-label={v.name + ' 的新值'} defaultValue={v.value} className="output-debug-filter"
+        onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') setEditing(null) }} />}
+      {binding.kind === 'x' && <small>十六进制 00 FF 或十进制 {'{0,255}'}</small>}
+      {resize && <small>缩短会移除尾部成员</small>}
+      {object && <small>两个变量将共享同一对象</small>}
+      <button className="debug-edit" type="submit">写入</button>
+      <button className="debug-edit" type="button" onClick={() => setEditing(null)}>取消</button>
+    </form>
+  }
+  function members(items: DebugVariable[], prefix: string, remaining: number): React.JSX.Element {
+    if (remaining <= 1) return <>{items.map(v => <div className="debug-member" key={v.name}>　{v.name}　{v.type}　{show(v)}</div>)}</>
+    const branches = new Map<string, DebugVariable[]>()
+    for (const item of items) {
+      const key = item.name.slice(0, item.name.indexOf(']', prefix.length) + 1)
+      if (!branches.has(key)) branches.set(key, [])
+      branches.get(key)!.push(item)
+    }
+    return <>{Array.from(branches, ([key, children]) => <details key={key} className="debug-array-branch">
+      <summary>{key}</summary>{members(children, key, remaining - 1)}
+    </details>)}</>
+  }
+  const groups = new Map<string, DebugVariable[]>()
+  for (const item of variables) {
+    const key = item.name.split(/[.\[]/)[0]
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(item)
+  }
+  return <>{Array.from(groups, ([name, entries]) => {
+    const root = entries.find(v => v.name === name)
+    if (entries.length === 1 && root && !root.type.endsWith('数组')) return (
+      <tr key={name}><td className="output-debug-name">{name}</td><td>{root.type}</td><td>{show(root)}</td></tr>
+    )
+    const offset = root?.binding?.offset ?? 0
+    const size = Number(root?.value)
+    const dims = debugDimensions(root?.binding, size)
+    const page = (start: number) => inspect?.({ frame, slot: root?.binding?.slot, offset: start })
+    return <tr key={name}><td colSpan={3}>
+      <details>
+        <summary>{name}　{root ? root.type + ' (' + (dims.length > 1 ? dims.join(' × ') : root.value) + ')' : '自定义类型'}</summary>
+        {root && (root.binding?.resizable || root.binding?.kind === 'o') && <div>{show(root)}</div>}
+        {size > 64 && (root?.binding && inspect ? <div className="output-debug-toolbar">
+          <button className="debug-edit" disabled={!offset} onClick={() => page(offset - 64)}>上一页</button>
+          <span>第 {offset / 64 + 1} / {Math.ceil(size / 64)} 页　{offset + 1} 至 {Math.min(offset + 64, size)}</span>
+          <button className="debug-edit" disabled={offset + 64 >= size} onClick={() => page(offset + 64)}>下一页</button>
+        </div> : <div>当前快照仅含 64 项</div>)}
+        {members(entries.filter(v => v !== root), name, dims.length)}
+      </details>
+    </td></tr>
+  })}</>
+}
+
+function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, onResize, onClose, messages = [], commandDetail, highlightParamIndex, problems = [], debugPause = null, debugDisplayLine = null, isDebugPaused = false, onDebugContinue, forceTab, onProblemClick, onLocationClick, errorTableLines, terminalRunning = false, terminalLastCommand = '', onTerminalInterrupt, onTerminalActivate }: OutputPanelProps): React.JSX.Element {
   const OUTPUT_MIN_HEIGHT = 100
   const OUTPUT_MAX_HEIGHT = 500
   const OUTPUT_RESIZE_STEP = 16
@@ -151,6 +254,16 @@ function OutputPanel({ height, onResize, onClose, messages = [], commandDetail, 
   const problemRowRefs = useRef<Array<HTMLDivElement | null>>([])
   const [activeTab, setActiveTab] = useState<OutputTab>('compile')
   const [flashProblemIndex, setFlashProblemIndex] = useState<number>(-1)
+  const [inspectError, setInspectError] = useState('')
+  const selectedFrame = debugPause?.frame ?? 0
+  const inspect: Inspect | undefined = debugPause?.native && isDebugPaused ? request => {
+    setInspectError('')
+    void window.api.debug.inspect(request).then(ok => {
+      if (!ok) setInspectError('无法读取或写入，请检查取值范围、类型和暂停状态。')
+    })
+  } : undefined
+  const [watches, setWatches] = useState<string[]>([])
+  const [watch, setWatch] = useState('')
   const [debugFilter, setDebugFilter] = useState('')
   const [focusedProblemIndex, setFocusedProblemIndex] = useState(0)
   const [tabsPlacement, setTabsPlacement] = useState<OutputTabsPlacement>(() => {
@@ -186,8 +299,12 @@ function OutputPanel({ height, onResize, onClose, messages = [], commandDetail, 
 
   // 当收到新的命令详情时自动切到提示标签
   useEffect(() => {
-    if (commandDetail) setActiveTab('hint')
-  }, [commandDetail])
+    if (commandDetail && !isDebugPaused) setActiveTab('hint')
+  }, [commandDetail, isDebugPaused])
+
+  useEffect(() => {
+    if (isDebugPaused) setActiveTab('debug')
+  }, [debugPause, isDebugPaused])
 
   useEffect(() => {
     if (activeTab !== 'problems') return
@@ -821,12 +938,47 @@ function OutputPanel({ height, onResize, onClose, messages = [], commandDetail, 
       )}
       {activeTab === 'debug' && (
         <div id="output-panel-debug" className="output-content output-hint-content" role="tabpanel" aria-labelledby="output-tab-debug" tabIndex={0} onKeyDown={handlePanelSelectAllKeyDown}>
+          <div className="debug-tools">
+            <details open>
+              <summary>监视表达式</summary>
+              <form className="output-debug-toolbar" onSubmit={e => {
+                e.preventDefault()
+                if (watch.trim()) setWatches(prev => Array.from(new Set([...prev, watch.trim()])))
+                setWatch('')
+              }}>
+                <input className="output-debug-filter" placeholder="例如 表[2] + 点.横" value={watch} onChange={e => setWatch(e.target.value)} />
+                <button className="output-tab" type="submit">添加监视</button>
+              </form>
+              {watches.map(expr => {
+                return <div key={expr}>{expr}　=　<WatchValue expr={expr} frame={selectedFrame} variables={isDebugPaused ? debugPause?.variables : undefined} />
+                  <button className="output-tab" onClick={() => setWatches(prev => prev.filter(item => item !== expr))}>移除</button></div>
+              })}
+            </details>
+            <details open>
+              <summary>条件断点</summary>
+              {!Object.values(breakpoints).some(lines => lines.length) && <div>在代码行按 F9 设置断点</div>}
+              {Object.entries(breakpoints).flatMap(([file, lines]) => lines.map(line => {
+                const key = file + ':' + line
+                return <label key={key} className="output-debug-toolbar">{key}
+                  <input className="output-debug-filter" placeholder="留空总是中断，例如 次 ≥ 5" value={conditions[key] ?? ''} onChange={e => onCondition?.(key, e.target.value)} />
+                </label>
+              }))}
+              {debugPause?.conditionError && <div role="alert">条件求值失败，已暂停　{debugPause.conditionError}</div>}
+            </details>
+            <details open>
+              <summary>调用堆栈</summary>
+              {debugPause?.frames?.map(({ name, file, line }, i) =>
+                <div key={i}><button className={selectedFrame === i ? "output-tab active" : "output-tab"} aria-pressed={selectedFrame === i} onClick={() => { inspect?.({ frame: i }); onLocationClick?.(file, line) }}>{i + 1}　{name}　{file}:{line}</button></div>)}
+            </details>
+          </div>
           {debugPause ? (
             <div className="cmd-detail">
               <div className="cmd-detail-call">
                 <span className="cmd-detail-label">断点位置：</span>{debugPause.file}:{debugPause.line}
               </div>
               <div className="cmd-detail-desc">{isDebugPaused ? '已暂停，可查看当前可见变量值。' : '程序正在继续运行，下面显示上一次断点快照。'}</div>
+              {debugPause.native && <div>当前栈帧　{debugPause.frames?.[selectedFrame]?.name}</div>}
+              {(inspectError || debugPause.viewError) && <div role="alert">{inspectError || debugPause.viewError}</div>}
               <div className="output-debug-table-wrap">
                 {debugPause.variables.length === 0 ? (
                   <div className="cmd-detail-param">当前断点未采集到变量。</div>
@@ -854,13 +1006,7 @@ function OutputPanel({ height, onResize, onClose, messages = [], commandDetail, 
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredDebugVariables.map((variable, index) => (
-                            <tr key={`${variable.name}:${index}`}>
-                              <td className="output-debug-name">{variable.name}</td>
-                              <td className="output-debug-type">{variable.type}</td>
-                              <td className="output-debug-value">{variable.value}</td>
-                            </tr>
-                          ))}
+                          <VariableRows all={debugPause.variables} key={selectedFrame} variables={filteredDebugVariables} frame={selectedFrame} inspect={inspect} />
                         </tbody>
                       </table>
                     )}

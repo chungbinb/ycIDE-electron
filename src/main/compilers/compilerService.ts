@@ -5,6 +5,7 @@
 //     build 以 CompileRequest 调用、返回 CompileResult，输出经 ycide.output.append 写到编译输出面板。
 // 选择顺序：项目文件（.epp）里的 Compiler= → 设置里的默认编译器 → 按目标选择。
 
+import type { DebugCommand } from '../../shared/debugCommand'
 import { validateBuildTarget } from '../../shared/buildTargets'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,7 +35,7 @@ export interface CompilerBackend {
   run(outputFile: string, projectDir: string): Promise<boolean>
   stop(): Promise<boolean>
   isRunning(): Promise<boolean>
-  continueDebug(): Promise<boolean>
+  continueDebug(command?: DebugCommand): Promise<boolean>
 }
 
 export type BuiltinCompilerFactory = (entry: CompilerEntry) => CompilerBackend
@@ -194,8 +195,8 @@ export class CompilerService {
     return this.lastRunBackend ? this.lastRunBackend.isRunning() : false
   }
 
-  async continueDebug(): Promise<boolean> {
-    return this.lastRunBackend ? this.lastRunBackend.continueDebug() : false
+  async continueDebug(command?: DebugCommand): Promise<boolean> {
+    return this.lastRunBackend ? this.lastRunBackend.continueDebug(command) : false
   }
 }
 

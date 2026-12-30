@@ -243,6 +243,10 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   }
   return {
     name,backgroundMusic,
+    placement: Number(props['位置']) === 1 || props['位置'] === '居中' ? 'center'
+      : props['左边'] !== undefined || props['顶边'] !== undefined
+        ? { x: coordinate(Number(props['左边']), 0, -32768), y: coordinate(Number(props['顶边']), 0, -32768) }
+        : undefined,
     borderless: props['边框'] !== undefined ? props['边框'] === 0 :
       !!block && block.length >= 96 && [5,6].includes(block.readUInt32LE(0)) && block.readInt32LE(4) === 0,
     sourceFile: text(form.sourceFile), menu, menuEvents,

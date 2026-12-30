@@ -242,14 +242,25 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   user32('AdjustWindowRectEx')
   emit(0x85, 0xc0)
   relative(failure, 0x0f, 0x84)
-  setStack(32, CW_USEDEFAULT)
-  setStack(40, CW_USEDEFAULT)
   stackAt(CLIENT_RECT + 8, 0x8b)
   stackAt(CLIENT_RECT, 0x2b)
   stackAt(48, 0x89)
   stackAt(CLIENT_RECT + 12, 0x8b)
   stackAt(CLIENT_RECT + 4, 0x2b)
   stackAt(56, 0x89)
+  if (window.placement === 'center') {
+    // The adjusted outer dimensions are already in the cx/cy argument slots.
+    for (const axis of [0, 1]) {
+      emit(0xb9); int32(axis) // SM_CXSCREEN, SM_CYSCREEN
+      user32('GetSystemMetrics')
+      stackAt(48 + axis * 8, 0x2b)
+      emit(0xd1, 0xf8) // sar eax, 1
+      stackAt(32 + axis * 8, 0x89)
+    }
+  } else {
+    setStack(32, window.placement?.x ?? CW_USEDEFAULT)
+    setStack(40, window.placement?.y ?? CW_USEDEFAULT)
+  }
   setStack(64, 0) // parent
   if (window.menu?.length) {
     stackAt(FONT,0x48,0x8b)

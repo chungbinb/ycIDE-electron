@@ -21,6 +21,7 @@ import { legacyDatabase } from './sqliteAbi'
 import { isRuntimeObject } from './runtimeObject'
 import { builtinAdapters, lowerNativeIntrinsics } from './nativeIntrinsics'
 import { encodeI386 } from './i386'
+import debugHashes from '../../../../resources/native/debug-view.json'
 import hashes32 from '../../../../resources/native/x86/hashes.json'
 import { encodeX64 } from './x64'
 import { readNativeWindow } from './windowModel'
@@ -83,9 +84,7 @@ function buildWithAdapters(
 ): CompileResult & { error?: string } {
   const sources = new Map<string, string>()
   try {
-    if (options.debug || Object.values(options.breakpoints ?? {}).some(points => points.length)) {
-      throw new Error('自研原生编译器暂不支持断点和源码调试')
-    }
+    const points = options.mode === 'run' && (options.debug || Object.values(options.breakpoints ?? {}).some(p => p.length)) ? options.breakpoints ?? {} : undefined
     if (options.previewWindow) throw new Error('自研原生编译器暂不支持窗口预览')
 
     const projectFile = options.projectFile ?? readdirSync(options.projectDir).find(name => name.toLowerCase().endsWith('.epp'))
@@ -224,7 +223,7 @@ function buildWithAdapters(
     const settings = editorSettingsAssets(options.projectDir, sources.values())
     if (singleFile && settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
     if(project.legacyReferenceTemps && isWindow && !singleFile)adaptLegacyControls(sources)
-    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles,project.legacyByteText)
+    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles,project.legacyByteText,points)
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     // Electron 按块打包后 __dirname 指向 out/main/chunks，worker 也可能没有 resourcesPath。
@@ -238,6 +237,13 @@ function buildWithAdapters(
     const pe32=arch==='x86'
     const encode=()=>pe32 ? encodeI386(ir,dllOutput,options.projectDir) : encodeX64(ir,dllOutput,options.projectDir)
     let program=encode()
+    if (program.imports.some(item => item.dll === 'yc-debug-v1.dll')) {
+      const file = roots.map(root => join(root, pe32 ? 'x86' : '', 'yc-debug-v1.dll')).find(existsSync)
+      if (!file) throw Error('缺少自研调试运行库 yc-debug-v1.dll')
+      const bytes = readFileSync(file)
+      if (createHash('sha256').update(bytes).digest('hex') !== debugHashes[pe32 ? 'x86' : 'x64']) throw Error('调试运行库校验失败')
+      runtimes.set('yc-debug-v1.dll', bytes)
+    }
     const objects=new Map<string,Buffer>()
     for (const { dll, sha256 } of [{ dll: 'yc-iconv-v1.dll', ...iconv }, ...Object.values(adapters), coreHost]) {
       if(singleFile&&dll===coreHost.dll)continue

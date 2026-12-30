@@ -1,3 +1,4 @@
+import { debugCodes, debugProperties } from './debugProperties'
 import { accessibleCalls, ecIntrinsics } from './ecIntrinsics'
 import { audioIntrinsic } from './ecAudio'
 import { dialogIntrinsics } from './ecDialogs'
@@ -40,6 +41,7 @@ function alwaysReturns(body: NativeStatement[]): boolean {
 function lowerFunction(
   fn: SourceFunction, functions: Map<string, SourceFunction[]>, callableNames: Set<string>,
   globals: VariableMap, records: Map<string, RecordType>, libraries: NativeLibraries, constants: Map<string, TypedValue>, dlls: Map<string, DllCommand>, instantiate: (fn: SourceFunction, types: NativeType[]) => string, allocateStatic:(slots:number)=>number, managedStatics:NativeSlot[], window?: NativeWindow, forms: NativeWindow[] = [], legacyReferenceTemps=false,
+  debug?: { top: NativeSlot; tick: NativeSlot; limit: NativeSlot; points: Record<string, number[]> },
 ): NativeFunction {
   const locals = new VariableMap()
   const textTokens = new Map<NativeSlot, { payload: NativeSlot, token: NativeSlot }>()
@@ -3563,6 +3565,52 @@ function lowerFunction(
       ]})
   }
 
+  const layout = debug && {
+    top: debug.top, tick: debug.tick,
+    node: { storage: 'local' as const, type: 'text' as const, slot: localCount },
+    slots: Array.from(locals).flatMap(([name, source]) => {
+      if (name.includes('$')) return []
+      if (source.type === 'object') {
+        const object = objects.get(name)
+        if (!object || object.control || source.length !== undefined) return []
+        const { library, name: owner } = object
+        return [{ tag: 'o-1:' + library.dll + '|' + name + '|' + owner, source },
+          ...debugProperties(name, owner, library, source)]
+      }
+      const kind = source.single ? 'f' : debugCodes[source.type]
+      const type = source.single ? '小数型' : typeName[source.type]
+      // Column arrays backing a record must not be resized independently.
+      const locked = source.length === 0 && (name.includes('.') || source.columns || source.indirect)
+      const shape = source.columns ? ':' + source.columns + ':' + (source.depth ?? 0) : ''
+      return [{ tag: kind + (source.length ?? -1) + (locked ? '!' : '') + shape + '|' + name + '|' + type, source }]
+    }),
+
+  }
+  if (layout) {
+    const seen = new Set(locals.keys())
+    for (const scope of [fn.assemblyVars, globals]) {
+      for (const [name, source] of scope) {
+        if (seen.has(name) || source.type !== 'object' || source.length !== undefined) continue
+        const obj = objects.get(name)
+        if (!obj || obj.control) continue
+        seen.add(name)
+        layout.slots.push({ tag: 'o-1:' + obj.library.dll + '|' + name + '|' + obj.name, source },
+          ...debugProperties(name, obj.name, obj.library, source))
+      }
+    }
+    if (window) {
+      layout.slots.push(...debugProperties(window.name, '窗口', adapters.krnln, undefined, -1))
+      window.controls.forEach((c, i) => {
+        const owner = c.adapter?.type ?? c.originalType
+        const lib = c.adapter ? adapters[c.adapter.id] : adapters.krnln
+        if (!lib || !owner || seen.has(c.name)) return
+        if (c.nativeSlot) layout.slots.push(...debugProperties(c.name,owner,lib,c.nativeSlot))
+        else if (c.className) layout.slots.push(...debugProperties(c.name,owner,lib,undefined,i+1))
+      })
+    }
+  }
+  // parent, source location, then null-terminated pairs of descriptor and slot address
+  if (layout) localCount += 6 + 4 * layout.slots.length
   function readBlock(loopDepth: number): NativeStatement[] {
     const statements: NativeStatement[] = []
     let line: SourceLine | undefined
@@ -3576,6 +3624,15 @@ function lowerFunction(
       const command = parseSimpleCall(text.replace(/^\./, ''), true)
       const name = command?.name ?? ''
       if (closingCommands.has(name)) break
+      if (debug && layout) {
+        const split = location.lastIndexOf(':')
+        const file = location.slice(0, split)
+        const lineNumber = Number(location.slice(split + 1))
+        statements.push({ kind: 'trace', values: [], probe: {
+          file, line: lineNumber, name: fn.name, layout, limit: debug.limit,
+          stop: !!debug.points[file]?.includes(lineNumber),
+        } })
+      }
       position++
 
       const expectedEnd = Object.prototype.hasOwnProperty.call(ifEnd, name) ? ifEnd[name] : undefined
@@ -3721,8 +3778,7 @@ function lowerFunction(
         statements.push({ kind: 'runtime', operation: 'closeForm', resultType: 'bool',
           args: [{ type: 'int', value: { kind: 'widget', control: -1,form:forms.find(f=>f!==window&&name===f.name+'.销毁')?.name } }] })
       } else if (name === '检查' && command && !callableNames.has(name)) {
-        // buildNativeProject rejects debug builds. Release builds type-check
-        // assertions without evaluating expressions that may have side effects.
+        // Type-check assertions without evaluating expressions with side effects.
         if (command.args.length !== 1 || !command.args[0]) fail(location,'检查需要一个条件','call.count')
         if (scalar(command.args[0],location).type !== 'bool') fail(location,'检查需要逻辑型条件','call.type')
       } else if ((name === '调试输出' || name === '输出调试文本') && command && !callableNames.has(name)) {
@@ -5021,7 +5077,7 @@ function lowerFunction(
     body.push({ kind: 'return', value: defaultResult })
   }
   return {
-    name: fn.symbol, location: fn.location, parameters, resultType: fn.resultRecord ? undefined : fn.resultType,
+    debugLayout: layout, name: fn.symbol, location: fn.location, parameters, resultType: fn.resultRecord ? undefined : fn.resultType,
     module: fn.module, version: fn.version, exported: fn.exported, exportName:fn.exportName,
     maxCallArgs, localCount, managedLocals, finalizers, body: [...initializers, ...body],
   }
@@ -5061,7 +5117,7 @@ function readConstants(file: string, source: string, constants: Map<string, Type
   }
 }
 
-export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false): NativeProgram {
+export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false,points?: Record<string, number[]>): NativeProgram {
   const dlls = new Map<string, DllCommand>()
   const constants = new Map<string, TypedValue>()
   for (const [name, data] of resources) constants.set(name, { type: 'bytes', value: { kind: 'string', binary: true, value: data.toString('latin1') } })
@@ -5160,11 +5216,14 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     return first
   }
   const lowered: NativeFunction[]=[]
+  const debug = points
+    ? { points, top: { storage: 'static' as const, type: 'text' as const, slot: allocateStatic(2) },
+      tick: { storage: 'static' as const, type: 'int' as const, slot: allocateStatic(1) }, limit: { storage: 'static' as const, type: 'text' as const, slot: allocateStatic(2) } } : undefined
   function drain() {
     while (lowered.length<queue.length) {
       const fn = queue[lowered.length]
       lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,
-        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0])))
+        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0]),debug))
       if(legacyByteText&&!legacyFiles.has(fn.location.split(':')[0]))lowered[lowered.length-1].legacyByteText=true
     }
   }
@@ -5175,6 +5234,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       drain()
     }
   }
+  if (debug) return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
   optimizeCalls(lowered)
   for (const fn of lowered) optimizeScalarIR(fn)
   for (const fn of lowered) optimizeSSA(fn)

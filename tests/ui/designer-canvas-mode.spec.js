@@ -2,8 +2,8 @@
  * 可视化设计器「画布模式」设置的端到端验证（真启动 IDE）。
  *
  * 覆盖：系统设置 →「可视化设计器 → 画布模式」两种取值的行为差异与持久化。
- *   center（默认）：窗体居中于画布可视区，画布左缘距可视区左缘很远；
- *   topleft（易语言风格）：窗体钉在画布左上角（留白 16px），视图滚动归零；
+ *   center：窗体居中于画布可视区，画布左缘距可视区左缘很远；
+ *   topleft（默认，易语言风格）：窗体钉在画布左上角（留白 16px），视图滚动归零；
  *   设置保存后重新打开窗口，取值保持 topleft（走真实保存链路）。
  *
  * 项目搭建方式与 designer-bgimage.spec.js 相同：临时目录造 .epp+.efw，mock 打开项目对话框。
@@ -11,9 +11,9 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { test, expect, _electron: electron } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
 
-const appRoot = path.resolve(__dirname, '..', '..');
+const { launchIsolatedApp } = require('./helpers/launch-app');
 const TOPLEFT_MARGIN = 16;
 
 let projDir = '';
@@ -87,17 +87,17 @@ function canvasModeSelect(settingsWin) {
 }
 
 test('画布模式 center：窗体居中；切到 topleft：窗体钉在左上角且设置持久化', async () => {
-  const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
+  const { app, userData } = await launchIsolatedApp();
   try {
     const win = await app.firstWindow();
     await win.waitForLoadState('domcontentloaded');
     await win.locator('.titlebar').waitFor();
     await openProject(win, app);
 
-    // 幂等归零：设置存的是真实 userData，先经设置界面把画布模式归为 center，
-    // 避免（此前运行残留的）topleft 让“默认居中”断言失真
+    // 新配置默认固定在左上角，再测试手动切换。
     {
       const s = await openSettings(win, app);
+      await expect(canvasModeSelect(s)).toHaveValue('topleft');
       await canvasModeSelect(s).selectOption('center');
       await s.locator('.settings-btn-primary').click();
       await expect.poll(async () => app.windows().length, { timeout: 10000 }).toBe(1);
@@ -134,14 +134,8 @@ test('画布模式 center：窗体居中；切到 topleft：窗体钉在左上�
     await settingsWin2.locator('.settings-close').click();
     await expect.poll(async () => app.windows().length, { timeout: 10000 }).toBe(1);
 
-    // 收尾：恢复 center 默认值，不污染本机真实 userData
-    {
-      const s = await openSettings(win, app);
-      await canvasModeSelect(s).selectOption('center');
-      await s.locator('.settings-btn-primary').click();
-      await expect.poll(async () => app.windows().length, { timeout: 10000 }).toBe(1);
-    }
   } finally {
     await app.close();
+    await fs.promises.rm(userData, { recursive: true, force: true, maxRetries: 5 });
   }
 });

@@ -16,10 +16,10 @@ describe('resolveIDESettings.designerVc6Style', () => {
 })
 
 describe('resolveIDESettings.designerCanvasMode', () => {
-  it('默认为居中模式 center', () => {
-    expect(DEFAULT_IDE_SETTINGS.designerCanvasMode).toBe('center')
-    expect(resolveIDESettings(null).designerCanvasMode).toBe('center')
-    expect(resolveIDESettings({}).designerCanvasMode).toBe('center')
+  it('默认为左上角固定模式 topleft', () => {
+    expect(DEFAULT_IDE_SETTINGS.designerCanvasMode).toBe('topleft')
+    expect(resolveIDESettings(null).designerCanvasMode).toBe('topleft')
+    expect(resolveIDESettings({}).designerCanvasMode).toBe('topleft')
   })
 
   it('接受白名单值 center / topleft', () => {
@@ -27,10 +27,10 @@ describe('resolveIDESettings.designerCanvasMode', () => {
     expect(resolveIDESettings({ designerCanvasMode: 'topleft' }).designerCanvasMode).toBe('topleft')
   })
 
-  it('非法值回落默认 center（脏配置不进设计器）', () => {
-    expect(resolveIDESettings({ designerCanvasMode: 'free' }).designerCanvasMode).toBe('center')
-    expect(resolveIDESettings({ designerCanvasMode: '' }).designerCanvasMode).toBe('center')
-    expect(resolveIDESettings({ designerCanvasMode: 123 }).designerCanvasMode).toBe('center')
+  it('非法值回落默认 topleft（脏配置不进设计器）', () => {
+    expect(resolveIDESettings({ designerCanvasMode: 'free' }).designerCanvasMode).toBe('topleft')
+    expect(resolveIDESettings({ designerCanvasMode: '' }).designerCanvasMode).toBe('topleft')
+    expect(resolveIDESettings({ designerCanvasMode: 123 }).designerCanvasMode).toBe('topleft')
   })
 })
 

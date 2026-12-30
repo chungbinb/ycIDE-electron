@@ -503,6 +503,30 @@
   margin-bottom: 4px;
 }
 
+.debug-array-branch { padding-left: 14px; }
+.debug-member, .output-debug-table td { overflow-wrap: anywhere; white-space: normal; }
+.output-debug-filter.debug-byte-input { height: auto; resize: vertical; min-width: 160px; font-family: monospace; }
+.debug-edit {
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 3px;
+  font: inherit;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.debug-edit:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.debug-edit:disabled { opacity: .45; cursor: default; }
+.debug-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+#output-panel-debug summary { cursor: pointer; padding: 4px 0; }
+.debug-tools .output-tab { height: auto; padding: 4px 8px; color: inherit; }
+.debug-tools .output-debug-filter { min-width: 0; flex: 1; }
 .output-debug-table-wrap {
   margin-top: 10px;
   border: 1px solid var(--border-color);

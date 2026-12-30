@@ -139,7 +139,7 @@ interface VisualDesignerProps {
   onPreviewWindow?: () => void          // 「预览」→ 编译运行该窗口(不编译源代码)
   onMenuItemActivate?: (itemName: string) => void  // 单击设计器菜单栏的菜单项 → 生成/跳转 _名_被选择 事件
   onMenuItemRenames?: (renames: Array<{ oldName: string; newName: string }>) => void  // 菜单项改名 → 同步源代码引用
-  /** 画布模式：'center' 窗体居中、中心点缩放、按住空格平移（默认）；'topleft' 易语言风格左上角固定 */
+  /** 画布模式：'center' 窗体居中、中心点缩放、按住空格平移；'topleft' 易语言风格左上角固定（默认） */
   canvasMode?: 'center' | 'topleft'
 }
 
@@ -421,7 +421,7 @@ let vdControlClipboard: DesignControl[] = []
 // 记住上次选中的 id（跨重渲染保持）
 let lastSelectedId: string = '__form__'
 
-function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'center' }: VisualDesignerProps): React.JSX.Element {
+function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'topleft' }: VisualDesignerProps): React.JSX.Element {
   const view = useContext(EditorWindow)
   const document = view.document
   const [compatibilityError, setCompatibilityError] = useState('')

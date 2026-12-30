@@ -1,9 +1,10 @@
+import { debugCommands, type DebugCommand, type DebugViewRequest } from '../shared/debugCommand'
 import coreHostBinary from '../../resources/native/core-host.json'
 import { join, dirname, basename, extname } from 'path'
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, copyFileSync, rmSync } from 'fs'
-import { execFile, ChildProcess } from 'child_process'
+import { execFile, spawn, ChildProcess } from 'child_process'
 import { tmpdir } from 'os'
-import { createHash } from 'crypto'
+import { createHash, randomUUID } from 'crypto'
 import { libraryManager } from './libraryManager'
 import { getRuntimeEnv } from './runtimeEnv'
 import type { LibraryCommand as LibCommand, LibraryConstant as LibConstant, LibraryWindowUnit as LibWindowUnit } from './libraryManager'
@@ -468,8 +469,20 @@ function configureLibraryTypes(libraries: Array<{ name: string; libraryPath: str
 
 // 正在运行的进程
 let runningProcess: ChildProcess | null = null
+let nativeInspectReady = false
 let runningDebugCmdFile: string | null = null
 let runningDebugResumeToken = 0
+let pauseMarker = ''
+export function pauseDebugExecutable(): boolean {
+  if (!runningProcess || !pauseMarker) return false
+  try {
+    writeFileSync(pauseMarker, '', { flag: 'wx' })
+    return true
+  } catch { return false }
+}
+function clearPause(marker: string) {
+  try { if (marker) rmSync(marker, { force: true }) } catch { /* process already exited */ }
+}
 
 // 编译器宿主：把"需要 Electron 主进程能力"的副作用（广播输出、聚焦窗口、回报进程退出、
 // 系统 Shell 打开）抽成回调，由宿主注入。主进程注入真实实现；worker 注入 postMessage 转发。
@@ -524,7 +537,13 @@ export function emitBufferedOutputChunk(
   for (const part of parts) {
     // stderr 通道丢弃第三方输入法注入的 libpng 噪音行（stdout 是用户程序自己的输出，不过滤）
     if (type === 'warning' && isThirdPartyRuntimeNoiseLine(part)) continue
+    if (type === 'info' && part.startsWith('__YCDBG_WATCH__|')) {
+      const [, ticket, ok, ...fields] = part.split('|')
+      pendingReads.get(Number(ticket))?.(ok === '1' ? fields.join('|') : null)
+      continue
+    }
     if (part === '__YCDBG_BREAK_END__') {
+      nativeInspectReady = !runningDebugCmdFile && type === 'info'
       focusIdeWindow()
     }
     sendMessage({ type, text: part })
@@ -6907,7 +6926,8 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += '    out.assign(bytes, bytes + size);\n'
   result += '    return out;\n'
   result += '}\n\n'
-  result += generateDebugRuntimeCode(targetPlatform)
+  const stepping = debugBuild || Object.values(breakpoints).some(lines => lines.length)
+  result += generateDebugRuntimeCode(targetPlatform, stepping)
   result += 'static YC_TEXT yc_text_concat(const wchar_t* left, const wchar_t* right) {\n'
   result += '    std::wstring out(left ? left : L"");\n'
   result += '    out += (right ? right : L"");\n'
@@ -7574,16 +7594,17 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   }
   const defaultContinue = () => subReturnType === '逻辑型' && progressHandlers.has(subName)
   const flushCurrentSub = (): void => {
+    const frame = stepping ? `    yc_dbg_frame yc_debug_scope("${escapeCString(subName)}", "${escapeCString(fileName)}");\n` : ''
     const retC = subReturnType ? mapTypeToVarCType(subReturnType) : 'void'
     // 有返回值的子程序补默认返回，避免控制流落出函数末尾
     const tailReturn = subReturnType ? `    return ${defaultContinue() ? 'true' : getTypeDefaultInitializer(subReturnType)};\n` : ''
     if (isClassModuleSource && currentClassName) {
       // 类模块子程序输出为成员函数定义
-      result += `${retC} ${currentClassName}::${subName}(${buildSubSignature(subName, subParams)}) {\n${subBody}${tailReturn}}\n\n`
+      result += `${retC} ${currentClassName}::${subName}(${buildSubSignature(subName, subParams)}) {\n${frame}${subBody}${tailReturn}}\n\n`
       localClassSubNames.add(subName)
     } else {
       const storage = isClassModuleSource ? 'static ' : ''
-      result += `${storage}${retC} ${subName}(${buildSubSignature(subName, subParams)}) {\n${subBody}${tailReturn}}\n\n`
+      result += `${storage}${retC} ${subName}(${buildSubSignature(subName, subParams)}) {\n${frame}${subBody}${tailReturn}}\n\n`
     }
   }
 
@@ -7625,16 +7646,25 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   }
 
   const emitBreakpointProbe = (lineNo: number) => {
+    appendSubLine(`yc_debug_scope.line = ${lineNo};`)
+    appendSubLine(`if (yc_dbg_should_stop(${breakpointLines.has(lineNo)})) {`)
     appendSubLine(`yc_dbg_break_begin("${escapeCString(fileName)}", ${lineNo});`)
+    appendSubLine('yc_debug_scope.print();')
+    for (const [name, { elemType }] of currentTranspileArrayVars) {
+      const label = escapeCString(name)
+      appendSubLine(`yc_dbg_emit_var("${label}", "${escapeCString(elemType)}数组", (long long)${name}.size());`)
+      appendSubLine(`for (size_t yc_idx = 0; yc_idx < 64 && yc_idx < ${name}.size(); ++yc_idx) yc_dbg_emit_var("${label}[]", "${escapeCString(elemType)}", ${name}[yc_idx]);`)
+    }
     for (const visibleVar of visibleDebugVars) {
+      if (currentTranspileArrayVars.has(visibleVar.name)) continue
       emitDebugVarSnapshot(visibleVar.name, visibleVar.type, visibleVar.name)
     }
-    appendSubLine('yc_dbg_wait_for_resume();')
+    appendSubLine('yc_dbg_pause pause; yc_dbg_wait_for_resume(); }')
   }
 
   const emitSubLine = (code: string) => {
     if (pendingBreakpointLine !== null) {
-      emitBreakpointProbe(pendingBreakpointLine)
+      if (!code.startsWith('}') && !code.startsWith('//')) emitBreakpointProbe(pendingBreakpointLine)
       pendingBreakpointLine = null
     }
     appendSubLine(code)
@@ -7655,7 +7685,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
     try {
     const rawLine = lines[lineIndex]
     currentEycLine = lineIndex + 1
-    pendingBreakpointLine = inSub && breakpointLines.has(lineIndex + 1) ? (lineIndex + 1) : null
+    pendingBreakpointLine = inSub && stepping ? (lineIndex + 1) : null
     // 剥离流程标记零宽字符（\u200C/\u200D/\u2060/\u200B）与行尾单引号注释
     const line = stripTrailingEycComment(rawLine.replace(/[\u200B\u200C\u200D\u2060]/g, '').trim())
     if (line === '') continue
@@ -7734,6 +7764,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
     }
 
     if (line.startsWith('.局部变量 ')) {
+      pendingBreakpointLine = null
       const parts = splitDeclPartsQuoted(line.substring(5))
       const varName = parts[0] || 'v'
       const varType = parts[1] || '整数型'
@@ -8289,9 +8320,9 @@ function generateMainC(
 
   const getBreakpointDigest = (fileName: string): string => {
     const points = breakpoints[fileName] || []
-    if (points.length === 0) return ''
+    if (!debugBuild && !Object.values(breakpoints).some(lines => lines.length)) return ''
     const sorted = Array.from(new Set(points)).sort((a, b) => a - b)
-    return sorted.join(',')
+    return 'steps-v3:' + sorted.join(',')
   }
 
   const transpileProjectFile = (
@@ -11888,7 +11919,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 }
 
 // 运行已编译的程序
-export function runExecutable(exePath: string, projectDir?: string): boolean {
+export function runExecutable(exePath: string, projectDir?: string, native = false): boolean {
   if (!exePath || !existsSync(exePath)) {
     sendMessage({ type: 'error', text: '错误: 可执行文件不存在: ' + exePath })
     return false
@@ -11951,20 +11982,24 @@ export function runExecutable(exePath: string, projectDir?: string): boolean {
   }
 
   try {
-    writeFileSync(debugCmdFile, '0', 'utf-8')
-    runningDebugCmdFile = debugCmdFile
+    if (!native) writeFileSync(debugCmdFile, '0', 'utf-8')
+    nativeInspectReady = false
+    runningDebugCmdFile = native ? null : debugCmdFile
     runningDebugResumeToken = 0
-    const proc = execFile(exePath, [], {
+    const marker = join(tmpdir(), 'ycide-pause-' + randomUUID())
+    // Stream snapshots instead of accumulating the entire debug session in execFile.
+    const proc = spawn(exePath, [], {
       cwd: workDir,
-      maxBuffer: 10 * 1024 * 1024,
+      env: { ...process.env, YCIDE_PAUSE_FILE: marker },
       windowsHide: false,
-      // 必须 'buffer'：execFile 默认 encoding='utf8' 会对子进程 stdout/stderr 调用 setEncoding，
-      // 于是 'data' 事件回调收到的是字符串而非 Buffer，下面的 TextDecoder.decode(字符串) 会抛
-      // ERR_INVALID_ARG_TYPE 成为主进程未捕获异常、整个应用崩溃（如被运行程序退出时 libpng 往 stderr 写告警）。
-      encoding: 'buffer',
     })
 
     runningProcess = proc
+    pauseMarker = marker
+    proc.once('close', () => clearPause(marker))
+    if (native) proc.stdin?.on('error', err => {
+      if (runningProcess === proc) sendMessage({ type: 'warning', text: '调试命令发送失败 ' + err.message })
+    })
     let stdoutBuffer = ''
     let stderrBuffer = ''
 
@@ -12029,7 +12064,7 @@ export function runExecutable(exePath: string, projectDir?: string): boolean {
       sendMessage({ type: 'error', text: `启动程序失败: ${detailed}` })
     })
 
-    // execFile 返回即表示启动请求已发起；实际成功由 spawn 事件回报。
+    // spawn 返回即表示启动请求已发起；实际成功由 spawn 事件回报。
     return true
   } catch (e) {
     sendMessage({ type: 'error', text: `启动程序失败: ${e instanceof Error ? e.message : String(e)}` })
@@ -12057,11 +12092,108 @@ export function isRunning(): boolean {
   return runningProcess !== null
 }
 
-export function continueDebugExecutable(): boolean {
-  if (!runningProcess || !runningDebugCmdFile) return false
+const pendingReads = new Map<number, (value: string | null) => void>()
+let nextRead = 0
+export function readDebugMember(frame: number, slot: number, index: number): Promise<string | null> {
+  if (!nativeInspectReady || runningDebugCmdFile || !runningProcess?.stdin?.writable ||
+      ![frame, slot, index].every(n => Number.isInteger(n) && n >= 0 && n <= 2147483647) ||
+      frame > 65535 || !index || pendingReads.size >= 256) return Promise.resolve(null)
+  const input = runningProcess.stdin
+  const ticket = nextRead = nextRead % 2147483646 + 1
+  return new Promise(resolve => {
+    const finish = (value: string | null) => {
+      clearTimeout(timer)
+      pendingReads.delete(ticket)
+      resolve(value)
+    }
+    const timer = setTimeout(() => finish(null), 3000)
+    pendingReads.set(ticket, finish)
+    input.write('\x04' + [frame, slot, ticket, index, 'w'].join(' ') + '\n', err => { if (err) finish(null) })
+  })
+}
+
+export function inspectDebugExecutable(request: DebugViewRequest): boolean {
+  if (!nativeInspectReady || !request || runningDebugCmdFile || !runningProcess?.stdin?.writable) return false
+  const { frame, slot = -1, offset = 0, index = 0, kind = '-', value = '' } = request
+  if (![frame, slot, offset, index].every(n => Number.isInteger(n) && n <= 2147483647)
+      || frame < 0 || frame > 65535 || slot < -1 || offset < 0 || offset % 64 || index < 0
+      || typeof value !== 'string' || (kind !== 'x' && value.length > 4096)) return false
   try {
+    let bytes = Buffer.alloc(0)
+    const raw = value.trim()
+    if (kind !== '-' && slot < 0) return false
+    switch (kind) {
+      case '-': case 'p': break
+      case 'r': case 'o': {
+        if (!/^\d+$/.test(raw) || Number(raw) > (kind === 'r' ? 1000000 : 2147483647)) return false
+        bytes = Buffer.alloc(4)
+        bytes.writeInt32LE(Number(raw))
+        break
+      }
+      case 'x': {
+        if (raw.startsWith('{') && raw.endsWith('}')) {
+          const content = raw.slice(1,-1).trim()
+          const items = content ? content.split(/[,，]/).map(x => x.trim()) : []
+          if (items.some(x => !/^\d{1,3}$/.test(x) || Number(x) > 255)) return false
+          bytes = Buffer.from(items.map(Number))
+        } else {
+          const hex = raw.replace(/\s+/g, '')
+          if (hex.length % 2 || /[^a-f0-9]/i.test(hex)) return false
+          bytes = Buffer.from(hex, 'hex')
+        }
+        break
+      }
+      case 't':
+        if (value.includes('\0') || Buffer.byteLength(value) > 4096) return false
+        bytes = Buffer.from(value)
+        break
+      case 'b':
+        if (!['真','假','1','0','true','false'].includes(raw)) return false
+        bytes = Buffer.alloc(4)
+        bytes.writeInt32LE(Number(['真','1','true'].includes(raw)))
+        break
+      case 'i': case 'l':
+        if (!/^[+-]?\d+$/.test(raw)) return false
+        bytes = Buffer.alloc(kind === 'i' ? 4 : 8)
+        if (kind === 'i') bytes.writeInt32LE(Number(raw))
+        else bytes.writeBigInt64LE(BigInt(raw))
+        break
+      case 'f': case 'd': {
+        const number = kind === 'f' ? Math.fround(Number(raw)) : Number(raw)
+        if (!raw || !Number.isFinite(number)) return false
+        bytes = Buffer.alloc(8)
+        bytes.writeDoubleLE(number)
+        break
+      }
+      default: return false
+    }
+    const header = '\x04' + [frame, slot, offset, index, kind].join(' ') + ' '
+    const pipe = runningProcess.stdin
+    if (kind === 'x') {
+      if (bytes.length > 0x7ffffff0) return false
+      pipe.write(header + '#' + bytes.length + '\n')
+      for (let start = 0; start < bytes.length; start += 32768) {
+        pipe.write(bytes.toString('hex', start, Math.min(start + 32768, bytes.length)))
+      }
+    } else pipe.write(header + bytes.toString('hex') + '\n')
+    return true
+  } catch { return false }
+}
+
+export function continueDebugExecutable(command: DebugCommand = 'continue'): boolean {
+  if (!runningProcess) return false
+  const mode = debugCommands.indexOf(command)
+  if (mode < 0) return false
+  try {
+    clearPause(pauseMarker)
+    if (!runningDebugCmdFile) {
+      if (!runningProcess.stdin?.writable) return false
+      nativeInspectReady = false
+      runningProcess.stdin.write(Buffer.from([mode]))
+      return true
+    }
     runningDebugResumeToken += 1
-    writeFileSync(runningDebugCmdFile, String(runningDebugResumeToken), 'utf-8')
+    writeFileSync(runningDebugCmdFile, String(runningDebugResumeToken * 4 + mode), 'utf-8')
     return true
   } catch {
     return false

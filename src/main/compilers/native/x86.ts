@@ -368,12 +368,15 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     const prefix='_'+w.name+'_'
     const entry=!i&&!w.loadsFromEntry&&ids.has(p.entry)?symbol(p.entry)+'(h);':''
     const className=wide('ycIDE.NativeWindow.'+w.name)
+    const origin=w.placement==='center'
+      ? '(GetSystemMetrics(SM_CXSCREEN)-(r.right-r.left))/2,(GetSystemMetrics(SM_CYSCREEN)-(r.bottom-r.top))/2'
+      : w.placement ? w.placement.x+','+w.placement.y : 'CW_USEDEFAULT,CW_USEDEFAULT'
     const frameStyle=w.borderless?'WS_POPUP':'WS_OVERLAPPEDWINDOW'
     prototypes+='static W open'+i+'(HWND,int,W);\n'
     code+='static LRESULT CALLBACK proc'+i+'(HWND h,UINT msg,WPARAM wp,LPARAM lp){if(forms['+i+']==h)switch(msg){'+
       'case WM_COMMAND:switch(LOWORD(wp)){'+commands+'}return 0;case WM_SIZE:'+event(prefix+'尺寸被改变')+'break;case WM_CLOSE:'+event(prefix+'将被销毁')+'break;case WM_DESTROY:forms['+i+']=NULL;if(!--live&&!currentModule)PostQuitMessage(0);break;}return DefWindowProcW(h,msg,wp,lp);}\n'+
       'static W open'+i+'(HWND owner,int modal,W parent){if(forms['+i+']){ShowWindow(forms['+i+'],SW_SHOW);return 1;}HINSTANCE inst=currentModule?currentModule:GetModuleHandleW(NULL);WNDCLASSW wc={0};wc.hInstance=inst;wc.hCursor=LoadCursorW(NULL,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);wc.lpfnWndProc=proc'+i+';wc.lpszClassName='+className+';RegisterClassW(&wc);HMENU menu='+(menu?'CreateMenu()':'NULL')+';'+menu+
-      'RECT r={0,0,'+(w.width|0)+','+(w.height|0)+'};AdjustWindowRect(&r,'+frameStyle+',menu!=NULL);HWND h=CreateWindowW(wc.lpszClassName,'+wide(w.title)+','+frameStyle+',CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,parent?owner:NULL,menu,inst,NULL);if(!h)bad();live++;'+controls+'forms['+i+']=h;'+entry+event(prefix+'创建完毕')+'ShowWindow(h,SW_SHOW);if(modal){if(owner)EnableWindow(owner,FALSE);pump(h);if(owner){EnableWindow(owner,TRUE);SetActiveWindow(owner);}}return 1;}\n'
+      'RECT r={0,0,'+(w.width|0)+','+(w.height|0)+'};AdjustWindowRect(&r,'+frameStyle+',menu!=NULL);HWND h=CreateWindowW(wc.lpszClassName,'+wide(w.title)+','+frameStyle+','+origin+',r.right-r.left,r.bottom-r.top,parent?owner:NULL,menu,inst,NULL);if(!h)bad();live++;'+controls+'forms['+i+']=h;'+entry+event(prefix+'创建完毕')+'ShowWindow(h,SW_SHOW);if(modal){if(owner)EnableWindow(owner,FALSE);pump(h);if(owner){EnableWindow(owner,TRUE);SetActiveWindow(owner);}}return 1;}\n'
   })
   const isLibrary=dll
   let globals='static W g['+Math.max(1,p.staticCount)+'];static HWND forms['+Math.max(1,forms.length)+'];\n'

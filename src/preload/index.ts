@@ -1,3 +1,4 @@
+import type { DebugCommand } from '../shared/debugCommand'
 import type { OpenCodeRequest, OpenCodeResult, OpenCodeToolResult } from '../shared/openCode'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { normalizeRuntimePlatform } from '../shared/platform'
@@ -388,8 +389,12 @@ const api = {
       ipcRenderer.invoke('debug:logRendererEvent', payload) as Promise<{ success: boolean }>,
     getRendererDebugLogPath: () =>
       ipcRenderer.invoke('debug:getRendererDebugLogPath') as Promise<string>,
-    continue: () =>
-      ipcRenderer.invoke('debug:continue') as Promise<boolean>,
+    readMember: (frame: number, slot: number, index: number) =>
+      ipcRenderer.invoke('debug:readMember', frame, slot, index) as Promise<string | null>,
+    inspect: (request: import('../shared/debugCommand').DebugViewRequest) => ipcRenderer.invoke('debug:inspect', request) as Promise<boolean>,
+    pause: () => ipcRenderer.invoke('debug:pause') as Promise<boolean>,
+    continue: (command: DebugCommand = 'continue') =>
+      ipcRenderer.invoke('debug:continue', command) as Promise<boolean>,
   },
   // 平台信息
   system: {
