@@ -276,7 +276,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         const {p,idx,field}=params[i]
         read(out+idx*8)
         if(field>=0){code.push(0x48,0x05);int32(field*8)}
-        else if(p.type==='text'){code.push(0x48,0x89,0xc1);runtime.call('dllTextA')}
+        else if(p.type==='text'){code.push(0x48,0x89,0xc1);runtime.call(self ? 'gbkText' : 'dllTextA')}
         else if(isManaged(p.type)){
           code.push(0xb9);int32(8);runtime.call('alloc')
           code.push(0x48,0x8b,0x94,0x24);int32(out+idx*8);code.push(0x48,0x89,0x10)
@@ -291,7 +291,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       relative(fn.name,0xe8)
       if(fn.resultType==='text'){
         const last=staticCount;staticCount+=2
-        store(out);code.push(0x48,0x89,0xc1);runtime.call('dllAnsi');store(out+8)
+        store(out);code.push(0x48,0x89,0xc1);runtime.call(self ? 'gbkAnsi' : 'dllAnsi');store(out+8)
         read(out);code.push(0x48,0x89,0xc1);runtime.call('release')
         code.push(0x48,0x8b,0x0d);staticRefs.push({offset:code.length,slot:last});int32(0)
         callImport('msvcrt.dll','free')
@@ -583,6 +583,10 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         const dll = call.dll!
         let next = slots.length ? slots[slots.length - 1] + 2 : scratch
         if (call.dllPrepare) emitBlock(call.dllPrepare, undefined, next)
+        // Legacy class and static-library bridges use GBK. Ordinary ANSI APIs use the host ACP.
+        const gbk = !!dll.staticFiles || [...(call.dllRecords?.values() ?? [])].some(r => r.instance)
+        const encodeAnsi = gbk ? 'gbkAnsi' : 'dllAnsi'
+        const decodeAnsi = gbk ? 'gbkText' : 'dllTextA'
         const temporary: number[] = []
         const values = slots.slice()
         // SendMessageTimeout writes a DWORD_PTR. Legacy declarations often
@@ -683,7 +687,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             const empty=Symbol()
             code.push(0x48,0x8b,0x09,0x31,0xc0,0x48,0x85,0xc9)
             relative(empty,0x0f,0x84)
-            runtime.call(dll.entry.endsWith('W')?'wide':'dllAnsi')
+            runtime.call(dll.entry.endsWith('W')?'wide':encodeAnsi)
             mark(empty)
             values[i]=next
             temporary.push(next)
@@ -714,7 +718,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           if (type === 'bytes') return
           moveRegister(0, slots[i], false, true)
           if (type === 'text') {
-            runtime.call(dll.entry.endsWith('W') ? 'wide' : 'dllAnsi')
+            runtime.call(dll.entry.endsWith('W') ? 'wide' : encodeAnsi)
             temporary.push(next)
           } else {
             const empty = Symbol()
@@ -770,7 +774,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           runtime.call('release')
           stackOperand(buffer,0x48,0x8d)
           code.push(0x48,0x89,0xc1)
-          runtime.call('dllTextA')
+          runtime.call(decodeAnsi)
           variableOperand(out.source,0x89)
           stackOperand(next,0x8b)
         }else{
@@ -811,7 +815,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         }
         if (call.resultType === 'text') {
           code.push(0x48,0x89,0xc1)
-          runtime.call(dll.entry.endsWith('W') ? 'dllTextW' : 'dllTextA')
+          runtime.call(dll.entry.endsWith('W') ? 'dllTextW' : decodeAnsi)
         }
         stackOperand(next, 0x48, 0x89)
         for (const [index,record] of call.dllRecords ?? []) {
@@ -857,7 +861,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           }
           if(type==='text'){
             moveRegister(0,values[i],false,true)
-            runtime.call(dll.entry.endsWith('W')?'dllTextW':'dllTextA')
+            runtime.call(dll.entry.endsWith('W')?'dllTextW':decodeAnsi)
             moveRegister(0,slots[i],false,true)
             code.push(0x48,0x89,0x01)
             return

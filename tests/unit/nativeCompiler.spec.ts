@@ -28,6 +28,16 @@ function execute(file: string) {
   return result.status
 }
 
+// CI 与中文开发机的系统 ANSI 代码页不同；失败时把退出码、输出和 ACP 一起打出来。
+function runDiagnostics(file: string, expected: number) {
+  const result = spawnSync(file, [], { encoding: 'utf8', timeout: 5000 })
+  if (result.status === expected) return { status: result.status }
+  const codePage = process.platform === 'win32'
+    ? spawnSync('powershell', ['-NoProfile', '-Command', '[Text.Encoding]::Default.CodePage'], { encoding: 'utf8', timeout: 5000 }).stdout?.trim()
+    : 'n/a'
+  return { status: result.status, error: result.error?.message, stdout: result.stdout, stderr: result.stderr, codePage }
+}
+
 describe('自研原生编译器', () => {
   it.skipIf(!canRun)('导入工程追加结构数组成员保留原有长度和各列内容',()=>{
     const project=join(projectDir,'最小控制台.epp')
@@ -319,7 +329,8 @@ describe('自研原生编译器', () => {
 返回 (对象甲.检查 ())`)
       const exe=buildNativeProject({projectDir,mode:'compile',arch})
       expect(exe.error).toBeUndefined()
-      expect(execute(exe.outputFile),arch).toBe(9)
+      const run=runDiagnostics(exe.outputFile,9)
+      expect(run.status,`${arch} ${JSON.stringify(run)}`).toBe(9)
     }
   },60000)
 

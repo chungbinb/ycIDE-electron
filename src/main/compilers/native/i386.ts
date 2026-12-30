@@ -88,11 +88,12 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   }
   function foreign(c:RuntimeCall,inputs:Arg[]){
     const dll=c.dll!,unicode=dll.entry.endsWith('W')
+    const gbk = !!dll.staticFiles || [...(c.dllRecords?.values() ?? [])].some(r => r.instance)
     if (c.dllPrepare) statements(c.dllPrepare)
     const args:Arg[]=[],cleanup:(()=>void)[]=[]
     const text=(v:Arg)=>{
       if(unicode)return expr('fromWide',v)
-      const w=temp(expr('ansiWide',v))
+      const w=temp(expr(gbk?'gbkWide':'ansiWide',v))
       const s=temp(expr('fromWide',w));crt('free',w);return s
     }
     c.args.forEach(({type,value},i)=>{
@@ -130,7 +131,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       }else if(value.kind==='arrayPointer')args.push(field(v))
       else if(type==='text'){
         const w=temp(expr('wide',p))
-        const buf=unicode?w:temp(expr('ansi',w))
+        const buf=unicode?w:temp(expr(gbk?'gbk':'ansi',w))
         args.push(buf)
         cleanup.push(()=>{
           if(ref)put({storage:'local',slot:0,type},v,text(buf))
@@ -679,7 +680,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           throw Error(fn.location+' DLL 导出不支持此参数 '+p.name)
         const index=actual++
         if(p.type==='text'){
-          const w=temp(expr('ansiWide',arg(index)))
+          const w=temp(expr(self?'gbkWide':'ansiWide',arg(index)))
           const s=temp(expr('fromWide',w));crt('free',w);return s
         }
         if(p.type==='long'||p.type==='real'){
@@ -690,7 +691,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       })
       call(fn.name,0,...values)
       if(fn.resultType==='text'){
-        const v=temp(),w=temp(expr('wide',v)),s=temp(expr('ansi',w))
+        const v=temp(),w=temp(expr('wide',v)),s=temp(expr(self?'gbk':'ansi',w))
         const last=global(staticCount++)
         crt('free',w);invoke('release',v);invoke('release',field(last));store(last,s);s()
       }else if(fn.resultType==='real'||fn.resultType==='long'){

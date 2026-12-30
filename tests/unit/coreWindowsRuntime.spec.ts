@@ -116,7 +116,9 @@ it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')('原生核心�
   } finally { rmSync(projectDir,{recursive:true,force:true,maxRetries:5}) }
 })
 
-it.skipIf(process.platform !== 'win32')('Zig 窗口编译菜单、标记、外形图片和托盘命令，不显示窗口',async()=>{
+// compiler/ 是不入库的本地工具链，CI 与其他无 Zig 环境应跳过（与下方样例文件的 existsSync 判断一致）
+const hasLocalZig = existsSync(join(process.cwd(), 'compiler', 'zig', 'zig.exe'))
+it.skipIf(process.platform !== 'win32' || !hasLocalZig)('Zig 窗口编译菜单、标记、外形图片和托盘命令，不显示窗口',async()=>{
   const {setRuntimeEnv}=await import('../../src/main/runtimeEnv')
   const {setCompilerHost,compileProject}=await import('../../src/main/compiler')
   const projectDir=mkdtempSync(join(tmpdir(),'yc-zig-menu-'))

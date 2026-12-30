@@ -87,7 +87,9 @@ it('普通编译从 x86 目标文件生成 x64 算术及格式化调用，拒绝
     const pe=readFileSync(built.outputFile)
     expect(pe.readUInt16LE(pe.readUInt32LE(60)+4)).toBe(0x8664)
     if(process.platform==='win32'&&process.arch==='x64'){
-      expect(spawnSync(built.outputFile,[],{timeout:5000}).status).toBe(37)
+      const result=spawnSync(built.outputFile,[],{encoding:'utf8',timeout:5000})
+      const codePage=result.status===37?undefined:spawnSync('powershell',['-NoProfile','-Command','[Text.Encoding]::Default.CodePage'],{encoding:'utf8',timeout:5000}).stdout?.trim()
+      expect(result.status,`codePage=${codePage} stdout=${JSON.stringify(result.stdout)} stderr=${JSON.stringify(result.stderr)}`).toBe(37)
     }
     expect(compile('eb00'+sub+'c3').error).toContain('未支持的指令')
     expect(compile(sub+'c20800').error).toContain('返回约定不匹配')

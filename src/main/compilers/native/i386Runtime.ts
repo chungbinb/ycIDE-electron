@@ -103,9 +103,10 @@ export function runtimeI386(a:Assembler32) {
         test(n,other);crt('memcmp',x,y,n);emit(0x85,0xc0);branch(skip,0x85)
         label(other);load(1);branch(done);label(skip);load(0);break
       }
-      case 'wide':case 'decode':case 'ansiWide':{
+      case 'wide':case 'decode':case 'gbkWide':case 'ansiWide':{
         const count=reserve(),cp=reserve()
-        if(op==='ansiWide'){
+        if(op==='ansiWide'||op==='gbkWide'){
+          save(cp,op==='gbkWide'?936:0)
           test(x,skip);crt('strlen',x);save(count);label(skip)
         }else {
           save(count,len(x));save(cp,65001)
@@ -130,8 +131,8 @@ export function runtimeI386(a:Assembler32) {
         }else wide()
         break
       }
-      case 'fromWide':case 'ansi':{
-        const cp=op==='ansi'?0:65001
+      case 'fromWide':case 'gbk':case 'ansi':{
+        const cp=op==='gbk'?936:op==='ansi'?0:65001
         const n=temp(()=>kernel('WideCharToMultiByte',cp,0,x,-1,0,0,0,0))
         test(n,done)
         const r=alloc(plus(n,-1))
