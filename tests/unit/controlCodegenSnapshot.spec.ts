@@ -1,6 +1,6 @@
 // 控件代码生成快照：组件的 Win32 样式位、创建后消息等由核心支持库的代码生成脚本（lib/krnln/codegen）产出。
 // 用覆盖全部标准组件的窗口工程（每种组件：默认属性 + 两组非默认属性），在 编译 / 运行 / 预览 三种模式下
-// 生成 C++，与 tests/fixtures/control-codegen-snapshot.json 逐字节比较。
+// 生成 C++，统一检出环境带来的 CRLF 后，与 tests/fixtures/control-codegen-snapshot.json 逐字节比较。
 // 有意改动代码生成后，用 YCIDE_UPDATE_CODEGEN_SNAPSHOT=1 重新生成快照，并在评审时检查快照差异。
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
@@ -110,13 +110,13 @@ async function generate(mode: 'compile' | 'run' | 'preview'): Promise<Record<str
   const out: Record<string, string> = {}
   for (const name of readdirSync(join(dir, 'temp')).filter(f => f.endsWith('.cpp') || f.endsWith('.h')).sort()) {
     // 工程目录每次不同，统一替换掉
-    out[name] = readFileSync(join(dir, 'temp', name), 'utf-8').split(dir).join('<工程目录>').split(dir.replace(/\\/g, '\\\\')).join('<工程目录>')
+    out[name] = readFileSync(join(dir, 'temp', name), 'utf-8').replace(/\r\n/g, '\n').split(dir).join('<工程目录>').split(dir.replace(/\\/g, '\\\\')).join('<工程目录>')
   }
   return out
 }
 
 describe('控件代码生成快照', () => {
-  it.skipIf(!zigAvailable)('编译 / 运行 / 预览三种模式生成的 C++ 与快照逐字节一致', async () => {
+  it.skipIf(!zigAvailable)('编译 / 运行 / 预览三种模式生成的 C++ 统一换行后与快照逐字节一致', async () => {
     const actual = { compile: await generate('compile'), run: await generate('run'), preview: await generate('preview') }
     if (process.env.YCIDE_UPDATE_CODEGEN_SNAPSHOT === '1' || !existsSync(snapshotPath)) {
       writeFileSync(snapshotPath, JSON.stringify(actual, null, 1), 'utf-8')
