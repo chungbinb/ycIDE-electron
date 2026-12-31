@@ -125,4 +125,39 @@ describe('剥离模块投射声明', () => {
     expect(project.structs).toEqual([])
     expect(project.constants).toEqual([])
   })
+
+  it('工程内嵌模块类的完整方法体时仍按 ID 范围剥离，不动工程自有类', () => {
+    const project: NativeParsedProject = {
+      classes: [
+        { id: 0x09010000, formId: 0, baseClass: 0, name: '程序集1', comment: '', methods: [1], variables: [] },
+        { id: 0x09010b6a, formId: 0, baseClass: 0, name: '__HIDDEN_TEMP_MOD__', comment: '', methods: [3], variables: [] },
+        { id: 0x49010b26, formId: 0, baseClass: -1, name: '类_json', comment: '', methods: [2], variables: [] },
+        { id: 0x49019999, formId: 0, baseClass: -1, name: '类_自建', comment: '', methods: [4], variables: [{ name: '计数', comment: '', dataType: 0, uBound: [] }] },
+      ],
+      methods: [
+        { id: 1, classId: 0x09010000, flags: 0, returnDataType: 0, name: '_启动子程序', comment: '', variables: [], parameters: [], hasCode: true, codeData: {} as never },
+        { id: 2, classId: 0x49010b26, flags: 0x88, returnDataType: 0, name: '解析', comment: '', variables: [], parameters: [], hasCode: true, codeData: {} as never },
+        { id: 3, classId: 0x09010b6a, flags: 128, returnDataType: 0, name: '文本_取出中间文本', comment: '', variables: [], parameters: [], hasCode: true, codeData: {} as never },
+        { id: 4, classId: 0x49019999, flags: 0x88, returnDataType: 0, name: '自建方法', comment: '', variables: [], parameters: [], hasCode: true, codeData: {} as never },
+      ],
+      forms: [],
+      globalVariables: [],
+      structs: [],
+      dllDeclares: [],
+      constants: [],
+      supportLibraries: [],
+      warnings: [],
+    }
+    const interfaces = [{
+      ...moduleInterface([
+        { name: '类_json', category: '类' },
+        { name: '解析', category: '类方法' },
+        { name: '文本_取出中间文本', category: '子程序' },
+      ]),
+      ranges: [{ start: 0x49010b00, count: 0x100 }, { start: 0x09010b00, count: 0x100 }],
+    }]
+    stripReferencedModuleDeclarations(project, interfaces)
+    expect(project.classes.map(item => item.name)).toEqual(['程序集1', '类_自建'])
+    expect(project.methods).toHaveLength(4)
+  })
 })
