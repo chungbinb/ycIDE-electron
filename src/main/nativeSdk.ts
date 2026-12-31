@@ -230,7 +230,6 @@ export function validateSdkPackage(id: string, entries?: Map<string, Buffer>, di
       const array = ret.endsWith('数组')
       const base = array ? ret.slice(0, -2) : ret
       check(ret === '无返回值' || scalars.has(base) || Object.prototype.hasOwnProperty.call(adapter.constructors, base), name + ' 返回类型不支持')
-      check(!array || !['长整数型','日期时间型','双精度小数型'].includes(base), name + ' 暂不支持宽数值数组返回')
       const params: Method['params'] = []
       const seen = new Set<string>()
       for (const p of list(c.params, name + '.params')) {
@@ -240,7 +239,6 @@ export function validateSdkPackage(id: string, entries?: Map<string, Buffer>, di
         check(!seen.has(key) && !p.repeatable && (scalars.has(type) || Object.prototype.hasOwnProperty.call(adapter.constructors, type)), name + ' 参数不支持或重复 ' + key)
         seen.add(key)
         const ref = flag(p.isVariable, 'isVariable'), arr = flag(p.isArray, 'isArray')
-        check(!arr || !['长整数型','日期时间型','双精度小数型'].includes(type), key + ' 暂不支持宽数值数组')
         check(!ref || arr || scalars.has(type), key + ' 对象不支持引用替换')
         params.push([type, flag(p.optional, 'optional'), ref, arr])
       }
