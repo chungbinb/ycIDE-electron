@@ -7,6 +7,7 @@ import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import '../Icon/Icon.css'
 import './VisualDesigner.css'
 import MenuEditorDialog from './MenuEditorDialog'
+import ListViewPreview from './ListViewPreview'
 import type { WindowUiPreviewTheme } from '../../../../shared/plugin/windowUiProviders'
 import { euiControlType, findWindowControlUnit, windowUnitKey, type EuiControlType } from '../../../../shared/plugin/windowControls'
 import { captionIconPaths, captionIconSize } from '../../../../../lib/eui/theme-tokens.json'
@@ -2305,10 +2306,14 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       case '超级按钮':
         return <div className="vd-preview vd-preview-btn">{ctrl.text || ctrl.name}</div>
       case '树型框':
-      case '超级列表框':
         return (
           <div className="vd-preview vd-preview-list" />
         )
+      case '超级列表框':
+        return <ListViewPreview properties={ctrl.properties}
+          background={readColorProperty(ctrl.properties, ['背景颜色']) || '#ffffff'}
+          color={readColorProperty(ctrl.properties, ['文本颜色']) || '#000000'}
+          textBackground={readColorProperty(ctrl.properties, ['文本背景色']) || undefined} />
       case '组合框': {
         const props = ctrl.properties || {}
         const kind = Number(props['类型'] ?? 2)
