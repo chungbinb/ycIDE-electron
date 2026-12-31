@@ -3,7 +3,8 @@
 //  - 只加载随安装包发布的内置支持库目录里的脚本，用户安装的支持库带的脚本不会被执行；
 //  - 停用核心支持库后没有组件代码生成，编译含组件的窗口会给出明确提示。
 import { describe, it, expect, afterEach } from 'vitest'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setRuntimeEnv } from '../../src/main/runtimeEnv'
@@ -42,13 +43,13 @@ describe('组件代码生成脚本', () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'ycide-cgs-ud-'))
     roots.push(appPath, userDataPath)
     for (const name of ['krnln', 'script']) {
-      cpSync(join(repoRoot, 'lib', name), join(appPath, 'lib', name), { recursive: true })
+      copyTreeSync(join(repoRoot, 'lib', name), join(appPath, 'lib', name), { recursive: true })
     }
     setRuntimeEnv({ appPath, isPackaged: false, userDataPath, appVersion: 'test' })
     // 用户安装一个带代码生成脚本的支持库：脚本一旦被执行就会留下标记文件
     const marker = join(userDataPath, 'executed.txt')
     const installed = join(libraryManager.getInstalledLibrariesRoot(), 'evil')
-    cpSync(join(repoRoot, 'lib', 'spec'), installed, { recursive: true })
+    copyTreeSync(join(repoRoot, 'lib', 'spec'), installed, { recursive: true })
     for (const f of ['spec.commands.ycmd.json', 'spec.library.json', 'spec.protocol.json']) {
       const from = join(installed, f)
       if (existsSync(from)) writeFileSync(join(installed, f.replace('spec.', 'evil.')), readFileSync(from, 'utf-8').replace(/"spec"/g, '"evil"').replace(/spec\./g, 'evil.'))

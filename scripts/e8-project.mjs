@@ -1,4 +1,4 @@
-import { readFileSync,writeFileSync,readdirSync,cpSync,mkdtempSync } from 'node:fs'
+import { readFileSync,writeFileSync,readdirSync,copyFileSync,mkdtempSync } from 'node:fs'
 import { join,dirname,resolve,relative,isAbsolute } from 'node:path'
 
 function readLegacy(path){
@@ -40,7 +40,7 @@ export function buildE8(path,root,out,files,buildNativeProject,emit){
   const projectDir=mkdtempSync(join(out,'e8-'))
   const sourceDir=join(out,String(ids[0]))
   for(const f of readdirSync(sourceDir))if(/\.(epp|eyc|egv|edt|ell|ecs|efw|erc|ers)$/i.test(f))
-    cpSync(join(sourceDir,f),join(projectDir,f))
+    copyFileSync(join(sourceDir,f),join(projectDir,f))
   const project=join(projectDir,readdirSync(projectDir).find(f=>f.endsWith('.epp')))
   const entries=[]
   function add(ext,text){

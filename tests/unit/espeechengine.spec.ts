@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
@@ -29,7 +30,7 @@ describe('第 12 项 文本语音转换', () => {
 
   it.skipIf(!canBuild)('编译窗口示例，手动传入模拟文本验证事件处理，不使用音频设备', async () => {
     const dir = join(lib.temp, 'window')
-    cpSync(resolve(__dirname, '../../examples/espeechengine/窗口示例'), dir, { recursive: true })
+    copyTreeSync(resolve(__dirname, '../../examples/espeechengine/窗口示例'), dir, { recursive: true })
     const form = join(dir, '_启动窗口.efw')
     writeFileSync(form, JSON.stringify({ ...JSON.parse(readFileSync(form, 'utf8')), properties: { 可视: false } }))
     const code = join(dir, '_启动窗口.eyc')

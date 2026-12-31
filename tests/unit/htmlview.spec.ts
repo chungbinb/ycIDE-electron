@@ -1,4 +1,5 @@
-import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { libraryManager } from '../../src/main/libraryManager'
@@ -21,7 +22,7 @@ it.skipIf(!canBuild)('浏览器加载本地 HTML 并取得文档对象', () => {
 it.skipIf(!canBuild)('联合窗口编译和运行', async () => {
   expect(libraryManager.load('eoalib').success).toBe(true)
   const dir = join(lib.temp, 'form')
-  cpSync('examples/htmlview/文档窗口', dir, { recursive: true })
+  copyTreeSync('examples/htmlview/文档窗口', dir, { recursive: true })
   const path = join(dir, '_启动窗口.eyc')
   const output = join(dir, 'result.txt')
   const form = join(dir, '_启动窗口.efw')

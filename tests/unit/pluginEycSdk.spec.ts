@@ -2,7 +2,8 @@
 // 用「插件开发支持库」(lib/ycplugin) 真编译一个易语言程序，把它当可执行文件插件交给插件服务运行：
 // 宿主经 stdio 激活它、转发命令；它显示消息、回复结果、调用宿主命令（同样受权限检查）。
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { mkdtempSync, writeFileSync, rmSync, existsSync, mkdirSync, copyFileSync, cpSync, readFileSync } from 'fs'
+import { mkdtempSync, writeFileSync, rmSync, existsSync, mkdirSync, copyFileSync, readFileSync } from 'fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { spawn } from 'child_process'
 import { tmpdir } from 'os'
 import { join, resolve } from 'path'
@@ -130,7 +131,7 @@ describe('插件模板', () => {
   it.skipIf(!zigAvailable)('易语言模板能编译', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ycide-sdk-tpl-'))
     tmpDirs.push(dir)
-    cpSync(join(repoRoot, 'templates', 'plugins', 'eyc-hello'), dir, { recursive: true })
+    copyTreeSync(join(repoRoot, 'templates', 'plugins', 'eyc-hello'), dir, { recursive: true })
     libraryManager.scan()
     libraryManager.load('ycplugin')
     const before = messages.length

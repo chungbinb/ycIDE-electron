@@ -1,7 +1,8 @@
 // 插件化阶段 5：对第三方开放——权限、授权、按发布者隔离进程、可执行文件插件、密钥、崩溃退避。
 // 设计依据：docs/插件架构设计稿.md §2.2、§4.1、§8、§11 阶段 5。
 import { describe, it, expect, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync, cpSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { createHash, generateKeyPairSync, sign as cryptoSign } from 'node:crypto'
 import AdmZip from 'adm-zip'
 import { tmpdir } from 'node:os'
@@ -404,7 +405,7 @@ describe('商店安装插件', () => {
 
 describe('JS 插件模板', () => {
   it('模板插件在受限进程里激活，命令读取文档并返回行数', async () => {
-    const h = createHarness(dir => cpSync(join(__dirname, '..', '..', 'templates', 'plugins', 'js-hello'), join(dir, 'hello'), { recursive: true }), {
+    const h = createHarness(dir => copyTreeSync(join(__dirname, '..', '..', 'templates', 'plugins', 'js-hello'), join(dir, 'hello'), { recursive: true }), {
       executeHostCommand: async () => '一\n二\n三',
     })
     await h.service.start()

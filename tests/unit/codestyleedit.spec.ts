@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { join } from 'node:path'
 import { libraryManager } from '../../src/main/libraryManager'
 import { expect, it } from 'vitest'
@@ -17,7 +18,7 @@ it.skipIf(!canBuild)('五库联合窗口回读中文、非可视组件和设计�
     expect(libraryManager.load(id).success).toBe(true)
   }
   const dir = join(lib.temp, 'form')
-  cpSync('examples/codestyleedit/联合窗口', dir, { recursive: true })
+  copyTreeSync('examples/codestyleedit/联合窗口', dir, { recursive: true })
   const path = join(dir, '_启动窗口.eyc')
   const output = join(dir, 'result.txt')
   const form = join(dir, '_启动窗口.efw')

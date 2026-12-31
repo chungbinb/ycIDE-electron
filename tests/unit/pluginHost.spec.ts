@@ -1,7 +1,8 @@
 // 插件化阶段 0：JSON-RPC 通道、插件宿主进程运行时、宿主侧插件服务。
 // 插件宿主进程用内存管道在同一进程里模拟（真实进程由 tests/ui/plugin-commands.spec.js 覆盖）。
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { RpcError, RpcErrorCode, RpcPeer, createInMemoryTransportPair } from '../../src/shared/plugin/rpc'
@@ -145,7 +146,7 @@ describe('插件服务：扫描与解析', () => {
 
   it('扫描用户插件目录：合法插件启用，平台不符、入口缺失、JSON 损坏、入口越界都报出原因', async () => {
     const h = createHarness(dir => {
-      cpSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true })
+      copyTreeSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true })
       writePlugin(join(dir, 'linux-only'), { id: 'demo.linux-only', displayName: 'L', version: '1.0.0', publisher: 'demo', platforms: ['linux'] })
       writePlugin(join(dir, 'no-main'), { id: 'demo.no-main', displayName: 'N', version: '1.0.0', publisher: 'demo', runtime: { type: 'node', main: 'main.js' } })
       writePlugin(join(dir, 'escape'), { id: 'demo.escape', displayName: 'E', version: '1.0.0', publisher: 'demo', runtime: { type: 'node', main: '../outside.js' } })
@@ -168,7 +169,7 @@ describe('插件服务：扫描与解析', () => {
 
 describe('插件服务：激活、命令路由、停用', () => {
   it('执行插件命令时自动激活插件，消息与内置命令调用经宿主转发', async () => {
-    const h = createHarness(dir => cpSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
+    const h = createHarness(dir => copyTreeSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
     await h.service.start()
     expect(h.service.isPluginCommand('hello:greet')).toBe(true)
     expect(h.service.isPluginCommand('file:save')).toBe(false)
@@ -187,7 +188,7 @@ describe('插件服务：激活、命令路由、停用', () => {
   })
 
   it('停用插件：调用 deactivate、注销命令、持久化；核心插件不能停用', async () => {
-    const h = createHarness(dir => cpSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
+    const h = createHarness(dir => copyTreeSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
     await h.service.start()
     await h.service.executeCommand('hello:greet')
     await h.service.setEnabled('demo.hello', false)
@@ -249,7 +250,7 @@ describe('插件服务：激活、命令路由、停用', () => {
   })
 
   it('插件进程崩溃后状态复位，下次执行命令时重新启动', async () => {
-    const h = createHarness(dir => cpSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
+    const h = createHarness(dir => copyTreeSync(demoPluginDir, join(dir, 'demo.hello'), { recursive: true }))
     await h.service.start()
     await h.service.executeCommand('hello:greet')
     h.crashHost()

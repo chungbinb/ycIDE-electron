@@ -1,7 +1,8 @@
 // 核心支持库完整性校验：哈希表由 scripts/update-core-hashes.mjs 生成，换行统一为 LF 后计算。
 // 本测试失败说明 lib/krnln 改过但没重新生成哈希——运行 node scripts/update-core-hashes.mjs。
 import { describe, it, expect, afterEach } from 'vitest'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setRuntimeEnv } from '../../src/main/runtimeEnv'
@@ -27,7 +28,7 @@ describe('核心支持库完整性哈希', () => {
     expect(normalizedTextSha256(Buffer.from('a\r\nb\r\n'))).toBe(normalizedTextSha256(Buffer.from('a\nb\n')))
     const appPath = mkdtempSync(join(tmpdir(), 'ycide-hash-'))
     roots.push(appPath)
-    cpSync(join(repoRoot, 'lib', 'krnln'), join(appPath, 'lib', 'krnln'), { recursive: true })
+    copyTreeSync(join(repoRoot, 'lib', 'krnln'), join(appPath, 'lib', 'krnln'), { recursive: true })
     setRuntimeEnv({ appPath, isPackaged: false, userDataPath: mkdtempSync(join(tmpdir(), 'ycide-hash-ud-')), appVersion: 'test' })
     libraryManager.scan()
     expect(libraryManager.checkCoreLibraryIntegrity()).toEqual({ ok: true, errors: [] })
