@@ -1,3 +1,4 @@
+import { defaultModuleOptions, type ModuleProjectOptions } from '../../../../shared/modules'
 import { useState, useEffect, useId, useRef } from 'react'
 import './NewProjectDialog.css'
 import type { WindowUiProviderEntry } from '../../../../shared/plugin/windowUiProviders'
@@ -33,6 +34,7 @@ const DESKTOP_PROJECT_TYPES: ProjectType[] = [
   { id: 'windows-app', name: '窗口程序', description: '使用可视化设计器构建界面', icon: 'window' },
   { id: 'console', name: '控制台程序', description: '在终端中运行的命令行应用', icon: 'terminal' },
   { id: 'dll', name: '动态链接库', description: '生成 .dll、.so 或 .dylib 文件', icon: 'library' },
+  { id: 'module', name: 'yc 模块', description: '生成 .yec 编译模块或 .ycm 源码模块', icon: 'module' },
 ]
 
 const MOBILE_PROJECT_TYPES: ProjectType[] = [
@@ -63,13 +65,15 @@ const PLATFORM_GROUPS = [
 ]
 
 function getProjectTypes(platform: string): ProjectType[] {
-  return PLATFORM_GROUPS.find(group => group.platforms.some(item => item.id === platform))?.types ?? DESKTOP_PROJECT_TYPES
+  const types = PLATFORM_GROUPS.find(group => group.platforms.some(item => item.id === platform))?.types ?? DESKTOP_PROJECT_TYPES
+  return platform === 'windows' ? types : types.filter(t => t.id !== 'module')
 }
 
 const PROJECT_TYPE_NAME_PART: Record<string, string> = {
   'windows-app': '窗口程序',
   console: '控制台程序',
   dll: '动态链接库',
+  module: 'yc模块',
   'mobile-app': '移动应用',
   'mobile-native-module': '原生模块',
   'mobile-shared-library': '共享库',
@@ -97,10 +101,11 @@ async function resolveDefaultProjectName(platform: string, type: string, path: s
 interface NewProjectDialogProps {
   open: boolean
   onClose: () => void
-  onConfirm: (info: { name: string; path: string; type: string; platform: string; uiProvider?: string }) => void | boolean | Promise<void | boolean>
+  onConfirm: (info: { name: string; path: string; type: string; platform: string; uiProvider?: string; module?: ModuleProjectOptions }) => void | boolean | Promise<void | boolean>
 }
 
 function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): React.JSX.Element | null {
+  const [moduleOptions, setModuleOptions] = useState(defaultModuleOptions)
   const [projectName, setProjectName] = useState('')
   const [projectPath, setProjectPath] = useState('')
   const [selectedType, setSelectedType] = useState('windows-app')
@@ -149,6 +154,7 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
       autoProjectNameRef.current = true
+      setModuleOptions(defaultModuleOptions)
       setProjectName('')
     }
     wasOpenRef.current = open
@@ -208,7 +214,7 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
 
   const handleConfirm = async (): Promise<void> => {
     if (!projectName.trim() || !projectPath.trim() || !providerReady) return
-    const result = await onConfirm({ name: projectName.trim(), path: projectPath, type: selectedType, platform: selectedPlatform, uiProvider: needsProvider ? providerId : undefined })
+    const result = await onConfirm({ name: projectName.trim(), path: projectPath, type: selectedType, module: selectedType === 'module' ? moduleOptions : undefined, platform: selectedPlatform, uiProvider: needsProvider ? providerId : undefined })
     if (result !== false) onClose()
   }
 
@@ -338,6 +344,23 @@ function NewProjectDialog({ open, onClose, onConfirm }: NewProjectDialogProps): 
               />
             </div>
 
+            {selectedType === 'module' && <div className="np-module-options">
+              <label className="np-field">语言版本
+                <select value={moduleOptions.language} onChange={e => setModuleOptions({...moduleOptions, language: e.target.value === '3' ? 3 : 2})}>
+                  <option value="2">版本 2</option><option value="3">版本 3</option>
+                </select>
+              </label>
+              <label className="np-field">输出格式
+                <select value={moduleOptions.format} onChange={e => setModuleOptions({...moduleOptions, format: e.target.value as ModuleProjectOptions['format']})}>
+                  <option value="yec">编译模块 (.yec)</option><option value="ycm">源码模块 (.ycm)</option>
+                  <option value="both">同时输出两种格式</option>
+                </select>
+              </label>
+              {([['version','模块版本'],['author','模块作者'],['description','模块说明']] as const).map(([key,label]) =>
+                <label className="np-field" key={key}>{label}
+                  <input type="text" maxLength={256} value={moduleOptions[key]} onChange={e => setModuleOptions({...moduleOptions,[key]:e.target.value})} />
+                </label>)}
+            </div>}
             {/* 项目路径 */}
             <div className="np-field">
               <label htmlFor={pathInputId}>项目路径：</label>

@@ -1,7 +1,8 @@
+import { modulePackage } from './modulePackage'
 import { buildTargetFolder, resolveBuildTarget, validateBuildTarget, windowsOutputs } from '../../../shared/buildTargets'
 import { getRuntimeEnv, hasRuntimeEnv } from '../../runtimeEnv'
 import { adaptLegacyControls } from './legacyControls'
-import { buildSourceModule } from './moduleOutput'
+import { buildModuleBundle, buildSourceModule } from './moduleOutput'
 import { installedComPackage, type ComPackage } from './comPackage'
 import { copyCompatibilityAssets, editorSettingsAssets, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
 import { linkModules } from '../../moduleLinker'
@@ -164,14 +165,20 @@ function buildWithAdapters(
       if (error) throw Error(error)
       if (options.mode === 'run') throw Error('指定类型和静态编译不能用于运行')
     }
+    const moduleProject = project.outputType === 'Module'
+    const moduleTest = project.moduleTest || '模块测试.eyc'
+    if (moduleProject && options.mode === 'run') project.outputType='Console'
+    if (moduleProject && options.target?.staticLink) throw Error('yc 模块请使用普通编译，静态链接由引用工程决定')
     const choice = options.target && resolveBuildTarget(options.target, project.outputType)
+    if (choice?.packageModule && !moduleProject) throw Error('分发包需要 yc 模块工程')
     if (choice) project.outputType = choice.outputType
-    const moduleOutput = choice?.outputType === 'Module'
+    const moduleOutput = project.outputType === 'Module'
+    if (moduleOutput && options.mode === 'run') throw Error('yc 模块不能直接运行，请编译后在其他工程中引用')
     const dllOutput = project.outputType === 'DynamicLibrary'
     if(dllOutput&&options.mode==='run')throw Error('动态链接库不能直接运行，请编译后通过宿主程序调用')
     const hasForms = project.files.some(f=>f.type==='EFW')
     const isWindow = choice && options.target?.outputType !== 'Project' ? !moduleOutput && hasForms : project.outputType === 'WindowsApp' || (dllOutput && hasForms)
-    if (!choice && !dllOutput && !isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
+    if (!choice && !moduleOutput && !dllOutput && !isWindow && !['WindowsConsole', 'Console'].includes(project.outputType)) {
       throw new Error('自研原生编译器当前仅支持 Windows x86/x64 控制台、Win32 窗口和 DLL 工程')
     }
     if (isWindow && project.uiProvider !== LEGACY_WINDOW_UI_PROVIDER) {
@@ -203,25 +210,11 @@ function buildWithAdapters(
       }
       return buffers.get(fileName) ?? readFileSync(sourcePath, 'utf8')
     }
-    if (moduleOutput) {
-      if (!options.modulesEnabled) throw Error('导出 .ycm 需要启用模块引用表插件')
-      for (const file of project.files) if (file.type === 'EYC') {
-        if (sources.has(file.fileName)) throw Error('工程重复引用源码「'+file.fileName+'」')
-        sources.set(file.fileName,readProjectFile(file.fileName))
-      }
-      const {image,count}=buildSourceModule(sources)
-      const outputFile=join(directory,baseName+'.ycm')
-      if (!options.checkOnly) {
-        ensureOutputDirectory(directory)
-        writeImage(outputFile,image)
-        emit?.({type:'success',text:'已导出 '+count+' 个公开子程序的可读源码，引用时编入目标程序：'+outputFile})
-      }
-      return {success:true,outputFile:options.checkOnly?'':outputFile,errorCount:0,warningCount:0,elapsedMs:Date.now()-started}
-    }
     const forms: string[] = []
     const resources = new Map<string, Buffer>()
     for (const { type, fileName } of project.files) {
-      if ((type === 'EYC' && /\.eyc$/i.test(fileName)) || (type === 'EGV' && /\.egv$/i.test(fileName)) ||
+      if (moduleProject && moduleOutput && fileName === moduleTest) continue
+      if (((type === 'EYC' || type === 'ECC') && /\.(eyc|ecc)$/i.test(fileName)) || (type === 'EGV' && /\.egv$/i.test(fileName)) ||
           (type === 'ELL' && /\.ell$/i.test(fileName)) || (type === 'ECS' && /\.ecs$/i.test(fileName)) || (type === 'EDT' && /\.edt$/i.test(fileName))) {
         if (sources.has(fileName)) throw new Error('工程重复引用源码「' + fileName + '」')
         sources.set(fileName, readProjectFile(fileName))
@@ -235,6 +228,7 @@ function buildWithAdapters(
       } else if (isWindow && type === 'EFW') forms.push(fileName)
       else throw new Error(`自研原生编译器暂不支持工程文件「${fileName}」（${type}）`)
     }
+    if (moduleProject && options.mode==='run' && !sources.has(moduleTest) && ![...sources.values()].some(text=>/^\.子程序\s+_启动子程序(?:[,，\s]|$)/m.test(text))) throw Error('请新建模块测试.eyc 并添加 _启动子程序，模块测试文件不会随模块发布')
     if (isWindow && !forms.length) throw new Error('窗口工程缺少 .efw 窗口文件')
     const windows = forms.map(file => readNativeWindow(file, readProjectFile(file)))
     const jet=adapters['ycjet.npk']
@@ -261,9 +255,35 @@ function buildWithAdapters(
     }
     // check 也完成镜像布局和引用修正，避免检查通过后在 PE 写出阶段才遇到寻址错误。
     const legacyFiles=new Set<string>()
+    const own = new Set([...sources.keys(), ...Array.from(resources.keys(),key=>'资源_'+key+'.bin')])
     if (project.modules?.length) {
-      if (!options.modulesEnabled) throw Error('工程引用了模块，请启用模块引用表插件')
-      linkModules(options.projectDir, project.modules, sources,resources,legacyFiles)
+      if (!options.modulesEnabled && project.modules.some(ref=>!/[.](yec|ycm)$/i.test(ref))) throw Error('工程引用了模块，请启用模块引用表插件')
+      linkModules(options.projectDir, project.modules, sources,resources,legacyFiles,arch)
+    }
+    if (moduleOutput) {
+      const settings=project.moduleOptions
+      const format=choice?.moduleFormat ?? settings?.format ?? (moduleProject ? 'yec' : 'ycm')
+      if(!['yec','ycm','both'].includes(format)) throw Error('无效的模块输出格式')
+      const metadata={name:project.projectName || baseName, version:settings?.version || '1.0.0',
+        author:settings?.author ?? '',description:settings?.description ?? ''}
+      const formats: ('yec'|'ycm')[] = format==='both'?['yec','ycm']:[format]
+      const outputs=formats.map(ext=>({file:join(directory,baseName+'.'+ext),
+        ...(moduleProject ? buildModuleBundle(sources,resources,own,ext,metadata,arch,project.modules??[])
+          : buildSourceModule(sources,ext,metadata,arch))}))
+      const limits=outputs.flatMap(output=>'limits' in output && Array.isArray(output.limits)?output.limits:[])
+      for(const text of limits) emit?.({type:'warning',text:'模块仅适用于已通过校验的架构。'+text})
+      const artifacts=choice?.packageModule?outputs.map(item=>({
+        file:item.file+'.zip',image:modulePackage(item.file,item.image),count:item.count
+      })):outputs
+      const outputFile=artifacts[0].file
+      if (!options.checkOnly) {
+        ensureOutputDirectory(directory)
+        for(const item of artifacts){
+          writeImage(item.file,item.image)
+          emit?.({type:'success',text:'已导出 '+item.count+' 个公开子程序：'+item.file})
+        }
+      }
+      return {success:true,outputFiles:options.checkOnly?[]:artifacts.map(a=>a.file),outputFile:options.checkOnly?'':outputFile,errorCount:0,warningCount:limits.length,elapsedMs:Date.now()-started}
     }
     if (sourceLibraries.size) {
       const requested = new Set<string>()
@@ -293,7 +313,7 @@ function buildWithAdapters(
     if(project.legacyReferenceTemps && isWindow && !singleFile)adaptLegacyControls(sources)
     const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources,
       project.legacyReferenceTemps, dllOutput, legacyFiles, project.legacyByteText, points,
-      { loadedLibraries: options.loadedLibraries, pointerSize: arch === 'x86' ? 4 : 8 })
+      { staticLink:singleFile, debug:!!points, loadedLibraries: options.loadedLibraries, pointerSize: arch === 'x86' ? 4 : 8 })
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     // Electron 按块打包后 __dirname 指向 out/main/chunks，worker 也可能没有 resourcesPath。

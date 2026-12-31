@@ -243,6 +243,8 @@
 }
 
 .eyc-minimap-track {
+  touch-action: none;
+  user-select: none;
   position: relative;
   height: 100%;
   cursor: pointer;
@@ -366,6 +368,7 @@
   transition: opacity 120ms ease;
 }
 
+.eyc-minimap-track:active .eyc-minimap-viewport,
 .eyc-minimap:hover .eyc-minimap-viewport,
 .eyc-minimap:focus-within .eyc-minimap-viewport,
 .eyc-minimap:focus-visible .eyc-minimap-viewport {

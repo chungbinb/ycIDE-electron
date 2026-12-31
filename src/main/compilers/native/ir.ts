@@ -67,7 +67,7 @@ export type RuntimeOperation =
   | 'textReal' | 'shiftLeft' | 'shiftRight' | 'joinWord' | 'joinByte'
   | 'setByte' | 'webViewVersion' | 'spaces' | 'trimText' | 'bitAnd' | 'bitOr' | 'bitXor'
   | 'writeStandard' | 'uppercase' | 'lowercase'
-  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'timestampCounter' | 'removeFile'
+  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'slotPointer' | 'bufferPointer' | 'numberPointer' | 'perfCount' | 'perfFrequency' | 'cpuName' | 'cpuVendor' | 'cpuFeature' | 'swap16' | 'swap32' | 'swap64' | 'timestampCounter' | 'removeFile'
   | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'roundSingle' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
@@ -159,6 +159,7 @@ export type ControlText =
   | { kind: 'format'; expression: RealExpression }
 
 export type NativeStatement =
+  | { kind: 'inlineBytes'; bytes: number[] }
   | { kind: 'runtimeError'; message:string }
   | { kind: 'setProgress'; control: number; value: NativeValue }
   | { kind: 'setText'; control: number; text: ControlText }

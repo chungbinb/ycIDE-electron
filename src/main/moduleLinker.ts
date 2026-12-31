@@ -1,4 +1,4 @@
-import { sourceModule } from './sourceModule'
+import { indexSourceFiles, sourceModule } from './sourceModule'
 import { inspectModule, moduleBytes, modulePath } from './modules'
 
 interface Entry {
@@ -13,17 +13,20 @@ interface Entry {
 // 跳过文本、注释和对象方法。只有直接调用或明确写出的模块前缀可以引入依赖。
 const calls = /“[^”\n]*”|"[^"\n]*"|'[^\n]*|(?<![.\p{L}\d_。．])(?:([\p{L}_][\p{L}\d_]*)[.。．])?([\p{L}_][\p{L}\d_]*)(?=\s*[(（])/gu
 
-export function linkModules(root: string, refs: string[], sources: Map<string, string>, resources=new Map<string,Buffer>(), legacyFiles=new Set<string>()): void {
+export function linkModules(root: string, refs: string[], sources: Map<string, string>, resources=new Map<string,Buffer>(), legacyFiles=new Set<string>(),arch?:string): void {
   const modules=new Set<ReturnType<typeof sourceModule>>()
   const exported=new Map<string,Set<ReturnType<typeof sourceModule>>>()
+  const languages = new Map<string,number>()
   const available = new Map<string, Entry[]>()
   const seen = new Set<string>()
   for (const path of refs) {
     if (seen.has(path.toLowerCase())) throw Error('重复引用模块 ' + path)
     seen.add(path.toLowerCase())
     try {
-      const { info, bodies, source } = inspectModule(path, moduleBytes(modulePath(root, path)))
-      const native=source?sourceModule(source,'_ycModule'+seen.size+'_',bodies):undefined
+      const { info, bodies, source, bundle } = inspectModule(path, moduleBytes(modulePath(root, path)))
+      if(arch && info.architectures && !info.architectures.some(a=>a===arch)) throw Error('模块仅支持 '+info.architectures.join('/')+'，当前目标为 '+arch)
+      languages.set(path,info.language ?? 2)
+      const native=bundle?indexSourceFiles(bundle.files,bundle.classes,'_ycModule'+seen.size+'_',new Map(),false,true):source?sourceModule(source,'_ycModule'+seen.size+'_',bodies):undefined
       if(native)modules.add(native)
       const alias = info.name.replace(/-[a-f0-9]{12}$/, '').replace(/ v[\d.]+$/, '')
       for (const item of info.symbols) {
@@ -54,7 +57,7 @@ export function linkModules(root: string, refs: string[], sources: Map<string, s
       for(const candidate of candidates)candidate.select(name)
     }
     for(const [file,text] of sources){
-      if(!/\.(eyc|edt|egv|ell)$/i.test(file))continue
+      if(!/\.(eyc|ecc|edt|egv|ell)$/i.test(file))continue
       const shadowed=new Set<string>()
       for(const line of text.split(/\r?\n/)){
         const decl=/^\.(参数|局部变量|程序集变量|全局变量|子程序|DLL命令|成员)\s+([^,\s]+)\s*,\s*([^,\s]*)/.exec(line)
@@ -98,7 +101,7 @@ export function linkModules(root: string, refs: string[], sources: Map<string, s
   for (const [file, source] of sources) sources.set(file, rewrite(source))
   for (const entry of queue) {
     const list = selected.get(entry.path) ?? []
-    const body = entry.body!.replace(/^\.子程序\s+[^,\s]+/, '.子程序 ' + entry.internal)
+    const body = entry.body!.replace(/^\.子程序\s+[^,，\s]+/, '.子程序 ' + entry.internal)
     list.push(rewrite(body, entry.path))
     selected.set(entry.path, list)
   }
@@ -106,6 +109,6 @@ export function linkModules(root: string, refs: string[], sources: Map<string, s
   for (const [path, bodies] of selected) {
     const file = path + '.eyc'
     if (sources.has(file)) throw Error('模块和源码路径冲突 ' + file)
-    sources.set(file, ['.版本 2', '.程序集 引用模块' + sources.size, ...bodies].join('\n'))
+    sources.set(file, ['.版本 '+languages.get(path), '.程序集 引用模块' + sources.size, ...bodies].join('\n'))
   }
 }

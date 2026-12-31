@@ -3687,6 +3687,8 @@ function App(): React.JSX.Element {
     },
     'build:static': () => handleCompile({ outputType: 'Project', staticLink: true }),
     'build:as': (outputType: unknown) => {
+      if (outputType === 'package-module') return handleCompile({outputType:'Module',staticLink:false,packageModule:true})
+      if (outputType === 'yec' || outputType === 'ycm') return handleCompile({ outputType: 'Module', moduleFormat: outputType, staticLink: false })
       if (isBuildOutput(outputType)) return handleCompile({ outputType, staticLink: false })
     },
     'build:staticAs': (outputType: unknown) => {
@@ -4476,7 +4478,7 @@ function App(): React.JSX.Element {
     })
   }, [openEditorTabs])
 
-  const handleNewProjectConfirm = useCallback(async (info: { name: string; path: string; type: string; platform: string; uiProvider?: string }) => {
+  const handleNewProjectConfirm = useCallback(async (info: { name: string; path: string; type: string; platform: string; uiProvider?: string; module?: import('../../shared/modules').ModuleProjectOptions }) => {
     try {
       const target = await window.api?.project?.checkCreateTarget?.({ name: info.name, path: info.path })
       const overwrite = !!target?.exists
@@ -4568,7 +4570,7 @@ function App(): React.JSX.Element {
       }
       // 控制台/DLL：打开 eyc 文件
       else {
-        const eycPath = joinPath(result.projectDir, `${info.name}.eyc`)
+        const eycPath = joinPath(result.projectDir, info.type === 'module' ? '程序集1.eyc' : `${info.name}.eyc`)
         const eycContent = await window.api?.project?.readFile(eycPath)
         if (eycContent) {
           const tabLabel = extractAssemblyLabel(eycContent) || stripFileExtension(`${info.name}.eyc`)
@@ -5142,12 +5144,13 @@ function App(): React.JSX.Element {
       try {
         const editor=editorRef.current
         if(!editor)throw new Error('编辑器尚未就绪。')
-        const staticLink = name==='compile' && (args.staticLink===undefined ? (await window.api.settings.get()).compilerDefaultStaticLink : args.staticLink==='true')
+        const packageModule = name==='compile' && String(args.packageModule)==='true'
+        const staticLink = !packageModule && name==='compile' && (args.staticLink===undefined ? (await window.api.settings.get()).compilerDefaultStaticLink : args.staticLink==='true')
         if(dir!==currentProjectDirRef.current)throw new Error('当前项目已切换。')
         const files = editor.getEditorFiles(true)
         const diagnostics=await diagnosticsForProject()
         const result = name === 'compile'
-          ? await window.api.compiler.compile(dir, files, targetArch,staticLink ? {outputType:'Project',staticLink:true} : undefined,mcpId)
+          ? await window.api.compiler.compile(dir, files, targetArch,packageModule ? {outputType:'Module',staticLink:false,packageModule:true} : staticLink ? {outputType:'Project',staticLink:true} : undefined,mcpId)
           : await window.api.compiler.run(dir, files, targetArch, { breakpoints: breakpointsByFile })
         if (name === 'run' && result?.success && targetPlatform !== 'android') setIsRunning(true)
         return { ok: !!result?.success, data: { ...result,staticLink,arch:targetArch,diagnostics } }

@@ -172,7 +172,7 @@ const api = {
     selectDirectory: () => ipcRenderer.invoke('project:selectDirectory') as Promise<string | null>,
     checkCreateTarget: (info: { name: string; path: string }) =>
       ipcRenderer.invoke('project:checkCreateTarget', info) as Promise<{ projectDir: string; exists: boolean }>,
-    create: (info: { name: string; path: string; type: string; platform: string; uiProvider?: string; overwrite?: boolean }) =>
+    create: (info: { name: string; path: string; type: string; platform: string; uiProvider?: string; overwrite?: boolean; module?: import('../shared/modules').ModuleProjectOptions }) =>
       ipcRenderer.invoke('project:create', info) as Promise<
         | { status: 'created'; projectDir: string; eppPath: string }
         | { status: 'exists'; projectDir: string }

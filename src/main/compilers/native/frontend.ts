@@ -1,3 +1,4 @@
+import { inlineBytes, legacyTimerBytes, prepareSources } from '../../../shared/languageV3'
 import { debugCodes, debugProperties } from './debugProperties'
 import { accessibleCalls, ecIntrinsics } from './ecIntrinsics'
 import { audioIntrinsic } from './ecAudio'
@@ -779,7 +780,8 @@ function lowerFunction(
     }
     if (type==='long' && input.type==='real') return runtimeValue('realToLong','long',input)
     if (type === 'int' && (input.type === 'long' || input.type === 'real')) {
-      if (pointerSize === 8 && input.value.kind === 'procedureAddress') return input
+      if (pointerSize === 8 && (input.value.kind === 'procedureAddress'||(input.value.kind==='runtime'&&
+        ['slotPointer','bufferPointer','numberPointer'].includes(input.value.operation)))) return input
       return runtimeValue('narrowInt', type, input, numberArg(Number(input.type === 'real')))
     }
     return widen(input, type)
@@ -1071,6 +1073,12 @@ function lowerFunction(
           tags.push(tag[v.type]);return v
         })
         const input = args[0]?.value
+        if(fn.version===3&&addressCommand&&input?.kind==='address'&&'storage' in input.target){
+          const type=input.target.type
+          const buffer=type==='text'||type==='bytes'
+          const op=buffer&&ix===9?'bufferPointer':type==='long'||type==='real'?'numberPointer':'slotPointer'
+          return runtimeValue(op,pointerSize===8?'long':'int',args[0])
+        }
         if (addressCommand && input?.kind === 'address' && 'storage' in input.target && input.target.storage === 'local') {
           let handle = localDataHandles.get(input.target.slot)
           if (!handle) {
@@ -2310,7 +2318,7 @@ function lowerFunction(
       if(arg.kind==='number' && arg.value===0n)return {type:'bool',value:invoke(lib,20003,[numberArg(0)],'bool',[1])}
       if(arg.kind==='var' && arg.name.startsWith('&')){
         const handler=visibleFunction(arg.name.slice(1),location)
-        if(handler.version===2 && !handler.resultType && handler.parameters.length===3 &&
+        if((handler.version===2 || handler.version===3) && !handler.resultType && handler.parameters.length===3 &&
           handler.parameters.every(p=>p.type==='int'&&!p.array&&!p.byRef&&!p.optional)){
           return {type:'bool',value:invoke(lib,20003,[{type:'int',value:{kind:'callback',symbol:handler.symbol}}],'bool',[1])}
         }
@@ -2909,6 +2917,32 @@ function lowerFunction(
         return { type: source.type, objectName: objects.get(expr.name)?.name, value: { kind: 'load', source } }
       }
       case 'call': {
+        if(fn.version===3&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
+          const [arg]=expr.args
+          switch(expr.name){
+            case '取高精度时间戳':case '取高精度计时':case '取计时频率':
+              if(expr.args.length)fail(location,expr.name+' 不接受参数')
+              return runtimeValue(expr.name==='取计时频率'?'perfFrequency':expr.name==='取高精度计时'?'perfCount':'timestampCounter','long')
+            case '取处理器信息':
+              if(expr.args.length!==1||arg.kind!=='number'||arg.isFloat||![1n,2n,3n].includes(arg.value))
+                return fail(location,'取处理器信息需要 #处理器_名称、#处理器_厂商 或 #处理器_架构')
+              if(arg.value===3n)return {type:'text',value:{kind:'string',value:pointerSize===4?'x86':'x64'}}
+              return runtimeValue(arg.value===1n?'cpuName':'cpuVendor','text')
+            case '取处理器特性':{
+              if(expr.args.length!==1)fail(location,'取处理器特性需要一个特性编号')
+              const value=lowerValue(arg,location)
+              if(value.type!=='int')return fail(location,'处理器特性编号必须为整数型')
+              return runtimeValue('cpuFeature','bool',value)
+            }
+            case '字节序转换':case '__ycSwap16':{
+              if(expr.args.length!==1)fail(location,'字节序转换需要一个整数参数')
+              const value=lowerValue(arg,location)
+              if(value.type==='long')return runtimeValue('swap64','long',value)
+              if(value.type!=='int')return fail(location,'字节序转换需要短整数型、整数型或长整数型')
+              return runtimeValue(expr.name==='__ycSwap16'?'swap16':'swap32','int',value)
+            }
+          }
+        }
         if(expr.name.startsWith('$recordField.') && expr.args[0]?.kind==='call'){
           const call=expr.args[0],field=expr.name.slice(13)
           const [owner,method]=call.name.split('.')
@@ -3246,6 +3280,8 @@ function lowerFunction(
 
   function value(text: string, location: string, expected?: NativeType, returning=false): NativeValue {
     const result = coerce(scalar(text, location), expected)
+    if(expected==='int'&&result.type==='long'&&result.value.kind==='runtime'&&['slotPointer','bufferPointer','numberPointer'].includes(result.value.operation))
+      return fail(location,'x64 地址需要指针型或长整数型，不能截断为整数型')
     if (expected === 'int' && result.value.kind === 'procedureAddress') {
       return fail(location, '取子程序地址返回 64 位地址，请用长整数型接收，避免截断')
     }
@@ -3605,10 +3641,10 @@ function lowerFunction(
 
   // E event procedures may omit a result. Keep ordinary procedures strict.
   const closeQuery=window && (fn.name==='_'+window.name+'_可否被关闭' ||
-    (fn.version===2 && !fn.parameters.length && forms.some(f=>fn.name==='_'+f.name+'_可否被关闭'))) && fn.resultType==='bool'
+    ((fn.version===2 || fn.version===3) && !fn.parameters.length && forms.some(f=>fn.name==='_'+f.name+'_可否被关闭'))) && fn.resultType==='bool'
   const windowMouse=window && ['被双击','鼠标位置被移动','鼠标右键被按下','鼠标右键被放开','鼠标左键被按下','鼠标左键被放开'].some(event=>fn.name==='_'+window.name+'_'+event) && fn.resultType==='bool'
   // Version 2 projects can retain handlers after a control is renamed or removed.
-  const retainedMouseHandler=window && fn.version===2 && fn.resultType==='bool' &&
+  const retainedMouseHandler=window && (fn.version===2 || fn.version===3) && fn.resultType==='bool' &&
     /^_.+_鼠标(?:[左右]键被(?:按下|放开)|位置被移动)$/.test(fn.name) && fn.parameters.length===3 &&
     fn.parameters.every(p=>p.type==='int'&&!p.array&&!p.byRef&&!p.optional)
   const editEvent=fn.resultType==='bool'&&window?.controls.some(c=>
@@ -3617,7 +3653,7 @@ function lowerFunction(
   // ZIP progress handlers continue by default. Explicit false cancels the operation.
   const zipProgress=fn.resultType==='bool' && fn.parameters.length===1 && fn.parameters[0].type==='int' &&
     window?.controls.some(c=>c.adapter?.id==='ecompress' && ['压缩进度','解压缩进度'].some(e=>fn.name==='_'+c.name+'_'+e))
-  const optionalEvent=zipProgress||tooltipEvent||editEvent||(window && fn.name==='_'+window.name+'_空闲' && fn.resultType==='bool' && fn.version===2) || closeQuery || windowMouse || retainedMouseHandler || window?.controls.some(c=>{
+  const optionalEvent=zipProgress||tooltipEvent||editEvent||(window && fn.name==='_'+window.name+'_空闲' && fn.resultType==='bool' && (fn.version===2 || fn.version===3)) || closeQuery || windowMouse || retainedMouseHandler || window?.controls.some(c=>{
     const prefix='_'+c.name+'_'
     if(!fn.name.startsWith(prefix))return false
     const event=fn.name.slice(prefix.length)
@@ -3903,22 +3939,22 @@ function lowerFunction(
         statements.push({ kind: 'trace', values:values.map(item=>item.type==='bytes'
           ? {type:'text',value:invoke(adapters.krnln,10256,[item],'text',[4])}:item) })
       } else if (name === '置入代码' && !callableNames.has(name) && !dlls.has(name)) {
-        // Lift a complete legacy RDTSC / LEAVE / RET leaf to a typed read.
-        // Never splice user bytes or an x86 epilogue into either target.
-        const input = command?.args.length === 1 ? expression(command.args[0], location) : undefined
-        const code = [0x0f, 0x31, 0xc9, 0xc3]
+        const bytes = command?.args.length === 1 && inlineBytes(command.args[0])
+        if (!bytes) return fail(location, '置入代码需要非空字节集，每个字节须为 0～255 的整数')
+        // Preserve the older timer function ABI, including boxed long returns.
+        const timer = legacyTimerBytes(pointerSize === 4 ? 'x86' : 'x64')
         const placeholder = lines.length === 2 && /^\.?返回\s*[(（]\s*0\s*[)）]$/.test(lines[1].text)
-        if (position !== 1 || (lines.length !== 1 && !placeholder) || fn.parameters.length ||
-            fn.resultType !== 'long' || input?.kind !== 'arrayLit' || input.elementExprs.length !== code.length ||
-            !input.elementExprs.every((v, i) => v.kind === 'number' && !v.isFloat && v.value === BigInt(code[i]))) {
-          fail(location, '原生编译器仅支持无参长整数型子程序中读取 CPU 时间戳并返回的置入代码')
+        if (position === 1 && (lines.length === 1 || placeholder) && !fn.parameters.length &&
+            fn.resultType === 'long' && bytes.join(',') === timer) {
+          statements.push({ kind: 'return', value: runtimeValue('timestampCounter', 'long').value })
+          position = lines.length
+        } else {
+          statements.push({ kind: 'inlineBytes', bytes })
         }
-        statements.push({ kind: 'return', value: runtimeValue('timestampCounter', 'long').value })
-        position = lines.length
       } else if (name === '返回') {
         const args = command?.args ?? []
         if (!fn.resultType && args.length) fail(location, '无返回值子程序只能使用空返回')
-        if ((optionalEvent || (fn.version===2 && fn.resultType && ['int','bool'].includes(fn.resultType))) && !args.length) {
+        if ((optionalEvent || ((fn.version===2 || fn.version===3) && fn.resultType && ['int','bool'].includes(fn.resultType))) && !args.length) {
           statements.push({kind:'return',value:defaultResult})
           continue
         }
@@ -5237,7 +5273,7 @@ function lowerFunction(
 function readConstants(file: string, source: string, constants: Map<string, TypedValue>) {
   for (const [index, raw] of source.split(/\r?\n/).entries()) {
     const line = raw.trim()
-    if (!line || line.startsWith("'") || /^\.版本\s+2$/.test(line)) continue
+    if (!line || line.startsWith("'") || /^\.版本\s+[23]$/.test(line)) continue
     const location = file + ':' + (index + 1)
     const match = /^\.(长文本常量|常量)\s+([^,，]+)[,，]\s*("(?:[^"\\]|\\.)*"|“[^”]*”|[^"“，,]*)(?:\s*[,，].*)?$/.exec(line)
       ?? /^\.(常量)\s+([\p{L}_][\p{L}0-9_]*)()$/u.exec(line)
@@ -5269,12 +5305,13 @@ function readConstants(file: string, source: string, constants: Map<string, Type
 }
 
 export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false,points?: Record<string, number[]>,
-  { loadedLibraries, pointerSize = 8 }: { loadedLibraries?: readonly string[]; pointerSize?: 4 | 8 } = {}): NativeProgram {
+  { loadedLibraries, pointerSize = 8,staticLink,debug:debugMode }: { staticLink?:boolean;debug?:boolean;loadedLibraries?: readonly string[]; pointerSize?: 4 | 8 } = {}): NativeProgram {
   const dlls = new Map<string, DllCommand>()
   const constants = new Map<string, TypedValue>()
   for (const [name, data] of resources) constants.set(name, { type: 'bytes', value: { kind: 'string', binary: true, value: data.toString('latin1') } })
   const code: [string, string][] = []
-  for (const entry of sources) {
+  const prepared=prepareSources(sources,{arch:pointerSize===4?'x86':'x64',staticLink,debug:debugMode},problem=>{throw new NativeDiagnosticError(problem)})
+  for (const entry of prepared) {
     if (/\.ecs$/i.test(entry[0])) readConstants(entry[0], entry[1], constants)
     else if (/\.ell$/i.test(entry[0])) readDllCommands(entry[0], entry[1], dlls)
     else code.push(entry)

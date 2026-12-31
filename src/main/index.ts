@@ -1,3 +1,4 @@
+import { defaultModuleOptions, moduleTemplate, moduleTestTemplate } from '../shared/modules'
 import { debugCommands } from '../shared/debugCommand'
 import { convertCom, comMetadata } from './comSupport'
 import { attachUpdater } from './updater'
@@ -1582,13 +1583,12 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   ipcMain.handle('project:modules', async (_event, dir: string, action: import('../shared/modules').ModuleAction, ref: string) => {
-    if (!modulesEnabled()) return { enabled: false, modules: [] }
-    return manageModules(validatePath(dir), action, ref, modulesEnabled, async () => {
+    return manageModules(validatePath(dir), action, ref, () => true, async () => {
       const win = BrowserWindow.getFocusedWindow()
       if (!win) return undefined
       const result = await dialog.showOpenDialog(win, {
         title: '选择模块并复制到当前工程', properties: ['openFile'],
-        filters: [{ name: '易语言与 ycIDE 模块', extensions: ['ec', 'e', 'ycm'] }],
+        filters: [{ name: '易语言与 ycIDE 模块', extensions: ['ec', 'e', 'ycm', 'yec'] }],
       })
       return result.canceled ? undefined : result.filePaths[0]
     })
@@ -1619,7 +1619,7 @@ if (primaryInstance) void app.whenReady().then(() => {
   ipcMain.handle('project:windowUiProviders', (_event, target: string) => {
     return resolveWindowProviders(getPluginService()?.getState().manifests ?? [], libraryManager.getAllWindowUnits(target), target, app.isPackaged ? dirname(process.execPath) : app.getAppPath())
   })
-  ipcMain.handle('project:create', (_event, info: { name: string; path: string; type: string; platform: string; uiProvider?: string; overwrite?: boolean }) => {
+  ipcMain.handle('project:create', (_event, info: { name: string; path: string; type: string; platform: string; uiProvider?: string; overwrite?: boolean; module?: import('../shared/modules').ModuleProjectOptions }) => {
     const providers = info.type === 'windows-app'
       ? resolveWindowProviders(getPluginService()?.getState().manifests ?? [], libraryManager.getAllWindowUnits(info.platform), info.platform, app.isPackaged ? dirname(process.execPath) : app.getAppPath())
       : []
@@ -1650,6 +1650,7 @@ if (primaryInstance) void app.whenReady().then(() => {
       'windows-app': 'WindowsApp',
       'console': 'Console',
       'dll': 'DynamicLibrary',
+      'module': 'Module',
       'mobile-app': 'WindowsApp',
       'mobile-native-module': 'DynamicLibrary',
       'mobile-shared-library': 'DynamicLibrary',
@@ -1682,6 +1683,11 @@ if (primaryInstance) void app.whenReady().then(() => {
 
       files.push('File=EFW|_启动窗口.efw|1')
       files.push('File=EYC|_启动窗口.eyc|0')
+    } else if (info.type === 'module') {
+      const language = info.module?.language === 3 ? 3 : 2
+      writeFileSync(join(projectDir, '程序集1.eyc'), moduleTemplate(language))
+      writeFileSync(join(projectDir, '模块测试.eyc'), moduleTestTemplate(language))
+      files.push('File=EYC|程序集1.eyc|1','File=EYC|模块测试.eyc|0','ModuleTest=模块测试.eyc')
     } else {
       // 控制台/DLL：只创建代码文件
       const eycData = '.\u7248\u672c 2\n.\u7a0b\u5e8f\u96c6 \u7a0b\u5e8f\u96c6\n\n.\u5b50\u7a0b\u5e8f _\u542f\u52a8\u5b50\u7a0b\u5e8f\n\n'
@@ -1696,6 +1702,7 @@ if (primaryInstance) void app.whenReady().then(() => {
       `ProjectName=${info.name}`,
       `OutputType=${outputType}`,
       `Platform=${info.platform}`,
+      ...(info.type === 'module' ? ['Compiler=ycide.native', 'ModuleOptions=' + JSON.stringify(info.module ?? defaultModuleOptions)] : []),
       ...(selected ? [
         `UiProvider=${selected.id}`,
         `UiProviderApiVersion=${selected.apiVersion}`,

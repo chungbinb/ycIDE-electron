@@ -1147,7 +1147,7 @@ describe('P1 控制流、整数与作用域', () => {
     const global = '.全局变量 甲, 整数型'
     expect(build(global + '\n' + entry, '', global).error).toContain('重复声明全局变量')
     expect(build('.程序集变量 甲, 逻辑型\n.程序集变量 甲, 整数型\n' + entry).error).toContain('重复声明程序集变量')
-    expect(build(entry, '', '.版本 3').error).toContain('全局.egv:1:1')
+    expect(build(entry, '', '.版本 3').error).toBeUndefined()
     expect(build(entry, '', '.子程序 无效').error).toContain('全局变量表')
   })
 

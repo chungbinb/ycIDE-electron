@@ -100,8 +100,11 @@ export default function ModuleReferences({ dir, register }: {
         onClick={() => { select(m.path); search(''); filter(''); show(100) }}>
         {m.name}<small>{m.error ? '加载失败' : m.symbols.length + ' 个公开接口'}</small>
       </button>)}</nav>
-      <article>{!current ? '请选择 .ec、.e 或 .ycm 文件。' : <>
+      <article>{!current ? '请选择 .yec、.ycm、.ec 或 .e 文件。' : <>
         <div>{current.path}</div>
+        {current.metadata && <p>{current.metadata.name}　{current.metadata.version}　{current.metadata.author}
+          {current.language && '　语言版本 ' + current.language}<br />{current.metadata.description}</p>}
+        {current.architectures && <p>YEC {current.formatVersion}　Windows　{current.architectures.join(' / ')}</p>}
         {current.error ? <div role="alert">{current.error}</div> : <>
           <p>依赖　{current.dependencies.join('、') || '无额外支持库'}　·　原生实现 {current.symbols.filter(s => s.callable).length} 项　按需编译 {current.symbols.filter(s => s.sourceAvailable && !s.callable).length} 项</p>
           <section><input type="search" placeholder="搜索名称、类或说明" value={query} onChange={e => { search(e.target.value); show(100) }} />

@@ -1,0 +1,19 @@
+// Destination in (E)AX. CPUID returns 12 vendor bytes or three 16-byte brand
+// chunks. Preserve nonvolatile registers and make no calls inside this leaf.
+export function emitCpuInfo(emit:(...bytes:number[])=>void,wide:boolean,vendor:boolean){
+  emit(0x53,0x57)
+  if(wide)emit(0x48)
+  emit(0x89,0xc7)
+  if(vendor){
+    emit(0x31,0xc0,0x0f,0xa2,0x89,0x1f,0x89,0x57,4,0x89,0x4f,8)
+  }else{
+    emit(0xb8,0,0,0,128,0x0f,0xa2,0x3d,4,0,0,128)
+    const chunk=Array.from({length:3},(_,i)=>[
+      0xb8,2+i,0,0,128,0x0f,0xa2,
+      0x89,0x47,i*16,0x89,0x5f,i*16+4,0x89,0x4f,i*16+8,0x89,0x57,i*16+12
+    ]).flat()
+    emit(0x72,chunk.length,...chunk)
+  }
+  if(wide)emit(0x48)
+  emit(0x89,0xf8,0x5f,0x5b)
+}

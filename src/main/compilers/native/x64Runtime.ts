@@ -1,3 +1,4 @@
+import { emitCpuInfo } from './cpuInfo'
 import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
 import type { RuntimeOperation } from './ir'
@@ -1116,6 +1117,23 @@ export function createRuntime(asm: RuntimeEmitter) {
       set('r9', 0)
       callImport('USER32.dll', 'PostMessageW')
     },
+    slotPointer(){emit(0x48,0x89,0xc8);boxNumber()},
+    numberPointer(){emit(0x48,0x8b,0x01);boxNumber()},
+    bufferPointer(){
+      const empty=Symbol()
+      emit(0x48,0x8b,0x01,0x48,0x85,0xc0)
+      branch('eq',empty)
+      emit(0x31,0xd2,0x83,0x78,0xfc,0,0x48,0x0f,0x44,0xc2)
+      mark(empty);boxNumber()
+    },
+    perfCount(){counter('QueryPerformanceCounter')},
+    perfFrequency(){counter('QueryPerformanceFrequency')},
+    cpuName(){cpu(false)},
+    cpuVendor(){cpu(true)},
+    cpuFeature(){kernel('IsProcessorFeaturePresent')},
+    swap16(){emit(0x89,0xc8,0x66,0xc1,0xc0,8,0x0f,0xbf,0xc0)},
+    swap32(){emit(0x89,0xc8,0x0f,0xc8)},
+    swap64(){numberBits();emit(0x48,0x0f,0xc8);boxNumber()},
     timestampCounter() {
       emit(0x0f, 0x31, 0x48, 0xc1, 0xe2, 32, 0x48, 0x09, 0xd0) // combine EDX:EAX
       boxNumber()
@@ -1280,6 +1298,16 @@ export function createRuntime(asm: RuntimeEmitter) {
     branch('ne', empty)
     emit(0x48, 0x8b, 0x01)
     mark(empty)
+  }
+  function counter(api:string){
+    set('rcx',8);call('alloc');save(a,'rax')
+    load('rcx',a);kernel(api);load('rax',a)
+  }
+  function cpu(vendor:boolean){
+    set('rcx',vendor?12:48);call('alloc');save(a,'rax')
+    emitCpuInfo(emit,true,vendor)
+    load('rcx',a);crt('strlen');load('rdx',a)
+    emit(0x89,0x42,0xfc,0x48,0x89,0xd0)
   }
   function boxNumber() {
     save(a, 'rax')

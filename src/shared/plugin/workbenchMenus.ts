@@ -13,7 +13,12 @@ export function buildTargetMenus(enabled: boolean): Record<string, DynamicMenuEn
     args: [type],
     enabled,
   }))
-  return { 'ycide.buildAs': entries(false), 'ycide.staticBuildAs': entries(true) }
+  const formats = ['yec','ycm'].map(format => ({
+    label: format === 'yec' ? '5. yc 编译模块 (.yec)' : '6. yc 源码模块 (.ycm)',
+    command: 'build:as', args: [format], enabled,
+  }))
+  formats.push({label:'7. yc 模块分发包 (.zip)',command:'build:as',args:['package-module'],enabled})
+  return { 'ycide.buildAs': [...entries(false), ...formats], 'ycide.staticBuildAs': entries(true) }
 }
 
 export interface RecentOpenedEntry {

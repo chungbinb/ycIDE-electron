@@ -31,6 +31,7 @@ export interface CompileDiagnostic {
 // 编译结果
 export interface CompileResult {
   success: boolean
+  outputFiles?: string[]
   outputFile: string
   errorCount: number
   warningCount: number

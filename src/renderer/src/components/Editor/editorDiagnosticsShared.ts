@@ -1,3 +1,4 @@
+import { codeOnly, selectSource, v3Commands } from '../../../../shared/languageV3'
 import { FLOW_AUTO_TAG } from './eycFlow'
 import { parseSourceVersion } from '../../../../shared/languageVersion'
 import { windowUnitKey } from '../../../../shared/plugin/windowControls'
@@ -613,8 +614,20 @@ export function buildEditorDiagnosticsProblems(
     return diagnostics.map(({ line, column, message }) => ({ line, column, message, severity: 'error' }))
   }
   const problems: EditorDiagnosticsProblem[] = []
+  const v3=parseSourceVersion(request.text).version===3
+  const selected=selectSource('',request.text,{arch:request.targetArch||'x64'},p=>{
+    problems.push({line:p.line,column:p.column,message:p.message,severity:'error'})
+  })
+  // Layout operands are type and field names. Preserve columns for the expression checker.
+  const text = v3 ? selected.split('\n').map(line => codeOnly(line, code => code.replace(
+    /(?<![\p{L}\d_.])(?:取数据类型大小|取成员偏移)\s*[(（][^()（）]*[)）]/gu,
+    call => '0'.padEnd(call.length),
+  ))).join('\n') : selected
+  request = { ...request, text }
   const parsedForDiagnostics = parseLines(request.text)
   const validCommandNames = new Set(request.validCommandNames)
+  validCommandNames.add('置入代码')
+  if(v3)for(const name of v3Commands)validCommandNames.add(name)
   const variables = variableNamesByLine(parsedForDiagnostics, new Set(request.allKnownVarNames))
   const constantNames = new Set(request.constantNames)
   for (const line of parsedForDiagnostics) {
@@ -765,7 +778,7 @@ export function buildEditorDiagnosticsProblems(
     // 地址类命令的返回值必须用 长整数型 接收：x64 地址 64 位，落进更窄的类型会被截断成
     // 无效地址（运行期指针到* 有可读性防护不至于崩，但数据必然读不回来）。
     // 目标类型已知且不是 长整数型 → 报错；与命令参数检查同策略，右值须整体恰为一次调用。
-    if (assign && targetType && targetType !== '长整数型' && request.targetArch !== 'x86') {
+    if (assign && targetType && !(v3&&targetType==='指针型') && targetType !== '长整数型' && request.targetArch !== 'x86') {
       const rhsTrim = assign.rhs.trim()
       const head = rhsTrim.match(CALL_HEAD_RE)
       const command = head?.[1]

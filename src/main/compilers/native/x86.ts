@@ -278,6 +278,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
           return '{W first='+value(s.start)+',last='+value(s.limit)+',step='+value(s.step)+';if(!step)bad();for('+c+'=first;step>0?'+c+'<=last:'+c+'>=last;'+c+'+=step){'+(s.record?'*'+address(s.record)+'='+c+';':'')+statements(s.body)+'}}'
         }
         case 'break':case 'continue':return s.kind+';'
+        case 'inlineBytes': return '__asm__ volatile (".byte '+s.bytes.join(',')+'" ::: "memory", "cc");'
         case 'return':return 'result='+value(s.value)+';goto done;'
         case 'defaultReference':return 'if(*'+address(s.omitted)+')l['+s.slot+']=(W)&l['+s.fallback+'];'
         case 'clear':return 'memset(l+'+s.slot+',0,'+s.bytes+');'

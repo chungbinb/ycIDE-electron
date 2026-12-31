@@ -34,7 +34,7 @@ const tools = [
   tool('set_property', '修改 .efw 窗口或控件，target 为名称，支持组件元数据声明的可写属性，枚举可传序号或名称，逻辑型可传真/假，字体可传对象。', ['path', 'target', 'property', 'value'], '允许修改窗口属性？'),
   tool('add_event', '给关联 .eyc 源码按窗口组件声明追加事件子程序，自动生成参数、传址及返回类型。target 为控件名，event 例如被单击，body 为易语言语句。', ['path', 'target', 'event', 'body'], '允许添加事件子程序？'),
   tool('debug', '获取当前调试暂停位置和运行状态，使用 run 按 IDE 已有断点启动调试。'),
-  tool('compile', '由 IDE 管理授权，用当前编辑器内容编译。staticLink 为可选布尔值，缺省跟随设置。', [], '允许编译项目？', { staticLink:{type:'boolean'} }),
+  tool('compile', '由 IDE 管理授权，用当前编辑器内容编译。staticLink 缺省跟随设置。yc 模块可用 packageModule=true 生成本地分发包。', [], '允许编译项目？', { staticLink:{type:'boolean'}, packageModule:{type:'boolean'} }),
   tool('run', '由 IDE 管理授权，编译运行当前项目。', [], '允许编译并运行项目？'),
 ]
 

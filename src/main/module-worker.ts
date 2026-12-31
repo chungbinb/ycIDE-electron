@@ -3,7 +3,7 @@ import { inspectModule } from './modules'
 
 try {
   const { path, bytes } = workerData
-  parentPort!.postMessage({ info: inspectModule(path, Buffer.from(bytes)).info })
+  parentPort!.postMessage({ info: inspectModule(path, Buffer.from(bytes), true).info })
 } catch (error) {
   parentPort!.postMessage({ error: error instanceof Error ? error.message : String(error) })
 }

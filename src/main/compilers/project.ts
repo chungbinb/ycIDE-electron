@@ -11,6 +11,8 @@ interface ProjectFileEntry {
 
 // 项目信息
 export interface ProjectInfo {
+  moduleTest?:string
+  moduleOptions?: import('../../shared/modules').ModuleProjectOptions
   modules?: string[]
   uiProvider?: string
   uiProviderApiVersion?: number
@@ -51,6 +53,8 @@ export function parseEppFile(eppPath: string): ProjectInfo | null {
     }
   }
   return {
+    moduleTest: info.ModuleTest,
+    moduleOptions: info.ModuleOptions ? JSON.parse(info.ModuleOptions) : undefined,
     modules: lines.filter(line => line.startsWith('Module=')).map(line => line.slice(7).trim()),
     projectName: info['ProjectName'] || '',
     outputType: info['OutputType'] || 'WindowsApp',

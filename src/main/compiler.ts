@@ -1,3 +1,6 @@
+import { inlineBytes, prepareSources } from '../shared/languageV3'
+import { parseSourceVersion } from '../shared/languageVersion'
+import { v3Cpp,timerHeader } from './compilers/v3Cpp'
 import { commonDataProperty, dataProperty, dataComponentType, dataComponentsFor, dataComponentCode } from './coreDataComponents'
 import { debugCommands, type DebugCommand, type DebugViewRequest } from '../shared/debugCommand'
 import coreHostBinary from '../../resources/native/core-host.json'
@@ -339,7 +342,7 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 79
+const TRANSPILE_CACHE_VERSION = 81
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
@@ -3702,6 +3705,9 @@ let currentProjectControls = new Map<string, string>()
 // 局部组件变量保存真实 HWND，避免 x64 下被默认整数型截断。
 const localControlRefs = new Map<string, string>()
 let currentProjectControlLibraries = new Map<string, string>()
+const v3Maps=new WeakSet<object>()
+const target32Maps=new WeakSet<object>()
+let activeArch='x64'
 let activeWindowUiProvider: string = LEGACY_WINDOW_UI_PROVIDER
 function resolveProjectControlType(name: string): string {
   return currentProjectControls.get(name) || ''
@@ -4481,6 +4487,24 @@ function translateExpressionToCStringFallback(
       ? null : parseCommandCall(trimmed)
     if (call && call.name) {
       const builtinName = normalizeBuiltinCallName(call.name)
+      if(call.name==='__ycTimerRead'&&!directCallables?.has(call.name))return '((long long)__rdtsc())'
+      if(commandMap&&v3Maps.has(commandMap)&&!directCallables?.has(call.name)){
+        const args=call.args??[]
+        const param=()=>translateExpressionToC(args[0],commandMap,directCallables,variableTypeResolver)
+        if(['取高精度时间戳','取高精度计时','取计时频率'].includes(call.name)&&args.length)throw Error(call.name+' 不接受参数')
+        if(['取处理器信息','取处理器特性','字节序转换','__ycSwap16'].includes(call.name)&&args.length!==1)throw Error(call.name+' 需要一个参数')
+        switch(call.name){
+          case '取高精度时间戳':return '((long long)__rdtsc())'
+          case '取高精度计时':return 'yc_v3_counter(false)'
+          case '取计时频率':return 'yc_v3_counter(true)'
+          case '取处理器信息':
+            if(!/^[123]$/.test(args[0].trim()))throw Error('取处理器信息需要处理器信息常量')
+            return 'yc_v3_cpu('+param()+')'
+          case '取处理器特性':return '(IsProcessorFeaturePresent('+param()+')!=0)'
+          case '字节序转换':return 'yc_v3_swap('+(/^[+-]?\d+$/.test(args[0].trim()) && Math.abs(Number(args[0]))<=2147483647?'(int)':'')+param()+')'
+          case '__ycSwap16':return 'yc_v3_swap((short)('+param()+'))'
+        }
+      }
       if (builtinName === '到文本') {
         const src = translateExpressionToC(
           call.args?.[0] || '0',
@@ -6111,6 +6135,9 @@ const BLOCK_FLOW_KEYWORDS = new Set([
 function transpileEycContent(eycContent: string, fileName: string, projectGlobals: GlobalVarDef[] = [], projectConstants: ConstantDef[] = [], projectResources: ProjectResourceEntry[] = [], libraryConstants: LibraryConstantDef[] = [], projectSubprograms: SubprogramDef[] = [], projectDataTypes: ProjectDataTypeDef[] = [], projectDllCommands: ProjectDllCommandDef[] = [], debugBuild = false, breakpoints: Record<string, number[]> = {}, targetPlatform: TargetPlatform = 'windows', projectClassModules: ProjectClassModuleDef[] = []): string {
   // 从已加载的支持库构建命令查找表
   const commandMap = buildCommandMap(targetPlatform)
+  const useV3=parseSourceVersion(eycContent).version===3
+  if(useV3)v3Maps.add(commandMap)
+  if(activeArch==='x86')target32Maps.add(commandMap)
   const isClassModuleSource = /\.ecc$/i.test(fileName)
   // 类方法不能按裸名跨文件直接调用；类模块自身文件内允许调用本类方法（C++ 成员调用）
   const ownClassNames = new Set(
@@ -6142,6 +6169,8 @@ function transpileEycContent(eycContent: string, fileName: string, projectGlobal
   const lines = eycContent.split('\n')
   let result = `/* 由 ycIDE 自动从 ${fileName} 生成 */\n`
   result += '#include <windows.h>\n#include <stdio.h>\n#include <stdint.h>\n#include <stdlib.h>\n#include <direct.h>\n#include <wchar.h>\n#include <wctype.h>\n#include <string.h>\n#include <filesystem>\n#include <vector>\n#include <string>\n#include <algorithm>\n#include <type_traits>\n#include <fstream>\n#include <initializer_list>\n\n'
+  if(useV3)result+=v3Cpp
+  else if(eycContent.includes('__ycTimerRead'))result+=timerHeader
   result += generateYcmdNativeDeclarations(targetPlatform)
   result += 'namespace ycfs = std::filesystem;\n\n'
   result += 'typedef std::vector<unsigned char> YC_BIN;\n'
@@ -7836,6 +7865,12 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       const dottedFlow = line.startsWith('.')
       const flowCall = parseCommandCall(dottedFlow ? line.substring(1).trim() : line)
       const flowName = flowCall?.name || ''
+      if (flowName === '置入代码' && !directCallables.has(flowName)) {
+        const bytes = flowCall?.args.length === 1 && inlineBytes(flowCall.args[0])
+        if (!bytes) throwSourceError(lineIndex + 1, '置入代码需要非空字节集，每个字节须为 0～255 的整数')
+        else emitSubLine('__asm__ volatile (".byte ' + bytes.join(',') + '" ::: "memory", "cc");')
+        continue
+      }
       if (!dottedFlow && BLOCK_FLOW_KEYWORDS.has(flowName)) {
         throwSourceError(lineIndex + 1, `流程语句「${flowName}」须以带点形态书写（.${flowName}）`)
       }
@@ -8122,7 +8157,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
           // 地址类命令的返回值必须用 长整数型 接收：x64 地址 64 位，落进更窄的类型会被截断成
           // 无效地址（运行期 指针到* 有可读性防护不至于崩，但数据必然读不回来）。提前拦成
           // 友好编译错误；编辑器问题面板有同款诊断（editorDiagnosticsShared 的 ADDRESS_RETURN_COMMANDS）。
-          if (!propMatch && ADDRESS_RETURN_COMMAND_NAMES.has(rhsResolved.name)) {
+          if (!propMatch && !target32Maps.has(commandMap) && ADDRESS_RETURN_COMMAND_NAMES.has(rhsResolved.name)) {
             const leftType = (resolveVisibleVarType(left) || '').trim()
             if (leftType && leftType !== '长整数型') {
               throwSourceError(lineIndex + 1, `“${rhsResolved.name}”返回 64 位地址（长整数型），变量“${left}”是 ${leftType}，赋值会被截断成无效地址——请将变量类型改为 长整数型`)
@@ -8373,7 +8408,7 @@ function generateMainC(
     content: string,
     constantsForFile: LibraryConstantDef[],
   ): void => {
-    const cFileName = fileName.replace(/\.(eyc|ecc|egv|ecs|edt|ell)$/i, '.cpp')
+    const cFileName = /^main\.(eyc|ecc)$/i.test(fileName) ? fileName+'.cpp' : fileName.replace(/\.(eyc|ecc|egv|ecs|edt|ell)$/i, '.cpp')
     const cFilePath = join(tempDir, cFileName)
     // 编译报错要回显易语言源码行。这里存的是**实际参与转译的** content（含编辑器里未保存的改动），
     // 且在转译缓存命中的分支之前——缓存命中不重跑转译，但报错回显仍然需要源码。
@@ -11653,6 +11688,9 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       : (normalizeTargetArch(options.arch)
         || normalizeTargetArch(project.platform)
         || (targetPlatform === 'macos' ? 'arm64' : 'x64'))
+    activeArch=targetArch
+    if(editorFiles)editorFiles=prepareSources(editorFiles,{arch:targetArch,platform:targetPlatform,staticLink:singleFile,debug:options.debug,cpp:true},
+      p=>{throw Error(p.file+':'+p.line+'：'+p.message)})
     sendMessage({ type: 'info', text: `构建模式: ${buildMode === 'run' ? '运行(宿主平台)' : '编译(项目平台)'}` })
     sendMessage({ type: 'info', text: `目标平台: ${targetPlatform}, 目标架构: ${targetArch}` })
 

@@ -1,0 +1,8 @@
+Version=1
+ProjectName=Demo
+OutputType=WindowsConsole
+Platform=windows
+Compiler=ycide.native
+File=EYC|示例.eyc|1
+File=EYC|旧版.eyc|0
+File=EDT|结构.edt|0

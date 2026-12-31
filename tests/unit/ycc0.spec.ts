@@ -117,13 +117,13 @@ describe('Stage 0 独立命令行', () => {
     expect(built.outputFile).toBe(ide.outputFile)
     expect(built.sha256).toBe(hash(ide.outputFile))
     expect(readFileSync(built.outputFile)).toEqual(prior)
-    writeFileSync(join(projectDir, '启动.eyc'), '.版本 3')
+    writeFileSync(join(projectDir, '启动.eyc'), '.版本 4')
     expect(invoke('build', manifest).status).toBe(1)
     expect(readFileSync(built.outputFile)).toEqual(prior)
   })
 
   it.each([
-    ['.版本 3', 'version.unsupported', 1, 1],
+    ['.版本 4', 'version.unknown', 1, 1],
     ['.版本 2\r\n  .版本 3', 'version.conflict', 2, 3],
     ['.子程序 _启动子程序\n    求和 (真, 1)', 'call.type', 2, 5],
     ['.子程序 _启动子程序\n未知 ()', 'call.unknown', 2, 1],

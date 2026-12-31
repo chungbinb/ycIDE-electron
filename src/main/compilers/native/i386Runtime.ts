@@ -1,3 +1,4 @@
+import { emitCpuInfo } from './cpuInfo'
 import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
 import type { Arg, Assembler32, Label } from './i386Assembler'
@@ -466,6 +467,32 @@ export function runtimeI386(a:Assembler32) {
         const invalid=trap('二维数组下标越界')
         cmp(x,0);branch(invalid,0x8e);cmp(y,0);branch(invalid,0x8e);cmp(y,z);branch(invalid,0x8f)
         mul(plus(x,-1),z)();branch(invalid,0x80);emit(0x03,0x45,12);branch(invalid,0x80);break
+      }
+      case 'slotPointer':load(x);break
+      case 'numberPointer':field(x)();break
+      case 'bufferPointer':{
+        const p=temp(field(x))
+        test(p,done);test(field(p,-4),done);p();break
+      }
+      case 'perfCount':case 'perfFrequency':{
+        const box=alloc(8)
+        kernel(op==='perfCount'?'QueryPerformanceCounter':'QueryPerformanceFrequency',box)
+        box();break
+      }
+      case 'cpuName':case 'cpuVendor':{
+        const box=alloc(op==='cpuName'?48:12)
+        box();emitCpuInfo(emit,false,op==='cpuVendor')
+        crt('strlen',box);store(box,temp(),-4);box();break
+      }
+      case 'cpuFeature':kernel('IsProcessorFeaturePresent',x);break
+      case 'swap16':load(x);emit(0x66,0xc1,0xc0,8,0x0f,0xbf,0xc0);break
+      case 'swap32':load(x);emit(0x0f,0xc8);break
+      case 'swap64':{
+        const box=alloc(8)
+        for(const offset of [0,4]){
+          field(x,offset)();emit(0x0f,0xc8);store(box,temp(),4-offset)
+        }
+        box();break
       }
       case 'timestampCounter': {
         invoke('alloc',8)

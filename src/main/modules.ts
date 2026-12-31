@@ -1,3 +1,6 @@
+import { openIndex } from './ycIndex'
+import { readBundle } from './ycBundle'
+import { readYec } from './yec'
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
@@ -12,7 +15,7 @@ export function moduleReference(path: string, bytes: Buffer): string {
 }
 
 export function modulePath(root: string, ref: string): string {
-  if (!/^modules\/[^\\/:*?"<>|\r\n]+[.](ec|e|ycm)$/i.test(ref)) throw Error('模块路径无效，请重新添加模块')
+  if (!/^modules\/[^\\/:*?"<>|\r\n]+[.](ec|e|ycm|yec)$/i.test(ref)) throw Error('模块路径无效，请重新添加模块')
   const folder = join(root, 'modules')
   if (!lstatSync(folder).isDirectory()) throw Error('模块目录不能是链接')
   return join(root, ref)
@@ -65,27 +68,43 @@ function readModuleMetadata(data?: Uint8Array): ModuleInfo['metadata'] {
     version: bytes.readUInt32LE(offset) + '.' + bytes.readUInt32LE(offset + 4) }
 }
 
-export function inspectModule(path: string, bytes: Buffer) {
+export function inspectModule(path: string, bytes: Buffer, indexOnly=false) {
   const ext = extname(path).toLowerCase()
   const info: ModuleInfo = { path, name: basename(path, extname(path)), symbols: [], dependencies: [] }
   const bodies = new Map<string, string>()
-  if (ext === '.ycm') {
-    const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n').trim()
+  if (ext === '.ycm' || ext === '.yec') {
+    const indexed=ext==='.yec'?openIndex(bytes,info):undefined
+    if(indexed && indexOnly)return {info,bodies}
+    const decoded:ModuleInfo=indexed?{path,name:info.name,symbols:[],dependencies:[]}:info
+    const bundle=readBundle(decoded,indexed?.image??bytes,ext==='.yec')
+    if(indexed)indexed.verify(decoded)
+    if(bundle)return {info,bodies,bundle}
+    let source = ext === '.yec' ? readYec(bytes) : new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n').trim()
+    const header = /^\.模块版本 2\n\.版本 ([23])\n\.模块信息 ([^\n]+)\n/.exec(source)
+    if(header) {
+      info.language=header[1]==='3'?3:2
+      const meta=JSON.parse(header[2])
+      if(meta?.name) {
+        if(![meta.name,meta.version,meta.author,meta.description].every(v=>typeof v==='string')) throw Error('模块信息无效')
+        info.metadata=meta
+      }
+      source='.模块版本 1\n'+source.slice(header[0].length)
+    }
     if (!source.startsWith('.模块版本 1\n')) throw Error('需要 .模块版本 1 声明')
     const chunks = source.split(/^(?=\.子程序\s)/m)
     if (chunks.shift()?.trim() !== '.模块版本 1' || !chunks.length) throw Error('缺少模块子程序')
     for (const part of chunks) {
       const [head, ...lines] = part.trim().split('\n')
-      const [name, result, visibility, ...doc] = head.slice(4).split(',').map(s => s.trim())
+      const [name, result, visibility, ...doc] = head.slice(4).split(/[,，]/).map(s => s.trim())
       if (!/^[\p{L}_][\p{L}\d_]*$/u.test(name) || name === '_启动子程序' || bodies.has(name) || visibility !== '公开' ||
           lines.some(line => /^\s*\.(?:程序集|版本|支持库|全局变量|DLL命令|子程序|常量|数据类型)/.test(line))) {
-        throw Error('模块 v1 仅允许名称唯一的公开子程序，声明无效 ' + head)
+        throw Error('模块仅允许名称唯一的公开子程序，声明无效 ' + head)
       }
       const item = symbol(name, '子程序', doc.join(','))
       item.returnType = result
       item.callable = true
       for (const line of lines.filter(line => /^\s*\.参数\s/.test(line))) {
-        const [arg, type, flags = '', , comment = ''] = line.trim().slice(3).split(',').map(s => s.trim())
+        const [arg, type, flags = '', , comment = ''] = line.trim().slice(3).split(/[,，]/).map(s => s.trim())
         item.params.push({ name: arg, type: type || '整数型', optional: flags.includes('可空'), isArray: flags.includes('数组'), isVariable: flags.includes('参考'), description: comment })
       }
       info.symbols.push(item)

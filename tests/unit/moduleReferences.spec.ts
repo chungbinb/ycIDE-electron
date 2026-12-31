@@ -29,7 +29,7 @@ describe('模块引用表', () => {
     const { modules: [item] } = await manage('add')
     const before = readFileSync(project)
     expect(await manage('remove', item.path, false)).toEqual({ enabled: false, modules: [] })
-    expect(run(false).error).toContain('启用模块引用表')
+    expect(run(false).success).toBe(true) // yc 格式由编译器直接支持
     expect(readFileSync(project)).toEqual(before)
     expect((await manage('list')).modules[0].symbols).toHaveLength(3)
     expect(run(true).success).toBe(true)

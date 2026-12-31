@@ -228,7 +228,7 @@ function restoreHelperNames(files:Record<string,string>){
   }
 }
 
-export function indexSourceFiles(files:Record<string,string>,classNames:Set<string>,prefix:string,compat=new Map<string,string>(),isJingyi1035=false){
+export function indexSourceFiles(files:Record<string,string>,classNames:Set<string>,prefix:string,compat=new Map<string,string>(),isJingyi1035=false,yc=false){
   const functions=new Map<string,Chunk>(),decls=new Map<string,Chunk[]>()
   const headers=new Map<string,string>()
   const methods=new Map<string,Map<string,Chunk>>()
@@ -401,7 +401,7 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
           active.add(file)
           for(const [name,part] of table)if(name==='_初始化'||name==='_销毁'||calls.has(name))queue.add(part)
         }
-        result.set(file,[headers.has(file)?rewrite(headers.get(file)!,file):file.endsWith('.eyc')?'':'.版本 2'])
+        result.set(file,[headers.has(file)?rewrite(headers.get(file)!,file):file.endsWith('.eyc')?'':yc&&/^\s*\.版本\s+3\b/m.test(files[file])?'.版本 3':'.版本 2'])
       }
       if(isJingyi1035&&file==='_ycCallbackInfo.eyc'&&/^\.子程序 程序_(调用DLL命令|取函数地址_API),/.test(text)){
         const generated=declaredDllBody(text,prefix,sources,legacyFiles,select)
@@ -416,7 +416,7 @@ export function indexSourceFiles(files:Record<string,string>,classNames:Set<stri
     const linked=new Map<string,string>()
     for(const [file,parts] of result){
       if(sources.has(prefix+file))throw Error('模块文件重名 '+file)
-      legacyFiles.add(prefix+file)
+      if(!yc)legacyFiles.add(prefix+file)
       // EC may omit the private method reference table. Only elevate
       // namespaced helpers actually called from another assembly.
       const text=parts.join('\n')

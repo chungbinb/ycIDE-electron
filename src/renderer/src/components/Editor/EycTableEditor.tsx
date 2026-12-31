@@ -1,3 +1,5 @@
+import { parseSourceVersion } from '../../../../shared/languageVersion'
+import { v3Commands,environment } from '../../../../shared/languageV3'
 import { EditorWindow } from './useTabWindows'
 import { useContext, Fragment, memo, useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
 import { useEycProjectSymbolsService, useDocumentDecorations } from '../../languages/eyc/languageService'
@@ -757,6 +759,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   // 从行号到实际元素的映射（用于鼠标位置判定）
   const wrapperRef = useRef<HTMLDivElement>(null)
   const tableShellRef = useRef<HTMLDivElement>(null)
+  const minimapGrabOffset = useRef(0)
   const minimapTrackRef = useRef<HTMLDivElement>(null)
   const minimapContentRef = useRef<HTMLDivElement>(null)
   const minimapViewportRef = useRef<HTMLDivElement>(null)
@@ -881,8 +884,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const minimapScale = 0.24
     const scrollHeight = Math.max(wrapper.scrollHeight, 1)
     const clientHeight = Math.max(wrapper.clientHeight, 1)
-    const topRatio = Math.min(Math.max(wrapper.scrollTop / scrollHeight, 0), 1)
-    const heightRatio = Math.min(Math.max(clientHeight / scrollHeight, 0.08), 1)
+    const maxScrollTop = Math.max(scrollHeight - clientHeight, 0)
+    const scrollRatio = maxScrollTop > 0 ? Math.min(Math.max(wrapper.scrollTop / maxScrollTop, 0), 1) : 0
+    const heightRatio = Math.min(Math.max(clientHeight / scrollHeight, 0.08, 14 / clientHeight), 1)
+    const topRatio = scrollRatio * (1 - heightRatio)
 
     const viewportEl = minimapViewportRef.current
     if (viewportEl) {
@@ -917,8 +922,6 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
     const contentEl = minimapContentRef.current
     if (contentEl) {
-      const maxScrollTop = Math.max(scrollHeight - clientHeight, 0)
-      const scrollRatio = maxScrollTop > 0 ? Math.min(Math.max(wrapper.scrollTop / maxScrollTop, 0), 1) : 0
       const renderedContentHeight = contentEl.scrollHeight * minimapScale
       const maxContentOffsetPx = Math.max(renderedContentHeight - wrapper.clientHeight, 0)
       const nextOffsetPx = scrollRatio * maxContentOffsetPx
@@ -982,30 +985,41 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     })
   }, [updateVisibleLineWindow])
 
-  const jumpByMinimapClientY = useCallback((clientY: number, behavior: ScrollBehavior = 'smooth') => {
+  const scrollMinimap = useCallback((e: React.PointerEvent<HTMLDivElement>, behavior: ScrollBehavior) => {
     const wrapper = wrapperRef.current
-    const track = minimapTrackRef.current
-    if (!wrapper || !track) return
-    const rect = track.getBoundingClientRect()
-    const ratio = Math.min(Math.max((clientY - rect.top) / Math.max(rect.height, 1), 0), 1)
-    const targetTop = ratio * Math.max(wrapper.scrollHeight - wrapper.clientHeight, 0)
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    wrapper.scrollTo({ top: targetTop, behavior: prefersReducedMotion ? 'auto' : behavior })
-    const maxLineIndex = Math.max(currentText.split('\n').length - 1, 0)
-    lastFocusedLine.current = Math.round(ratio * maxLineIndex)
-  }, [currentText])
+    const viewport = minimapViewportRef.current
+    if (!wrapper || !viewport) return
+    const track = e.currentTarget.getBoundingClientRect()
+    const travel = track.height - viewport.getBoundingClientRect().height
+    if (travel <= 0) return
+    const ratio = Math.min(Math.max((e.clientY - track.top - minimapGrabOffset.current) / travel, 0), 1)
+    wrapper.scrollTo({ top: ratio * (wrapper.scrollHeight - wrapper.clientHeight), behavior })
+    lastFocusedLine.current = Math.round(ratio * (logicalLineCount - 1))
+  }, [logicalLineCount])
 
-  const handleMinimapMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMinimapPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const viewport = minimapViewportRef.current
+    if (!viewport || !e.isPrimary || e.button !== 0) return
     e.preventDefault()
-    jumpByMinimapClientY(e.clientY, 'smooth')
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const rect = viewport.getBoundingClientRect()
+    const inside = e.clientY >= rect.top && e.clientY <= rect.bottom
+    minimapGrabOffset.current = inside ? e.clientY - rect.top : rect.height / 2
     const wrapper = wrapperRef.current
-    if (!wrapper) return
-    try {
-      wrapper.focus({ preventScroll: true })
-    } catch {
-      wrapper.focus()
+    wrapper?.focus({ preventScroll: true })
+    if (inside) {
+      // Stop an in-flight smooth jump without moving the grab point.
+      if (wrapper) wrapper.scrollTo({ top: wrapper.scrollTop, behavior: 'instant' })
+    } else {
+      scrollMinimap(e, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
     }
-  }, [jumpByMinimapClientY])
+  }, [scrollMinimap])
+
+  const handleMinimapPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.isPrimary && (e.buttons & 1) && e.currentTarget.hasPointerCapture(e.pointerId)) {
+      scrollMinimap(e, 'instant')
+    }
+  }, [scrollMinimap])
 
   const handleMinimapWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
     const wrapper = wrapperRef.current
@@ -2385,6 +2399,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return map
   }, [projectWindows])
 
+  const v3=useMemo(()=>parseSourceVersion(currentText).version===3,[currentText])
   const parsedLinesForCurrentText = useMemo(() => parseLines(currentText), [currentText])
 
   const userVarTypeMap = useMemo(() => {
@@ -2484,13 +2499,25 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     window.api.library.getAllCommands(targetPlatform).then((cmds: CompletionItem[]) => {
       if (generation !== reloadSequence.current) return
       const { independentItems, memberItems, libraryConstantItems } = buildCompletionCatalog([...cmds, ...moduleCommands(referencedModules)])
+      if(v3){
+        for(const name of [...v3Commands,'如果编译','否则编译','如果编译结束']){
+          if(independentItems.some(c=>c.name===name))continue
+          const inputs:Record<string,string[]>={取处理器信息:['信息类别'],取处理器特性:['特性编号'],取数据类型大小:['类型名'],取成员偏移:['类型名','成员名'],字节序转换:['数值'],如果编译:['条件']}
+          const results:Record<string,string>={取高精度时间戳:'长整数型',取高精度计时:'长整数型',取计时频率:'长整数型',取处理器信息:'文本型',取处理器特性:'逻辑型',字节序转换:'通用型'}
+          const params=(inputs[name]??[]).map(label=>({name:label,type:name.startsWith('取处理器')?'整数型':'通用型',description:label,optional:false}))
+          independentItems.push({name,englishName:'',description:'易承语言 V3 · '+name,returnType:results[name]??(v3Commands.includes(name)?'整数型':''),category:'语言扩展',libraryName:'易承语言',isMember:false,ownerTypeName:'',params})
+        }
+        for(const key of Object.keys(environment({arch:targetArch}))){
+          libraryConstantItems.push({name:'#'+key,englishName:'',description:'编译环境常量',returnType:'整数型',category:'常量',libraryName:'易承语言',isMember:false,ownerTypeName:'',params:[]})
+        }
+      }
       allCommandsRef.current = independentItems
       memberCommandsRef.current = memberItems
       libraryConstantCompletionItemsRef.current = libraryConstantItems
 
       setCmdLoadId(n => n + 1)
     }).catch(() => {})
-  }, [targetPlatform, referencedModules])
+  }, [targetPlatform, referencedModules,v3,targetArch])
 
   // 初始加载 + 支持库变更时重新加载命令
   useEffect(() => {
@@ -4465,6 +4492,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     // 基础数据类型始终可用，不依赖支持库数据类型列表
+    if(v3)addType('指针型','基础数据类型','pointer','随目标架构取 4 或 8 字节。')
     for (const t of BUILTIN_TYPE_ITEMS) addType(t.name, '基础数据类型', t.englishName, t.description)
 
     for (const t of libraryDataTypes) addType(t.name, '支持库数据类型')
@@ -4486,7 +4514,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     return items
-  }, [parsedLinesForCurrentText, libraryDataTypes, projectDataTypes, projectClassNames])
+  }, [parsedLinesForCurrentText, libraryDataTypes, projectDataTypes, projectClassNames,v3])
 
   useEffect(() => {
     typeCompletionItemsRef.current = typeCompletionItems
@@ -9219,7 +9247,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           <div
             className="eyc-minimap-track"
             ref={minimapTrackRef}
-            onMouseDown={handleMinimapMouseDown}
+            onPointerDown={handleMinimapPointerDown}
+            onPointerMove={handleMinimapPointerMove}
             aria-hidden="true"
           >
             <div className="eyc-minimap-content" ref={minimapContentRef} aria-hidden="true">

@@ -1,3 +1,4 @@
+import { moduleTemplate, moduleTestTemplate } from '../../src/shared/modules'
 import { createInterface } from 'node:readline'
 import { createServer } from 'node:http'
 import { fork } from 'node:child_process'
@@ -103,23 +104,28 @@ function open(path:string){
 }
 if(flags.project)open(flags.project)
 function create(input:Record<string,unknown>){
-  const {name,type,uiProvider}=agentProjectInfo(input)
+  const {name,type,uiProvider,module:options}=agentProjectInfo(input)
   const parent=input.path===undefined?root:local(root,String(input.path))
   const dir=local(parent,name)
   if(!lstatSync(parent).isDirectory()||existsSync(dir))throw Error('父目录无效或工程已存在，禁止覆盖。')
   mkdirSync(dir)
   const window=type==='windows-app'
-  const source=window?'_启动窗口.eyc':name+'.eyc'
+  const source=options?'程序集1.eyc':window?'_启动窗口.eyc':name+'.eyc'
   const manifest=['# YiCode Project File','Version=1','ProjectName='+name,
-    'OutputType='+(window?'WindowsApp':type==='console'?'Console':'DynamicLibrary'),'Platform=windows']
+    'OutputType='+(options?'Module':window?'WindowsApp':type==='console'?'Console':'DynamicLibrary'),'Platform=windows']
+  if(options)manifest.push('Compiler=ycide.native','ModuleOptions='+JSON.stringify(options))
   if(window){
     writeFileSync(join(dir,'_启动窗口.efw'),JSON.stringify({type:'window',name:'_启动窗口',title:name,
       width:592,height:384,sourceFile:source,controls:[]},null,2),{flag:'wx'})
     manifest.push('UiProvider='+uiProvider,'File=EFW|_启动窗口.efw|1')
   }
-  writeFileSync(join(dir,source),window?'.版本 2\n.程序集 窗口程序集_启动窗口\n\n':
+  writeFileSync(join(dir,source),options?moduleTemplate(options.language):window?'.版本 2\n.程序集 窗口程序集_启动窗口\n\n':
     '.版本 2\n.程序集 程序集\n\n.子程序 _启动子程序\n\n',{flag:'wx'})
   manifest.push('File=EYC|'+source+'|'+(window?'0':'1'))
+  if(options){
+    writeFileSync(join(dir,'模块测试.eyc'),moduleTestTemplate(options.language),{flag:'wx'})
+    manifest.push('ModuleTest=模块测试.eyc','File=EYC|模块测试.eyc|0')
+  }
   const file=join(dir,name+'.epp')
   writeFileSync(file,manifest.join('\n')+'\n',{flag:'wx'})
   project=file
@@ -136,7 +142,8 @@ function replace(file:string,before:Buffer,content:string){
   } finally {if(existsSync(temp))unlinkSync(temp)}
   return ok({saved:true,path:relative(dirname(project),file)})
 }
-function build(checkOnly:boolean,staticLink:boolean,arch:string,task:McpTask):Promise<OpenCodeToolResult>{
+function build(checkOnly:boolean,staticLink:boolean,arch:string,task:McpTask,packageModule=false):Promise<OpenCodeToolResult>{
+  if(packageModule)staticLink=false
   const info=verify(project)
   const projectDir=info.projectDir
   const directory=local(projectDir,'build/native/windows-'+arch)
@@ -169,7 +176,7 @@ function build(checkOnly:boolean,staticLink:boolean,arch:string,task:McpTask):Pr
     })
     task.progress('启动原生编译进程 '+child.pid)
     child.send({projectDir,projectFile:basename(project),mode:'compile',arch,checkOnly,
-      target:staticLink?{outputType:'Project',staticLink:true}:undefined})
+      target:packageModule?{outputType:'Module',staticLink:false,packageModule:true}:staticLink?{outputType:'Project',staticLink:true}:undefined})
   })
 }
 
@@ -177,7 +184,7 @@ const base=listTools().filter(t=>!['debug','run','save_file'].includes(t.name))
 const tools:Array<{name:string;description:string;inputSchema:{type:string;required:string[];properties:Record<string,object>;additionalProperties:boolean}}> = [
   ...base.map(t=>{
     if(t.name==='create_project')return {...t,description:'在工作区下新建并打开 Windows 工程，path 可选，必须为已存在的相对父目录。'}
-    if(t.name==='compile')return {...t,description:'原生编译当前磁盘工程，返回 outputFile 和诊断。',inputSchema:{...t.inputSchema,
+    if(t.name==='compile')return {...t,description:'原生编译当前磁盘工程，返回 outputFile 和诊断。packageModule=true 可生成 yc 模块本地分发包，outputFiles 包含全部产物。',inputSchema:{...t.inputSchema,
       properties:{...t.inputSchema.properties,arch:{type:'string',enum:['x86','x64']}}}}
     return {...t,description:t.description.replace('含编辑器未保存内容','从磁盘读取').replace('由 IDE 管理授权并应用到编辑器，不自动保存。','自动保存到磁盘。')}
   }),
@@ -196,7 +203,7 @@ async function call(name:string,input:Record<string,unknown>,task:McpTask):Promi
   if(name==='get_state')return ok({workspace:root,project,permissions,approval,grants:[...grants],arch:flags.arch,staticLink:!!flags.static})
   if(name==='open_project')return open(String(input.path))
   if(name==='create_project')return create(input)
-  if(builds.has(name))return build(name==='get_errors',name==='compile'&&Boolean(input.staticLink??flags.static),String(input.arch??flags.arch),task)
+  if(builds.has(name))return build(name==='get_errors',name==='compile'&&Boolean(input.staticLink??flags.static),String(input.arch??flags.arch),task,name==='compile'&&input.packageModule===true)
   const info=project?verify(project):null
   const projectDir=info?.projectDir??''
   if(!project && input.path!==undefined)throw Error('请先打开或创建项目。')

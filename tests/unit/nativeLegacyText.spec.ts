@@ -341,7 +341,7 @@ const measuring = `
 标准输出 (, 取文本长度 (文), “|”, 取文本长度 (“前😀后”), “|”, 取文本长度 (“欧€Ω”))`
 
 describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 文本和字节集', arch => {
-  const timer = '.子程序 读取计数, 长整数型\n置入代码 ({15, 49, 201, 195})\n返回 (0)'
+  const timer = '.子程序 读取计数, 长整数型\n置入代码 ({15, 49, 201, 195})\n返回 (0)'.replace('{15, 49, 201, 195}',arch==='x86'?'{15, 49, 201, 195}':'{[x64] 15, 49, 72, 193, 226, 32, 72, 9, 208, 195}')
   it('拒绝取临时值、窄整数、单精度和借用参数的地址', () => {
     for (const command of ['取变量地址', '取变量数据地址']) {
       for (const body of [
@@ -358,15 +358,10 @@ describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 
       })
     }
   })
-  it('拒绝未识别的内嵌指令、额外语句和不匹配的时间戳函数签名', () => {
-    for (const procedures of [
-      timer.replace('195}', '195, 0}'),
-      timer.replace('49,', '305,'),
-      timer.replace('长整数型', '整数型'),
-      timer.replace('返回 (0)', '返回 (1)'),
-      timer.replace('返回 (0)', '.返回 (1)'),
-      timer.replace('置入代码', '调试输出 (1)\n置入代码'),
-    ]) {
+  it('拒绝空字节集、非法数值和缺失字节', () => {
+    for (const procedures of ['305','-1','1.5','1,,2','','变量'].map(value =>
+      timer.replace(/\{.*\}/, '{[' + arch + '] ' + value + '}')
+    )) {
       execute(arch, false, true, '调试输出 (读取计数 ())', { procedures, reject: /置入代码/ })
     }
   })

@@ -159,6 +159,19 @@ try{
   console.log('Background compile, polling, subscription and cancellation verified',pid)
   const units=await call('query_library',{kind:'controls',keyword:'进度条',detail:true})
   assert(units.items.some(u=>u.name==='进度条'&&u.events.some(e=>e.name==='鼠标左键被按下')))
+  for(const language of [2,3]){
+    await call('create_project',{name:'模块'+language,type:'module',language,format:'both'})
+    for(const arch of ['x86','x64']){
+      const result=await call('compile',{arch,staticLink:false})
+      const packages=await call('compile',{arch,packageModule:true})
+      assert.equal(packages.outputFiles.length,2)
+      for(const file of packages.outputFiles)assert.equal(readFileSync(file).subarray(0,2).toString(),'PK')
+      assert.match(result.outputFile,/\.yec$/)
+      assert.equal(readFileSync(result.outputFile).subarray(0,3).toString(),'YEC')
+      assert.match(readFileSync(result.outputFile.replace(/\.yec$/,'.ycm'),'utf8'),new RegExp('版本 '+language+'\\n'))
+    }
+  }
+  console.log('Module projects V2/V3 x86/x64 verified')
   const win=await call('create_project',{name:'窗口测试',type:'windows-app'})
   const form='_启动窗口.efw'
   assert.match(await read((JSON.parse(await read(files))).find(r=>r.name===form).uri),/_启动窗口/)

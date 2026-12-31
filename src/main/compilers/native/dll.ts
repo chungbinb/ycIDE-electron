@@ -42,7 +42,7 @@ export function readDllCommands(file: string, source: string, commands: Map<stri
   let current: DllCommand | undefined
   for (const [index, raw] of source.split(/\r?\n/).entries()) {
     const line = raw.trim()
-    if (!line || line.startsWith("'") || /^\.版本\s+2$/.test(line)) continue
+    if (!line || line.startsWith("'") || /^\.版本\s+[23]$/.test(line)) continue
     const location = file + ':' + (index + 1)
     const match = /^\.(DLL命令|参数)\s+(.+)$/i.exec(line)
     if (!match) fail(location, 'DLL 声明格式错误')

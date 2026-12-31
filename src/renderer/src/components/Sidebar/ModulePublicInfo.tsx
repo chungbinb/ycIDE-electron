@@ -188,6 +188,7 @@ export default function ModulePublicInfo({ dir, info, popup }: { dir: string; in
         {index < 0 && <section>
           <h2>{name}</h2>
           <p>作者　{meta?.author || '未填写'}　　版本　{meta?.version || '未填写'}</p>
+          {info.architectures && <p>YEC {info.formatVersion}　Windows　{info.architectures.join(' / ')}　语言版本 {info.language ?? '—'}</p>}
           {meta?.description && <pre>{meta.description.trim()}</pre>}
           {info.error && <p role="alert">{info.error}</p>}
         </section>}

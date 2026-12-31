@@ -747,6 +747,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           })
           crt('putchar',10);crt('fflush',0);break
         }
+        case 'inlineBytes': for (const byte of s.bytes) emit(byte); break
         case 'return':save(result,value(s.value));branch(epilogue);break
         case 'if':{
           const no=Symbol(),done=Symbol()

@@ -54,7 +54,7 @@ describe('P2 文本、字节集和文件', () => {
   })
 
   it.each([
-    ['.版本 3', '', 'version.unsupported'],
+    ['.版本 4', '', 'version.unknown'],
     ['.成员 值, 整数型', '', 'record.declaration'],
     ['.数据类型 点', '', 'record.empty'],
     ['.数据类型 点\n.成员 值\n.成员 值', '', 'record.duplicate'],

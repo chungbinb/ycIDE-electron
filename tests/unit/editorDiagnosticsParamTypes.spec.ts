@@ -421,3 +421,20 @@ describe('逻辑字面量 真/假 的词边界', () => {
     expect(problems.filter(p => p.message.includes('未知命令') || p.message.includes('未定义变量'))).toHaveLength(0)
   })
 })
+
+it('V3 计算布局并排除未选中的编译分支', () => {
+  expect(run(`.版本 3
+.子程序 测试
+.局部变量 地址, 指针型
+.如果编译 (#目标架构 ＝ #架构_x64)
+地址 ＝ 取指针大小 ()
+调试输出 (取数据类型大小 (指针型), 取成员偏移 (结构, 内容))
+.否则编译
+错误命令 ()
+.如果编译结束`)).toEqual([])
+})
+it('问题面板定位版本 2 未标记的 x86 指令', () => {
+  expect(run('.版本 2\n.子程序 测试, 长整数型\n置入代码 ({15,49,201,195})')).toContainEqual(
+    expect.objectContaining({line:3, severity:'error', message:expect.stringContaining('[x64]')})
+  )
+})

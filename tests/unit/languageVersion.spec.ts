@@ -53,28 +53,26 @@ describe('逐文件语言版本', () => {
     expect(eycToYiFormat(eycToInternalFormat(text))).toBe(text)
   })
 
-  it('V04 版本 3 只供查看，保留原始文本', () => {
+  it('V04 版本 3 支持表格和编译', () => {
     const text = '\uFEFF.版本 3\r\n' + entry + '\r\n.返回 ()\r\n'
-    expect(parseSourceVersion(text)).toMatchObject({ version: 3, diagnostics: [{ code: 'version.unsupported' }] })
-    expect(canEditAsTable(text)).toBe(false)
-    expect(buildBlocks(text).every(block => block.kind === 'codeline')).toBe(true)
-    expect(eycToInternalFormat(text)).toBe(text)
-    expect(eycToYiFormat(text)).toBe(text)
-    expect(() => lowerSources([[file, text]])).toThrow('启动.eyc:1:1：当前编译器暂不支持语言版本 3')
+    expect(parseSourceVersion(text)).toMatchObject({version:3,diagnostics:[]})
+    expect(canEditAsTable(text)).toBe(true)
+    expect(buildBlocks(text).some(b=>b.tableType==='sub')).toBe(true)
+    expect(() => lowerSources([[file, text]])).not.toThrow()
   })
 
   it('V05 文件切换、未保存快照和撤销互不影响', () => {
     const original = '.版本 2\n' + entry
     const modified = original.replace('2', '3')
     for (const text of [original, modified, entry, '', original]) {
-      expect(diagnose(text).length).toBe(text === modified ? 1 : 0)
-      expect(canEditAsTable(text)).toBe(text !== modified)
+      expect(diagnose(text).length).toBe(0)
+      expect(canEditAsTable(text)).toBe(true)
     }
     const files = [{ fileName: file }, { fileName: '库\\' + file }]
     const buffers = matchEditorFiles({ ...project, files }, new Map([[file, ''], ['库/' + file, modified]]))
     expect(buffers.get(file)).toBe('')
     expect(buffers.get('库\\' + file)).toBe(modified)
-    expect(() => snapshotProjectSources({ ...project, files }, buffers)).toThrow('库\\启动.eyc:1:1')
+    expect(snapshotProjectSources({ ...project, files }, buffers).size).toBe(2)
   })
 
   it.each(['\uFEFF.版本\t2  \r\n', '\uFEFF', ''])('V06 测试特性仅在确认后提交一次可撤销编辑 %j', header => {

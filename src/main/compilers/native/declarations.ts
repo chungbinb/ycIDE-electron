@@ -248,15 +248,15 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   const classes = new Map<string,string>()
   const layouts: [string,string][]=[]
   for(const [file,source] of files) {
-    if(!/\.eyc$/i.test(file))continue
+    if(!/\.(eyc|ecc)$/i.test(file))continue
     const headers=[...source.matchAll(/^\.程序集[ \t]+([^,\r\n]+)(?:,[ \t]*([^,\r\n]*))?/gm)]
     if(headers.length!==1||headers[0][2]?.trim())continue
     const name=headers[0][1].trim()
     const used=files.some(([,body])=>body.split(/\r?\n/).some(line=>/^\.(?:全局变量|程序集变量|局部变量|参数)\s/.test(line)&&line.split(',')[1]?.trim()===name))
     const constructor=/^\.子程序\s+_初始化\s*(?:,|$)/m.test(source)
     const base=files.some(([,body])=>/^\.程序集[ \t]+[^,\r\n]+,[ \t]*([^,\r\n]+)/m.exec(body)?.[1].trim()===name)
-    if(!constructor && !(used && /^\.程序集变量\s/m.test(source) && /^\.子程序\s+[^,\r\n]+,[^,\r\n]*,\s*公开/m.test(source)))continue
-    if(!used&&!base&&!dllOutput)continue
+    if(!(/\.ecc(?:\.eyc)?$/i.test(file)) && !constructor && !(used && /^\.程序集变量\s/m.test(source) && /^\.子程序\s+[^,\r\n]+,[^,\r\n]*,\s*公开/m.test(source)))continue
+    if(!(/\.ecc(?:\.eyc)?$/i.test(file))&&!used&&!base&&!dllOutput)continue
     const members=source.split(/\r?\n/).filter(line=>/^\.程序集变量\s/.test(line)).map(line=>line.replace(/^\.程序集变量/,'.成员'))
     if(!members.length)members.push('.成员 _ycEmpty, 整数型')
     classes.set(file,name)
@@ -270,7 +270,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
   while(previousSize!==derived.size){
     previousSize=derived.size
     for(const [file,source] of pending){
-    if(!/\.eyc$/i.test(file))continue
+    if(!/\.(eyc|ecc)$/i.test(file))continue
     const header=/^\.程序集[ \t]+([^,\r\n]+),[ \t]*([^,\r\n]+)/m.exec(source)
     if(!header)continue
     const name=header[1].trim(),base=header[2].trim()
@@ -356,7 +356,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
       if(current && /^\s*'\s*返回\s*[(（]/.test(raw))current.commentedReturn=true
       if (!text || index + 1 === versionLine?.line) continue
       const library = /^\.支持库\s+([\w-]+)$/i.exec(text)
-      if (library && !current && /\.eyc$/i.test(file)) {
+      if (library && !current && /\.(eyc|ecc)$/i.test(file)) {
         libraries.add(library[1].toLowerCase())
         continue
       }
@@ -429,7 +429,7 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         const previous = group.find(fn => fn.module === module || ((fn.exported || fn.projectInternal) && (exported || projectInternal)) || name === ENTRY_NAME || (events.has(name) && fn.form === form))
         if (previous) fail(location, '重复定义子程序「' + name + '」，首次声明在 ' + previous.location)
         if (name === ENTRY_NAME && resultType && resultType !== 'int') fail(location, '启动子程序仅支持整数型或无返回值')
-        if (events.has(name) && resultType && !(name.endsWith('_被选择') && resultType==='bool' && version===2)) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
+        if (events.has(name) && resultType && !(name.endsWith('_被选择') && resultType==='bool' && (version===2 || version===3))) fail(location, '窗口事件「' + name + '」必须为无返回值子程序')
         // 同名私有子程序只在各自程序集内绑定。公开名称和唯一名称沿用原符号。
         current = { single: returnType === '小数型', form, name, symbol: name, version, location, module, assemblyVars, exported, projectInternal, resultType, resultRecord, resultObject, parameters: [], lines: [] }
         if(instance){
@@ -448,8 +448,8 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
         if (/^\.参数(?:\s|$)/.test(text)) {
           if (current.name === ENTRY_NAME) fail(location, '启动子程序不接受参数')
           // 导入的版本 2 文件可能为无参事件保留无类型、无名称的空参数槽。
-          if(current.version===2 && events.has(current.name) && current.name.endsWith('_被单击') && /^\.参数\s+_Local_0x[\dA-F]+$/i.test(text))continue
-          if (events.has(current.name) && !(current.version===2 && current.name.endsWith('_被选择')) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
+          if((current.version===2 || current.version===3) && events.has(current.name) && current.name.endsWith('_被单击') && /^\.参数\s+_Local_0x[\dA-F]+$/i.test(text))continue
+          if (events.has(current.name) && !((current.version===2 || current.version===3) && current.name.endsWith('_被选择')) && !current.name.endsWith('_图形鼠标左键被单击')) fail(location, '窗口事件「' + current.name + '」不接受参数')
           current.parameters.push(readParameter(current, line, records, libraries))
         } else current.lines.push(line)
       }

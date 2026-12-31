@@ -2,7 +2,7 @@
 export type LanguageVersion = 2 | 3
 export const LANGUAGE_CAPABILITIES = {
   2: { table: true, compile: true },
-  3: { table: false, compile: false },
+  3: { table: true, compile: true },
 } as const
 
 interface VersionPosition {

@@ -1758,6 +1758,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
               })
             }
             break
+          case 'inlineBytes': for (const byte of stmt.bytes) code.push(byte); break
           case 'return':
             emitValue(stmt.value, fn.localCount)
             relative(epilogue, 0xe9)
