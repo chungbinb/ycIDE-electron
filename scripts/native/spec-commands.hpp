@@ -7,18 +7,27 @@ struct Buffer {
   void* slot=nullptr;
   Bytes data;
   unsigned* owner=nullptr;
+  // Text and byte variables have two views of the same live slot. Only
+  // the variable view has dataHandle, and only its data view has variableHandle.
+  unsigned dataHandle=0;
+  unsigned variableHandle=0;
   // References are views of the current value of a registered variable.
-  // Only integer scalars live in the slot itself. Managed payloads can be
+  // Integers and booleans live in the slot itself. Managed payloads can be
   // replaced on assignment, so never cache a pointer to their contents.
   const void* payload() const {
     if(!kind)return data.data();
-    if(kind==1)return slot;
+    if(kind==1||kind==2)return slot;
     if(kind==8)return nullptr;
-    return *static_cast<void* const*>(slot);
+    auto p=*static_cast<void* const*>(slot);
+    // An unassigned boxed number represents eight zero bytes.
+    static const long long zero=0;
+    if(!p&&(kind==6||kind==7))return &zero;
+    return p;
   }
   size_t length() const {
     if(!kind)return data.size();
-    if(kind==1)return sizeof(int);
+    if(kind==1||kind==2)return sizeof(int);
+    if(kind==6||kind==7)return sizeof(long long);
     return size_t(std::max(0,ycbridge::size(payload())));
   }
 };
@@ -30,11 +39,28 @@ struct Session {
   unsigned next=8;
   Text group;
   int passed=0,failed=0;
-  Word allocate(Buffer value){
-    if(value.slot&&!value.owner)for(auto& pair:buffers)if(pair.second.slot==value.slot&&pair.second.kind==value.kind)return pair.first;
+  unsigned allocate(Buffer value){
+    if(value.slot&&!value.owner&&!value.dataHandle){
+      for(const auto& [key,b]:buffers)
+        if(b.slot==value.slot&&b.kind==value.kind&&!b.dataHandle)return key;
+    }
     if(next>0x7ffffff8u)throw "spec handle limit";
     auto key=next;next+=8;
     buffers.emplace(key,std::move(value));return key;
+  }
+  unsigned reference(int kind,void* slot,unsigned* owner,bool variable){
+    const bool buffer=kind==3||kind==4;
+    if(!slot||(buffer&&!variable&&size(*(void**)slot)<=0))return 0;
+    auto key=owner&&*owner?*owner:allocate({kind,slot,{},owner});
+    if(owner)*owner=key;
+    if(!variable||!buffer)return key;
+    auto& view=buffers.at(key);
+    if(!view.variableHandle)view.variableHandle=allocate({kind,slot,{},owner,key});
+    return view.variableHandle;
+  }
+  void erase(std::map<unsigned,Buffer>::iterator it){
+    if(it->second.variableHandle)buffers.erase(it->second.variableHandle);
+    buffers.erase(it);
   }
 };
 inline Session& current(){
@@ -73,7 +99,10 @@ inline Word read(Frame& f,bool text){
     if(it==s.buffers.end()||it->second.kind!=3)return Word(f.hooks->alloc(0));
     return copyBytes(f,it->second,it->second.length());
   }
-  if(it==s.buffers.end()||it->second.length()<sizeof(int))return 0;
+  if(it==s.buffers.end())return 0;
+  // Dereferencing the variable yields its data id, never a native pointer.
+  if(it->second.dataHandle)return it->second.length()?it->second.dataHandle:0;
+  if(it->second.length()<sizeof(int))return 0;
   int value;
   std::memcpy(&value,it->second.payload(),sizeof(value));
   return Word(value);
@@ -156,12 +185,8 @@ inline Word execute(Frame& f,int op){
     case 10968:case 10969:{
       auto slot=(void*)f.raw(0);
       int kind=f.args[0].tag-20;
-      if(!slot||((kind==3||kind==4)&&size(*(void**)slot)<=0))return 0;
       auto owner=count==2?reinterpret_cast<unsigned*>(f.raw(1)):nullptr;
-      if(owner&&*owner)return *owner;
-      auto key=s.allocate({kind,slot,{},owner});
-      if(owner)*owner=unsigned(key);
-      return key;
+      return s.reference(kind,slot,owner,op==10968);
     }
     case 10970:{
       if(f.raw(0)>64*1024*1024)return 0;
@@ -169,7 +194,9 @@ inline Word execute(Frame& f,int op){
     }
     case 10971:{
       auto it=s.buffers.find(handle(f,0));
-      if(it==s.buffers.end()||it->second.owner)return 0;
+      // Only allocations made by 10970 belong to the caller. In particular,
+      // a static variable has no frame owner but is still a borrowed view.
+      if(it==s.buffers.end()||it->second.kind!=0)return 0;
       s.buffers.erase(it);return 1;
     }
     case 10972:{
@@ -179,7 +206,7 @@ inline Word execute(Frame& f,int op){
       else if(f.args[0].tag==3||f.args[0].tag==4)data=bytes(f.raw(0));
       else return 0;
       if(count>2&&f.has(2)&&f.raw(2)<data.size())data.resize(f.raw(2));
-      if(b.owner||b.kind>=6)return 0;
+      if(b.owner||b.dataHandle||b.kind==2||b.kind>=6)return 0;
       if(b.kind==1){
         if(data.size()>4)return 0;
         if(!data.empty())memcpy(b.slot,data.data(),data.size());
@@ -198,7 +225,7 @@ inline Word execute(Frame& f,int op){
     }
     case 10974:{
       auto it=s.buffers.find(handle(f,2));
-      if(f.raw(0)!=1006||f.raw(1)!=1||it==s.buffers.end()||it->second.kind!=3||it->second.owner)return 0;
+      if(f.raw(0)!=1006||f.raw(1)!=1||it==s.buffers.end()||it->second.kind!=3||it->second.owner||it->second.dataHandle)return 0;
       auto slot=(Word*)it->second.slot;
       wchar_t path[32768]{};DWORD n=GetModuleFileNameW(nullptr,path,32768);
       if(!n||n>=32768)return 0;
@@ -210,7 +237,7 @@ inline Word execute(Frame& f,int op){
       auto owner=reinterpret_cast<unsigned*>(f.raw(0));
       if(!owner||!*owner)return 0;
       auto it=s.buffers.find(*owner);
-      if(it!=s.buffers.end()&&it->second.owner==owner)s.buffers.erase(it);
+      if(it!=s.buffers.end()&&it->second.owner==owner)s.erase(it);
       *owner=0;
       return 0;
     }

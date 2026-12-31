@@ -200,7 +200,7 @@ function lowerFunction(
   // Procedure values are opaque, full-width references to project functions.
   const localCallbacks = new Map<string,string[]>()
   const dataRefs = new Map<string,{name:string,type:'text'|'bytes',assigned:NativeSlot}>()
-  // One opaque spec handle per local per invocation, including recursive calls.
+  // Both address commands share a registration owned by this invocation.
   const localDataHandles = new Map<number, NativeSlot>()
   const procedures = new Map<string,number>()
   for (const param of parameters) {
@@ -1023,6 +1023,9 @@ function lowerFunction(
         const count=expr.args.length
         if(count<[1,4,4,1,0,2,1,1,1,1,1,1,2,2,3,1][ix]||count>[30,4,4,1,0,2,1,1,1,1,2,1,3,2,3,1][ix])
           return fail(location,expr.name+' 参数数量错误')
+        const addressCommand = ix === 8 || ix === 9
+        if (addressCommand && expr.args[0].kind !== 'var' && expr.args[0].kind !== 'ctrlProp')
+          return fail(location, expr.name + ' 需要变量')
         const tags:number[]=[]
         const args=expr.args.map((e):TypedValue=>{
           if(e.kind==='omitted'){tags.push(0);return numberArg(0)}
@@ -1037,11 +1040,13 @@ function lowerFunction(
             return {type:'int',value:{kind:'arrayPointer',array}}
           }
           const v=lowerValue(e,location)
-          if(ix===2||ix===8||ix===9){
-            if(v.value.kind!=='load'||(ix===2?v.type!=='text':ix===8?v.type!=='int':!['bytes','text','int','long','real'].includes(v.type)))return fail(location,expr.name+' 需要匹配类型的变量')
-            if(ix===8&&v.value.source.storage!=='static')return fail(location,'变量地址只能绑定到静态存储区')
-            if(ix===9&&(v.value.source.indirect||v.value.source.single||(v.value.source.integerBytes??4)!==4))
-              return fail(location,'取变量数据地址需要直接存储的文本、字节集、整数、长整数或双精度变量')
+          if (ix === 2 || addressCommand) {
+            if (v.value.kind !== 'load' || (ix === 2 ? v.type !== 'text' : v.type === 'object'))
+              return fail(location, expr.name + ' 需要匹配类型的变量')
+            const slot = v.value.source
+            if (addressCommand && (slot.indirect || slot.windowProc || slot.menu || slot.length !== undefined ||
+                slot.single || (slot.integerBytes ?? 4) !== 4))
+              return fail(location, expr.name + '需要直接存储的文本、字节集、整数、逻辑、长整数或双精度变量')
             tags.push(20+tag[v.type])
             return {type:'int',value:{kind:'address',target:v.value.source}}
           }
@@ -1049,7 +1054,7 @@ function lowerFunction(
           tags.push(tag[v.type]);return v
         })
         const input = args[0]?.value
-        if (ix === 9 && input?.kind === 'address' && 'storage' in input.target && input.target.storage === 'local') {
+        if (addressCommand && input?.kind === 'address' && 'storage' in input.target && input.target.storage === 'local') {
           let handle = localDataHandles.get(input.target.slot)
           if (!handle) {
             handle = addLocal('$specHandle' + localCount, 'int', location)
@@ -1058,15 +1063,16 @@ function lowerFunction(
           }
           args.push({ type: 'int', value: { kind: 'address', target: handle } })
           tags.push(8)
-          if (!statement) {
-            // Registration is needed once per frame. A text/byte value can
-            // become empty after registration, so still check its live size.
+          const slot = input.target
+          const bufferType = slot.type === 'text' || slot.type === 'bytes' ? slot.type : undefined
+          // The owner caches the data handle. For text and bytes, the variable
+          // itself has a distinct, stable handle even when its payload is empty.
+          if (!statement && !(ix === 8 && bufferType)) {
             const cached: NativeValue = { kind: 'load', source: handle }
-            const register = invoke(adapters.krnln, 10969, args, 'int', tags)
+            const register = invoke(adapters.krnln, 10960 + ix, args, 'int', tags)
             const current: NativeValue = { kind: 'choose', condition: cached, yes: cached, no: register }
-            const slot = input.target
-            if (slot.type === 'text' || slot.type === 'bytes') {
-              const length = runtimeValue('byteLength', 'int', { type: slot.type, value: { kind: 'load', source: slot } })
+            if (bufferType) {
+              const length = runtimeValue('byteLength', 'int', { type: bufferType, value: { kind: 'load', source: slot } })
               return { type: 'int', value: { kind: 'choose', condition: length.value, yes: current, no: zero } }
             }
             return { type: 'int', value: current }
@@ -3827,7 +3833,7 @@ function lowerFunction(
         // Never splice user bytes or an x86 epilogue into either target.
         const input = command?.args.length === 1 ? expression(command.args[0], location) : undefined
         const code = [0x0f, 0x31, 0xc9, 0xc3]
-        const placeholder = lines.length === 2 && /^返回\s*[(（]\s*0\s*[)）]$/.test(lines[1].text)
+        const placeholder = lines.length === 2 && /^\.?返回\s*[(（]\s*0\s*[)）]$/.test(lines[1].text)
         if (position !== 1 || (lines.length !== 1 && !placeholder) || fn.parameters.length ||
             fn.resultType !== 'long' || input?.kind !== 'arrayLit' || input.elementExprs.length !== code.length ||
             !input.elementExprs.every((v, i) => v.kind === 'number' && !v.isFloat && v.value === BigInt(code[i]))) {

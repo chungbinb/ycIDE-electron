@@ -8,13 +8,13 @@ import { buildNativeProject } from '../../src/main/compilers/native/build'
 // The same UTF-8 source can be an imported .e project (GBK positions) or a
 // native project (code points). Exercise both PE targets and both runtime forms.
 function execute(arch: 'x86' | 'x64', staticLink: boolean, legacy: boolean, body: string,
-  options: { spec?: boolean; procedures?: string; reject?: RegExp } = {}) {
+  options: { spec?: boolean; assemblyVars?: string; procedures?: string; reject?: RegExp } = {}) {
   const projectDir = mkdtempSync(join(tmpdir(), 'yc-legacy-text-'))
   try {
     writeFileSync(join(projectDir, 'p.epp'), 'Version=1\nOutputType=WindowsConsole\nPlatform=windows\n' +
       'LegacyReferenceTemps=1\n' + (legacy ? 'LegacyTextCodePage=936\n' : '') + 'File=EYC|main.eyc|1\n')
     writeFileSync(join(projectDir, 'main.eyc'), '.版本 2\n' + (options.spec ? '.支持库 spec\n' : '') +
-      '.程序集 启动\n.子程序 _启动子程序, 整数型\n' + body + '\n返回 (0)\n' + (options.procedures ?? ''))
+      '.程序集 启动\n' + (options.assemblyVars ?? '') + '.子程序 _启动子程序, 整数型\n' + body + '\n返回 (0)\n' + (options.procedures ?? ''))
     const result = buildNativeProject({ projectDir, arch, mode: 'compile', checkOnly: !!options.reject,
       target: staticLink ? { outputType: 'Project', staticLink: true } : undefined })
     if (options.reject) {
@@ -231,6 +231,84 @@ const recursive = `
 .如果真结束
 返回 (当前)`
 
+const variableAddresses = `
+.局部变量 甲, 文本型
+.局部变量 乙, 文本型
+.局部变量 数据, 字节集
+.局部变量 地址, 长整数型
+.局部变量 内容, 整数型
+.局部变量 条件, 逻辑型
+.局部变量 数, 整数型
+.局部变量 长整, 长整数型
+.局部变量 双精, 双精度小数型
+地址 = 取变量地址 (甲)
+.如果真 (地址 = 0 或 取变量数据地址 (甲) ≠ 0 或 指针到整数 (地址) ≠ 0)
+    返回 (1)
+.如果真结束
+甲 = “A”
+乙 = “B”
+内容 = 取变量数据地址 (甲)
+.如果真 (条件)
+    地址 = 取变量地址 (乙)
+    内容 = 取变量数据地址 (乙)
+.如果真结束
+.如果真 (地址 ≠ 取变量地址 (甲) 或 内容 = 0 或 地址 = 内容 或 指针到整数 (地址) ≠ 内容)
+    返回 (2)
+.如果真结束
+标准输出 (, 指针到文本 (地址), 指针到文本 (内容))
+甲 = “”
+.如果真 (取变量地址 (甲) ≠ 地址 或 指针到整数 (地址) ≠ 0 或 指针到文本 (内容) ≠ “”)
+    返回 (3)
+.如果真结束
+数据 = {1, 0, 255, 33, 2}
+内容 = 取变量数据地址 (数据)
+地址 = 取变量地址 (数据)
+.如果真 (指针到整数 (地址) ≠ 内容 或 指针到整数 (内容 - 4) ≠ 5 或 指针到字节集 (地址, 5) ≠ 数据)
+    返回 (4)
+.如果真结束
+标准输出 (, “|”, 取字节集长度 (指针到字节集 (地址, 6)), 取字节集长度 (指针到字节集 (内容, 6)))
+取变量地址 (数)
+地址 = 取变量地址 (数)
+数 = -1234567
+.如果真 (地址 ≠ 取变量数据地址 (数) 或 指针到整数 (地址) ≠ 数 或 指针到字节集 (地址, 4) ≠ 到字节集 (数))
+    返回 (5)
+.如果真结束
+.如果真 (释放内存 (地址) ≠ 0 或 写到内存 (0, 地址, 4) ≠ 0 或 数 ≠ -1234567)
+    返回 (6)
+.如果真结束
+地址 = 取变量地址 (条件)
+条件 = 真
+.如果真 (指针到整数 (地址) ≠ 1 或 指针到字节集 (地址, 4) ≠ {1, 0, 0, 0})
+    返回 (7)
+.如果真结束
+地址 = 取变量地址 (长整)
+.如果真 (指针到字节集 (地址, 8) ≠ 取空白字节集 (8))
+    返回 (8)
+.如果真结束
+长整 = 987654321098765
+双精 = 3.14159265358979
+.如果真 (地址 ≠ 取变量数据地址 (长整) 或 指针到字节集 (地址, 8) ≠ 到字节集 (长整) 或 指针到字节集 (取变量地址 (双精), 8) ≠ 到字节集 (双精))
+    返回 (9)
+.如果真结束
+地址 = 递归取值 (5)
+.如果真 (地址 = 0 或 指针到文本 (地址) ≠ “” 或 指针到整数 (地址) ≠ 0 或 取字节集长度 (指针到字节集 (地址, 1)) ≠ 0)
+    返回 (10)
+.如果真结束
+全局文 = “静态”
+地址 = 取变量地址 (全局文)
+内容 = 取变量数据地址 (全局文)
+.如果真 (释放内存 (地址) ≠ 0 或 释放内存 (内容) ≠ 0 或 地址 ≠ 取变量地址 (全局文) 或 指针到整数 (地址) ≠ 内容 或 指针到文本 (地址) ≠ 全局文)
+    返回 (11)
+.如果真结束
+内容 = 申请内存 (4, 42)
+.如果真 (指针到字节集 (内容, 4) ≠ {42, 42, 42, 42} 或 释放内存 (内容) ≠ 1)
+    返回 (12)
+.如果真结束
+.如果真 (释放内存 (内容) ≠ 0 或 取字节集长度 (指针到字节集 (内容, 1)) ≠ 0)
+    返回 (13)
+.如果真结束
+标准输出 (, “|OK”)`
+
 const measuring = `
 .局部变量 i, 整数型
 .局部变量 j, 整数型
@@ -264,12 +342,29 @@ const measuring = `
 
 describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 文本和字节集', arch => {
   const timer = '.子程序 读取计数, 长整数型\n置入代码 ({15, 49, 201, 195})\n返回 (0)'
+  it('拒绝取临时值、窄整数、单精度和借用参数的地址', () => {
+    for (const command of ['取变量地址', '取变量数据地址']) {
+      for (const body of [
+        command + ' (1 + 2)',
+        '.局部变量 值, 整数型\n' + command + ' (到整数 (值))',
+        '.局部变量 值, 短整数型\n' + command + ' (值)',
+        '.局部变量 值, 小数型\n' + command + ' (值)',
+      ]) execute(arch, false, true, body, { spec: true, reject: /取变量.*地址.*变量/ })
+      execute(arch, false, true, command + ' (回调)', {
+        spec: true, assemblyVars: '.程序集变量 回调, 子程序指针\n', reject: /直接存储/,
+      })
+      execute(arch, false, true, '.局部变量 值, 整数型\n借用 (值)', {
+        spec: true, procedures: '.子程序 借用\n.参数 值, 整数型, 参考\n' + command + ' (值)', reject: /直接存储/,
+      })
+    }
+  })
   it('拒绝未识别的内嵌指令、额外语句和不匹配的时间戳函数签名', () => {
     for (const procedures of [
       timer.replace('195}', '195, 0}'),
       timer.replace('49,', '305,'),
       timer.replace('长整数型', '整数型'),
       timer.replace('返回 (0)', '返回 (1)'),
+      timer.replace('返回 (0)', '.返回 (1)'),
       timer.replace('置入代码', '调试输出 (1)\n置入代码'),
     ]) {
       execute(arch, false, true, '调试输出 (读取计数 ())', { procedures, reject: /置入代码/ })
@@ -283,7 +378,7 @@ describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 
 .局部变量 这次, 长整数型
 上次 = 读取计数 ()
 这次 = 读取计数 ()
-标准输出 (, 上次, “|”, 这次 > 上次)`, { procedures: timer })).toMatch(/^[1-9]\d+\|真$/)
+标准输出 (, 上次, “|”, 这次 > 上次)`, { procedures: single ? timer.replace('返回 (0)', '.返回 (0)') : timer })).toMatch(/^[1-9]\d+\|真$/)
     })
     it(build + '导入工程区分倒查省略值和零，按 GBK 定位并截断分割结果', () => {
       expect(execute(arch, single, true, compatibility))
@@ -294,6 +389,12 @@ describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 
     })
     it(build + '局部数据地址随内容更新，越界读取和递归返回后的引用均失效', () => {
       expect(execute(arch, single, true, addressCases, { spec: true, procedures: recursive })).toBe('OK')
+    })
+    it(build + '变量地址跟随实际分支，区分变量和数据，并在退出当前递归层后失效', () => {
+      expect(execute(arch, single, true, variableAddresses, {
+        spec: true, assemblyVars: '.程序集变量 全局文, 文本型\n',
+        procedures: recursive.replace('取变量数据地址 (内容)', '取变量地址 (内容)'),
+      })).toBe('AA|00|OK')
     })
     it(build + '不变文本跨空循环和反向循环复用长度，外层和循环内改值后重新计长', () => {
       expect(execute(arch, single, true, measuring)).toBe('66|45|18|5|6|5')
