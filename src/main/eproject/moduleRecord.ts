@@ -140,19 +140,25 @@ export function stripReferencedModuleDeclarations(project: NativeParsedProject, 
   if (!interfaces.length) return
   const methods = new Map(project.methods.map(method => [method.id, method]))
   const formClasses = new Set(project.forms?.map(form => form.classId))
+  function projectedClass(module: ModuleInterface, klass: NativeParsedProject['classes'][number],
+    members: (NativeParsedProject['methods'][number] | undefined)[]) {
+    // 旧记录没有 ID 范围时，只接受完全由隐藏方法组成的占位声明。
+    if (!module.ranges.length && (!members.length || !members.every(m => m && (m.flags & 0x80)))) return false
+    if (klass.name === '__HIDDEN_TEMP_MOD__') {
+      return members.every(m => m && module.subroutines.has(m.name))
+    }
+    return klass.baseClass !== 0 && module.classes.has(klass.name)
+  }
   project.classes = project.classes.filter(klass => {
-    if (klass.formId || formClasses.has(klass.id) || klass.variables.length) return true
+    if (klass.formId || formClasses.has(klass.id)) return true
     const members = klass.methods.map(id => methods.get(id))
+    // 有些 .e 会连带保存模块类的完整方法体。ID 范围明确落在模块内时，
+    // 以范围归属为准，不再用 hasCode / 类变量把模块类误判为工程自有声明。
+    const ranged = interfaces.filter(module => module.ranges.length && owns(module, klass.id))
+    if (ranged.length) return !ranged.some(module => projectedClass(module, klass, members))
+    if (klass.variables.length) return true
     if (members.some(method => !method || method.hasCode)) return true
-    return !interfaces.some(module => {
-      if (!owns(module, klass.id)) return false
-      // 旧记录没有 ID 范围时，只接受完全由隐藏方法组成的占位声明。
-      if (!module.ranges.length && (!members.length || !members.every(m => m && (m.flags & 0x80)))) return false
-      if (klass.name === '__HIDDEN_TEMP_MOD__') {
-        return members.every(m => m && module.subroutines.has(m.name))
-      }
-      return klass.baseClass !== 0 && module.classes.has(klass.name)
-    })
+    return !interfaces.some(module => !module.ranges.length && projectedClass(module, klass, members))
   })
   // methods 仍用于表达式中的命令 ID 还原。其他声明同时检查各自的 Hidden 位和模块归属。
   function projected(item: { id: number; flags: number; name: string }, hidden: number,
