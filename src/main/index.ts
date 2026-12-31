@@ -432,8 +432,10 @@ function readMainWindowState(): MainWindowState | null {
 
     if (x !== undefined && y !== undefined) {
       const displayBounds = screen.getDisplayNearestPoint({ x, y }).workArea
-      const inHorizontal = x < (displayBounds.x + displayBounds.width)
-      const inVertical = y < (displayBounds.y + displayBounds.height)
+      // 窗口需与所在显示器工作区有实际交集；原先只判右下越界，
+      // 拔掉显示器或窗口落在左上外侧时仍会被当成有效坐标，导致窗口开在屏幕外找不回来。
+      const inHorizontal = x + width > displayBounds.x && x < (displayBounds.x + displayBounds.width)
+      const inVertical = y + height > displayBounds.y && y < (displayBounds.y + displayBounds.height)
       if (!inHorizontal || !inVertical) {
         return { width, height, isMaximized: !!raw.isMaximized }
       }
@@ -1063,7 +1065,12 @@ function createWindow(): void {
     mainWindow.setIcon(windowIconPath)
   }
 
-  const persistMainWindowState = (): void => {
+  let persistMainWindowStateTimer: ReturnType<typeof setTimeout> | undefined
+  const flushMainWindowState = (): void => {
+    if (persistMainWindowStateTimer !== undefined) {
+      clearTimeout(persistMainWindowStateTimer)
+      persistMainWindowStateTimer = undefined
+    }
     if (mainWindow.isDestroyed()) return
     const bounds = mainWindow.getBounds()
     writeMainWindowState({
@@ -1074,11 +1081,22 @@ function createWindow(): void {
       isMaximized: mainWindow.isMaximized(),
     })
   }
+  // resize/move 每秒可触发数十次，防抖写盘避免同步 writeFileSync 阻塞主进程事件循环。
+  const persistMainWindowState = (): void => {
+    if (persistMainWindowStateTimer !== undefined) clearTimeout(persistMainWindowStateTimer)
+    persistMainWindowStateTimer = setTimeout(flushMainWindowState, 250)
+  }
 
   mainWindow.on('resize', persistMainWindowState)
   mainWindow.on('move', persistMainWindowState)
   mainWindow.on('maximize', persistMainWindowState)
   mainWindow.on('unmaximize', persistMainWindowState)
+  mainWindow.on('closed', () => {
+    if (persistMainWindowStateTimer !== undefined) {
+      clearTimeout(persistMainWindowStateTimer)
+      persistMainWindowStateTimer = undefined
+    }
+  })
 
   mainWindow.on('ready-to-show', () => {
     if (previousWindowState?.isMaximized) {
@@ -1088,6 +1106,7 @@ function createWindow(): void {
   })
 
   mainWindow.on('close', (event) => {
+    flushMainWindowState()
     if (closeBypassWindowIds.has(mainWindow.id)) {
       closeBypassWindowIds.delete(mainWindow.id)
       return
@@ -1119,7 +1138,7 @@ function createWindow(): void {
         },
       }
     }
-    shell.openExternal(details.url)
+    if (isSafeExternalUrl(details.url)) shell.openExternal(details.url)
     return { action: 'deny' }
   })
 

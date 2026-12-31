@@ -11,6 +11,7 @@ import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
 import ModuleReferences, { withModuleReferences } from './ModuleReferences'
 import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
+import { projectSourcePath } from '../../languages/eyc/projectCallables'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
 import { ProjectTreeIcon, projectSymbol, projectSymbolLabel, type SymbolName } from './ProjectTreeIcon'
@@ -2113,7 +2114,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
       const names: string[] = []
       for (const f of dirFiles as string[]) {
         if (!f.toLowerCase().endsWith('.efw')) continue
-        const content = await window.api?.project?.readFile(projectDir + '\\' + f)
+        const content = await window.api?.project?.readFile(projectSourcePath(projectDir, f))
         if (cancelled || !content) continue
         try {
           const efwData = JSON.parse(content)
@@ -2340,7 +2341,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
         const tabFileName = (tab.filePath || tab.id || '').replace(/^.*[\\/]/, '')
         return tabFileName === sourceFileName
       })
-      const content = liveTab?.value ?? await window.api?.project?.readFile(projectDir + '\\' + sourceFile)
+      const content = liveTab?.value ?? await window.api?.project?.readFile(projectSourcePath(projectDir, sourceFile))
       const next = new Set<string>()
       if (content) {
         const lines = content.split(/\r?\n/)

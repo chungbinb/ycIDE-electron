@@ -1093,7 +1093,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
     if (!dirFiles) return
     const eycFiles = (dirFiles as string[]).filter(f => f.toLowerCase().endsWith('.eyc'))
     for (const fileName of eycFiles) {
-      const filePath = projectDir + '\\' + fileName
+      const filePath = projectSourcePath(projectDir, fileName)
       if (openFilePaths.has(filePath)) continue // 已在标签页中修改过
       const content = await window.api?.project?.readFile(filePath)
       if (!content || !content.includes(pattern)) continue
