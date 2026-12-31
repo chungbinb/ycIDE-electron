@@ -58,6 +58,45 @@ it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')('核心库实�
   }
 })
 
+it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')('画板补齐取设备句柄、画点、弧线、弦、饼、渐变矩形、多边形与单位转换', () => {
+  const projectDir = mkdtempSync(join(tmpdir(), 'yc-core-canvas-'))
+  try {
+    writeFileSync(join(projectDir,'测试.epp'),'OutputType=Console\nPlatform=x64\nFile=EYC|启动.eyc|1\n')
+    writeFileSync(join(projectDir,'启动.eyc'), `.版本 2
+.程序集 测试
+.子程序 _启动子程序
+.局部变量 图板, 画板
+图板.宽度 = 20
+图板.高度 = 20
+图板.画板背景色 = 0
+图板.清除 (, , , )
+调试输出 (图板.取设备句柄 () ≠ 0)
+图板.画笔粗细 = 1
+图板.画笔颜色 = 16777215
+图板.刷子颜色 = 16777215
+图板.画点 (1, 2, 255)
+调试输出 (图板.取点 (1, 2))
+图板.画多边形 ({2, 2, 18, 2, 10, 18})
+调试输出 (图板.取点 (12, 5))
+图板.画弧线 (0, 0, 10, 10, 0, 0, 10, 10)
+图板.画弦 (0, 0, 10, 10, 0, 0, 10, 10)
+图板.画饼 (0, 0, 10, 10, 0, 0, 10, 10)
+图板.画渐变矩形 (0, 0, 20, 20, 2, 255, 16711680)
+调试输出 (图板.取点 (0, 0))
+调试输出 (图板.取点 (10, 0))
+调试输出 (图板.取点 (19, 0))
+调试输出 (图板.单位转换 (12, 3))
+调试输出 (取字节集长度 (图板.取图片 (, )))`)
+    const result = buildNativeProject({projectDir})
+    expect(result.error).toBeUndefined()
+    const execution = spawnSync(result.outputFile, [], {cwd:projectDir,timeout:10000,encoding:'utf8',windowsHide:true})
+    expect(execution.status).toBe(0)
+    expect(execution.stdout.replace(/\r/g,'')).toBe('* 真\n* 255\n* 16777215\n* 255\n* 8388736\n* 15859725\n* 12\n* 1254\n')
+  } finally {
+    rmSync(projectDir,{recursive:true,force:true,maxRetries:5})
+  }
+})
+
 it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')('原生核心库在本机临时端口传递 TCP、UDP 数据', () => {
   const projectDir = mkdtempSync(join(tmpdir(),'yc-core-io-'))
   try {

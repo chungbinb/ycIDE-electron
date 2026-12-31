@@ -2949,6 +2949,21 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     if(key==='reset')body='for(auto& entry:ycEncryptedFiles)yc_core::call(158,{entry.second});ycEncryptedFiles.clear();'+body
     code+='case '+op+':{'+body+'}\n'
   }
+  for(const cmd of load('commands.ycmd').commands.filter(c=>c.ownerTypeName==='画板'&&[280,283,286,287,288,290,294,624].includes(c.commandIndex))){
+    const op=methods.length+1
+    const action={
+      280:'return o.deviceHandle();',
+      283:'o.point(int(f.raw(2)),int(f.raw(3)),int(f.raw(4)));return 0;',
+      286:'o.curve(0,int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),int(f.raw(6)),int(f.raw(7)),int(f.raw(8)),int(f.raw(9)));return 0;',
+      287:'o.curve(1,int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),int(f.raw(6)),int(f.raw(7)),int(f.raw(8)),int(f.raw(9)));return 0;',
+      288:'o.curve(2,int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),int(f.raw(6)),int(f.raw(7)),int(f.raw(8)),int(f.raw(9)));return 0;',
+      290:'{std::vector<int> colors;for(int i=7;i<2+int(f.raw(1));i++)if(f.has(i))colors.push_back(int(f.raw(i)));o.gradient(int(f.raw(2)),int(f.raw(3)),int(f.raw(4)),int(f.raw(5)),f.has(6)?int(f.raw(6)):2,colors);return 0;}',
+      294:'{auto a=(Array*)f.raw(2);if(a&&a->size>0){auto p=(int*)a->data;o.polygon(std::vector<int>(p,p+a->size),f.has(3)?int(f.raw(3)):-1);}return 0;}',
+      624:'return o.unitConvert(int(f.raw(2)),int(f.raw(3)));'
+    }[cmd.commandIndex]
+    methods.push({op,name:cmd.displayName,owner:'画板',params:cmd.params.map(p=>[p.type,+!!p.optional,+!!p.isVariable,+!!p.isArray]),ret:cmd.returnType,array:false,table:false,...(cmd.params.some(p=>p.repeatable)?{variadic:true}:{})})
+    code+=`case ${op}:{auto& o=f.object<yc_window::Canvas>(0);${action}}\n`
+  }
   code+=`case 10011:case 10012:case 10013:return f.create<yc_automation::Channel>();
     case 10014:return f.create<yc_automation::Serial>();
     case 10008:return f.create<yc_automation::Table>();

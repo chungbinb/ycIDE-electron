@@ -10,7 +10,7 @@
   "include/yc_window.hpp": "d33f60a6740ea4238d142d560031ce4865a1be0a2831a9bdf5904551ea1a7f53",
   "include/yc_controls.hpp": "cf32eb710f63dea9844b0f85a2068f7a1ea090ee2047f7d7bab99062bfc8bd13",
   "include/yc_component_events.hpp": "0df4841c183a80b6ff045374315313d5ad765b2219c007e74cb2ddbaee983204",
-  "include/yc_canvas.hpp": "9309b23ffc9c290b0ad7d1135a4fb553bcdcba3ac00081d404eacea71c851102",
+  "include/yc_canvas.hpp": "3ddd627725cd811f74afa780f0f4042f520388f0af2d89decf3713ab57871e87",
   "include/yc_printer.hpp": "0539f20ed196ddda28467f9061deeab9ecf2f6760d9a49ab0fdf1bad8e88c4f7",
   "impl/core-session.hpp": "7e5ee67fd0829a06301cd1fdfa4f83b70d65a0075e09d24032174153db83032b",
   "impl/linux.cpp": "bd41519b441455201ac948cefafa0dd3d2367376ca3c786278c9fdc2194022f7",
