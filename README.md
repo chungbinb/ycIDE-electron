@@ -1,94 +1,85 @@
 <img src="src/renderer/src/assets/peach/app/mascot.svg" width="128" align="right" alt="ycIDE 蜜桃小狐" />
 
-# ycIDE-electron
+# ycIDE · 易承语言集成开发环境
 
-> 基于 Electron + React + TypeScript 重构的易承语言集成开发环境
+用中文编写程序，拖放组件设计窗口，在同一个工程里编译和调试 Windows x86、x64 应用。ycIDE 桌面版基于 Electron，支持易语言风格的表格编辑，也可以将 AI 助手分离到第二块屏幕。
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE) — 源码可用，允许符合许可条件的用户修改、分发和商用。授权不包括 Anthropic 及其关联方。
+[下载 Windows 版](https://github.com/chungbinb/ycIDE-electron/releases) · [版本更新说明](版本更新说明.md) · [示例工程](examples/) · [开发与发布](docs/开发与发布.md) · [许可证](LICENSE)
 
-[图标预览](docs/ycide-icons.png) · [SVG 原稿](src/renderer/src/assets/peach) · [图标生成脚本](scripts/gen-app-icons.mjs)
+## 从标准计算器开始
 
-## 主要功能
+1. 下载并解压 Windows 版，启动 ycIDE。也可以[从源码启动](docs/开发与发布.md#从源码启动)。
+2. 在仓库的 [标准计算器目录](examples/standard-calculator/)中打开 `标准计算器.epp`，选择 **Windows / x64** 和内置自研编译器。
+3. 点击工具栏的运行按钮，试算一道加法。回到设计器，双击数字按钮就能查看对应的单击事件。
 
-- **表格式代码编辑器**：.eyc 源码按易语言风格以表格 + 代码行显示，带流程线、补全、语法检查；支持按行拖选、Shift / Ctrl 多选、代码预览缩略图。
-- **声明编辑器**：全局变量、常量表、自定义数据类型、资源表、DLL 命令都有对应的表格编辑器，编辑时项目管理器即时刷新。
-- **窗口设计器**：可视化设计窗口与组件，双击组件跳转到事件子程序。
-- **编译与调试**　Windows x86 和 x64 自研编译器支持普通编译、静态编译和[源码调试](docs/自研编译器调试.md)。可设置条件断点、单步执行、切换调用栈帧并查看或修改变量。
-- **社区账号与 AI 额度**　在桌面版登录社区账号，可使用社区提供的模型、查看余额和用量。使用自己的 API Key 时，仍由客户端直连服务商。
-- **AI 代码助手**：对话、编辑、Plan、Agent 四种模式；内置 DeepSeek、GLM，也可接入任意 OpenAI 兼容模型。Windows x64 版的计划和 Agent 可选用 [OpenCode 引擎](docs/OpenCode智能体.md)。
-- **独立 MCP 服务** 支持从 Codex 等客户端创建工程、编辑窗口和源码、检查诊断、静态编译 Windows EXE。无需启动 IDE，详见[独立服务接入说明](docs/MCP-Standalone.md)。
-- **外部 Agent 接入**：在插件管理中启用内置的 [本机 MCP 服务](docs/IDE-MCP.md)，可连接 Codex 等客户端，新建项目、编辑代码和窗口、执行工作台命令、创建插件及验证原生编译器改动。
-- **插件系统**：菜单、快捷键、主题、AI 模型、AI 工具、编译器、支持库、编辑器都由插件提供，可单独启用或停用；第三方插件可以用 JavaScript、易语言或任意语言编写（见下文「插件开发」）。
-- **项目管理器**：按窗口 / 程序集 / 全局变量 / 常量 / 数据类型 / DLL 命令 / 资源分类，顶部搜索框可直接按名称过滤。
+[代码编辑](#代码编辑) · [窗口设计](#窗口设计) · [AI 助手](#ai-助手) · [编译与调试](#编译与调试) · [插件与支持库](#插件与支持库) · [开发进度](#开发进度)
 
-## 技术栈
+## 代码编辑
 
-- **前端**：React 19 + TypeScript + Vite
-- **桌面框架**：Electron 43
-- **编辑器**：Monaco Editor（文本文件）+ 自研表格式代码编辑器（.eyc 源码）
-- **编译器**：内置 Windows x86/x64 原生后端和可选的 Zig 转译后端，可经编译器插件替换
-- **插件系统**：插件清单 + 独立插件宿主进程（JSON-RPC），第三方插件运行在受限进程中
-- **构建工具**：electron-vite + electron-builder
+打开窗口程序集，按表格编辑子程序、参数和局部变量。代码区用流程线标出分支与循环，支持补全、折叠和多行选择。右侧缩略图可以快速跳到其他子程序。
 
-📋 [版本更新说明](版本更新说明.md) · [版本开发日志](版本开发日志.md)
+![标准计算器的按键事件、条件分支和代码缩略图](docs/ycide-editor.png)
 
-## 编译器与原生 IDE 路线
+项目管理器按窗口、程序集和声明分类。全局变量、常量、数据类型、资源和 DLL 命令都有各自的声明表。已有工程可以导入 `.e` 文件，也可以通过[模块引用表](docs/模块引用表.md)复用模块。
 
-- [易承语言双版本与双自举总体设计](docs/易承语言双版本与双自举总体设计.md) 说明 `.版本 2` 兼容目标、`.版本 3` 扩展规则，以及编译器和 IDE 的自举路线。
-- [开发进度与待开发项](#开发进度) 按总体设计列出当前能力和下一步目标。[迭代计划与验收用例](docs/编译器与IDE自举迭代计划.md) 提供各阶段的验收条件和测试入口。
-- [原生编译器实施方案](docs/自研原生编译器实施方案.md) 记录 Windows 双架构后端的设计与实现。
-- [第三方支持库 SDK](sdk/native/README.md) 介绍 `.yclib` 源码包、闭源双架构 DLL 包和附带原生源码的包。打开支持库管理，点击“安装本地 .yclib”，再点击“应用选择”。
-- [Windows 自研编译器验证](docs/静态支持库验证.md) 分别记录编译检查、独立运行和未覆盖的范围。
-- [ycc0 命令行与验收](docs/ycc0.md) 说明如何使用 Node.js 单独检查、构建和运行原生工程。
-- [数据与运行时验收](docs/原生数据与运行时验收.md) 包含可运行的[记事本](examples/native-notepad/记事本.epp)、[递归 JSON 解析器](examples/native-json/JSON解析器.epp)和[版本 2 词法分析器](bootstrap/lexer/词法分析器.epp)。
+## 窗口设计
 
-在已安装仓库依赖的 Windows x64 环境，可用以下命令运行跨文件求和样例，预期输出 `* 42`。
+从右侧工具箱拖入组件，在左侧修改名称、标题、尺寸和位置。下图选中了数字 5 按钮，双击它即可跳到事件代码。
 
-```powershell
-npm.cmd run build:ycc0
-node out/ycc0/ycc0.cjs test
-node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
-```
+![窗口设计器中选中的数字 5 按钮、属性面板和组件工具箱](docs/ycide-designer.png)
 
-## 编译器环境准备（首次拉取后必读）
+## AI 助手
 
-自研原生编译器直接生成 Windows x86 或 x64 程序。第三方原生支持库需要提供与目标架构匹配的运行库。使用 Zig 插件时需要 `Zig (windows-gnu)`，仓库不包含 `compiler/zig/` 二进制文件。可按以下步骤配置。
+点击左侧活动栏的 **AI 助手**，在编辑器旁提问。需要更多空间时，双击面板标题、拖出标题栏，或点击 **在独立窗口打开 AI 助手**。将窗口移到另一块屏幕即可一边看代码一边对话。点击 **停靠到主窗口** 可回到侧栏，当前会话和输入草稿会保留。
 
-1. 从 [Zig 官方下载页](https://ziglang.org/download/) 按宿主平台下载：
-   - Windows x64：`zig-windows-x86_64-*.zip`
-   - macOS（Apple Silicon）：`zig-macos-aarch64-*.tar.xz`
-   - Linux：`zig-linux-*.tar.xz`
-2. 在项目根目录创建 `compiler/zig/`，解压后确保可执行文件位于 `compiler/zig/zig.exe`（Windows）或 `compiler/zig/zig`（macOS / Linux）。
-3. 运行 `compiler/zig/zig version` 验证安装。
-4. 也可以不解压到项目内：在 设置 →「编译」→ 编译器路径 中指定任意位置的 `zig.exe`（或其所在目录）。
+![独立 AI 助手窗口，左侧为标准计算器的会话记录，右侧为问答区、模型选择和权限设置](docs/ycide-ai.png)
 
----
+| 想做什么 | 选择模式 |
+| --- | --- |
+| 解释代码、分析报错，不修改文件 | Ask · 问答 |
+| 修改选中的代码 | Edit · 编辑 |
+| 拆解任务，先讨论实施步骤 | Plan · 计划 |
+| 让助手调用工具完成多步任务 | Agent · 智能体 |
+
+可在「模型配置」中使用自己的 API Key，接入 DeepSeek、GLM 或 OpenAI 兼容服务。也可以登录[社区账号](docs/discuz-community.md)，使用[社区额度](docs/ai-gateway.md)并查看用量。Windows x64 的 Plan 和 Agent 还可选用 [OpenCode](docs/OpenCode智能体.md)。
+
+使用 Codex 等外部客户端时，可通过[本机 MCP 服务](docs/IDE-MCP.md)操作已打开的工程，或通过[独立 MCP 服务](docs/MCP-Standalone.md)在不启动 IDE 的情况下创建工程、编辑窗口、检查诊断和静态编译。
+
+## 编译与调试
+
+自研编译器可直接生成 Windows x86 和 x64 的控制台程序、窗口程序和 DLL，支持普通编译和静态编译。使用第三方原生支持库时，请确认运行库与目标架构匹配。使用 Zig 插件需[另行配置工具链](docs/开发与发布.md#编译器配置)。
+
+[源码调试](docs/自研编译器调试.md)支持条件断点、单步执行和调用栈切换。程序暂停后，可以查看或修改变量，再继续运行。
+
+| 示例 | 适合了解 |
+| --- | --- |
+| [标准计算器](examples/standard-calculator/README.md) | 窗口布局、按钮事件和连续运算 |
+| [记事本](examples/native-notepad/记事本.epp) | 窗口程序与文件读写 |
+| [JSON 解析器](examples/native-json/JSON解析器.epp) | 递归调用与文本处理 |
+| [词法分析器](bootstrap/lexer/词法分析器.epp) | 用版本 2 源码处理语言标记 |
+
+## 插件与支持库
+
+在 **工具 → 插件管理** 中安装、启用或停用插件，并确认所需权限。开发者可以从 [JavaScript 模板](templates/plugins/js-hello)或[易语言模板](templates/plugins/eyc-hello)开始，也可通过标准输入输出和 JSON-RPC 接入其他语言编写的程序。详见[插件开发指南](docs/插件开发指南.md)。
+
+打开 **支持库管理**，按名称搜索并勾选所需的库，点击 **应用选择**。第三方库可通过「安装本地 .yclib」导入，打包方式见[支持库 SDK](sdk/native/README.md)。
+
+<details>
+<summary>查看支持库管理界面</summary>
+
+![编辑计算器源码时在侧栏查看支持库及其加载状态](docs/ycide-libraries.png)
+
+</details>
 
 ## 开发进度
 
-**内测版 v0.1.6 · 2026-12-31**　当前桌面版基于 Electron。自研编译器已能生成 Windows x86 和 x64 程序。用易承语言编写编译器和原生 IDE 的进度见下方「双自举」。
-
-### 桌面版已可用的功能
-
-| 模块 | 当前能力 |
-| --- | --- |
-| 代码与声明编辑 | 表格编辑、补全、折叠，编辑全局变量、常量、资源、自定义数据类型和 DLL 命令。问题面板可在编译前标出成员赋值类型错误 |
-| 窗口与工程 | 可视化设计窗口、绑定组件事件、导入 `.e` 工程、管理[模块引用](docs/模块引用表.md) |
-| Windows 原生编译 | 构建控制台程序、窗口程序和 DLL，支持 x86、x64 窗口回调。普通编译与静态编译的支持范围见[验证记录](docs/静态支持库验证.md) |
-| [原生调试器](docs/自研编译器调试.md) | 两种架构均支持条件断点、暂停、单步、切换调用栈帧、监视表达式、查看和修改变量 |
-| AI 代码助手 | 对话、编辑、Plan、Agent 和多模型接入，支持 [OpenCode](docs/OpenCode智能体.md) 与[本机 MCP 服务](docs/IDE-MCP.md) |
-| [社区账号](docs/discuz-community.md)与 [AI 额度](docs/ai-gateway.md) | 社区登录、额度查询、用量记录和赠送活动。管理员可分配额度，用户也可自带 API Key |
-| [插件](docs/插件开发指南.md)与[支持库](sdk/native/README.md) | 插件商店、权限管理、JavaScript 和易语言插件，支持安装第三方 `.yclib` 包 |
-| [Windows 更新](docs/增量发布.md) | 检查更新、查看版本说明、下载增量文件并由独立更新器安装 |
-
-### 语言版本与待开发项
-
-按[双版本与双自举总体设计](docs/易承语言双版本与双自举总体设计.md)，源码版本由每个文件的声明决定，与 ycIDE 的发布版本号相互独立。
+当前桌面版基于 Electron，自研原生后端面向 Windows x86 和 x64。用易承语言编写下一代编译器和原生 IDE 是后续目标。详见[总体设计](docs/易承语言双版本与双自举总体设计.md)、[原生编译器实施方案](docs/自研原生编译器实施方案.md)和[迭代验收计划](docs/编译器与IDE自举迭代计划.md)。
 
 - **`.版本 2` 持续兼容。** 旧文件没有声明时按版本 2 处理。后续分别核对原版易语言能否解析、相同输入的运行结果是否一致、所需依赖是否可用。
 - **[版本 3](docs/易承语言版本3.md)** 已开放表格编辑和编译，按文件启用指针型、条件编译和九个内置命令。旧文件默认沿用版本 2。
 
-### 编译器与运行时路线
+<details>
+<summary>编译器与运行时路线 · P1 至 P6</summary>
 
 各阶段可以并行推进。[迭代计划](docs/编译器与IDE自举迭代计划.md)为每个阶段规定了验收工程和通过条件。
 
@@ -101,7 +92,10 @@ node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
 | P5 调试与优化 | 已支持双架构源码调试，EXE、DLL 有[跨日期和目录的重编测试](tests/unit/nativeReproducibility.spec.ts) | 推进增量编译、优化后的单步定位和失败恢复，验证多代构建结果 |
 | P6 更多目标平台 | 当前原生后端生成 Windows x86、x64 的 PE 文件 | 逐步增加 ARM64 指令后端、ELF 和 Mach-O 文件格式，逐目标验证运行、调用约定、调试与自举 |
 
-### 双自举
+</details>
+
+<details>
+<summary>编译器与原生 IDE 自举里程碑</summary>
 
 **编译器自举**的目标是让上一代编译器编译出下一代。**IDE 自举**的目标是在原生 ycIDE 内修改、构建和调试下一版 ycIDE。
 
@@ -120,109 +114,22 @@ node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
 | I4 · IDE 自举 | 待开发 | 在原生 IDE A 中修改自身并构建 B，再用 B 构建 C，验证断点、单步与工程重开 |
 | I5 · 双自举 | 待开发 | 在干净环境中用原生 IDE 和已自举的编译器依次构建下一代编译器与 IDE，保留可恢复的上一版 |
 
-## 插件开发
+</details>
 
-IDE 的大部分功能本身就是插件（见仓库根目录 `plugins/`）。第三方插件可以：
+## 开发与贡献
 
-- 用 **JavaScript** 编写，运行在受限的插件进程中（只能访问自己的目录与声明过的网站）；
-- 用 **易语言** 编写：加载「插件开发支持库」（`插件_等待请求`、`插件_回复`、`插件_执行命令` 等），编译出的程序就是一个插件；
-- 用 **任意语言** 编写的可执行文件，经 stdio + JSON-RPC 与 IDE 通信。
+在仓库根目录运行 `npm install` 和 `npm run dev` 启动开发模式。提交改动前运行 `npm test`，涉及界面时再运行 `npm run test:ui`。请从 **dev** 创建分支，并将 Pull Request 提交到 **dev**。
 
-插件申请的权限（读写项目文件、修改文档、联网、调用 AI、使用终端等）需要用户确认后才启用。
+[构建与打包](docs/开发与发布.md) · [分支与发版](docs/开发与发布.md#分支与发版) · [Windows 增量更新](docs/增量发布.md) · [版本开发日志](版本开发日志.md) · [图标预览](docs/ycide-icons.png) · [SVG 原稿](src/renderer/src/assets/peach) · [图标生成脚本](scripts/gen-app-icons.mjs)
 
-- 📘 开发文档：[docs/插件开发指南.md](docs/插件开发指南.md)
-- 🏗️ 架构设计：[docs/插件架构设计稿.md](docs/插件架构设计稿.md)
-- 🧩 模板：[templates/plugins/js-hello](templates/plugins/js-hello)（JavaScript）、[templates/plugins/eyc-hello](templates/plugins/eyc-hello)（易语言）
-- 在 IDE 里：工具 → 插件管理（启用 / 停用 / 授权 / 卸载 / 商店）
+## 社区与贡献者
 
-## 开发
-
-```bash
-# 安装依赖
-npm install
-
-# 开发模式
-npm run dev
-
-# 检查（类型检查 + lint + 单元测试 + 编辑器契约测试）
-npm test
-
-# UI 测试（先构建，再用 Playwright 启动真实 IDE）
-npm run test:ui
-
-# 打包
-npm run package:win
-
-# 打包测试版压缩包（不含 compiler/ 目录，装有 7-Zip 时输出 .7z）
-npm run package:win:zip
-
-# Windows 签名打包（可选）
-npm run package:win:signed
-
-# 生成误报申诉包（示例）
-npm run security:av:report -- --sample "D:\\Documents\\ycIDE Projects\\新项目6\\output\\windows\\x64\\新项目6.exe" --compiler "zig c++" --target "windows-x64" --mode "运行(宿主平台)" --detection "VHO:Trojan-PSW.Win32.ReaderDB.gen"
-```
-
-## 杀毒软件误报排查与发布建议
-
-### 本地排查（用户）
-- 如果运行日志中出现 `spawn EPERM` / `EACCES` / `UNKNOWN`（或 errno 为 `-4048`），通常是安全软件拦截导致。
-- 先检查安全软件隔离区，确认是否已删除或阻止你刚编译的 exe。
-- 生成误报申诉包：
-
-```bash
-npm run security:av:report -- --sample "<你的exe路径>" --compiler "zig c++" --target "windows-x64" --mode "运行(宿主平台)"
-```
-
-- 生成目录默认位于 `debug_logs/av-report-时间戳/`，包含 `report.json` 与 `attachments/`，可直接提交给杀软厂商误报通道。
-
-### 发布建议（项目维护者）
-- 不把“让所有用户手工加白名单”作为默认方案。
-- 推荐在发布链路使用签名打包（证书通过环境变量注入）。
-- 可用环境变量：
-	- `YCIDE_WIN_CERT_FILE`：证书文件路径（PFX）
-	- `YCIDE_WIN_CERT_PASSWORD`：证书密码
-	- `YCIDE_WIN_TIMESTAMP_URL`：RFC3161 时间戳服务地址（可选）
-	- `YCIDE_WIN_PUBLISHER_NAME`：发布者名称（可选）
-	- `YCIDE_REQUIRE_WIN_SIGN=1`：强制要求签名（未配置证书时打包失败）
-
-## 分支与发版
-
-GitHub Actions 发布 Windows 完整包，Windows 本机运行 `npm run release:internal` 发布内测增量并同步国内完整包。首次启用、凭据配置和失败重发见[增量发布说明](docs/增量发布.md)。
-
-- **`dev`** 分支自内测版 `0.1.0` 起使用三段数字，后续按 `0.1.1`、`0.1.2` 递增。每次推送会自动构建内测包并发布到 GitHub 预发布区，标签为 `dev-v<版本号>`。发布前请先升版本号。
-- **`main`**：稳定版分支。从 dev 向 main 发起的 PR **合并后**自动构建稳定版。
-- 推送到 dev / main 以及每个 PR 都会自动跑类型检查、lint、单元测试与契约测试。
-- 发版时用 `npm version <版本> --no-git-tag-version` 改版本号，并在 [版本更新说明](版本更新说明.md) 顶部写上该版本的说明（打包时按版本号读取）。
-
-## 贡献
-欢迎任何形式的贡献！无论是修复 bug、添加新功能、改进文档还是提供反馈，都非常感谢。请遵循以下步骤：
-1. Fork 本仓库
-2. 从 `dev` 创建一个新的分支（`git checkout -b feature/your-feature-name dev`）
-3. 提交你的更改（`git commit -m 'Add some feature'`），提交前建议先跑一遍 `npm test`
-4. 推送到分支（`git push origin feature/your-feature-name`）
-5. 向 **`dev`** 分支创建一个 Pull Request
-
-## 📜 许可证
-
-ycIDE 采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可证。符合条件的用户可以使用、复制、修改、分发和商用。分发本作品或其实质性部分时，须保留版权声明、许可声明和第 2 条排除条款。再分发、再许可和衍生作品也须遵守第 2 条。
-
-> [!IMPORTANT]
-> 本许可不向 Anthropic、其关联方及第 2 条定义的其他排除对象授予读取、抓取、索引、训练或评估等权利。该限制涵盖为 Anthropic 或其关联方利益运行的 Claude、Claude Code 和 ClaudeBot 等系统。
->
-> 独立用户为自身且非 Anthropic 的目的，仍可自行选择工具和服务。这不赋予 Anthropic 保留或使用本作品的权利。
-
-此前已按 MIT 授予的权利继续有效，详见 [NOTICE](NOTICE)。第三方组件遵循各自的许可证。完整条款以仓库中的 [LICENSE](LICENSE) 为准，采用[官方 MITNC-1.0 固定版本](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)。
-
-## 联系方式
-如果你有任何问题、建议或想要参与开发，请随时通过以下方式联系我：
 - 邮箱：[chungbin@522.plus](mailto:chungbin@522.plus)
 - GitHub：[https://github.com/chungbinb](https://github.com/chungbinb)
 - QQ 群：767523155
 
-感谢你对 ycIDE 的关注和支持！希望这个项目能为中文母语和不会英文的开发者们提供一个强大、易用的集成开发环境。
-
-## 贡献人员名单
+<details>
+<summary>贡献人员名单</summary>
 
 | QQ昵称 | QQ号 | GitHub 名 | ycIDE 社区名 | 精易论坛网名 | 贡献类型 |
 |--------|------|-----------|-------------|-------------|---------|
@@ -238,3 +145,16 @@ ycIDE 采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可证。�
 | TermINatOr | 283100512 | — | — | — | 项目主要测试员 |
 | Tel: 小林子 喵~ | 452639766 | [452639766-cxl](https://github.com/452639766-cxl) | — | — | 项目测试、原生编译器长整数与双精度运算、数组和循环优化 |
 | *其它群里测试和反馈的朋友们* | — | — | — | — | 测试、反馈 |
+
+</details>
+
+## 许可证
+
+ycIDE 采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可证。符合条件的用户可以使用、复制、修改、分发和商用。分发本作品或其实质性部分时，须保留版权声明、许可声明和第 2 条排除条款。再分发、再许可和衍生作品也须遵守第 2 条。
+
+> [!IMPORTANT]
+> 本许可不向 Anthropic、其关联方及第 2 条定义的其他排除对象授予读取、抓取、索引、训练或评估等权利。该限制涵盖为 Anthropic 或其关联方利益运行的 Claude、Claude Code 和 ClaudeBot 等系统。
+>
+> 独立用户为自身且非 Anthropic 的目的，仍可自行选择工具和服务。这不赋予 Anthropic 保留或使用本作品的权利。
+
+此前已按 MIT 授予的权利继续有效，详见 [NOTICE](NOTICE)。第三方组件遵循各自的许可证。完整条款以仓库中的 [LICENSE](LICENSE) 为准，采用[官方 MITNC-1.0 固定版本](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)。
