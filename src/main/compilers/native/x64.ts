@@ -1428,6 +1428,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       stackOperand(scratchBase, 0x48, 0x89)
       emitValue(storedValue(statement.target.array, statement.value), scratchBase + 2)
       borrowElement(statement.target, false)
+      if (statement.target.array.type === 'int' && statement.target.array.integerBytes === 1) code.push(0x0f, 0xb6, 0xc0)
+      if (statement.target.array.type === 'int' && statement.target.array.integerBytes === 2) code.push(0x0f, 0xbf, 0xc0)
       moveRegister(1, scratchBase, false, true)
       if (isManaged(statement.target.array.type)) {
         code.push(0x48, 0x8b, 0x0a, 0x48, 0x89, 0x02)
