@@ -36,15 +36,24 @@ describe.skipIf(process.platform!=='win32').each(['x86','x64'])('%s 独立后端
     const source=`.支持库 shellex
 .程序集 主程序集
 .子程序 _启动子程序
-.局部变量 值, 整数型
+.局部变量 值, 长整数型
+.局部变量 文本值, 文本型
 .局部变量 表格, 对象
 .如果真 (假)
-    值 = 取指针地址 (“不会执行”)
+    文本值 = “不会执行”
+    值 = 取指针地址 (文本值)
 .如果真结束
 标准输出 (, 值 = 0, “|”, 表格 = 0, “|”, 0 ≠ 表格, “|”)
-值 = 取指针地址 (“示例”)
+文本值 = “示例”
+值 = 取指针地址 (文本值)
 标准输出 (, 0 ≠ 值, “|”, 指针到文本 (值))`
     for(const single of [false,true])expect(run(arch,single,source)).toBe('真|真|假|真|示例')
+  })
+
+  it('取指针地址不允许借用临时字符串的地址',()=>{
+    writeFileSync(join(dir,'main.eyc'),'.版本 2\n.支持库 shellex\n.程序集 主程序集\n.子程序 _启动子程序\n.局部变量 值, 长整数型\n值 = 取指针地址 (“临时值”)')
+    const built=buildNativeProject({projectDir:dir,arch,mode:'compile',checkOnly:true})
+    expect(built.error).toContain('取指针地址 需要变量')
   })
 
   it('导入工程按 GBK 字节定位笔画表，原生工程继续按 Unicode 字符定位',()=>{
