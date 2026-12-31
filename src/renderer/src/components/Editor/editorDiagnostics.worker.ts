@@ -19,6 +19,9 @@ self.onmessage = (event: MessageEvent<EditorDiagnosticsRequest>): void => {
     reservedNames: payload.reservedNames || [],
     commandSignatures: payload.commandSignatures,
     controlPropTypes: payload.controlPropTypes,
+    projectGlobalVars: payload.projectGlobalVars,
+    projectDataTypes: payload.projectDataTypes,
+    targetArch: payload.targetArch,
   })
 
   const response: EditorDiagnosticsResponse = {

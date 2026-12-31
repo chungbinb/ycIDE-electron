@@ -124,6 +124,8 @@ export type NativeValue =
   | { kind: 'select'; index: NativeValue; options: NativeValue[]; location: string }
   | { kind: 'choose'; condition: NativeValue; yes: NativeValue; no: NativeValue }
   | { kind: 'widget'; control: number; form?: string }
+  /** 以长整数返回的 Windows ABI 入口。内部 callback 仍可携带隐藏参数。 */
+  | { kind: 'procedureAddress'; symbol: string }
   | { kind: 'callback'; symbol: string; slot?: number; foreign?: { form?:string; args:number; stackArgs:number } }
   | { kind: 'control'; control: number }
   | { kind: 'element'; target: NativeElement }
@@ -188,6 +190,7 @@ export type NativeStatement =
   | { kind: 'return'; value: NativeValue }
 
 export interface NativeFunction {
+  callbackEntry?: { symbol: string; form?: string }
   debugLayout?: DebugLayout
   initializedScalarFrame?: boolean
   legacyByteText?: boolean

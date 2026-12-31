@@ -484,7 +484,7 @@ const pluginPage: EditorTab = { id: 'ycide:plugins', label: '插件管理', lang
 
 type RecentProject = { label: string; path: string }
 
-const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: RecentProject[]; onOpenRecentProject?: (item: RecentProject) => void; onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ recentProjects, onOpenRecentProject, themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'topleft', targetPlatform = 'windows', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
+const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: RecentProject[]; onOpenRecentProject?: (item: RecentProject) => void; onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; targetArch?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ recentProjects, onOpenRecentProject, themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'topleft', targetPlatform = 'windows', targetArch = 'x64', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
   const [tabs, setTabs] = useState<EditorTab[]>([])
   const [activeTabId, setActiveTabId] = useState<string | null>(null)
   // 工具页不参与项目保存、编译和源文件索引。
@@ -546,7 +546,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
   // 经 EycLanguageServiceContext 提供给表格编辑器（设计稿 §6.2 eyc/symbols），不再逐个作为 props 下传
   const { modules: referencedModules } = useModules(projectDir)
   const { shared: eycLanguageService, forSource } = useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPlatform })
-  const { projectGlobalVars, projectDllCommands, windowUnits } = eycLanguageService
+  const { projectGlobalVars, projectDataTypes, projectDllCommands, windowUnits } = eycLanguageService
   const [tabBarPosition, setTabBarPosition] = useState<TabBarPosition>(() => {
     try {
       const saved = localStorage.getItem(EDITOR_TAB_BAR_POS_KEY)
@@ -1611,6 +1611,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
             catalogCommands: independentItems,
             dllCommands: dllItems,
             projectGlobalVarNames: globalNames,
+            targetArch,
+            projectGlobalVars,
+            projectDataTypes,
             projectSubprogramNames: subprograms.filter(sub => sub.filePath !== f.filePath).map(sub => sub.name),
             windowControls: [...ownControls, ...crossControls],
             windowUnits,
@@ -1720,7 +1723,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
     },
     updateFormProperty,
     navigateToEventSub,
-  }), [referencedModules, floating, openThemeDetail, openLibraryDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, projectGlobalVars, projectDllCommands, windowUnits])
+  }), [referencedModules, floating, openThemeDetail, openLibraryDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, targetArch, projectGlobalVars, projectDataTypes, projectDllCommands, windowUnits])
 
   // 接收外部打开的项目文件
   useEffect(() => {
@@ -2144,6 +2147,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
     validCommandNames: textModeValidCommandNames,
     allKnownVarNames: textModeAllKnownVarNames,
     reservedNameSet: textModeReservedNameSet,
+    targetArch,
+    projectGlobalVars,
+    projectDataTypes,
   })
 
   useEffect(() => {
@@ -2731,6 +2737,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
                 showVarSummaryPanel={editorShowVarSummaryPanel}
                 projectDir={projectDir}
                 targetPlatform={targetPlatform}
+                targetArch={targetArch}
                 isClassModule={/\.ecc$/i.test(activeTab.filePath || activeTab.label)}
                 onClassNameRename={handleClassModuleNameRename}
                 onChange={value => updateText(activeTab.id, value, true)}

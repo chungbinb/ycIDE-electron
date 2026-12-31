@@ -23,7 +23,13 @@ export interface DiagCommandSignature {
   returnType?: string
 }
 
-export interface EditorDiagnosticsRequest {
+export interface DiagnosticProjectTypes {
+  targetArch?: string
+  projectGlobalVars?: { name: string; type: string }[]
+  projectDataTypes?: { name: string; fields: { name: string; type: string }[] }[]
+}
+
+export interface EditorDiagnosticsRequest extends DiagnosticProjectTypes {
   id: number
   text: string
   hasCommandCatalog: boolean
@@ -210,10 +216,6 @@ function normalizeDataTypeName(typeName: string): string {
   return (typeName || '').trim()
 }
 
-function isTextType(typeName: string): boolean {
-  return normalizeDataTypeName(typeName) === '文本型'
-}
-
 function isNumericType(typeName: string): boolean {
   return NUMERIC_TYPES.has(normalizeDataTypeName(typeName))
 }
@@ -242,13 +244,21 @@ export function variableNamesByLine(parsed: ReturnType<typeof parseLines>, exter
   })
 }
 
-function buildTypeScopes(parsed: ReturnType<typeof parseLines>): {
+interface TypeScopes {
   assemblyVars: Map<string, string>
   globalVars: Map<string, string>
   subScopes: SubScope[]
-} {
+  members: Map<string, Map<string, string>>
+}
+
+function buildTypeScopes(parsed: ReturnType<typeof parseLines>, project: DiagnosticProjectTypes): TypeScopes {
   const assemblyVars = new Map<string, string>()
-  const globalVars = new Map<string, string>()
+  const globalVars = new Map(project.projectGlobalVars?.map(v => [v.name, v.type]))
+  const members = new Map<string, Map<string, string>>()
+  for (const type of project.projectDataTypes ?? []) {
+    members.set(type.name, new Map(type.fields.map(f => [f.name, f.type])))
+  }
+  let currentFields: Map<string, string> | undefined
   const subScopes: SubScope[] = []
   let currentSub: SubScope | null = null
 
@@ -261,6 +271,12 @@ function buildTypeScopes(parsed: ReturnType<typeof parseLines>): {
 
   for (let i = 0; i < parsed.length; i++) {
     const ln = parsed[i]
+    if (ln.type === 'dataType' && ln.fields[0]) {
+      currentFields = new Map()
+      members.set(ln.fields[0].trim(), currentFields)
+    } else if (ln.type === 'dataTypeMember' && currentFields && ln.fields[0]) {
+      currentFields.set(ln.fields[0].trim(), normalizeDataTypeName(ln.fields[1]))
+    } else if (ln.type !== 'blank' && ln.type !== 'comment') currentFields = undefined
     if (ln.type === 'assemblyVar') {
       const name = (ln.fields[0] || '').trim()
       const dataType = normalizeDataTypeName(ln.fields[1] || '')
@@ -291,25 +307,30 @@ function buildTypeScopes(parsed: ReturnType<typeof parseLines>): {
   }
 
   closeCurrentSub(parsed.length - 1)
-  return { assemblyVars, globalVars, subScopes }
+  return { assemblyVars, globalVars, subScopes, members }
 }
 
 function resolveVarTypeAtLine(
   name: string,
   lineIndex: number,
-  scopes: { assemblyVars: Map<string, string>; globalVars: Map<string, string>; subScopes: SubScope[] },
+  scopes: TypeScopes,
 ): string {
-  const target = (name || '').trim().split(/[.。．]/)[0] || ''
-  if (!target) return ''
+  // 先在当前作用域解析根变量，再逐层查数据类型。不能把根变量的类型当作末级成员的类型。
+  const [target, ...path] = name.trim().replace(/\[[^[\]]+\]/g, '').split(/[.。．]/)
+  if (!IDENTIFIER_RE.test(target)) return ''
 
+  let type = ''
   for (const scope of scopes.subScopes) {
     if (lineIndex < scope.startLine || lineIndex > scope.endLine) continue
-    const subType = scope.vars.get(target)
-    if (subType) return subType
+    type = scope.vars.get(target) || ''
     break
   }
-
-  return scopes.assemblyVars.get(target) || scopes.globalVars.get(target) || ''
+  type ||= scopes.assemblyVars.get(target) || scopes.globalVars.get(target) || ''
+  for (const field of path) {
+    type = scopes.members.get(type)?.get(field) || ''
+    if (!type) break
+  }
+  return type
 }
 
 function parseAssignment(rawLine: string): { target: string; rhs: string; targetColumn: number } | null {
@@ -325,7 +346,7 @@ function parseAssignment(rawLine: string): { target: string; rhs: string; target
 function isPureNumericExpression(
   expr: string,
   lineIndex: number,
-  scopes: { assemblyVars: Map<string, string>; globalVars: Map<string, string>; subScopes: SubScope[] },
+  scopes: TypeScopes,
 ): boolean {
   const normalized = (expr || '').trim()
   if (!normalized) return false
@@ -370,7 +391,7 @@ function isPureNumericExpression(
 
 // ===== 命令参数数据类型检查 =====
 // 只对"能可靠推断"的实参类型做族级匹配（数值族/文本/逻辑/字节集/日期时间），
-// 通用型参数、无法推断的表达式（含运算符/常量/成员访问/未知变量）一律跳过，避免误报。
+// 通用型参数、无法推断的表达式（如未知常量或成员）一律跳过，避免误报。
 
 /** 数据类型 → 匹配族；'' 表示不参与判定（通用型/组件/自定义类型/指针等） */
 function classifyTypeFamily(typeName: string): string {
@@ -453,7 +474,7 @@ function isWholeCall(text: string, head: RegExpMatchArray): boolean {
 function inferArgTypeFamily(
   arg: string,
   lineIndex: number,
-  scopes: { assemblyVars: Map<string, string>; globalVars: Map<string, string>; subScopes: SubScope[] },
+  scopes: TypeScopes,
   signatures: Record<string, DiagCommandSignature>,
 ): { family: string; typeName: string } {
   const t = arg.trim()
@@ -465,10 +486,9 @@ function inferArgTypeFamily(
       ? { family: 'numeric', typeName: '小数型' }
       : { family: 'numeric', typeName: '整数型' }
   }
-  if (IDENTIFIER_RE.test(t)) {
+  if (IDENTIFIER_RE.test(t) || /[.。．\[]/.test(t)) {
     const varType = resolveVarTypeAtLine(t, lineIndex, scopes)
-    if (!varType) return { family: '', typeName: '' }
-    return { family: classifyTypeFamily(varType), typeName: varType }
+    if (varType) return { family: classifyTypeFamily(varType), typeName: varType }
   }
   // 嵌套命令调用：取返回类型（要求整个实参就是一次调用，如 到字节集(...)）
   const callHead = t.match(CALL_HEAD_RE)
@@ -491,7 +511,7 @@ function checkCommandArgTypes(
   text: string,
   textOffset: number,
   lineIndex: number,
-  scopes: { assemblyVars: Map<string, string>; globalVars: Map<string, string>; subScopes: SubScope[] },
+  scopes: TypeScopes,
   signatures: Record<string, DiagCommandSignature>,
   problems: EditorDiagnosticsProblem[],
 ): void {
@@ -614,7 +634,7 @@ export function buildEditorDiagnosticsProblems(
       local.params.push({ name, type: type || '整数型', isArray: flags?.includes('数组') })
     } else if (ln.type === 'assembly') local = undefined
   }
-  const typeScopes = buildTypeScopes(parsedForDiagnostics)
+  const typeScopes = buildTypeScopes(parsedForDiagnostics, request)
 
   if (request.hasCommandCatalog) {
     for (let i = 0; i < parsedForDiagnostics.length; i++) {
@@ -678,7 +698,8 @@ export function buildEditorDiagnosticsProblems(
     const ln = parsedForDiagnostics[i]
     if (ln.type !== 'code') continue
     const rawLine = (ln.raw || '').replace(FLOW_AUTO_TAG, '')
-    const assign = parseAssignment(rawLine)
+    const comment = maskQuotedText(rawLine).indexOf("'")
+    const assign = parseAssignment(comment < 0 ? rawLine : rawLine.slice(0, comment))
     const targetType = assign ? resolveVarTypeAtLine(assign.target, i, typeScopes) : ''
 
     // 行内括号配平：易语言语句单行成立，行内括号必须自洽（字符串内不计、行尾 ' 注释截断）。
@@ -724,7 +745,7 @@ export function buildEditorDiagnosticsProblems(
     // 编辑框「内容」的实际类型已按「输入方式」折算（如 输入整数 → 整数型，此时
     // `编辑框1.内容 ＝ 到文本(n)` 应报类型不匹配、`＝ n` 才合法）。
     // 右值类型无法可靠推断时保守跳过（与命令参数类型检查同一策略）。
-    if (assign && request.controlPropTypes) {
+    if (assign && !targetType && request.controlPropTypes) {
       const pm = assign.target.match(/^([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)[.．。]([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)$/)
       const propType = pm ? request.controlPropTypes[pm[1]]?.[pm[2]] : undefined
       if (pm && propType) {
@@ -744,16 +765,20 @@ export function buildEditorDiagnosticsProblems(
     // 地址类命令的返回值必须用 长整数型 接收：x64 地址 64 位，落进更窄的类型会被截断成
     // 无效地址（运行期指针到* 有可读性防护不至于崩，但数据必然读不回来）。
     // 目标类型已知且不是 长整数型 → 报错；与命令参数检查同策略，右值须整体恰为一次调用。
-    if (assign && targetType && targetType !== '长整数型') {
+    if (assign && targetType && targetType !== '长整数型' && request.targetArch !== 'x86') {
       const rhsTrim = assign.rhs.trim()
       const head = rhsTrim.match(CALL_HEAD_RE)
-      if (head && ADDRESS_RETURN_COMMANDS.has(head[1]) && isWholeCall(rhsTrim, head)) {
+      const command = head?.[1]
+      const procAddress = command === '取子程序地址' && (!signatures[command] ||
+        (signatures[command].returnType === '长整数型' && signatures[command].params[0]?.type === '子程序指针'))
+      if (head && (ADDRESS_RETURN_COMMANDS.has(head[1]) || procAddress) && isWholeCall(rhsTrim, head)) {
         problems.push({
           line: i + 1,
           column: assign.targetColumn,
           message: `“${head[1]}”返回 64 位地址（长整数型），变量“${assign.target}”是 ${targetType}，赋值会被截断成无效地址——请将变量类型改为 长整数型`,
           severity: 'error',
         })
+        continue
       }
     }
 
@@ -795,13 +820,15 @@ export function buildEditorDiagnosticsProblems(
       }
     }
 
-    if (assign) {
-      if (isTextType(targetType) && isPureNumericExpression(assign.rhs, i, typeScopes)) {
-        const targetName = assign.target.split(/[.。．]/)[0] || assign.target
+    if (assign && targetType) {
+      const expected = classifyTypeFamily(targetType)
+      const rhs = inferArgTypeFamily(assign.rhs, i, typeScopes, signatures)
+      if (expected && rhs.family && rhs.family !== expected) {
+        const label = /[.。．]/.test(assign.target) ? '成员' : '变量'
         problems.push({
           line: i + 1,
           column: assign.targetColumn,
-          message: `变量：${targetName} 为文本型，不能直接接收数值型值`,
+          message: `${label}“${assign.target}”类型不匹配，需要 ${targetType}，当前为 ${rhs.typeName}`,
           severity: 'error',
         })
       }

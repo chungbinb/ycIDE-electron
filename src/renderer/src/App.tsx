@@ -5745,6 +5745,7 @@ function App(): React.JSX.Element {
                   editorShowVarSummaryPanel={ideSettings.editorShowVarSummaryPanel}
                   tableRendererId={ideSettings.tableRendererId}
                   targetPlatform={targetPlatform}
+                  targetArch={targetArch}
                   readFileForExternalCheck={readFileForExternalCheck}
                   resolveFileEncoding={resolveFileEncoding}
                 />

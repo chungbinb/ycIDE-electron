@@ -1,6 +1,47 @@
 import { importNameBytes } from './pe'
 import type { NativeFunction } from './ir'
 
+export function cEntrySource(fn: NativeFunction, symbol: (name:string)=>string, alias: string, form?: string): string {
+  const params:string[]=[],args:string[]=[],setup:string[]=[],writeback:string[]=[]
+  const version=fn.name==='GetExtensionVersion'
+  const request=fn.name==='HttpExtensionProc'
+  const terminate=fn.name==='TerminateExtension'
+  if(terminate&&!fn.parameters.length)params.push('DWORD flags')
+  let self=0
+  for(const [j,p] of fn.parameters.entries()){
+    const a='a'+j
+    const field=p.name.startsWith('$self.')
+    if((p.recordName&&!field)||p.array||p.generic||p.type==='object'||p.type==='bytes'||p.name.startsWith('$return.'))
+      throw Error(fn.location+' DLL 导出不支持此参数 '+p.name)
+    if(field){
+      if(!self)params.push('W *instance')
+      args.push('(W)(instance+'+(self++)+')')
+      continue
+    }
+    const type=p.procedure||((version||request)&&j===0)?'W':p.type==='real'?'double':p.type==='long'?'long long':p.type==='text'?'const char*':'int'
+    if(p.byRef&&p.type==='text')throw Error(fn.location+' DLL 文本传址需要明确缓冲区大小')
+    params.push(type+(p.byRef?'* ':' ')+a)
+    const raw=p.byRef?'*'+a:a
+    const box=p.type==='real'?'num':p.type==='long'?'lng':undefined
+    if(p.byRef){
+      setup.push('if(!'+a+')RaiseException(ERROR_INVALID_PARAMETER,EXCEPTION_NONCONTINUABLE,0,NULL);W local'+j+'='+(box?box+'('+raw+')':raw)+';')
+      args.push('(W)&local'+j)
+      writeback.push('*'+a+'='+(box?(p.type==='real'?'real':'integer')+'(local'+j+')':'(int)local'+j)+';')
+      if(box)writeback.push('release((void*)local'+j+');')
+    }else args.push(box?box+'('+a+')':p.type==='text'?'readString((void*)'+a+',0)':a)
+    if(p.optional)throw Error(fn.location+' DLL 导出参数不能标记为可空')
+  }
+  if(self)setup.push('if(!instance)RaiseException(ERROR_INVALID_PARAMETER,EXCEPTION_NONCONTINUABLE,0,NULL);')
+  const type=fn.resultType
+  if(type==='bytes'||type==='object')throw Error(fn.location+' DLL 不能直接返回托管对象')
+  const ret=type==='text'?'const char*':type==='real'?'double':type==='long'?'long long':type?'int':'void'
+  const result=type==='text'?'static _Thread_local char* last;free(last);last=dllString(v,0);release((void*)v);return last;':type==='real'||type==='long'?ret+' out='+(type==='real'?'real':'integer')+'(v);release((void*)v);return out;':type?'return (int)v;':''
+  const storage = form === undefined ? '__declspec(dllexport) ' : 'static '
+  const init = form === undefined ? 'if(!ensureReady())return'+(type?' 0':'')+';' : ''
+  return storage+ret+' WINAPI '+alias+'('+(params.join(',')||'void')+'){'+init+setup.join('')+
+    'W v='+symbol(fn.name)+'('+(form ?? 'NULL')+args.map(s=>','+s).join('')+');'+writeback.join('')+result+'}\n'
+}
+
 // The linker decorates stdcall symbols on i686. Reserve ordered ASCII names
 // and replace only their entries in the PE export name table after linking.
 // GetProcAddress expects the actual GBK bytes for legacy Chinese clients.
@@ -14,42 +55,7 @@ export function dllExports(functions: NativeFunction[], symbol:(name:string)=>st
     if(i&&name.equals(list[i-1].name))throw Error('DLL 导出名重复 '+fn.name)
     const alias='ycExport'+String(i).padStart(6,'0')+'_'+ 'x'.repeat(name.length)
     names.set(alias,name)
-    const params:string[]=[],args:string[]=[],setup:string[]=[],writeback:string[]=[]
-    const version=fn.name==='GetExtensionVersion'
-    const request=fn.name==='HttpExtensionProc'
-    const terminate=fn.name==='TerminateExtension'
-    if(terminate&&!fn.parameters.length)params.push('DWORD flags')
-    let self=0
-    for(const [j,p] of fn.parameters.entries()){
-      const a='a'+j
-      const field=p.name.startsWith('$self.')
-      if((p.recordName&&!field)||p.array||p.generic||p.type==='object'||p.type==='bytes'||p.name.startsWith('$return.'))
-        throw Error(fn.location+' DLL 导出不支持此参数 '+p.name)
-      if(field){
-        if(!self)params.push('W *instance')
-        args.push('(W)(instance+'+(self++)+')')
-        continue
-      }
-      const type=p.procedure||((version||request)&&j===0)?'W':p.type==='real'?'double':p.type==='long'?'long long':p.type==='text'?'const char*':'int'
-      if(p.byRef&&p.type==='text')throw Error(fn.location+' DLL 文本传址需要明确缓冲区大小')
-      params.push(type+(p.byRef?'* ':' ')+a)
-      const raw=p.byRef?'*'+a:a
-      const box=p.type==='real'?'num':p.type==='long'?'lng':undefined
-      if(p.byRef){
-        setup.push('if(!'+a+')RaiseException(ERROR_INVALID_PARAMETER,EXCEPTION_NONCONTINUABLE,0,NULL);W local'+j+'='+(box?box+'('+raw+')':raw)+';')
-        args.push('(W)&local'+j)
-        writeback.push('*'+a+'='+(box?(p.type==='real'?'real':'integer')+'(local'+j+')':'(int)local'+j)+';')
-        if(box)writeback.push('release((void*)local'+j+');')
-      }else args.push(box?box+'('+a+')':p.type==='text'?'readString((void*)'+a+',0)':a)
-      if(p.optional)throw Error(fn.location+' DLL 导出参数不能标记为可空')
-    }
-    if(self)setup.push('if(!instance)RaiseException(ERROR_INVALID_PARAMETER,EXCEPTION_NONCONTINUABLE,0,NULL);')
-    const type=fn.resultType
-    if(type==='bytes'||type==='object')throw Error(fn.location+' DLL 不能直接返回托管对象')
-    const ret=type==='text'?'const char*':type==='real'?'double':type==='long'?'long long':type?'int':'void'
-    const result=type==='text'?'static _Thread_local char* last;free(last);last=dllString(v,0);release((void*)v);return last;':type==='real'||type==='long'?ret+' out='+(type==='real'?'real':'integer')+'(v);release((void*)v);return out;':type?'return (int)v;':''
-    source+='__declspec(dllexport) '+ret+' WINAPI '+alias+'('+(params.join(',')||'void')+'){if(!ensureReady())return'+(type?' 0':'')+';'+setup.join('')+
-      'W v='+symbol(fn.name)+'(NULL'+args.map(s=>','+s).join('')+');'+writeback.join('')+result+'}\n'
+    source += cEntrySource(fn, symbol, alias)
   }
   return {source,finish(image:Buffer){
     const pe=image.readUInt32LE(60),opt=pe+24,start=opt+image.readUInt16LE(pe+20)

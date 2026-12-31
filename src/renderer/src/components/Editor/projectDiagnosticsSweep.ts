@@ -4,6 +4,7 @@ import { LOGIC_OPERATOR_ALIASES } from './editorCoreUtils'
 import {
   buildControlPropTypes,
   buildEditorDiagnosticsProblems,
+  type DiagnosticProjectTypes,
   type DiagCommandSignature,
   type EditorDiagnosticsProblem,
 } from './editorDiagnosticsShared'
@@ -38,7 +39,7 @@ export interface SweepUnit {
   properties?: Array<{ name?: string; typeName?: string; pickOptions?: string[]; defaultValue?: string | number | boolean }>
 }
 
-export function sweepFileDiagnostics(opts: {
+export function sweepFileDiagnostics(opts: DiagnosticProjectTypes & {
   text: string
   catalogCommands: SweepCommandItem[]
   dllCommands: SweepCommandItem[]
@@ -102,6 +103,9 @@ export function sweepFileDiagnostics(opts: {
     constantNames,
     reservedNames: Array.from(reservedNames),
     commandSignatures: signatures,
+    projectDataTypes: opts.projectDataTypes,
+    targetArch: opts.targetArch,
+    projectGlobalVars: opts.projectGlobalVars,
     controlPropTypes: buildControlPropTypes(windowControls, windowUnits),
   })
 }

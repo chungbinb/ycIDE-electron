@@ -47,8 +47,8 @@
     {
       "commandId": "spec.GetSubAddress",
       "displayName": "取子程序地址",
-      "summary": "返回指定子程序的内存代码地址（在内联汇编代码中可以在执行本命令后立即检查EAX寄存器获得）",
-      "returnType": "整数型",
+      "summary": "返回指定子程序可供 Windows 调用的代码地址。请使用与目标平台和回调声明匹配的参数及返回类型，64 位程序应使用长整数型保存地址。",
+      "returnType": "长整数型",
       "category": "内存操作",
       "supportedPlatforms": [
         "windows"

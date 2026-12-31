@@ -146,6 +146,7 @@ interface EycTableEditorProps {
   showMinimapPreview?: boolean
   projectDir?: string
   targetPlatform?: string
+  targetArch?: string
   isClassModule?: boolean
   onClassNameRename?: (oldName: string, newName: string) => void
   onChange: (value: string) => void
@@ -348,7 +349,7 @@ function numberTableBlocks(blocks: RenderBlock[]) {
   return { tableRowNumMap, sourceLineNumMap }
 }
 
-const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
+const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', targetArch = 'x64', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
   const view = useContext(EditorWindow)
   const document = view.document
   // 项目语义来自 ycide.lang-eyc 语言服务、装饰来自宿主的装饰服务（设计稿 §6.2、§6.3），不再经 props 下传
@@ -5030,6 +5031,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     reservedNameSet,
     commandSignatures: diagCommandSignatures,
     controlPropTypes: diagControlPropTypes,
+    targetArch,
+    projectGlobalVars,
+    projectDataTypes,
   })
 
   // 声明重复/同名类错误（局部变量在当前子程序重复定义、子程序重名等）

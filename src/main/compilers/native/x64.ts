@@ -242,8 +242,10 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
   }
 
   for (const fn of program.functions) {
-    if(exports && fn.exported) {
-      exports.push({name:fn.exportName??fn.name,offset:code.length})
+    // DLL 导出与取址共用 Win64 ABI 入口。内部子程序还可能需要窗口上下文和装箱的长整数。
+    if ((exports && fn.exported) || fn.callbackEntry) {
+      if (exports && fn.exported) exports.push({name:fn.exportName??fn.name,offset:code.length})
+      if (fn.callbackEntry) mark(fn.callbackEntry.symbol)
       const start=prologue()
       const out=Math.max(32,(hiddenArgs+fn.parameters.length)*8)
       const size=out*2+8
@@ -268,12 +270,14 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           int32(out+i*8)
         }else{read(size+8+i*8);store(out+i*8)}
       }
-      code.push(0x48,0x8d,0x0d);staticRefs.push({offset:code.length,slot:once});int32(0)
-      relative(initializer,0x48,0x8d,0x15)
-      code.push(0x45,0x31,0xc0,0x45,0x31,0xc9)
-      callImport('KERNEL32.dll','InitOnceExecuteOnce')
       const finish=Symbol()
-      code.push(0x85,0xc0);relative(finish,0x0f,0x84)
+      if (exports) {
+        code.push(0x48,0x8d,0x0d);staticRefs.push({offset:code.length,slot:once});int32(0)
+        relative(initializer,0x48,0x8d,0x15)
+        code.push(0x45,0x31,0xc0,0x45,0x31,0xc9)
+        callImport('KERNEL32.dll','InitOnceExecuteOnce')
+        code.push(0x85,0xc0);relative(finish,0x0f,0x84)
+      }
       for(let i=params.length-1;i>=0;i--){
         const {p,idx,field}=params[i]
         read(out+idx*8)
@@ -285,7 +289,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         }
         store(out+(i+hiddenArgs)*8)
       }
-      if(hiddenArgs)code.push(0x31,0xc9)
+      if (hiddenArgs) {
+        const form = fn.callbackEntry?.form
+        const slot = form && formSlots.get(form)
+        if (typeof slot === 'number') asm.ref(slot, 0x48, 0x8b, 0x0d)
+        else code.push(0x31,0xc9)
+      }
       for(let i=hiddenArgs;i<params.length+hiddenArgs;i++){
         if(i<4){code.push(i<2?0x48:0x4c,0x8b,ARGUMENT_REGISTERS[i],0x24);int32(out+i*8)}
         else{read(out+i*8);store(i*8)}
@@ -637,13 +646,28 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         }
         const buffers = new Map<number,number>()
         for (const [index,record] of call.dllRecords ?? []) {
-          if(record.instance)next+=(next&1) // native pointer alignment for class members
+          if(record.instance || record.fields.some(f => f.width === 8)) next += next & 1
           const base = next
           buffers.set(index,base)
           next += Math.ceil(record.size/4)
           for (let j=base;j<next;j++){stackOperand(j,0xc7);int32(0)}
           for (const {offset,width,slot} of record.fields) {
             variableOperand(slot,0x8b)
+            if (!record.instance && slot.type === 'text') {
+              // WNDCLASSEX borrows these strings only until RegisterClassEx returns.
+              // An empty menu name means no menu, so leave the zeroed field NULL.
+              const empty = Symbol()
+              code.push(0x48,0x85,0xc0)
+              relative(empty,0x0f,0x84)
+              code.push(0x83,0x78,0xfc,0)
+              relative(empty,0x0f,0x84)
+              code.push(0x48,0x89,0xc1)
+              runtime.call(dll.entry.endsWith('W') ? 'wide' : encodeAnsi)
+              stackOperand(base + offset / 4, 0x48, 0x89)
+              mark(empty)
+              temporary.push(base + offset / 4)
+              continue
+            }
             if (slot.type==='real'||slot.type==='long') {
               // Boxed doubles and signed 64-bit integers share an eight-byte payload.
               const empty=Symbol()
@@ -853,6 +877,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         for (const [index,record] of call.dllRecords ?? []) {
           if (!record.instance && !record.copyBack && !dll.params[index].ref && !dll.params[index].array) continue
           for (const {offset,width,slot} of record.fields) {
+            if (!record.instance && slot.type === 'text') continue
             if(slot.type==='real'||slot.type==='long'){
               variableOperand(slot,0x8b,true)
               runtime.call('release')
@@ -1006,6 +1031,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           }else selectControl(value.control)
           if (value.control < 0) code.push(0x48, 0x89, 0xc8)
           else callImport('USER32.dll', 'GetDlgItem')
+          break
+        case 'procedureAddress':
+          code.push(0xb9);int32(8)
+          runtime.call('alloc')
+          relative(value.symbol, 0x48, 0x8d, 0x15) // lea rdx, [rip + entry]
+          code.push(0x48, 0x89, 0x10)              // mov [rax], rdx
           break
         case 'callback':
           if (value.slot !== undefined) stackOperand(value.slot,0x48,0x8b)

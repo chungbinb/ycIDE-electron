@@ -121,6 +121,19 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         record.fields.forEach((f,j)=>{
           const dest=plus(buf,record.instance?j*4:f.offset)
           const size=record.instance?4:f.width
+          if (!record.instance && f.slot.type === 'text') {
+            const w = reserve(), bufText = unicode ? w : reserve(), empty = Symbol()
+            save(w, 0)
+            if (!unicode) save(bufText, 0)
+            test(expr('byteLength', variable(f.slot)), empty)
+            save(w, expr('wide', variable(f.slot)))
+            if (!unicode) save(bufText, expr(gbk ? 'gbk' : 'ansi', local(w)))
+            label(empty)
+            store(dest, local(bufText))
+            if (!unicode) cleanup.push(() => invoke('release', local(bufText)))
+            cleanup.push(() => crt('free', local(w)))
+            return
+          }
           if(!record.instance && (f.slot.type==='real'||size===8)){
             const cell=f.slot.type==='real'?plus(address(record.fields[0].slot),f.offset/f.width*4):address(f.slot)
             const p=temp(expr('wideNumber',field(cell)))
@@ -303,6 +316,13 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       case 'sequence':statements(v.statements);evaluate(v.result);break
       case 'widget':load(widget(v.control,v.form));break
       case 'control':invoke('getText',widget(v.control));break
+      case 'procedureAddress': {
+        const raw = reserve(2)
+        save(raw, pointer(v.symbol))
+        save(raw + 4, 0)
+        invoke('bytes', addr(raw), 8)
+        break
+      }
       case 'callback':{
         if(v.foreign){
           const key=Symbol(),sig=v.foreign
@@ -992,11 +1012,14 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     label(epilogue);statements(fn.finalizers??[]);fn.managedLocals.forEach(drop)
     if (debug) store(global(debug.top.slot), local(locals + debug.node.slot * 4))
     local(result)();end(0, fn.initializedScalarFrame)
-    if(exports&&fn.exported){
-      exports.push({name:fn.exportName??fn.name,offset:a.position()})
-      begin(Symbol())
-      kernel('InitOnceExecuteOnce',global(once),pointer(initializer),0,0)
-      emit(0x85,0xc0);branch(bad,0x84)
+    // Win32 回调使用 stdcall，内部子程序另有首个隐藏 HWND，且长整数按装箱值传递。
+    if ((exports && fn.exported) || fn.callbackEntry) {
+      if (exports && fn.exported) exports.push({name:fn.exportName??fn.name,offset:a.position()})
+      begin(fn.callbackEntry?.symbol ?? Symbol())
+      if (exports) {
+        kernel('InitOnceExecuteOnce',global(once),pointer(initializer),0,0)
+        emit(0x85,0xc0);branch(bad,0x84)
+      }
       let actual=0,self=0
       const values=fn.parameters.map(p=>{
         if(p.name.startsWith('$self.')){
@@ -1016,7 +1039,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         }
         return arg(index)
       })
-      call(fn.name,0,...values)
+      call(fn.name,fn.callbackEntry?.form ? handle(fn.callbackEntry.form) : 0,...values)
       if(fn.resultType==='text'){
         const v=temp(),w=temp(expr('wide',v)),s=temp(expr(self?'gbk':'ansi',w))
         const last=global(staticCount++)
@@ -1027,7 +1050,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         if(fn.resultType==='real'){emit(0xdd,0x85);a.word(buf)}
         else{emit(0x8b,0x95);a.word(buf+4);local(buf)()}
       }else if(isManaged(fn.resultType))throw Error(fn.location+' DLL 不能直接返回托管对象')
-      end(!actual&&fn.name==='TerminateExtension'?1:actual)
+      end(exports && fn.exported && !actual && fn.name==='TerminateExtension' ? 1 : actual)
     }
   }
   callbacks.forEach(f=>f());rt.finish()

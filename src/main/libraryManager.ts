@@ -1290,6 +1290,14 @@ class LibraryManager {
       .map(l => ({ directory: l.filePath, fingerprint: l.sdkFingerprint }))
   }
 
+  // 编译器不能仅从 SDK 路径推断加载状态，随包的支持库（例如 spec）没有 SDK 指纹。
+  getNativeBuildLibraries() {
+    return {
+      sdkLibraries: this.getNativeLibraries(),
+      loadedLibraries: this.getLoadedLibrariesForTarget('windows').filter(lib => !lib.loadError).map(lib => lib.name),
+    }
+  }
+
   getLoadErrors(): string[] {
     return this.libraries.flatMap(l => l.loadError ? [l.loadError] : [])
   }

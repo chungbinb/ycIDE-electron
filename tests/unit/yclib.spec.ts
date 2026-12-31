@@ -34,6 +34,11 @@ it('本地源码包参与补全，直接引用和安装后引用均能双架构�
   const installed = libraryManager.getNativeLibraries()
   expect(installed).toHaveLength(1)
   for (const file of ['示例.eyc','示例.epp']) copyFileSync(join('sdk/native/source',file),join(root,file))
+  const pasted = readFileSync(join(root,'示例.eyc'),'utf8').replace(/^\.支持库\s+srcmath\s*$/m,'')
+  expect(pasted).not.toContain('.支持库 srcmath')
+  const buildPasted = () => buildNativeProject({projectDir:root,checkOnly:true,...libraryManager.getNativeBuildLibraries()},
+    new Map([['示例.eyc',pasted]]))
+  expect(buildPasted().error).toBeUndefined()
   for (const sdkLibraries of [installed, [{directory:archive}]]) for (const arch of ['x86','x64']) {
     const built = buildNativeProject({projectDir:root,mode:'compile',arch,sdkLibraries})
     expect(built.error).toBeUndefined()
@@ -47,6 +52,7 @@ it('本地源码包参与补全，直接引用和安装后引用均能双架构�
     }
   }
   libraryManager.unload('srcmath')
+  expect(buildPasted().success).toBe(false)
   expect(libraryManager.getNativeLibraries()).toHaveLength(0)
   expect(libraryManager.getAllCommands('windows').some(c=>c.name==='源码相加')).toBe(false)
 })

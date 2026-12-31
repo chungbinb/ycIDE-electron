@@ -5,6 +5,7 @@ import { buildSourceModule } from './moduleOutput'
 import { installedComPackage, type ComPackage } from './comPackage'
 import { copyCompatibilityAssets, editorSettingsAssets, stageCompatibilityAssets } from '../../eproject/sourceCompatibility'
 import { linkModules } from '../../moduleLinker'
+import { referencedCommands } from '../../sourceModule'
 import { adapters, withAdapters, type Library } from './bridge'
 import { readSdkPackage, type SdkReference } from '../../nativeSdk'
 import coreHost from '../../../../resources/native/core-host.json'
@@ -35,7 +36,11 @@ export interface NativeBuildOptions extends CompileOptions {
   projectFile?: string
   checkOnly?: boolean
   sdkLibraries?: SdkReference[]
+  /** IDE 本次编译可用的 Windows 支持库。独立命令行不读取 IDE 个人设置。 */
+  loadedLibraries?: readonly string[]
 }
+
+type SourceLibrary = { text: string; names: string[] }
 
 export function buildNativeProject(
   options: NativeBuildOptions,
@@ -46,7 +51,7 @@ export function buildNativeProject(
   const extra: Record<string, Library> = builtinAdapters()
   let com:ComPackage|undefined
   const binaries = new Map<string, Buffer>()
-  const sourceLibraries = new Map<string, string>()
+  const sourceLibraries = new Map<string, SourceLibrary>()
   try {
     com=installedComPackage(options.projectDir,options.projectFile,options.arch)
     if(com)Object.assign(extra,com.libraries)
@@ -54,7 +59,9 @@ export function buildNativeProject(
       const pkg = readSdkPackage(ref.directory)
       if (ref.fingerprint && ref.fingerprint !== pkg.fingerprint) throw new Error(pkg.id + ' 清单已改变，请重新加载支持库')
       if (Object.prototype.hasOwnProperty.call(extra, pkg.id)) throw new Error('重复的第三方支持库 ' + pkg.id)
-      if (pkg.sourceText !== undefined) sourceLibraries.set(pkg.id, pkg.sourceText)
+      if (pkg.sourceText !== undefined) {
+        sourceLibraries.set(pkg.id, { text: pkg.sourceText, names: pkg.adapter.methods.map(m => m.name) })
+      }
       // The frontend resolves source commands as ordinary functions. Register
       // only the library ID here to avoid creating a second native DLL binding.
       extra[pkg.id] = pkg.sourceText === undefined ? pkg.adapter : { ...pkg.adapter, methods: [] }
@@ -139,7 +146,7 @@ function writeImage(outputFile: string, image: Buffer, temporaryFile = outputFil
 
 function buildWithAdapters(
   options: NativeBuildOptions, editorFiles: Map<string, string> | undefined,
-  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, sourceLibraries: Map<string, string>, started: number, com?:ComPackage,
+  emit: ((message: CompileMessage) => void) | undefined, binaries: Map<string, Buffer>, sourceLibraries: Map<string, SourceLibrary>, started: number, com?:ComPackage,
 ): CompileResult & { error?: string } {
   const sources = new Map<string, string>()
   try {
@@ -263,7 +270,9 @@ function buildWithAdapters(
       for (const [file, text] of sources) if (/\.eyc$/i.test(file)) {
         for (const match of text.matchAll(/^\s*\.支持库[ \t]+([\w-]+)[ \t]*(?:'[^\n]*)?\r?$/gmi)) requested.add(match[1].toLowerCase())
       }
-      for (const [id, text] of sourceLibraries) if (requested.has(id)) {
+      const used = options.loadedLibraries?.length ? referencedCommands(sources) : undefined
+      for (const [id, { text, names }] of sourceLibraries) {
+        if (!requested.has(id) && !(used && options.loadedLibraries?.includes(id) && names.some(name => used.has(name)))) continue
         const file = '$yclib_' + id + '.eyc'
         if (sources.has(file)) throw Error('工程与支持库文件同名 ' + file)
         sources.set(file, text)
@@ -282,7 +291,9 @@ function buildWithAdapters(
     const settings = editorSettingsAssets(options.projectDir, sources.values())
     if (singleFile && settings.length) throw Error('静态编译需要外部配置文件：' + settings.join('、') + '，请使用普通编译')
     if(project.legacyReferenceTemps && isWindow && !singleFile)adaptLegacyControls(sources)
-    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources, project.legacyReferenceTemps,dllOutput,legacyFiles,project.legacyByteText,points)
+    const ir = lowerSources(sources, !dllOutput&&(!isWindow||!!project.startFromEntry), window, resources,
+      project.legacyReferenceTemps, dllOutput, legacyFiles, project.legacyByteText, points,
+      { loadedLibraries: options.loadedLibraries, pointerSize: arch === 'x86' ? 4 : 8 })
     const runtimes = new Map<string, Buffer>()
     const roots = [resolve(__dirname, '../../../../resources/native'), resolve(__dirname, '../../resources/native')]
     // Electron 按块打包后 __dirname 指向 out/main/chunks，worker 也可能没有 resourcesPath。

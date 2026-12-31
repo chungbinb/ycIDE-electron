@@ -3,6 +3,7 @@ import { accessibleCalls, ecIntrinsics } from './ecIntrinsics'
 import { audioIntrinsic } from './ecAudio'
 import { dialogIntrinsics } from './ecDialogs'
 import { wizardProjectFiles } from '../../eproject/ycProjectWriter'
+import { referencedCommands } from '../../sourceModule'
 import { parseNativeProjectSnapshot } from '../../eproject/sections'
 import { type Library, adapters, bridgeType, findOwner, invoke, tag } from './bridge'
 import { dllOrdinal, readDllCommands, type DllCommand } from './dll'
@@ -33,6 +34,8 @@ const comparisons = new Set<string>(['==', '=', '!=', '<', '<=', '>', '>='])
 const ifEnd: Readonly<Record<string, string>> = { 如果: '如果结束', 如果真: '如果真结束', 判断开始: '判断结束' }
 const closingCommands = new Set([...Object.values(ifEnd), '否则', '默认', '判断', '判断循环尾', '循环判断尾', '计次循环尾', '变量循环尾'])
 const zero: NativeValue = { kind: 'literal', value: 0 }
+// 前 15 项对应核心桥 10960 至 10974。取子程序地址由后端直接生成可调用入口。
+const specCommands = ['取文本','取文本_属性设置','取文本_属性读取','开始测试','结束测试','测试','输出文本行','验证','取变量地址','取变量数据地址','申请内存','释放内存','写到内存','指针到字节集','调用易系统功能','取子程序地址']
 type WidgetReference = Extract<NativeValue,{kind:'widget'}>
 
 function alwaysReturns(body: NativeStatement[]): boolean {
@@ -44,6 +47,8 @@ function lowerFunction(
   globals: VariableMap, records: Map<string, RecordType>, libraries: NativeLibraries, constants: Map<string, TypedValue>, dlls: Map<string, DllCommand>, instantiate: (fn: SourceFunction, types: NativeType[]) => string, allocateStatic:(slots:number)=>number, managedStatics:NativeSlot[], window?: NativeWindow, forms: NativeWindow[] = [], legacyReferenceTemps=false,
   unitMetadata: Map<NativeWindow,WidgetReference[]> = new Map(),
   debug?: { top: NativeSlot; tick: NativeSlot; limit: NativeSlot; points: Record<string, number[]> },
+  callbackEntries = new Map<string, NonNullable<NativeFunction['callbackEntry']>>(),
+  pointerSize: 4 | 8 = 8,
 ): NativeFunction {
   const locals = new VariableMap()
   const textTokens = new Map<NativeSlot, { payload: NativeSlot, token: NativeSlot }>()
@@ -774,6 +779,7 @@ function lowerFunction(
     }
     if (type==='long' && input.type==='real') return runtimeValue('realToLong','long',input)
     if (type === 'int' && (input.type === 'long' || input.type === 'real')) {
+      if (pointerSize === 8 && input.value.kind === 'procedureAddress') return input
       return runtimeValue('narrowInt', type, input, numberArg(Number(input.type === 'real')))
     }
     return widen(input, type)
@@ -1004,8 +1010,7 @@ function lowerFunction(
     }
     let unitIndex=-1
     let unitVariable:TypedValue|undefined
-    if(!parts&&libraries.enabled.has('spec')&&!callableNames.has(expr.name)&&!dlls.has(expr.name)){
-      const commands=['取文本','取文本_属性设置','取文本_属性读取','开始测试','结束测试','测试','输出文本行','验证','取变量地址','取变量数据地址','申请内存','释放内存','写到内存','指针到字节集','调用易系统功能','取子程序地址']
+    if(!parts&&!callableNames.has(expr.name)&&!dlls.has(expr.name)&&libraries.useSpec(expr.name)){
       if(expr.name==='调用子程序'){
         const [address,owner,out,...args]=expr.args
         if(address?.kind!=='var'||!address.name.startsWith('&')||owner?.kind!=='omitted')return fail(location,'调用子程序需要静态子程序地址')
@@ -1020,21 +1025,31 @@ function lowerFunction(
         }
         return {type:'bool',value:{kind:'sequence',statements:[action],result:numberArg(1).value}}
       }
-      const ix=commands.indexOf(expr.name)
+      const ix=specCommands.indexOf(expr.name)
       if(ix>=0){
         const count=expr.args.length
         if(count<[1,4,4,1,0,2,1,1,1,1,1,1,2,2,3,1][ix]||count>[30,4,4,1,0,2,1,1,1,1,2,1,3,2,3,1][ix])
           return fail(location,expr.name+' 参数数量错误')
+        if (expr.name === '取子程序地址') {
+          const target = expr.args[0]
+          if (target.kind !== 'var' || !target.name.startsWith('&')) return fail(location, '取子程序地址需要 &子程序名')
+          const cb = visibleFunction(target.name.slice(1), location)
+          if (cb.instance || cb.resultRecord || cb.single || cb.resultType === 'object' || cb.resultType === 'bytes' ||
+              cb.parameters.some(p => p.recordName || p.array || p.generic || p.optional || p.single || p.procedure ||
+                p.type === 'bytes' || p.type === 'object' || (p.byRef && isManaged(p.type)))) {
+            return fail(location, '子程序「' + cb.name + '」的参数或返回类型不支持 Windows 回调')
+          }
+          // 同一子程序在不同文件、不同调用点取到的入口必须相同，且独立于当前调用帧。
+          const symbol = '@callback:' + cb.symbol
+          callbackEntries.set(cb.symbol, { symbol, form: cb.form?.name })
+          return { type: 'long', value: { kind: 'procedureAddress', symbol } }
+        }
         const addressCommand = ix === 8 || ix === 9
         if (addressCommand && expr.args[0].kind !== 'var' && expr.args[0].kind !== 'ctrlProp')
           return fail(location, expr.name + ' 需要变量')
         const tags:number[]=[]
         const args=expr.args.map((e):TypedValue=>{
           if(e.kind==='omitted'){tags.push(0);return numberArg(0)}
-          if(ix===15&&e.kind==='var'&&e.name.startsWith('&')){
-            tags.push(8)
-            return {type:'int',value:{kind:'callback',symbol:visibleFunction(e.name.slice(1),location).symbol}}
-          }
           if(e.kind==='var'&&ix===0&&scopeOf(e.name)?.get(e.name)?.length!==undefined){
             const array=arrayVariable(e,location,expr.name)
             if(array.type==='object')return fail(location,'无法格式化对象数组')
@@ -1084,7 +1099,7 @@ function lowerFunction(
         return {type,value:invoke(adapters.krnln,10960+ix,args,type,tags)}
       }
     }
-    if(!parts && libraries.enabled.has('ewizard') && !callableNames.has(expr.name)){
+    if(!parts && libraries.available.has('ewizard') && !callableNames.has(expr.name) && !dlls.has(expr.name)){
       const commands=['置组件属性','复制程序','删除程序','修改程序','写出程序','定义模板变量','删除模板变量','清除修改记录','删除标记程序','删除程序段']
       const index=commands.indexOf(expr.name)
       if(index>=0){
@@ -1512,7 +1527,7 @@ function lowerFunction(
       if(!expr.args.length || !candidates?.length || candidates.some(c=>c.parameters.length))return
     }
     const name = memberName
-    if(!parts && name==='写到内存' && libraries.enabled.has('commobj') && !callableNames.has(name) && !dlls.has(name) &&
+    if(!parts && name==='写到内存' && libraries.available.has('commobj') && !callableNames.has(name) && !dlls.has(name) &&
       expr.args.length>=2 && expr.args.length<=3 && (!expr.args[2]||expr.args[2].kind==='omitted')){
       const data=lowerValue(expr.args[0],location),token=lowerValue(expr.args[1],location)
       if((data.type!=='text'&&data.type!=='bytes')||token.type!=='int')return fail(location,'需要文本或字节集和快速对象缓冲区编号')
@@ -1616,7 +1631,7 @@ function lowerFunction(
           if(v.type!=='int'&&v.type!=='long')return fail(location,'窗口消息参数需要整数')
           return coerce(v,'int')
         }
-        if(dll.entry.startsWith('CallWindowProc')&&expr.args.length===5){
+        if(dll.entry.startsWith('CallWindowProc')&&expr.args.length===5 && dll.params[0]?.type === '整数型' && pointerSize === 8){
           return {type:'int',value:invoke(adapters.krnln,10330,expr.args.map(integer),'int',[8,1,1,1,1])}
         }
         const proc=slot&&(slot.kind==='number'?Number(slot.value)===-4:slot.kind==='unop'?slot.operator==='-'&&slot.operand.kind==='number'&&Number(slot.operand.value)===4:
@@ -1931,7 +1946,14 @@ function lowerFunction(
         if (records.has(param.type) && (input.kind === 'var' || input.kind === 'arrayIdx')) {
           const key = input.kind === 'var' ? input.name : input.arrayName
           const record = scopeOf(key)?.records.get(key)
-          if (!record || record.name !== param.type || record.refs.size || [...record.fields].some(([k,t])=>!record.widths.has(k)&&(t!=='long'||record.lengths.has(k)||record.arrayLength!==undefined)) || !record.fields.size)
+          const userRecord = i === 0 && /^user32\.dll$/i.test(dll.dll)
+          const windowClass = userRecord && /^RegisterClassEx[AW]$/.test(dll.entry)
+          // WNDCLASSEX 的菜单名和类名是只读指针，注册期间按入口临时转换为 ANSI 或 UTF-16。
+          // 其他 DLL 结构仍须有明确的定长布局，不能把运行库的文本对象作为原生指针传出。
+          const classText = windowClass && record?.fields.size === 12 && !record.lengths.size && record.arrayLength === undefined
+          if (!record || record.name !== param.type || record.refs.size || [...record.fields].some(([k,t],j) =>
+              !record.widths.has(k) && !(classText && (j === 9 || j === 10) && t === 'text') &&
+              (t !== 'long' || record.lengths.has(k) || record.arrayLength !== undefined)) || !record.fields.size)
             return fail(location,label + ' 需要定长整数成员结构 ' + param.type)
           let first = 1
           let dynamicIndex: NativeValue | undefined
@@ -1958,7 +1980,7 @@ function lowerFunction(
             return fail(location,label+' 需要匹配的定长结构或结构数组')
           let size = 0, alignment = 1
           const layout = [...record.fields].map(([field,type]) => {
-            const width=type==='long'?8:record.widths.get(field)!
+            const width=type==='text'?pointerSize:type==='long'?8:record.widths.get(field)!
             alignment = Math.max(alignment,width)
             const offset = Math.ceil(size/width)*width
             const count=record.lengths.get(field)??1
@@ -1978,6 +2000,17 @@ function lowerFunction(
             return {offset,width,slot,count}
           })
           const stride=Math.ceil(size/alignment)*alignment
+          if (windowClass) {
+            const bytes = pointerSize === 8 ? 80 : 48
+            const expected = [4, 4, pointerSize, 4, 4, ...Array(7).fill(pointerSize)]
+            if (stride !== bytes || (layout.length === 12 && layout.some((f, j) => f.width !== expected[j]))) {
+              return fail(location, label + ' 的 WNDCLASSEX' + dll.entry.slice(-1) + ' 布局不匹配，需要 ' + bytes + ' 字节，句柄和回调地址应为 ' + pointerSize + ' 字节')
+            }
+          }
+          if (userRecord && /^(?:GetMessage[AW]|PeekMessage[AW]|TranslateMessage|DispatchMessage[AW])$/.test(dll.entry)) {
+            const bytes = pointerSize === 8 ? 48 : 28
+            if (stride < bytes) return fail(location, label + ' 的 MSG 结构至少需要 ' + bytes + ' 字节，当前为 ' + stride + ' 字节，请检查句柄、消息参数及坐标成员')
+          }
           const fields = []
           for(let row=0;row<rows;row++) for(const {offset,width,slot,count} of layout) {
             for(let n=0;n<count;n++) fields.push({offset:row*stride+offset+n*width,width,
@@ -2222,7 +2255,7 @@ function lowerFunction(
       if (!statement || expr.args.length !== 1) return fail(location,'子程序指针调用仅支持无参、无返回值的子程序')
       return { type:'int',value:{kind:'call',name,callbackSlot:procedures.get(expr.args[0].name),args:[],location} }
     }
-    if (!parts && name === '执行子程序' && libraries.enabled.has('shellex')) {
+    if (!parts && name === '执行子程序' && libraries.available.has('shellex')) {
       const [address, ...args] = expr.args
       if (output || address?.kind !== 'var' || !address.name.startsWith('&') || args.length > 1) return fail(location, '执行子程序需要工程内子程序地址及至多一个参数')
       const call = bindCall(address.name.slice(1), args, location)
@@ -2234,7 +2267,14 @@ function lowerFunction(
       id !== 'krnln' &&
       (libraries.enabled.has(id) || [...objects.values()].some(o => o.library === l)) && l.methods.some(m => !m.owner && (m.name === name || m.aliases?.includes(name))))?.[1]
       ?? (!parts && (!hasRuntimeCommand(name, libraries) || (name === '寻找文本' && expr.args.length === 4)) && adapters.krnln?.methods.some(m => !m.owner && m.name === name) ? adapters.krnln : undefined)
-    if (!lib) return
+      ?? (!parts && !callableNames.has(name) && !hasRuntimeCommand(name, libraries) ? libraries.fallbackCommands.get(name) : undefined)
+    if (!lib) {
+      if (!parts && !callableNames.has(name) && !dlls.has(name) && !libraries.available.has('spec') &&
+          (name === '调用子程序' || specCommands.includes(name))) {
+        fail(location, '命令「' + name + '」需要系统特殊功能支持库，请在支持库管理中启用 spec 或在源码中声明「.支持库 spec」', 'library.disabled')
+      }
+      return
+    }
     let operation = name
     if(lib===adapters.shell && ['删除到回收站','进度复制文件','进度移动文件'].includes(name) && expr.args.length===2 && expr.args[1].kind==='var' &&
       scopeOf(expr.args[1].name)?.get(expr.args[1].name)?.length!==undefined){
@@ -3206,6 +3246,9 @@ function lowerFunction(
 
   function value(text: string, location: string, expected?: NativeType, returning=false): NativeValue {
     const result = coerce(scalar(text, location), expected)
+    if (expected === 'int' && result.value.kind === 'procedureAddress') {
+      return fail(location, '取子程序地址返回 64 位地址，请用长整数型接收，避免截断')
+    }
     if(returning && legacyReferenceTemps && expected==='int' && result.type==='bool')
       return {kind:'binary',operator:'!=',left:result.value,right:zero}
     if (expected && result.type !== expected) fail(location, '需要' + typeName[expected] + '表达式，实际为' + typeName[result.type])
@@ -4228,7 +4271,7 @@ function lowerFunction(
             continue
           }
           // Keep a managed snapshot in this frame instead of truncating a 64-bit address.
-          if(libraries.enabled.has('shellex') && !callableNames.has('取指针地址') &&
+          if(libraries.available.has('shellex') && !callableNames.has('取指针地址') && !dlls.has('取指针地址') &&
              target.storage==='local' && !target.indirect && target.type==='int' && target.length===undefined &&
              /^取指针地址\s*\(/.test(assignment[2])){
             const rhs=expression(assignment[2],location)
@@ -4358,7 +4401,7 @@ function lowerFunction(
             })
             continue
           }
-          if(call.name==='执行子程序' && libraries.enabled.has('shellex') && call.args[0]?.kind==='var' && localCallbacks.has(call.args[0].name)){
+          if(call.name==='执行子程序' && libraries.available.has('shellex') && !callableNames.has(call.name) && !dlls.has(call.name) && call.args[0]?.kind==='var' && localCallbacks.has(call.args[0].name)){
             const key=call.args[0].name
             const callbacks=localCallbacks.get(key)!
             if(!callbacks.length)fail(location,'子程序指针尚未绑定')
@@ -5201,7 +5244,8 @@ function readConstants(file: string, source: string, constants: Map<string, Type
   }
 }
 
-export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false,points?: Record<string, number[]>): NativeProgram {
+export function lowerSources(sources: Iterable<[string, string]>, requireEntry = true, window?: NativeWindow, resources: ReadonlyMap<string, Buffer> = new Map(), legacyReferenceTemps=false,dllOutput=false,legacyFiles:ReadonlySet<string>=new Set(),legacyByteText=false,points?: Record<string, number[]>,
+  { loadedLibraries, pointerSize = 8 }: { loadedLibraries?: readonly string[]; pointerSize?: 4 | 8 } = {}): NativeProgram {
   const dlls = new Map<string, DllCommand>()
   const constants = new Map<string, TypedValue>()
   for (const [name, data] of resources) constants.set(name, { type: 'bytes', value: { kind: 'string', binary: true, value: data.toString('latin1') } })
@@ -5212,7 +5256,12 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     else code.push(entry)
   }
   const { functions, ordered, globals, scopes, staticCount, managedStatics, records, libraries: enabled } = collectDeclarations(code, window,dllOutput)
-  if(enabled.has('ewizard')){
+  const libraries = bindLibraries(enabled, loadedLibraries, () => {
+    const names = referencedCommands(new Map(code))
+    for (const name of dlls.keys()) names.delete(name)
+    return names
+  })
+  if(libraries.available.has('ewizard')){
     const categories={
       程序项类型:['程序集','子程序','全局变量','程序集变量','局部变量','子程序参数','数据类型','数据类型成员','DLL命令','DLL命令参数','窗口','窗口组件','常量或资源'],
       程序项属性:['名称','备注','常量或资源值','数据类型','数组类型','静态','参考','可空','公开','收缩','DLL库文件名','DLL库命令名']
@@ -5250,7 +5299,6 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     for (const form of forms) form.handlers = new Map()
     for (const fn of ordered) fn.form?.handlers?.set(fn.name,fn.symbol)
   }
-  const libraries = bindLibraries(enabled)
   if (requireEntry && !functions.has(ENTRY_NAME)) throw new NativeDiagnosticError({ code: 'entry.missing', message: '工程缺少 ' + ENTRY_NAME })
   if(dllOutput)for(const fn of ordered)if(fn.name==='_临时子程序'&&!fn.exported)fn.lines=[]
   const publicNames = ordered.filter(fn => fn.exported || fn.projectInternal).map(fn => fn.name)
@@ -5304,6 +5352,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     return first
   }
   const lowered: NativeFunction[]=[]
+  const callbackEntries = new Map<string, NonNullable<NativeFunction['callbackEntry']>>()
   const unitMetadata=new Map<NativeWindow,WidgetReference[]>()
   const debug = points
     ? { points, top: { storage: 'static' as const, type: 'text' as const, slot: allocateStatic(2) },
@@ -5312,7 +5361,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     while (lowered.length<queue.length) {
       const fn = queue[lowered.length]
       lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,
-        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0]),unitMetadata,debug))
+        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0]),unitMetadata,debug,callbackEntries,pointerSize))
       if(legacyByteText&&!legacyFiles.has(fn.location.split(':')[0]))lowered[lowered.length-1].legacyByteText=true
     }
   }
@@ -5363,6 +5412,10 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       const unnamed=runtimeValue('equal','bool',name,{type:'text',value:{kind:'string',value:''}})
       creationHandler(form).body.unshift({kind:'if',condition:unnamed.value,yes:registrations,no:[]})
     }else creationHandler(form).body.unshift(...registrations)
+  }
+  for (const fn of lowered) {
+    const entry = callbackEntries.get(fn.name)
+    if (entry) fn.callbackEntry = entry
   }
   if (debug) return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
   optimizeCalls(lowered)

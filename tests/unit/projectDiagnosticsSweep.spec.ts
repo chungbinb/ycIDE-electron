@@ -33,6 +33,15 @@ function run(text: string, extra?: Partial<Parameters<typeof sweepFileDiagnostic
 }
 
 describe('sweepFileDiagnostics：未打开文件的编译前扫描', () => {
+  it('使用跨文件自定义类型和全局声明检查成员赋值', () => {
+    const problems = run('.子程序 示例\n全局窗口.类名 ＝ “测试”', {
+      projectGlobalVarNames: ['全局窗口'],
+      projectGlobalVars: [{ name: '全局窗口', type: '窗口类' }],
+      projectDataTypes: [{ name: '窗口类', fields: [{ name: '类名', type: '整数型' }] }],
+    })
+    expect(problems).toMatchObject([{ line: 2, message: expect.stringMatching(/全局窗口.类名.*整数型.*文本型/) }])
+  })
+
   it('忽略注释中的大整数，枚举常量不按组件检查，返回可作变量', () => {
     expect(run(".子程序 示例\n.局部变量 返回, 整数型\n返回 = 1 ' 01111111111111111111111111111111\n调试输出 (#变体类型.数值型数组)")).toEqual([])
     expect(run(".子程序 示例\n调试输出 (9223372036854775808)").some(p => p.message.includes('超出范围'))).toBe(true)

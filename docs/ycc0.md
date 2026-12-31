@@ -1,6 +1,6 @@
 # ycc0 引导编译器
 
-当前为 Stage 0。使用 TypeScript 实现、以 Node.js 22 或更高版本运行，目标为 Windows x64。构建工具与 IDE 共享[工程解析](../src/main/compilers/project.ts)、[编译入口](../src/main/compilers/native/build.ts)和[诊断](../src/main/compilers/native/diagnostic.ts)。尚未用易承语言编译下一代编译器。
+当前为 Stage 0。使用 TypeScript 实现、以 Node.js 22 或更高版本运行，可生成 Windows x86 和 x64 程序。构建工具与 IDE 共享[工程解析](../src/main/compilers/project.ts)、[编译入口](../src/main/compilers/native/build.ts)和[诊断](../src/main/compilers/native/diagnostic.ts)。尚未用易承语言编译下一代编译器。
 
 ## 独立运行
 
@@ -10,14 +10,17 @@
 node out/ycc0/ycc0.cjs test
 node out/ycc0/ycc0.cjs check tests/fixtures/native-parameters/标量调用.epp --json
 node out/ycc0/ycc0.cjs build tests/fixtures/native-parameters/标量调用.epp --json
-node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp
+node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp --arch x86
+node out/ycc0/ycc0.cjs run tests/fixtures/native-parameters/标量调用.epp --arch x64
 ```
+
+`check`、`build` 和 `run` 都可用 `--arch x86` 或 `--arch x64` 指定目标架构。在 Windows x64 上运行上面两条 `run` 命令，预期均输出 `* 42`。
 
 | 命令 | 行为 |
 | --- | --- |
 | check | 按指定清单读文件，解析、绑定并检查目标代码限制，不创建构建目录 |
-| build | 检查通过后在工程的 `build/native/windows-x64/` 下写入同名 exe，失败保留上次成功产物 |
-| run | 在 Windows x64 构建并启动程序，工作目录是工程目录。标准输出及退出码来自程序 |
+| build | 按目标架构在工程的 `build/native/windows-x86/` 或 `build/native/windows-x64/` 下写入产物，失败保留上次成功产物 |
+| run | 构建并启动程序，工作目录是工程目录。标准输出及退出码来自程序 |
 | test | 在临时目录构建双程序集样本，执行 PE，核对数组传值、输出 42、Unicode 切片和退出码 0 |
 
 参数错误返回 2，构建或自检失败返回 1。check 和 build 支持 `--json`，输出包含 `success`、`outputFile`、`diagnostics` 和计数。源文件错误包括 `code`、`message`、`file`、`line`、`column`。行列从 1 起，普通语义错误列指向该语句开头，声明冲突关联首次声明。成功构建的 JSON 附带 PE 文件 SHA-256。

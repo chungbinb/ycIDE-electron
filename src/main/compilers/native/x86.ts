@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { adapters, type Library } from './bridge'
 import { storedValue, isManaged, slotCount, type NativeProgram, type NativeValue, type NativeStatement, type NativeSlot, type NativeArray, type NativeElement, type RuntimeCall, type NativeMenuItem } from './ir'
-import { dllExports } from './dllExports'
+import { cEntrySource, dllExports } from './dllExports'
 import { importNameBytes, manifestXml } from './pe'
 import { runtime32 } from './runtime32'
 
@@ -52,6 +52,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     return i
   }
   const ids=new Map(p.functions.map((f,i)=>[f.name,'fn'+i]))
+  for (const fn of p.functions) if (fn.callbackEntry) ids.set(fn.callbackEntry.symbol, 'entry_' + ids.get(fn.name))
   const symbol=(name:string)=>{
     const id=ids.get(name)
     if(!id)throw Error('找不到子程序 '+name)
@@ -85,6 +86,12 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
         setup.push('_Alignas(8) unsigned char '+buf+'['+rec.size+']={0};')
         for(const f of rec.fields){
           const addr=address(f.slot)
+          if (f.slot.type === 'text') {
+            const ptr = '*(void**)('+buf+'+'+f.offset+')'
+            setup.push(ptr+'=len(*'+addr+')?dllString(*'+addr+',1):NULL;')
+            cleanup.push('free('+ptr+');')
+            continue
+          }
           if(f.slot.type==='real'){
             // Fixed arrays use contiguous W entries in runtime32, including managed reals.
             const data=address(rec.fields[0].slot)
@@ -222,6 +229,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       case 'arrayCount':case 'arrayDepth':case 'arrayWidth':return array(v.array)+'->'+(v.kind==='arrayCount'?'n':v.kind==='arrayDepth'?'depth':'cols')
       case 'widget':return '(W)widget('+(v.form?'forms['+form(v.form)+']':'h')+','+v.control+')'
       case 'control':return 'text(widget(h,'+v.control+'))'
+      case 'procedureAddress':return 'lng((long long)(uintptr_t)&'+symbol(v.symbol)+')'
       case 'callback':
         if(v.foreign){
           const cb='foreignCallback'+callbacks.length
@@ -305,6 +313,10 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
     return 'for(int j=0;j<'+(s.length||1)+';j++)release((void*)'+address(s)+'[j]);'
   }
   const callbacks:string[]=[]
+  for (const fn of p.functions) if (fn.callbackEntry) {
+    const owner = fn.callbackEntry.form
+    callbacks.push(cEntrySource(fn, symbol, symbol(fn.callbackEntry.symbol), owner ? 'forms['+form(owner)+']' : 'NULL'))
+  }
   let prototypes='',code='',init='',loader=''
   for(const f of p.functions){
     const params=[...f.parameters,...f.parameters.filter(a=>a.optional).map(()=>({type:'bool' as const,byRef:false,array:false,procedure:false}))]

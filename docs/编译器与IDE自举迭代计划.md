@@ -96,3 +96,7 @@ npm.cmd run typecheck
 2. 已提取不依赖 Electron 的原生编译核心和 ycc0，引导工具可在隔离目录运行。已对照 IDE 和 CLI 的诊断、输出与产物，见[命令行测试](../tests/unit/ycc0.spec.ts)。
 3. P2 的三项工程退出条件在 Windows x64 已验收。原生记事本读写中文文件并保存多行文本，JSON 解析器通过递归、动态数组扩容和非法输入测试，版本 2 词法分析器逐项比对自身源码的记号和位置。定长和动态数组、参考与可空参数组合、自定义类型的实际范围见[数据与运行时验收](原生数据与运行时验收.md)。
 4. P3 已进入支持库交付验证。第三方 `.yclib` 支持源码、闭源 DLL 和附带原生源码的 DLL。Windows x86、x64 普通编译已用源码计算库和示例计算库验证。独立插件 ABI 与 EUI 运行时另行验收。
+5. P3、P4 已有 [Windows 回调测试](../tests/unit/nativeWindowCallbacks.spec.ts)和[多窗口事件测试](../tests/unit/nativeWindowCompiler.spec.ts)。x86、x64 均验证了跨调用帧取址、注册窗口类、投递消息和派遣回调。I1 的[易语言插件测试](../tests/unit/pluginEycSdk.spec.ts)覆盖激活、执行、停用及权限检查。I2 仍需用原生编辑器完成真实文件的编辑和保存重开。
+6. P5 已接通 Windows x86、x64 的[源码调试](自研编译器调试.md)。[可复现性测试](../tests/unit/nativeReproducibility.spec.ts)验证同版编译器跨日期、跨目录构建的控制台 EXE、窗口 EXE 和 DLL。Stage 2 与 Stage 3 的比较需要先完成编译器自举，仍待开发。
+
+完整阶段表和后续验收目标见 [README 开发进度](../README.md#开发进度)。

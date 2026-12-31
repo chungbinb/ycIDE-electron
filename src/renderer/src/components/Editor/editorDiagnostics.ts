@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   buildEditorDiagnosticsProblems,
+  type DiagnosticProjectTypes,
   type DiagCommandSignature,
   type EditorDiagnosticsProblem,
   type EditorDiagnosticsRequest,
   type EditorDiagnosticsResponse,
 } from './editorDiagnosticsShared'
 
-interface DiagnosticsWorkerInput {
+interface DiagnosticsWorkerInput extends DiagnosticProjectTypes {
   text: string
   hasCommandCatalog: boolean
   validCommandNames: Set<string>
@@ -45,8 +46,12 @@ export function useEditorDiagnosticsProblems(input: DiagnosticsWorkerInput): Edi
       reservedNames: Array.from(input.reservedNameSet),
       commandSignatures: input.commandSignatures,
       controlPropTypes: input.controlPropTypes,
+      projectGlobalVars: input.projectGlobalVars,
+      projectDataTypes: input.projectDataTypes,
+      targetArch: input.targetArch,
     }
-  }, [input.text, input.hasCommandCatalog, input.validCommandNames, input.allKnownVarNames, input.constantNames, input.reservedNameSet, input.commandSignatures, input.controlPropTypes])
+  }, [input.text, input.hasCommandCatalog, input.validCommandNames, input.allKnownVarNames, input.constantNames, input.reservedNameSet,
+    input.commandSignatures, input.controlPropTypes, input.projectGlobalVars, input.projectDataTypes, input.targetArch])
 
   const [result, setResult] = useState<{ input: typeof normalized; problems: EditorDiagnosticsProblem[] }>()
   useEffect(() => {

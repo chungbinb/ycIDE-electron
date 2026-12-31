@@ -29,6 +29,23 @@ type Chunk={file:string,text:string,owner?:string,unavailable?:string,database?:
 const namePattern=/[\p{L}_][\p{L}\d_]*/gu
 const references=/“[^”\n]*”|"[^"\n]*"|'[^\n]*|(?<![\p{L}\d_.。．])(?:&([\p{L}_][\p{L}\d_]*)|([\p{L}_][\p{L}\d_]*)(?=\s*[(（]))/gu
 
+// 源码支持库一旦加入就会声明它的全部子程序。只按实际的自由调用和 &子程序引用加载，
+// 避免把注释、字符串、成员方法或工程自己的同名子程序当成库依赖。
+export function referencedCommands(sources: ReadonlyMap<string, string>): Set<string> {
+  const used = new Set<string>(), declared = new Set<string>()
+  for (const [file, source] of sources) {
+    if (!/\.(eyc|ell)$/i.test(file)) continue
+    for (const line of source.split(/\r?\n/)) {
+      const declaration = /^\s*\.(子程序|DLL命令)\s+([^,，\s]+)/i.exec(line)
+      if (declaration) declared.add(declaration[2])
+      if (declaration || /\.ell$/i.test(file) || /^\s*\.(?:程序集|参数|局部变量|全局变量|程序集变量)\s/.test(line)) continue
+      for (const [, address, name] of line.matchAll(references)) if (address || name) used.add(address || name)
+    }
+  }
+  for (const name of declared) used.delete(name)
+  return used
+}
+
 // Translate recognized legacy x86 idioms into typed operations. Never execute
 // embedded machine code or treat an unknown instruction as a no-op.
 function portableBody(part:string){

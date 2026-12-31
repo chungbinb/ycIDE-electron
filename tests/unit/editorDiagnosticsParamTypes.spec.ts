@@ -36,6 +36,50 @@ function run(text: string): ReturnType<typeof buildEditorDiagnosticsProblems> {
 
 const SUB_HEAD = '.子程序 测试子程序\n.局部变量 文本变量, 文本型\n.局部变量 整数变量, 整数型\n'
 
+describe('编辑时检查赋值和自定义类型成员', () => {
+  const windowType = (type: string) => ({ name: '窗口类', fields: [
+    { name: '菜单名', type }, { name: '类名', type }, { name: '回调函数', type: '长整数型' },
+  ] })
+  function check(text: string, type = '整数型') {
+    return buildEditorDiagnosticsProblems({
+      text, hasCommandCatalog: false, validCommandNames: [], allKnownVarNames: [], reservedNames: [],
+      commandSignatures: signatures,
+      projectGlobalVars: [{ name: '窗口', type: '外层' }],
+      projectDataTypes: [windowType(type), { name: '外层', fields: [{ name: '属性', type: '窗口类' }] }],
+    })
+  }
+  it('同名变量和类型逐级查成员，两个错误同时出现，改声明后清除', () => {
+    const text = '.子程序 测试\n.局部变量 窗口类, 窗口类\n.局部变量 类名, 文本型\n' +
+      '窗口类.菜单名 ＝ “”\n    窗口类.类名 = 类名   \' 注释\n窗口类.回调函数 = 取子程序地址 (&回调函数)'
+    expect(check(text)).toMatchObject([
+      { line: 4, column: 1, severity: 'error', message: expect.stringMatching(/窗口类.菜单名.*整数型.*文本型/) },
+      { line: 5, column: 5, severity: 'error', message: expect.stringMatching(/窗口类.类名.*整数型.*文本型/) },
+    ])
+    expect(check(text, '文本型')).toEqual([])
+  })
+  it('支持全局嵌套成员、参数、数组下标和普通变量，未知成员保守跳过', () => {
+    const text = '.子程序 测试\n.参数 记录, 窗口类, 数组\n.局部变量 数, 整数型\n' +
+      '窗口.属性.类名 = 到文本 (1)\n记录[1]．菜单名 ＝ “错”\n数 = “错”\n' +
+      '数 = 窗口.属性.菜单名\n窗口.属性.不存在 = “未知”\n数 = 1.5'
+    expect(check(text).map(p => p.line)).toEqual([4, 5, 6])
+  })
+  it('局部声明覆盖全局符号，成员用作赋值右值时也检查类型', () => {
+    const text = '.子程序 测试\n.局部变量 窗口, 窗口类\n.局部变量 值, 文本型\n' +
+      '值 = 窗口.菜单名\n窗口.类名 = 窗口.菜单名\n.子程序 下一段\n窗口.属性.菜单名 = “错”'
+    expect(check(text).map(p => p.line)).toEqual([4, 7])
+  })
+  it('回调地址按目标架构检查成员宽度，同名的本地子程序不按库命令处理', () => {
+    const text = '.子程序 测试\n.局部变量 类, 窗口类\n类.回调 = 取子程序地址 (&回调函数)'
+    const run = (targetArch: string, source = text) => buildEditorDiagnosticsProblems({
+      text: source, targetArch, hasCommandCatalog: false, validCommandNames: [], allKnownVarNames: [], reservedNames: [],
+      projectDataTypes: [{ name: '窗口类', fields: [{ name: '回调', type: '整数型' }] }],
+    })
+    expect(run('x64')).toMatchObject([{ line: 3, message: expect.stringMatching(/64 位地址.*类.回调.*截断/) }])
+    expect(run('x86')).toEqual([])
+    expect(run('x64', text + '\n.子程序 取子程序地址, 整数型\n.参数 地址, 子程序指针\n返回 (1)')).toEqual([])
+  })
+})
+
 it('跨库同名控件的属性诊断使用各自定义，不按显示名串库', () => {
   const first = { name: '状态框', libraryName: 'first', englishName: 'Status', properties: [{ name: '状态', typeName: '整数型' }] }
   const second = { ...first, libraryName: 'vendor.controls', properties: [{ name: '状态', typeName: '文本型' }] }
