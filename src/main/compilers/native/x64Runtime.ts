@@ -1,3 +1,4 @@
+import { blockAbi, managedDescriptor } from '../memoryAbi'
 import { emitCpuInfo } from './cpuInfo'
 import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
@@ -9,7 +10,7 @@ interface RuntimeEmitter extends WindowEmitter {
   loadString: (value: string, register: 'rcx' | 'rdx') => void
 }
 
-type Helper = RuntimeOperation | 'boxBits' | 'alloc' | 'refill' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'gbkText' | 'gbkAnsi' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
+type Helper = RuntimeOperation | 'singleCell' | 'storeSingle' | 'loadSingle' | 'normalizeBuffer' | 'privatePayload' | 'copyText' | 'copyWide' | 'storeWide' | 'boxBits' | 'alloc' | 'refill' | 'retain' | 'release' | 'releaseArray' | 'resizeArray' | 'print' | 'offset' | 'open' | 'wide' | 'gbkText' | 'gbkAnsi' | 'dllAnsi' | 'dllTextW' | 'dllTextA' | 'readControl' | 'writeControl'
 type Register = 'rax' | 'rcx' | 'rdx' | 'r8' | 'r9'
 const registers = { rax: 0, rcx: 1, rdx: 2, r8: 8, r9: 9 }
 const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f, below: 0x82, above: 0x87, sign: 0x88 }
@@ -17,7 +18,7 @@ const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f,
 /**
  * 单线程不可变对象。rax 指向数据，前 8 字节依次为引用计数和字节数，
  * 末尾另留一个 0。长度不依赖终止符。堆对象另在 -16、-12 保存最近的
- * 码点和字节偏移。静态常量的引用计数为 -1，只有 8 字节头且不可写。
+ * 码点和字节偏移。只读常量采用同样的块头，引用计数为 -1。
  * 运行时以 Windows x64 ABI 借用输入，返回值交由调用方持有。
  */
 export function createRuntime(asm: RuntimeEmitter) {
@@ -552,8 +553,11 @@ export function createRuntime(asm: RuntimeEmitter) {
       emit(0xff, 0x11)
       load('rcx', a)
       mark(free)
-      emit(0x48, 0x83, 0xe9, 16)
-      crt('free')
+      save(a,'rcx')
+      kernel('GetProcessHeap')
+      load('r8',a)
+      emit(0x49,0x83,0xe8,blockAbi.headerSize,0x48,0x89,0xc1,0x31,0xd2)
+      kernel('HeapFree')
     },
     releaseArray() {
       save(a, 'rcx')
@@ -635,16 +639,22 @@ export function createRuntime(asm: RuntimeEmitter) {
       emit(0x89, 0xc9, 0x85, 0xc9) // 仅取低 32 位，最大长度为 INT_MAX
       branch('sign', failed)
       save(a, 'rcx')
-      emit(0x48, 0x83, 0xc1, 17)
-      set('rdx', 1)
-      crt('calloc')
+      kernel('GetProcessHeap')
+      emit(0x48,0x89,0xc1)
+      set('rdx',8) // HEAP_ZERO_MEMORY, including two trailing zero bytes
+      load('r8',a)
+      emit(0x49,0x83,0xc0,blockAbi.headerSize+2)
+      kernel('HeapAlloc')
       emit(0x48, 0x85, 0xc0)
       branch('ne', ready)
       mark(failed)
       error('原生运行时：数据长度溢出或内存不足')
       mark(ready)
       load('rcx', a)
-      emit(0xc7, 0x40, 8, 1, 0, 0, 0, 0x89, 0x48, 12, 0x48, 0x83, 0xc0, 16)
+      emit(0xc7,0x00); int32(blockAbi.magic)
+      emit(0xc7,0x40,4); int32(managedDescriptor)
+      emit(0x89,0x48,8,0x48,0x83,0xc0,blockAbi.headerSize)
+      emit(0xc7,0x40,0xf8,1,0,0,0,0x89,0x48,0xfc)
     },
     byteLength() {
       emit(0x8b, 0x41, 0xfc)
@@ -1117,15 +1127,148 @@ export function createRuntime(asm: RuntimeEmitter) {
       set('r9', 0)
       callImport('USER32.dll', 'PostMessageW')
     },
-    slotPointer(){emit(0x48,0x89,0xc8);boxNumber()},
-    numberPointer(){emit(0x48,0x8b,0x01);boxNumber()},
-    bufferPointer(){
-      const empty=Symbol()
-      emit(0x48,0x8b,0x01,0x48,0x85,0xc0)
-      branch('eq',empty)
-      emit(0x31,0xd2,0x83,0x78,0xfc,0,0x48,0x0f,0x44,0xc2)
-      mark(empty);boxNumber()
+    arrayDataPointer(){
+      // Return null for an empty descriptor even when capacity is retained.
+      emit(0x31,0xc0,0x83,0x79,8,0,0x48,0x0f,0x45,0x01)
+      boxNumber()
     },
+    // sdk/native/bridge.hpp Box.pointer points at Value, whose first field is VARIANT.
+    automationPointer(){
+      emit(0x31,0xc0,0x48,0x85,0xc9,0x74,4,0x48,0x8b,0x41,8)
+      boxNumber()
+    },
+    slotPointer(){emit(0x48,0x89,0xc8);boxNumber()},
+    // rcx = address of slot, edx = 8 for boxed scalars, 0 for variable-length data.
+    // Never hand out a read-only literal or a buffer shared with another value.
+    privatePayload(end){
+      const allocate=Symbol(), copy=Symbol(), ready=Symbol()
+      save(b,'rcx')
+      emit(0x48,0x8b,0x01,0x48,0x85,0xc0)
+      branch('eq',allocate)
+      emit(0x8b,0x48,0xfc,0x85,0xc9)
+      branch('eq',allocate)
+      emit(0x83,0x78,0xf8,1)
+      branch('eq',end)
+      save(c,'rcx')
+      jump(copy)
+      mark(allocate)
+      const number = Symbol()
+      emit(0x85,0xd2)
+      branch('ne',number)
+      // Canonicalize empty strings and byte sets before exposing either address.
+      load('rcx',b)
+      emit(0x48,0x8b,0x09)
+      call('release')
+      load('rcx',b)
+      emit(0x31,0xc0,0x48,0x89,0x01)
+      jump(end)
+      mark(number)
+      emit(0x31,0xc0)
+      set('rcx',8)
+      save(c,'rax')
+      mark(copy)
+      save(d,'rax')
+      call('alloc')
+      save(e,'rax')
+      load('r8',c)
+      emit(0x4d,0x85,0xc0)
+      branch('eq',ready)
+      emit(0x48,0x89,0xc1)
+      load('rdx',d)
+      crt('memcpy')
+      mark(ready)
+      load('rcx',b)
+      emit(0x48,0x8b,0x09)
+      call('release')
+      load('rax',e)
+      load('rcx',b)
+      emit(0x48,0x89,0x01)
+    },
+    copyText(end) {
+      const nonEmpty = Symbol()
+      emit(0x48, 0x85, 0xc9)
+      branch('ne', nonEmpty)
+      loadManaged('')
+      jump(end)
+      mark(nonEmpty)
+      save(b, 'rcx')
+      emit(0x8b, 0x49, 0xfc)
+      save(c, 'rcx')
+      call('alloc')
+      load('rdx', b)
+      load('r8', c)
+      emit(0x48, 0x89, 0xc1)
+      crt('memcpy')
+    },
+    copyWide(){
+      const zero=Symbol()
+      emit(0x31,0xc0,0x48,0x85,0xc9)
+      branch('eq',zero)
+      numberBits()
+      mark(zero)
+      boxNumber()
+    },
+    storeWide(){
+      // Store into the same cell even when the right hand side is a literal.
+      save(a,'rdx')
+      set('rdx',8)
+      call('privatePayload')
+      load('rcx',a)
+      const zero=Symbol()
+      emit(0x31,0xd2,0x48,0x85,0xc9)
+      branch('eq',zero)
+      emit(0x83,0x79,0xfc,8)
+      branch('ne',zero)
+      emit(0x48,0x8b,0x11)
+      mark(zero)
+      emit(0x48,0x89,0x10)
+      call('release')
+    },
+    // A single passed by value arrives in an eight-byte arithmetic box.
+    // Materialize its writable four-byte cell once and widen only on load.
+    singleCell(end){
+      const make=Symbol(), write=Symbol()
+      save(a,'rcx')
+      emit(0x48,0x8b,0x01,0x48,0x85,0xc0)
+      branch('eq',make)
+      emit(0x83,0x78,0xfc,4)
+      branch('eq',end)
+      mark(make)
+      save(b,'rax')
+      set('rcx',4);call('alloc')
+      save(c,'rax');load('rcx',b)
+      emit(0x48,0x85,0xc9)
+      branch('eq',write)
+      emit(0x83,0x79,0xfc,8)
+      branch('ne',write)
+      emit(0xf2,0x0f,0x5a,0x01,0xf3,0x0f,0x11,0x00)
+      mark(write)
+      call('release')
+      load('rax',c);load('rcx',a)
+      emit(0x48,0x89,0x01)
+    },
+    loadSingle(end){
+      const ordinary=Symbol()
+      emit(0x48,0x85,0xc9)
+      branch('eq',ordinary)
+      emit(0x83,0x79,0xfc,4)
+      branch('ne',ordinary)
+      emit(0xf3,0x0f,0x5a,0x01,0x66,0x48,0x0f,0x7e,0xc0)
+      boxNumber();jump(end)
+      mark(ordinary);call('copyWide')
+    },
+    storeSingle(){
+      save(a,'rdx')
+      call('singleCell')
+      load('rcx',a)
+      emit(0xf2,0x0f,0x5a,0x01,0xf3,0x0f,0x11,0x00)
+      call('release')
+    },
+    singlePointer(){call('singleCell');boxNumber()},
+    numberPointer(){set('rdx',8);call('privatePayload');boxNumber()},
+    bufferSlot(){save(b,'rcx');set('rdx',0);call('privatePayload');load('rax',b);boxNumber()},
+    normalizeBuffer(){set('rdx',0);call('privatePayload')},
+    bufferPointer(){call('normalizeBuffer');boxNumber()},
     perfCount(){counter('QueryPerformanceCounter')},
     perfFrequency(){counter('QueryPerformanceFrequency')},
     cpuName(){cpu(false)},

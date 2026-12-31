@@ -1,3 +1,4 @@
+import { blockAbi } from './compilers/memoryAbi'
 import { parseSimpleCall } from './transpiler/callSyntax'
 import { parseExpr, type Expr } from './transpiler/parser'
 import { createHash } from 'node:crypto'
@@ -181,7 +182,7 @@ export function compileYec(header: string, routines: string[]) {
       if(size) emit(Op.Statement,size)
     }
   }
-  const constants = Buffer.from(JSON.stringify([header,[...names.keys()]]))
+  const constants = Buffer.from(JSON.stringify([header,[...names.keys()],{block:blockAbi.version,headerSize:blockAbi.headerSize,automation:1}]))
   const payload = Buffer.alloc(4+constants.length+words.length/2*5)
   payload.writeUInt32LE(constants.length)
   constants.copy(payload,4)
@@ -200,7 +201,10 @@ export function readYec(bytes:Buffer):string {
      !digest(payload).equals(bytes.subarray(magic.length,magic.length+32))) throw invalid()
   let p=4+payload.readUInt32LE()
   if(p>payload.length || (payload.length-p)%5 || payload.length-p>10_000_000) throw invalid()
-  const [header,names]=JSON.parse(payload.subarray(4,p).toString('utf8'))
+  const [header,names,abi]=JSON.parse(payload.subarray(4,p).toString('utf8'))
+  // Legacy portable IR had no ABI marker and is rebound by the host.
+  if(abi!==undefined && (abi?.block!==blockAbi.version || abi?.headerSize!==blockAbi.headerSize || abi?.automation!==1))
+    throw Error('模块内存 ABI 不兼容，请使用当前编译器重新编译 .yec 模块')
   if(typeof header!=='string'||!Array.isArray(names)||names.some(x=>typeof x!=='string'||/[\r\n]/.test(x))) throw invalid()
   const stack:string[]=[]
   const lines:string[]=[header]

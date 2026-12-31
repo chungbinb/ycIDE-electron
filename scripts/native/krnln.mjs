@@ -993,8 +993,8 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     InBin: 'return yc_text::findBytes(f,false,false);',
     InBinRev: 'return yc_text::findBytes(f,true,legacyText);',
     StrComp: 'return yc_text::compare(f);',
-    pstr: 'return yc_spec::read(f,true);',
-    p2int: 'return yc_spec::read(f,false);',
+    pstr: 'return f.text(fromUtf8(krnln_pstr(f.number<long long>(f.raw(0)))));',
+    p2int: 'return Word(krnln_p2int(f.number<long long>(f.raw(0))));',
     InsText:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto s=wideToUtf8(f.any<yc_automation::Value>(i).text().c_str());data.insert(data.end(),s.begin(),s.end());}return krnln_InsBin(int(f.raw(1)),&data);`,
     InsBin:`Bytes data;for(int i=2;i<=int(f.raw(0));i++){auto part=bytes(f.raw(i));data.insert(data.end(),part.begin(),part.end());}return krnln_InsBin((int)f.raw(1),&data);`,
     CompPY:'return ycComparePinyin(wide((void*)f.raw(0)),wide((void*)f.raw(1)),!!f.raw(2),!!f.raw(3),0);',
@@ -1668,8 +1668,7 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     krnln_SyncPlayMP3(stringArg(f,0).c_str(),int(f.raw(1)),progress?notify:nullptr,f.has(4)?stringArg(f,4).c_str():nullptr);
     return 0;}
   case 10960:case 10961:case 10962:case 10963:case 10964:case 10965:case 10966:case 10967:
-  case 10968:case 10969:case 10970:case 10971:case 10972:case 10973:case 10974:case 10975:
-  case 10976:return yc_spec::execute(f,op);
+  case 10970:case 10971:case 10972:case 10973:case 10974:return yc_spec::execute(f,op);
   case 10910:case 10911:case 10912:case 10913:case 10914:
   case 10915:case 10916:case 10917:case 10918:case 10919:return yc_template::projectCommand(f,op);
   case 10810:case 10811:case 10812:case 10813:case 10814:return yc_template::command(f,op);

@@ -51,7 +51,7 @@ extern "C" long long spec_GetVarAddress(const void* var) {
 }
 
 // 文本/字节集/数组给**数据缓冲区**地址（长度/成员数为 0 时照帮助返回 0）；其余类型与 取变量地址 相同。
-// 注意：ycIDE 文本型是 UTF-16（std::wstring），数据地址指向宽字符缓冲，不是易语言的 GBK char*。
+// 此入口兼容旧版直接传入 std::wstring 的调用方。新转译代码通过 YC_TEXT::data_address 取得可写 UTF-8，再调用 spec_GetVarAddress。
 extern "C" long long spec_GetVarDataAddr(const void* var, int dataType) {
   if (!var) return 0;
   switch (dataType) {

@@ -32,7 +32,11 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   let locals=0
   const slot=(s:NativeSlot)=>s.storage==='local'?addr(locals+4*s.slot):global(s.slot)
   const address=(s:NativeSlot)=>s.indirect?field(slot(s)):slot(s)
-  const variable=(s:NativeSlot)=>field(address(s))
+  const variable=(s:NativeSlot):()=>void=>{
+    if(s.length===undefined && (s.integerBytes===1||s.integerBytes===2))
+      return ()=>{load(address(s));emit(0x0f,s.integerBytes===1?0xb6:0xbf,0x00)}
+    return field(address(s))
+  }
   const width=(s:NativeSlot)=>isManaged(s.type)?8:4
   const array=(s:NativeArray)=>{
     if(!s.length)return address(s)
@@ -85,11 +89,18 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   function put(s:NativeSlot,p:Arg,v:Arg){
     const dest=temp(p)
     load(v)
+    if(s.length===undefined && (s.integerBytes===1||s.integerBytes===2)){
+      emit(0x50);dest();emit(0x59)
+      if(s.integerBytes===2)emit(0x66)
+      emit(s.integerBytes===1?0x88:0x89,0x08)
+      return
+    }
     if(isManaged(s.type))keep(()=>invoke('release',field(dest)))
     else if(s.integerBytes===1)emit(0x0f,0xb6,0xc0)
     else if(s.integerBytes===2)emit(0x0f,0xbf,0xc0)
     const result=temp()
     store(dest,result)
+    if(s.addressedBuffer)invoke('bufferPointer',dest)
   }
   const widget=(id:number,form?:string):Arg=>{
     const h=form?handle(form):arg(0)
@@ -242,7 +253,9 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       case 'literal':load(v.value);break
       case 'string':literal(v.value,v.binary?'latin1':'managed')();break
       case 'load':
-        if (v.source.type === 'int' && !v.source.indirect && v.source.storage === 'local') local(locals + v.source.slot * 4)()
+        if (v.source.type === 'int' && (v.source.integerBytes??4)===4 && !v.source.indirect && v.source.storage === 'local') local(locals + v.source.slot * 4)()
+        else if(v.source.addressedBuffer)invoke('copyText',variable(v.source))
+        else if(v.source.addressedWide)invoke(v.source.single?'loadSingle':'copyWide',variable(v.source))
         else read(v.source,variable(v.source))
         break
       case 'element':
@@ -639,6 +652,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           }
           const update=matchWideUpdate(s)
           if(update)emitWideUpdate(update)
+          else if(s.target.addressedWide&&s.value.kind!=='literal')invoke(s.target.single?'storeSingle':'storeWide',address(s.target),value(s.value))
           else if (s.target.type === 'int' && !s.target.indirect && s.target.storage === 'local' && (s.target.integerBytes ?? 4) === 4) {
             save(locals + 4 * s.target.slot, value(s.value))
           } else put(s.target,address(s.target),value(storedValue(s.target,s.value)))

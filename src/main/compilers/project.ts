@@ -14,6 +14,7 @@ export interface ProjectInfo {
   moduleTest?:string
   moduleOptions?: import('../../shared/modules').ModuleProjectOptions
   modules?: string[]
+  moduleResources?: Map<string,Buffer>
   uiProvider?: string
   uiProviderApiVersion?: number
   uiProviderPluginVersion?: string

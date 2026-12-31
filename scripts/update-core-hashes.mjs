@@ -18,6 +18,7 @@ export const CORE_LIBRARY_HASHED_FILES = [
   'codegen/window.cjs',
   'control-traits.json',
   'include/yc_krnln.hpp',
+  'include/yc_memory.hpp',
   'include/yc_grid.hpp',
   'include/yc_table.hpp',
   'include/yc_io.hpp',

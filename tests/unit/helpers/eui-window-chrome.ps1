@@ -14,6 +14,7 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class EuiChromeProbe {
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,int flags);
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
@@ -96,10 +97,25 @@ try {
         $bitmap = New-Object System.Drawing.Bitmap($client.Right, $client.Bottom)
         $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
         try {
-            $dc = $graphics.GetHdc()
-            try {
-                if (-not [EuiChromeProbe]::PrintWindow($window, $dc, 3)) { throw 'Cannot capture the owned test window' }
-            } finally { $graphics.ReleaseHdc($dc) }
+            # PrintWindow can succeed with a black surface before the first EUI frame.
+            # Only retry that transient state. Check the actual theme below as usual.
+            $raised = $false
+            $deadline = [DateTime]::UtcNow.AddSeconds(4)
+            do {
+                $dc = $graphics.GetHdc()
+                try {
+                    if (-not [EuiChromeProbe]::PrintWindow($window, $dc, 3)) { throw 'Cannot capture the owned test window' }
+                } finally { $graphics.ReleaseHdc($dc) }
+                $title = $bitmap.GetPixel([int](20 * $scale), [int](5 * $scale))
+                $body = $bitmap.GetPixel([int](10 * $scale), [int](($TitlebarHeight + 10) * $scale))
+                if ($title.GetBrightness() -gt 0 -or $body.GetBrightness() -gt 0) { break }
+                # An occluded DirectComposition window can stay black until visible.
+                if (-not $raised) {
+                    $raised = [EuiChromeProbe]::SetWindowPos($window,[IntPtr](-1),24,24,0,0,65)
+                }
+                Start-Sleep -Milliseconds 100
+            } while ([DateTime]::UtcNow -lt $deadline -and -not $process.HasExited)
+            if ($raised) { [void][EuiChromeProbe]::SetWindowPos($window,[IntPtr](-2),0,0,0,0,3) }
             if ($CapturePath) { $bitmap.Save($CapturePath, [System.Drawing.Imaging.ImageFormat]::Png) }
             if ($ThemePath) {
                 $theme = Get-Content -LiteralPath $ThemePath -Raw | ConvertFrom-Json

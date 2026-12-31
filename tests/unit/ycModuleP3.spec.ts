@@ -25,6 +25,22 @@ it('P3 常用语句无语法回退，保留字面量、空参及成员',()=>{
   expect(readYec(ir)).toContain('调用 (, “a,b”, {1, 2}, -2.5, 4294967296)')
   expect(readYec(ir)).toContain('记录.总数 ＝ (记录.总数 + 数列[序])')
 })
+it('按宿主重新绑定旧 IR，拒绝不兼容的内存 ABI',()=>{
+  const ir=compileYec('',['返回 (1)'])
+  const end=41+ir.readUInt32LE(37)
+  const fields=JSON.parse(ir.subarray(41,end).toString())
+  const replace=(items:unknown[])=>{
+    const metadata=Buffer.from(JSON.stringify(items))
+    const result=Buffer.concat([ir.subarray(0,41),metadata,ir.subarray(end)])
+    result.writeUInt32LE(metadata.length,37)
+    createHash('sha256').update(result.subarray(37)).digest().copy(result,5)
+    return result
+  }
+  expect(readYec(replace(fields.slice(0,2)))).toBe(readYec(ir))
+  for(const key of ['block','headerSize','automation']){
+    expect(()=>readYec(replace([fields[0],fields[1],{...fields[2],[key]:99}]))).toThrow(/ABI 不兼容/)
+  }
+})
 it('拒绝校验值正确但控制指令损坏的模块',()=>{
   const ir=compileYec('',['.如果真 (真)'])
   ir.writeUInt32LE(0xffffffff,ir.length-4)

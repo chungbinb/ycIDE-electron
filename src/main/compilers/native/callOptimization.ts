@@ -3,7 +3,7 @@ import type { NativeCall, NativeFunction, NativeSlot, NativeStatement, NativeVal
 function scalar(fn: NativeFunction) {
   return fn.resultType === 'int' && fn.localCount === fn.parameters.length &&
     !fn.finalizers?.length && !fn.managedLocals.length &&
-    fn.parameters.every(p => p.type === 'int' && !p.byRef && !p.array && !p.optional &&
+    fn.parameters.every(p => p.type === 'int' && !p.integerBytes && !p.byRef && !p.array && !p.optional &&
       !p.procedure && !p.generic && !p.recordName)
 }
 
@@ -18,7 +18,7 @@ function pure(v: NativeValue, depth = 0): boolean {
   if (depth > 5) return false
   if (v.kind === 'literal') return true
   if (v.kind === 'load') return v.source.storage === 'local' && v.source.type === 'int' &&
-    !v.source.indirect && v.source.length === undefined
+    !v.source.indirect && (v.source.integerBytes??4)===4 && v.source.length === undefined
   if (v.kind === 'divide') return v.right.kind === 'literal' && v.right.value !== 0 && pure(v.left, depth + 1)
   return v.kind === 'binary' && pure(v.left, depth + 1) && pure(v.right, depth + 1)
 }

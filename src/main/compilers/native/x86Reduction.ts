@@ -14,7 +14,7 @@ export interface Emitter {
 }
 
 function local(s: NativeSlot, type: 'int' | 'real') {
-  return s.storage === 'local' && !s.indirect && s.length === undefined &&
+  return !(s.single && s.addressedWide) && s.storage === 'local' && !s.indirect && s.length === undefined &&
     s.type === type && (s.integerBytes ?? 4) === 4
 }
 

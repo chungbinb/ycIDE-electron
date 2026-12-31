@@ -1,3 +1,4 @@
+import { blockAbi, writeLiteralHeader } from '../memoryAbi'
 import { dllOrdinal } from './dll'
 import type { encodeX64 } from './x64'
 import { layoutRuntimes } from './runtimeObject'
@@ -153,7 +154,7 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
       const width = encoding === 'utf16le' ? 2 : 1
       const managed = encoding === 'managed' || encoding === 'latin1'
       const length = Buffer.byteLength(value, encoding === 'managed' ? 'utf8' : encoding)
-      const prefix = managed ? 8 : 0
+      const prefix = managed ? blockAbi.headerSize : 0
       const offset = reserve(prefix + length + width, managed ? 8 : width) + prefix
       readOnlyStrings.set(key, { offset, value, encoding })
     }
@@ -310,8 +311,7 @@ export function writePeImage({ bytes, frames, imports, strings, staticRefs, stat
   }
   for (const { value, offset, encoding } of readOnlyStrings.values()) {
     if (encoding === 'managed' || encoding === 'latin1') {
-      u32(data + offset - 8, 0xffffffff) // 只读常量不修改计数
-      u32(data + offset - 4, Buffer.byteLength(value, encoding === 'managed' ? 'utf8' : encoding))
+      writeLiteralHeader(image, data + offset, Buffer.byteLength(value, encoding === 'managed' ? 'utf8' : encoding))
     }
     image.write(value, data + offset, encoding === 'managed' ? 'utf8' : encoding)
   }

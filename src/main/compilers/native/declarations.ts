@@ -112,7 +112,7 @@ function readParameter(fn: SourceFunction, line: SourceLine, records: Map<string
   if (index >= 1000) fail(location, '参数超过当前原生后端支持的数量')
   if (procedure && (array || byRef)) fail(location,label + '暂不支持子程序指针数组或传址')
   if (record && hasIndirectLayout(record)) fail(location,label + '暂不支持指针成员或嵌套结构数组')
-  return { name: param.name, single: param.type === '小数型', menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
+  return { name: param.name, integerBytes:param.type==='字节型'?1:param.type==='短整数型'?2:undefined, single: param.type === '小数型', menu:param.type==='菜单', type, location, byRef, optional, array, ...(generic ? {generic:true} : procedure ? {procedure:true} : record ? {recordName:record.name} : objectName ? {objectName} : {}) }
 }
 
 function windowEvents(window?: NativeWindow): Set<string> {
@@ -171,9 +171,9 @@ function collectRecordTypes(files: Array<[string, string]>) {
       } else {
         if (!current) fail(location, '成员之前需要数据类型声明', 'record.declaration')
         if (members.get(current)!.has(name)) fail(location, '重复声明成员「' + name + '」', 'record.duplicate')
-        if (flag && flag !== '传址') fail(location, '无效的成员标志「' + flag + '」', 'record.type')
+        if (flag && flag !== '传址' && flag !== '参考') fail(location, '无效的成员标志「' + flag + '」', 'record.type')
         const matrix=/^["“]([1-9]\d*),\s*([1-9]\d*)["”](?:,|$)/.exec(declaration[2].split(',').slice(3).join(',').trim())
-        members.get(current)!.set(name, { type: type || '整数型', length: arrayLength(matrix?String(Number(matrix[1])*Number(matrix[2])):length, location), ref: flag === '传址', location })
+        members.get(current)!.set(name, { type: type || '整数型', length: arrayLength(matrix?String(Number(matrix[1])*Number(matrix[2])):length, location), ref: flag === '传址' || flag === '参考', location })
       }
     }
   }
@@ -395,7 +395,13 @@ export function collectDeclarations(sources: Iterable<[string, string]>, window?
           for (const [key, member] of record.fields) {
             const inner=record.lengths.get(key)
             if(length!==undefined&&inner!==undefined)addStorage(name+'.'+key,'bytes',length)
-            else addStorage(name+'.'+key,member,inner,record.objectTypes?.get(key))
+            else {
+              const path = name+'.'+key
+              addStorage(path,member,inner,record.objectTypes?.get(key))
+              const slot = scope.get(path)!
+              if (member === 'int') slot.integerBytes = record.widths.get(key) ?? 4
+              if (member === 'real') slot.single = record.singles?.has(key)
+            }
           }
         } else if (type) addStorage(name, type)
         if (staticCount > 0x1fffffff) fail(location, '静态存储区超过当前原生后端的寻址范围')

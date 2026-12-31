@@ -1,3 +1,6 @@
+import { blockAbi } from './compilers/memoryAbi'
+import { cppTextValue } from './compilers/cppTextValue'
+import { ADDRESS_RETURN_COMMANDS, addressAssignmentError } from '../shared/addressDiagnostics'
 import { inlineBytes, prepareSources } from '../shared/languageV3'
 import { parseSourceVersion } from '../shared/languageVersion'
 import { v3Cpp,timerHeader } from './compilers/v3Cpp'
@@ -10,7 +13,7 @@ import { execFile, spawn, ChildProcess } from 'child_process'
 import { tmpdir } from 'os'
 import { createHash, randomUUID } from 'crypto'
 import { libraryManager } from './libraryManager'
-import { getRuntimeEnv } from './runtimeEnv'
+import { getRuntimeEnv, hasRuntimeEnv } from './runtimeEnv'
 import type { LibraryCommand as LibCommand, LibraryConstant as LibConstant, LibraryWindowUnit as LibWindowUnit } from './libraryManager'
 import { generateDebugRuntimeCode } from './debug-runtime'
 import { createCommandResolvers } from './compilerCommandResolvers'
@@ -342,7 +345,16 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 81
+const TRANSPILE_CACHE_VERSION = 86
+
+function cppRuntimeTypes() {
+  const root = hasRuntimeEnv() ? getAppDirectory() : process.cwd()
+  const header = readFileSync(join(root, 'lib/krnln/include/yc_memory.hpp'), 'utf8')
+  // The transitive header is embedded in the generated TU, including EUI.
+  return header.replace(/^#pragma once\s*/m, '') +
+    '\nstatic_assert(ycabi::magic == ' + blockAbi.magic + ' && ycabi::version == ' +
+    blockAbi.version + ' && sizeof(ycabi::Header) == ' + blockAbi.headerSize + ');\n' + cppTextValue
+}
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
@@ -1041,6 +1053,9 @@ function collectProjectResourceEntries(project: ProjectInfo, editorFiles?: Map<s
     result.push(entry)
   }
 
+  for (const [name,bytes] of project.moduleResources ?? []) {
+    addEntry({name,fileName:'__yc_'+createHash('sha256').update(bytes).digest('hex')+'.bin',type:'其它'})
+  }
   // Prefer entries declared in .erc.
   for (const f of project.files) {
     if (f.type !== 'ERC' && !/\.erc$/i.test(f.fileName)) continue
@@ -1171,8 +1186,9 @@ async function compileProjectResources(
     let embeddedCount = 0
 
     for (const entry of entries) {
-      const resourcePath = resolveProjectResourcePath(project.projectDir, entry.fileName)
-      if (!resourcePath) {
+      const embedded = project.moduleResources?.get(entry.name)
+      const resourcePath = embedded ? null : resolveProjectResourcePath(project.projectDir, entry.fileName)
+      if (!embedded && !resourcePath) {
         sendMessage({ type: 'warning', text: `警告: 资源文件不存在，已跳过: ${entry.fileName}` })
         continue
       }
@@ -1189,7 +1205,8 @@ async function compileProjectResources(
       const safeExt = rawExt && /^[.a-z0-9_-]+$/.test(rawExt) ? rawExt : '.bin'
       const stagedFileName = `res_${embeddedCount + 1}${safeExt}`
       const stagedFilePath = join(stageDir, stagedFileName)
-      copyFileSync(resourcePath, stagedFilePath)
+      if (embedded) writeFileSync(stagedFilePath,embedded)
+      else copyFileSync(resourcePath!, stagedFilePath)
 
       rcLines.push(`"${escapeRcString(resourceName)}" RCDATA "${escapeRcString(stagedFileName)}"`)
       embeddedCount += 1
@@ -1758,6 +1775,16 @@ function nativeArguments(type: string, method: string, library: string, declarat
     }
     if (!a.trim()) return ''
     const param = declaration?.params[i]
+    // Keep the original support-library output parameter layout for one call.
+    if (param && !param.isArray && YC_IDENT_RE.test(a.trim())) {
+      const actual = currentVariableTypeResolver?.(a.trim()) || param.type
+      if (library === 'edatastructure' && actual === '字节集' && param.type === '通用型' && !param.isVariable)
+        return 'YC_BIN(' + tx(a) + ')'
+      if (actual === '字节集' && (param.isVariable || library === 'downlib'))
+        return 'yc_bin_ref(' + tx(a) + ').value()'
+      if (actual === '文本型' && param.isVariable)
+        return 'YC_TEXT_WRITE(' + tx(a) + ').value()'
+    }
     if (library === 'eoalib' && param?.type === '字体') return 'ycoa::externalFontId(' + tx(a) + ')'
     if (library === 'iext' && type === '树型框' && method === '加入项目' && i > 0) {
       const kind = arrayValueElemKind(a.trim(), buildCommandMap())
@@ -1884,7 +1911,14 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
       if (!call.args[0]?.trim()) throw new Error('添加需要源数据')
       return `(${tx(objName)}).append(${tx(call.args[0])},${call.args[1]?.trim() ? tx(call.args[1]) : '1'},${call.args[2]?.trim() ? tx(call.args[2]) : '-1'})`
     }
-    const values = call.args.map(arg => arg.trim() ? `yc_automation::Value(${tx(arg)})` : 'yc_automation::Value{}')
+    const values = call.args.map(arg => {
+      if (!arg.trim()) return 'yc_automation::Value{}'
+      // The expression emitter widens literals to LL. Preserve the language's
+      // default VT_I4 for in-range integer literals crossing Automation.
+      if (/^[+-]?\d+$/.test(arg.trim()) && Number(arg)>=-2147483648 && Number(arg)<=2147483647)
+        return 'yc_automation::Value(int('+tx(arg)+'))'
+      return 'yc_automation::Value('+tx(arg)+')'
+    })
     const result = `(${tx(objName)}).call(${declaration.commandIndex},{${values.join(',')}})`
     if (type === '客户' && declaration.commandIndex === 438) {
       const hooks: string[] = []
@@ -1916,6 +1950,12 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   }
   const direct = binding.call.includes('{receiver}') || binding.call.includes('{widget}')
   const cArgs = nativeArguments(type, method, binding.library, declaration, call.args, tx, !!native || direct)
+  // Older window-unit bindings can expose textOut without parameter metadata.
+  cArgs.forEach((value, i) => {
+    if (value && !value.startsWith('YC_TEXT_WRITE(') &&
+        (binding.call.includes('::textOut({' + i + '|') || binding.call.includes('::textOut({' + i + '}')))
+      cArgs[i] = 'YC_TEXT_WRITE(' + value + ').value()'
+  })
   if (binding.library === 'javalib' && declaration && declaration.params[declaration.params.length - 1]?.repeatable) {
     const index = declaration.params.length - 1
     const tail = cArgs.splice(index).filter(Boolean)
@@ -2478,23 +2518,26 @@ function mapTypeToCType(type: string): string {
  * ABI 侧仍按 double 收发，调用点靠隐式转换衔接，不需要额外编组。
  */
 function mapTypeToVarCType(type: string): string {
+  if (type === '__ycOwnedText' || type === '__ycOwnedBytes') return arrayCType(type)
   const trimmed = (type || '').trim()
   if (!activeProjectClassNames.has(trimmed) && !activeProjectCustomTypeNames.has(trimmed)) {
     const native = nativeValueTypes.get(trimmed)
     if (native) return native.type
   }
+  if (trimmed === '字节集') return 'YC_BYTES'
   if (trimmed === '逻辑型') return 'bool'
   if (trimmed === '日期时间型') return 'YC_DATE'
   return mapTypeToCType(type)
 }
 
 function getTypeDefaultInitializer(type: string): string {
+  if (type === '__ycOwnedText' || type === '__ycOwnedBytes') return '{}'
   const trimmed = (type || '').trim()
   if (activeProjectClassNames.has(trimmed)) return '{}'
   if (activeProjectCustomTypeNames.has(trimmed) || nativeValueTypes.has(trimmed)) return '{}'
   const cType = mapTypeToVarCType(trimmed)
   if (cType === 'YC_TEXT') return 'YC_TEXT()'
-  if (cType === 'YC_BIN') return 'YC_BIN()'
+  if (cType === 'YC_BYTES') return 'YC_BYTES()'
   if (cType === 'YC_BIG') return 'YC_BIG()'
   if (cType === 'YC_DATE') return 'YC_DATE()'
   if (cType === 'float') return '0.0f'
@@ -3080,7 +3123,7 @@ function collectProjectSubprogramDefs(project: ProjectInfo, editorFiles?: Map<st
         const paramName = (parts[0] || '').trim()
         const paramType = (parts[1] || '整数型').trim()
         // 标志字段从 parts[2] 起查（参数名/类型本身可能叫「数组」）
-        if (paramName) currentSub.params.push({ name: paramName, type: paramType, isArray: parts.slice(2).includes('数组'), isByRef: parts.slice(2).includes('传址') })
+        if (paramName) currentSub.params.push({ name: paramName, type: paramType, isArray: (parts[2]||'').includes('数组'), isByRef: /参考|传址/.test(parts[2]||'') })
         continue
       }
       if (line.startsWith('.程序集 ')) {
@@ -3403,7 +3446,8 @@ function validateProjectCommandSignatures(project: ProjectInfo, editorFiles?: Ma
     const args = call.args || []
     const maxParams = command.params.length
     const minParams = command.params.filter(p => !p.optional).length
-    const hasRepeatableTail = command.params.length > 0 && !!command.params[command.params.length - 1].repeatable
+    const hasRepeatableTail = (command.source === 'ycmd' && command.englishName === 'krnln.AddElement') ||
+      (command.params.length > 0 && !!command.params[command.params.length - 1].repeatable)
     const tooManyArgs = hasRepeatableTail ? false : args.length > maxParams
     if (args.length < minParams || tooManyArgs) {
       const expected = minParams === maxParams ? `${maxParams}` : `${minParams}-${maxParams}`
@@ -3750,6 +3794,8 @@ function isSupportedArrayElemType(elemType: string): boolean {
 }
 
 function nativeArrayElement(type: string): string | undefined {
+  if (type === '__ycOwnedText') return 'YC_TEXT'
+  if (type === '__ycOwnedBytes') return 'YC_BYTES'
   if (activeProjectClassNames.has(type) || activeProjectCustomTypeNames.has(type)) return undefined
   return nativeValueTypes.get(type)?.type
 }
@@ -4572,7 +4618,12 @@ function translateExpressionToCStringFallback(
         return generateYcGenericCommandExpr(resolved, call.args || [])
       }
       if (directCallables?.has(call.name)) {
-        return `${call.name}(${(call.args || []).map(arg => translateExpressionToC(arg, commandMap, directCallables, variableTypeResolver, preferBigIntLiteral)).join(', ')})`
+        const args = call.args.map((arg, i) => {
+          const param = currentCallbacks.get(call.name)?.params[i]
+          const tx = () => translateExpressionToC(arg, commandMap, directCallables, variableTypeResolver, preferBigIntLiteral)
+          return param?.type === '字节集' && !param.isArray ? withBinLiteralContext(tx) : tx()
+        })
+        return call.name + '(' + args.join(', ') + ')'
       }
     }
   }
@@ -4601,8 +4652,16 @@ function translateExpressionToCStringFallback(
     return generateYcmdNativeCommandExpr(likeCmd, [comparison.left, comparison.right], commandMap, directCallables)
   }
   if (comparison && comparison.left && comparison.right) {
-    const left = translateExpressionToC(comparison.left, commandMap, directCallables, variableTypeResolver, preferBigIntLiteral)
-    const right = translateExpressionToC(comparison.right, commandMap, directCallables, variableTypeResolver, preferBigIntLiteral)
+    const operand = (raw: string, other: string) => {
+      const translate = () => translateExpressionToC(raw, commandMap, directCallables, variableTypeResolver, preferBigIntLiteral)
+      if (!matchArrayLiteral(raw)) return translate()
+      const call = parseCommandCall(other)
+      const binary = isBinRawOperand(other, variableTypeResolver) ||
+        (call && (commandMap?.get(call.name)?.returnType === '字节集' || currentCallbacks.get(call.name)?.returnType === '字节集'))
+      return binary ? withBinLiteralContext(translate) : translate()
+    }
+    const left = operand(comparison.left, comparison.right)
+    const right = operand(comparison.right, comparison.left)
     const normalizedOperator = comparison.operator === '=' ? '==' : comparison.operator
     const leftIsBig = isBigExpression(left) || isBigRawOperand(comparison.left, variableTypeResolver)
     const rightIsBig = isBigExpression(right) || isBigRawOperand(comparison.right, variableTypeResolver)
@@ -4983,7 +5042,7 @@ function mapYcmdArrayParamKind(kind: 'arrayptr' | 'binref' | 'int' | 'int64', cm
         if (!/^[^\s(),]+$/.test(t)) {
           throw new Error(`命令“${cmdName}”需要字节集变量作为参数（它会就地改写该变量），但收到：${t || '(空)'}`)
         }
-        return `(void*)&yc_bin_ref(${t})`
+        return `(void*)&yc_bin_ref(${t}).value()`
       },
     }
   }
@@ -5194,7 +5253,7 @@ function objectArrayType(expr: string): string | undefined {
 
 function objectArrayCall(cmd: ResolvedCommand, args: string[], commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames): string | null {
   const symbol = getYcmdNativeSymbol(cmd)
-  if (!nativeValueTypes.size || !(YCMD_ARRAY_PARAM_KINDS[symbol] || ['krnln_ReDim', 'krnln_UBound'].includes(symbol))) return null
+  if (!(YCMD_ARRAY_PARAM_KINDS[symbol] || ['krnln_ReDim', 'krnln_UBound'].includes(symbol))) return null
   const target = args[0]?.trim() || ''
   const type = objectArrayType(target)
   if (!type) {
@@ -5322,6 +5381,29 @@ function generateYcmdNativeCommandExpr(cmd: ResolvedCommand, args: string[], com
  */
 const YC_IDENT_RE = /^[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*$/
 
+function requireAddressVariable(args:string[],name:string):string {
+  if(args.length!==1)throw new Error(name+' 参数数量错误，需要一个变量')
+  const raw = args[0].trim()
+  const expression = raw.includes('[') ? rewriteArrayIndexRefs(raw) : raw
+  const call = parseCommandCall(expression)
+  if (call?.name === 'yc_ary_at' && call.args.length === 2 && currentTranspileArrayVars.has(call.args[0]) &&
+      isSingleParenGroup(expression.slice('yc_ary_at'.length))) return expression
+  const fields = raw.split('.').map(part => part.trim())
+  const variable = fields.map(part => requireVarArg(part, name)).join('.')
+  const type=currentVariableTypeResolver?.(variable)
+  if(type==='菜单'||type==='子程序指针')throw new Error(name+' 不能直接取菜单或子程序指针的地址')
+  return variable
+}
+
+function addressExpression(args: string[], name: string, data: boolean) {
+  const variable = requireAddressVariable(args, name)
+  // A normal indexed read has a dummy slot on failure. Never expose that slot.
+  const kind = currentVariableTypeResolver?.(variable)
+  if (kind === '变体型' || kind === '对象') return '&(' + variable + ').v'
+  if (variable.startsWith('yc_ary_at(')) return 'yc_element_address' + variable.slice('yc_ary_at'.length)
+  return (data ? 'yc_shell_address(' : 'yc_variable_address(') + variable + ')'
+}
+
 function requireVarArg(arg: string, cmdName: string): string {
   const t = (arg || '').trim()
   if (!YC_IDENT_RE.test(t)) {
@@ -5344,7 +5426,7 @@ const YCMD_VARREF_CALLS: Record<string, (args: string[], tx: (e: string) => stri
   // 赋值(被赋值的变量, 值)
   krnln_set: (args, tx, name) => {
     const t = requireVarArg(args[0], name)
-    return `{ decltype(${t}) __yc_v = (${tx(args[1] || '')}); krnln_set((void*)&${t}, (const void*)&__yc_v, yc_vt_of(${t})); }`
+    return `{ decltype(${t}) __yc_v = (${tx(args[1] || '')}); yc_var_bridge(${t}, __yc_v, [](auto& a, auto& __yc_v){ krnln_set((void*)&a, (const void*)&__yc_v, yc_vt_of(a)); }); }`
   },
   // 连续赋值(值, 变量1, 变量2…)——注意参数顺序与 赋值 相反（帮助如此），尾参可重复
   krnln_store: (args, tx, name) => {
@@ -5352,13 +5434,13 @@ const YCMD_VARREF_CALLS: Record<string, (args: string[], tx: (e: string) => stri
     const targets = args.slice(1).filter(a => (a || '').trim()).map(a => requireVarArg(a, name))
     if (targets.length === 0) throw new Error(`命令“${name}”至少需要一个被赋值的变量`)
     // 每个目标各按自己的类型转换一次（多个目标类型可以不同）
-    return `{ ${targets.map((t, i) => `{ decltype(${t}) __yc_v${i} = (${value}); krnln_store((const void*)&__yc_v${i}, (void*)&${t}, yc_vt_of(${t})); }`).join(' ')} }`
+    return `{ ${targets.map((t, i) => `{ decltype(${t}) __yc_v${i} = (${value}); yc_var_bridge(${t}, __yc_v${i}, [](auto& a, auto& b){ krnln_store((const void*)&b, (void*)&a, yc_vt_of(a)); }); }`).join(' ')} }`
   },
   // 交换变量：帮助要求类型一致 → static_assert 挡在编译期
   krnln_XchgVar: (args, _tx, name) => {
     const a = requireVarArg(args[0], name)
     const b = requireVarArg(args[1], name)
-    return `{ static_assert(std::is_same<decltype(${a}), decltype(${b})>::value, "\\u4ea4\\u6362\\u53d8\\u91cf: two variables must have the same type"); krnln_XchgVar((void*)&${a}, (void*)&${b}, yc_vt_of(${a})); }`
+    return `{ static_assert(std::is_same<decltype(${a}), decltype(${b})>::value, "\\u4ea4\\u6362\\u53d8\\u91cf: two variables must have the same type"); yc_var_bridge(${a}, ${b}, [](auto& a, auto& b){ krnln_XchgVar((void*)&a, (void*)&b, yc_vt_of(a)); }); }`
   },
   // 强制交换变量：帮助说它「不对数据类型进行检查，仅要求数据尺寸一致，文本/字节集只交换指针值」。
   // 我们这里仍要求类型一致——按字节交换 std::wstring/vector 会踩 SSO 的自指指针（libstdc++ 的
@@ -5367,7 +5449,7 @@ const YCMD_VARREF_CALLS: Record<string, (args: string[], tx: (e: string) => stri
   krnln_ForceXchgVar: (args, _tx, name) => {
     const a = requireVarArg(args[0], name)
     const b = requireVarArg(args[1], name)
-    return `{ static_assert(std::is_same<decltype(${a}), decltype(${b})>::value, "\\u5f3a\\u5236\\u4ea4\\u6362\\u53d8\\u91cf: two variables must have the same type"); krnln_ForceXchgVar((void*)&${a}, (void*)&${b}, yc_vt_of(${a})); }`
+    return `{ static_assert(std::is_same<decltype(${a}), decltype(${b})>::value, "\\u5f3a\\u5236\\u4ea4\\u6362\\u53d8\\u91cf: two variables must have the same type"); yc_var_bridge(${a}, ${b}, [](auto& a, auto& b){ krnln_ForceXchgVar((void*)&a, (void*)&b, yc_vt_of(a)); }); }`
   },
   // 数组清零(数值数组变量)——帮助：全部成员置零，不影响维定义。
   // 元素类别是转译期才知道的信息，故「只收数值数组」这个诊断留在这边；清零本身仍在 krnln。
@@ -5409,7 +5491,7 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
     const fc = (i: number) => formatArgForC(args[i], map, direct)
     return `([&]() { auto root = ${fc(0)}; YC_TEXT path = ${fc(1)}; return [&](auto v) {
       using V = std::decay_t<decltype(v)>;
-      if constexpr (std::is_same_v<V,YC_BIN>) return krnln_SaveRegItem(root,yc_wide_to_utf8(path),8,&v);
+      if constexpr (std::is_same_v<V,YC_BIN> || std::is_same_v<V,YC_BYTES>) return krnln_SaveRegItem(root,yc_wide_to_utf8(path),8,&yc_bin_tmp(v));
       else if constexpr (std::is_arithmetic_v<V>) { int n = int(v); return krnln_SaveRegItem(root,yc_wide_to_utf8(path),1,&n); }
       else return krnln_SaveRegItem(root,yc_wide_to_utf8(path),7,yc_wide_to_utf8(v));
     }(${fc(2)}); })()`
@@ -5417,7 +5499,7 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
   krnln_PlayMusic: (args, _name, map, direct) => {
     const fc = (i: number) => formatArgForC(args[i], map, direct)
     return `[&](auto v) {
-      if constexpr (std::is_same_v<std::decay_t<decltype(v)>,YC_BIN>) return krnln_PlayMusic(nullptr,&v,${args[1]?.trim() ? fc(1) : '0'});
+      if constexpr ((std::is_same_v<std::decay_t<decltype(v)>,YC_BIN> || std::is_same_v<std::decay_t<decltype(v)>,YC_BYTES>)) return krnln_PlayMusic(nullptr,&yc_bin_tmp(v),${args[1]?.trim() ? fc(1) : '0'});
       else return krnln_PlayMusic(yc_wide_to_utf8(v),nullptr,${args[1]?.trim() ? fc(1) : '0'});
     }(${fc(0)})`
   },
@@ -5453,19 +5535,27 @@ const YCMD_CUSTOM_NATIVE_EXPRS: Record<string, (args: string[], name: string, co
     return `[&]() { std::vector<std::string> names; std::vector<YC_BIN> data; std::vector<const char*> paths; std::vector<const void*> bins;
       names.reserve(${files.length}); data.reserve(${files.length});
       auto add=[&](auto v) {
-        if constexpr(std::is_same_v<std::decay_t<decltype(v)>,YC_BIN>) {data.push_back(v);bins.push_back(&data.back());paths.push_back(nullptr);}
+        if constexpr((std::is_same_v<std::decay_t<decltype(v)>,YC_BIN> || std::is_same_v<std::decay_t<decltype(v)>,YC_BYTES>)) {data.push_back(v);bins.push_back(&data.back());paths.push_back(nullptr);}
         else {names.emplace_back(yc_wide_to_utf8(v));paths.push_back(names.back().c_str());bins.push_back(nullptr);}
       };
       ${files.join(' ')}
       krnln_PlayMID(${args[0]?.trim() ? fc(args[0]) : '1'},${args[1]?.trim() ? fc(args[1]) : '0'},int(paths.size()),paths.data(),bins.data()); }()`
   },
-  // 取变量地址(变量)：变量本身的内存地址
-  spec_GetVarAddress: (args, name) => `spec_GetVarAddress((const void*)&${requireVarArg(args[0] || '', name)})`,
-  // 取变量数据地址(变量)：文本/字节集/数组给数据缓冲区地址（空则 0），其余同 取变量地址
-  spec_GetVarDataAddr: (args, name) => {
-    const t = requireVarArg(args[0] || '', name)
-    return `spec_GetVarDataAddr((const void*)&${t}, yc_vt_of(${t}))`
+  spec_AllocMem: (args, _name, map, direct) => {
+    const fc=(v:string)=>formatArgForC(v,map,direct)
+    const clear=args[1]?.trim()||''
+    const fill=clear&&!/^(真|假)$/.test(clear)&&currentVariableTypeResolver?.(clear)!=='逻辑型'?`int(${fc(args[1])})`:'0'
+    return `(intptr_t)ycAllocMemory(${fc(args[0])}, ${fill})`
   },
+  spec_FreeMem: (args, _name, map, direct) => 'ycFreeMemory('+formatArgForC(args[0],map,direct)+')',
+  krnln_WriteMem: (args, _name, map, direct) => {
+    const fc=(v:string)=>formatArgForC(v,map,direct)
+    const data=/^-?\d+$/.test(args[0].trim())&&Number(args[0])>=-2147483648&&Number(args[0])<=2147483647?'int('+fc(args[0])+')':withBinLiteralContext(()=>fc(args[0]))
+    return `yc_mem_write(${data}, ${fc(args[1])}, ${args[2]?.trim()?fc(args[2]):'-1'})`
+  },
+  shellex_GetAddr: (args,name) => '(intptr_t)' + addressExpression(args,name,true),
+  spec_GetVarAddress: (args,name) => '(intptr_t)spec_GetVarAddress(' + addressExpression(args,name,false) + ')',
+  spec_GetVarDataAddr: (args,name) => '(intptr_t)spec_GetVarAddress(' + addressExpression(args,name,true) + ')',
   // 载入(窗口, 父窗口, 是否对话框方式)：多窗口。窗名转译期校验（清单参数是「窗口」型，通用编组表达不了），
   // 运行时经窗口注册表创建/显示；对话框方式=真 时禁用属主并进模态消息循环直到该窗被销毁。
   krnln_LoadWin: (args, name, commandMap, directCallables) => {
@@ -5632,10 +5722,6 @@ const YCMD_CUSTOM_EXTERN_DECLS: Record<string, string> = {
   ethread_CreateThreadEx: 'extern "C" int ethread_CreateThreadEx(intptr_t callback, int flags, int* outHandle, long long userParam);',
   ethread_CreateThreadMsgLoop: 'extern "C" int ethread_CreateThreadMsgLoop(intptr_t callback);',
 }
-
-// 返回内存地址的命令（显示名）：x64 地址 64 位，赋给更窄的变量会被截断成无效地址——
-// 转译期把这种赋值拦成友好编译错误（编辑器问题面板有同款诊断，两处文案保持一致）。
-const ADDRESS_RETURN_COMMAND_NAMES = new Set(['取变量地址', '取变量数据地址'])
 
 function generateYcmdNativeCommandCall(cmd: ResolvedCommand, args: string[], commandMap?: Map<string, ResolvedCommand>, directCallables?: DirectCallableNames): string {
   const nativeCall = coreHostCall(cmd, args, commandMap, directCallables) ?? libraryNativeCall(cmd, args, commandMap, directCallables)
@@ -6165,6 +6251,8 @@ function transpileEycContent(eycContent: string, fileName: string, projectGlobal
     }
   }
   fileScopeArrayVars = new Map()
+  for (const gv of projectGlobals) if (gv.type === '__ycOwnedText' || gv.type === '__ycOwnedBytes')
+    fileScopeArrayVars.set(gv.name, {elemType: gv.type, dims: []})
 
   const lines = eycContent.split('\n')
   let result = `/* 由 ycIDE 自动从 ${fileName} 生成 */\n`
@@ -6179,16 +6267,7 @@ function transpileEycContent(eycContent: string, fileName: string, projectGlobal
   result += 'static inline YC_BIN operator+(const YC_BIN& a, const YC_BIN& b) { YC_BIN r; r.reserve(a.size() + b.size()); r.insert(r.end(), a.begin(), a.end()); r.insert(r.end(), b.begin(), b.end()); return r; }\n'
   // 文本型：包裹 std::wstring 的值类型（RAII、拷贝即值语义、出作用域自动释放，无泄漏）；
   // operator const wchar_t*() 让它无缝落进所有既有 const wchar_t* 调用点与原生 ABI。
-  result += 'struct YC_TEXT {\n'
-  result += '    std::wstring s;\n'
-  result += '    YC_TEXT() {}\n'
-  result += '    YC_TEXT(const wchar_t* p) : s(p ? p : L"") {}\n'
-  result += '    YC_TEXT(const std::wstring& w) : s(w) {}\n'
-  result += '    YC_TEXT(std::wstring&& w) : s(std::move(w)) {}\n'
-  result += '    operator const wchar_t*() const { return s.c_str(); }\n'
-  result += '    const wchar_t* c_str() const { return s.c_str(); }\n'
-  result += '    bool empty() const { return s.empty(); }\n'
-  result += '};\n\n'
+  result += cppRuntimeTypes()
   // 日期时间型：包裹 OLE 自动化日期 double 的强类型（与 double 双向隐式转换，ABI 侧仍按 double
   // 收发）。存在的唯一理由是让 yc_value_to_text 的重载分得开 日期时间型 与 双精度小数型——
   // 到文本(日期) 才能印「2026年7月17日9时56分37秒」而非裸数字（与 逻辑型→bool 同一个方子）。
@@ -6261,7 +6340,7 @@ template<class T> static int yc_obj_remove(std::vector<T>& a, long long i, long 
   result += 'static YC_BIN yc_bin_lit(std::initializer_list<long long> v) { YC_BIN r; r.reserve(v.size()); for (long long b : v) r.push_back((unsigned char)(b & 0xFF)); return r; }\n'
   result += 'static YC_BIN yc_bin_concat(const YC_BIN& a, const YC_BIN& b) { YC_BIN r(a); r.insert(r.end(), b.begin(), b.end()); return r; }\n'
   result += 'static unsigned char yc_bin_dummy_slot = 0;\n'
-  result += 'static inline unsigned char& yc_bin_at(YC_BIN& b, long long idx1) { if (idx1 < 1 || (size_t)idx1 > b.size()) { yc_bin_dummy_slot = 0; return yc_bin_dummy_slot; } return b[(size_t)(idx1 - 1)]; }\n'
+  result += 'template<class B> static inline unsigned char& yc_bin_at(B& b, long long idx1) { if (idx1 < 1 || (size_t)idx1 > b.size()) { yc_bin_dummy_slot = 0; return yc_bin_dummy_slot; } return b[(size_t)(idx1 - 1)]; }\n'
   result += 'static std::vector<long long> yc_ary_lit_bin(std::initializer_list<YC_BIN> v) { std::vector<long long> r; r.reserve(v.size()); for (const YC_BIN& b : v) r.push_back((long long)(intptr_t)yc_bin_dup(b)); return r; }\n\n'
   if (libraryIncludes) result += `
 static std::vector<long long> yc_ary_from_text(const std::vector<std::wstring>& strings) {
@@ -6346,8 +6425,8 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += 'static inline int yc_vt_of(float) { return YC_VT_FLOAT; }\n'
   result += 'static inline int yc_vt_of(double) { return YC_VT_DOUBLE; }\n'
   result += 'static inline int yc_vt_of(const YC_DATE&) { return YC_VT_DOUBLE; }\n'  // 位布局即 double，krnln 按 8 字节双精度收发
-  result += 'static inline int yc_vt_of(const YC_TEXT&) { return YC_VT_TEXT; }\n'
-  result += 'static inline int yc_vt_of(const YC_BIN&) { return YC_VT_BIN; }\n'
+  result += 'static inline int yc_vt_of(const std::wstring&) { return YC_VT_TEXT; }\nstatic inline int yc_vt_of(const YC_TEXT&) { return YC_VT_TEXT; }\n'
+  result += 'static inline int yc_vt_of(const YC_BYTES&) { return YC_VT_BIN; }\nstatic inline int yc_vt_of(const YC_BIN&) { return YC_VT_BIN; }\n'
   result += 'static inline int yc_vt_of(const std::vector<long long>&) { return YC_VT_ARY; }\n\n'
   // 变量操作族的原生签名（清单里这几条的参数是「通用型变量/变量数组」，通用映射译不出「地址+标签」，
   // 故手写声明、并在 generateYcmdNativeDeclarations 里跳过它们）。
@@ -6360,6 +6439,31 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   // 返回 长整数型（x64 地址 32 位装不下，接收变量请用 长整数型）。
   result += 'extern "C" long long spec_GetVarAddress(const void* var);\n'
   result += 'extern "C" long long spec_GetVarDataAddr(const void* var, int dataType);\n\n'
+  result += `
+extern "C" long long ycAllocMemory(int, int);
+extern "C" int ycFreeMemory(long long);
+extern "C" int ycWriteMemory(const void*, int, long long, int);
+template<class T> static const void* yc_element_address(std::vector<T>& v, long long i) {
+    return i > 0 && (size_t)i <= v.size() ? &v[(size_t)i - 1] : nullptr;
+}
+template<class T> static const void* yc_variable_address(T& v) { return &v; }
+static const void* yc_variable_address(std::vector<long long>& v) { return v.empty()?nullptr:v.data(); }
+template<class T> static const void* yc_shell_address(T& v) { return yc_variable_address(v); }
+static const void* yc_shell_address(YC_TEXT& v) { return v.data_address(); }
+static const void* yc_shell_address(YC_BYTES& v) { return v.data(); }
+static const void* yc_shell_address(YC_BIN& v) { return v.empty()?nullptr:v.data(); }
+template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
+    if constexpr (std::is_arithmetic_v<T> || std::is_same_v<T, YC_DATE>) {
+        return ycWriteMemory(&v, sizeof(v), p, limit);
+    } else if constexpr (std::is_same_v<T, YC_BIN> || std::is_same_v<T, YC_BYTES>) {
+        return ycWriteMemory(v.data(), int(v.size()), p, limit);
+    } else {
+        const YC_TEXT text(v);
+        const auto bytes = text.utf8();
+        return ycWriteMemory(bytes.data(), bytes.size(), p, limit);
+    }
+}
+`
   result += 'struct YC_BIG {\n'
   result += '    bool neg;\n'
   result += '    std::string digits;\n'
@@ -6703,7 +6807,6 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += 'static YC_TEXT yc_utf8_to_wide(const char* s);\n'
   result += 'static const char* yc_wide_to_utf8(const wchar_t* s);\n'
   result += 'static YC_BIN yc_bin_take(void* p);\n'
-  result += 'static YC_BIN& yc_bin_ref(YC_BIN& b);\n'
   result += 'static YC_TEXT yc_format_win32_error(DWORD errorCode);\n'
   result += 'static void yc_runtime_note_begin(void);\n'
   result += 'static void yc_runtime_note_part(const wchar_t* s);\n'
@@ -6861,8 +6964,9 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += '    if (!s) return YC_TEXT();\n'
   result += '    int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, NULL, 0);\n'
   result += '    if (n <= 1) return YC_TEXT();\n'
-  result += '    std::wstring out; out.resize((size_t)n - 1);\n'
+  result += '    std::wstring out; out.resize((size_t)n);\n'
   result += '    if (MultiByteToWideChar(CP_UTF8, 0, s, -1, &out[0], n) <= 0) return YC_TEXT();\n'
+  result += '    out.pop_back();\n'
   result += '    return YC_TEXT(std::move(out));\n'
   result += '}\n\n'
 
@@ -6895,7 +6999,6 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += '}\n\n'
   // 「参考」形态的字节集实参（置字节集内整数 要就地改写）：必须绑到用户变量本身、不能是临时副本。
   // 借 C++ 重载解析当类型闸——实参不是 YC_BIN 左值就编译失败，而非 (void*)& 出一个错类型指针。
-  result += 'static YC_BIN& yc_bin_ref(YC_BIN& b) { return b; }\n\n'
   result += 'static wchar_t* yc_get_local_hostname(void) {\n'
   result += '    static wchar_t host[256];\n'
   result += '    DWORD n = (DWORD)(sizeof(host) / sizeof(host[0]));\n'
@@ -7079,7 +7182,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   // 字节集数组转文本（元素为堆拷贝的 YC_BIN* 指针位模式）——逐元素按调试形态 字节集:N{…} 打印
   result += 'static YC_TEXT yc_ary_to_text_bin(const std::vector<long long>& a) {\n'
   result += '    std::wstring out = L"数组:" + std::to_wstring(a.size()) + L"{";\n'
-  result += '    for (size_t i = 0; i < a.size(); i++) { if (i) out += L","; const YC_BIN* p = (const YC_BIN*)(intptr_t)a[i]; out += p ? yc_bin_debug_text(*p).s : std::wstring(L"字节集:0{}"); }\n'
+  result += '    for (size_t i = 0; i < a.size(); i++) { if (i) out += L","; const YC_BIN* p = (const YC_BIN*)(intptr_t)a[i]; out += p ? std::wstring(yc_bin_debug_text(*p).c_str()) : std::wstring(L"字节集:0{}"); }\n'
   result += '    out += L"}";\n'
   result += '    return YC_TEXT(std::move(out));\n'
   result += '}\n\n'
@@ -7132,7 +7235,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   // 到文本(字节集) 互为往返；易语言原版是 GBK）；字节集 → 恒等。
   // 此前经 krnln_ToBin(const char*) 通用编组：数值先被转成文本再取字节（到字节集(到整数(123))
   // 得 "123" 的 3 个 ASCII 字节而非 {123,0,0,0}），类型信息全丢。
-  result += 'static YC_BIN yc_to_bin(const YC_BIN& value) {\n'
+  result += 'static YC_BIN yc_to_bin(const YC_BYTES& value) { return value; }\nstatic YC_BIN yc_to_bin(const YC_BIN& value) {\n'
   result += '    return value;\n'
   result += '}\n\n'
   result += 'static YC_BIN yc_to_bin(const wchar_t* text) {\n'
@@ -7264,7 +7367,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += '    memcpy(&out, value.data() + pos, sizeof(int));\n'
   result += '    return reverseBytes ? yc_byteswap_i32(out) : out;\n'
   result += '}\n\n'
-  result += 'static void yc_bin_set_int(YC_BIN& value, int offset, int data, int reverseBytes) {\n'
+  result += 'template<class B> static void yc_bin_set_int(B& value, int offset, int data, int reverseBytes) {\n'
   result += '    size_t pos = offset < 0 ? 0u : (size_t)offset;\n'
   result += '    int out = reverseBytes ? yc_byteswap_i32(data) : data;\n'
   result += '    if (value.size() < pos + sizeof(int)) value.resize(pos + sizeof(int), 0);\n'
@@ -7531,9 +7634,9 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
     list.push(sub)
     classMethodsByName.set(sub.className, list)
   }
-  const buildMethodSignature = (params: Array<{ name: string; type: string; isArray?: boolean }>): string => {
+  const buildMethodSignature = (params: SubprogramDef['params']): string => {
     if (params.length === 0) return 'void'
-    return params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)} ${p.name}`)).join(', ')
+    return params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)}${p.isByRef?'&':''} ${p.name}`)).join(', ')
   }
   const methodReturnC = (returnType: string): string => (returnType ? mapTypeToVarCType(returnType) : 'void')
   if (projectClassModules.length > 0) {
@@ -7559,7 +7662,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
     for (const sub of externalSubprograms) {
       const params = sub.params.length === 0
         ? 'void'
-        : sub.params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)} ${p.name}`)).join(', ')
+        : sub.params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)}${p.isByRef?'&':''} ${p.name}`)).join(', ')
       result += `extern ${methodReturnC(sub.returnType)} ${sub.name}(${params});\n`
     }
     result += '\n'
@@ -7615,7 +7718,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   let subReturnType = ''
   let currentClassName = ''
   const localClassSubNames = new Set<string>()
-  let subParams: Array<{ name: string; type: string; isArray?: boolean }> = []
+  let subParams: SubprogramDef['params'] = []
   let subBody = ''
   let blockIndent = 1
   let flowStack: Array<{ name: string; lineNo: number; hasElse: boolean }> = []
@@ -7625,9 +7728,9 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   // 正在转译的 .eyc 行号：随生成的每行 C++ 打成 /*@行号*/ 前缀，供编译报错回溯到易语言源码（见 loadEycOrigin）
   let currentEycLine = 0
 
-  const buildSubSignature = (_name: string, params: Array<{ name: string; type: string; isArray?: boolean }>): string => {
+  const buildSubSignature = (_name: string, params: SubprogramDef['params']): string => {
     if (params.length === 0) return 'void'
-    return params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)} ${p.name}`)).join(', ')
+    return params.map(p => (p.isArray ? `${arrayCType(p.type)}& ${p.name}` : `${mapTypeToVarCType(p.type)}${p.isByRef?'&':''} ${p.name}`)).join(', ')
   }
 
   const progressHandlers = new Set<string>()
@@ -7799,11 +7902,11 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       const paramName = (parts[0] || '').trim()
       const paramType = (parts[1] || '整数型').trim()
       if (paramName) {
-        const isArrayParam = parts.slice(2).includes('数组')
+        const isArrayParam = (parts[2]||'').includes('数组')
         if (isArrayParam && !isSupportedArrayElemType(paramType)) {
           throwSourceError(lineIndex + 1, `暂不支持 ${paramType} 数组参数（${SUPPORTED_ARRAY_ELEM_HINT}）`)
         }
-        subParams.push({ name: paramName, type: paramType, isArray: isArrayParam })
+        subParams.push({ name: paramName, type: paramType, isArray: isArrayParam, isByRef: /参考|传址/.test(parts[2]||'') })
         if (isArrayParam) {
           // 参数维度未知，按动态一维处理（多维数组传参时在被调方按线性一基访问）
           currentTranspileArrayVars.set(paramName, { elemType: paramType, dims: [] })
@@ -8154,14 +8257,9 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
         const rhsCall = parseCommandCall(rightRaw)
         const rhsResolved = rhsCall ? commandMap.get(rhsCall.name) : undefined
         if (rhsCall && rhsResolved) {
-          // 地址类命令的返回值必须用 长整数型 接收：x64 地址 64 位，落进更窄的类型会被截断成
-          // 无效地址（运行期 指针到* 有可读性防护不至于崩，但数据必然读不回来）。提前拦成
-          // 友好编译错误；编辑器问题面板有同款诊断（editorDiagnosticsShared 的 ADDRESS_RETURN_COMMANDS）。
-          if (!propMatch && !target32Maps.has(commandMap) && ADDRESS_RETURN_COMMAND_NAMES.has(rhsResolved.name)) {
-            const leftType = (resolveVisibleVarType(left) || '').trim()
-            if (leftType && leftType !== '长整数型') {
-              throwSourceError(lineIndex + 1, `“${rhsResolved.name}”返回 64 位地址（长整数型），变量“${left}”是 ${leftType}，赋值会被截断成无效地址——请将变量类型改为 长整数型`)
-            }
+          if (!propMatch && ADDRESS_RETURN_COMMANDS.has(rhsResolved.name)) {
+            const diagnostic = addressAssignmentError((resolveVisibleVarType(left) || '').trim(), target32Maps.has(commandMap), left)
+            if (diagnostic) throwSourceError(lineIndex + 1, '“' + rhsResolved.name + '”返回的' + diagnostic)
           }
           const exprGenerator = COMMAND_EXPR_GENERATORS[rhsResolved.name]
           if (exprGenerator) {
@@ -8272,7 +8370,11 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
               throwSourceError(lineIndex + 1, `${objType}“${objName}”的方法“${method}”暂不支持在代码中调用`)
             }
           }
-          const cArgs = call.args.map(a => formatArgForC(a, commandMap, directCallables)).join(', ')
+          const cArgs = call.args.map((a, i) => {
+            const param = currentCallbacks.get(call.name)?.params[i]
+            const tx = () => formatArgForC(a, commandMap, directCallables)
+            return param?.type === '字节集' && !param.isArray ? withBinLiteralContext(tx) : tx()
+          }).join(', ')
           emitSubLine(`${call.name}(${cArgs});`)
         } else {
           emitSubLine(`// ${line.replace(/\\+\s*$/, '')}`)
@@ -8342,7 +8444,7 @@ function generateMainC(
   // 部分 mingw commctrl.h 未定义较新的通用控件常量（SysLink 注册用），补齐守卫。
   mainCode += '#ifndef ICC_LINK_CLASSES\n#define ICC_LINK_CLASSES 0x00008000\n#endif\n\n'
   // 文本型值类型（与转译文件里的定义一致，供 yc_ctrl_get_text 跨编译单元按值返回）
-  mainCode += 'struct YC_TEXT {\n    std::wstring s;\n    YC_TEXT() {}\n    YC_TEXT(const wchar_t* p) : s(p ? p : L"") {}\n    YC_TEXT(const std::wstring& w) : s(w) {}\n    YC_TEXT(std::wstring&& w) : s(std::move(w)) {}\n    operator const wchar_t*() const { return s.c_str(); }\n    const wchar_t* c_str() const { return s.c_str(); }\n    bool empty() const { return s.empty(); }\n};\n\n'
+  mainCode += cppRuntimeTypes()
   // 日期时间型强类型（与转译文件里的定义一致；日期时间型全局变量会声明在本 TU）
   mainCode += 'struct YC_DATE {\n    double v;\n    YC_DATE() : v(0.0) {}\n    YC_DATE(double d) : v(d) {}\n    operator double() const { return v; }\n};\n\n'
   mainCode += generateYcmdNativeDeclarations(targetPlatform)
@@ -11580,7 +11682,8 @@ function generateEuiUserSources(project: ProjectInfo, forms: EuiFormInput[], tem
   }
   // Use the same value types and declarations as the shared language transpiler.
   const definitions = `#include <string>\n#include <vector>\n
-struct YC_TEXT { std::wstring s; YC_TEXT() {} YC_TEXT(const wchar_t* p) : s(p ? p : L"") {} YC_TEXT(const std::wstring& w) : s(w) {} YC_TEXT(std::wstring&& w) : s(std::move(w)) {} operator const wchar_t*() const { return s.c_str(); } const wchar_t* c_str() const { return s.c_str(); } bool empty() const { return s.empty(); } };
+#include <windows.h>
+${cppRuntimeTypes()}
 struct YC_DATE { double v; YC_DATE() : v(0.0) {} YC_DATE(double d) : v(d) {} operator double() const { return v; } };
 typedef std::vector<unsigned char> YC_BIN;
 ${generateProjectDataTypeStructCode(metadata.dataTypes)}
@@ -11617,7 +11720,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 
     const eppPath = join(projectDir, eppFiles[0])
     const project = parseEppFile(eppPath)
-    if (project?.modules?.length) {
+    if (project?.modules?.some(ref=>!/[.](yec|ycm)$/i.test(ref))) {
       sendMessage({ type: 'error', text: options.modulesEnabled ? '引用模块的工程需要使用自研原生编译器' : '工程引用了模块，请启用模块引用表插件' })
       result.errorCount++
       return result
@@ -11667,6 +11770,30 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       : (projectPlatform || hostPlatform)
 
     await yieldToEventLoop()
+    // 编译按钮允许工具栏架构覆盖；运行按钮固定宿主架构。
+    const targetArch: TargetArch = buildMode === 'run'
+      ? hostArch
+      : (normalizeTargetArch(options.arch)
+        || normalizeTargetArch(project.platform)
+        || (targetPlatform === 'macos' ? 'arm64' : 'x64'))
+    if (project.modules?.length && !options.previewWindow) {
+      const { linkModules } = await import('./moduleLinker')
+      const sources = editorFiles ??= snapshotProjectSources(project)
+      const own = new Set(sources.keys())
+      const resources = new Map<string,Buffer>()
+      linkModules(projectDir, project.modules, sources, resources, new Set(), targetArch)
+      if (resources.size) {
+        for (const entry of collectProjectResourceEntries(project,editorFiles)) {
+          if (resources.has(entry.name)) throw Error('模块资源重名 '+entry.name)
+        }
+        project.moduleResources = resources
+      }
+      for (const fileName of sources.keys()) {
+        if (own.has(fileName)) continue
+        const type = fileName.slice(fileName.lastIndexOf('.')+1).toUpperCase()
+        project.files.push({fileName, type:type==='ECC'?'EYC':type, flag:1})
+      }
+    }
     const signatureErrors = options.previewWindow ? [] : validateProjectCommandSignatures(project, editorFiles, targetPlatform)
     compileLogMark('校验命令签名（遍历全部源文件）')
     await yieldToEventLoop()
@@ -11682,12 +11809,6 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
 
     sendMessage({ type: 'info', text: `正在编译项目: ${project.projectName}` })
 
-    // 编译按钮允许工具栏架构覆盖；运行按钮固定宿主架构。
-    const targetArch: TargetArch = buildMode === 'run'
-      ? hostArch
-      : (normalizeTargetArch(options.arch)
-        || normalizeTargetArch(project.platform)
-        || (targetPlatform === 'macos' ? 'arm64' : 'x64'))
     activeArch=targetArch
     if(editorFiles)editorFiles=prepareSources(editorFiles,{arch:targetArch,platform:targetPlatform,staticLink:singleFile,debug:options.debug,cpp:true},
       p=>{throw Error(p.file+':'+p.line+'：'+p.message)})
@@ -11811,7 +11932,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     const resourceStamps = resourceEntries
       // 必须与实际加载一致地解析（优先 rc/ 子目录），否则 rc/ 下的资源修改
       // 不会改变指纹，重编译静默复用旧产物（exe 里还是旧图片）。
-      .map(entry => collectFileStamp(resolveProjectResourcePath(project.projectDir, entry.fileName) ?? join(project.projectDir, entry.fileName)))
+      .map(entry => project.moduleResources?.has(entry.name) ? entry.fileName : collectFileStamp(resolveProjectResourcePath(project.projectDir, entry.fileName) ?? join(project.projectDir, entry.fileName)))
       .sort()
     const sourceStamps = [mainC, ...additionalCFiles].map(collectContentStamp).sort()
     const staticLibStamps = libsToLink

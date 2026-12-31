@@ -1,3 +1,4 @@
+import { blockAbi, managedDescriptor } from '../memoryAbi'
 // C ABI used by the i686 lowering pass. The IR uses four-byte slot indices
 // and reserves two slots for managed values, even on 32-bit targets.
 export const runtime32 = String.raw`
@@ -20,27 +21,19 @@ typedef struct {void *(*alloc)(int);void (*release)(void*);void (*resize)(Arr*,i
 typedef W (*Invoke)(int,Arg*,Hooks*);
 _Static_assert(sizeof(Arg)==sizeof(W)+8,"i686 bridge ABI");
 #define bad() do{fprintf(stderr,"ycIDE x86 runtime error at line %d\n",__LINE__);ExitProcess(70);}while(0)
-// Values exchanged with the x64 PE backend must use the same CRT heap.
-#if defined(_WIN64) && defined(YC_DLL)
-static void* (__cdecl *payloadAlloc)(size_t,size_t);
-static void (__cdecl *payloadFree)(void*);
-#else
-#define payloadAlloc calloc
-#define payloadFree free
-#endif
+// Same process heap and payload offsets as the PE emitters.
 static void* mem(int n){
- if(n<0||n>INT_MAX-16)bad();
- // Match the native x64 allocator's 16-byte prefix. Both ABIs store
- // the reference count and length in the two words before the payload.
- int *p=payloadAlloc(1,(size_t)n+2*sizeof(W)+2);if(!p)bad();
- p+=2*sizeof(W)/sizeof(int);p[-2]=1;p[-1]=n;return p;
+ if(n<0)bad();
+ int *p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(size_t)n+${blockAbi.headerSize}+2);if(!p)bad();
+ p[0]=${blockAbi.magic};p[1]=${managedDescriptor};p[2]=n;
+ p+=${blockAbi.headerSize}/sizeof(int);p[-2]=1;p[-1]=n;return p;
 }
 static int len(W p){return p?((int*)p)[-1]:0;}
 static W retain(W p){if(p&&((int*)p)[-2]!=-1)InterlockedIncrement((LONG*)p-2);return p;}
 static void release(void*p){
  if(p&&((int*)p)[-2]!=-1&&!InterlockedDecrement((LONG*)p-2)){
   if(((int*)p)[-1]==-1)(*(void(**)(void*))p)(p);
-  payloadFree((W*)p-2);
+  HeapFree(GetProcessHeap(),0,(char*)p-${blockAbi.headerSize});
  }
 }
 static void assign(W *p,W v){release((void*)*p);*p=v;}

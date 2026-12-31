@@ -19,7 +19,7 @@ export interface WideElementUpdate {
 }
 
 export function isScalarSlot(slot: NativeSlot): boolean {
-  return slot.length === undefined && !slot.indirect && !slot.integerBytes
+  return !(slot.single && slot.addressedWide) && slot.length === undefined && !slot.indirect && !slot.integerBytes
 }
 
 function sameSlot(left: NativeSlot, right: NativeSlot): boolean {

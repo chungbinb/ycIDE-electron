@@ -336,6 +336,14 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     }
 
     function variableOperand(variable: NativeSlot, opcode: number, rcx = false): void {
+      // Keep stack slots aligned but access only the declared scalar width.
+      // A DLL may have changed just the low byte or word since the last store.
+      const width=variable.length===undefined ? variable.integerBytes : undefined
+      const narrow = () => {
+        if (width !== 1 && width !== 2) return
+        if(opcode===0x8b){code.push(0x0f);opcode=width===1?0xb6:0xbf}
+        else if(opcode===0x89){if(width===1)opcode=0x88;else code.push(0x66)}
+      }
       if (variable.indirect) {
         // 参考参数保存调用方的地址。转交参考时直接传原地址，不取地址槽自身。
         if (opcode === 0x8d) {
@@ -344,10 +352,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           return
         }
         moveRegister(1, variable.slot, false, true)
+        narrow()
         if (isManaged(variable.type)) code.push(0x48)
         code.push(opcode, rcx ? 0x0a : 0x02)
         return
       }
+      narrow()
       if (isManaged(variable.type) || opcode === 0x8d) code.push(0x48)
       if (variable.storage === 'local') {
         code.push(opcode, rcx ? 0x8c : 0x84, 0x24)
@@ -1138,7 +1148,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           variableOperand(value.source, 0x8b)
           if (isManaged(value.source.type)) {
             code.push(0x48, 0x89, 0xc1)
-            runtime.call('retain')
+            runtime.call(value.source.addressedBuffer?'copyText':value.source.addressedWide?(value.source.single?'loadSingle':'copyWide'):'retain')
           }
           break
         case 'call':
@@ -1202,7 +1212,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           emitValue(value.left, scratch)
           if (emitImmediate(value, (...bytes) => code.push(...bytes), int32)) break
           if ((value.operator === '+' || value.operator === '-') && value.right.kind === 'load' &&
-              value.right.source.type === 'int' && !value.right.source.indirect) {
+              value.right.source.type === 'int' && (value.right.source.integerBytes??4)===4 && !value.right.source.indirect) {
             variableOperand(value.right.source, value.operator === '+' ? 0x03 : 0x2b)
             break
           }
@@ -1679,10 +1689,20 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
               break
             }
             emitValue(storedValue(stmt.target, stmt.value), scratchBase)
+            if (stmt.target.addressedWide && stmt.value.kind !== 'literal') {
+              code.push(0x48,0x89,0xc2)
+              variableOperand(stmt.target,0x8d,true)
+              runtime.call(stmt.target.single?'storeSingle':'storeWide')
+              break
+            }
             if (isManaged(stmt.target.type) && stmt.value.kind !== 'literal') {
               variableOperand(stmt.target, 0x8b, true)
               variableOperand(stmt.target, 0x89)
               runtime.call('release')
+              if (stmt.target.addressedBuffer) {
+                variableOperand(stmt.target, 0x8d, true)
+                runtime.call('normalizeBuffer')
+              }
               break
             }
             // Legacy byte/short locals occupy a DWORD but narrow on assignment.

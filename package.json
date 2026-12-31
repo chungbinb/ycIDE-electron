@@ -1,7 +1,7 @@
 {
   "name": "ycide",
-  "version": "0.1.6",
-  "ycideCompilerReleasedAt": "2026-12-31T17:19:00+08:00",
+  "version": "0.1.7",
+  "ycideCompilerReleasedAt": "2026-12-31T22:13:00+08:00",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "SEE LICENSE IN LICENSE",
   "author": "chungbinb",

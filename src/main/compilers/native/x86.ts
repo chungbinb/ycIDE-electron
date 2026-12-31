@@ -421,7 +421,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
   const dllMain='static INIT_ONCE once=INIT_ONCE_STATIC_INIT;'+
     'BOOL WINAPI DllMain(HINSTANCE h,DWORD why,void* reserved){if(why==DLL_PROCESS_ATTACH)currentModule=h;return TRUE;}'+
     'static BOOL CALLBACK initOnce(PINIT_ONCE o,PVOID a,PVOID *ctx){InitCommonControls();'+
-    (x86?'':'HMODULE crt=GetModuleHandleW(L"msvcrt.dll");if(!crt)return FALSE;payloadAlloc=(void*)GetProcAddress(crt,"calloc");payloadFree=(void*)GetProcAddress(crt,"free");if(!payloadAlloc||!payloadFree)return FALSE;')+loader+init+
+    loader+init+
     (ids.has(p.entry)?symbol(p.entry)+'(NULL);':'')+'return TRUE;}'+
     'static BOOL ensureReady(void){return InitOnceExecuteOnce(&once,initOnce,NULL,NULL);}'
   const source=(dll?'#define YC_DLL\n':'')+runtime32+globals+prototypes+callbacks.join('')+code+(exports?dllMain+exports.source:'int main(void){int rc=0;InitCommonControls();OleInitialize(NULL);'+loader+init+main+p.managedStatics.map(drop).join('')+'OleUninitialize();return rc;}')

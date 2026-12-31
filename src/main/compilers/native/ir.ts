@@ -34,6 +34,7 @@ export interface TypedValue {
 }
 
 export interface NativeParameter {
+  integerBytes?: 1 | 2
   single?: boolean
   menu?: boolean
   procedure?: boolean
@@ -67,7 +68,7 @@ export type RuntimeOperation =
   | 'textReal' | 'shiftLeft' | 'shiftRight' | 'joinWord' | 'joinByte'
   | 'setByte' | 'webViewVersion' | 'spaces' | 'trimText' | 'bitAnd' | 'bitOr' | 'bitXor'
   | 'writeStandard' | 'uppercase' | 'lowercase'
-  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'slotPointer' | 'bufferPointer' | 'numberPointer' | 'perfCount' | 'perfFrequency' | 'cpuName' | 'cpuVendor' | 'cpuFeature' | 'swap16' | 'swap32' | 'swap64' | 'timestampCounter' | 'removeFile'
+  | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'arrayDataPointer' | 'automationPointer' | 'slotPointer' | 'bufferSlot' | 'singlePointer' | 'bufferPointer' | 'numberPointer' | 'perfCount' | 'perfFrequency' | 'cpuName' | 'cpuVendor' | 'cpuFeature' | 'swap16' | 'swap32' | 'swap64' | 'timestampCounter' | 'removeFile'
   | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'roundSingle' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
   | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
@@ -90,6 +91,10 @@ export interface RuntimeCall {
 }
 
 export interface NativeSlot {
+  /** Private stable storage for addressable floats (4 bytes), doubles, dates and long integers (8 bytes). */
+  addressedWide?: boolean
+  /** A retained alias would let later pointer writes mutate a text copy. */
+  addressedBuffer?: boolean
   single?: boolean
   menu?: boolean
   storage: 'local' | 'static'

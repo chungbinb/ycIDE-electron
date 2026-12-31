@@ -1,3 +1,4 @@
+import { addressAssignmentError } from '../../../shared/addressDiagnostics'
 import { inlineBytes, legacyTimerBytes, prepareSources } from '../../../shared/languageV3'
 import { debugCodes, debugProperties } from './debugProperties'
 import { accessibleCalls, ecIntrinsics } from './ecIntrinsics'
@@ -207,15 +208,15 @@ function lowerFunction(
   }
   // Procedure values are opaque, full-width references to project functions.
   const localCallbacks = new Map<string,string[]>()
-  const dataRefs = new Map<string,{name:string,type:'text'|'bytes',assigned:NativeSlot}>()
-  // Both address commands share a registration owned by this invocation.
-  const localDataHandles = new Map<number, NativeSlot>()
   const procedures = new Map<string,number>()
   for (const param of parameters) {
     if (param.procedure) {
       procedures.set(param.name,localCount)
       localCount+=2
     } else addLocal(param.name, param.type, param.location, param.array ? 0 : undefined, param.byRef || param.array)
+    if(param.integerBytes)locals.get(param.name)!.integerBytes=param.integerBytes
+    if(param.byRef && !param.array && (param.type==='text'||param.type==='bytes'))locals.get(param.name)!.addressedBuffer=true
+    if(param.byRef && !param.array && (param.type==='long'||param.type==='real'))locals.get(param.name)!.addressedWide=true
     if (param.single) locals.get(param.name)!.single = true
     if(param.menu)locals.get(param.name)!.menu=true
   }
@@ -587,6 +588,13 @@ function lowerFunction(
           }
           fail(location, label + '「' + param.name + '」需要可写的参考变量或数组元素', 'call.reference')
         }
+        if(value.kind==='load'&&!param.generic){
+          const slot=value.source
+          if((slot.integerBytes??4)!==(param.integerBytes??4)||!!slot.single!==!!param.single)
+            fail(location,label+'「'+param.name+'」参考参数与实参的存储宽度不一致','call.reference')
+          if(slot.type==='real'||slot.type==='long')slot.addressedWide=true
+          if(slot.type==='text'||slot.type==='bytes')slot.addressedBuffer=true
+        }
         return { type: input.type, value: { kind: 'address', target: value.kind === 'load' ? value.source : value.target } }
       }
       return param.single ? { ...input, value: storedValue(param, input.value) } : input
@@ -754,6 +762,10 @@ function lowerFunction(
     if (type === 'real') return runtimeValue('toReal', type, input)
     return input
   }
+  function addressResult(v:NativeValue) {
+    return v.kind==='runtime' && (['automationPointer','arrayDataPointer','slotPointer','bufferSlot','bufferPointer','numberPointer','singlePointer'].includes(v.operation) ||
+      (v.bridge?.dll===adapters.krnln.dll && v.bridge.op===10970))
+  }
   function coerce(input: TypedValue, type?: NativeType): TypedValue {
     const jet=adapters['ycjet.npk']
     if(jet && (type==='int'||type==='real'||type==='bool'||type==='bytes') && input.type==='text' && input.value.kind==='runtime' && input.value.bridge?.dll===jet.dll){
@@ -780,8 +792,7 @@ function lowerFunction(
     }
     if (type==='long' && input.type==='real') return runtimeValue('realToLong','long',input)
     if (type === 'int' && (input.type === 'long' || input.type === 'real')) {
-      if (pointerSize === 8 && (input.value.kind === 'procedureAddress'||(input.value.kind==='runtime'&&
-        ['slotPointer','bufferPointer','numberPointer'].includes(input.value.operation)))) return input
+      if (pointerSize === 8 && (input.value.kind === 'procedureAddress'||addressResult(input.value))) return input
       return runtimeValue('narrowInt', type, input, numberArg(Number(input.type === 'real')))
     }
     return widen(input, type)
@@ -1012,7 +1023,9 @@ function lowerFunction(
     }
     let unitIndex=-1
     let unitVariable:TypedValue|undefined
-    if(!parts&&!callableNames.has(expr.name)&&!dlls.has(expr.name)&&libraries.useSpec(expr.name)){
+    const shellPointer=expr.name==='取指针地址'&&libraries.available.has('shellex')
+    if(!parts&&!callableNames.has(expr.name)&&!dlls.has(expr.name)&&
+        (shellPointer||libraries.useSpec(expr.name)||(expr.name==='写到内存'&&!libraries.available.has('commobj')))){
       if(expr.name==='调用子程序'){
         const [address,owner,out,...args]=expr.args
         if(address?.kind!=='var'||!address.name.startsWith('&')||owner?.kind!=='omitted')return fail(location,'调用子程序需要静态子程序地址')
@@ -1027,7 +1040,7 @@ function lowerFunction(
         }
         return {type:'bool',value:{kind:'sequence',statements:[action],result:numberArg(1).value}}
       }
-      const ix=specCommands.indexOf(expr.name)
+      const ix=shellPointer?9:specCommands.indexOf(expr.name)
       if(ix>=0){
         const count=expr.args.length
         if(count<[1,4,4,1,0,2,1,1,1,1,1,1,2,2,3,1][ix]||count>[30,4,4,1,0,2,1,1,1,1,2,1,3,2,3,1][ix])
@@ -1047,10 +1060,60 @@ function lowerFunction(
           return { type: 'long', value: { kind: 'procedureAddress', symbol } }
         }
         const addressCommand = ix === 8 || ix === 9
-        if (addressCommand && expr.args[0].kind !== 'var' && expr.args[0].kind !== 'ctrlProp')
+        if (addressCommand && expr.args[0].kind !== 'var' && expr.args[0].kind !== 'ctrlProp' && expr.args[0].kind !== 'arrayIdx')
           return fail(location, expr.name + ' 需要变量')
+        if (addressCommand) {
+          const arg = expr.args[0]
+          const pointerType = pointerSize === 8 ? 'long' : 'int'
+          if (arg.kind === 'arrayIdx') {
+            const target = element(arg, location)
+            if (target.array.type !== 'int' || (target.array.integerBytes ?? 4) !== 4) return fail(location, '仅支持整数型数组元素取址')
+            return runtimeValue('slotPointer', pointerType, {type:'int',value:{kind:'address',target}})
+          }
+          const path = arg.kind === 'var' ? arg.name : arg.kind === 'ctrlProp' ? arg.objectName+'.'+arg.propertyName : ''
+          const scope = scopeOf(path.split('.')[0])
+          const record = scope?.records.get(path)
+          if (record && scope) {
+            // Only expose a base address when every leaf occupies its ABI offset.
+            let first: NativeSlot | undefined
+            let offset = 0
+            if (record.refs.size) return fail(location, '含引用的结构请对具体成员取址')
+            for (const [field, type] of record.fields) {
+              const slot = scope.get(path+'.'+field)
+              const width = record.widths.get(field) ?? 4
+              offset = Math.ceil(offset / width) * width
+              if (!slot || slot.indirect || slot.length !== undefined || type !== 'int' ||
+                  (first && (slot.storage !== first.storage || (slot.slot - first.slot) * 4 !== offset)))
+                return fail(location, '结构整体取址需要连续的整数型成员，请对具体成员取址')
+              first ??= slot
+              offset += width
+            }
+            if (!first) return fail(location, '空结构无法取址')
+            return runtimeValue('slotPointer', pointerType, {type:'int',value:{kind:'address',target:first}})
+          }
+          const slot = scope?.get(path)
+          if (slot?.length !== undefined) {
+            if (slot.type !== 'int' || (slot.integerBytes ?? 4) !== 4) return fail(location, '仅支持整数型数组整体取址')
+            return runtimeValue(slot.length ? 'slotPointer' : 'arrayDataPointer', pointerType,
+              {type:'int',value:{kind:'address',target:slot}})
+          }
+        }
+        function scalarPointer(slot:NativeSlot, data:boolean):TypedValue {
+          if(slot.type==='long'||slot.type==='real')slot.addressedWide=true
+          const buffer=slot.type==='text'||slot.type==='bytes'
+          if(buffer)slot.addressedBuffer=true
+          const op=slot.single?'singlePointer':buffer?(data?'bufferPointer':'bufferSlot'):slot.addressedWide?'numberPointer':'slotPointer'
+          return runtimeValue(op,pointerSize===8?'long':'int',{type:'int',value:{kind:'address',target:slot}})
+        }
         const tags:number[]=[]
-        const args=expr.args.map((e):TypedValue=>{
+        const args=expr.args.map((e,i):TypedValue=>{
+          if(ix===14&&i===2&&e.kind==='call'&&e.name==='取变量地址'&&e.args.length===1){
+            const variable=lowerValue(e.args[0],location)
+            if(variable.value.kind==='load'&&variable.type==='text'){
+              tags.push(23)
+              return {type:'int',value:{kind:'address',target:variable.value.source}}
+            }
+          }
           if(e.kind==='omitted'){tags.push(0);return numberArg(0)}
           if(e.kind==='var'&&ix===0&&scopeOf(e.name)?.get(e.name)?.length!==undefined){
             const array=arrayVariable(e,location,expr.name)
@@ -1059,13 +1122,26 @@ function lowerFunction(
             return {type:'int',value:{kind:'arrayPointer',array}}
           }
           const v=lowerValue(e,location)
+          if(ix===12 && i===0 && v.value.kind==='load'){
+            const slot=v.value.source
+            // Pass the declared representation, not the widened arithmetic value.
+            const width = slot.single ? 4 : (slot.integerBytes ?? 0)
+            if(slot.single||width===1||width===2){
+              const ptr=scalarPointer(slot,false)
+              tags.push(tag.bytes)
+              return {type:'bytes',value:invoke(adapters.krnln,10973,[ptr,numberArg(width)],'bytes',[tag[ptr.type],tag.int])}
+            }
+          }
+          if (addressCommand && v.type==='object' && v.value.kind==='load' &&
+              (v.objectName==='对象' || v.objectName==='变体型') && v.value.source.length===undefined) {
+            return runtimeValue('automationPointer',pointerSize===8?'long':'int',v)
+          }
           if (ix === 2 || addressCommand) {
             if (v.value.kind !== 'load' || (ix === 2 ? v.type !== 'text' : v.type === 'object'))
               return fail(location, expr.name + ' 需要匹配类型的变量')
             const slot = v.value.source
-            if (addressCommand && (slot.indirect || slot.windowProc || slot.menu || slot.length !== undefined ||
-                slot.single || (slot.integerBytes ?? 4) !== 4))
-              return fail(location, expr.name + '需要直接存储的文本、字节集、整数、逻辑、长整数或双精度变量')
+            if (addressCommand && (slot.windowProc || slot.menu || slot.length !== undefined))
+              return fail(location, expr.name + '需要可寻址的标量、文本或字节集变量，不能直接取菜单、子程序指针或数组整体的地址')
             tags.push(20+tag[v.type])
             return {type:'int',value:{kind:'address',target:v.value.source}}
           }
@@ -1073,37 +1149,17 @@ function lowerFunction(
           tags.push(tag[v.type]);return v
         })
         const input = args[0]?.value
-        if(fn.version===3&&addressCommand&&input?.kind==='address'&&'storage' in input.target){
-          const type=input.target.type
-          const buffer=type==='text'||type==='bytes'
-          const op=buffer&&ix===9?'bufferPointer':type==='long'||type==='real'?'numberPointer':'slotPointer'
-          return runtimeValue(op,pointerSize===8?'long':'int',args[0])
+        if(addressCommand && input?.kind==='runtime' && input.operation==='automationPointer') return args[0]
+        if(addressCommand&&input?.kind==='address'&&'storage' in input.target){
+          return scalarPointer(input.target,ix===9)
         }
-        if (addressCommand && input?.kind === 'address' && 'storage' in input.target && input.target.storage === 'local') {
-          let handle = localDataHandles.get(input.target.slot)
-          if (!handle) {
-            handle = addLocal('$specHandle' + localCount, 'int', location)
-            initializers.push({ kind: 'store', target: handle, value: zero })
-            localDataHandles.set(input.target.slot, handle)
-          }
-          args.push({ type: 'int', value: { kind: 'address', target: handle } })
-          tags.push(8)
-          const slot = input.target
-          const bufferType = slot.type === 'text' || slot.type === 'bytes' ? slot.type : undefined
-          // The owner caches the data handle. For text and bytes, the variable
-          // itself has a distinct, stable handle even when its payload is empty.
-          if (!statement && !(ix === 8 && bufferType)) {
-            const cached: NativeValue = { kind: 'load', source: handle }
-            const register = invoke(adapters.krnln, 10960 + ix, args, 'int', tags)
-            const current: NativeValue = { kind: 'choose', condition: cached, yes: cached, no: register }
-            if (bufferType) {
-              const length = runtimeValue('byteLength', 'int', { type: bufferType, value: { kind: 'load', source: slot } })
-              return { type: 'int', value: { kind: 'choose', condition: length.value, yes: current, no: zero } }
-            }
-            return { type: 'int', value: current }
-          }
-        }
-        const type=ix===0?'text':ix===13?'bytes':[1,2,5,7].includes(ix)?'bool':'int'
+        if(ix===10 && (args[0].type!=='int'||(args[1]&&!['bool','int'].includes(args[1].type))))
+          return fail(location,'申请内存需要整数型大小和可选的逻辑型清零标志或填充字节')
+        if(ix===12 && args[2] && args[2].type!=='int')return fail(location,'内存区域尺寸需要整数型')
+        if(ix===13 && args[1].type!=='int')return fail(location,'读取长度需要整数型')
+        if(ix>=11&&ix<=13&&!['long','int'].includes(args[ix===12?1:0].type))
+          return fail(location,'内存地址需要整数型、长整数型或指针型')
+        const type=ix===10&&pointerSize===8?'long':ix===0?'text':ix===13?'bytes':[1,2,5,7].includes(ix)?'bool':'int'
         return {type,value:invoke(adapters.krnln,10960+ix,args,type,tags)}
       }
     }
@@ -1203,13 +1259,6 @@ function lowerFunction(
       }
       if(!statement&&!call.resultType)return fail(location,'类方法「'+memberName+'」没有返回值')
       return {type:call.resultType??'int',value:call,objectName:functions.get(methodInfo.name)?.[0]?.resultObject}
-    }
-    if(!parts && expr.args[0]?.kind==='var' && !callableNames.has(expr.name)){
-      const ref=dataRefs.get(expr.args[0].name)
-      if(ref && expr.name==='指针到文本' && ref.type==='text' && expr.args.length===1)
-        return lowerValue({kind:'var',name:ref.name},location)
-      if(ref && expr.name==='指针到字节集' && ref.type==='bytes' && expr.args.length===2)
-        return lowerValue({kind:'call',name:'取字节集左边',args:[{kind:'var',name:ref.name},expr.args[1]]},location)
     }
     if(window && parts && obj?.library===adapters.extmenu && obj.name==='超级菜单' && ['置菜单项图片','置侧条图片'].includes(memberName)){
       const band=memberName==='置侧条图片'
@@ -2907,7 +2956,7 @@ function lowerFunction(
           if(i>=0)return {type:'object',objectName:window.controls[i].originalType,
             value:invoke(adapters.krnln,10029,[{type:'int',value:{kind:'widget',control:i+1}}],'object',[8])}
         }
-        if(dataRefs.has(expr.name)||localCallbacks.has(expr.name))return fail(location,'局部引用不能作为整数使用')
+        if(localCallbacks.has(expr.name))return fail(location,'局部引用不能作为整数使用')
         if(menus.has(expr.name)&&!scopeOf(expr.name))return numberArg(menus.get(expr.name)!)
         if (!scopeOf(expr.name.split('.')[0]) &&
             (constants.has(expr.name) || libraries.texts.has(expr.name) || libraries.integers.has(expr.name))) {
@@ -3166,17 +3215,6 @@ function lowerFunction(
         return { type, value: { kind: 'unary', operator: expr.operator, operand: value } }
       }
       case 'binop': {
-        // A managed local snapshot can be tested for presence without ever
-        // exposing its address. A conditional assignment may not have run.
-        if(expr.operator==='='||expr.operator==='=='||expr.operator==='!='){
-          const key=expr.left.kind==='var'?expr.left:expr.right
-          const other=key===expr.left?expr.right:expr.left
-          const ref=key.kind==='var'&&dataRefs.get(key.name)
-          if(ref&&other.kind==='number'&&!other.isFloat&&other.value===0n){
-            return {type:'bool',value:{kind:'binary',operator:expr.operator==='!='?'!=':'==',
-              left:{kind:'load',source:ref.assigned},right:zero}}
-          }
-        }
         function operand(item:Expr,expected?:NativeType):TypedValue{
           if((expected==='long'||expected==='real')&&item.kind==='number'&&!item.isFloat&&
             (item.value>2147483647n||item.value< -2147483648n)&&BigInt.asIntN(64,item.value)===item.value){
@@ -3278,10 +3316,15 @@ function lowerFunction(
     return lowerValue(expression(text, location), location)
   }
 
-  function value(text: string, location: string, expected?: NativeType, returning=false): NativeValue {
-    const result = coerce(scalar(text, location), expected)
-    if(expected==='int'&&result.type==='long'&&result.value.kind==='runtime'&&['slotPointer','bufferPointer','numberPointer'].includes(result.value.operation))
-      return fail(location,'x64 地址需要指针型或长整数型，不能截断为整数型')
+  function value(text: string, location: string, expected?: NativeType, returning=false, integerBytes=4): NativeValue {
+    const raw = scalar(text, location)
+    if (expected && addressResult(raw.value)) {
+      const name = expected === 'int' && integerBytes < 4
+        ? (integerBytes === 1 ? '字节型' : '短整数型') : typeName[expected]
+      const diagnostic = addressAssignmentError(name, pointerSize === 4)
+      if (diagnostic) return fail(location, diagnostic)
+    }
+    const result = coerce(raw, expected)
     if (expected === 'int' && result.value.kind === 'procedureAddress') {
       return fail(location, '取子程序地址返回 64 位地址，请用长整数型接收，避免截断')
     }
@@ -3340,6 +3383,7 @@ function lowerFunction(
       if (!type || record || matrix || (library && length!==undefined)) fail(line.location,'暂不支持静态记录、矩阵或对象数组')
       const slot=allocateStatic(storageSlots(type,length))
       const variable={storage:'static' as const,slot,type,length,single:declaration.type==='小数型',location:line.location,
+        integerBytes:declaration.type==='字节型'?1:declaration.type==='短整数型'?2:undefined,
         objectName:library?declaration.type:undefined,objectDll:library ? library.dll : undefined}
       locals.set(declaration.name,variable)
       if (isManaged(type) || length===0) managedStatics.push(variable)
@@ -3370,7 +3414,7 @@ function lowerFunction(
         const target = addLocal(path,storageType,line.location,count)
         if (record.singles?.has(member)) locals.get(path)!.single = true
         if(matrix)Object.assign(target,{columns:Number(matrix[2]),depth:matrix[3]?Number(matrix[3]):undefined})
-        if(fieldType==='int' && count!==undefined)locals.get(declaration.name+'.'+member)!.integerBytes=record.widths.get(member)??4
+        if(fieldType==='int' && (count!==undefined||record.widths.has(member)))locals.get(declaration.name+'.'+member)!.integerBytes=record.widths.get(member)??4
         if (count !== undefined) initializers.push({ kind: 'clear', slot: target.slot, bytes: storageSlots(storageType, count) * 4 })
         else if(record.objectTypes?.has(member)){
           const name=record.objectTypes.get(member)!
@@ -3387,7 +3431,7 @@ function lowerFunction(
       if (declaration.type === '小数型') locals.get(declaration.name)!.single = true
       if(matrix)Object.assign(target,{columns:Number(matrix[2]),depth:matrix[3]?Number(matrix[3]):undefined})
       if(declaration.type==='菜单') locals.get(declaration.name)!.menu=true
-      if((length!==undefined || legacyReferenceTemps) && type==='int') locals.get(declaration.name)!.integerBytes=declaration.type==='字节型'?1:declaration.type==='短整数型'?2:4
+      if((length!==undefined || legacyReferenceTemps || declaration.type==='字节型'||declaration.type==='短整数型') && type==='int') locals.get(declaration.name)!.integerBytes=declaration.type==='字节型'?1:declaration.type==='短整数型'?2:4
       if (library) {
         objects.set(declaration.name, { name: declaration.type, library })
         if (length === undefined) {
@@ -4146,7 +4190,7 @@ function lowerFunction(
         }
         if (member && scopeOf(member[1])) {
           const target = variable(member[1] + '.' + member[2], location)
-          statements.push({ kind: 'store', target, value: value(member[3], location, target.type) })
+          statements.push({ kind: 'store', target, value: value(member[3], location, target.type, false, target.integerBytes) })
           continue
         }
         const control = window && lowerControlAssignment(text, location, window, callableNames, arg => lowerValue(arg, location))
@@ -4306,29 +4350,6 @@ function lowerFunction(
             statements.push({kind:'store',target,value:index?{kind:'select',index:index.value,options,location}:options[0]})
             continue
           }
-          // Keep a managed snapshot in this frame instead of truncating a 64-bit address.
-          if(libraries.available.has('shellex') && !callableNames.has('取指针地址') && !dlls.has('取指针地址') &&
-             target.storage==='local' && !target.indirect && target.type==='int' && target.length===undefined &&
-             /^取指针地址\s*\(/.test(assignment[2])){
-            const rhs=expression(assignment[2],location)
-            if(rhs.kind!=='call'||rhs.args.length!==1)return fail(location,'取指针地址需要一个参数')
-            const arg=lowerValue(rhs.args[0],location)
-            if(arg.type!=='text'&&arg.type!=='bytes')return fail(location,'取指针地址需要文本型或字节集')
-            let ref=dataRefs.get(assignment[1])
-            if(!ref){
-              const assigned=addLocal('$dataAssigned'+localCount,'bool',location)
-              initializers.push({kind:'store',target:assigned,value:zero})
-              ref={name:'$dataRef'+localCount,type:arg.type,assigned}
-              dataRefs.set(assignment[1],ref)
-              const copy=addLocal(ref.name,arg.type,location)
-              initializers.push({kind:'store',target:copy,value:zero})
-            }
-            if(ref.type!==arg.type)return fail(location,'数据引用类型不一致')
-            statements.push({kind:'store',target:variable(ref.name,location),value:arg.value})
-            statements.push({kind:'store',target:ref.assigned,value:{kind:'literal',value:1}})
-            continue
-          }
-          if(dataRefs.has(assignment[1]))return fail(location,'数据引用不能改写为整数')
           if(target.type==='int'&&target.length===undefined && assignment[2].includes('取缓冲区')){
             const rhs=expression(assignment[2],location)
             const owner=rhs.kind==='call'&&/^([\p{L}_][\p{L}\d_]*)\.取缓冲区$/u.exec(rhs.name)?.[1]
@@ -4415,7 +4436,7 @@ function lowerFunction(
             }
             if (input.type !== 'object' || !expected || input.objectName !== expected) fail(location, '赋值右侧需要「' + expected + '」对象')
             statements.push({ kind: 'store', target, value: input.value })
-          } else statements.push({ kind: 'store', target, value: value(assignment[2], location, target.type) })
+          } else statements.push({ kind: 'store', target, value: value(assignment[2], location, target.type, false, target.integerBytes) })
         } else if ((identifier.test(name) || name.includes('.')) && text.endsWith(')')) {
           const call = expression(text.replace(/^\./, ''), location)
           if (call.kind !== 'call') fail(location, '此处需要子程序调用')
@@ -5256,12 +5277,6 @@ function lowerFunction(
       (window && fn.resultType==='int' && fn.name.endsWith('_反馈事件') && fn.parameters.length===2))
     if (fn.resultType && !legacyFallthrough && !optionalEvent && !mouseEvent && !keyEvent) fail(fn.location, '存在没有返回值的执行路径')
     body.push({ kind: 'return', value: defaultResult })
-  }
-  // Remove registrations on every exit, before releasing any local payload.
-  for (const handle of localDataHandles.values()) {
-    finalizers.push(invoke(adapters.krnln, 10976, [
-      { type: 'int', value: { kind: 'address', target: handle } },
-    ], 'int', [8]))
   }
   return {
     debugLayout: layout, name: fn.symbol, location: fn.location, parameters, resultType: fn.resultRecord ? undefined : fn.resultType,

@@ -1,9 +1,12 @@
 #include <windows.h>
+#include "../include/yc_memory.hpp"
 #include <commctrl.h>
 #include <commdlg.h>  // 通用对话框（GetOpenFileNameW/GetSaveFileNameW/ChooseFontW）
 #include <shellapi.h>  // CommandLineToArgvW（取命令行 按空格分段解析）
 
 #include <algorithm>
+#include <map>
+#include <mutex>
 #include <cmath>
 #include <cctype>
 #include <cstdarg>
@@ -2470,57 +2473,89 @@ extern "C" void* krnln_bin(int repeatCount, const void* unitBin) {
 // 指针到* 家族的可读性防护：地址不可读时返回零值/空，而不是让整个程序崩掉。
 // 典型踩法：x64 下地址是 64 位（取变量地址 返回 长整数型），从 32 位易语言移植的代码用
 // 整数型 变量接地址 → 截断成垃圾指针。逐内存区域查 MEM_COMMIT + 可读保护位。
-static bool ycMemReadable(const void* p, size_t len) {
-  if (!p) return false;
-  const unsigned char* cur = static_cast<const unsigned char*>(p);
-  const unsigned char* end = cur + (len ? len : 1);
-  while (cur < end) {
-    MEMORY_BASIC_INFORMATION mbi{};
-    if (VirtualQuery(cur, &mbi, sizeof(mbi)) == 0) return false;
-    if (mbi.State != MEM_COMMIT) return false;
-    if (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) return false;
-    const DWORD readable = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY |
-                           PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
-    if (!(mbi.Protect & readable)) return false;
-    cur = static_cast<const unsigned char*>(mbi.BaseAddress) + mbi.RegionSize;
+// All addresses are actual process pointers. Track only allocations owned by
+// this runtime, so that borrowed pointers and interior pointers cannot be freed.
+namespace yc_mem {
+static std::mutex lock;
+// Registry keys are VirtualAlloc bases. Only a registered payload may be freed.
+static std::map<uintptr_t, size_t> owned;
+static constexpr size_t prefix = sizeof(ycabi::Header);
+// VirtualAlloc rounds up to a page. Enforce the requested byte count
+// even for an offset that starts beyond the end but in the same page.
+static bool accessible(uintptr_t address, size_t len, bool writing) {
+  if (!address || len > UINTPTR_MAX - address) return false;
+  const uintptr_t end = address + len;
+  const DWORD mask = writing ? PAGE_READWRITE | PAGE_WRITECOPY :
+    PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ |
+    PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+  for (uintptr_t cur = address; cur < end;) {
+    MEMORY_BASIC_INFORMATION m{};
+    if (!VirtualQuery((void*)cur, &m, sizeof m) || m.State != MEM_COMMIT ||
+        (m.Protect & PAGE_GUARD) || !(m.Protect & mask)) return false;
+    const auto it = owned.find(uintptr_t(m.AllocationBase));
+    if (it != owned.end() && (address < it->first + prefix || end - (it->first + prefix) > it->second)) return false;
+    const uintptr_t next = uintptr_t(m.BaseAddress) + m.RegionSize;
+    if (next <= cur) return false;
+    cur = next;
   }
   return true;
 }
-
+}
+extern "C" long long ycAllocMemory(int count, int fill) {
+  if (count <= 0) return 0;
+  void* base = VirtualAlloc(nullptr, yc_mem::prefix + size_t(count), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+  if (!base) return 0;
+  auto p = ycabi::initialize(base, ycabi::Owner::manual, count) + 1;
+  if (fill) std::memset(p, fill, count);
+  try {
+    std::lock_guard<std::mutex> guard(yc_mem::lock);
+    if (!yc_mem::owned.emplace(uintptr_t(base), count).second) {
+      VirtualFree(base, 0, MEM_RELEASE);
+      return 0;
+    }
+  } catch (...) { VirtualFree(base, 0, MEM_RELEASE); return 0; }
+  return static_cast<long long>(intptr_t(p));
+}
+extern "C" int ycFreeMemory(long long address) {
+  if (static_cast<long long>(intptr_t(address)) != address || uintptr_t(address) < yc_mem::prefix) return 0;
+  std::lock_guard<std::mutex> guard(yc_mem::lock);
+  auto it = yc_mem::owned.find(uintptr_t(address) - yc_mem::prefix);
+  if (it == yc_mem::owned.end()) return 0;
+  auto h = reinterpret_cast<const ycabi::Header*>(it->first);
+  if (!ycabi::valid(h) || h->owner != ycabi::Owner::manual || h->refs != 1 ||
+      size_t(h->capacity) != it->second || !VirtualFree((void*)it->first, 0, MEM_RELEASE)) return 0;
+  yc_mem::owned.erase(it);
+  return 1;
+}
+extern "C" int ycWriteMemory(const void* src, int available, long long address, int limit) {
+  if (!src || available < 0 || limit < -1 || static_cast<long long>(intptr_t(address)) != address) return 0;
+  const size_t n = limit < 0 || limit > available ? available : limit;
+  std::lock_guard<std::mutex> guard(yc_mem::lock);
+  if (!yc_mem::accessible(uintptr_t(address), n, true)) return 0;
+  std::memmove((void*)uintptr_t(address), src, n);
+  return 1;
+}
+// Hold the registry lock through the read so another thread cannot free a
+// manual block between validation and copying. Packed fields may be unaligned.
+template<class T> static T ycReadScalar(long long address) {
+  T value{};
+  if (static_cast<long long>(intptr_t(address)) != address) return value;
+  std::lock_guard<std::mutex> guard(yc_mem::lock);
+  if (yc_mem::accessible(uintptr_t(address), sizeof(T), false))
+    std::memcpy(&value, reinterpret_cast<const void*>(intptr_t(address)), sizeof(T));
+  return value;
+}
 extern "C" void* krnln_pbin(long long dataPtr, int dataLen) {
-  if (dataPtr == 0 || dataLen <= 0) return ycBinRet(YcBin());
-  const unsigned char* ptr = reinterpret_cast<const unsigned char*>(static_cast<intptr_t>(dataPtr));
-  if (!ycMemReadable(ptr, static_cast<size_t>(dataLen))) return ycBinRet(YcBin());
-  return ycBinRet(YcBin(ptr, ptr + static_cast<size_t>(dataLen)));   // 内存块原样收，0 字节不再截断
+  if (static_cast<long long>(intptr_t(dataPtr)) != dataPtr || dataLen <= 0) return ycBinRet(YcBin());
+  std::lock_guard<std::mutex> guard(yc_mem::lock);
+  if (!yc_mem::accessible(uintptr_t(dataPtr), size_t(dataLen), false)) return ycBinRet(YcBin());
+  const auto ptr = reinterpret_cast<const unsigned char*>(intptr_t(dataPtr));
+  return ycBinRet(YcBin(ptr, ptr + dataLen));
 }
-
-extern "C" int krnln_p2int(long long dataPtr) {
-  if (dataPtr == 0) return 0;
-  const int* ptr = reinterpret_cast<const int*>(static_cast<intptr_t>(dataPtr));
-  if (!ycMemReadable(ptr, sizeof(int))) return 0;
-  return *ptr;
-}
-
-extern "C" long long krnln_p2int64(long long dataPtr) {
-  if (dataPtr == 0) return 0;
-  const long long* ptr = reinterpret_cast<const long long*>(static_cast<intptr_t>(dataPtr));
-  if (!ycMemReadable(ptr, sizeof(long long))) return 0;
-  return *ptr;
-}
-
-extern "C" float krnln_p2float(long long dataPtr) {
-  if (dataPtr == 0) return 0.0f;
-  const float* ptr = reinterpret_cast<const float*>(static_cast<intptr_t>(dataPtr));
-  if (!ycMemReadable(ptr, sizeof(float))) return 0.0f;
-  return *ptr;
-}
-
-extern "C" double krnln_p2double(long long dataPtr) {
-  if (dataPtr == 0) return 0.0;
-  const double* ptr = reinterpret_cast<const double*>(static_cast<intptr_t>(dataPtr));
-  if (!ycMemReadable(ptr, sizeof(double))) return 0.0;
-  return *ptr;
-}
+extern "C" int krnln_p2int(long long dataPtr) { return ycReadScalar<int>(dataPtr); }
+extern "C" long long krnln_p2int64(long long dataPtr) { return ycReadScalar<long long>(dataPtr); }
+extern "C" float krnln_p2float(long long dataPtr) { return ycReadScalar<float>(dataPtr); }
+extern "C" double krnln_p2double(long long dataPtr) { return ycReadScalar<double>(dataPtr); }
 
 extern "C" int krnln_GetIntInsideBin(const void* binData, int offset, int reverseBytes) {
   const YcBin& s = ycBinArg(binData);
@@ -2592,8 +2627,8 @@ extern "C" int krnln_WriteFile(const char* fileName, const void* binData) {
 // 旧实现是 `*(uintptr_t*)目标 = (uintptr_t)值指针`——把指针值当数据写；而通用编组交给它的
 // 还是**值的文本形态**、连地址都不是。两头都错，这族命令此前全是坏的。
 //
-// 【为什么 krnln 不必认识 YC_TEXT】YC_TEXT 是 `struct { std::wstring s; …只有成员函数 }`：
-// 单数据成员、无虚函数、无基类 → 标准布局，对象地址即首成员地址，按 std::wstring* 处理即可。
+// 【为什么 krnln 不必认识 YC_TEXT】YC_TEXT 使用宽文本首成员，只有转译层维护数据视图。
+// 首成员保留 std::wstring，转译层在调用前同步可写 UTF-8 缓冲区。
 // 与 YcBin(= std::vector<unsigned char>) 是同一类布局假设，不新增耦合、不用同步第三份结构定义。
 #define YC_VT_INT    1
 #define YC_VT_INT64  2
@@ -2916,10 +2951,25 @@ extern "C" void* krnln_split(const char* text, const char* sep, int count) {
 }
 
 extern "C" const char* krnln_pstr(long long ptr) {       // 帮助：参数为「长整数型」
-  if (ptr == 0) return keepUtf8("");
-  const char* p = reinterpret_cast<const char*>(static_cast<intptr_t>(ptr));
-  if (!ycMemReadable(p, 1)) return keepUtf8("");   // 只验首字节：截断/野指针大多整段未映射
-  return keepUtf8(p ? p : "");
+  if (!ptr || static_cast<long long>(intptr_t(ptr)) != ptr) return keepUtf8("");
+  // Scan only committed readable spans. VirtualAlloc rounds up the last
+  // page, so a zero in its padding is not a terminator in the user's block.
+  std::lock_guard<std::mutex> guard(yc_mem::lock);
+  const auto start = uintptr_t(ptr);
+  for (auto cur = start; ; ) {
+    MEMORY_BASIC_INFORMATION m{};
+    if (!VirtualQuery((void*)cur, &m, sizeof m) || !yc_mem::accessible(cur, 1, false)) break;
+    auto end = uintptr_t(m.BaseAddress) + m.RegionSize;
+    auto owner = yc_mem::owned.find(uintptr_t(m.AllocationBase));
+    if (owner != yc_mem::owned.end() && owner->first + yc_mem::prefix + owner->second < end)
+      end = owner->first + yc_mem::prefix + owner->second;
+    if (end <= cur) break;
+    const auto zero = static_cast<const char*>(std::memchr((const void*)cur, 0, end - cur));
+    if (zero) return keepUtf8(std::string((const char*)start, uintptr_t(zero) - start));
+    if (owner != yc_mem::owned.end() && end == owner->first + yc_mem::prefix + owner->second) break;
+    cur = end;
+  }
+  return keepUtf8("");
 }
 
 // 文本到UTF8〈字节集〉——帮助：「注意所返回UTF8文本数据**包括结束零字符**」。
@@ -3882,7 +3932,7 @@ extern "C" int krnln_GetHDiskCode() {
 
 extern "C" void krnln_WriteMem(const void* data, uintptr_t memoryPtr, int memorySize) {
   if (!data || memoryPtr == 0 || memorySize <= 0) return;
-  std::memcpy(reinterpret_cast<void*>(memoryPtr), data, static_cast<size_t>(memorySize));
+  ycWriteMemory(data, memorySize, intptr_t(memoryPtr), memorySize);
 }
 
 extern "C" int krnln_SetDllCmdInf(const char* dllFileName, const char* commandName) {
@@ -5753,7 +5803,7 @@ extern "C" long long krnln_window(...) {
 
 #include <mmsystem.h>
 #include <thread>
-#include <mutex>
+
 #include <atomic>
 #include <future>
 

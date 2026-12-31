@@ -42,7 +42,7 @@ export function bindLibraries(enabled: ReadonlySet<string>, loaded: readonly str
     if (enabled.has('spec')) return true
     if (!available.has('spec')) return false
     if (name === '写到内存' && enabled.has('commobj')) return false
-    // 指针到字节集也是核心库命令。只有用到 spec 内存句柄的工程才需要它的兼容实现。
+    // 指针到字节集也是核心库命令。只有用到 spec 内存操作的工程才需要它的兼容实现。
     if (name !== '指针到字节集') return true
     if (specBuffers === undefined) {
       const used = references?.()

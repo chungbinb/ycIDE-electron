@@ -177,8 +177,9 @@ describe('地址类命令必须用长整数型接收', () => {
   // x64 地址 64 位，赋给 整数型 等更窄类型会被截断成无效地址（32 位易语言老代码的典型移植坑）。
   // 问题面板提前拦截；compiler.ts 转译期有同款硬拦截。
   const ADDR_HEAD = '.子程序 测试子程序\n.局部变量 指针变量, 整数型\n.局部变量 长指针, 长整数型\n.局部变量 整数变量, 整数型\n'
-  const runAddr = (text: string) =>
+  const runAddr = (text: string, targetArch: 'x86'|'x64' = 'x64') =>
     buildEditorDiagnosticsProblems({
+      targetArch,
       text,
       hasCommandCatalog: true,
       validCommandNames: [...Object.keys(signatures), '取变量地址', '取变量数据地址'],
@@ -187,6 +188,12 @@ describe('地址类命令必须用长整数型接收', () => {
       commandSignatures: signatures,
     })
 
+  it('x86 地址允许整数型并拒绝短整数型', () => {
+    const source = ADDR_HEAD + '指针变量 ＝ 取变量地址 (整数变量)'
+    expect(runAddr(source, 'x86').some(p => p.message.includes('截断'))).toBe(false)
+    expect(runAddr(source.replace('指针变量, 整数型', '指针变量, 短整数型'), 'x86').some(p => p.message.includes('截断'))).toBe(true)
+  })
+
   it('取变量地址 赋给整数型变量 → 报截断并提示改长整数型', () => {
     const problems = runAddr(`${ADDR_HEAD}指针变量 ＝ 取变量地址 (整数变量)`)
     const hit = problems.find(p => p.message.includes('截断'))
@@ -194,6 +201,10 @@ describe('地址类命令必须用长整数型接收', () => {
     expect(hit!.message).toContain('长整数型')
     expect(hit!.message).toContain('指针变量')
     expect(hit!.severity).toBe('error')
+  })
+
+  it.each(['申请内存','取指针地址'])('%s 地址截断',command=>{
+    expect(runAddr(ADDR_HEAD+'指针变量 ＝ '+command+' (整数变量)').some(p=>p.message.includes('截断'))).toBe(true)
   })
 
   it('取变量数据地址 同规则', () => {

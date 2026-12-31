@@ -56,9 +56,13 @@ static void *(__cdecl *allocate)(size_t,size_t);
 static void (__cdecl *dispose)(void*);
 static void *box(int size) {
     if (size<0) return NULL;
-    const int header=sizeof(void*)==8?16:8;
-    byte_t *base=allocate(1,(size_t)header+size+2);
+    const int header=32; // yc_memory.hpp, ABI v1
+    byte_t *base=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(size_t)header+size+2);
     if (!base) return NULL;
+    ((uint32_t*)base)[0]=0x424d4359;
+    ((uint16_t*)base)[2]=1;
+    base[6]=1;
+    ((int*)base)[2]=size;
     byte_t *p=base+header;
     ((int*)p)[-2]=1;
     ((int*)p)[-1]=size;
@@ -68,7 +72,7 @@ static void drop(void *value) {
     byte_t *p=value;
     if (!p || integer(p-8)==-1 || InterlockedDecrement((LONG*)(p-8))) return;
     if (integer(p-4)==-1) ((void (__cdecl *)(void*))pointer(p))(p);
-    dispose(p-(sizeof(void*)==8?16:8));
+    HeapFree(GetProcessHeap(),0,p-32);
 }
 static int assign(byte_t *slot, char kind, const byte_t *bytes, int size) {
     if (!managed(kind)) {

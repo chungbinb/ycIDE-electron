@@ -1,3 +1,7 @@
+import { codeOnly } from './sourceSegments'
+export {codeOnly} from './sourceSegments'
+import {addressBindings} from './addressBindings'
+import { lowerAddressStorage, type Storage } from './addressStorage'
 import { parseSourceVersion } from './languageVersion'
 
 export const v3Commands = ['取高精度时间戳','取高精度计时','取计时频率','取处理器信息','取处理器特性','取指针大小','取数据类型大小','取成员偏移','字节序转换']
@@ -41,9 +45,6 @@ function condition(source:string,values:Record<string,number>){
 }
 
 // Only rewrite code, never string literals, comments or embedded source in long text constants.
-export function codeOnly(line:string,fn:(s:string)=>string){
-  return line.split(/(“[^”]*(?:”|$)|"[^"]*(?:"|$)|'.*$)/g).map((s,i)=>i%2?s:fn(s)).join('')
-}
 export function inlineBytes(literal: string): number[] | undefined {
   const body = /^\s*\{([^{}]*)\}\s*$/.exec(literal)?.[1]
   if (!body) return
@@ -140,7 +141,7 @@ export function prepareSources(files:Iterable<[string,string]>,env:CompileEnv,re
   const sources=new Map<string,string>()
   const ptr=env.arch==='x86'?4:8
   const sizes:Record<string,number>={字节型:1,短整数型:2,整数型:4,逻辑型:4,小数型:4,长整数型:8,双精度小数型:8,日期时间型:8,指针型:ptr,子程序指针:ptr,文本型:ptr,字节集:ptr}
-  type Field={name:string;type:string;count:number}
+  type Field={name:string;type:string;count:number;array:boolean;ref:boolean}
   const records=new Map<string,Field[]>()
   const v3=new Set<string>()
   for(const [file,raw] of files){
@@ -154,7 +155,7 @@ export function prepareSources(files:Iterable<[string,string]>,env:CompileEnv,re
       if(def){
         const [name,type,flags,len]=def[2].split(/[,，]/).map(s=>s.trim())
         if(def[1]==='数据类型'){fields=[];records.set(name,fields)}
-        else fields?.push({name,type:flags==='传址'?'指针型':type||'整数型',count:len?Number(len.replace(/["“”]/g,'')):1})
+        else fields?.push({name,array:!!len,ref:flags==='传址'||flags==='参考',type:type||'整数型',count:len?Number(len.replace(/["“”]/g,'')):1})
       }
       if(!enabled)return line
       return line.replace(declaration,'$1'+(ptr===8?'长整数型':'整数型'))
@@ -162,18 +163,20 @@ export function prepareSources(files:Iterable<[string,string]>,env:CompileEnv,re
   }
   function layout(name:string,seen=new Set<string>()):{size:number;align:number;offsets:Map<string,number>}{
     const offsets=new Map<string,number>()
+    if(name==='对象'||name==='变体型')return {size:ptr===4?16:24,align:8,offsets}
     if(Object.prototype.hasOwnProperty.call(sizes,name))return {size:sizes[name],align:sizes[name],offsets}
     const fields=records.get(name)
     if(!fields||seen.has(name)||seen.size>64)throw Error('无法计算类型布局「'+name+'」')
     seen.add(name)
     let size=0,align=1
     for(const f of fields){
-      const item=layout(f.type,seen)
+      const indirect=f.ref || f.type==='对象' || f.type==='变体型' || (f.array && f.count===0)
+      const item=layout(indirect?'指针型':f.type,seen)
       size=Math.ceil(size/item.align)*item.align
       offsets.set(f.name,size)
-      size+=item.size*f.count
+      size+=item.size*(indirect?1:f.count)
       align=Math.max(align,item.align)
-      if(!Number.isSafeInteger(size)||size>2147483647||f.count<1)throw Error('不支持此数组布局')
+      if(!Number.isSafeInteger(size)||size>2147483647||(!indirect&&f.count<1))throw Error('不支持此数组布局')
     }
     seen.delete(name)
     return {size:Math.ceil(size/align)*align,align,offsets}
@@ -194,14 +197,41 @@ export function prepareSources(files:Iterable<[string,string]>,env:CompileEnv,re
           if(cmd==='取指针大小'&&!args.trim())return String(ptr)
           if(cmd==='取数据类型大小'&&member===undefined)return String(layout(name).size)
           if(cmd==='取成员偏移'&&member&&extra===undefined){
-            const offset=layout(name).offsets.get(member)
-            if(offset===undefined)throw Error('找不到成员「'+member+'」')
+            let offset=0, owner=name
+            const path=member.split(/\s*\.\s*/)
+            for(const [index,part] of path.entries()){
+              const field=records.get(owner)?.find(f=>f.name===part)
+              const delta=layout(owner).offsets.get(part)
+              if(!field||delta===undefined)throw Error('找不到成员「'+member+'」')
+              if(index+1<path.length&&(field.ref||field.array))throw Error('不能跨引用或数组计算成员偏移')
+              offset+=delta
+              owner=field.type
+            }
             return String(offset)
           }
           throw Error(cmd+' 参数无效')
         }catch(e){report({file,line:i+1,column:line.indexOf(whole)+1,code:'version.layout',message:(e as Error).message});return whole}
       }))
     }).join('\n'))
+  }
+  if (![...sources.values()].some(s=>/取变量(?:数据)?地址/.test(s)))return sources
+  const managed = new Set(['文本型','字节集','对象','变体型'])
+  for (let previous = 0; previous !== managed.size;) {
+    previous = managed.size
+    for (const [name, fields] of records) {
+      if (fields.some(field => field.ref || (field.array && field.count===0) || managed.has(field.type))) managed.add(name)
+    }
+  }
+  const bindings=addressBindings(sources,new Set(records.keys()),managed,records)
+  const globals = new Map<string,Storage>()
+  let unit = 0
+  const units=[...sources].filter(([file])=>/\.(eyc|ecc|egv)$/i.test(file))
+  units.sort(([a],[b])=>Number(/\.egv$/i.test(b))-Number(/\.egv$/i.test(a)))
+  for(const [file,text] of units) {
+    if(!bindings.has(file)&&!globals.size)continue
+    let prefix: string
+    do { prefix = '__ycStorage' + (++unit) + '_' } while (text.includes(prefix))
+    sources.set(file, lowerAddressStorage(file,text,prefix,ptr,records,sizes,layout,report,bindings.get(file)??new Map(),globals,!!env.cpp))
   }
   return sources
 }

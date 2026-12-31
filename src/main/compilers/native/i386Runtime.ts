@@ -1,3 +1,4 @@
+import { blockAbi, managedDescriptor } from '../memoryAbi'
 import { emitCpuInfo } from './cpuInfo'
 import { emitUtfCount } from './x86Text'
 import { trimRange, webViewKey } from './textIntrinsics'
@@ -31,10 +32,13 @@ export function runtimeI386(a:Assembler32) {
     const skip=Symbol(),other=Symbol()
     switch(op){
       case 'alloc': {
-        cmp(x,0x7ffffff0);branch(bad,0x87)
-        crt('calloc',1,plus(x,10))
+        cmp(x,0x7fffffff);branch(bad,0x87)
+        kernel('HeapAlloc',temp(()=>kernel('GetProcessHeap')),8,plus(x,blockAbi.headerSize+2))
         emit(0x85,0xc0);branch(bad,0x84)
-        emit(0x83,0xc0,8,0xc7,0x40,0xf8,1,0,0,0,0x8b,0x4d,8,0x89,0x48,0xfc)
+        emit(0xc7,0x00);a.word(blockAbi.magic)
+        emit(0xc7,0x40,4);a.word(managedDescriptor)
+        emit(0x8b,0x4d,8,0x89,0x48,8,0x83,0xc0,blockAbi.headerSize)
+        emit(0xc7,0x40,0xf8,1,0,0,0,0x89,0x48,0xfc)
         break
       }
       case 'byteLength':test(x,done);field(x,-4)();break
@@ -46,7 +50,7 @@ export function runtimeI386(a:Assembler32) {
         emit(0xf0,0xff,0x48,0xf8);branch(done,0x85)
         emit(0x83,0x78,0xfc,0xff);branch(skip,0x85)
         call(field(x),x)
-        label(skip);crt('free',plus(x,-8))
+        label(skip);kernel('HeapFree',temp(()=>kernel('GetProcessHeap')),0,plus(x,-blockAbi.headerSize))
         break
       }
       case 'resize': {
@@ -468,11 +472,59 @@ export function runtimeI386(a:Assembler32) {
         cmp(x,0);branch(invalid,0x8e);cmp(y,0);branch(invalid,0x8e);cmp(y,z);branch(invalid,0x8f)
         mul(plus(x,-1),z)();branch(invalid,0x80);emit(0x03,0x45,12);branch(invalid,0x80);break
       }
+      case 'arrayDataPointer':
+        load(x);emit(0x89,0xc1,0x31,0xc0,0x83,0x79,4,0,0x0f,0x45,0x01);break
+      case 'bufferSlot':invoke('bufferPointer',x);load(x);break
+      case 'automationPointer':
+        load(x);emit(0x85,0xc0,0x74,3,0x8b,0x40,4);break
       case 'slotPointer':load(x);break
-      case 'numberPointer':field(x)();break
+      case 'copyText':invoke('bytes',x,len(x));break
+      case 'copyWide':{
+        const out=alloc(8)
+        test(x,skip);cmp(field(x,-4),8);branch(skip,0x85)
+        crt('memcpy',out,x,8)
+        label(skip);out();break
+      }
+      case 'storeWide':{
+        const out=temp(expr('numberPointer',x))
+        test(y,skip);cmp(field(y,-4),8);branch(skip,0x85)
+        crt('memcpy',out,y,8);branch(other)
+        label(skip);crt('memset',out,0,8)
+        label(other);invoke('release',y);break
+      }
+      case 'singlePointer':{
+        const old=temp(field(x))
+        test(old,skip);cmp(field(old,-4),4);branch(other,0x85)
+        old();branch(done)
+        label(skip);label(other)
+        const cell=alloc(4)
+        invoke('wideNumber',old);emit(0xdd,0)
+        cell();emit(0xd9,0x18)
+        store(x,cell);invoke('release',old);cell();break
+      }
+      case 'loadSingle':{
+        test(x,skip);cmp(field(x,-4),4);branch(skip,0x85)
+        const out=alloc(8)
+        x();emit(0xd9,0);out();emit(0xdd,0x18);branch(done)
+        label(skip);invoke('copyWide',x);break
+      }
+      case 'storeSingle':{
+        const cell=temp(expr('singlePointer',x))
+        invoke('wideNumber',y);emit(0xdd,0)
+        cell();emit(0xd9,0x18)
+        invoke('release',y);break
+      }
+      case 'numberPointer':
       case 'bufferPointer':{
         const p=temp(field(x))
-        test(p,done);test(field(p,-4),done);p();break
+        test(p,skip);test(field(p,-4),skip)
+        cmp(field(p,-8),1);branch(other,0x85)
+        p();branch(done)
+        label(skip)
+        if(op==='bufferPointer'){store(x,0);invoke('release',p);load(0);branch(done)}
+        label(other)
+        const out=temp(op==='numberPointer'?expr('copyWide',p):expr('bytes',p,field(p,-4)))
+        store(x,out);invoke('release',p);out();break
       }
       case 'perfCount':case 'perfFrequency':{
         const box=alloc(8)
