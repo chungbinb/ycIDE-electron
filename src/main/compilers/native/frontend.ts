@@ -2411,7 +2411,7 @@ function lowerFunction(
       return {type:'bool',value:invoke(lib,20001,[receiver(parts[1],location),handle,formHandle,...callbacks],'bool',[5,8,8,8,8,8,8])}
     }
     if(parts && obj && lib===adapters.commobj && memberName==='添加' && expr.args.length){
-      const values=[receiver(parts[1],location)]
+      const values=[receiver(parts[1]+(parts[2]??''),location)]
       const tags=[tag.object]
       for(const input of expr.args){
         if(input.kind==='var'&&scopeOf(input.name)?.get(input.name)?.length!==undefined){
@@ -3380,14 +3380,39 @@ function lowerFunction(
       continue
     }
     if (declaration.isStatic || fields[2]==='静态') {
-      if (!type || record || matrix || (library && length!==undefined)) fail(line.location,'暂不支持静态记录、矩阵或对象数组')
-      const slot=allocateStatic(storageSlots(type,length))
-      const variable={storage:'static' as const,slot,type,length,single:declaration.type==='小数型',location:line.location,
-        integerBytes:declaration.type==='字节型'?1:declaration.type==='短整数型'?2:undefined,
-        objectName:library?declaration.type:undefined,objectDll:library ? library.dll : undefined}
-      locals.set(declaration.name,variable)
-      if (isManaged(type) || length===0) managedStatics.push(variable)
-      if (library) objects.set(declaration.name,{name:declaration.type,library})
+      // Static leaves belong to the program, never the current call frame.
+      // Reuse the existing static constructors and finalizers on both backends.
+      const menu=declaration.type==='菜单'
+      function addStatic(name:string,type:NativeType,count:number|undefined,single=false,integerBytes=4,objectName?:string,initialLength?:number) {
+        const library=objectName?findOwner(objectName,libraries.enabled,line.location):undefined
+        const target={storage:'static' as const,slot:allocateStatic(storageSlots(type,count)),type,length:count,
+          single,integerBytes:type==='int'?integerBytes:4,location:line.location,columns:matrix?Number(matrix[2]):undefined,
+          depth:matrix&&matrix[3]?Number(matrix[3]):undefined,initialLength,
+          menu,objectName,objectDll:library?.dll}
+        locals.set(name,target)
+        if (isManaged(type) || count===0) managedStatics.push(target)
+        if (library && objectName) objects.set(name,{name:objectName,library})
+      }
+      if (matrix) matrixWidths.set(declaration.name,Number(matrix[2]))
+      if (record) {
+        // User classes have procedure-scoped lifecycle calls; they need a
+        // separate once-only lifecycle before static instances can be enabled.
+        if(record.methods)fail(line.location,'暂不支持静态局部类实例','record.staticClass')
+        if(length!==undefined && hasIndirectLayout(record))fail(line.location,'暂不支持含指针的结构数组','record.array')
+        locals.records.set(declaration.name,{...record,location:line.location,arrayLength:length})
+        for(const [member,fieldType] of record.fields){
+          const inner=record.lengths.get(member),path=declaration.name+'.'+member
+          const grow=length===undefined&&inner!==undefined&&fn.lines.some(l=>{
+            if(l.text.split(/\s*=/,1)[0]===declaration.name)return true
+            const changed=/^(重定义数组|加入成员|插入成员|清除数组|删除成员)\s*\(\s*([^,\s)]+)/.exec(l.text)?.[2]
+            return changed!==undefined && (changed===path||path.startsWith(changed+'.'))
+          })
+          addStatic(path,length!==undefined&&inner!==undefined?'bytes':fieldType,length??(grow?0:inner),
+            !!record.singles?.has(member),record.widths.get(member)??4,
+            length!==undefined&&inner!==undefined?undefined:record.objectTypes?.get(member),grow?inner:undefined)
+        }
+      } else if (type) addStatic(declaration.name,type,length,declaration.type==='小数型',
+        declaration.type==='字节型'?1:declaration.type==='短整数型'?2:4,library?declaration.type:undefined)
       continue
     }
     if (matrix) {
