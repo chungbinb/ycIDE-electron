@@ -235,6 +235,90 @@ public:
     }
     write(cursorX,cursorY,text);cursorY+=step;
   }
+  int deviceHandle()const{return int((INT_PTR)dc);}
+  int unitConvert(int value,int type){
+    if(type<1||type>4)return value;
+    POINT p{value,value};
+    if(type<=2)LPtoDP(dc,&p,1);else DPtoLP(dc,&p,1);
+    return (type&1)?p.x:p.y;
+  }
+  void point(int x,int y,int color){
+    SetPixelV(dc,x,y,COLORREF(color));
+    changed();
+  }
+  void curve(int kind,int x,int y,int r,int b,int sx,int sy,int ex,int ey){
+    auto p=CreatePen(strokeStyle>=0&&strokeStyle<=5?strokeStyle:PS_SOLID,pen,strokeColor);
+    HBRUSH br=brushStyle==1?(HBRUSH)GetStockObject(NULL_BRUSH):
+      (brushStyle>=2&&brushStyle<=7?CreateHatchBrush(brushStyle-2,brush):CreateSolidBrush(brush));
+    int oldMode=SetROP2(dc,drawMode+1);
+    auto prevP=SelectObject(dc,p),prevB=SelectObject(dc,br);
+    if(kind==0)Arc(dc,x,y,r,b,sx,sy,ex,ey);
+    else if(kind==1)Chord(dc,x,y,r,b,sx,sy,ex,ey);
+    else Pie(dc,x,y,r,b,sx,sy,ex,ey);
+    SelectObject(dc,prevP);SelectObject(dc,prevB);
+    DeleteObject(p);if(brushStyle!=1)DeleteObject(br);
+    SetROP2(dc,oldMode);
+    changed();
+  }
+  void polygon(const std::vector<int>& values,int count){
+    if(values.size()<6)return;
+    int limit=int(values.size()/2);
+    if(count<0||count>limit)count=limit;
+    if(count<3)return;
+    std::vector<POINT> points;
+    points.reserve(size_t(count));
+    for(int i=0;i<count;i++)points.push_back(POINT{values[size_t(i*2)],values[size_t(i*2+1)]});
+    auto p=CreatePen(strokeStyle>=0&&strokeStyle<=5?strokeStyle:PS_SOLID,pen,strokeColor);
+    HBRUSH br=brushStyle==1?(HBRUSH)GetStockObject(NULL_BRUSH):
+      (brushStyle>=2&&brushStyle<=7?CreateHatchBrush(brushStyle-2,brush):CreateSolidBrush(brush));
+    int oldMode=SetROP2(dc,drawMode+1);
+    auto prevP=SelectObject(dc,p),prevB=SelectObject(dc,br);
+    Polygon(dc,points.data(),count);
+    SelectObject(dc,prevP);SelectObject(dc,prevB);
+    DeleteObject(p);if(brushStyle!=1)DeleteObject(br);
+    SetROP2(dc,oldMode);
+    changed();
+  }
+  void gradient(int x,int y,int w,int h,int direction,const std::vector<int>& colors){
+    if(w<=0||h<=0||colors.empty())return;
+    Gdiplus::GdiplusStartupInput options;
+    ULONG_PTR token;
+    if(Gdiplus::GdiplusStartup(&token,&options,nullptr)!=Gdiplus::Ok)return;
+    auto color=[](int value){return Gdiplus::Color(255,value&255,(value>>8)&255,(value>>16)&255);};
+    Gdiplus::PointF start{float(x),float(y)};
+    Gdiplus::PointF end{float(x+w),float(y)};
+    switch(direction){
+      case 1:end=Gdiplus::PointF(float(x),float(y+h));break;
+      case 2:end=Gdiplus::PointF(float(x+w),float(y));break;
+      case 3:end=Gdiplus::PointF(float(x+w),float(y+h));break;
+      case 4:start=Gdiplus::PointF(float(x+w),float(y));end=Gdiplus::PointF(float(x),float(y+h));break;
+      case 5:start=Gdiplus::PointF(float(x),float(y+h));end=Gdiplus::PointF(float(x),float(y));break;
+      case 6:start=Gdiplus::PointF(float(x+w),float(y));end=Gdiplus::PointF(float(x),float(y));break;
+      case 7:start=Gdiplus::PointF(float(x+w),float(y+h));end=Gdiplus::PointF(float(x),float(y));break;
+      case 8:start=Gdiplus::PointF(float(x),float(y+h));end=Gdiplus::PointF(float(x+w),float(y));break;
+      default:end=Gdiplus::PointF(float(x+w),float(y));break;
+    }
+    {
+      Gdiplus::Graphics graphics(dc);
+      if(colors.size()==1){Gdiplus::SolidBrush solid(color(colors[0]));graphics.FillRectangle(&solid,x,y,w,h);}
+      else{
+        Gdiplus::LinearGradientBrush brush(start,end,color(colors.front()),color(colors.back()));
+        if(colors.size()>2){
+          std::vector<Gdiplus::Color> stops;
+          std::vector<Gdiplus::REAL> positions;
+          stops.reserve(colors.size());positions.reserve(colors.size());
+          for(size_t i=0;i<colors.size();i++){
+            stops.push_back(color(colors[i]));
+            positions.push_back(float(i)/float(colors.size()-1));
+          }
+          brush.SetInterpolationColors(stops.data(),positions.data(),int(stops.size()));
+        }
+        graphics.FillRectangle(&brush,x,y,w,h);
+      }
+    }
+    Gdiplus::GdiplusShutdown(token);
+    changed();
+  }
   Bytes snapshot(int w,int h){
     if(!w)w=width;
     if(!h)h=height;
