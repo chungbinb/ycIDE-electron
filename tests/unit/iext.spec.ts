@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { canBuild, nativeLibrary } from './helpers/nativeLibrary'
@@ -13,7 +14,7 @@ it.skipIf(!canBuild)('树与报表通过 IDE 编译运行', async () => {
 
 it.skipIf(!canBuild)('在 Windows 原生窗口中读回树、状态条和列表数据', async () => {
   const dir = join(lib.temp, 'form')
-  cpSync('examples/iext/原生窗口',dir,{recursive:true})
+  copyTreeSync('examples/iext/原生窗口',dir,{recursive:true})
   const path = join(dir, '_启动窗口.eyc')
   const output = join(dir,'result.txt')
   const form = join(dir,'_启动窗口.efw')

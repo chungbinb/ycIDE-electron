@@ -59,7 +59,41 @@ node pack.mjs example/manifest.json demo.dll open demo32.dll --source example/de
 - 普通全局命令从索引 0 取参数。对象方法和属性访问的索引 0 是接收者，写属性值在索引 1。窗口方法的接收者为 HWND。省略参数用 f.has(i) 判断，数值 0 仍然是有效实参。
 - 整数型和逻辑型使用 int(f.raw(i))。长整数型用 f.number<long long>，双精度小数型和日期时间型用 f.number<double>，数值参数为 f.raw(i)。宽数值返回使用 f.numeric。文本型用 wide((void*)f.raw(i)) 转为 UTF-16，字节集用 bytes(f.raw(i))。返回使用 f.text 或 f.bin。无返回值命令返回 0。
 - 构造器通过 f.create<T>() 创建对象，方法用 f.object<T>(i) 访问，返回对象用 f.box。普通引用输出用 f.out，宽数值用 f.wideOut。DLL 不得释放传入内存或跨调用保存参数和分配回调指针。
-- 整数、逻辑、文本、字节集和对象支持一维数组。输入指向 Array 描述符。整数和逻辑成员占 4 字节，其余成员为 8 字节指针。可写数组需要动态数组变量。返回类型名加“数组”时，首两个槽位预留给结果和维度信息，接收者及参数顺延两位，使用 f.array(0, values) 写回并返回 0。宽数值数组暂不开放。
+- 整数、逻辑、文本、字节集、对象、长整数、双精度小数和日期时间支持一维数组。输入指向 Array 描述符。整数和逻辑成员占 4 字节，其余成员保存目标架构宽度的指针（x86 为 4 字节，x64 为 8 字节）。可写数组需要动态数组变量。返回类型名加“数组”时，首两个槽位预留给结果和维度信息，接收者及参数顺延两位；写入结果后返回 0。
+- 长整数数组用 f.numbers<long long>(i) 读取，双精度和日期数组用 f.numbers<double>(i) 读取。宽数值成员指向独立的 8 字节数值，不能把 Array::data 当作连续的 long long 或 double 缓冲区。读取接口返回副本，未初始化的成员读作零，省略的可空数组读作空数组；模板类型必须与清单元素类型匹配。
+- 宽数值数组使用 f.wideArray(i, values) 写回或返回，容器元素应为 long long / int64_t 或 double。它通过宿主分配和释放数值盒，支持覆盖、扩容、缩小及清空；固定长度或存在成员地址借用的数组禁止调整。不要用 f.array 写长整数数组：为兼容既有支持库，它仍将整数容器（包括 vector<long long>）按 32 位整数数组写入。其他数组继续使用 f.array。
+
+### 宽数值数组示例
+
+例如，在原生 DLL 库的 commands 中声明一条返回长整数数组的全局命令：
+
+~~~json
+{
+  "commandId": "mylib.CopyLongs",
+  "displayName": "复制长整数数组",
+  "nativeOp": 10,
+  "returnType": "长整数型数组",
+  "params": [
+    { "name": "输入", "type": "长整数型", "isArray": true },
+    { "name": "写回", "type": "长整数型", "isArray": true, "isVariable": true, "optional": true }
+  ]
+}
+~~~
+
+在 yc_dispatch 的 switch 中实现对应操作。全局数组返回命令的输入从索引 2 开始；对象方法还需在索引 2 放接收者，输入从 3 开始。
+
+~~~cpp
+case 10: {
+    auto values = f.numbers<long long>(2);
+    if (f.has(3)) f.wideArray(3, values);
+    f.wideArray(0, values);
+    return 0;
+}
+~~~
+
+输入可为定长数组、动态数组或数组字面量；返回值和可写参数必须为元素类型匹配的动态数组。先读取副本，再写回，可以处理输入、写回和返回目标使用同一数组的情况。日期数组沿用日期标量的 double 表示。纯源码 yc-source-v1 库支持这三种数组参数，仍不支持数组返回值。
+
+回归测试入口：npx vitest run tests/unit/nativeSdkArrays.spec.ts。Windows x64 且存在 compiler/zig/zig.exe 时，会实际构建 x86、x64 DLL 和调用程序，验证宽数值精度、成员方法、可空参数、别名、扩缩容及分配释放；其他环境仍运行源码签名校验。
 
 ## 拒载和排错
 

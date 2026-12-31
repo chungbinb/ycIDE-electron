@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from './fsCopy'
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import type { CompileMessage, CompileResult } from './compiler'
 import type { LibraryWindowUnit } from './libraryManager'
@@ -409,7 +410,7 @@ eui_neo_configure_app(ycide_app)
   copyFileSync(stagedBinary, outputFile)
   if (!singleFile) {
     rmSync(join(output, 'assets', 'project-images'), { recursive: true, force: true })
-    if (existsSync(join(staging, 'assets'))) cpSync(join(staging, 'assets'), join(output, 'assets'), { recursive: true })
+    if (existsSync(join(staging, 'assets'))) copyTreeSync(join(staging, 'assets'), join(output, 'assets'), { recursive: true })
   }
   return { success: true, outputFile, errorCount: 0, warningCount: warnings.size, elapsedMs: Date.now() - started }
 }

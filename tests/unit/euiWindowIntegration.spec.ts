@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { execFile } from 'node:child_process'
-import { copyFileSync, cpSync, existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setRuntimeEnv } from '../../src/main/runtimeEnv'
@@ -63,7 +64,7 @@ beforeAll(() => {
   const distribution = join(userDataPath, 'test-app', 'libraries')
   createEuiControlLibrary(join(userDataPath, 'test-app'), root)
   for (const name of ['eui', 'krnln', 'webview2', 'script', 'spec']) {
-    cpSync(join(root, 'lib', name), join(distribution, name), {
+    copyTreeSync(join(root, 'lib', name), join(distribution, name), {
       recursive: true, filter: path => !/[\\/](sdk|portable)$/.test(path),
     })
   }

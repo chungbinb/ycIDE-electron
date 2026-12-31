@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import AdmZip from 'adm-zip'
@@ -105,7 +106,7 @@ it.skipIf(!windows)('同一份 SDK 清单按目标选择校验过的 PE32 或 PE
   writeFileSync(join(pkg,entry),data)
   writeFileSync(manifest,JSON.stringify(doc))
   const projectDir = join(root,'dual')
-  cpSync('sdk/native/example',projectDir,{recursive:true})
+  copyTreeSync('sdk/native/example',projectDir,{recursive:true})
   for(const arch of ['x86','x64']){
     const built = buildNativeProject({projectDir,arch,sdkLibraries:[{directory:pkg}]})
     expect(built.error).toBeUndefined()
@@ -123,7 +124,7 @@ it.skipIf(!windows)('用户目录中全新的库直接参与原生构建，卸�
   expect(libraryManager.getAllCommands('windows').map(c => c.name)).toContain('示例相加')
   expect(libraryManager.getAllDataTypes('windows').some(t => t.name === '示例计数器')).toBe(true)
   const projectDir = join(root, 'program')
-  cpSync('sdk/native/example', projectDir, { recursive: true })
+  copyTreeSync('sdk/native/example', projectDir, { recursive: true })
   const sdkLibraries = libraryManager.getNativeLibraries()
   const result = buildNativeProject({ projectDir, sdkLibraries })
   expect(result.error).toBeUndefined()
@@ -143,7 +144,7 @@ it.skipIf(!windows)('第三方控件注册、读取设计器属性并派发被�
   expect(libraryManager.load('democalc').success).toBe(true)
   expect(libraryManager.getAllWindowUnits('windows').some(u => u.name === '示例按钮')).toBe(true)
   const projectDir = join(root, 'window')
-  cpSync('sdk/native/window', projectDir, { recursive: true })
+  copyTreeSync('sdk/native/window', projectDir, { recursive: true })
   for (const arch of prebuilt ? ['x86','x64'] : ['x64']) {
     const sdkLibraries = prebuilt ? [{ directory: prebuilt }] : libraryManager.getNativeLibraries()
     const result = buildNativeProject({ projectDir, arch, sdkLibraries })

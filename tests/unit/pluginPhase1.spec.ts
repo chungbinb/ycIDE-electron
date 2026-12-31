@@ -1,7 +1,8 @@
 // 插件化阶段 1：主题贡献点、AI 模型提供方与工具贡献点、Agent 循环、插件文档 API。
 // 设计依据：docs/插件架构设计稿.md §6.7、§6.10、§11 阶段 1。
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, cpSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { copyTreeSync } from '../../src/main/fsCopy'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { validatePluginManifest, type PluginManifest } from '../../src/shared/plugin/manifest'
@@ -270,7 +271,7 @@ describe('插件主题与文档 API', () => {
 
   it('插件经 ycide.documents 读取文档、作为 AI 工具被调用', async () => {
     const executeHostCommand = vi.fn(async (command: string) => (command === 'documents:getTextScoped' ? '第一行\r\n第二行\n第三行' : undefined))
-    const service = makeService(dir => cpSync(resolve(repoRoot, 'tests', 'fixtures', 'plugins', 'demo.hello'), join(dir, 'demo.hello'), { recursive: true }), executeHostCommand)
+    const service = makeService(dir => copyTreeSync(resolve(repoRoot, 'tests', 'fixtures', 'plugins', 'demo.hello'), join(dir, 'demo.hello'), { recursive: true }), executeHostCommand)
     await service.start()
     const result = await service.executeCommand('hello:countLines', [{ path: 'src/a.eyc' }, { projectDir: 'D:\\proj', runId: 1 }])
     expect(result).toEqual({ ok: true, data: { ok: true, path: 'src/a.eyc', lines: 3 }, logs: ['示例插件：src/a.eyc 共 3 行'] })
