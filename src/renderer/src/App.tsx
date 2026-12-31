@@ -3510,8 +3510,6 @@ function App(): React.JSX.Element {
     if (targetLine && targetLine > 0) {
       // 跨文档切换时，目标编辑器与行布局可能尚未稳定；分多拍重试可避免需要二次双击。
       window.setTimeout(() => editorRef.current?.navigateToLine(targetLine), 80)
-      window.setTimeout(() => editorRef.current?.navigateToLine(targetLine), 220)
-      window.setTimeout(() => editorRef.current?.navigateToLine(targetLine), 520)
     }
     const label = getBaseName(filePath) || filePath
     pushRecentOpened({ type: 'file', path: filePath, label })
