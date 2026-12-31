@@ -957,17 +957,36 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       return
     }
 
-    const scrollHeight = Math.max(wrapper.scrollHeight, 1)
-    const maxScrollTop = Math.max(scrollHeight - wrapper.clientHeight, 1)
-    const topRatio = Math.min(Math.max(wrapper.scrollTop / maxScrollTop, 0), 1)
-    const bottomRatio = Math.min(Math.max((wrapper.scrollTop + wrapper.clientHeight) / scrollHeight, 0), 1)
-    // overscan 直接决定每次重渲染、重绘的行数（点击/输入/滚动的主线程开销大头）。
-    // 取约 1 个视口高度（~40 行）的冗余：性能录制（tests/perf）里 4 倍降速滚动每帧从 53ms 降到 33ms，
-    // 快速滚动露出未渲染区域的帧数与 80 行时相当（1455 帧中 8 帧 / 6 帧）。
+    // 虚拟滚动 spacer 按「块数」估算高度，与源码行号并非线性对应；
+    // 因此优先用视口内真实 DOM 行的 data-line-index 反推窗口，避免大文件跳转后
+    // 窗口被按行号比例算偏、把目标行从 DOM 卸载造成空白/跳动。
     const overscanLines = 40
     const quantizeStep = 32
-    const rawStart = Math.max(0, Math.floor(topRatio * maxLineIndex) - overscanLines)
-    const rawEnd = Math.min(maxLineIndex, Math.ceil(bottomRatio * maxLineIndex) + overscanLines)
+    const vTop = wrapper.getBoundingClientRect().top
+    const vBottom = vTop + wrapper.clientHeight
+    let minLine = Infinity
+    let maxLine = -1
+    for (const el of wrapper.querySelectorAll<HTMLElement>('[data-line-index]')) {
+      const r = el.getBoundingClientRect()
+      if (r.bottom < vTop || r.top > vBottom) continue
+      const li = Number(el.dataset.lineIndex)
+      if (!Number.isFinite(li)) continue
+      if (li < minLine) minLine = li
+      if (li > maxLine) maxLine = li
+    }
+    let rawStart: number
+    let rawEnd: number
+    if (minLine <= maxLine) {
+      rawStart = Math.max(0, minLine - overscanLines)
+      rawEnd = Math.min(maxLineIndex, maxLine + overscanLines)
+    } else {
+      const scrollHeight = Math.max(wrapper.scrollHeight, 1)
+      const maxScrollTop = Math.max(scrollHeight - wrapper.clientHeight, 1)
+      const topRatio = Math.min(Math.max(wrapper.scrollTop / maxScrollTop, 0), 1)
+      const bottomRatio = Math.min(Math.max((wrapper.scrollTop + wrapper.clientHeight) / scrollHeight, 0), 1)
+      rawStart = Math.max(0, Math.floor(topRatio * maxLineIndex) - overscanLines)
+      rawEnd = Math.min(maxLineIndex, Math.ceil(bottomRatio * maxLineIndex) + overscanLines)
+    }
     const startLine = Math.max(0, Math.floor(rawStart / quantizeStep) * quantizeStep)
     const endLine = Math.min(maxLineIndex, Math.ceil(rawEnd / quantizeStep) * quantizeStep)
 
@@ -7306,25 +7325,31 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const lineIndex = line - 1
     expandSubContainingLine(lineIndex, true)
     lastFocusedLine.current = lineIndex
+    let flashed = false
     const focusTargetLine = (): void => {
-      // 先走统一跳转逻辑：找得到目标行时精准定位，找不到时按比例跳转。
-      scrollToLineIndex(lineIndex, 'auto')
       const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
       if (el) {
         el.scrollIntoView({ behavior: 'auto', block: 'center' })
-        el.classList.add('highlight-flash')
-        setTimeout(() => el.classList.remove('highlight-flash'), 1500)
+        if (!flashed) {
+          flashed = true
+          el.classList.add('highlight-flash')
+          window.setTimeout(() => el.classList.remove('highlight-flash'), 900)
+        }
+      } else {
+        // 目标行不在虚拟窗口内：直接把窗口覆盖到目标行，下一拍再精准居中。
+        setVisibleLineWindow(prev => {
+          const startLine = Math.max(0, Math.floor((lineIndex - 80) / 32) * 32)
+          const endLine = Math.min(Math.max(logicalLineCount - 1, 0), Math.ceil((lineIndex + 80) / 32) * 32)
+          if (prev.startLine === startLine && prev.endLine === endLine) return prev
+          return { startLine, endLine }
+        })
       }
     }
 
-    // 立即执行一次，再在布局稳定后补两次对齐，避免跨文档长文件首跳未到位。
     focusTargetLine()
-    window.requestAnimationFrame(() => {
-      focusTargetLine()
-      window.requestAnimationFrame(() => focusTargetLine())
-    })
-    window.setTimeout(() => focusTargetLine(), 180)
-  }, [expandSubContainingLine, scrollToLineIndex])
+    window.requestAnimationFrame(focusTargetLine)
+    window.setTimeout(focusTargetLine, 120)
+  }, [expandSubContainingLine, logicalLineCount])
 
   // 第一次按下时高亮文本会被输入框替换，不能依赖原 span 收到 dblclick。
   function handleSubReferencePress(e: React.MouseEvent<HTMLDivElement>): void {
