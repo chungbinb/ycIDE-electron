@@ -74,6 +74,73 @@ it.skipIf(!canRun).each(['x86','x64'])('%s 编辑框修改触发内容被改变�
   }
 })
 
+it.skipIf(!canRun).each(['x86', 'x64'])('%s 组件名称和类型在查找前、传参后和查找后保持一致', arch => {
+  const source = `.版本 2
+.程序集 窗口程序集1
+.子程序 _启动子程序, 整数型
+调试输出 (取组件名称 (标签1) + “/” + 取对象类型 (标签1))
+返回 (0)
+.子程序 __启动窗口_创建完毕
+.局部变量 句柄, 整数型
+调试输出 (取组件名称 (_启动窗口) + “/” + 取对象类型 (_启动窗口))
+调试输出 (取组件名称 (按钮1) + “/” + 取对象类型 (按钮1))
+调试输出 (取组件名称 (编辑框1) + “/” + 取对象类型 (编辑框1))
+显示标签 (标签1)
+句柄 = 寻找组件 (_启动窗口, “@标签1”, , , )
+调试输出 (取组件名称 (取所找到组件 (句柄, 0)) + “/” + 取对象类型 (标签1))
+清除组件寻找句柄 (句柄)
+销毁 ()
+.子程序 显示标签
+.参数 组件, 标签
+调试输出 (取组件名称 (组件) + “/” + 取对象类型 (组件))`
+  for (const staticLink of [false, true]) {
+    const target = staticLink ? { outputType: 'Project' as const, staticLink } : undefined
+    const result = buildNativeProject({ projectDir, arch, mode: 'compile', target }, new Map([['_启动窗口.eyc', source]]))
+    expect(result.error).toBeUndefined()
+    const child = spawnSync(result.outputFile, [], { timeout: 5000, windowsHide: true, encoding: 'utf8' })
+    expect(child.error).toBeUndefined()
+    expect(child.status, child.stderr).toBe(0)
+    expect(child.stdout.trim().split(/\r?\n/)).toEqual([
+      '* 标签1/标签', '* _启动窗口/窗口', '* 按钮1/按钮', '* 编辑框1/编辑框', '* 标签1/标签', '* 标签1/标签',
+    ])
+  }
+})
+
+it.skipIf(!canRun).each(['x86', 'x64'])('%s 从启动子程序显式载入后可立即查询组件信息', arch => {
+  const source = `.版本 2
+.程序集 窗口程序集1
+.子程序 显示组件
+调试输出 (取组件名称 (_启动窗口) + “/” + 取对象类型 (按钮1))
+.子程序 _启动子程序, 整数型
+显示组件 ()
+载入 (_启动窗口, , 假)
+显示组件 ()
+调试输出 (取组件名称 (_启动窗口.编辑框1))
+结束 ()
+返回 (0)`
+  const result = buildNativeProject({ projectDir, arch, mode: 'compile' }, new Map([['_启动窗口.eyc', source]]))
+  expect(result.error).toBeUndefined()
+  const child = spawnSync(result.outputFile, [], { timeout: 5000, windowsHide: true, encoding: 'utf8' })
+  expect(child.error).toBeUndefined()
+  expect(child.status, child.stderr).toBe(0)
+  expect(child.stdout.trim().split(/\r?\n/)).toEqual(['* /', '* _启动窗口/按钮', '* 编辑框1'])
+})
+
+it('仅在需要组件信息时为没有创建事件的窗口生成注册代码', () => {
+  const lower = (body: string) => {
+    const form = readNativeWindow('_启动窗口.efw', readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
+    const source = `.版本 2
+.程序集 窗口程序集1
+.子程序 _按钮1_被单击
+${body}`
+    const program = lowerSources([['_启动窗口.eyc', source]], false, form)
+    return program.functions.find(fn => fn.name === '__启动窗口_创建完毕')?.body
+      .filter(s => s.kind === 'runtime' && s.bridge?.op === 10340) ?? []
+  }
+  expect(lower('调试输出 (取组件名称 (取事件组件 ()))')).toHaveLength(4)
+  expect(lower('调试输出 (“取组件名称”)')).toHaveLength(0)
+})
+
 it('生成 Windows GUI PE，并使用未保存的窗口标题', () => {
   const form = JSON.parse(readFileSync(join(projectDir, '_启动窗口.efw'), 'utf8'))
   form.title = '未保存的标题'

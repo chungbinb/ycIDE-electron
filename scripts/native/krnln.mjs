@@ -2188,6 +2188,13 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
       for(size_t pos=0;pos<bytes.size();pos+=n)
         if(!WriteFile(h,bytes.data()+pos,DWORD(bytes.size()-pos),&n,nullptr)||!n)break;
     }
+    return 0;}
+  case 10340:{
+    HWND h=(HWND)f.raw(0);
+    if(!IsWindow(h))return 0;
+    auto& p=YcAppearance::get(h);
+    p.unitName=wide((void*)f.raw(1));
+    p.unitType=wide((void*)f.raw(2));
     return 0;}\n`
   methods.push({op:10270,name:'分割字节集',owner:'',params:[['字节集',0,0,0],['字节集',1,0,0],['整数型',1,0,0]],ret:'字节集',array:true,table:false})
   code+=`case 10270:{

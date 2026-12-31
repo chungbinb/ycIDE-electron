@@ -33,6 +33,7 @@ const comparisons = new Set<string>(['==', '=', '!=', '<', '<=', '>', '>='])
 const ifEnd: Readonly<Record<string, string>> = { 如果: '如果结束', 如果真: '如果真结束', 判断开始: '判断结束' }
 const closingCommands = new Set([...Object.values(ifEnd), '否则', '默认', '判断', '判断循环尾', '循环判断尾', '计次循环尾', '变量循环尾'])
 const zero: NativeValue = { kind: 'literal', value: 0 }
+type WidgetReference = Extract<NativeValue,{kind:'widget'}>
 
 function alwaysReturns(body: NativeStatement[]): boolean {
   return body.some(stmt => stmt.kind === 'return' || (stmt.kind === 'if' && alwaysReturns(stmt.yes) && alwaysReturns(stmt.no)))
@@ -41,6 +42,7 @@ function alwaysReturns(body: NativeStatement[]): boolean {
 function lowerFunction(
   fn: SourceFunction, functions: Map<string, SourceFunction[]>, callableNames: Set<string>,
   globals: VariableMap, records: Map<string, RecordType>, libraries: NativeLibraries, constants: Map<string, TypedValue>, dlls: Map<string, DllCommand>, instantiate: (fn: SourceFunction, types: NativeType[]) => string, allocateStatic:(slots:number)=>number, managedStatics:NativeSlot[], window?: NativeWindow, forms: NativeWindow[] = [], legacyReferenceTemps=false,
+  unitMetadata: Map<NativeWindow,WidgetReference[]> = new Map(),
   debug?: { top: NativeSlot; tick: NativeSlot; limit: NativeSlot; points: Record<string, number[]> },
 ): NativeFunction {
   const locals = new VariableMap()
@@ -1351,11 +1353,40 @@ function lowerFunction(
         return {type,objectName:op===10261?'窗口':undefined,value:invoke(adapters.krnln,op,values,type,values.map(()=>1))}
       }
       if(['取组件名称','取对象类型'].includes(expr.name)&&args.length===1){
-        let item=lowerValue(args[0],location)
+        const arg=args[0]
+        const query=(item:TypedValue,direct?:{owner:NativeWindow;widget:WidgetReference}):TypedValue=>{
+          // A parameter or an event sender can refer to a different form.
+          if(direct){
+            const refs=unitMetadata.get(direct.owner)??[]
+            refs.push(direct.widget)
+            unitMetadata.set(direct.owner,refs)
+          }else for(const form of forms)if(!unitMetadata.has(form))unitMetadata.set(form,[])
+          return {type:'text',value:invoke(adapters.krnln,expr.name==='取组件名称'?10263:10264,[item],'text',[5])}
+        }
+        if(window&&(arg.kind==='var'||arg.kind==='ctrlProp')){
+          const name=arg.kind==='var'?arg.name:arg.objectName
+          const scope=scopeOf(name)
+          if(!scope || scope.get(name)?.location===name){
+            const form=forms.find(f=>f.name===name)
+            const owner=arg.kind==='var'?form??window:form
+            if(owner){
+              const control=arg.kind==='var'?arg.name:arg.propertyName
+              const index=form&&arg.kind==='var'?-1:owner.controls.findIndex(c=>c.name===control&&!!c.className)+1
+              if(index){
+                const widget:WidgetReference={kind:'widget',control:index,form:owner===window?undefined:owner.name}
+                const unit=invoke(adapters.krnln,10029,[{type:'int',value:widget}],'object',[8])
+                return query({type:'object',value:unit},{owner,widget})
+              }
+            }
+          }else if(arg.kind==='var'&&scope.get(name)?.type==='object'){
+            const unit=asUnit(name,location)
+            if(unit)return query(unit)
+          }
+        }
+        let item=lowerValue(arg,location)
         if(item.type==='object'&&['组合框','列表框'].includes(item.objectName??''))
           item={type:'object',objectName:'窗口',value:invoke(adapters.krnln,10304,[item],'object',[5])}
-        if(item.type==='object'&&['窗口','编辑框','标签','图形按钮','透明标签','单选框','选择框','日期框'].includes(item.objectName??''))
-          return {type:'text',value:invoke(adapters.krnln,expr.name==='取组件名称'?10263:10264,[item],'text',[5])}
+        if(item.type==='object'&&adapters.krnln.constructors[item.objectName??'']===10028)return query(item)
       }
     }
     if(parts&&window&&memberName==='投递信息'&&expr.args.length===3){
@@ -5190,14 +5221,18 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       constants.set(group+'.'+name,{type:'int',value:{kind:'literal',value:i+1}}))
   }
   const forms = window ? [window, ...window.secondary ?? []] : []
-  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
+  function ensureWindowInitializer(window:NativeWindow):SourceFunction {
     const name = '_' + window.name + '_创建完毕'
-    if (!functions.get(name)?.some(fn => fn.form === window)) {
-      const init: SourceFunction = { form:window, name, symbol: name, module: window.name, version: 2, location: window.name,
-        assemblyVars: scopes.get(window)!, lines: [], parameters: [], exported: false }
-      functions.set(name, [...functions.get(name) ?? [],init])
-      ordered.push(init)
-    }
+    const existing = functions.get(name)?.find(fn => fn.form === window)
+    if (existing) return existing
+    const init: SourceFunction = { form:window, name, symbol: name, module: window.name, version: 2, location: window.name,
+      assemblyVars: scopes.get(window)!, lines: [], parameters: [], exported: false }
+    functions.set(name, [...functions.get(name) ?? [],init])
+    ordered.push(init)
+    return init
+  }
+  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
+    ensureWindowInitializer(window)
   }
   for(const form of forms){
     const scopes=[...ordered.filter(f=>f.form===form&&!f.instance).map(f=>f.assemblyVars),...(form===window?[globals]:[])]
@@ -5269,6 +5304,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     return first
   }
   const lowered: NativeFunction[]=[]
+  const unitMetadata=new Map<NativeWindow,WidgetReference[]>()
   const debug = points
     ? { points, top: { storage: 'static' as const, type: 'text' as const, slot: allocateStatic(2) },
       tick: { storage: 'static' as const, type: 'int' as const, slot: allocateStatic(1) }, limit: { storage: 'static' as const, type: 'text' as const, slot: allocateStatic(2) } } : undefined
@@ -5276,7 +5312,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     while (lowered.length<queue.length) {
       const fn = queue[lowered.length]
       lowered.push(lowerFunction(fn,functions,visible.get(fn.module)!,globals,records,libraries,constants,dlls,instantiate,allocateStatic,managedStatics,fn.form ?? window,forms,
-        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0]),debug))
+        legacyReferenceTemps||legacyFiles.has(fn.location.split(':')[0]),unitMetadata,debug))
       if(legacyByteText&&!legacyFiles.has(fn.location.split(':')[0]))lowered[lowered.length-1].legacyByteText=true
     }
   }
@@ -5286,6 +5322,47 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
       instantiate(fn,fn.parameters.map(p=>p.type))
       drain()
     }
+  }
+  function creationHandler(form:NativeWindow):NativeFunction{
+    const init=ensureWindowInitializer(form)
+    const index=queue.indexOf(init)
+    if(index>=0)return lowered[index]
+    form.handlers?.set(init.name,init.symbol)
+    if(!visible.has(init.module))visible.set(init.module,new Set(publicNames))
+    visible.get(init.module)!.add(init.name)
+    queue.push(init)
+    const position=queue.length-1
+    drain()
+    return lowered[position]
+  }
+  // Only real component queries need the metadata bridge. Register all HWNDs
+  // before user code or control initializers can dispatch an event.
+  for(const [form,refs] of unitMetadata){
+    // Only after lowering all procedures do we know if the entry calls 载入.
+    // That entry and its callees have no implicit HWND, even after loading.
+    if(form===window&&form.loadsFromEntry)for(const ref of refs)ref.form=form.name
+    const register=(control:number,name:string,type:string)=>invoke(adapters.krnln,10340,[
+      {type:'int',value:{kind:'widget',control}},
+      {type:'text',value:{kind:'string',value:name}},
+      {type:'text',value:{kind:'string',value:type}},
+    ],'int',[8,3,3])
+    const registrations=[register(-1,form.name,'窗口')]
+    form.controls.forEach((c,i)=>{
+      if(c.className)registrations.push(register(i+1,c.name,c.originalType??c.adapter?.type??''))
+    })
+    // The implicit main window is already live when the host calls the entry.
+    const entry=form===window&&!dllOutput&&!form.loadsFromEntry&&lowered.find(fn=>fn.name===ENTRY_NAME)
+    if(entry){
+      entry.body.unshift(...registrations)
+      if(!form.usesLoad)continue
+      // Reloading the main form with an owner may skip the entry. Only repeat
+      // registration when the new HWND has not yet received its name.
+      const handle:TypedValue={type:'int',value:{kind:'widget',control:-1}}
+      const unit:TypedValue={type:'object',value:invoke(adapters.krnln,10029,[handle],'object',[8])}
+      const name:TypedValue={type:'text',value:invoke(adapters.krnln,10263,[unit],'text',[5])}
+      const unnamed=runtimeValue('equal','bool',name,{type:'text',value:{kind:'string',value:''}})
+      creationHandler(form).body.unshift({kind:'if',condition:unnamed.value,yes:registrations,no:[]})
+    }else creationHandler(form).body.unshift(...registrations)
   }
   if (debug) return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
   optimizeCalls(lowered)

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
+#include <io.h>      // _chsize_s（删除数据后截断文件）
 #include <share.h>   // _fsopen 的共享标志 _SH_DENY*（打开文件 的「共享方式」）
 #include <cstring>
 #include <cwchar>   // wcslen/wmemcpy（数组返回 ABI 的文本元素构造用；此前本文件未用过宽串 C 函数）
@@ -19,6 +20,8 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <memory>
+#include <new>
 #include <oleauto.h>
 #include <random>
 #include <sstream>
@@ -110,6 +113,7 @@ std::mt19937& rng() {
 struct RuntimeFileHandle {
   FILE* fp = nullptr;
   bool isMemFile = false;
+  bool canEdit = false;
 };
 
 std::unordered_map<int, RuntimeFileHandle>& fileHandleTable() {
@@ -122,17 +126,17 @@ int& nextFileHandleId() {
   return nextId;
 }
 
-int registerFileHandle(FILE* fp, bool isMemFile) {
+int registerFileHandle(FILE* fp, bool isMemFile, bool canEdit) {
   if (!fp) return 0;
   int id = nextFileHandleId()++;
-  fileHandleTable()[id] = RuntimeFileHandle{fp, isMemFile};
+  fileHandleTable()[id] = RuntimeFileHandle{fp, isMemFile, canEdit};
   return id;
 }
 
-FILE* getFileById(int fileNo) {
+FILE* getFileById(int fileNo, bool requireEdit = false) {
   auto& table = fileHandleTable();
   auto it = table.find(fileNo);
-  if (it == table.end()) return nullptr;
+  if (it == table.end() || (requireEdit && !it->second.canEdit)) return nullptr;
   return it->second.fp;
 }
 
@@ -3437,13 +3441,14 @@ extern "C" int krnln_open(const char* fileName, int openMode, int shareMode) {
   FILE* fp = _wfsopen(widePath.c_str(), mode, shFlag);
   if (!fp && createIfMissing) fp = _wfsopen(widePath.c_str(), L"w+b", shFlag);
   if (!fp) return 0;
-  return registerFileHandle(fp, false);
+  // #写出、#改写 虽也借用 r+b 打开，但插入和删除只允许 #读写、#改读。
+  return registerFileHandle(fp, false, openMode == 0 || openMode == 3 || openMode == 6);
 }
 
 extern "C" int krnln_OpenMemFile() {
   FILE* fp = std::tmpfile();
   if (!fp) return 0;
-  return registerFileHandle(fp, true);
+  return registerFileHandle(fp, true, true);
 }
 
 extern "C" void krnln_close(int fileNo) {
@@ -3642,38 +3647,77 @@ extern "C" int krnln_lof(int fileNo) {
   return static_cast<int>(end);
 }
 
-extern "C" int krnln_InsBin(int fileNo, const void* binData) {
-  FILE* fp=getFileById(fileNo);
-  if (!fp || !binData) return 0;
-  const auto& data=ycBinArg(binData);
-  auto start=_ftelli64(fp);
-  if(start<0 || _fseeki64(fp,0,SEEK_END)) return 0;
-  auto end=_ftelli64(fp);
-  if(end<start || _fseeki64(fp,start,SEEK_SET)) return 0;
-  // Read the tail before modifying the file, so a read failure leaves it intact.
-  YcBin tail(static_cast<size_t>(end-start));
-  if(!tail.empty() && std::fread(tail.data(),1,tail.size(),fp)!=tail.size()) {
-    _fseeki64(fp,start,SEEK_SET);
-    return 0;
+static bool fileEditRange(FILE* fp, int64_t& start, int64_t& end) {
+  start = _ftelli64(fp);
+  if (start < 0) return false;
+  if (_fseeki64(fp, 0, SEEK_END) == 0) {
+    end = _ftelli64(fp);
+    if (end >= start) return true;
   }
-  if(_fseeki64(fp,start,SEEK_SET) || !krnln_WriteBin(fileNo,binData)) return 0;
-  return krnln_WriteBin(fileNo,&tail) && !_fseeki64(fp,start+data.size(),SEEK_SET);
+  _fseeki64(fp, start, SEEK_SET);
+  return false;
+}
+
+// 同一文件内的重叠搬移：插入从尾向前，删除从前向后。即使在 x86 下也只将块长转为 size_t。
+static bool moveFileBytes(FILE* fp, int64_t src, int64_t dst, int64_t count) {
+  if (count == 0 || src == dst) return true;
+  const size_t block = static_cast<size_t>(std::min<int64_t>(count, 256 * 1024));
+  std::unique_ptr<unsigned char[]> buf(new (std::nothrow) unsigned char[block]);
+  if (!buf) return false;
+  for (int64_t left = count; left > 0; ) {
+    const int64_t chunk = std::min<int64_t>(left, block);
+    const int64_t offset = dst > src ? left - chunk : count - left;
+    const size_t n = static_cast<size_t>(chunk);
+    if (_fseeki64(fp, src + offset, SEEK_SET) != 0 || std::fread(buf.get(), 1, n, fp) != n ||
+        _fseeki64(fp, dst + offset, SEEK_SET) != 0 || std::fwrite(buf.get(), 1, n, fp) != n) {
+      return false;
+    }
+    left -= chunk;
+  }
+  return std::fflush(fp) == 0;
+}
+
+static int insertFileBytes(int fileNo, const void* bytes, size_t len, bool addLineFeed) {
+  FILE* fp = getFileById(fileNo, true);
+  int64_t start, end;
+  if (!fp || !fileEditRange(fp, start, end)) return 0;
+  const uint64_t room = std::numeric_limits<int64_t>::max() - end;
+  if (len <= room && (!addLineFeed || len < room)) {
+    const int64_t next = start + static_cast<int64_t>(len) + addLineFeed;
+    if (moveFileBytes(fp, start, next, end - start) &&
+        _fseeki64(fp, start, SEEK_SET) == 0 &&
+        (!len || std::fwrite(bytes, 1, len, fp) == len) &&
+        (!addLineFeed || std::fputc('\n', fp) != EOF) &&
+        std::fflush(fp) == 0 && _fseeki64(fp, next, SEEK_SET) == 0) return 1;
+  }
+  _fseeki64(fp, start, SEEK_SET);
+  return 0;
+}
+
+extern "C" int krnln_InsBin(int fileNo, const void* binData) {
+  if (!binData) return 0;
+  const auto& data = ycBinArg(binData);
+  return insertFileBytes(fileNo, data.data(), data.size(), false);
 }
 
 extern "C" int krnln_InsText(int fileNo, const char* text) {
-  return krnln_WriteText(fileNo, text);
+  return insertFileBytes(fileNo, text, text ? std::strlen(text) : 0, false);
 }
 
 extern "C" int krnln_InsLine(int fileNo, const char* text) {
-  return krnln_WriteLine(fileNo, text);
+  return insertFileBytes(fileNo, text, text ? std::strlen(text) : 0, true);
 }
 
 extern "C" int krnln_RemoveData(int fileNo, int removeBytes) {
-  FILE* fp = getFileById(fileNo);
-  if (!fp || removeBytes <= 0) return 0;
-
-  if (std::fseek(fp, removeBytes, SEEK_CUR) != 0) return 0;
-  return 1;
+  FILE* fp = getFileById(fileNo, true);
+  int64_t start, end;
+  if (!fp || removeBytes <= 0 || !fileEditRange(fp, start, end)) return 0;
+  const int64_t cut = std::min<int64_t>(removeBytes, end - start);
+  if (cut == 0) return 1;
+  const int64_t newSize = end - cut;
+  const bool ok = moveFileBytes(fp, start + cut, start, newSize - start) &&
+                  _chsize_s(_fileno(fp), newSize) == 0;
+  return _fseeki64(fp, start, SEEK_SET) == 0 && ok;
 }
 
 extern "C" int krnln_CryptOpen(const char* fileName, int openMode, int shareMode, const char* /*password*/, int /*plainLen*/) {
