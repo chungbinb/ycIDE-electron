@@ -647,6 +647,16 @@ export function rebuildLineFlagField(rawLine: string, fieldIdx: number, flag: st
   return rawLine
 }
 
+/** 元素的有效 CSS zoom（逐级相乘祖先的 zoom —— getComputedStyle(el).zoom 只反映元素自身的 zoom） */
+export function getEffectiveZoom(el: Element): number {
+  let zoom = 1
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const z = parseFloat((getComputedStyle(node) as CSSStyleDeclaration & { zoom?: string }).zoom || '1')
+    if (Number.isFinite(z) && z > 0) zoom *= z
+  }
+  return zoom
+}
+
 /**
  * 按**真实渲染字体**把可视 x 坐标换算成文本字符位置（行内文本选择/光标定位共用）。
  *
@@ -658,9 +668,13 @@ export function rebuildLineFlagField(rawLine: string, fieldIdx: number, flag: st
  *
  * 调用方须传入已减去内容起点（padding/border/流程线段宽）并加回 scrollLeft 的相对 x。
  */
+
 export function textPosForRelativeX(styleSource: Element, text: string, relX: number, hit: 'caret' | 'character' = 'caret'): number {
   if (relX <= 0 || text.length === 0) return 0
   const cs = getComputedStyle(styleSource)
+  // 编辑器根节点用 CSS zoom 缩放（eycScale = 编辑器字号/13）：点击坐标是缩放后的视口 px。
+  // 镜像 span 必须挂在 styleSource 的父元素上（同一 zoom 子树内）再量宽 —— 挂在 document.body 上
+  // 不受 zoom 影响（宽度是未缩放的 CSS px），字号 ≠ 13 时光标会整体右漂（且字形宽度有取整，乘 zoom 也不准）。
   const mirror = document.createElement('span')
   mirror.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;top:-9999px;left:-9999px;'
   mirror.style.fontFamily = cs.fontFamily
@@ -670,7 +684,7 @@ export function textPosForRelativeX(styleSource: Element, text: string, relX: nu
   mirror.style.letterSpacing = cs.letterSpacing
   mirror.style.textTransform = cs.textTransform
   mirror.style.fontVariant = cs.fontVariant
-  document.body.appendChild(mirror)
+  ;(styleSource.parentElement ?? document.body).appendChild(mirror)
   try {
     const widthOf = (n: number): number => {
       mirror.textContent = text.slice(0, n)
