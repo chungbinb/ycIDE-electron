@@ -236,6 +236,7 @@ interface LibraryMetadataFile {
   otherInfo?: string
   dataTypes?: unknown
   constants?: unknown
+  commonMouseEvents?: unknown
   windowUnits?: unknown
   controlBindings?: unknown
   eventBindings?: unknown
@@ -1086,6 +1087,15 @@ class LibraryManager {
         const constants = this.parseLibraryConstants(raw.constants)
         if (constants.length > 0) parsed.constants = constants
         const windowUnits = this.parseWindowUnits(raw.windowUnits, name)
+        // 原生可视组件共享鼠标事件，已有同名事件（如列表框的无参双击）保留原签名。
+        const mouseEvents = this.parseWindowUnitEvents(raw.commonMouseEvents)
+        if (mouseEvents.length && this.isCore(name)) {
+          for (const unit of windowUnits) {
+            if (!unit.className || unit.nonVisual || unit.topLevel) continue
+            const existing = new Set(unit.events.map(event => event.name))
+            unit.events.push(...mouseEvents.filter(event => !existing.has(event.name)))
+          }
+        }
         const protocolWindowUnits = this.parseWindowUnitsFromProtocol(raw, name)
         const mergedWindowUnits = this.mergeWindowUnits(windowUnits, protocolWindowUnits)
         if (mergedWindowUnits.length > 0) {

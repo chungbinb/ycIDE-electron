@@ -1854,3 +1854,11 @@
   height: 100%;
   margin-right: 6px;
 }
+
+.vd-preview-core-grid {
+  background-color: var(--vd-grid-bg);
+  background-image: linear-gradient(to right, var(--vd-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vd-grid-line) 1px, transparent 1px);
+  background-size: 76px 23px;
+  border: 1px solid var(--vd-grid-line);
+}

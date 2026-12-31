@@ -22,15 +22,19 @@ function read(path: string) {
   return readFileSync(path, 'utf8')
 }
 
-export async function devTool(name: string, args: Record<string, string>, approve: (title: string) => Promise<void>) {
+export async function devTool(name: string, args: Record<string, string>, approve: (title: string) => Promise<void>, task:import('./mcpProtocol').McpTask) {
   const base = app.getAppPath()
   if (name === 'verify_compiler') {
     if (app.isPackaged) throw new Error('需要源码开发版。')
     await approve('运行原生编译器测试？这会执行本地仓库代码。')
-    return new Promise(resolve => execFile(process.execPath, [join(base, 'node_modules/vitest/vitest.mjs'), 'run',
+    task.progress('运行原生编译器、窗口和计算器测试')
+    return new Promise(resolve => execFile(process.execPath, [join(base, 'node_modules/vitest/vitest.mjs'), 'run', '--pool=threads',
       'tests/unit/nativeCompiler.spec.ts', 'tests/unit/nativeWindowCompiler.spec.ts', 'tests/unit/calculatorBuild.spec.ts'],
-    { cwd: base, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true, timeout: 90000 },
-    (error, stdout, stderr) => resolve({ passed: !error, output: (stdout + stderr + (error?.message || '')).slice(-16000) })))
+    { cwd: base, signal:task.signal, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true, timeout: 90000 },
+    (error, stdout, stderr) => resolve({ passed: !error, output: (stdout + stderr + (error?.message || '')).slice(-16000) })).stdout?.on('data',chunk=>{
+      const count=String(chunk).match(/\d+ passed/)
+      if(count)task.progress('测试进度 '+count[0])
+    }))
   }
   const plugin = args.scope === 'plugin'
   if (!plugin && (args.scope !== 'compiler' || app.isPackaged)) throw new Error('请选择 plugin 或源码开发版的 compiler。')

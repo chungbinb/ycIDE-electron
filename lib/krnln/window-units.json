@@ -607,6 +607,125 @@
   ],
   "controlMemberBindings": [
     {
+      "unit": "进度条",
+      "member": "边框",
+      "memberEnglishName": "border",
+      "get": "yc_controls::progress({h}, 0)",
+      "set": "yc_controls::setProgress({h}, 0, (int)({v}))"
+    },
+    {
+      "unit": "进度条",
+      "member": "方向",
+      "memberEnglishName": "orient",
+      "get": "yc_controls::progress({h}, 1)",
+      "set": "yc_controls::setProgress({h}, 1, (int)({v}))"
+    },
+    {
+      "unit": "进度条",
+      "member": "显示方式",
+      "memberEnglishName": "DrawMode",
+      "get": "yc_controls::progress({h}, 2)",
+      "set": "yc_controls::setProgress({h}, 2, (int)({v}))"
+    },
+    {
+      "unit": "驱动器框",
+      "member": "驱动器",
+      "memberEnglishName": "drive",
+      "get": "YC_TEXT(yc_controls::drive({h}).c_str())",
+      "set": "yc_controls::drives({h}, YC_TEXT({vtext}).c_str(), yc_controls::number({h}, L\"yc.driveKind\"))"
+    },
+    {
+      "unit": "驱动器框",
+      "member": "类型",
+      "memberEnglishName": "type",
+      "get": "yc_controls::number({h}, L\"yc.driveKind\")",
+      "set": "yc_controls::drives({h}, yc_controls::drive({h}).c_str(), (int)({v}))"
+    },
+    {
+      "unit": "目录框",
+      "member": "目录",
+      "memberEnglishName": "path",
+      "get": "YC_TEXT(yc_controls::fileText({h}, 0).c_str())",
+      "set": "yc_controls::fileText({h}, 0, YC_TEXT({vtext}).c_str())"
+    },
+    {
+      "unit": "文件框",
+      "member": "目录",
+      "memberEnglishName": "path",
+      "get": "YC_TEXT(yc_controls::fileText({h}, 0).c_str())",
+      "set": "yc_controls::fileText({h}, 0, YC_TEXT({vtext}).c_str())"
+    },
+    {
+      "unit": "文件框",
+      "member": "通配符",
+      "memberEnglishName": "pattern",
+      "get": "YC_TEXT(yc_controls::fileText({h}, 1).c_str())",
+      "set": "yc_controls::fileText({h}, 1, YC_TEXT({vtext}).c_str())"
+    },
+    {
+      "unit": "文件框",
+      "member": "通常",
+      "memberEnglishName": "normal",
+      "get": "yc_controls::fileFlag({h}, 1)",
+      "set": "yc_controls::fileFlag({h}, 1, !!({v}))"
+    },
+    {
+      "unit": "文件框",
+      "member": "存档",
+      "memberEnglishName": "arc",
+      "get": "yc_controls::fileFlag({h}, 2)",
+      "set": "yc_controls::fileFlag({h}, 2, !!({v}))"
+    },
+    {
+      "unit": "文件框",
+      "member": "只读",
+      "memberEnglishName": "ReadOnly",
+      "get": "yc_controls::fileFlag({h}, 4)",
+      "set": "yc_controls::fileFlag({h}, 4, !!({v}))"
+    },
+    {
+      "unit": "文件框",
+      "member": "系统",
+      "memberEnglishName": "sys",
+      "get": "yc_controls::fileFlag({h}, 8)",
+      "set": "yc_controls::fileFlag({h}, 8, !!({v}))"
+    },
+    {
+      "unit": "文件框",
+      "member": "隐藏",
+      "memberEnglishName": "hide",
+      "get": "yc_controls::fileFlag({h}, 16)",
+      "set": "yc_controls::fileFlag({h}, 16, !!({v}))"
+    },
+    {
+      "unit": "文件框",
+      "member": "被选择文件",
+      "memberEnglishName": "SelectedFile",
+      "get": "YC_TEXT(yc_controls::selected({h}).c_str())",
+      "set": "yc_controls::selectFiles({h}, YC_TEXT({vtext}).c_str())"
+    },
+    {
+      "unit": "颜色选择器",
+      "member": "允许透明",
+      "memberEnglishName": "AllowTransparent",
+      "get": "yc_controls::number({h}, L\"yc.transparent\")",
+      "set": "yc_controls::put({h}, L\"yc.transparent\", (int)({v}))"
+    },
+    {
+      "unit": "颜色选择器",
+      "member": "颜色",
+      "memberEnglishName": "color",
+      "get": "yc_controls::number({h}, L\"yc.color\")",
+      "set": "yc_controls::color({h}, (int)({v}))"
+    },
+    {
+      "unit": "*",
+      "member": "鼠标指针",
+      "memberEnglishName": "MousePointer",
+      "get": "yc_controls::number({h}, L\"yc.pointer\")",
+      "set": "yc_controls::put({h}, L\"yc.pointer\", (int)({v}))"
+    },
+    {
       "unit": "窗口",
       "member": "底图",
       "memberEnglishName": "backImage",
@@ -1118,6 +1237,177 @@
       "set": "yc_ctrl_set_text_color({h}, (COLORREF)({v}))"
     }
   ],
+  "commonMouseEvents": [
+    {
+      "name": "鼠标左键被按下",
+      "description": "本事件在鼠标左键于组件上被按下时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "鼠标左键被放开",
+      "description": "本事件在鼠标左键于组件上被放开时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "被双击",
+      "description": "本事件在组件被鼠标左键双击时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "鼠标右键被按下",
+      "description": "本事件在鼠标右键于组件上被按下时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "鼠标右键被放开",
+      "description": "本事件在鼠标右键于组件上被放开时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "鼠标位置被移动",
+      "description": "本事件在鼠标于组件上移动时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "横向位置",
+          "description": "光标在组件内的横向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "纵向位置",
+          "description": "光标在组件内的纵向位置（像素）。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    },
+    {
+      "name": "滚轮被滚动",
+      "description": "本事件在鼠标滚轮于组件上被滚动时触发。返回真将拦截系统对此消息的缺省处理。",
+      "returnType": "逻辑型",
+      "args": [
+        {
+          "name": "滚动距离",
+          "description": "滚轮滚动的距离，每格 120，向前（向上）滚动为正数。",
+          "dataType": "整数型",
+          "isByRef": false
+        },
+        {
+          "name": "功能键状态",
+          "description": "功能键状态：Ctrl 键为 1，Shift 键为 2，Alt 键为 4，可为其组合值。",
+          "dataType": "整数型",
+          "isByRef": false
+        }
+      ]
+    }
+  ],
   "windowUnits": [
     {
       "name": "窗口",
@@ -1613,6 +1903,7 @@
         },
         {
           "name": "可否被关闭",
+          "returnType": "逻辑型",
           "description": "在窗口及计算机被关闭之前产生此事件，用于询问该关闭操作是否允许被继续。如果返回假则不允许关闭，返回真或不返回值允许关闭",
           "args": []
         },
@@ -1638,6 +1929,7 @@
         },
         {
           "name": "空闲",
+          "returnType": "逻辑型",
           "description": "当系统正处于空闲状态时产生此事件，用户可以在响应此事件时做一些后台处理工作。如果事件处理子程序返回假或者不返回值，在此次空闲期间系统将不再产生空闲事件（可以降低 CPU 占用率）。如果返回真，系统将继续产生空闲事件",
           "args": [
             {
@@ -1677,6 +1969,7 @@
         },
         {
           "name": "窗口可否被关闭",
+          "returnType": "逻辑型",
           "description": "在窗口被关闭之前产生此事件，用于询问窗口可否被关闭。如果返回假则不允许窗口被关闭，返回真或不返回值允许关闭",
           "args": []
         }
@@ -3402,11 +3695,15 @@
         },
         {
           "name": "列表项被选择",
+          "channel": "WM_COMMAND",
+          "code": "LBN_SELCHANGE",
           "description": "如果当前所选择的列表项或区域被改变即产生此事件",
           "args": []
         },
         {
           "name": "双击选择",
+          "channel": "WM_COMMAND",
+          "code": "LBN_DBLCLK",
           "description": "当使用鼠标左键在某列表项目上双击时产生此事件",
           "args": []
         }
@@ -3611,11 +3908,15 @@
         },
         {
           "name": "将改变子夹",
+          "channel": "WM_NOTIFY",
+          "code": "TCN_SELCHANGING",
           "description": "当现行被选择子夹即将被改变时产生此事件。返回假中止此改变，返回真或不返回值则允许此改变",
           "args": []
         },
         {
           "name": "子夹被改变",
+          "channel": "WM_NOTIFY",
+          "code": "TCN_SELCHANGE",
           "description": "当现行被选择子夹已经被改变时产生此事件",
           "args": []
         }
@@ -3897,26 +4198,36 @@
         },
         {
           "name": "列表项被选择",
+          "channel": "WM_COMMAND",
+          "code": "CBN_SELCHANGE",
           "description": "",
           "args": []
         },
         {
           "name": "编辑内容被改变",
+          "channel": "WM_COMMAND",
+          "code": "CBN_EDITCHANGE",
           "description": "",
           "args": []
         },
         {
           "name": "将弹出列表",
+          "channel": "WM_COMMAND",
+          "code": "CBN_DROPDOWN",
           "description": "在将弹出组合框的列表部分之前产生此事件。在处理此事件时，可以即时填充组合框中的列表项目",
           "args": []
         },
         {
           "name": "列表被关闭",
+          "channel": "WM_COMMAND",
+          "code": "CBN_CLOSEUP",
           "description": "在关闭被弹出的组合框列表部分后产生此事件",
           "args": []
         },
         {
           "name": "双击选择",
+          "channel": "WM_COMMAND",
+          "code": "CBN_DBLCLK",
           "description": "当使用鼠标左键在某列表项目上双击时产生此事件",
           "args": []
         }
@@ -4306,6 +4617,7 @@
         },
         {
           "name": "位置被改变",
+          "channel": "WM_HSCROLL",
           "description": "",
           "args": []
         }
@@ -5447,6 +5759,7 @@
         },
         {
           "name": "位置被改变",
+          "channel": "WM_VSCROLL",
           "description": "",
           "args": []
         }
@@ -6250,16 +6563,22 @@
       "events": [
         {
           "name": "列表项被选择",
+          "channel": "WM_COMMAND",
+          "code": "LBN_SELCHANGE",
           "description": "如果当前所选择的列表项被改变即产生此事件",
           "args": []
         },
         {
           "name": "选中状态被改变",
+          "channel": "WM_COMMAND",
+          "code": "YC_CHECK_CHANGED",
           "description": "",
           "args": []
         },
         {
           "name": "双击选择",
+          "channel": "WM_COMMAND",
+          "code": "LBN_DBLCLK",
           "description": "当使用鼠标左键在某列表项目上双击时产生此事件",
           "args": []
         }
@@ -6449,6 +6768,8 @@
       "events": [
         {
           "name": "选择日期被改变",
+          "channel": "WM_NOTIFY",
+          "code": "DTN_DATETIMECHANGE",
           "description": "当现行被选择的日期被改变后产生此事件",
           "args": []
         }
@@ -6753,6 +7074,8 @@
       "events": [
         {
           "name": "选择日期被改变",
+          "channel": "WM_NOTIFY",
+          "code": "MCN_SELCHANGE",
           "description": "当现行被选择的日期或区域被改变后产生此事件",
           "args": []
         }
@@ -6763,8 +7086,8 @@
       "name": "驱动器框",
       "englishName": "DriverBox",
       "description": "驱动器框控件。",
-      "className": "",
-      "style": "",
+      "className": "COMBOBOX",
+      "style": "WS_CHILD | WS_TABSTOP | CBS_DROPDOWNLIST | WS_VSCROLL",
       "properties": [
         {
           "name": "左边",
@@ -6887,6 +7210,8 @@
       "events": [
         {
           "name": "驱动器被改变",
+          "channel": "WM_COMMAND",
+          "code": "CBN_SELCHANGE",
           "description": "",
           "args": []
         }
@@ -6897,8 +7222,8 @@
       "name": "目录框",
       "englishName": "DirBox",
       "description": "目录框控件。",
-      "className": "",
-      "style": "",
+      "className": "LISTBOX",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | WS_VSCROLL | LBS_NOTIFY",
       "properties": [
         {
           "name": "左边",
@@ -7012,6 +7337,8 @@
       "events": [
         {
           "name": "目录被改变",
+          "channel": "WM_COMMAND",
+          "code": "LBN_SELCHANGE",
           "description": "",
           "args": []
         }
@@ -7022,8 +7349,8 @@
       "name": "文件框",
       "englishName": "FileBox",
       "description": "文件框控件。",
-      "className": "",
-      "style": "",
+      "className": "LISTBOX",
+      "style": "WS_CHILD | WS_TABSTOP | WS_BORDER | WS_VSCROLL | LBS_NOTIFY",
       "properties": [
         {
           "name": "左边",
@@ -7236,11 +7563,15 @@
       "events": [
         {
           "name": "选择文件被改变",
+          "channel": "WM_COMMAND",
+          "code": "LBN_SELCHANGE",
           "description": "",
           "args": []
         },
         {
           "name": "双击选择",
+          "channel": "WM_COMMAND",
+          "code": "LBN_DBLCLK",
           "description": "当使用鼠标左键在某列表项目上双击时产生此事件",
           "args": []
         }
@@ -7251,8 +7582,8 @@
       "name": "颜色选择器",
       "englishName": "ColorPicker",
       "description": "颜色选择器控件。",
-      "className": "",
-      "style": "",
+      "className": "BUTTON",
+      "style": "WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON",
       "properties": [
         {
           "name": "左边",
@@ -7348,6 +7679,8 @@
       "events": [
         {
           "name": "颜色被改变",
+          "channel": "WM_COMMAND",
+          "code": "BN_CLICKED",
           "description": "",
           "args": []
         }
@@ -7550,8 +7883,8 @@
       "name": "调节器",
       "englishName": "Spin",
       "description": "调节器控件。",
-      "className": "",
-      "style": "",
+      "className": "msctls_updown32",
+      "style": "WS_CHILD | WS_TABSTOP | UDS_ARROWKEYS",
       "properties": [
         {
           "name": "左边",
@@ -8801,6 +9134,8 @@
       "name": "端口",
       "englishName": "SerialPort",
       "description": "端口控件。",
+      "nonVisual": true,
+      "supportedTargets": ["windows"],
       "className": "",
       "style": "",
       "properties": [
@@ -9026,8 +9361,8 @@
       "name": "表格",
       "englishName": "Grid",
       "description": "表格控件。",
-      "className": "",
-      "style": "",
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_TABSTOP | SS_NOTIFY | WS_CLIPSIBLINGS",
       "properties": [
         {
           "name": "左边",
@@ -9105,8 +9440,8 @@
           "name": "数据源",
           "englishName": "DataSource",
           "description": "指定提供数据的数据源组件名",
-          "type": 1018,
-          "typeName": "整数型",
+          "type": 1005,
+          "typeName": "文本型",
           "isReadOnly": false,
           "pickOptions": []
         },
@@ -9269,8 +9604,8 @@
       "name": "数据源",
       "englishName": "DataSrc",
       "description": "数据源控件。",
-      "className": "",
-      "style": "",
+      "className": "STATIC",
+      "style": "WS_CHILD | WS_CLIPCHILDREN | SS_NOTIFY",
       "properties": [
         {
           "name": "左边",
@@ -9349,7 +9684,7 @@
           "englishName": "DataProvider",
           "description": "指定本数据源所基于的数据提供者组件名，所有数据存取操作都将通过数据提供者实际完成",
           "type": 1019,
-          "typeName": "整数型",
+          "typeName": "文本型",
           "isReadOnly": false,
           "pickOptions": []
         },

@@ -178,12 +178,84 @@ struct Channel {
 struct Serial {
   struct Handle {
     HANDLE file=INVALID_HANDLE_VALUE;
-    void close(){if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);file=INVALID_HANDLE_VALUE;}
+    HWND owner=nullptr;
+    uintptr_t signal=0,data=0;
+    int marker=-1;
+    DWORD status=0;
+    UINT_PTR timer=0;
+    unsigned generation=0;
+    bool busy=false;
+    using Registry=std::map<UINT_PTR,std::weak_ptr<Handle>>;
+    std::shared_ptr<Registry> registry;
+    static void CALLBACK tick(HWND,UINT,UINT_PTR id,DWORD){
+      auto map=timers();
+      auto it=map->find(id);
+      if(it!=map->end())if(auto self=it->second.lock())self->poll();
+    }
+    static std::shared_ptr<Registry> timers(){
+      static thread_local auto value=std::make_shared<Registry>();
+      return value;
+    }
+    void close(){
+      ++generation;
+      if(timer){KillTimer(nullptr,timer);registry->erase(timer);timer=0;registry.reset();}
+      if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
+      file=INVALID_HANDLE_VALUE;
+    }
+    bool emit(uintptr_t callback,int code){
+      if(owner&&!IsWindow(owner)){close();return false;}
+      const unsigned before=generation;
+      if(callback)((void(*)(HWND,int))callback)(owner,code);
+      return generation==before&&(!owner||IsWindow(owner));
+    }
+    bool deliver(DWORD errors,DWORD next,const unsigned char* bytes,DWORD count){
+      DWORD delta=status^next;status=next;
+      if((errors&CE_BREAK)&&!emit(signal,1))return false;
+      if((errors&~CE_BREAK)&&!emit(signal,4))return false;
+      for(auto flag:{MS_CTS_ON,MS_DSR_ON,MS_RING_ON,MS_RLSD_ON}){
+        if(!(delta&flag))continue;
+        bool up=(next&flag)!=0;
+        if(flag==MS_RING_ON&&!up)continue;
+        int code=flag==MS_CTS_ON?(up?2:8):flag==MS_DSR_ON?(up?3:9):flag==MS_RING_ON?5:(up?6:10);
+        if(!emit(signal,code))return false;
+      }
+      for(DWORD i=0;i<count;i++){
+        if(bytes[i]==marker&&!emit(signal,7))return false;
+        if(!emit(data,bytes[i]))return false;
+      }
+      return true;
+    }
+    void poll(){
+      if(busy)return;
+      if(owner&&!IsWindow(owner)){close();return;}
+      busy=true;
+      struct Guard {bool& flag; ~Guard(){flag=false;}} guard{busy};
+      DWORD errors=0,next=status,n=0;COMSTAT queue{};
+      if(!ClearCommError(file,&errors,&queue)){close();emit(signal,4);return;}
+      GetCommModemStatus(file,&next);
+      unsigned char buf[1024];
+      if(queue.cbInQue&&!ReadFile(file,buf,(std::min)(queue.cbInQue,DWORD(sizeof buf)),&n,nullptr)){
+        close();emit(signal,4);return;
+      }
+      deliver(errors,next,buf,n);
+    }
     ~Handle(){close();}
   };
   std::shared_ptr<Handle> device=std::make_shared<Handle>();
   std::wstring eventChar;
   int 端口号=1,波特率=9600,数据位数=8,停止位数=1,奇偶校验=0,等待时间=1000;
+  int 流控制方案=0,Rts流控制=0,Dtr流控制=0;
+  bool configure(DCB& d)const{
+    if(流控制方案<0||流控制方案>5||Rts流控制<0||Rts流控制>2||Dtr流控制<0||Dtr流控制>2)return false;
+    d.fOutxCtsFlow=流控制方案==1||流控制方案==2;
+    d.fOutxDsrFlow=流控制方案==3||流控制方案==4;
+    d.fOutX=d.fInX=流控制方案==5;
+    d.fRtsControl=Rts流控制?Rts流控制-1:(流控制方案==1||流控制方案==3?RTS_CONTROL_HANDSHAKE:RTS_CONTROL_ENABLE);
+    d.fDtrControl=Dtr流控制?Dtr流控制-1:(流控制方案==2||流控制方案==4?DTR_CONTROL_HANDSHAKE:DTR_CONTROL_ENABLE);
+    d.BaudRate=波特率;d.ByteSize=BYTE(数据位数);d.StopBits=BYTE(停止位数-1);d.Parity=BYTE(奇偶校验);d.fParity=奇偶校验!=0;
+    if(!eventChar.empty())d.EvtChar=char(eventChar.front());
+    return true;
+  }
   Value call(int op,const std::vector<Value>& args){
     auto& handle=device->file;
     if(op==443){device->close();return {};}
@@ -195,10 +267,16 @@ struct Serial {
       if(handle==INVALID_HANDLE_VALUE)return false;
       DCB d{};d.DCBlength=sizeof(d);
       if(!GetCommState(handle,&d)){device->close();return false;}
-      if(!eventChar.empty())d.EvtChar=char(eventChar.front());
-      d.BaudRate=波特率;d.ByteSize=BYTE(数据位数);d.StopBits=BYTE(停止位数-1);d.Parity=BYTE(奇偶校验);d.fParity=奇偶校验!=0;
+      if(!configure(d)){device->close();return false;}
       COMMTIMEOUTS timeouts{MAXDWORD,0,0,0,DWORD((std::max)(0,等待时间))};
       if(!SetCommState(handle,&d)||!SetCommTimeouts(handle,&timeouts)){device->close();return false;}
+      if(device->signal||device->data){
+        device->marker=eventChar.empty()?-1:(unsigned char)d.EvtChar;
+        device->status=0;GetCommModemStatus(handle,&device->status);
+        device->timer=SetTimer(nullptr,0,15,Handle::tick);
+        if(!device->timer){device->close();return false;}
+        device->registry=Handle::timers();(*device->registry)[device->timer]=device;
+      }
       return true;
     }
     if(handle==INVALID_HANDLE_VALUE)return false;

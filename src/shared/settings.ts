@@ -37,6 +37,9 @@ export interface IDESettings {
    */
   designerCanvasMode: 'center' | 'topleft'
   restoreLastProject: boolean
+  compilerDefaultStaticLink: boolean
+  mcpSessionEdits: boolean
+  mcpSessionCompile: boolean
   defaultProjectPath: string
   /**
    * VC6 现代样式（默认启用）：编译出的 Windows 程序使用 comctl32 v6 视觉主题
@@ -119,6 +122,9 @@ export const DEFAULT_IDE_SETTINGS: IDESettings = {
   editorShowVarSummaryPanel: true,
   designerCanvasMode: 'topleft',
   restoreLastProject: false,
+  compilerDefaultStaticLink: false,
+  mcpSessionEdits: false,
+  mcpSessionCompile: false,
   defaultProjectPath: '',
   designerVc6Style: true,
   backgroundImagePath: '',
@@ -196,6 +202,9 @@ export function resolveIDESettings(raw?: Partial<IDESettings> | null): IDESettin
       ? raw.editorShowVarSummaryPanel
       : d.editorShowVarSummaryPanel,
     restoreLastProject: raw.restoreLastProject === true,
+    compilerDefaultStaticLink: raw.compilerDefaultStaticLink === true,
+    mcpSessionEdits: raw.mcpSessionEdits === true,
+    mcpSessionCompile: raw.mcpSessionCompile === true,
     defaultProjectPath: typeof raw.defaultProjectPath === 'string' ? raw.defaultProjectPath.trim() : '',
     designerCanvasMode: resolveDesignerCanvasMode(raw.designerCanvasMode, d.designerCanvasMode),
     designerVc6Style: typeof raw.designerVc6Style === 'boolean' ? raw.designerVc6Style : d.designerVc6Style,

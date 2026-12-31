@@ -208,3 +208,52 @@ for (const [id, category, controls] of [
     })
   })
 }
+
+test('原生进度条提供鼠标事件并创建带参逻辑型处理程序', async () => {
+  await withNativeProject('krnln', async (page, form) => {
+    await page.getByRole('button', { name: /^进度条( |$)/ }).first().click()
+    await page.locator('.vd-form-canvas').click({ position: { x: 90, y: 90 } })
+    const events = page.locator('select[title="选择并加入事件处理子程序"]')
+    await expect(events).toBeEnabled()
+    for (const name of ['鼠标左键被按下', '鼠标左键被放开', '被双击', '鼠标右键被按下', '鼠标右键被放开', '鼠标位置被移动', '滚轮被滚动']) {
+      await expect(events.locator('option').filter({ hasText: name })).toHaveCount(1)
+    }
+    await events.selectOption(await events.locator('option').filter({ hasText: '鼠标左键被按下' }).getAttribute('value'))
+    await expect(page.getByText('横向位置', { exact: true }).first()).toBeVisible()
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => fs.readFileSync(form.replace(/\.efw$/, '.eyc'), 'utf8'))
+      .toMatch(/\.子程序\s+_进度条1_鼠标左键被按下,\s*逻辑型[\s\S]*\.参数\s+横向位置,\s*整数型[\s\S]*\.参数\s+纵向位置,\s*整数型[\s\S]*\.参数\s+功能键状态,\s*整数型/)
+  })
+})
+
+test('核心库新增的七种原生控件同时提供专属事件和鼠标事件', async () => {
+  await withNativeProject('krnln', async (page, form) => {
+    const cases = [
+      ['驱动器框', '驱动器被改变'], ['目录框', '目录被改变'], ['文件框', '选择文件被改变'],
+      ['颜色选择器', '颜色被改变'], ['调节器', '调节钮被按下'], ['表格','尺寸被扩展'], ['数据源','添加记录'],
+    ]
+    for (const [i, [name, event]] of cases.entries()) {
+      await page.getByRole('button', { name: name + ' (krnln)', exact: true }).click()
+      await page.locator('.vd-form-canvas').click({ position: { x: 20 + (i % 3) * 180, y: 40 + Math.floor(i / 3) * 150 } })
+      const options = page.locator('select[title="选择并加入事件处理子程序"] option')
+      await expect(options.filter({ hasText: event })).toHaveCount(1)
+      await expect(options.filter({ hasText: '鼠标左键被按下' })).toHaveCount(1)
+    }
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => JSON.parse(fs.readFileSync(form, 'utf8')).controls.map(c => c.type)).toEqual(cases.map(c => c[0]))
+  })
+})
+
+test('核心库端口保存并提供信号和数据事件', async () => {
+  await withNativeProject('krnln', async (page, form) => {
+    const categories = page.getByLabel('组件分类')
+    const group = categories.locator('option').filter({hasText:/^功能组件$/}).first()
+    await categories.selectOption(await group.getAttribute('value'))
+    await page.getByRole('button',{name:'端口 (krnln)',exact:true}).click()
+    await page.locator('.vd-form-canvas').click({position:{x:90,y:90}})
+    const events = page.locator('select[title="选择并加入事件处理子程序"] option')
+    for(const event of ['收到信号','数据到达']) await expect(events.filter({hasText:event})).toHaveCount(1)
+    await page.keyboard.press('Control+s')
+    await expect.poll(()=>JSON.parse(fs.readFileSync(form,'utf8')).controls[0].type).toBe('端口')
+  })
+})

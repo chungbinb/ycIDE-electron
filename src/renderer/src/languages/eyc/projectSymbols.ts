@@ -108,7 +108,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
       if (files) {
         for (const f of files as string[]) {
           if (!f.toLowerCase().endsWith('.egv')) continue
-          const fp = projectDir + '\\' + f
+          const fp = projectSourcePath(projectDir, f)
           if (openedPaths.has(fp)) continue
           const content = await window.api?.project?.readFile(fp)
           if (content) parseGlobalVars(content, vars)
@@ -252,7 +252,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
       if (files) {
         for (const f of files as string[]) {
           if (!f.toLowerCase().endsWith('.ell')) continue
-          const fp = projectDir + '\\' + f
+          const fp = projectSourcePath(projectDir, f)
           if (openedPaths.has(fp)) continue
           const content = await window.api?.project?.readFile(fp)
           if (content) parseDllCommands(content, commands)
@@ -316,7 +316,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
         for (const f of files as string[]) {
           const lower = f.toLowerCase()
           if (!lower.endsWith('.ecs') && !lower.endsWith('.erc')) continue
-          const fp = projectDir + '\\' + f
+          const fp = projectSourcePath(projectDir, f)
           if (openedPaths.has(fp)) continue
           const content = await window.api?.project?.readFile(fp)
           if (content) {
@@ -392,7 +392,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
       if (files) {
         for (const f of files as string[]) {
           if (!f.toLowerCase().endsWith('.edt')) continue
-          const fp = projectDir + '\\' + f
+          const fp = projectSourcePath(projectDir, f)
           if (openedPaths.has(fp)) continue
           const content = await window.api?.project?.readFile(fp)
           if (content) parseDataTypes(content, dataTypeMap)
@@ -451,7 +451,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
       if (files) {
         for (const f of files as string[]) {
           if (!f.toLowerCase().endsWith('.efw')) continue
-          const content = await window.api?.project?.readFile(projectDir + '\\' + f)
+          const content = await window.api?.project?.readFile(projectSourcePath(projectDir, f))
           if (!content) continue
           try {
             const data = JSON.parse(content)
@@ -463,7 +463,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
             // 关联 .eyc 里提取子程序名（`.子程序 名, ...`）
             const eycName = (data.sourceFile || `${name}.eyc`)
             const subs: string[] = []
-            const eycContent = await window.api?.project?.readFile(projectDir + '\\' + eycName)
+            const eycContent = await window.api?.project?.readFile(projectSourcePath(projectDir, eycName))
             if (eycContent) {
               for (const rawLine of eycContent.split(/\r?\n/)) {
                 const m = /^\s*\.子程序\s+([^,，\n]+)/.exec(rawLine)

@@ -3,7 +3,9 @@ import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 import { createServer } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { approvalPrompt, executeTool, listTools } from './openCodeTools'
+import { mcpProtocol, type McpTask } from './mcpProtocol'
+import type { IDESettings } from '../shared/settings'
+import { approvalPrompt, executeTool, listTools, validToolArgs } from './openCodeTools'
 import type { OpenCodeToolResult } from '../shared/openCode'
 import { devTool } from './ideMcpDev'
 
@@ -52,112 +54,109 @@ function saveEndpoint(port: number, token: string) {
   } finally { rmSync(temp, { force: true }) }
 }
 
+// The renderer echoes only the request ID. Compiler control stays in the main process.
+const builds = new Map<string,{dir:string;task:McpTask}>()
+export function mcpBuildTask(id:string,dir:string) {
+  const build=builds.get(id)
+  if(!build || build.dir!==dir || build.task.signal.aborted)throw Error('MCP 编译任务已取消或项目已切换。')
+  return build.task
+}
+
 async function startBridge(win: BrowserWindow) {
   const owner = win.webContents
   const { port, token } = loadEndpoint()
   const path = '/' + token + '/mcp'
   let host = ''
   let stopped = false
-  let busy = false
+  const grants = new Map<string,string>()
   const pending = new Map<string, (result: OpenCodeToolResult) => void>()
   function receive(event: Electron.IpcMainEvent, id: string, result: OpenCodeToolResult) {
     if (event.sender === owner && event.senderFrame === owner.mainFrame) pending.get(id)?.(result)
   }
-  function invoke(name: string, args: unknown, dir?: string) {
+  function invoke(name: string, args: unknown, dir?: string, session?:string, task?:McpTask) {
     return new Promise<OpenCodeToolResult>((resolve, reject) => {
       if (stopped) return reject(new Error('连接已关闭。'))
+      task?.signal.throwIfAborted()
       const id = randomUUID()
-      const timer = setTimeout(() => {
+      const job=new AbortController()
+      const abort=()=>job.abort()
+      if(task && dir && name==='compile'){
+        task.signal.addEventListener('abort',abort,{once:true})
+        builds.set(id,{dir,task:{progress:task.progress,signal:job.signal}})
+      }
+      const cleanup=()=>{
+        builds.delete(id)
+        task?.signal.removeEventListener('abort',abort)
         pending.delete(id)
+      }
+      const timer = setTimeout(() => {
+        job.abort()
+        cleanup()
         reject(new Error('IDE 响应超时，请确认执行状态后再试。'))
       }, 120000)
       pending.set(id, result => {
         clearTimeout(timer)
-        pending.delete(id)
+        cleanup()
         resolve(result)
       })
-      owner.send('ai:mcpRequest', id, name, args, dir)
+      owner.send('ai:mcpRequest', id, name, args, dir, session)
     })
   }
 
-  async function call(name: string, args: Record<string, unknown>): Promise<OpenCodeToolResult> {
+  async function call(name: string, args: Record<string, unknown>, task:McpTask): Promise<OpenCodeToolResult> {
     const spec = tools.find(t => t.name === name)
-    if (!spec || !args || typeof args !== 'object' || Array.isArray(args) ||
-        Object.keys(args).some(key => !spec.inputSchema.required.includes(key)) ||
-        spec.inputSchema.required.some(key => key === 'args' ? !Array.isArray(args[key]) : typeof args[key] !== 'string')) {
+    if (!spec || !validToolArgs(spec.inputSchema,args)) {
       throw new Error('工具或参数无效。')
     }
     const state = await invoke('get_state', {})
     if (!state.ok || name === 'get_state') return state
+    task.signal.throwIfAborted()
     const dir = (state.data as { projectDir: string }).projectDir
+    const session = (state.data as {projectSession?:string}).projectSession
+    const group = name==='compile' ? 'compile' : ['edit_source','add_event','set_property','add_control'].includes(name) ? 'edit' : ''
+    const policy = getSettings()
+    if(!policy.mcpSessionEdits)grants.delete('edit')
+    if(!policy.mcpSessionCompile)grants.delete('compile')
+    const canGrant = !!(dir && session && group && (group==='compile'?policy.mcpSessionCompile:policy.mcpSessionEdits))
     async function approve(title: string) {
+      task.signal.throwIfAborted()
+      if(canGrant && grants.get(group)===session)return
       const detail = JSON.stringify(args, null, 2)
       if (detail.length > 6000) throw new Error('请求过长，请拆分为较小的修改。')
       const answer = await dialog.showMessageBox(win, {
         type: 'warning', title: 'ycIDE · 外部 MCP 请求', message: title,
         detail: [name, dir || '未打开项目', detail].join('\n'),
-        buttons: ['拒绝', '仅允许本次'], defaultId: 0, cancelId: 0,
+        buttons: canGrant ? ['拒绝','仅允许本次','本工程会话允许所有客户端'+(group==='compile'?'编译':'编辑')] : ['拒绝', '仅允许本次'], defaultId: 0, cancelId: 0,
       })
+      task.signal.throwIfAborted()
+      if (!stopped && canGrant && session && answer.response===2) { grants.set(group,session); return }
       if (stopped || answer.response !== 1) throw new Error('请求已拒绝或连接已关闭。')
     }
     if (name.startsWith('dev_') || name === 'verify_compiler') {
-      return { ok: true, data: await devTool(name, args as Record<string, string>, approve) }
+      return { ok: true, data: await devTool(name, args as Record<string, string>, approve, task) }
     }
     if (name === 'list_commands') return invoke(name, {}, dir)
     if (name === 'execute_command' || name === 'reload_plugins') {
       await approve(name === 'reload_plugins' ? '允许重新加载并运行插件？' : '允许执行 IDE 命令？该操作可能运行代码或修改文件。')
-      return invoke(name, args, dir)
+      return invoke(name, args, dir,session,task)
     }
     return executeTool({ id: randomUUID(), mode: 'agent', model: 'external', prompt: name, projectDir: dir }, name, args, async (verb, input) => {
       const title = approvalPrompt(verb)
       if (title) await approve(title)
-      return invoke(verb, input, dir)
+      return invoke(verb, input, dir,session,task)
     })
   }
 
+  const rpc=mcpProtocol(tools,call,app.getVersion(),'操作当前 ycIDE 工程，编辑默认保留在内存中，使用 save_file 保存。')
   const server = createServer(async (req, res) => {
     if (stopped || req.headers.host !== host || req.headers.origin !== undefined || req.url !== path) {
       res.writeHead(403).end()
       return
     }
-    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return }
-    if (req.headers['content-type']?.split(';')[0] !== 'application/json') { res.writeHead(415).end(); return }
-    try {
-      const chunks: Buffer[] = []
-      let size = 0
-      for await (const chunk of req) {
-        size += chunk.length
-        if (size > 1024 * 1024) { res.writeHead(413).end(); return }
-        chunks.push(chunk)
-      }
-      const { jsonrpc, id, method, params } = JSON.parse(Buffer.concat(chunks).toString())
-      if (jsonrpc !== '2.0' || typeof method !== 'string') { res.writeHead(400).end(); return }
-      if (id === undefined) { res.writeHead(202).end(); return }
-      const reply = (result: unknown, error?: unknown) => {
-        const body = JSON.stringify({ jsonrpc, id, result, error })
-        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(body)
-      }
-      if (method === 'initialize') return reply({
-        protocolVersion: ['2025-11-25', '2025-06-18', '2025-03-26'].includes(params?.protocolVersion) ? params.protocolVersion : '2025-11-25',
-        capabilities: { tools: {} }, serverInfo: { name: 'ycide', version: app.getVersion() },
-      })
-      if (method === 'ping') return reply({})
-      if (method === 'tools/list') return reply({ tools })
-      if (method !== 'tools/call') return reply(undefined, { code: -32601, message: '方法不存在' })
-      if (busy) return reply({ isError: true, content: [{ type: 'text', text: 'IDE 正在处理其他请求，请稍后重试。' }] })
-      busy = true
-      try {
-        const result = await call(params?.name, params?.arguments ?? {})
-        const text = JSON.stringify(result.data ?? null)
-        if (text.length > 2000000) throw new Error('结果过大。')
-        reply({ isError: !result.ok, content: [{ type: 'text', text }] })
-      } catch (e) {
-        reply({ isError: true, content: [{ type: 'text', text: errorText(e) }] })
-      } finally { busy = false }
-    } catch { res.writeHead(400).end() }
+    await rpc.http(req,res)
   })
   server.requestTimeout = 15000
-  return new Promise<{ url: string; stop: () => void; persist: () => void }>((resolve, reject) => {
+  return new Promise<{ url: string; stop: () => void; revoke: () => void; persist: () => void }>((resolve, reject) => {
     server.once('error', reject)
     server.listen(port, '127.0.0.1', () => {
       if (owner.isDestroyed()) {
@@ -171,6 +170,7 @@ async function startBridge(win: BrowserWindow) {
       function stop() {
         if (stopped) return
         stopped = true
+        void rpc.close()
         server.close()
         server.closeAllConnections()
         ipcMain.off('ai:mcpResult', receive)
@@ -185,7 +185,7 @@ async function startBridge(win: BrowserWindow) {
       owner.once('destroyed', stop)
       owner.once('did-start-loading', stop)
       app.once('before-quit', stop)
-      resolve({ url, stop, persist: () => {
+      resolve({ url, stop, revoke:()=>grants.clear(), persist: () => {
         if (!port) saveEndpoint(address.port, token)
       } })
     })
@@ -199,6 +199,8 @@ let isEnabled: () => boolean
 let failure = ''
 let revocationPending = false
 let retry: ReturnType<typeof setTimeout> | undefined
+
+export function revokeIdeMcpGrants(){current?.revoke()}
 
 export function syncIdeMcp(): void {
   const win = getWindow?.()
@@ -248,7 +250,9 @@ export function syncIdeMcp(): void {
   starting = task
 }
 
-export function registerIdeMcp(main: () => BrowserWindow | undefined, enabled: () => boolean) {
+let getSettings: () => IDESettings
+export function registerIdeMcp(main: () => BrowserWindow | undefined, enabled: () => boolean, settings: () => IDESettings) {
+  getSettings = settings
   getWindow = main
   isEnabled = enabled
   async function activeBridge(event: Electron.IpcMainInvokeEvent) {

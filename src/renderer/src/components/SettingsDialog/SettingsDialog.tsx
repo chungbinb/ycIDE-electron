@@ -603,6 +603,19 @@ function SettingsDialog({ settings, onClose, onSave, onChange }: SettingsDialogP
         </div>
 
         <div className="settings-group">
+          <h4 className="settings-group-title">MCP 与智能体编译</h4>
+          {([
+            ['compilerDefaultStaticLink','编译工具默认静态链接（不影响运行、调试及菜单）'],
+            ['mcpSessionEdits','MCP 编辑时可选择本次工程会话内免重复确认'],
+            ['mcpSessionCompile','MCP 编译时可选择本次工程会话内免重复确认'],
+          ] as const).map(([key,label]) => <label className="settings-row" key={key}>
+            <input type="checkbox" checked={draft[key]} onChange={e=>updateDraft(key,e.target.checked)} />
+            <span>{label}</span>
+          </label>)}
+          <p>会话授权适用于连接此服务的全部客户端。保存文件、新建工程、运行和执行命令仍逐次确认。静态链接需编译器和依赖库支持。</p>
+        </div>
+
+        <div className="settings-group">
           <h4 className="settings-group-title">Android 运行</h4>
           <div className="settings-row">
             <span className="settings-label">模拟器类型</span>

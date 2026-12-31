@@ -1,3 +1,4 @@
+import { resolveFormPropValue, resolveControlPropValue } from '../Editor/designProperties'
 import { LibrarySidebar } from '../LibraryDialog/LibraryDialog'
 import { PluginSidebar } from '../PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
@@ -11,6 +12,7 @@ import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
 import ModuleReferences, { withModuleReferences } from './ModuleReferences'
 import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
+import { projectSourcePath } from '../../languages/eyc/projectCallables'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
 import { ProjectTreeIcon, projectSymbol, projectSymbolLabel, type SymbolName } from './ProjectTreeIcon'
@@ -1221,57 +1223,6 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
   )
 }
 
-/** 从窗口字段获取属性的映射值 */
-function getFormFieldValue(propName: string, form: DesignForm): string | number | boolean | undefined {
-  switch (propName) {
-    case '标题': return form.title
-    case '左边': return 0
-    case '顶边': return 0
-    case '宽度': return form.width
-    case '高度': return form.height
-    case '可视': return true
-    case '禁止': return false
-    default: return undefined
-  }
-}
-
-/** 从控件字段获取属性的映射值（标题→text, 左边→left 等） */
-function getControlFieldValue(propName: string, control: DesignControl): string | number | boolean | undefined {
-  switch (propName) {
-    case '标题': return control.text
-    case '内容': return control.text
-    case '文本': return control.text
-    case '左边': return control.left
-    case '顶边': return control.top
-    case '宽度': return control.width
-    case '高度': return control.height
-    case '可视': return control.visible
-    case '禁止': return !control.enabled
-    default: return undefined
-  }
-}
-
-/** 获取窗口属性的显示值 */
-function resolveFormPropValue(prop: LibUnitProperty, form: DesignForm): string | number | boolean {
-  // 优先读动态存储的属性值（用户已修改过的）
-  const stored = form.properties?.[prop.name]
-  if (stored !== undefined) return stored
-  const field = getFormFieldValue(prop.name, form)
-  if (field !== undefined) return field
-  return getDefaultPropValue(prop)
-}
-
-/** 根据属性类型返回默认值 */
-function getDefaultPropValue(prop: LibUnitProperty): string | number | boolean {
-  if (prop.defaultValue !== undefined) return prop.defaultValue
-  if (prop.typeName === '逻辑型') return false
-  if (prop.pickOptions.length > 0) return 0
-  if (prop.typeName === '整数型' || prop.typeName === '小数型' || prop.typeName === '双精度小数型' || prop.typeName === '选择整数' || prop.typeName === '选择特定整数') return 0
-  if (prop.typeName === '颜色' || prop.typeName === '颜色(透明)' || prop.typeName === '背景颜色') return 0
-  return ''
-}
-
-/** 属性值格式化显示 */
 function formatPropValue(prop: LibUnitProperty, value: string | number | boolean | undefined): string {
   if (value === undefined) return ''
   if (prop.typeName === '逻辑型') return value ? '真' : '假'
@@ -1279,15 +1230,6 @@ function formatPropValue(prop: LibUnitProperty, value: string | number | boolean
     return prop.pickOptions[value] || String(value)
   }
   return String(value)
-}
-
-/** 获取控件属性的显示值（优先 properties，再映射字段，最后类型默认值） */
-function resolveControlPropValue(prop: LibUnitProperty, control: DesignControl): string | number | boolean {
-  const stored = control.properties[prop.name]
-  if (stored !== undefined) return stored
-  const field = getControlFieldValue(prop.name, control)
-  if (field !== undefined) return field
-  return getDefaultPropValue(prop)
 }
 
 function buildEditableAriaLabel(label: string, currentValue?: string): string {
@@ -2113,7 +2055,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
       const names: string[] = []
       for (const f of dirFiles as string[]) {
         if (!f.toLowerCase().endsWith('.efw')) continue
-        const content = await window.api?.project?.readFile(projectDir + '\\' + f)
+        const content = await window.api?.project?.readFile(projectSourcePath(projectDir, f))
         if (cancelled || !content) continue
         try {
           const efwData = JSON.parse(content)
@@ -2340,7 +2282,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
         const tabFileName = (tab.filePath || tab.id || '').replace(/^.*[\\/]/, '')
         return tabFileName === sourceFileName
       })
-      const content = liveTab?.value ?? await window.api?.project?.readFile(projectDir + '\\' + sourceFile)
+      const content = liveTab?.value ?? await window.api?.project?.readFile(projectSourcePath(projectDir, sourceFile))
       const next = new Set<string>()
       if (content) {
         const lines = content.split(/\r?\n/)

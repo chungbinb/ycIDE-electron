@@ -249,6 +249,7 @@ export interface NativeWindow {
     originalType?: string
     parentIndex?: number
     markText?: string
+    progress?: {style:number;exStyle:number;min:number;max:number;position:number}
     standard?: { type: string; settings: Record<string,unknown> }
     checked?: boolean
     buttonImages?: Buffer

@@ -255,3 +255,142 @@ test('OpenCode 从空工作区发起建项并切换项目工具', async ({}, inf
     expect(requests.at(-1)).not.toContain('ycide_create_project')
   } finally { server.close(); await app.close() }
 })
+
+test('MCP P0 组件、带参事件、工程授权、保存和两种编译',async()=>{
+  test.setTimeout(180000)
+  const {app,userData}=await launchIsolatedApp()
+  try{
+    const page=await setup(app)
+    await page.evaluate(async()=>{
+      await window.api.settings.save({mcpSessionEdits:true,mcpSessionCompile:true,compilerDefaultStaticLink:true})
+      await window.api.plugins.setEnabled('ycide.mcp',true)
+      await window.api.plugins.copyMcpUrl()
+    })
+    await app.evaluate(({dialog})=>{
+      global.requests=[]
+      dialog.showMessageBox=async(_win,options)=>{
+        if(options.title!=='ycIDE · 外部 MCP 请求')return {response:1}
+        global.requests.push(options.buttons)
+        return {response:global.rejectNext ? 0 : options.buttons.length===3 ? 2 : 1}
+      }
+    })
+    const url=await app.evaluate(()=>global.url)
+    let id=0
+    const call=async(name,args={},denied=false)=>{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:++id,method:'tools/call',params:{name,arguments:args}})})
+      const {result}=await res.json()
+      expect(result.isError,name+' '+result.content[0].text.slice(0,900)).toBe(denied)
+      if(denied)return result.content[0].text
+      expect(result.structuredContent.data).toEqual(JSON.parse(result.content[0].text))
+      return result.structuredContent.data
+    }
+    const catalog=await call('query_library',{kind:'controls',keyword:'进度条',detail:true})
+    const progress=catalog.items.find(u=>u.name==='进度条')
+    expect(progress.events.find(e=>e.name==='鼠标左键被按下').args).toHaveLength(3)
+    expect(progress.properties.some(p=>p.name==='位置')).toBeTruthy()
+    expect((await call('query_library',{kind:'methods',owner:'表格'})).total).toBeGreaterThan(0)
+    expect((await call('query_library',{kind:'commands',keyword:'到整数'})).total).toBeGreaterThan(0)
+    await call('create_project',{name:'不可创建',type:'console',path:path.parse(userData).root},true)
+    const parent=path.join(userData,'已授权目录')
+    fs.mkdirSync(parent)
+    const created=await call('create_project',{name:'自动构建',type:'windows-app',path:parent})
+    expect(created.projectDir).toBe(path.join(parent,'自动构建'))
+    const form='_启动窗口.efw', source='_启动窗口.eyc'
+    const disk=f=>fs.readFileSync(path.join(created.projectDir,f),'utf8')
+    const initial=disk(form)
+    await call('add_control',{path:form,type:'进度条',name:'进度条1',left:20,top:20,width:180,height:24,text:''})
+    const set=(property,value,deny=false)=>call('set_property',{path:form,target:'进度条1',property,value},deny)
+    const read=property=>call('get_property',{path:form,target:'进度条1',property})
+    expect((await read('位置')).value).toBe(0)
+    await set('位置',67)
+    await set('显示方式','连续')
+    expect(await read('显示方式')).toMatchObject({value:1,option:'连续'})
+    await set('禁止',false)
+    await set('显示方式','无效值',true)
+    await set('不存在',0,true)
+    const control=JSON.parse(await call('get_window',{path:form})).controls[0]
+    expect(control).toMatchObject({enabled:true,properties:{位置:67,显示方式:1}})
+    const event={path:source,target:'进度条1',event:'鼠标左键被按下',body:'返回 (真)'}
+    await call('add_event',event)
+    await call('add_event',event,true)
+    const code=await call('read_source',{path:source})
+    expect(code).toMatch(/_进度条1_鼠标左键被按下,\s*逻辑型[\s\S]*横向位置,\s*整数型[\s\S]*功能键状态/)
+    expect(disk(form)).toBe(initial)
+    await call('compile',{staticLink:'true'},true)
+    const replaceBody=(oldText,newText)=>call('edit_source',{path:source,oldText,newText})
+    await replaceBody('返回 (真)','测试中不存在的命令 ()')
+    expect((await call('get_errors')).length).toBeGreaterThan(0)
+    await replaceBody('测试中不存在的命令 ()','进度条1.位置 ＝ 横向位置\n返回 (真)')
+    const diagnostics=await call('get_errors')
+    expect(diagnostics).toEqual([])
+    const regular=await call('compile',{staticLink:false})
+    expect(regular.diagnostics).toEqual(diagnostics)
+    expect(regular).toMatchObject({success:true,staticLink:false})
+    expect(fs.existsSync(regular.outputFile)).toBeTruthy()
+    require('node:child_process').execFileSync('powershell.exe',['-NoProfile','-File',
+      path.join(__dirname,'helpers/mcp-progress.ps1'),regular.outputFile,'dynamic'],{cwd:path.dirname(regular.outputFile),windowsHide:true,timeout:15000})
+    expect(disk(form)).toBe(initial)
+    await app.evaluate(()=>{global.rejectNext=true})
+    await call('save_file',{path:form},true)
+    expect(disk(form)).toBe(initial)
+    await app.evaluate(()=>{global.rejectNext=false})
+    for(const file of [form,source])expect((await call('save_file',{path:file})).saved).toBe(true)
+    expect(disk(form)).toContain('进度条1')
+    expect(disk(source)).toContain('功能键状态')
+    const resource=async(method,params={})=>(await (await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jsonrpc:'2.0',id:++id,method,params})})).json())
+    const templates=(await resource('prompts/list')).result.prompts
+    expect(templates.map(p=>p.name)).toContain('wire-event')
+    expect((await resource('prompts/get',{name:'wire-event',arguments:{control:'进度条1',event:'鼠标左键被按下',goal:'更新位置'}})).result.messages[0].content.text).toContain('进度条1')
+    const resources=(await resource('resources/list')).result.resources
+    const readResource=async uri=>(await resource('resources/read',{uri})).result.contents[0].text
+    expect(await readResource(resources.find(r=>r.name===form).uri)).toContain('进度条1')
+    expect(await readResource(resources.find(r=>r.name===source).uri)).toContain('功能键状态')
+    expect(JSON.parse(await readResource('ycide://project/commands')).length).toBeGreaterThan(5)
+    expect(Array.isArray(JSON.parse(await readResource('ycide://diagnostics/latest')))).toBeTruthy()
+    expect((await resource('resources/read',{uri:'ycide://project/files/../bad.eyc'})).error.code).toBe(-32002)
+    const result=await call('compile')
+    expect(result).toMatchObject({success:true,staticLink:true})
+    expect(fs.statSync(result.outputFile).size).toBeGreaterThan(1000)
+    const version='2026-07-28'
+    const streamed=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream',
+      'Mcp-Method':'tools/call','Mcp-Name':'compile','MCP-Protocol-Version':version},
+      body:JSON.stringify({jsonrpc:'2.0',id:++id,method:'tools/call',params:{name:'compile',arguments:{staticLink:true},
+        _meta:{progressToken:'build','io.modelcontextprotocol/protocolVersion':version,
+          'io.modelcontextprotocol/clientInfo':{name:'test',version:'1'},'io.modelcontextprotocol/clientCapabilities':{}}}})})
+    const messages=await streamed.text()
+    expect(messages).toContain('启动独立编译工作线程')
+    expect(messages).toContain('"resultType":"complete"')
+    const taskPost=async(method,input)=> (await (await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',
+      'Mcp-Method':method,'Mcp-Name':input.taskId||input.name,'MCP-Protocol-Version':version},
+      body:JSON.stringify({jsonrpc:'2.0',id:++id,method,params:{...input,_meta:{
+        'io.modelcontextprotocol/protocolVersion':version,'io.modelcontextprotocol/clientInfo':{name:'test',version:'1'},
+        'io.modelcontextprotocol/clientCapabilities':{extensions:{'io.modelcontextprotocol/tasks':{}}}
+      }}})})).json()).result
+    const job=await taskPost('tools/call',{name:'compile',arguments:{staticLink:true}})
+    expect(job.resultType).toBe('task')
+    await expect.poll(async()=> (await taskPost('tasks/get',{taskId:job.taskId})).status,{timeout:30000}).toBe('completed')
+    expect((await taskPost('tasks/get',{taskId:job.taskId})).result.structuredContent.data.success).toBe(true)
+    const solo=path.join(userData,'仅有EXE')
+    fs.mkdirSync(solo)
+    const exe=path.join(solo,'standalone.exe')
+    fs.copyFileSync(result.outputFile,exe)
+    require('node:child_process').execFileSync('powershell.exe',['-NoProfile','-File',
+      path.join(__dirname,'helpers/mcp-progress.ps1'),exe],{cwd:solo,windowsHide:true,timeout:15000})
+    expect((await app.evaluate(()=>global.requests)).filter(b=>b.length===3)).toHaveLength(2)
+    await page.evaluate(()=>window.api.settings.save({mcpSessionEdits:false}))
+    await app.evaluate(()=>{global.rejectNext=true})
+    await set('位置',96,true)
+    expect((await read('位置')).value).toBe(67)
+    await app.evaluate(()=>{global.rejectNext=false})
+    await set('位置',75)
+    const external=disk(form).replace('进度条1','磁盘改动')
+    fs.writeFileSync(path.join(created.projectDir,form),external)
+    expect(await call('save_file',{path:form},true)).toContain('外部修改')
+    expect(disk(form)).toEqual(external)
+  }finally{
+    await app.close()
+    fs.rmSync(userData,{recursive:true,force:true,maxRetries:5})
+  }
+})

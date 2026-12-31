@@ -1,13 +1,13 @@
 export const createProjectTool = {
   name: 'create_project',
-  description: '在默认项目目录新建并打开 Windows 项目，不覆盖已有文件。name 为项目名称，type 为 windows-app（Win32 窗口）、console（控制台）或 dll（动态库）。',
+  description: '在默认或已授权的项目父目录（path 为可选绝对路径）新建并打开 Windows 项目，不覆盖已有文件。name 为项目名称，type 为 windows-app（Win32 窗口）、console（控制台）或 dll（动态库）。',
   inputSchema: {
     type: 'object',
-    properties: { name: { type: 'string' }, type: { type: 'string', enum: ['windows-app', 'console', 'dll'] } },
+    properties: { path: { type: 'string' }, name: { type: 'string' }, type: { type: 'string', enum: ['windows-app', 'console', 'dll'] } },
     required: ['name', 'type'],
     additionalProperties: false,
   },
-  approval: '允许在默认项目目录新建并打开项目？',
+  approval: '允许在指定项目目录新建并打开项目？',
 }
 
 export function agentProjectInfo(args: Record<string, unknown>) {

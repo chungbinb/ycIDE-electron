@@ -23,7 +23,7 @@ struct Table {
   // Screen coordinates use logical grid dimensions (tenths of a millimetre).
   int options[8]={0x909090,0xffffff,1,1,1,0,0,1};
   HWND form=nullptr;
-  uintptr_t events[5]{};
+  uintptr_t events[6]{};
   int anchorRow=1,anchorCol=1,resizeRow=0,resizeCol=0,origin=0,original=0,topRow=1;
   int pixels(int units)const{return (std::max)(4,MulDiv(units,*zoom*96,25400));}
   int locate(int n,const std::vector<int>& sizes,int first,int& edge){
@@ -180,9 +180,21 @@ struct Table {
         else if(ch!=L'\r')block.cell(i,j).text+=ch;
       }
     }
-    bool pasted=数据源.state->paste(block,r,c,options[7]!=0);
-    if(pasted&&events[0])((void(*)(HWND,int,int,int,int))events[0])(form,r,c,block.rows(),block.cols());
-    return pasted;
+    if(clip.opened){CloseClipboard();clip.opened=false;}
+    return pasteBlock(block,r,c);
+  }
+  bool pasteBlock(Grid::State& block,int r,int c){
+    const auto state=数据源.state;
+    const int oldRows=state->rows(),oldCols=state->cols();
+    if(!state->paste(block,r,c,options[7]!=0))return false;
+    const auto expanded=events[5],changed=events[0];
+    const auto owner=form;
+    const int height=block.rows(),width=block.cols();
+    for(auto h:state->views)if(IsWindow(h))InvalidateRect(h,nullptr,TRUE);
+    if(expanded&&(oldRows!=state->rows()||oldCols!=state->cols()))
+      ((void(*)(HWND))expanded)(owner);
+    if(changed&&(!owner||IsWindow(owner)))((void(*)(HWND,int,int,int,int))changed)(owner,r,c,height,width);
+    return true;
   }
   int page=0;
   bool fitWidth=false;

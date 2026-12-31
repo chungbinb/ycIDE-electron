@@ -22,6 +22,8 @@ export const CORE_LIBRARY_HASHED_FILES = [
   'include/yc_table.hpp',
   'include/yc_io.hpp',
   'include/yc_window.hpp',
+  'include/yc_controls.hpp',
+  'include/yc_component_events.hpp',
   'include/yc_canvas.hpp',
   'include/yc_printer.hpp',
   'impl/core-session.hpp',

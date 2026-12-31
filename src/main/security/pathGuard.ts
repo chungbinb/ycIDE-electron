@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises'
 import { resolve, relative, isAbsolute, dirname } from 'path'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 
@@ -102,4 +103,16 @@ export function resetPathGuardForTest(): void {
   staticRoots = []
   dynamicRoots = []
   persistFilePath = null
+}
+
+// 同时检查原路径和真实路径，允许 Windows 短路径别名，但禁止目录联接跳出已授权根。
+export async function validateExistingDirectory(path:string) {
+  const target=validatePath(path)
+  const physical=await realpath(target)
+  for(const root of [...staticRoots,...dynamicRoots]){
+    if(!sameOrInside(root,target))continue
+    const actualRoot=await realpath(root).catch(()=>null)
+    if(actualRoot && sameOrInside(actualRoot,physical))return target
+  }
+  throw new Error('真实路径超出已授权目录。')
 }

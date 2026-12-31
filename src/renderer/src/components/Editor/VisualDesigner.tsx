@@ -1,3 +1,4 @@
+import { initialProperties } from './designProperties'
 import { EditorWindow } from './useTabWindows'
 import { useContext, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { parseFontSpec, fontSpecToCss } from './fontSpec'
@@ -147,6 +148,8 @@ interface VisualDesignerProps {
 const DEFAULT_SIZES: Record<string, [number, number]> = {
   '按钮': [75, 28], '编辑框': [120, 24], '标签': [80, 20], '图片框': [100, 80],
   '列表框': [120, 100], '组合框': [120, 24], '选择框': [80, 20], '单选框': [80, 20],
+  '表格': [320, 180], '数据源': [216, 28], '端口': [32, 32],
+  '驱动器框': [140, 24], '目录框': [160, 120], '文件框': [160, 120], '颜色选择器': [96, 26], '调节器': [22, 48],
   '分组框': [160, 120], '进度条': [150, 20], '时钟': [32, 32], '图片组': [32, 32], '通用对话框': [32, 32], '脚本组件': [32, 32],
   '选择夹': [220, 150], '月历': [200, 160], '滑块条': [150, 30], '画板': [200, 150],
   'VCL面板': [260, 180], 'VCL表格': [300, 180], '键值编辑器': [230, 160], 'VCL高级组合框': [165, 26],
@@ -1166,7 +1169,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       text: hasText ? `${unitName}${count}` : '',
       visible: true,
       enabled: true,
-      properties: {},
+      properties: initialProperties(unit.libraryName,unitName),
     }
     // 拖入选择夹体区 → 归属当前显示页（几何 + 当前页）
     const tabsNow = latestForm.controls.filter(c => c.type === '选择夹' || c.type === 'Tab')
@@ -2287,7 +2290,6 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       }
       case 'IP编辑框':
         return <div className="vd-preview vd-preview-list">{String(ctrl.properties?.['地址'] || '0 . 0 . 0 . 0')}</div>
-      case '超级编辑框':
       case '简单超文本框':
         return <div className="vd-preview vd-preview-list">{String(ctrl.properties?.['内容'] || ctrl.properties?.['超文本'] || ctrl.text || '')}</div>
       case '高级选择夹':
@@ -2391,6 +2393,37 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
           </div>
         )
       }
+      case '端口':
+        return <div className="vd-preview vd-preview-compact" title="端口">COM</div>
+      case '数据源':
+        return <div className="vd-preview vd-preview-compact">|◀　◀　▶　▶|　＋　−</div>
+      case '表格':
+        return <div className="vd-preview vd-preview-core-grid" ref={el => setCssVars(el, {
+          '--vd-grid-bg': normalizeColor(ctrl.properties?.['背景颜色']) || '#ffffff',
+          '--vd-grid-line': normalizeColor(ctrl.properties?.['表格线颜色']) || '#b6bcc3',
+        })} />
+      case '驱动器框': {
+        const drive = String(ctrl.properties?.['驱动器'] || '').replace(/:$/, '')
+        return <div className="vd-preview vd-preview-combo">
+          <span className="vd-preview-combo-text">{drive ? drive + ':' : '当前驱动器'}</span>
+          <span className="vd-preview-combo-arrow">▾</span>
+        </div>
+      }
+      case '目录框':
+      case '文件框':
+        return <div className="vd-preview vd-preview-listbox">
+          <span className="vd-preview-listbox-item">{String(ctrl.properties?.['目录'] || '当前目录')}</span>
+          {ctrl.type === '文件框' && <span className="vd-preview-listbox-item">{String(ctrl.properties?.['通配符'] || '*.*')}</span>}
+        </div>
+      case '颜色选择器': {
+        const color = Number(ctrl.properties?.['颜色']) === -16777216 ? '透明' : normalizeColor(ctrl.properties?.['颜色']) || '#000000'
+        return <div className="vd-preview vd-preview-combo">
+          <span className="vd-preview-combo-text">{color}</span>
+          <span className="vd-preview-combo-arrow">▾</span>
+        </div>
+      }
+      case '调节器':
+        return <div className="vd-preview vd-preview-compact">{Number(ctrl.properties?.['方向']) === 1 ? '◂ ▸' : <>▴<br />▾</>}</div>
       case '进度条': {
         const props = ctrl.properties || {}
         const vert = Number(props['方向'] ?? 0) === 1

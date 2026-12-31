@@ -370,7 +370,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
       const cls=c.className
       const style=0x40000000|(c.adapter?.style??0)|(c.visible?0x10000000:0)|(c.disabled?0x08000000:0)|
         (cls==='EDIT'?(c.multiline?0xa11044:0x810080):cls==='BUTTON'?(c.buttonStyle??0)|0x10000:c.align===2?2:c.align===1?1:0)
-      controls+='{HWND child=CreateWindowW('+wide(cls)+','+wide(c.text)+','+style+','+[c.x,c.y,c.width,c.height+(cls==='COMBOBOX'?160:0)].map(n=>n|0).join(',')+',h,(HMENU)'+id+',inst,NULL);if(!child){fprintf(stderr,"control '+id+' error %ld\\n",GetLastError());bad();}SendMessageW(child,WM_SETFONT,(WPARAM)GetStockObject(DEFAULT_GUI_FONT),0);'
+      controls+='{HWND child=CreateWindowExW('+(c.progress?.exStyle??0)+','+wide(cls)+','+wide(c.text)+','+(style|(c.progress?.style??0))+','+[c.x,c.y,c.width,c.height+(cls==='COMBOBOX'?160:0)].map(n=>n|0).join(',')+',h,(HMENU)'+id+',inst,NULL);if(!child){fprintf(stderr,"control '+id+' error %ld\\n",GetLastError());bad();}SendMessageW(child,WM_SETFONT,(WPARAM)GetStockObject(DEFAULT_GUI_FONT),0);'
       if(c.checked)controls+='SendMessageW(child,BM_SETCHECK,BST_CHECKED,0);'
       for(const [key,v] of c.initialProps??[])controls+='SendMessageW(child,0x8001,'+key+','+v+');'
       controls+='}\n'

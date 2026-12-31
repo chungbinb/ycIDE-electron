@@ -1,4 +1,5 @@
-import { appendEvent, changeForm } from './workbench/agentDesigner'
+import { queryLibrary } from './workbench/agentLibrary'
+import { appendEvent, changeForm, readProperty, resolveUnit } from './workbench/agentDesigner'
 import type { OpenCodeToolResult } from '../../shared/openCode'
 import { PluginBrowser } from './components/PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
@@ -691,6 +692,7 @@ function App(): React.JSX.Element {
   const [currentProjectDir, setCurrentProjectDir] = useState<string>('')
   const [isProjectWorkspace, setIsProjectWorkspace] = useState<boolean>(false)
   const [eProjectImportDialog, setEProjectImportDialog] = useState<EProjectImportDialogState | null>(null)
+  const projectSession = useRef(crypto.randomUUID())
   const currentProjectDirRef = useRef('')
   const editorRef = useRef<EditorHandle>(null)
   const [themeList, setThemeList] = useState<string[]>([])
@@ -1361,6 +1363,7 @@ function App(): React.JSX.Element {
         }
       }
       setDesignProblems(problems)
+      return problems
     } catch {
       // 无法获取窗口单元列表时忽略
     }
@@ -3065,6 +3068,7 @@ function App(): React.JSX.Element {
 
   // 同步 ref
   useEffect(() => {
+    if(currentProjectDirRef.current!==currentProjectDir)projectSession.current=crypto.randomUUID()
     currentProjectDirRef.current = currentProjectDir
   }, [currentProjectDir])
 
@@ -3165,7 +3169,7 @@ function App(): React.JSX.Element {
           visible: c.visible ?? true, enabled: c.enabled ?? true, properties: c.properties || {},
         })),
       }
-      return { id: fp, label: formData.name || displayName, language: 'efw', value: '', savedValue: JSON.stringify(formData, null, 2), filePath: fp, formData }
+      return { id: fp, label: formData.name || displayName, language: 'efw', value: '', savedFormSource: content, savedValue: JSON.stringify(formData, null, 2), filePath: fp, formData }
     }
 
     if (ext === 'eyc' || ext === 'ecc' || ext === 'egv' || ext === 'ecs' || ext === 'edt' || ext === 'ell' || ext === 'erc') {
@@ -4557,6 +4561,7 @@ function App(): React.JSX.Element {
             value: '',
             savedValue: JSON.stringify(formData, null, 2),
             filePath: efwPath,
+            savedFormSource: efwContent,
             formData,
           }])
         }
@@ -5097,7 +5102,7 @@ function App(): React.JSX.Element {
     if (creatingAgentProject.current || currentProjectDirRef.current) throw new Error('请先关闭当前项目。')
     creatingAgentProject.current = true
     try {
-      const path = await window.api.project.getDefaultPath()
+      const path = typeof args.path==='string' ? args.path : await window.api.project.getDefaultPath()
       const result = await window.api.project.create({ ...info, path, overwrite: false })
       if (result.status !== 'created') throw new Error('项目已存在，请更换名称。')
       if (currentProjectDirRef.current || !await openProjectByEppPath(result.eppPath, { restoreSession: false })) {
@@ -5110,15 +5115,21 @@ function App(): React.JSX.Element {
     }
   }, [openProjectByEppPath])
 
-  const handleOpenCodeTool = async (dir: string, name: string, args: Record<string, string>, goal?: string, images: string[] = []): Promise<OpenCodeToolResult> => {
+  const handleOpenCodeTool = async (dir: string, name: string, args: Record<string, string>, goal?: string, images: string[] = [], mcpId?:string): Promise<OpenCodeToolResult> => {
     if (dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
     if (name === 'create_project') return createAgentProject(args, goal ? { goal, engine: 'opencode', images } : undefined)
+    if(name==='query_library')return {ok:true,data:await queryLibrary(args,targetPlatform,dir)}
     if (!dir && name !== 'search_library') throw new Error('请先打开项目。')
     if (name === 'debug') return { ok: true, data: { isRunning, paused: debugPause && !debugResumePending ? { file: debugPause.file, line: debugPause.line } : null } }
-    if (name === 'get_errors') {
-      const diagnostics = await editorRef.current?.sweepProjectDiagnostics()
-      return { ok: true, data: [...(diagnostics || fileProblems), ...designProblems] }
+    const diagnosticsForProject=async()=>{
+      const [diagnostics,design]=await Promise.all([
+        editorRef.current?.sweepProjectDiagnostics(),
+        checkDesignProblems(openTabsRef.current.filter(t=>isFilePathInProject(t.filePath,dir))),
+      ])
+      if(currentProjectDirRef.current!==dir)throw new Error('当前项目已切换。')
+      return [...(diagnostics??fileProblems),...(design??designProblems)]
     }
+    if(name==='get_errors')return {ok:true,data:await diagnosticsForProject()}
     if (name === 'search_library') {
       const commands: CommandDetail[] = await window.api.library.getAllCommands(targetPlatform)
       return { ok: true, data: commands.filter(c => c.name.includes(args.keyword) || c.englishName?.includes(args.keyword)).slice(0, 30) }
@@ -5129,12 +5140,17 @@ function App(): React.JSX.Element {
       setIsCompiling(true)
       setShowOutput(true)
       try {
-        const files = editorRef.current?.getEditorFiles()
+        const editor=editorRef.current
+        if(!editor)throw new Error('编辑器尚未就绪。')
+        const staticLink = name==='compile' && (args.staticLink===undefined ? (await window.api.settings.get()).compilerDefaultStaticLink : args.staticLink==='true')
+        if(dir!==currentProjectDirRef.current)throw new Error('当前项目已切换。')
+        const files = editor.getEditorFiles(true)
+        const diagnostics=await diagnosticsForProject()
         const result = name === 'compile'
-          ? await window.api.compiler.compile(dir, files, targetArch)
+          ? await window.api.compiler.compile(dir, files, targetArch,staticLink ? {outputType:'Project',staticLink:true} : undefined,mcpId)
           : await window.api.compiler.run(dir, files, targetArch, { breakpoints: breakpointsByFile })
         if (name === 'run' && result?.success && targetPlatform !== 'android') setIsRunning(true)
-        return { ok: !!result?.success, data: result }
+        return { ok: !!result?.success, data: { ...result,staticLink,arch:targetArch,diagnostics } }
       } finally {
         isCompilingRef.current = false
         setIsCompiling(false)
@@ -5143,10 +5159,16 @@ function App(): React.JSX.Element {
     const file = args.path
     if (!file || !isFilePathInProject(file, dir)) throw new Error('文件不属于当前项目。')
     const tab = openTabsRef.current.find(t => t.filePath && normalizeProjectPathForCompare(t.filePath) === normalizeProjectPathForCompare(file))
-    if (name === 'add_control' || name === 'set_property') {
+    if(name==='save_file'){
+      if(!editorRef.current)throw new Error('编辑器尚未就绪。')
+      const saved=await editorRef.current.saveAgentFile(file)
+      return {ok:true,data:{saved,path:file}}
+    }
+    if (name === 'get_property' || name === 'add_control' || name === 'set_property') {
       const units: LibWindowUnit[] = await window.api.library.getWindowUnits(targetPlatform, dir)
       const existing = tab ?? await buildTabFromPath(file)
       if (!existing?.formData || dir !== currentProjectDirRef.current) throw new Error('无法读取窗口设计数据。')
+      if(name==='get_property')return {ok:true,data:readProperty(existing.formData,args,units)}
       const formData = changeForm(existing.formData, name, args, units)
       editorRef.current?.upsertFile({ ...existing, formData, aiModified: true })
       return { ok: true, data: '已在窗口设计器更新，尚未保存。' }
@@ -5161,21 +5183,41 @@ function App(): React.JSX.Element {
     if (!['edit_source', 'add_event'].includes(name) || dir !== currentProjectDirRef.current) throw new Error('操作无效。')
     const index = content.indexOf(args.oldText)
     if (name === 'edit_source' && (!args.oldText || index < 0 || content.lastIndexOf(args.oldText) !== index)) throw new Error('原文不存在或不唯一，请重新读取。')
-    const proposedContent = name === 'add_event' ? appendEvent(content, args) : content.slice(0, index) + args.newText + content.slice(index + args.oldText.length)
+    let proposedContent:string
+    if(name==='add_event'){
+      const units:LibWindowUnit[]=await window.api.library.getWindowUnits(targetPlatform,dir)
+      let linked:DesignForm|undefined
+      const paths:string[]=JSON.parse(args.forms||'[]')
+      for(const path of paths){
+        const opened=openTabsRef.current.find(t=>t.filePath&&normalizeProjectPathForCompare(t.filePath)===normalizeProjectPathForCompare(path))
+        const form=opened?.formData || (await buildTabFromPath(path).catch(()=>null))?.formData
+        if(!form)continue
+        const source=form.sourceFile?joinPath(getDirName(path),form.sourceFile):path.replace(/\.efw$/i,'.eyc')
+        if(normalizeProjectPathForCompare(file)!==normalizeProjectPathForCompare(source))continue
+        if(form.name!==args.target&&!form.controls.some(c=>c.name===args.target))continue
+        if(linked)throw new Error('多个关联窗口包含同名目标。')
+        linked=form
+      }
+      if(!linked)throw new Error('未找到关联窗口或控件。')
+      const event=resolveUnit(linked,args.target,units)?.events.find(e=>e.name===args.event)
+      if(!event)throw new Error('组件未声明该事件。')
+      proposedContent=appendEvent(content,args,event,linked.name===args.target)
+    }else proposedContent=content.slice(0,index)+args.newText+content.slice(index+args.oldText.length)
+    if(dir!==currentProjectDirRef.current)throw new Error('当前项目已切换。')
     const ok = await handleAIApplyEdit({ ok: true, filePath: file, originalContent: content, proposedContent, diff: '', summary: 'OpenCode' })
     return { ok, data: ok ? '已更新编辑器，尚未保存。' : '无法应用修改。' }
   }
 
   const mcpHandler = useRef(handleOpenCodeTool)
   mcpHandler.current = handleOpenCodeTool
-  useEffect(() => window.api.on('ai:mcpRequest', (id, name, args, dir) => {
+  useEffect(() => window.api.on('ai:mcpRequest', (id, name, args, dir, session) => {
     async function dispatch(): Promise<OpenCodeToolResult> {
       const projectDir = currentProjectDirRef.current
       if (name === 'get_state') return { ok: true, data: {
-        projectDir, activeFile: openTabsRef.current.find(t => t.id === activeFileIdRef.current)?.filePath,
+        projectDir, projectSession:projectSession.current, activeFile: openTabsRef.current.find(t => t.id === activeFileIdRef.current)?.filePath,
         compiling: isCompilingRef.current, running: isRunning,
       } }
-      if (dir !== projectDir) throw new Error('当前项目已切换。')
+      if (dir !== projectDir || (session && session!==projectSession.current)) throw new Error('当前项目已切换。')
       const commands = availableWorkbenchCommands()
       if (name === 'list_commands') return { ok: true, data: commands }
       if (name === 'reload_plugins') return { ok: true, data: (await window.api.plugins.reload()).plugins }
@@ -5184,7 +5226,7 @@ function App(): React.JSX.Element {
         if (!commands.some(c => c.id === command.id)) throw new Error('命令未注册。')
         return { ok: true, data: await executeCommand(command.id, ...command.args) ?? null }
       }
-      return mcpHandler.current(projectDir, String(name), args as Record<string, string>)
+      return mcpHandler.current(projectDir, String(name), args as Record<string, string>,undefined,[],String(id))
     }
     void dispatch().then(result => window.api.ai.mcpResult(String(id), result))
       .catch(e => window.api.ai.mcpResult(String(id), { ok: false, data: String(e) }))

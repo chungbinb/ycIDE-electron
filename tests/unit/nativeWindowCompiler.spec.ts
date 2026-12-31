@@ -406,3 +406,45 @@ if (-not $process.CloseMainWindow()) { throw 'could not close window' }
     await exited.catch(() => undefined)
   }
 }, 15000)
+
+it.skipIf(!canRun).each(['x86','x64'])('%s 编译表格、数据源和端口事件并点击添加记录', arch => {
+  const form=JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
+  form.controls=['表格','数据源','端口','标签'].map((type,i)=>({
+    type,name:type+'1',libraryId:'krnln',typeId:['Grid','DataSrc','SerialPort','Label'][i],
+    left:0,top:i*60,width:160,height:50,visible:true,enabled:true,
+    properties:[{数据源:'数据源1'},{允许添加:true},{自动启动:false}][i]
+  }))
+  const src=['.版本 2','.程序集 窗口程序集1','.子程序 __启动窗口_创建完毕','数据源1.初始尺寸 (2, 2)',
+    '.子程序 _表格1_尺寸被扩展','调试输出 (1)', '.子程序 _数据源1_添加记录','标签1.标题 ＝ “record_added”',
+    '.子程序 _端口1_数据到达','.参数 值, 整数型','调试输出 (值)'].join('\n')
+  const result=buildNativeProject({projectDir,arch,mode:'compile'},new Map([
+    ['_启动窗口.efw',JSON.stringify(form)],['_启动窗口.eyc',src]
+  ]))
+  expect(result.error).toBeUndefined()
+  const child=spawn(result.outputFile,[])
+  try {
+    const probe=spawnSync('powershell.exe',['-NoProfile','-Command',`
+      $ErrorActionPreference='Stop'
+      Add-Type -Namespace Test -Name Nav -MemberDefinition '
+        [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+        public static extern System.IntPtr FindWindowEx(System.IntPtr h,System.IntPtr last,string cls,string name);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern System.IntPtr GetDlgItem(System.IntPtr h,int id);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern System.IntPtr SendMessage(System.IntPtr h,int m,System.IntPtr w,System.IntPtr l);'
+      $p=Get-Process -Id ${child.pid}
+      for($i=0;$i -lt 60 -and !$p.MainWindowHandle.ToInt64();$i++){Start-Sleep -Milliseconds 50;$p.Refresh()}
+      $h=$p.MainWindowHandle
+      if(!$h.ToInt64()){throw 'Window missing'}
+      $next=[IntPtr]::Zero
+      do {
+        $next=[Test.Nav]::FindWindowEx($h,$next,'Static',$null)
+        if(!$next.ToInt64()){throw 'Navigator missing'}
+        $button=[Test.Nav]::GetDlgItem($next,5)
+      } while(!$button.ToInt64())
+      [void][Test.Nav]::SendMessage($button,0xf5,0,0)
+      if(![Test.Nav]::FindWindowEx($h,0,'Static','record_added').ToInt64()){throw 'Callback missing'}
+    `],{encoding:'utf8',windowsHide:true,timeout:10000})
+    expect(probe.status,probe.stderr).toBe(0)
+  } finally { child.kill() }
+})

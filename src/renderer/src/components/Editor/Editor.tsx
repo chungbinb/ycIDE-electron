@@ -322,6 +322,7 @@ export interface EditorTab {
   label: string
   language: string
   value: string
+  savedFormSource?: string  // 打开时的原始窗口 JSON，设计器会补默认值并转换坐标
   savedValue: string  // 用于判断是否有未保存更改
   filePath?: string   // 实际文件路径
   formData?: DesignForm // 可视化设计器的窗口数据
@@ -332,6 +333,7 @@ export interface EditorTab {
 export interface EditorHandle {
   save: () => void
   saveAs: () => void
+  saveAgentFile: (path:string) => Promise<boolean>
   saveAll: () => void
   saveProject: (projectDir: string) => void
   openThemeDetail: () => void
@@ -766,43 +768,23 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
     await window.api?.file?.save(targetFilePath, content, encoding)
   }, [resolveFileEncoding])
 
-  const getTabSavedDiskContent = (tab: EditorTab): string => {
-    if (isEycSourceLanguage(tab.language)) return eycToYiFormat(tab.savedValue)
-    return tab.savedValue
-  }
-
-  const normalizeExternalDiskContentForCompare = (tab: EditorTab, diskContent: string): string => {
-    if (tab.language !== 'efw') return diskContent
-    try {
-      const data = JSON.parse(diskContent)
-      const formData: DesignForm = {
-        name: data.name || data.formName || getFileNameFromPath(tab.filePath || tab.label).replace(/\.efw$/i, ''),
-        title: data.title || '',
-        width: data.width || 592,
-        height: data.height || 384,
-        sourceFile: data.sourceFile,
-        properties: data.properties || undefined,
-        menu: Array.isArray(data.menu) ? data.menu : undefined,
-        controls: (Array.isArray(data.controls) ? data.controls : []).map((c: any) => ({
-          id: c.id,
-          type: c.type,
-          libraryId: c.libraryId,
-          typeId: c.typeId,
-          name: c.name,
-          left: c.x ?? c.left ?? 0,
-          top: c.y ?? c.top ?? 0,
-          width: c.width ?? 100,
-          height: c.height ?? 30,
-          text: c.properties?.['标题'] ?? c.properties?.['内容'] ?? c.properties?.['文本'] ?? c.text ?? c.name ?? '',
-          visible: c.visible ?? true,
-          enabled: c.enabled ?? true,
-          properties: c.properties || {},
-        })),
+  const matchesSavedContent = (tab: EditorTab, diskContent: string): boolean => {
+    if (tab.language === 'efw') {
+      const source = tab.savedFormSource ?? tab.savedValue
+      if (source === diskContent) return true
+      // 忽略 JSON 排版和对象键顺序，保留控件顺序及所有属性。
+      const canonical = (text: string): string => JSON.stringify(JSON.parse(text), (_, value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+          : value)
+      try {
+        return canonical(source) === canonical(diskContent)
+      } catch {
+        return false
       }
-      return JSON.stringify(formData, null, 2)
-    } catch {
-      return diskContent
     }
+    if (isEycSourceLanguage(tab.language)) return eycToYiFormat(tab.savedValue) === diskContent
+    return tab.savedValue === diskContent
   }
 
   const syncSidebarByLanguage = useCallback((language?: string) => {
@@ -823,8 +805,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
   const markSaved = (tab: EditorTab, snapshot = tab): EditorTab => {
     const savedValue = getTabPersistContent(snapshot)
     // 磁盘写入期间到达的下一次 AI 编辑仍需保留标记。
-    if (tab.value !== snapshot.value || tab.formData !== snapshot.formData) return { ...tab, savedValue }
-    return { ...tab, savedValue, aiModified: undefined, aiDiffBase: undefined }
+    if (tab.value !== snapshot.value || tab.formData !== snapshot.formData) return { ...tab, savedFormSource: undefined, savedValue }
+    return { ...tab, savedFormSource: undefined, savedValue, aiModified: undefined, aiDiffBase: undefined }
   }
 
   const isTabModified = (tab: EditorTab): boolean => getTabPersistContent(tab) !== tab.savedValue
@@ -947,6 +929,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
             ...t,
             value: externalChangePrompt.externalContent,
             savedValue: externalChangePrompt.externalContent,
+            savedFormSource: undefined,
             formData: parsedForm,
           }
         }
@@ -1093,7 +1076,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
     if (!dirFiles) return
     const eycFiles = (dirFiles as string[]).filter(f => f.toLowerCase().endsWith('.eyc'))
     for (const fileName of eycFiles) {
-      const filePath = projectDir + '\\' + fileName
+      const filePath = projectSourcePath(projectDir, fileName)
       if (openFilePaths.has(filePath)) continue // 已在标签页中修改过
       const content = await window.api?.project?.readFile(filePath)
       if (!content || !content.includes(pattern)) continue
@@ -1458,6 +1441,21 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
       if (!currentId) return
       void saveTabAs(currentId)
     },
+    saveAgentFile: async path => {
+      const tab=tabsRef.current.find(t=>t.filePath && sourcePathKey(t.filePath)===sourcePathKey(path))
+      if(!tab || !projectDir || !isFileInProjectDir(path,projectDir))throw new Error('只能保存已打开的当前项目文件。')
+      const disk = await window.api.project.readFile(path)
+      if(typeof disk!=='string'||!matchesSavedContent(tab,disk))throw new Error('文件已被外部修改，请在 IDE 中处理冲突。')
+      if(!tabsRef.current.includes(tab))throw new Error('编辑器内容已变化，请重新读取。')
+      if(!isTabModified(tab))return false
+      await saveTabToDisk(tab)
+      setTabs(prev=>{
+        const next=prev.map(t=>t.id===tab.id?markSaved(t,tab):t)
+        onOpenTabsChange?.(next)
+        return next
+      })
+      return true
+    },
     saveAll: saveAllFiles,
     saveProject: saveProjectFiles,
     closeActiveTab: closeActiveFile,
@@ -1777,9 +1775,10 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { recentProjects?: Rece
         : await window.api?.project?.readFile(latestTab.filePath)
       if (disposed || diskContent == null) return
 
-      const savedDiskContent = getTabSavedDiskContent(latestTab)
-      const comparableDiskContent = normalizeExternalDiskContentForCompare(latestTab, diskContent)
-      if (comparableDiskContent !== savedDiskContent) {
+      const current = tabsRef.current.find(t => t.id === latestActiveTabId)
+      if (!current || activeTabIdRef.current !== latestActiveTabId || current.filePath !== latestTab.filePath ||
+          current.savedValue !== latestTab.savedValue || current.savedFormSource !== latestTab.savedFormSource) return
+      if (!matchesSavedContent(latestTab, diskContent)) {
         setExternalChangePrompt(prev => {
           if (prev && prev.tabId === latestTab.id && prev.externalContent === diskContent) return prev
           return {

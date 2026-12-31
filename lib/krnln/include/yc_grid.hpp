@@ -21,6 +21,7 @@ struct Grid {
     Cell defaults;
     PrintSettings settings;
     std::vector<HWND> views;
+    bool readOnly=false;
     std::wstring database;
     std::vector<std::wstring> names;
     int row=1, heads=0, frozen=0, group=0;

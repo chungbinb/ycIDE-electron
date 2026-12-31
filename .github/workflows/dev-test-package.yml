@@ -57,6 +57,9 @@ jobs:
 
       # compiler/ 是不入库的本地工具链；测试包本来也会排除它，
       # 这里只创建占位目录以满足 electron-builder 的 extraFiles 配置。
+      - name: 打包独立 MCP 服务
+        run: npm run package:mcp
+
       - name: 准备编译器目录占位
         shell: pwsh
         run: New-Item -ItemType Directory -Force compiler | Out-Null
@@ -79,4 +82,4 @@ jobs:
 
           $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $packages[0].FullName).Hash.ToLowerInvariant()
           @{ commit = $env:GITHUB_SHA; file = $packages[0].Name; sha256 = $digest } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM windows-package.json
-          gh release create $tag $packages[0].FullName windows-package.json --target $env:GITHUB_SHA --title "内测版 · v$env:VERSION · $shortSha" --notes-file release-notes.md --prerelease --latest=false
+          gh release create $tag $packages[0].FullName windows-package.json outputs/ycIDE-MCP-Windows.zip --target $env:GITHUB_SHA --title "内测版 · v$env:VERSION · $shortSha" --notes-file release-notes.md --prerelease --latest=false

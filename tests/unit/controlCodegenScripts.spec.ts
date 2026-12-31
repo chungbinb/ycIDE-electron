@@ -62,8 +62,8 @@ describe('组件代码生成脚本', () => {
     const codegen = libraryManager.getControlCodegen()
     expect(Object.keys(codegen).sort()).toEqual([
       // 核心库 codegen/controls.cjs：各组件的样式位与创建后消息
-      'button', 'captionText', 'checkable', 'comboBox', 'commandNotifyCode', 'controlMethodCall', 'datePicker', 'drawPanel', 'edit', 'eventNames',
-      'groupBox', 'label', 'listBox', 'monthCal', 'mousePointerCursor', 'notifyCode', 'picBox', 'progress', 'props', 'scriptComponentProps',
+      'button', 'captionText', 'checkable', 'comboBox', 'commandNotifyCode', 'controlMethodCall', 'datePicker', 'drawPanel', 'edit', 'eventNames', 'formEvents',
+      'groupBox', 'label', 'listBox', 'monthCal', 'mousePointerCursor', 'nativeExtras', 'notifyCode', 'picBox', 'progress', 'props', 'scriptComponentProps',
       'scrollBar', 'scrollMessage', 'slider', 'windowProperties',
     ])
     expect(existsSync(marker)).toBe(false)

@@ -395,3 +395,4 @@ struct Database {
 #include "yc_grid.hpp"
 #include "yc_table.hpp"
 #include "yc_io.hpp"
+#include "yc_component_events.hpp"

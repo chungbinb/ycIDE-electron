@@ -4,7 +4,7 @@ import { attachUpdater } from './updater'
 import { attachCommunityAccount, communityAccess } from './community/ipc'
 import { communityEndpoint } from './community/gateway'
 import { communityModel } from '../shared/communityAccount'
-import { registerIdeMcp, syncIdeMcp } from './ideMcp'
+import { registerIdeMcp, syncIdeMcp, revokeIdeMcpGrants, mcpBuildTask } from './ideMcp'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
 import { join, dirname, basename, extname } from 'path'
@@ -17,7 +17,7 @@ import { parseEClipLongTextConstants, restoreLongTextConstantsInPastedText } fro
 import { ensureCompilerWarm, getWarmupState, invalidateWarmup, onWarmupStateChange } from './compilerWarmup'
 import { libraryManager } from './libraryManager'
 import { runExecutable, stopExecutable, isRunning, readDebugMember, inspectDebugExecutable, pauseDebugExecutable, continueDebugExecutable, setCompilerHost, findZigCompiler } from './compiler'
-import { compileViaWorker, notifyWorkerLibrariesChanged, setWorkerCompilerSettingsReader } from './compileWorkerClient'
+import { mcpCompilerContext, compileViaWorker, notifyWorkerLibrariesChanged, setWorkerCompilerSettingsReader } from './compileWorkerClient'
 import { setRuntimeEnv } from './runtimeEnv'
 import { buildAndRunAndroidProject, shouldRunAsAndroid } from './android-runner'
 import { normalizeRuntimePlatform } from '../shared/platform'
@@ -432,8 +432,10 @@ function readMainWindowState(): MainWindowState | null {
 
     if (x !== undefined && y !== undefined) {
       const displayBounds = screen.getDisplayNearestPoint({ x, y }).workArea
-      const inHorizontal = x < (displayBounds.x + displayBounds.width)
-      const inVertical = y < (displayBounds.y + displayBounds.height)
+      // 窗口需与所在显示器工作区有实际交集；原先只判右下越界，
+      // 拔掉显示器或窗口落在左上外侧时仍会被当成有效坐标，导致窗口开在屏幕外找不回来。
+      const inHorizontal = x + width > displayBounds.x && x < (displayBounds.x + displayBounds.width)
+      const inVertical = y + height > displayBounds.y && y < (displayBounds.y + displayBounds.height)
       if (!inHorizontal || !inVertical) {
         return { width, height, isMaximized: !!raw.isMaximized }
       }
@@ -1063,7 +1065,12 @@ function createWindow(): void {
     mainWindow.setIcon(windowIconPath)
   }
 
-  const persistMainWindowState = (): void => {
+  let persistMainWindowStateTimer: ReturnType<typeof setTimeout> | undefined
+  const flushMainWindowState = (): void => {
+    if (persistMainWindowStateTimer !== undefined) {
+      clearTimeout(persistMainWindowStateTimer)
+      persistMainWindowStateTimer = undefined
+    }
     if (mainWindow.isDestroyed()) return
     const bounds = mainWindow.getBounds()
     writeMainWindowState({
@@ -1074,11 +1081,22 @@ function createWindow(): void {
       isMaximized: mainWindow.isMaximized(),
     })
   }
+  // resize/move 每秒可触发数十次，防抖写盘避免同步 writeFileSync 阻塞主进程事件循环。
+  const persistMainWindowState = (): void => {
+    if (persistMainWindowStateTimer !== undefined) clearTimeout(persistMainWindowStateTimer)
+    persistMainWindowStateTimer = setTimeout(flushMainWindowState, 250)
+  }
 
   mainWindow.on('resize', persistMainWindowState)
   mainWindow.on('move', persistMainWindowState)
   mainWindow.on('maximize', persistMainWindowState)
   mainWindow.on('unmaximize', persistMainWindowState)
+  mainWindow.on('closed', () => {
+    if (persistMainWindowStateTimer !== undefined) {
+      clearTimeout(persistMainWindowStateTimer)
+      persistMainWindowStateTimer = undefined
+    }
+  })
 
   mainWindow.on('ready-to-show', () => {
     if (previousWindowState?.isMaximized) {
@@ -1088,6 +1106,7 @@ function createWindow(): void {
   })
 
   mainWindow.on('close', (event) => {
+    flushMainWindowState()
     if (closeBypassWindowIds.has(mainWindow.id)) {
       closeBypassWindowIds.delete(mainWindow.id)
       return
@@ -1119,7 +1138,7 @@ function createWindow(): void {
         },
       }
     }
-    shell.openExternal(details.url)
+    if (isSafeExternalUrl(details.url)) shell.openExternal(details.url)
     return { action: 'deny' }
   })
 
@@ -1422,7 +1441,7 @@ if (primaryInstance) void app.whenReady().then(() => {
   ensureBuiltinThemeFiles()
   // 插件：解析内置与用户插件、激活 onStartup 插件；插件变化时重建 macOS 原生菜单
   registerIdeMcp(() => externalOpenWindow, () =>
-    !!getPluginService()?.getState().manifests.some(m => m.id === 'ycide.mcp' && m.builtin))
+    !!getPluginService()?.getState().manifests.some(m => m.id === 'ycide.mcp' && m.builtin), readIDESettings)
   void initPluginHost(pluginHostPlatform, () => {
     syncIdeMcp()
     // 插件增删、启停可能改变主题列表（插件贡献的主题），同步主题子菜单
@@ -2535,6 +2554,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     const current = readIDESettings()
     const merged = resolveIDESettings({ ...current, ...partial })
     writeIDESettings(merged)
+    if(current.mcpSessionEdits!==merged.mcpSessionEdits || current.mcpSessionCompile!==merged.mcpSessionCompile)revokeIdeMcpGrants()
     // 换了编译器路径：作废预热就绪态并对新编译器重新检测/预热
     if (merged.compilerZigPath !== current.compilerZigPath) {
       invalidateWarmup()
@@ -3271,17 +3291,18 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   // 编译器 IPC
-  ipcMain.handle('compiler:compile', async (_event, projectDir: string, editorFilesObj?: Record<string, string>, arch?: string, target?: import('../shared/buildTargets').BuildTarget) => {
+  ipcMain.handle('compiler:compile', async (_event, projectDir: string, editorFilesObj?: Record<string, string>, arch?: string, target?: import('../shared/buildTargets').BuildTarget, mcpId?:string) => {
     // 编译器由插件提供（内置 Zig 编译器走工作线程，避免阻塞主进程导致 IDE「停止响应」）。
     // 普通编译 = 发布编译：debug=false → 关掉断点/逐行调试输出（YC_DEBUG_BUILD=0），
     // 并让编译走用户在设置里选的优化级别（运行 F5 才强制 O0 保证响应速度）。
-    const result = await compilerService.compile(
+    const compile = () => compilerService.compile(
       { projectDir, debug: false, arch, mode: 'compile', editorFiles: editorFilesObj, target },
       readProjectValue(projectDir, 'Platform') || runtimePlatform,
     )
+    const result=mcpId ? await mcpCompilerContext.run(mcpBuildTask(mcpId,projectDir),compile) : await compile()
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })
     // 编译成功后在资源管理器里打开输出目录并选中产物，方便用户直接取用 exe
-    if (result.success && result.outputFile) {
+    if (!mcpId && result.success && result.outputFile) {
       try { shell.showItemInFolder(result.outputFile) } catch { /* 打开资源管理器失败无害，不影响编译结果 */ }
     }
     return result

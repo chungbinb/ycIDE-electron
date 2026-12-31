@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.typecheck.node.json",
+  "compilerOptions": { "jsx": "react-jsx", "types": ["node","electron"] },
+  "include": ["scripts/mcp/**/*.ts","src/**/*.d.ts"]
+}

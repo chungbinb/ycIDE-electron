@@ -5010,6 +5010,16 @@ function lowerFunction(
         initializers.push(invoke(adapters.krnln,10069,[{type:'int',value:{kind:'widget',control:idx+1}},numberArg(msg),
           {type:'int',value:{kind:'callback',symbol:callback.symbol}}],'int',[8,1,8]))
       }
+      if(control.progress){
+        const {min,max,position}=control.progress
+        for(const [key,value] of [['最小位置',min],['最大位置',max],['位置',position]] as const){
+          const field=adapters.krnln.properties?.find(p=>p.owner==='进度条'&&p.name===key)
+          if(!field?.write)fail(fn.location,'缺少进度条属性 '+key)
+          const handle:TypedValue={type:'int',value:{kind:'widget',control:idx+1}}
+          const unit:TypedValue={type:'object',value:invoke(adapters.krnln,10029,[handle],'object',[8])}
+          initializers.push(invoke(adapters.krnln,field!.write!,[unit,numberArg(value)],'int',[tag.object,tag.int]))
+        }
+      }
       if (control.standard) {
         const {type,settings:s}=control.standard
         const h:TypedValue={type:'int',value:{kind:'widget',control:window.controls.indexOf(control)+1}}
@@ -5105,7 +5115,7 @@ function lowerFunction(
       } else if (control.adapter?.id === 'krnln' && ['驱动器框','目录框','文件框'].includes(control.adapter.type)) {
         initializers.push(invoke(adapters.krnln,10201,[receiver(control.name,fn.location),
           {type:'int',value:{kind:'widget',control:idx+1}},numberArg(['驱动器框','目录框','文件框'].indexOf(control.adapter.type))],'int',[tag.object,8,tag.int]))
-      } else if (control.adapter?.id === 'krnln' && control.className && control.adapter.type!=='表格') {
+      } else if (control.adapter?.id === 'krnln' && control.className && !['表格','数据源'].includes(control.adapter.type)) {
         initializers.push(invoke(adapters.krnln,['选择夹','月历','日期框'].includes(control.adapter.type) ? 10087 : ['画板','图片框'].includes(control.adapter.type) ? 10021 : control.adapter.type === '组合框' ? 10041 : 10024,[receiver(control.name,fn.location),{type:'int',value:{kind:'widget',control:window.controls.indexOf(control)+1}}],'int',[tag.object,8]))
       }
       if (!control.librarySettings) continue
@@ -5153,11 +5163,11 @@ function lowerFunction(
       }
     }
     // Bind providers before views regardless of designer order.
-    for(const kind of ['数据源','表格']){
+    for(const kind of ['数据源','表格','端口']){
       for(const [idx,c] of window.controls.entries()){
         if(c.adapter?.type!==kind||c.adapter.id!=='krnln')continue
         const expected=kind==='数据源'?'通用提供者':'数据源'
-        const name=c.librarySettings?.[kind==='数据源'?'数据提供者':'数据源']
+        const name=kind==='端口'?undefined:c.librarySettings?.[kind==='数据源'?'数据提供者':'数据源']
         const obj=receiver(c.name,fn.location)
         if(typeof name==='string'&&name){
           if(!window.controls.some(o=>o.name===name&&(o.adapter?.type===expected||kind==='数据源'&&['数据库提供者','外部数据提供者'].includes(o.adapter?.type??''))))fail(fn.location,'找不到绑定的'+expected+'「'+name+'」')
@@ -5166,15 +5176,29 @@ function lowerFunction(
             initializers.push(invoke(adapters.krnln,10342,[obj,key,numberArg(1),key,receiver(name,fn.location)],'int',[5,3,1,3,5]))
           }else initializers.push(invoke(adapters.krnln,10010,[obj,receiver(name,fn.location)],'int',[tag.object,tag.object]))
         }
+        const events = kind === '表格' ? ['内容被改变','光标位置改变','选择行列数改变','行高被改变','列宽被改变','尺寸被扩展']
+          : kind === '数据源' ? ['当前记录改变','添加记录','删除记录'] : ['收到信号','数据到达']
+        const callbacks = events.map((event,i):TypedValue => {
+          const cb=functions.get('_'+c.name+'_'+event)?.find(f=>f.form===window)
+          if(!cb)return numberArg(0)
+          const count=kind==='表格'?[4,0,0,1,1,0][i]:kind==='端口'?1:0
+          if(cb.resultType||cb.parameters.length!==count||cb.parameters.some(p=>p.byRef||p.array||p.type!=='int'))
+            return fail(cb.location,kind+'事件「'+event+'」需要'+count+'个整数型参数且无返回值')
+          return {type:'int',value:{kind:'callback',symbol:cb.symbol}}
+        })
+        const setting=(key:string,fallback=0) => {
+          const v=c.librarySettings?.[key] ?? fallback
+          return numberArg(v==='真'?1:Number(v)|0)
+        }
+        const widget:TypedValue={type:'int',value:{kind:'widget',control:idx+1}}
         if(kind==='表格'){
-          const callbacks=['内容被改变','光标位置改变','选择行列数改变','行高被改变','列宽被改变'].map((name,i):TypedValue=>{
-            const cb=functions.get('_'+c.name+'_'+name)?.find(f=>f.form===window)
-            if(!cb)return numberArg(0)
-            if(cb.parameters.length!==[4,0,0,1,1][i]||cb.parameters.some(p=>p.byRef||p.array||p.type!=='int'))
-              return fail(cb.location,'表格事件参数类型或数量错误')
-            return {type:'int',value:{kind:'callback',symbol:cb.symbol}}
-          })
-          initializers.push(invoke(adapters.krnln,10341,[obj,{type:'int',value:{kind:'widget',control:idx+1}},formHandle,...callbacks],'int',[5,8,8,8,8,8,8,8]))
+          initializers.push(invoke(adapters.krnln,10341,[obj,widget,formHandle,...callbacks],'int',[5,8,8,8,8,8,8,8,8]))
+        }else if(kind==='数据源'){
+          initializers.push(invoke(adapters.krnln,10481,[obj,widget,formHandle,...callbacks,
+            setting('只读'),setting('允许添加',1),setting('允许删除',1)],'int',[5,8,8,8,8,8,1,1,1]))
+        }else{
+          initializers.push(invoke(adapters.krnln,10482,[obj,formHandle,...callbacks,
+            setting('流控制方案'),setting('Rts流控制'),setting('Dtr流控制'),setting('自动启动')],'int',[5,8,8,8,1,1,1,1]))
         }
       }
     }
@@ -5280,7 +5304,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     ordered.push(init)
     return init
   }
-  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
+  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.progress || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
     ensureWindowInitializer(window)
   }
   for(const form of forms){

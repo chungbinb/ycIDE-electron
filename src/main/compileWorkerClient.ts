@@ -2,6 +2,8 @@
 // 负责：惰性创建/复用编译 worker、把编译请求转发过去、把 worker 回传的编译输出广播到界面、
 // 关联请求/结果。worker 一旦加载失败/超时/出错，自动回退到主进程内编译，
 // 保证"能编译"永不被破坏（尤其打包后 worker 从 asar 加载存在不确定性）。
+import { AsyncLocalStorage } from 'node:async_hooks'
+import type { McpTask } from './mcpProtocol'
 import { Worker } from 'worker_threads'
 import { join } from 'path'
 import { BrowserWindow } from 'electron'
@@ -129,10 +131,55 @@ export function setWorkerCompilerSettingsReader(reader: typeof compilerSettingsR
   compilerSettingsReader = reader
 }
 
+// An MCP cancellation must never terminate another build or the user's running app.
+export const mcpCompilerContext = new AsyncLocalStorage<McpTask>()
+async function isolatedBuild(task:McpTask,options:CompileOptions,editorFiles?:Record<string,string>):Promise<CompileResult>{
+  task.signal.throwIfAborted()
+  task.progress('启动独立编译工作线程')
+  const worker=new Worker(join(__dirname,'compile-worker.js'),{workerData:{env:getRuntimeEnv()}})
+  let timer:ReturnType<typeof setTimeout>|undefined
+  const cancel=()=>{
+    if(options.backend==='native')void worker.terminate()
+    else {
+      worker.postMessage({kind:'cancel'})
+      timer=setTimeout(()=>void worker.terminate(),3000)
+    }
+  }
+  try{
+    return await new Promise<CompileResult>((resolve,reject)=>{
+      task.signal.addEventListener('abort',cancel,{once:true})
+      worker.once('error',reject)
+      worker.once('exit',()=>reject(Error(task.signal.aborted?'MCP 编译已取消。':'编译工作线程异常退出。')))
+      worker.on('message',m=>{
+        if(task.signal.aborted){
+          if(m.kind==='ready'||m.kind==='compileResult')reject(Error('MCP 编译已取消。'))
+          return
+        }
+        if(m.kind==='ready'){
+          try{
+            worker.postMessage({kind:'compile',reqId:1,options,editorFiles,compilerSettings:compilerSettingsReader?.(),
+              nativeLibraries:options.backend==='native'?libraryManager.getNativeBuildLibraries():undefined,
+              disabledLibraries:libraryManager.getDisabledLibraries()})
+          }catch(e){reject(e)}
+        }else if(m.kind==='output'){
+          broadcastOutput(m.msg)
+          task.progress(m.msg.text)
+        }else if(m.kind==='compileResult')resolve(m.result)
+      })
+    })
+  }finally{
+    clearTimeout(timer)
+    task.signal.removeEventListener('abort',cancel)
+    await worker.terminate()
+  }
+}
+
 export async function compileViaWorker(
   options: CompileOptions,
   editorFiles?: Record<string, string>,
 ): Promise<CompileResult> {
+  const task=mcpCompilerContext.getStore()
+  if(task)return isolatedBuild(task,options,editorFiles)
   const worker = await getReadyWorker()
   if (!worker) {
     return compileInMain(options, editorFiles)

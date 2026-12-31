@@ -100,8 +100,8 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     int32(HWND)
     relative(handler(name), 0xe8)
   }
-  function createWindow(className: string, title: string, style: number): void {
-    emit(0x31, 0xc9) // ecx = dwExStyle
+  function createWindow(className: string, title: string, style: number, exStyle=0): void {
+    if(exStyle){emit(0xb9);int32(exStyle)}else emit(0x31, 0xc9) // ecx = dwExStyle
     loadWide(className, 'rdx')
     loadWide(title, 'r8')
     emit(0x41, 0xb9)
@@ -299,7 +299,7 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
     const extraStyle=control.className==='msctls_trackbar32'
       ? (settings?.方向?2:0) | (settings?.刻度类型===3?16:1)
       : control.standard ? (control.standard.type==='外形框'?0:0x10100) : 0
-    createWindow(control.className, control.text, style | extraStyle)
+    createWindow(control.className, control.text, style | extraStyle | (control.progress?.style??0),control.progress?.exStyle)
     if (control.checked) {
       stackAt(CLIENT_RECT,0x48,0x89)
       emit(0x48,0x89,0xc1)

@@ -926,7 +926,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
       if(!c.className)return
       const style=0x40000000|(c.adapter?.style??0)|(c.visible?0x10000000:0)|(c.disabled?0x08000000:0)|
         (c.className==='EDIT'?(c.multiline?0xa11044:0x810080):c.className==='BUTTON'?(c.buttonStyle??0)|0x10000:c.align===2?2:c.align===1?1:0)
-      user('CreateWindowExW',0,wide(c.className),wide(c.text),style,c.x,c.y,c.width,c.height+(c.className==='COMBOBOX'?160:0),h,i+1,inst,0)
+      user('CreateWindowExW',c.progress?.exStyle??0,wide(c.className),wide(c.text),style|(c.progress?.style??0),c.x,c.y,c.width,c.height+(c.className==='COMBOBOX'?160:0),h,i+1,inst,0)
       const child=temp();test(child,bad)
       user('SendMessageW',child,48,()=>api('GDI32.dll','GetStockObject',[17]),0)
       if(c.checked)user('SendMessageW',child,241,1,0)

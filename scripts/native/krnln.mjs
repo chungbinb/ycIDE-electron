@@ -782,35 +782,21 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     }
     return *table.zoom;}
   case 10341:{
-    using Table=yc_automation::Table;
-    struct View {
-      static LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR ref){
-        auto t=(Table*)ref;
-        if(msg==WM_NCDESTROY){
-          auto& views=t->数据源.state->views;
-          views.erase(std::remove(views.begin(),views.end(),h),views.end());
-          Table::bindings().erase(h);RemoveWindowSubclass(h,proc,id);delete t;
-        }else if(msg==WM_MOUSEWHEEL){
-          t->topRow=std::clamp(t->topRow+(short(HIWORD(w))<0?3:-3),1,(std::max)(1,t->数据源.state->rows()));
-          InvalidateRect(h,nullptr,TRUE);return 0;
-        }else if(msg==WM_PAINT){
-          PAINTSTRUCT ps{};auto dc=BeginPaint(h,&ps);RECT rect{};GetClientRect(h,&rect);
-          t->drawSheet(dc,rect);EndPaint(h,&ps);return 0;
-        }else if(msg==WM_LBUTTONDOWN||((msg==WM_MOUSEMOVE||msg==WM_LBUTTONUP)&&GetCapture()==h)){
-          t->mouse(h,msg,short(LOWORD(l)),short(HIWORD(l)));return 0;
-        }
-        return DefSubclassProc(h,msg,w,l);
-      }
-    };
-    auto h=(HWND)f.raw(1);
-    if(Table::bindings().count(h))return 0;
-    auto view=new Table(f.object<Table>(0));
-    if(!SetWindowSubclass(h,View::proc,10341,(DWORD_PTR)view)){delete view;return 0;}
-    view->form=(HWND)f.raw(2);
-    for(int i=0;i<5;i++)view->events[i]=f.raw(3+i);
-    f.object<Table>(0).viewHandle=view->viewHandle=h;
-    Table::bindings()[h]=view;view->数据源.state->views.push_back(h);
-    InvalidateRect(h,nullptr,TRUE);return 1;}
+    uintptr_t callbacks[6]{};
+    for(int i=0;i<6;i++)if(f.has(3+i))callbacks[i]=f.raw(3+i);
+    return yc_automation::attachSheet(f.object<yc_automation::Table>(0),(HWND)f.raw(1),(HWND)f.raw(2),callbacks);}
+  case 10481:{
+    yc_automation::Navigator nav;
+    nav.grid=f.object<yc_automation::Grid>(0);nav.form=(HWND)f.raw(2);
+    for(int i=0;i<3;i++)nav.callbacks[i]=f.raw(i+3);
+    nav.grid.state->readOnly=nav.readOnly=f.raw(6)!=0;
+    nav.allowAdd=f.raw(7)!=0;nav.allowDelete=f.raw(8)!=0;
+    return nav.attach((HWND)f.raw(1));}
+  case 10482:{
+    auto& port=f.object<yc_automation::Serial>(0);
+    port.device->owner=(HWND)f.raw(1);port.device->signal=f.raw(2);port.device->data=f.raw(3);
+    port.流控制方案=int(f.raw(4));port.Rts流控制=int(f.raw(5));port.Dtr流控制=int(f.raw(6));
+    return f.raw(7)?port.call(442,{}).truth():true;}
   case 10339:return f.text(f.object<yc_automation::Grid>(0).provider);
   case 10334:{
     auto proc=[](HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR cb) CALLBACK ->LRESULT{

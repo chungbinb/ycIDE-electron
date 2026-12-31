@@ -1,3 +1,4 @@
+import { commonDataProperty, dataProperty, dataComponentType, dataComponentsFor, dataComponentCode } from './coreDataComponents'
 import { debugCommands, type DebugCommand, type DebugViewRequest } from '../shared/debugCommand'
 import coreHostBinary from '../../resources/native/core-host.json'
 import { join, dirname, basename, extname } from 'path'
@@ -338,7 +339,7 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 76
+const TRANSPILE_CACHE_VERSION = 79
 const WINDOWS_LIBRARY_LINKS = new Map<string, string[]>([
   ['ycui', ['-ld2d1', '-ldwrite']],
   ['exmlrpc', ['-lws2_32']],
@@ -487,6 +488,7 @@ function clearPause(marker: string) {
 // 编译器宿主：把"需要 Electron 主进程能力"的副作用（广播输出、聚焦窗口、回报进程退出、
 // 系统 Shell 打开）抽成回调，由宿主注入。主进程注入真实实现；worker 注入 postMessage 转发。
 export interface CompilerHost {
+  compileSignal?: AbortSignal
   emitOutput: (msg: CompileMessage) => void
   requestFocusIdeWindow: () => void
   notifyProcessExit: (code: number | null) => void
@@ -1211,7 +1213,7 @@ async function compileProjectResources(
         '/fo', stageObjectPath,
         stageRcPath,
       ]
-      const proc = execFile(zigPath, rcArgs, { cwd: stageDir, maxBuffer: 10 * 1024 * 1024 }, (error, _stdout, stderr) => {
+      const proc = execFile(zigPath, rcArgs, { cwd: stageDir, maxBuffer: 10 * 1024 * 1024, signal:compilerHost?.compileSignal }, (error, _stdout, stderr) => {
         if (stderr) {
           const lines = stderr.split('\n').filter(l => l.trim())
           for (const line of lines) {
@@ -2221,9 +2223,9 @@ interface EditControlCodegen {
 
 
 
-// 图片框鼠标事件（易语言对齐）：不走 WM_COMMAND/NOTIFY/SCROLL 通道，由 YcPicBoxMouseProc 子类带参直接派发。
+// 原生控件鼠标事件（易语言对齐）：不走 WM_COMMAND/NOTIFY/SCROLL 通道，由 YcPicBoxMouseProc 子类带参直接派发。
 // 前 6 个带 横向位置/纵向位置/功能键状态 三参，滚轮被滚动 带 滚动距离/功能键状态 两参；均 bool 返回（真=拦截缺省处理）。
-// 事件名由核心支持库脚本定义（eventNames）：图片框鼠标事件 mouseXY / wheel
+// 事件名由核心支持库脚本定义（eventNames）：原生控件鼠标事件 mouseXY / wheel
 const isPicBoxMouseEvent = (name: string): boolean => krnlnEvents().mouseXY.includes(name) || name === krnlnEvents().wheel
 
 type CtrlColorEntry = { textColor: number; backColor: number } | null
@@ -2349,7 +2351,7 @@ function generateWindowPropertyMessages(unit: LibWindowUnit, values: WindowContr
 /** 编译器生成事件处理函数时用到的核心库事件名（由核心支持库脚本定义） */
 interface KrnlnEventNames {
   windowCreated: string; windowKeyDown: string; windowKeyUp: string; windowResized: string; windowClosing: string; menuSelected: string; windowMoved: string; windowActivated: string; windowFocus: string; windowBlur: string
-  windowDestroyed: string; click: string; paint: string; timerTick: string; mouseXY: string[]; wheel: string
+  windowDestroyed: string; click: string; paint: string; timerTick: string; spin: string; canClose: string[]; mouseXY: string[]; wheel: string
 }
 
 function krnlnEvents(): KrnlnEventNames {
@@ -3695,7 +3697,10 @@ let fileScopeArrayVars = new Map<string, TranspileArrayInfo>()
 
 // 项目全体控件名→控件类型（跨所有窗口，转译开始前灌一次）。控件成员访问按类型键控派发的依据：
 // 只有确属控件的 `名.成员` 才译成运行时读写，避免与自定义类型成员（如 rect.位置）撞名。
+let currentDataComponents: ReturnType<typeof dataComponentsFor> = []
 let currentProjectControls = new Map<string, string>()
+// 局部组件变量保存真实 HWND，避免 x64 下被默认整数型截断。
+const localControlRefs = new Map<string, string>()
 let currentProjectControlLibraries = new Map<string, string>()
 let activeWindowUiProvider: string = LEGACY_WINDOW_UI_PROVIDER
 function resolveProjectControlType(name: string): string {
@@ -4063,15 +4068,18 @@ function replaceControlPropertyReads(expr: string, variableTypeResolver?: (name:
   return expr.replace(
     /([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)\.([一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_]*)(?!\s*[(（])(?![一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_])/g,
     (whole, ctrlName: string, member: string) => {
-      const type = resolveProjectControlType(ctrlName)
+      const ref = localControlRefs.get(ctrlName)
+      const type = ref || resolveProjectControlType(ctrlName)
       if (!type) return whole
-      // 同名变量遮蔽控件名（如自定义类型变量恰与控件同名）→ 按变量成员处理，原样保留
-      if (variableTypeResolver?.(ctrlName)) return whole
-      const getTpl = resolveControlMemberTemplate(bindings, type, member, 'get', currentProjectControlLibraries.get(ctrlName))
+      if (!ref && variableTypeResolver?.(ctrlName)) {
+        if (!currentDataComponents.some(e=>e.control.name===ctrlName && e.control.type===type)) return whole
+        if (!commonDataProperty(type,member)) return dataProperty(type,ctrlName,member) || whole
+      }
+      const getTpl = resolveControlMemberTemplate(bindings, type, member, 'get', ref ? 'krnln' : currentProjectControlLibraries.get(ctrlName))
       // 确属控件而属性无 get 绑定 → 友好报错并中止（原样保留会变成难懂的 undeclared identifier）；
       // 行号前缀由 transpileEycContent 主循环的 catch 统一补上。
       if (!getTpl) throw new Error(`${type}“${ctrlName}”的属性“${member}”暂不支持在代码中读取`)
-      return applyMemberTemplate(getTpl, `yc_get_control_handle_by_name(L"${escapeCString(ctrlName)}")`, '', [], `L"${escapeCString(ctrlName)}"`)
+      return applyMemberTemplate(getTpl, ref ? ctrlName : `yc_get_control_handle_by_name(L"${escapeCString(ctrlName)}")`, '', [], `L"${escapeCString(ctrlName)}"`)
     },
   )
 }
@@ -6120,6 +6128,15 @@ function transpileEycContent(eycContent: string, fileName: string, projectGlobal
   // 上一个文件的解析器绝不能漏到这个文件（同名变量会被认成别的类型）；下面拿到
   // resolveVisibleVarType 后再挂上，非转译路径（如窗口 main.cpp 生成）则始终是 undefined
   currentVariableTypeResolver = undefined
+  localControlRefs.clear()
+  const controlTypes = new Map<string, string>()
+  if (currentProjectControls.size && targetPlatform === 'windows' && activeWindowUiProvider !== EUI_WINDOW_UI_PROVIDER) {
+    for (const unit of libraryManager.getAllWindowUnits()) {
+      if (!unit.isCore || !unit.className || unit.nonVisual) continue
+      controlTypes.set(unit.name, unit.name)
+      if (unit.englishName) controlTypes.set(unit.englishName, unit.name)
+    }
+  }
   fileScopeArrayVars = new Map()
 
   const lines = eycContent.split('\n')
@@ -7415,6 +7432,9 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
   result += '}\n\n'
 
   result += libraryIncludes
+  for (const {control,cpp,symbol} of currentDataComponents) {
+    result += 'extern yc_automation::'+cpp+' '+symbol+';\nstatic auto& '+control.name+' = '+symbol+';\n'
+  }
   result += generateProjectDataTypeStructCode(projectDataTypes)
 
   if (projectGlobals.length > 0) {
@@ -7592,7 +7612,8 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       }
     }
   }
-  const defaultContinue = () => subReturnType === '逻辑型' && progressHandlers.has(subName)
+  const defaultContinue = () => subReturnType === '逻辑型' && (progressHandlers.has(subName)
+    || (subName.startsWith('_') && subName.endsWith('可否被关闭') && krnlnEvents().canClose.some(name => subName.endsWith('_' + name))))
   const flushCurrentSub = (): void => {
     const frame = stepping ? `    yc_dbg_frame yc_debug_scope("${escapeCString(subName)}", "${escapeCString(fileName)}");\n` : ''
     const retC = subReturnType ? mapTypeToVarCType(subReturnType) : 'void'
@@ -7625,7 +7646,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
     for (let i = visibleDebugVars.length - 1; i >= 0; i--) {
       if (visibleDebugVars[i].name === target) return visibleDebugVars[i].type
     }
-    return undefined
+    return currentDataComponents.find(entry => entry.control.name === target)?.control.type
   }
   // 挂成文件级兜底：让穿不到 variableTypeResolver 的路径（命令实参编组等）也能认出变量类型。
   // 闭包读的是实时的 visibleDebugVars，故这里挂一次就够，作用域进出自动跟进。见 currentVariableTypeResolver
@@ -7729,6 +7750,7 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       }
       const parts = line.substring(4).split(',').map(s => s.trim())
       subName = parts[0] || 'unnamed'
+      localControlRefs.clear()
       subReturnType = (parts[1] || '').trim()
       subParams = []
       subBody = ''
@@ -7784,7 +7806,13 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
         currentTranspileArrayVars.set(varName, { elemType: varType, dims: dims.dims })
         continue
       }
-      emitSubLine(`${mapTypeToVarCType(varType)} ${varName} = ${getTypeDefaultInitializer(varType)};`)
+      const controlType = controlTypes.get(varType)
+      if (controlType && !activeProjectClassNames.has(varType) && !activeProjectCustomTypeNames.has(varType) && !nativeValueTypes.has(varType)) {
+        localControlRefs.set(varName, controlType)
+        emitSubLine(`HWND ${varName} = nullptr;`)
+      } else {
+        emitSubLine(`${mapTypeToVarCType(varType)} ${varName} = ${getTypeDefaultInitializer(varType)};`)
+      }
       pushVisibleDebugVar(varName, varType)
       continue
     }
@@ -8034,6 +8062,13 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
       if (assignMatch) {
         const left = assignMatch[1]
         const rightRaw = assignMatch[2].trim()
+        if (localControlRefs.has(left)) {
+          const source = localControlRefs.get(rightRaw)
+          const type = source || (!resolveVisibleVarType(rightRaw) && controlTypes.get(resolveProjectControlType(rightRaw)))
+          if (type !== localControlRefs.get(left)) throwSourceError(lineIndex + 1, `${left} 需要同类型的${localControlRefs.get(left)}组件`)
+          emitSubLine(`${left} = ${source ? rightRaw : `yc_get_control_handle_by_name(L"${escapeCString(rightRaw)}")`};`)
+          continue
+        }
         if (currentTranspileArrayVars.get(left)?.elemType === '文本型' && /\.(取表内容|取所有记录)\s*[（(]/.test(rightRaw)) {
           const expression = translateExpressionToC(rightRaw, commandMap, directCallables, resolveVisibleVarType)
           if (expression.startsWith('yc_table_from_text(')) {
@@ -8059,19 +8094,27 @@ static std::vector<long long> yc_ary_from_bin(const std::vector<YC_BIN>& values)
         const propMatch = left.match(/^([\u4e00-\u9fa5\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ffA-Za-z_][\u4e00-\u9fa5\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ffA-Za-z0-9_]*)\.([\u4e00-\u9fa5\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ffA-Za-z_][\u4e00-\u9fa5\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ffA-Za-z0-9_]*)$/)
         // 控件属性做左值：按控件类型解析协议里声明的 set 模板（进度条.位置、编辑框.内容 等），读写机制来自 window-units.json 而非硬编码。
         // 模板占位 {h}=控件句柄、{v}=原始值、{vtext}=文本化值。
-        const propCtrlType = propMatch ? resolveProjectControlType(propMatch[1]) : ''
+        const propRef = propMatch && localControlRefs.get(propMatch[1])
+        const dataType = propMatch && !visibleDebugVars.some(v=>v.name===propMatch[1]) &&
+          currentDataComponents.find(e=>e.control.name===propMatch[1])?.control.type
+        if (dataType && propMatch && dataProperty(dataType,propMatch[1],propMatch[2])) {
+          const value=translateExpressionToC(rightRaw,commandMap,directCallables,resolveVisibleVarType)
+          emitSubLine(dataProperty(dataType,propMatch[1],propMatch[2],value)+';')
+          continue
+        }
+        const propCtrlType = propRef || (propMatch && (!resolveVisibleVarType(propMatch[1]) || (dataType && commonDataProperty(dataType,propMatch[2]))) ? resolveProjectControlType(propMatch[1]) : '')
         const propSetTpl = (propMatch && propCtrlType)
-          ? resolveControlMemberTemplate(loadCompileProtocols().controlMembers, propCtrlType, propMatch[2], 'set', currentProjectControlLibraries.get(propMatch[1]))
+          ? resolveControlMemberTemplate(loadCompileProtocols().controlMembers, propCtrlType, propMatch[2], 'set', propRef ? 'krnln' : currentProjectControlLibraries.get(propMatch[1]))
           : null
         // 确属控件（且名字未被同名变量遮蔽）而属性无 set 绑定 → 友好报错并中止，
         // 不再把 `控件.属性` 原样发成 C++ 左值（那会变成难懂的 undeclared identifier）。
-        if (propMatch && propCtrlType && !propSetTpl && !resolveVisibleVarType(propMatch[1])) {
+        if (propMatch && propCtrlType && !propSetTpl) {
           throwSourceError(lineIndex + 1, `${propCtrlType}“${propMatch[1]}”的属性“${propMatch[2]}”暂不支持在代码中赋值`)
         }
         const propSetIsText = !!propSetTpl && propSetTpl.includes('{vtext}')
         const propSetIsBin = !!propSetTpl && propSetTpl.includes('{vbin}')
         const emitPropSet = (valueExpr: string) =>
-          emitSubLine(applyMemberTemplate(propSetTpl!, `yc_get_control_handle_by_name(L"${escapeCString(propMatch![1])}")`, valueExpr, [], `L"${escapeCString(propMatch![1])}"`) + ';')
+          emitSubLine(applyMemberTemplate(propSetTpl!, propRef ? propMatch![1] : `yc_get_control_handle_by_name(L"${escapeCString(propMatch![1])}")`, valueExpr, [], `L"${escapeCString(propMatch![1])}"`) + ';')
 
         const rhsCall = parseCommandCall(rightRaw)
         const rhsResolved = rhsCall ? commandMap.get(rhsCall.name) : undefined
@@ -8337,6 +8380,7 @@ function generateMainC(
     activeEycSourceLines.set(fileName, content.split('\n'))
     const fingerprint = createHash('sha1').update([
       String(TRANSPILE_CACHE_VERSION),
+      JSON.stringify(currentDataComponents.map(({control, symbol}) => [control.type,control.name,symbol])),
       fileName,
       transpileContextDigest,
       getBreakpointDigest(fileName),
@@ -8369,6 +8413,7 @@ function generateMainC(
       targetPlatform,
       projectClassModules,
     )
+    if (cCode.includes('yc_controls::')) cCode = '#include "yc_controls.hpp"\n' + cCode
     if (cCode.includes('yc_window::')) cCode = '#include "yc_window.hpp"\n' + cCode
     writeFileSync(cFilePath, cCode.includes('yc_core::') ? '#include "core-session.hpp"\n' + cCode : cCode, 'utf-8')
     additionalCFiles.push(cFilePath)
@@ -8867,6 +8912,7 @@ function generateMainC(
       }
     }
 
+    const formsForEvents = [winInfo, ...secondaryWindows.map(sw => sw.info)]
     // 查找关联的 .eyc 文件并转译。
     // 预览模式：跳过所有源代码转译——不生成任何用户 .cpp，事件处理全部回退到 main.cpp 里的
     // WEAK 空实现，于是窗口能显示、控件在位，但点击等无任何逻辑（即“编译窗口不编译源代码”）。
@@ -8880,10 +8926,13 @@ function generateMainC(
 
         // 当前文件所属窗口（裸 销毁() 的目标；模块等非窗口文件为空串）
         currentTranspileWindowName = eycFileToWindowName.get(f.fileName) || ''
+        const formIndex = formsForEvents.findIndex(form => form.formName === currentTranspileWindowName)
+        currentDataComponents = formIndex >= 0 ? dataComponentsFor(formsForEvents[formIndex], formIndex) : []
         try {
           transpileProjectFile(f.fileName, content, libraryConstants)
         } finally {
           currentTranspileWindowName = ''
+          currentDataComponents = []
         }
       }
     }
@@ -8941,7 +8990,7 @@ function generateMainC(
           const hasImg = typeof img === 'string' && img.startsWith('data:image')
           const pc = controlCodegen<PicBoxCodegen>('picBox', ctrl.extraProps, hasImg)
           if (pc.colorEntry) editColorEntries.push({ idMacro: `IDC_${ctrl.name.toUpperCase()}`, ...pc.colorEntry, transparent: 0 })
-        } else if (isControl(ctrl.type, 'comboBox')) {
+        } else if (isControl(ctrl.type, 'comboBox') || ctrl.type === '驱动器框') {
           const cbc = controlCodegen<CommonCtrlCodegen>('comboBox', ctrl.extraProps)
           if (cbc.colorEntry) editColorEntries.push({ idMacro: `IDC_${ctrl.name.toUpperCase()}`, ...cbc.colorEntry, transparent: 0 })
         } else if (className === 'LISTBOX') {
@@ -8974,7 +9023,7 @@ function generateMainC(
           } else if (isControl(ctrl.type, 'picBox')) {
             const pc = controlCodegen<PicBoxCodegen>('picBox', ctrl.extraProps, false)
             if (pc.colorEntry) editColorEntries.push({ idMacro: idText, ...pc.colorEntry, transparent: 0 })
-          } else if (isControl(ctrl.type, 'comboBox')) {
+          } else if (isControl(ctrl.type, 'comboBox') || ctrl.type === '驱动器框') {
             const cbc = controlCodegen<CommonCtrlCodegen>('comboBox', ctrl.extraProps)
             if (cbc.colorEntry) editColorEntries.push({ idMacro: idText, ...cbc.colorEntry, transparent: 0 })
           } else if (className === 'LISTBOX') {
@@ -9237,7 +9286,8 @@ function generateMainC(
     mainCode += 'static std::map<HWND, std::map<int,int>> g_ycChkDisabled;\n'
     mainCode += `static int g_ycChkIds[] = { ${chkListIds.length ? chkListIds.join(', ') : '0'} };\n`
     mainCode += 'static int yc_is_chklist(int id){ if(id==0) return 0; for(size_t i=0;i<sizeof(g_ycChkIds)/sizeof(g_ycChkIds[0]);i++){ if(g_ycChkIds[i]==id) return 1; } return 0; }\n'
-    mainCode += 'static void yc_chk_toggle(HWND h, int item){ int cnt=(int)SendMessageW(h,LB_GETCOUNT,0,0); if(item<0||item>=cnt||g_ycChkDisabled[h][item]) return; g_ycChkChecked[h][item]=!g_ycChkChecked[h][item]; RECT rc; if(SendMessageW(h,LB_GETITEMRECT,item,(LPARAM)&rc)!=LB_ERR) InvalidateRect(h,&rc,FALSE); }\n'
+    mainCode += 'enum { YC_CHECK_CHANGED = 0x7001 };\n'
+    mainCode += 'static void yc_chk_toggle(HWND h, int item){ int cnt=(int)SendMessageW(h,LB_GETCOUNT,0,0); if(item<0||item>=cnt||g_ycChkDisabled[h][item]) return; g_ycChkChecked[h][item]=!g_ycChkChecked[h][item]; RECT rc; if(SendMessageW(h,LB_GETITEMRECT,item,(LPARAM)&rc)!=LB_ERR) InvalidateRect(h,&rc,FALSE); SendMessageW(GetParent(h), WM_COMMAND, MAKEWPARAM(GetDlgCtrlID(h),YC_CHECK_CHANGED),(LPARAM)h); }\n'
     mainCode += 'static LRESULT CALLBACK YcChkListProc(HWND h, UINT m, WPARAM w, LPARAM l, UINT_PTR uid, DWORD_PTR ref){\n'
     mainCode += '    if(m==WM_LBUTTONDOWN){ DWORD r=(DWORD)SendMessageW(h, LB_ITEMFROMPOINT, 0, MAKELPARAM(LOWORD(l), HIWORD(l))); if(HIWORD(r)==0) yc_chk_toggle(h, LOWORD(r)); }\n'
     mainCode += '    else if(m==WM_CHAR && w==L\' \'){ yc_chk_toggle(h, (int)SendMessageW(h,LB_GETCARETINDEX,0,0)); }\n'
@@ -9441,46 +9491,110 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += 'void yc_picbtn_set_checked(HWND h, int v){ YcPicBtnEntry* e = yc_picbtn_by_id(GetDlgCtrlID(h)); if (!e) return; e->checked = v ? 1 : 0; if (h) InvalidateRect(h, NULL, TRUE); }\n'
     mainCode += 'static void yc_picbtn_toggle(HWND h){ YcPicBtnEntry* e = yc_picbtn_by_id(GetDlgCtrlID(h)); if (!e || e->type != 1) return; e->checked = !e->checked; if (h) InvalidateRect(h, NULL, TRUE); }\n\n'
 
-    // ===== 图片框/图形按钮鼠标事件运行时：SetWindowSubclass 按控件派发（带 横向位置/纵向位置/功能键状态 参数，bool 返回=拦截缺省处理）=====
-    // 事件签名与 .eyc 转译严格一致（逻辑型→bool、整数型→int），用户子程序参数不符时弱空实现兜底（事件静默不触发）。
+    // ===== 核心库可视控件鼠标事件运行时：SetWindowSubclass 按控件派发（带 横向位置/纵向位置/功能键状态 参数，bool 返回=拦截缺省处理）=====
+    // 仅为工程中声明的回调生成函数指针，空槽不拦截默认处理。
     // 图形按钮共用同一子类过程：额外做「点燃」悬停跟踪（TrackMouseEvent + 悬停态重绘）。
-    const picBoxMouseCtrls = winInfo.controls.filter(c => isControl(c.type, 'picBox') || isControl(c.type, 'picBtn'))
-    if (picBoxMouseCtrls.length > 0) {
-      // 处理函数原型：普通声明即可取址（弱定义在事件区、用户 .eyc 强符号覆盖，同画板 paintHandler 定式）
-      for (const pb of picBoxMouseCtrls) {
-        const base = `_${pb.name.replace(/^_+/, '')}`
-        for (const evName of krnlnEvents().mouseXY) {
-          mainCode += `bool ${base}_${evName}(int, int, int);\n`
+    // 仅给核心库声明了鼠标事件的原生组件挂子类，保留已有无参通知的签名。
+    const mouseUnits = new Map<string, Set<string>>()
+    for (const unit of allUnits) {
+      if (!unit.isCore || !unit.className || unit.nonVisual) continue
+      const names = new Set(unit.events.filter(e => isPicBoxMouseEvent(e.name) && e.args.length > 0).map(e => e.name))
+      if (!names.size) continue
+      mouseUnits.set(unit.name, names)
+      if (unit.englishName) mouseUnits.set(unit.englishName, names)
+    }
+    const formCallbacks = new Map(projectSubprograms.filter(sub => !previewWindow && !sub.isClassModule).map(sub => [sub.name, sub]))
+    const mouseEntries = [winInfo, ...secondaryWindows.map(sw => sw.info)].flatMap((form, win) =>
+      form.controls.flatMap((ctrl, i) => {
+        const supported = mouseUnits.get(ctrl.type)
+        if (!supported) return []
+        const base = '_' + ctrl.name.replace(/^_+/, '')
+        const events = new Set([...supported].filter(event => formCallbacks.has(base + '_' + event)))
+        const id = win ? String(secondaryWindows[win - 1].ctrlIds[i]) : 'IDC_' + ctrl.name.toUpperCase()
+        return [{ ctrl, id, win, events, base }]
+      }))
+    const nativeExtras = (ctrl: WindowControlInfo, unit?: LibWindowUnit) =>
+      unit?.isCore && unit.className
+        ? controlCodegen<{ style: string; lines: string[]; manualSpin: boolean }>('nativeExtras', unit.englishName, ctrl.extraProps)
+        : { style: '', lines: [], manualSpin: false }
+    const mouseIndices = new Map(mouseEntries.map((entry, i) => [entry.ctrl, i]))
+    const attachMouse = (ctrl: WindowControlInfo): string => {
+      const index = mouseIndices.get(ctrl)
+      return index == null ? '' : `    SetWindowSubclass(hCtrl, YcPicBoxMouseProc, 1, (DWORD_PTR)&g_ycPicBoxMouse[${index}]);\n`
+    }
+    const mouseHandlers = new Map<string, number>()
+    for (const { base, events } of mouseEntries) {
+      for (const event of events) mouseHandlers.set(base + '_' + event, event === krnlnEvents().wheel ? 2 : 3)
+    }
+    if (mouseEntries.length > 0) {
+      // 兼容已有无返回值处理程序，执行后继续默认处理。
+      for (const [name, count] of mouseHandlers) {
+        const handler = formCallbacks.get(name)!
+        if (handler.params.length !== count || handler.params.some(p => p.isByRef || p.isArray || p.type !== '整数型')
+            || (handler.returnType && !['逻辑型', '无返回值'].includes(handler.returnType))) {
+          throw new Error(`${name} 需要 ${count} 个整数型参数，返回逻辑型或无返回值`)
         }
-        mainCode += `bool ${base}_${krnlnEvents().wheel}(int, int);\n`
+        const params = count === 2 ? 'int a, int b' : 'int a, int b, int c'
+        const args = count === 2 ? 'a, b' : 'a, b, c'
+        if (handler.returnType === '逻辑型') mainCode += `bool ${name}(${params});\n`
+        else mainCode += `void ${name}(${params}); static bool yc_mouse${name}(${params}) { ${name}(${args}); return false; }\n`
       }
-      mainCode += '/* 图片框鼠标事件表 + 子类过程：功能键状态按易语言常量（Ctrl=1/Shift=2/Alt=4）编组 */\n'
-      mainCode += 'struct YcPicBoxMouseEntry { int id; bool (*ldown)(int,int,int); bool (*lup)(int,int,int); bool (*dbl)(int,int,int); bool (*rdown)(int,int,int); bool (*rup)(int,int,int); bool (*move)(int,int,int); bool (*wheel)(int,int); };\n'
+      mainCode += '/* 原生控件鼠标事件表 + 子类过程：功能键状态按易语言常量（Ctrl=1/Shift=2/Alt=4）编组 */\n'
+      mainCode += 'struct YcPicBoxMouseEntry { int id, win; bool (*ldown)(int,int,int); bool (*lup)(int,int,int); bool (*dbl)(int,int,int); bool (*rdown)(int,int,int); bool (*rup)(int,int,int); bool (*move)(int,int,int); bool (*wheel)(int,int); };\n'
       mainCode += 'static YcPicBoxMouseEntry g_ycPicBoxMouse[] = {\n'
-      for (const pb of picBoxMouseCtrls) {
-        const base = `_${pb.name.replace(/^_+/, '')}`
-        mainCode += `    { IDC_${pb.name.toUpperCase()}, ${[...krnlnEvents().mouseXY, krnlnEvents().wheel].map(e => `${base}_${e}`).join(', ')} },\n`
+      for (const { base, id, win, events } of mouseEntries) {
+        const callbacks = [...krnlnEvents().mouseXY, krnlnEvents().wheel].map(e => {
+          if (!events.has(e)) return 'nullptr'
+          const name = base + '_' + e
+          return formCallbacks.get(name)?.returnType === '逻辑型' ? name : 'yc_mouse' + name
+        })
+        mainCode += `    { ${id}, ${win}, ${callbacks.join(', ')} },\n`
       }
       mainCode += '};\n'
       mainCode += 'static int yc_pb_fkeys(WPARAM w){ int fk=0; if(w & MK_CONTROL) fk|=1; if(w & MK_SHIFT) fk|=2; if(GetKeyState(VK_MENU)&0x8000) fk|=4; return fk; }\n'
       mainCode += 'static LRESULT CALLBACK YcPicBoxMouseProc(HWND h, UINT m, WPARAM w, LPARAM l, UINT_PTR, DWORD_PTR ref){\n'
       // 图形按钮「点燃」悬停：进入置 hover+TME_LEAVE 跟踪，离开清除，态变即重绘（在事件派发之前，拦截不影响悬停视觉）
+      const cursors = Array.from({ length: 16 }, (_, i) => mapMousePointerCursor(i)).join(', ')
+      mainCode += `    if (m==WM_SETCURSOR && LOWORD(l)==HTCLIENT) { int p=yc_controls::number(h,L"yc.pointer"); if(p>0 && p<16) { static LPCTSTR ids[]={${cursors}}; SetCursor(LoadCursor(NULL,ids[p])); return TRUE; } }\n`
       mainCode += '    if (m == WM_MOUSEMOVE) { YcPicBtnEntry* pbe = yc_picbtn_by_id(GetDlgCtrlID(h)); if (pbe && !pbe->hover) { pbe->hover = 1; InvalidateRect(h, NULL, TRUE); TRACKMOUSEEVENT tme; tme.cbSize = sizeof(tme); tme.dwFlags = TME_LEAVE; tme.hwndTrack = h; tme.dwHoverTime = 0; TrackMouseEvent(&tme); } }\n'
       mainCode += '    else if (m == WM_MOUSELEAVE) { YcPicBtnEntry* pbe = yc_picbtn_by_id(GetDlgCtrlID(h)); if (pbe && pbe->hover) { pbe->hover = 0; InvalidateRect(h, NULL, TRUE); } }\n'
       mainCode += '    YcPicBoxMouseEntry* pb = (YcPicBoxMouseEntry*)ref;\n'
       mainCode += '    if (pb) {\n'
       mainCode += '        bool (*fn)(int,int,int) = NULL;\n'
       mainCode += '        switch (m) { case WM_LBUTTONDOWN: fn=pb->ldown; break; case WM_LBUTTONUP: fn=pb->lup; break; case WM_LBUTTONDBLCLK: fn=pb->dbl; break; case WM_RBUTTONDOWN: fn=pb->rdown; break; case WM_RBUTTONUP: fn=pb->rup; break; case WM_MOUSEMOVE: fn=pb->move; break; }\n'
-      mainCode += '        if (fn && fn((int)(short)LOWORD(l), (int)(short)HIWORD(l), yc_pb_fkeys(w))) return 0;\n'
+      mainCode += '        if (fn) { int save=g_ycCurEventWin; g_ycCurEventWin=pb->win; bool handled=fn((int)(short)LOWORD(l), (int)(short)HIWORD(l), yc_pb_fkeys(w)); g_ycCurEventWin=save; if (handled || !IsWindow(h)) return 0; }\n'
       mainCode += '    }\n'
       mainCode += '    if (m == WM_NCDESTROY) RemoveWindowSubclass(h, YcPicBoxMouseProc, 1);\n'
       mainCode += '    return DefSubclassProc(h, m, w, l);\n'
       mainCode += '}\n\n'
     }
 
+    // UDN_DELTAPOS 的来源可能是独立调节器，也可能是编辑框的手动调节钮。
+    const spins = mouseEntries.flatMap(({ ctrl, id, win, base }) => {
+      const unit = allUnits.find(u => u.name === ctrl.type || u.englishName === ctrl.type)
+      const manual = nativeExtras(ctrl, unit).manualSpin
+      return manual || unit?.englishName === 'Spin' ? [{ id, win, manual, handler: base + '_' + krnlnEvents().spin }] : []
+    })
+    const spinDispatch = (): string => {
+      if (!spins.length) return ''
+      let code = '        if (pnm->code == UDN_DELTAPOS) {\n'
+      code += '            HWND buddy = (HWND)SendMessageW(pnm->hwndFrom, UDM_GETBUDDY, 0, 0);\n'
+      for (const { id, win, manual, handler } of spins) {
+        const source = manual ? 'buddy' : 'pnm->hwndFrom'
+        code += `            if (${source} && GetDlgCtrlID(${source}) == ${id}) { int save=g_ycCurEventWin; g_ycCurEventWin=${win}; ${handler}(((NMUPDOWN*)pnm)->iDelta < 0 ? 1 : -1); g_ycCurEventWin=save; return 0; }\n`
+      }
+      return code + '        }\n'
+    }
+    // 经典主题下 SysLink 可能未注册，回退为仍可点击的文本控件。
+    const linkFallback = (ctrl: WindowControlInfo, id: string, style: string): string =>
+      `    if (!hCtrl) { hCtrl = CreateWindowExW(0, L"STATIC", L"${escapeCString(ctrl.text || ctrl.name)}", WS_CHILD | SS_NOTIFY${style}, ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height}, hWndParent, (HMENU)${id}, g_hInstance, NULL); if(hCtrl) SetPropW(hCtrl,L"yc.link",(HANDLE)1); }\n`
+
+    const componentCode = formsForEvents.map((form, index) => dataComponentCode(form, index, formCallbacks, !!previewWindow, escapeCString))
+    for (const code of componentCode) mainCode += code.declarations
     // 创建控件函数
     mainCode += '/* 创建所有控件 */\n'
     mainCode += 'void CreateControls(HWND hWndParent) {\n'
+    mainCode += componentCode[0].init
     mainCode += '    HFONT hFont = (HFONT)GetStockObject(DEFAULT_GUI_FONT);\n'
     mainCode += '    HWND hCtrl;\n'
 
@@ -9635,7 +9749,8 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       if (isStdTabControl && controlProps(ctrl.extraProps).hideSelf) effVisible = false
       const visFlag = effVisible ? ' | WS_VISIBLE' : ''
       const disFlag = ctrl.disabled ? ' | WS_DISABLED' : ''
-      const style = `${baseStyle}${visFlag}${disFlag}`
+      const extra = nativeExtras(ctrl, unitInfo)
+      const style = `${baseStyle}${extra.style}${visFlag}${disFlag}`
       const isEditLike =
         className === 'EDIT'
         || className === 'YcWebView2Host'
@@ -9651,8 +9766,12 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       mainCode += `        ${style},\n`
       mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
       mainCode += `        hWndParent, (HMENU)${ctrlId++}, g_hInstance, NULL);\n`
+      if (isStdHyperLink) mainCode += linkFallback(ctrl, String(ctrlId - 1), visFlag + disFlag)
       if (ctrl.extraProps?.['标记']) mainCode += `    SetPropW(hCtrl,L"yc.tag",(HANDLE)(INT_PTR)${Number(ctrl.extraProps['标记']) | 0});\n`
       mainCode += extendedControlInit(className, ctrl.extraProps)
+      if (componentCode[0].attach.has(ctrl)) mainCode += componentCode[0].attach.get(ctrl) + '\n'
+      mainCode += attachMouse(ctrl)
+      for (const line of extra.lines) mainCode += `    ${line}\n`
       // 标签底图：创建后即挂 YcLblBgProc 子类（WM_ERASEBKGND 画底图），ref 传表项指针
       if (lblBgEntryIdx >= 0) {
         mainCode += `    SetWindowSubclass(hCtrl, YcLblBgProc, 1, (DWORD_PTR)&g_ycLblBgs[${lblBgEntryIdx}]);\n`
@@ -9707,17 +9826,8 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
           mainCode += '    SendMessage(hCtrl, BM_SETCHECK, BST_CHECKED, 0);\n'
         }
       } else if (isStdPicBtn) {
-        // 图形按钮：四态图片/类型/选中在 g_ycPicBtns 表（WM_DRAWITEM 绘制），只挂鼠标事件子类（悬停点燃+7 鼠标事件）
-        const pbtnMouseIdx = picBoxMouseCtrls.indexOf(ctrl)
-        if (pbtnMouseIdx >= 0) {
-          mainCode += `    SetWindowSubclass(hCtrl, YcPicBoxMouseProc, 1, (DWORD_PTR)&g_ycPicBoxMouse[${pbtnMouseIdx}]);\n`
-        }
+        // 图形按钮由 WM_DRAWITEM 绘制，鼠标子类已统一挂接。
       } else if (picBoxCodegen) {
-        // 标准 STATIC·图片框（忽略 WM_APP+1）：先挂鼠标事件子类（表项按 picBoxMouseCtrls 序对齐），图片经 GDI+ 解码为 HBITMAP 后 STM_SETIMAGE
-        const pbMouseIdx = picBoxMouseCtrls.indexOf(ctrl)
-        if (pbMouseIdx >= 0) {
-          mainCode += `    SetWindowSubclass(hCtrl, YcPicBoxMouseProc, 1, (DWORD_PTR)&g_ycPicBoxMouse[${pbMouseIdx}]);\n`
-        }
         if (picBoxImageBytes) {
           const picDrawMode = controlProps(ctrl.extraProps).displayMode  // 0居左上 1缩放 2居中
           mainCode += '    {\n'
@@ -9845,8 +9955,9 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         if ((isControl(ctrl.type, 'drawPanel')) && ev.name === krnlnEvents().paint) continue
         // 时钟「周期事件」不走 WM_COMMAND/NOTIFY/SCROLL 通道，由主窗 WM_TIMER 按定时器 id 直接派发。
         if ((isControl(ctrl.type, 'timer')) && ev.name === krnlnEvents().timerTick) continue
-        // 图片框/图形按钮鼠标事件不走上述通道（且 被双击 会被 STN_DBLCLK/BN_DBLCLK 兜底误绑成无参 void 处理），由 YcPicBoxMouseProc 子类带参直接派发。
-        if ((isControl(ctrl.type, 'picBox') || isControl(ctrl.type, 'picBtn')) && isPicBoxMouseEvent(ev.name)) continue
+        // 核心库可视控件鼠标事件不走上述通道（且 被双击 会被 STN_DBLCLK/BN_DBLCLK 兜底误绑成无参 void 处理），由 YcPicBoxMouseProc 子类带参直接派发。
+        if (mouseUnits.get(ctrl.type)?.has(ev.name)) continue
+        if (unit?.isCore && (dataComponentType(unit.name) || ev.name === krnlnEvents().spin || ev.name === '反馈事件')) continue
         const handlerName = `_${ctrl.name.replace(/^_+/, '')}_${ev.name}`
         const proto = resolveEventByProtocol(
           protocolBindings,
@@ -9949,6 +10060,10 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       mainCode += `WEAK_FUNC void ${b.handlerName}(void) { }\n`
     }
 
+    for (const handler of new Set(spins.map(spin => spin.handler))) {
+      mainCode += `WEAK_FUNC void ${handler}(int) { }\n`
+    }
+
     // 时钟「周期事件」处理函数（WM_TIMER 派发；weak 空实现保证无用户处理时可链接）
     const timerEventCtrls = winInfo.controls.filter(c => isControl(c.type, 'timer'))
     for (const ctrl of timerEventCtrls) {
@@ -9971,14 +10086,6 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     // 画板「绘画」事件默认弱实现（带 4 个 int 参：需重画区 左/上/右/下）；用户 .eyc 强符号覆盖。
     for (const dp of drawPanelCtrls) {
       mainCode += `WEAK_FUNC void _${dp.name.replace(/^_+/, '')}_${krnlnEvents().paint}(int 左, int 上, int 右, int 下) { }\n`
-    }
-    // 图片框鼠标事件默认弱实现（bool 返回：真=拦截缺省处理）；用户 .eyc 强符号覆盖（须为 逻辑型 返回 + 对应整数型参数）。
-    for (const pb of picBoxMouseCtrls) {
-      const base = `_${pb.name.replace(/^_+/, '')}`
-      for (const evName of krnlnEvents().mouseXY) {
-        mainCode += `WEAK_FUNC bool ${base}_${evName}(int 横向位置, int 纵向位置, int 功能键状态) { return false; }\n`
-      }
-      mainCode += `WEAK_FUNC bool ${base}_${krnlnEvents().wheel}(int 滚动距离, int 功能键状态) { return false; }\n`
     }
 
     // ===== 窗口菜单（菜单编辑器的 menu 字段）：生成 CreateMenus + 菜单项被选择的弱空实现 + 命令表 =====
@@ -10042,8 +10149,13 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
       }
       return source
     }
+    const formEvents = controlCodegen<{ primary: string; secondary: string; idle: string; modalIdle: string }>(
+      'formEvents', [windowEventPrefix, ...secondaryWindows.map(sw => '_' + sw.info.formName)],
+      formCallbacks,
+    )
     mainCode += 'LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {\n'
     mainCode += feedbackDispatch()
+    mainCode += formEvents.primary
     mainCode += '    switch (message) {\n'
     mainCode += '    case WM_CREATE:\n'
     // 创建完毕事件里会按名操作控件（krnln_ctrl_set_text 等经 yc_get_control_handle_by_name 依赖 g_hMainWnd），
@@ -10070,6 +10182,8 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += '    case WM_COMMAND: {\n'
     mainCode += '        int wmId = LOWORD(wParam);\n'
     mainCode += '        int wmEvent = HIWORD(wParam);\n'
+    mainCode += '        if (wmEvent == STN_CLICKED && lParam && GetPropW((HWND)lParam,L"yc.link")) yc_hyperlink_do(wmId);\n'
+    mainCode += '        if (wmEvent == BN_CLICKED && lParam && GetPropW((HWND)lParam,L"yc.picker") && !yc_controls::choose((HWND)lParam)) return 0;\n'
     mainCode += '        switch (wmId) {\n'
 
     ctrlId = 1001
@@ -10108,6 +10222,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += '    case WM_NOTIFY: {\n'
     mainCode += '        LPNMHDR pnm = (LPNMHDR)lParam;\n'
     mainCode += '        if (!pnm) break;\n'
+    mainCode += spinDispatch()
     mainCode += '        if (pnm->code == NM_CLICK || pnm->code == NM_RETURN) yc_hyperlink_do((int)pnm->idFrom);\n'
     mainCode += '        if (pnm->code == TCN_SELCHANGE) yc_tab_sync((int)pnm->idFrom);\n'
     mainCode += '        switch ((int)pnm->idFrom) {\n'
@@ -10395,23 +10510,25 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += '    case WM_SYSKEYUP:\n'
     mainCode += `        ${windowEventPrefix}_${krnlnEvents().windowKeyUp}((int)wParam, (int)lParam);\n`
     mainCode += '        break;\n'
-    if (picBoxMouseCtrls.length > 0) {
+    const emitMouseWheel = (): void => {
+      if (!mouseEntries.length) return
       // 滚轮消息只发给焦点窗口而 STATIC 图片框永不聚焦：主窗按光标命中转派。必须直调处理函数，
       // 绝不能 SendMessage 回子窗——子窗 DefWindowProc 会把 WM_MOUSEWHEEL 弹回父窗形成死循环。
       mainCode += '    case WM_MOUSEWHEEL: {\n'
       mainCode += '        POINT wpt; wpt.x = (int)(short)LOWORD(lParam); wpt.y = (int)(short)HIWORD(lParam);\n'
       mainCode += '        HWND hUnder = WindowFromPoint(wpt);\n'
-      mainCode += '        if (hUnder && IsWindowEnabled(hUnder)) {\n'
+      mainCode += '        if (hUnder && IsChild(hWnd, hUnder) && IsWindowEnabled(hUnder)) {\n'
       mainCode += '            int wid = GetDlgCtrlID(hUnder);\n'
       mainCode += '            for (size_t pi = 0; pi < sizeof(g_ycPicBoxMouse)/sizeof(g_ycPicBoxMouse[0]); pi++) {\n'
       mainCode += '                if (g_ycPicBoxMouse[pi].id != wid) continue;\n'
-      mainCode += '                if (g_ycPicBoxMouse[pi].wheel && g_ycPicBoxMouse[pi].wheel((int)(short)HIWORD(wParam), yc_pb_fkeys((WPARAM)LOWORD(wParam)))) return 0;\n'
+      mainCode += '                int save=g_ycCurEventWin; g_ycCurEventWin=g_ycPicBoxMouse[pi].win; bool handled=g_ycPicBoxMouse[pi].wheel && g_ycPicBoxMouse[pi].wheel((int)(short)HIWORD(wParam), yc_pb_fkeys((WPARAM)LOWORD(wParam))); g_ycCurEventWin=save; if (handled) return 0;\n'
       mainCode += '                break;\n'
       mainCode += '            }\n'
       mainCode += '        }\n'
       mainCode += '        return DefWindowProcW(hWnd, message, wParam, lParam);\n'
       mainCode += '    }\n'
     }
+    emitMouseWheel()
     mainCode += '    case WM_SIZE:\n'
     mainCode += `        ${windowEventPrefix}_${krnlnEvents().windowResized}((int)LOWORD(lParam), (int)HIWORD(lParam));\n`
     mainCode += '        break;\n'
@@ -10432,6 +10549,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += '        DestroyWindow(hWnd);\n'
     mainCode += '        break;\n'
     mainCode += '    case WM_DESTROY:\n'
+    mainCode += componentCode[0].close
     mainCode += `        ${windowEventPrefix}_${krnlnEvents().windowDestroyed}();\n`
     // 易语言语义：销毁主窗只销毁它自己；程序在**所有窗口**都销毁后才退出（无父窗口的辅助窗继续存活）
     mainCode += '        g_hMainWnd = NULL;\n'
@@ -10479,7 +10597,8 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
           for (const ev of unit?.events || []) {
             if ((isControl(ctrl.type, 'drawPanel')) && ev.name === krnlnEvents().paint) continue
             if ((isControl(ctrl.type, 'timer')) && ev.name === krnlnEvents().timerTick) continue
-            if ((isControl(ctrl.type, 'picBox')) && isPicBoxMouseEvent(ev.name)) continue
+            if (mouseUnits.get(ctrl.type)?.has(ev.name)) continue
+            if (unit?.isCore && (dataComponentType(unit.name) || ev.name === krnlnEvents().spin || ev.name === '反馈事件')) continue
             const handlerName = `_${ctrl.name.replace(/^_+/, '')}_${ev.name}`
             const proto = resolveEventByProtocol(protocolBindings, libraryFileName, unit?.name || ctrl.type, unit?.englishName || '', ev.name)
             const id = swx.ctrlIds[ci]
@@ -10529,6 +10648,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         for (let si = 0; si < secondaryWindows.length; si++) {
           const swx = secondaryWindows[si]
           mainCode += `static void CreateControls_W${si + 1}(HWND hWndParent) {\n`
+          mainCode += componentCode[si + 1].init
           mainCode += '    HFONT hFont = (HFONT)GetStockObject(DEFAULT_GUI_FONT);\n'
           mainCode += '    HWND hCtrl; (void)hCtrl;\n'
           swx.info.controls.forEach((ctrl, ci) => {
@@ -10572,9 +10692,10 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
             const datePickerCodegen = (isControl(ctrl.type, 'datePicker')) ? controlCodegen<CommonCtrlCodegen>('datePicker', ctrl.extraProps) : null
             const monthCalCodegen = (isControl(ctrl.type, 'monthCalendar')) ? controlCodegen<CommonCtrlCodegen>('monthCal', ctrl.extraProps) : null
             const comboCodegen = (isControl(ctrl.type, 'comboBox')) ? controlCodegen<CommonCtrlCodegen>('comboBox', ctrl.extraProps) : null
-            const listBoxCodegen = className === 'LISTBOX' ? controlCodegen<CommonCtrlCodegen>('listBox', ctrl.extraProps, false) : null
+            const listBoxCodegen = className === 'LISTBOX' ? controlCodegen<CommonCtrlCodegen>('listBox', ctrl.extraProps, isControl(ctrl.type, 'checklist')) : null
             const anyCodegen = editCodegen || buttonCodegen || labelCodegen || checkableCodegen || groupBoxCodegen || picBoxCodegen
               || progressCodegen || sliderCodegen || scrollBarCodegen || datePickerCodegen || monthCalCodegen || comboCodegen || listBoxCodegen
+            const extra = nativeExtras(ctrl, unitInfo)
             const baseStyle = anyCodegen ? anyCodegen.style
               : resolveControlStyle(ctrl.type, unitInfo, libraryFileName, controlProtocolBindings)
             const exStyle = (anyCodegen && 'exStyle' in anyCodegen ? (anyCodegen as { exStyle?: string }).exStyle : '') || '0'
@@ -10585,11 +10706,15 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
             const isStdHyperLink = isControl(ctrl.type, 'hyperLink')
             const text = isStdHyperLink ? `<a>${ctrl.text || ctrl.name}</a>` : isEditLike ? (ctrl.text || '') : (ctrl.text || ctrl.name)
             mainCode += `    hCtrl = CreateWindowExW(${exStyle}, L"${className}", L"${escapeCString(text)}",\n`
-            mainCode += `        ${baseStyle}${visFlag}${disFlag},\n`
+            mainCode += `        ${baseStyle}${extra.style}${visFlag}${disFlag},\n`
             mainCode += `        ${ctrl.x}, ${ctrl.y}, ${ctrl.width}, ${ctrl.height},\n`
             mainCode += `        hWndParent, (HMENU)${cid}, g_hInstance, NULL);\n`
+            if (isStdHyperLink) mainCode += linkFallback(ctrl, String(cid), visFlag + disFlag)
             if (ctrl.extraProps?.['标记']) mainCode += `    SetPropW(hCtrl,L"yc.tag",(HANDLE)(INT_PTR)${Number(ctrl.extraProps['标记']) | 0});\n`
             mainCode += extendedControlInit(className, ctrl.extraProps)
+            if (componentCode[si + 1].attach.has(ctrl)) mainCode += componentCode[si + 1].attach.get(ctrl) + '\n'
+            mainCode += attachMouse(ctrl)
+            for (const line of extra.lines) mainCode += `    ${line}\n`
             const ctrlFont = parseControlFont(controlProps(ctrl.extraProps).font)
             if (ctrlFont) {
               mainCode += '    {\n'
@@ -10665,6 +10790,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         mainCode += '        if (own) EnableWindow(own, FALSE);\n'
         mainCode += '        MSG mmsg;\n'
         mainCode += '        while (IsWindow(h)) {\n'
+        mainCode += formEvents.modalIdle
         mainCode += '            if (!GetMessageW(&mmsg, NULL, 0, 0)) { PostQuitMessage((int)mmsg.wParam); break; }\n'
         mainCode += '            TranslateMessage(&mmsg);\n'
         mainCode += '            DispatchMessageW(&mmsg);\n'
@@ -10752,7 +10878,9 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         mainCode += 'static LRESULT CALLBACK YcSubWinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {\n'
         mainCode += feedbackDispatch()
         mainCode += '    int wi = (int)GetWindowLongPtrW(hWnd, GWLP_USERDATA);\n'
+        mainCode += formEvents.secondary
         mainCode += '    switch (message) {\n'
+        if (mouseEntries.some(entry => entry.win > 0)) emitMouseWheel()
         if (hasAnySubBackImage || windowBackImageCodeAssign) {
           // 辅助窗背景图：按窗序号(wi-1)查表，懒解码 GDI+ Image、按底图方式绘制（复用主窗逻辑；无底图窗走 break→DefWindowProc）
           mainCode += '    case WM_PAINT: {\n'
@@ -10838,6 +10966,8 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         mainCode += '    case WM_COMMAND: {\n'
         mainCode += '        int wmId = LOWORD(wParam);\n'
         mainCode += '        int wmEvent = HIWORD(wParam); (void)wmEvent;\n'
+        mainCode += '        if (wmEvent == STN_CLICKED && lParam && GetPropW((HWND)lParam,L"yc.link")) yc_hyperlink_do(wmId);\n'
+        mainCode += '        if (wmEvent == BN_CLICKED && lParam && GetPropW((HWND)lParam,L"yc.picker") && !yc_controls::choose((HWND)lParam)) return 0;\n'
         mainCode += '        int save = g_ycCurEventWin; g_ycCurEventWin = wi;\n'
         mainCode += '        switch (wmId) {\n'
         {
@@ -10860,6 +10990,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         mainCode += '    case WM_NOTIFY: {\n'
         mainCode += '        LPNMHDR pnm = (LPNMHDR)lParam;\n'
         mainCode += '        if (!pnm) break;\n'
+        mainCode += spinDispatch()
         mainCode += '        if (pnm->code == NM_CLICK || pnm->code == NM_RETURN) yc_hyperlink_do((int)pnm->idFrom);\n'
         mainCode += '        int save = g_ycCurEventWin; g_ycCurEventWin = wi;\n'
         mainCode += '        switch ((int)pnm->idFrom) {\n'
@@ -10943,6 +11074,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
         mainCode += '        return 0;\n'
         mainCode += '    }\n'
         mainCode += '    case WM_DESTROY: {\n'
+        componentCode.forEach((code, i) => { if (i && code.close) mainCode += '        if(wi==' + i + ') { ' + code.close + ' }\n' })
         mainCode += '        int save = g_ycCurEventWin; g_ycCurEventWin = wi;\n'
         mainCode += '        switch (wi) {\n'
         for (let si = 0; si < secondaryWindows.length; si++) {
@@ -11254,7 +11386,9 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += `    ShowWindow(hWnd, ${winInfo.visible ? 'nCmdShow' : 'SW_HIDE'});\n`
     mainCode += '    UpdateWindow(hWnd);\n'
     mainCode += '    MSG msg;\n'
-    mainCode += '    while (GetMessage(&msg, NULL, 0, 0)) {\n'
+    mainCode += '    for (;;) {\n'
+    mainCode += formEvents.idle
+    mainCode += '        if (GetMessage(&msg, NULL, 0, 0) <= 0) break;\n'
     if (winInfo.escClose) {
       // Esc键关闭：焦点在子控件时按键消息发给控件，须在消息循环预检
       mainCode += '        if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) {\n'
@@ -11337,6 +11471,10 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     // 缓存写入失败不影响本次编译。
   }
 
+  if (targetPlatform === 'windows' && (mainCode.includes('yc_controls::') || additionalCFiles.some(file => readFileSync(file, 'utf8').includes('yc_controls::')))) {
+    copyFileSync(join(getAppDirectory(), 'lib/krnln/include/yc_controls.hpp'), join(tempDir, 'yc_controls.hpp'))
+    mainCode = '#include "yc_controls.hpp"\n' + mainCode
+  }
   writeFileSync(mainCPath, mainCode, 'utf-8')
   compileLogMark('生成C++: 写出 main.cpp 与转换缓存')
   return additionalCFiles
@@ -11815,7 +11953,7 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     const compileSuccess = await new Promise<boolean>((resolve) => {
       const zigDir = dirname(zigPath)
       const zigArgs = ['c++', ...args]
-      const proc = execFile(zigPath, zigArgs, { cwd: zigDir, maxBuffer: 10 * 1024 * 1024 }, (error, _stdout, stderr) => {
+      const proc = execFile(zigPath, zigArgs, { cwd: zigDir, maxBuffer: 10 * 1024 * 1024, signal:compilerHost?.compileSignal }, (error, _stdout, stderr) => {
         if (stderr) {
           // 必须剥掉行尾 \r（zig 的 stderr 是 CRLF）：JS 正则里 \r 是行终止符、. 不匹配它，
           // 留着它下面所有以 $ 收尾的诊断正则会全部失配，友好化静默退化成透传英文原文。

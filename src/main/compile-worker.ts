@@ -25,7 +25,9 @@ let workerCompilerSettings: { zigPath: string; optimizeLevel: 'O0' | 'O1' | 'O2'
   (workerData && workerData.compilerSettings) || null
 
 // 编译副作用经消息转发：输出广播、聚焦窗口、进程退出（编译阶段一般只用到输出）。
+const cancellation = new AbortController()
 setCompilerHost({
+  compileSignal: cancellation.signal,
   readCompilerSettings: () => workerCompilerSettings,
   emitOutput: (msg: CompileMessage) => port.postMessage({ kind: 'output', msg }),
   requestFocusIdeWindow: () => port.postMessage({ kind: 'focus' }),
@@ -54,7 +56,7 @@ interface ReloadLibrariesMessage {
   kind: 'reloadLibraries'
 }
 
-type WorkerMessage = CompileRequestMessage | ReloadLibrariesMessage
+type WorkerMessage = CompileRequestMessage | ReloadLibrariesMessage | {kind:'cancel'}
 
 const FAILED_RESULT: CompileResult = {
   success: false, outputFile: '', errorCount: 1, warningCount: 0, elapsedMs: 0,
@@ -83,6 +85,7 @@ function runCompile(message: CompileRequestMessage): void {
 
 port.on('message', (message: WorkerMessage) => {
   if (!message) return
+  if(message.kind==='cancel'){ cancellation.abort(); return }
   // 主进程侧支持库变更：重扫，让本 worker 的库快照与主进程一致（重读 userData 里的加载状态）。
   // 排在编译队列尾部执行，避免与正在进行的编译争用库状态。
   if (message.kind === 'reloadLibraries') {

@@ -19,7 +19,7 @@ describe('OpenCode MCP 工具边界', () => {
   it('空工作区只开放查询与建项，不会隐式访问进程工作目录', async () => {
     const req = { ...project(), projectDir: '', mode: 'agent' as const }
     const invoke = vi.fn().mockResolvedValue({ ok: true, data: {} })
-    expect(listTools(false).map(t => t.name).sort()).toEqual(['create_project', 'get_project', 'search_library'])
+    expect(listTools(false).map(t => t.name).sort()).toEqual(['create_project', 'get_project', 'query_library', 'search_library'])
     expect(listTools(true).some(t => t.name === 'create_project')).toBe(false)
     expect(await executeTool(req, 'get_project', {}, invoke)).toEqual({ ok: true, data: [] })
     await expect(executeTool(req, 'read_source', { path: 'a.eyc' }, invoke)).rejects.toThrow('项目')
@@ -40,7 +40,7 @@ describe('OpenCode MCP 工具边界', () => {
     const req = project()
     const invoke = vi.fn()
     const writes = listTools().filter(t => approvalPrompt(t.name))
-    expect(writes.map(t => t.name)).toEqual(['create_project', 'edit_source', 'add_control', 'set_property', 'add_event', 'compile', 'run'])
+    expect(writes.map(t => t.name)).toEqual(['create_project', 'save_file', 'edit_source', 'add_control', 'set_property', 'add_event', 'compile', 'run'])
     for (const { name } of writes) await expect(executeTool(req, name, {}, invoke)).rejects.toThrow('不允许')
     expect(invoke).not.toHaveBeenCalled()
   })
@@ -76,5 +76,53 @@ describe('OpenCode MCP 工具边界', () => {
     const code = appendEvent('.程序集 计算', event)
     expect(code).toContain('.子程序 _加法_被单击')
     expect(() => appendEvent(code, event)).toThrow('存在')
+  })
+})
+
+describe('MCP P0',()=>{
+  it('拒绝越过当前授权目录的建项请求，支持真实父目录',async()=>{
+    const {initPathGuard,resetPathGuardForTest}=await import('../../src/main/security/pathGuard')
+    const parent=project().projectDir
+    const outside=project().projectDir
+    const req={...project(),projectDir:'',mode:'agent' as const}
+    const invoke=vi.fn().mockResolvedValue({ok:true,data:{}})
+    const create=(path:string)=>executeTool(req,'create_project',{path,type:'windows-app',name:'测试'},invoke)
+    initPathGuard([parent])
+    try{
+      symlinkSync(outside,join(parent,'link'),'junction')
+      await expect(create(join(parent,'link'))).rejects.toThrow('授权')
+      await expect(create(outside)).rejects.toThrow('授权')
+      expect(invoke).not.toHaveBeenCalled()
+      await create(parent)
+      expect(invoke).toHaveBeenCalledTimes(1)
+    }finally{resetPathGuardForTest()}
+  })
+  it('编译支持布尔参数并拒绝未知参数，旧调用仍有效',async()=>{
+    const req={...project(),mode:'agent' as const}
+    const invoke=vi.fn().mockResolvedValue({ok:true})
+    for(const input of [{staticLink:'false'},{staticLink:1},{bad:true}])await expect(executeTool(req,'compile',input,invoke)).rejects.toThrow('参数')
+    await executeTool(req,'compile',{},invoke)
+    await executeTool(req,'compile',{staticLink:false},invoke)
+    expect(invoke.mock.calls).toEqual([['compile',{}],['compile',{staticLink:'false'}]])
+  })
+  it('按属性声明验证布尔、颜色、字体、枚举与只读值，并保留窗口事件传址参数',()=>{
+    const unit={name:'样例',libraryName:'krnln',englishName:'Example',properties:[
+      {name:'可视',typeName:'逻辑型'},{name:'背景颜色',typeName:'颜色'},{name:'字体',typeName:'字体'},
+      {name:'方向',typeName:'选择整数',pickOptions:['0.横向','1.纵向']},{name:'项目数',typeName:'整数型',isReadOnly:true},
+    ]} as LibWindowUnit
+    const form=changeForm({name:'_主窗',width:10,height:10,title:'',controls:[]},'add_control',
+      {type:'样例',name:'样例1',left:'0',top:'1',width:'1',height:'1',text:''},[unit])
+    const apply=(property:string,value:string)=>changeForm(form,'set_property',{target:'样例1',property,value},[unit]).controls[0]
+    expect(apply('方向','纵向').properties.方向).toBe(1)
+    expect(apply('可视','假').visible).toBe(false)
+    expect(apply('背景颜色','#123456').properties.背景颜色).toBe(0x563412)
+    expect(apply('字体','{"name":"宋体","size":14}').properties.字体).toContain('宋体')
+    expect(()=>apply('项目数','5')).toThrow('只读')
+    expect(()=>apply('可视','maybe')).toThrow()
+    const code=appendEvent('.程序集 窗口程序集',{target:'_主窗',event:'测试',body:'返回 (真)'},{
+      name:'测试',description:'',returnType:'逻辑型',args:[{name:'行号',dataType:'整数型',description:'',isByRef:true}]
+    },true)
+    expect(code).toContain('.子程序 __主窗_测试, 逻辑型')
+    expect(code).toContain('.参数 行号, 整数型, 传址')
   })
 })

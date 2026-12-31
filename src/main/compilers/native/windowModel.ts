@@ -128,7 +128,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
         }
       }
     }
-    const unit = type==='表格'?{name:type,className:'STATIC',style:0x100,click:false}:nonvisual && id === 'krnln' ? {name:type,className:'',style:0,click:false} : lib?.units?.find(u => u.name === type)
+    const unit = type==='表格'||type==='数据源'?{name:type,className:'STATIC',style:0x100,click:false}:nonvisual && id === 'krnln' ? {name:type,className:'',style:0,click:false} : lib?.units?.find(u => u.name === type)
     const className = unit ? unit.className : controlClasses.get(type)
     if (className === undefined || (id && id !== 'krnln' && !unit)) {
       return fail(`暂不支持控件「${name || type}」（${type || '未知类型'}）`)
@@ -208,6 +208,11 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     return {
       name,
       className,
+      progress: type==='进度条' ? {
+        style:(Number(settings.方向)===1?4:0)|(Number(settings.显示方式)===1?1:0)|(Number(settings.边框)===5?0x800000:0),
+        exStyle:[0,0x200,0x100,0x20000,1,0][Number(settings.边框??1)]??0,
+        min:Number(settings.最小位置??0)|0,max:Number(settings.最大位置??100)|0,position:Number(settings.位置??0)|0,
+      } : undefined,
       standard: ['外形框','超级链接框','颜色选择器','滑块条'].includes(type) ? {type,settings} : undefined,
       checked: (type==='选择框'||type==='单选框') && settings.选中===true,
       spriteRotation,
