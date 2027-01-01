@@ -792,6 +792,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const scrollRestoringRef = useRef(false)
   // StrictMode 开发模式会 setup → cleanup → setup 重跑 effect，用它保住最初的恢复目标
   const scrollRestoreTargetRef = useRef<{ key: string; top: number; left: number; anchorLine?: number; anchorOffset?: number } | null>(null)
+  // 程序性导航（子程序跳转/行跳转）开始时取消正在进行的滚动位置恢复：否则恢复的 rAF 会把 scrollTop 拉回旧记忆位置。
+  const cancelScrollRestoreRef = useRef<(() => void) | null>(null)
   const tableShellRef = useRef<HTMLDivElement>(null)
   const minimapGrabOffset = useRef(0)
   const minimapTrackRef = useRef<HTMLDivElement>(null)
@@ -911,6 +913,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   const scrollToLineIndex = useCallback((lineIndex: number, behavior: ScrollBehavior = 'smooth') => {
     if (!Number.isFinite(lineIndex) || lineIndex < 0) return
+    cancelScrollRestoreRef.current?.()
     const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
     if (el) {
       el.scrollIntoView({ behavior, block: 'center' })
@@ -1261,6 +1264,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const finish = (): void => {
       scrollRestoringRef.current = false
       scrollRestoreTargetRef.current = null
+      cancelScrollRestoreRef.current = null
       wrapper.style.overflowAnchor = prevOverflowAnchor
       const w = wrapperRef.current
       const top = w ? w.scrollTop : target.top
@@ -1321,6 +1325,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       raf = window.requestAnimationFrame(apply)
     }
     const cancel = (): void => {
+      cancelScrollRestoreRef.current = null
       window.cancelAnimationFrame(raf)
       scrollRestoringRef.current = false
       scrollRestoreTargetRef.current = null
@@ -1328,6 +1333,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       const w = wrapperRef.current
       if (w) lastScrollRef.current = { top: w.scrollTop, left: w.scrollLeft }
     }
+    cancelScrollRestoreRef.current = cancel
     wrapper.addEventListener('wheel', cancel, { passive: true })
     wrapper.addEventListener('pointerdown', cancel)
     wrapper.addEventListener('keydown', cancel)
@@ -1338,6 +1344,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       wrapper.removeEventListener('pointerdown', cancel)
       wrapper.removeEventListener('keydown', cancel)
       wrapper.style.overflowAnchor = prevOverflowAnchor
+      if (cancelScrollRestoreRef.current === cancel) cancelScrollRestoreRef.current = null
       // 这里不清 scrollRestoringRef：StrictMode 模拟卸载会先跑 layout cleanup 再跑 passive cleanup，
       // 若清掉，passive cleanup 的 saveScroll 会把截断的 scrollTop 写回记忆（实测 1125 → 862）。
     }
@@ -7548,13 +7555,49 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       window.setTimeout(() => focusCursorAtLineStart(), 90)
     }
 
-    // 等待滚动与布局收敛后再闪烁，避免“先在下方后瞬间居中”时闪烁错位。
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        window.setTimeout(() => flashAfterScrollSettled(), 30)
-      })
-    })
-
+    // 虚拟窗口重算/行高变化后，单次 scrollIntoView 的位置会被 spacer 估算挪走（实测目标行被挤到视口上方 425px，
+    // 可见行从 154 开始而不是目标 141）。逐帧把目标行校正到视口顶部附近：这样目标子程序头在顶部、
+    // 其首条代码行（聚焦行）也在视口内；连续稳定 4 帧后再闪烁/聚焦。
+    const convergeToTarget = (frame = 0, stable = 0, startedAt = performance.now()): void => {
+      if (navSeq !== subNavSeqRef.current) return
+      const w = wrapperRef.current
+      if (!w) return
+      const el = (shouldFlashOnSubTable
+        ? w.querySelector<HTMLElement>(`tr.eyc-data-row[data-line-index="${flashLineIndex}"]`)
+        : null) ?? w.querySelector<HTMLElement>(`[data-line-index="${flashLineIndex}"]`)
+      let done = false
+      if (el) {
+        const wr = w.getBoundingClientRect()
+        const rr = el.getBoundingClientRect()
+        // getBoundingClientRect 是 zoom 后的视觉 px，scrollTop/clientHeight 是未缩放 CSS px
+        const relTop = (rr.top - wr.top) / eycScale
+        const rowH = rr.height / eycScale
+        const maxTop = Math.max(w.scrollHeight - w.clientHeight, 0)
+        const atBottom = w.scrollTop >= maxTop - 1
+        const nearTop = Math.abs(relTop) <= 2
+        const visibleAtBottom = atBottom && relTop >= 0 && relTop + rowH <= w.clientHeight
+        if (!nearTop && !visibleAtBottom) {
+          const next = Math.min(Math.max(w.scrollTop + relTop, 0), maxTop)
+          if (Math.abs(next - w.scrollTop) > 0.5) w.scrollTop = next
+          stable = 0
+        } else {
+          stable += 1
+          if (stable >= 4) done = true
+        }
+      } else {
+        // 目标行不在渲染窗口内：先把虚拟窗口移到覆盖目标行，下一帧再校正。
+        const startLine = Math.max(0, Math.floor((flashLineIndex - 40) / 32) * 32)
+        const endLine = Math.min(Math.max(logicalLineCount - 1, 0), Math.ceil((flashLineIndex + 40) / 32) * 32)
+        setVisibleLineWindow(prev => (prev.startLine === startLine && prev.endLine === endLine) ? prev : { startLine, endLine })
+        stable = 0
+      }
+      if (done || frame >= 90 || performance.now() - startedAt > 1500) {
+        flashAfterScrollSettled()
+        return
+      }
+      window.requestAnimationFrame(() => convergeToTarget(frame + 1, stable, startedAt))
+    }
+    window.requestAnimationFrame(() => convergeToTarget())
     const focusCursorAtLineStart = (): void => {
       if (navSeq !== subNavSeqRef.current) return
       startEditLine(cursorLineIndex, undefined, undefined, undefined, true)
@@ -7566,9 +7609,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     // 聚焦编辑动作由 flashAfterScrollSettled 触发，确保闪烁先落在目标表格行。
-  }, [applyTextChange, currentText, focusCodeInputAt, pushUndo, scrollToLineIndex, startEditLine])
+  }, [applyTextChange, currentText, focusCodeInputAt, logicalLineCount, pushUndo, scrollToLineIndex, startEditLine, eycScale])
 
   const navigateToLine = useCallback((line: number) => {
+    cancelScrollRestoreRef.current?.()
     const lineIndex = line - 1
     expandSubContainingLine(lineIndex, true)
     lastFocusedLine.current = lineIndex

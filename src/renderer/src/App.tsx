@@ -4434,7 +4434,8 @@ function App(): React.JSX.Element {
     if (targetType === 'sub' && (targetLabel || '').trim()) {
       await openFileByPath(filePath)
       const subName = (targetLabel || '').trim()
-      editorRef.current?.navigateToSubprogram(subName, targetLine)
+      // 传目标文件路径：标签提交可能晚于此次调用，Editor 会在目标文件成为活动标签后再执行跳转。
+      editorRef.current?.navigateToSubprogram(subName, targetLine, filePath)
       return
     }
 
