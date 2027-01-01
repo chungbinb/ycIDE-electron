@@ -100,6 +100,7 @@ import {
   rebuildLineField,
   quoteDllTextFieldValue,
   textPosForRelativeX,
+  getEffectiveZoom,
   rebuildLineFlagField,
   splitDebugRenderableText,
   findControlMethodCompletion,
@@ -1496,11 +1497,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const rect = input.getBoundingClientRect()
     const cs = getComputedStyle(input)
     const text = input.value
+    const zoom = getEffectiveZoom(input)
 
     // 按输入框真实字体换算 + 计入水平滚动（详见 textPosForRelativeX 的注释）
-    const contentLeft = rect.left + parseFloat(cs.paddingLeft || '0') + parseFloat(cs.borderLeftWidth || '0')
+    const contentLeft = rect.left + (parseFloat(cs.paddingLeft || '0') + parseFloat(cs.borderLeftWidth || '0')) * zoom
     const posForClientX = (cx: number): number =>
-      textPosForRelativeX(input, text, cx - contentLeft + input.scrollLeft)
+      textPosForRelativeX(input, text, cx - contentLeft + input.scrollLeft * zoom)
     const anchorPos = posForClientX(anchorX)
     const headPos = posForClientX(headX)
     input.setSelectionRange(Math.min(anchorPos, headPos), Math.max(anchorPos, headPos), headPos < anchorPos ? 'backward' : 'forward')
@@ -5448,8 +5450,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           // 按输入框**真实字体**换算（原先硬编码 13px Consolas，用户改了编辑器字体/字号就整体漂移），
           // 并计入水平滚动：长行滚动后可视 x 与文本起点差了一整段。
           const inputEl = inputRef.current
+          const zoom = getEffectiveZoom(inputEl!)
           const posForClientX = (cx: number): number => {
-            const relX = cx - containerLeft - segWidth + (inputEl?.scrollLeft || 0)
+            // 容器坐标是 zoom 后的视口 px；流程段宽 / scrollLeft 是未缩放的 CSS px，需同乘 zoom
+            const relX = cx - containerLeft - segWidth * zoom + (inputEl?.scrollLeft || 0) * zoom
             return textPosForRelativeX(inputEl!, text, relX)
           }
           const headPos = posForClientX(clientX)
@@ -7450,8 +7454,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     if (target.tagName === 'INPUT') {
       const input = target as HTMLInputElement
       const style = getComputedStyle(input)
-      const x = e.clientX - input.getBoundingClientRect().left - parseFloat(style.paddingLeft)
-        - parseFloat(style.borderLeftWidth) + input.scrollLeft
+      const zoom = getEffectiveZoom(input)
+      const x = e.clientX - input.getBoundingClientRect().left - (parseFloat(style.paddingLeft)
+        + parseFloat(style.borderLeftWidth)) * zoom + input.scrollLeft * zoom
       if (x < 0) return
       const pos = textPosForRelativeX(input, input.value, x, 'character')
       // 只命中实际调用名，跳过字符串、注释及对象成员。
@@ -8002,7 +8007,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       }
       if (clickX === undefined || valueLeft === undefined) return
       // 同上：按真实字体换算 + 计入水平滚动
-      const pos = textPosForRelativeX(input, input.value, clickX - valueLeft + input.scrollLeft)
+      const pos = textPosForRelativeX(input, input.value, clickX - valueLeft + input.scrollLeft * getEffectiveZoom(input))
       input.setSelectionRange(pos, pos)
     }, 0)
   }, [])
