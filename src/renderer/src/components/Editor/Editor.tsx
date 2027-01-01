@@ -361,7 +361,7 @@ export interface EditorHandle {
   insertLocalVariable: () => void
   insertConstant: () => void
   navigateToLine: (line: number, expectedTabId?: string) => void
-  navigateToSubprogram: (subName: string, fallbackLine?: number) => void
+  navigateToSubprogram: (subName: string, fallbackLine?: number, targetFilePath?: string) => void
   getVisibleLineForSourceLine: (line: number) => number
   updateFormProperty: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue) => void
   navigateToEventSub: (sel: SelectionTarget, eventName: string, eventArgs: Array<{ name: string; description: string; dataType: string; isByRef: boolean }>, eventReturnType?: string) => void
@@ -447,7 +447,7 @@ type TabBarPosition = 'top' | 'bottom'
 type EycEditorMode = 'table' | 'text'
 type PendingSubNavigation =
   | { kind: 'create-or-open'; subName: string; params: Array<{ name: string; dataType: string; isByRef: boolean }>; returnType?: string }
-  | { kind: 'navigate'; subName: string; fallbackLine?: number }
+  | { kind: 'navigate'; subName: string; fallbackLine?: number; targetFilePath?: string; createdAt?: number }
 const EDITOR_TAB_BAR_POS_KEY = 'ycide.editor.tabbar.position'
 
 // EycTableEditor 已用 memo 隔离重渲染，空值兜底必须用稳定引用，禁止内联 || []
@@ -1787,9 +1787,16 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         editor.focus()
       } else eycEditorRef.current?.navigateToLine(line)
     },
-    navigateToSubprogram: (subName: string, fallbackLine?: number) => {
+    navigateToSubprogram: (subName: string, fallbackLine?: number, targetFilePath?: string) => {
       const active = tabs.find(t => t.id === activeTabId)
       const activeIsSource = !!active && isEycSourceLanguage(active.language)
+      // 调用方（项目树点击）刚 openFile(tab) 就调用本方法时，React 提交可能还没发生：
+      // 闭包里的 activeTabId/tabs 与 eycEditorRef 仍指向旧标签的编辑器实例，跳转会落在旧实例上随后随卸载丢失。
+      // 目标文件尚未成为当前活动标签 → 先挂起，由 activeTabId/tabs 变化后的 effect 在目标标签提交、编辑器挂载后执行。
+      if (targetFilePath && (!active || active.filePath !== targetFilePath)) {
+        pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, targetFilePath, createdAt: Date.now() }
+        return
+      }
       if (active && activeIsSource && !canEditAsTable(active.value)) {
         const index = parseLines(active.value).findIndex(line => line.type === 'sub' && line.fields[0] === subName)
         const lineNumber = index >= 0 ? index + 1 : fallbackLine
@@ -1808,7 +1815,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         return
       }
 
-      pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine }
+      pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, targetFilePath, createdAt: Date.now() }
 
       if (active && activeIsSource && activeMode === 'text' && !fallbackTextMode) {
         setEycEditorModeTabs(prev => {
@@ -2188,7 +2195,16 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
   // 标签切换后执行挂起的子程序导航
   useEffect(() => {
-    if (!pendingNavigateRef.current) return
+    const pendingNav = pendingNavigateRef.current
+    if (!pendingNav) return
+    // 需要切到指定文件才能执行的导航：等目标文件成为活动标签；超过 3 秒仍未就绪则作废，避免之后切到该文件时突然跳动。
+    if (pendingNav.kind === 'navigate' && pendingNav.targetFilePath) {
+      const activeNow = tabs.find(t => t.id === activeTabId)
+      if (!activeNow || activeNow.filePath !== pendingNav.targetFilePath) {
+        if (Date.now() - (pendingNav.createdAt || 0) > 3000) pendingNavigateRef.current = null
+        return
+      }
+    }
     const activeT = tabs.find(t => t.id === activeTabId)
     if (!activeT || activeT.language !== 'eyc') return
     if (!canEditAsTable(activeT.value)) {
@@ -2215,6 +2231,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
     if (!eycEditorRef.current) return
     const pending = pendingNavigateRef.current
+    if (!pending) return
     pendingNavigateRef.current = null
     setTimeout(() => {
       if (!eycEditorRef.current) return

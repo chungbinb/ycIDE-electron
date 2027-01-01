@@ -7506,13 +7506,49 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       window.setTimeout(() => focusCursorAtLineStart(), 90)
     }
 
-    // 等待滚动与布局收敛后再闪烁，避免“先在下方后瞬间居中”时闪烁错位。
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        window.setTimeout(() => flashAfterScrollSettled(), 30)
-      })
-    })
-
+    // 虚拟窗口重算/行高变化后，单次 scrollIntoView 的位置会被 spacer 估算挪走（实测目标行被挤到视口上方 425px，
+    // 可见行从 154 开始而不是目标 141）。逐帧把目标行校正到视口顶部附近：这样目标子程序头在顶部、
+    // 其首条代码行（聚焦行）也在视口内；连续稳定 4 帧后再闪烁/聚焦。
+    const convergeToTarget = (frame = 0, stable = 0, startedAt = performance.now()): void => {
+      if (navSeq !== subNavSeqRef.current) return
+      const w = wrapperRef.current
+      if (!w) return
+      const el = (shouldFlashOnSubTable
+        ? w.querySelector<HTMLElement>(`tr.eyc-data-row[data-line-index="${flashLineIndex}"]`)
+        : null) ?? w.querySelector<HTMLElement>(`[data-line-index="${flashLineIndex}"]`)
+      let done = false
+      if (el) {
+        const wr = w.getBoundingClientRect()
+        const rr = el.getBoundingClientRect()
+        // getBoundingClientRect 是 zoom 后的视觉 px，scrollTop/clientHeight 是未缩放 CSS px
+        const relTop = (rr.top - wr.top) / eycScale
+        const rowH = rr.height / eycScale
+        const maxTop = Math.max(w.scrollHeight - w.clientHeight, 0)
+        const atBottom = w.scrollTop >= maxTop - 1
+        const nearTop = Math.abs(relTop) <= 2
+        const visibleAtBottom = atBottom && relTop >= 0 && relTop + rowH <= w.clientHeight
+        if (!nearTop && !visibleAtBottom) {
+          const next = Math.min(Math.max(w.scrollTop + relTop, 0), maxTop)
+          if (Math.abs(next - w.scrollTop) > 0.5) w.scrollTop = next
+          stable = 0
+        } else {
+          stable += 1
+          if (stable >= 4) done = true
+        }
+      } else {
+        // 目标行不在渲染窗口内：先把虚拟窗口移到覆盖目标行，下一帧再校正。
+        const startLine = Math.max(0, Math.floor((flashLineIndex - 40) / 32) * 32)
+        const endLine = Math.min(Math.max(logicalLineCount - 1, 0), Math.ceil((flashLineIndex + 40) / 32) * 32)
+        setVisibleLineWindow(prev => (prev.startLine === startLine && prev.endLine === endLine) ? prev : { startLine, endLine })
+        stable = 0
+      }
+      if (done || frame >= 90 || performance.now() - startedAt > 1500) {
+        flashAfterScrollSettled()
+        return
+      }
+      window.requestAnimationFrame(() => convergeToTarget(frame + 1, stable, startedAt))
+    }
+    window.requestAnimationFrame(() => convergeToTarget())
     const focusCursorAtLineStart = (): void => {
       if (navSeq !== subNavSeqRef.current) return
       startEditLine(cursorLineIndex, undefined, undefined, undefined, true)
@@ -7524,7 +7560,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     // 聚焦编辑动作由 flashAfterScrollSettled 触发，确保闪烁先落在目标表格行。
-  }, [applyTextChange, currentText, focusCodeInputAt, pushUndo, scrollToLineIndex, startEditLine])
+  }, [applyTextChange, currentText, focusCodeInputAt, logicalLineCount, pushUndo, scrollToLineIndex, startEditLine, eycScale])
 
   // 虚拟列表在跳转后可能重建整行。高亮属于文档和行号，不应绑在第一次找到的 DOM 节点上。
   const [jumpFlash, setJumpFlash] = useState<{ filePath?: string; lineIndex: number } | null>(null)
