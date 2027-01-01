@@ -129,6 +129,35 @@ import { useEditorDiagnosticsProblems } from './editorDiagnostics'
 import { buildControlPropTypes, variableNamesByLine, type DiagCommandSignature } from './editorDiagnosticsShared'
 import { useEditorBlocksModel } from './editorBlocksModel'
 
+// 切标签时 Editor.tsx 的 .editor-content 以 activeTab.id 为 key 会整块重挂载，滚动位置会归零。
+// 这里按文档路径记一份滚动位置：卸载/滚动时写入，挂载后恢复（窗口程序集_启动窗口 滚到底 → 切 程序集1 → 切回仍在底部）。
+interface EditorScrollMemory {
+  top: number
+  left: number
+  /** 切走前视口顶部第一条可见行的行号（data-line-index） */
+  anchorLine?: number
+  /** 该行相对滚动容器顶部的偏移（缩放后的视口 px） */
+  anchorOffset?: number
+  /** 切走时虚拟滚动窗口的起止行（visibleLineWindow），挂载时直接按它渲染，首帧即最终布局 */
+  winStart?: number
+  winEnd?: number
+}
+const editorScrollMemory = new Map<string, EditorScrollMemory>()
+
+/** 读取视口顶部第一条可见表格行，用于虚拟滚动布局变化后按行对齐（scrollTop 相同不代表同一行） */
+function readTopVisibleLine(wrapper: HTMLElement): { line: number; offset: number } | null {
+  const wr = wrapper.getBoundingClientRect()
+  let best: { line: number; offset: number; top: number } | null = null
+  for (const el of wrapper.querySelectorAll<HTMLElement>('[data-line-index]')) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom <= wr.top + 1 || r.top >= wr.bottom) continue
+    const li = Number(el.dataset.lineIndex)
+    if (!Number.isFinite(li)) continue
+    if (!best || r.top < best.top) best = { line: li, offset: r.top - wr.top, top: r.top }
+  }
+  return best ? { line: best.line, offset: best.offset } : null
+}
+
 // ========== 组件 ==========
 
 export interface SourceLocation {
@@ -757,6 +786,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   // ===== 行选择：拖选逻辑 =====
   // 从行号到实际元素的映射（用于鼠标位置判定）
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const scrollMemoryKey = filePath || ''
+  const lastScrollRef = useRef<{ top: number; left: number; anchorLine?: number; anchorOffset?: number; winStart?: number; winEnd?: number }>({ top: 0, left: 0 })
+  const scrollRestoringRef = useRef(false)
+  // StrictMode 开发模式会 setup → cleanup → setup 重跑 effect，用它保住最初的恢复目标
+  const scrollRestoreTargetRef = useRef<{ key: string; top: number; left: number; anchorLine?: number; anchorOffset?: number } | null>(null)
   const tableShellRef = useRef<HTMLDivElement>(null)
   const minimapGrabOffset = useRef(0)
   const minimapTrackRef = useRef<HTMLDivElement>(null)
@@ -805,10 +839,20 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const logicalLineCount = useMemo(() => currentText.split('\n').length, [currentText])
   // 缩略图最多采样 260 行渲染（见 minimapPreviewRows），开销与文件行数基本无关，大文件也照常显示
   const shouldShowMinimapPreview = showMinimapPreview
-  const [visibleLineWindow, setVisibleLineWindow] = useState<{ startLine: number; endLine: number }>({
-    startLine: 0,
-    endLine: Math.max(logicalLineCount - 1, 0),
+  const [visibleLineWindow, setVisibleLineWindow] = useState<{ startLine: number; endLine: number }>(() => {
+    const maxLine = Math.max(logicalLineCount - 1, 0)
+    // 切回时直接用切走前的虚拟窗口起止行（见 editorScrollMemory.winStart/winEnd）首帧渲染：
+    // 否则先全量渲染再裁剪，布局会分步撑开（实测 4843 → 6459 → 6636），可见首行乱跳。
+    const mem = filePath ? editorScrollMemory.get(filePath) : undefined
+    if (mem && mem.winStart != null && mem.winEnd != null && maxLine > 0) {
+      const startLine = Math.min(Math.max(0, mem.winStart), maxLine)
+      const endLine = Math.min(Math.max(startLine, mem.winEnd), maxLine)
+      return { startLine, endLine }
+    }
+    return { startLine: 0, endLine: maxLine }
   })
+  const visibleLineWindowRef = useRef(visibleLineWindow)
+  visibleLineWindowRef.current = visibleLineWindow
 
   // 按几何生成图像的流程线渲染后端（图像后端）要知道一个流程线格的实际宽度：
   // 在编辑器里放一个隐藏的流程线格量一次，字体、字号、缩放变化时重量
@@ -831,7 +875,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
   }, [document, flowLineRendererForMetrics, editorFontFamily, editorFontSize, eycScale])
 
-  useEffect(() => {
+  // 用 useLayoutEffect：这些 CSS 变量（字号/行高/zoom）必须在首帧绘制前生效——否则切标签重挂载后的第一帧
+  // 行高只有默认值（实测行高 14px vs 21.6px，scrollHeight 6318 vs 6818），scrollTop 会被钳住，差几行再落位。
+  useLayoutEffect(() => {
     const root = editorRootRef.current
     if (!root) return
     root.style.setProperty('--editor-font-family', editorFontFamily)
@@ -949,6 +995,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [updateMinimapViewport])
 
   const updateVisibleLineWindow = useCallback(() => {
+    // 恢复期间不要按当前（还没滚到目标的）可见行重算窗口：会把刚种下的切走前窗口改掉，
+    // 布局被重排（实测 6648 → 5978 → 6488…）导致可见行乱跳。
+    if (scrollRestoringRef.current) return
     const wrapper = wrapperRef.current
     const maxLineIndex = Math.max(logicalLineCount - 1, 0)
     if (!wrapper || maxLineIndex <= 0) {
@@ -1090,10 +1139,65 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   useEffect(() => {
     const wrapper = wrapperRef.current
     if (!wrapper) return
+    const saveScroll = (): void => {
+      // 恢复过程中读到的是被较小 scrollHeight 截断的值，不能写回记忆
+      if (scrollRestoringRef.current) return
+      // 卸载时 DOM 已摘除，wrapper.scrollTop 会读成 0 —— 回落用 lastScrollRef（滚动时记录的最后一个值）
+      if (wrapper.isConnected) {
+        const topLine = readTopVisibleLine(wrapper)
+        if (scrollMemoryKey) {
+          editorScrollMemory.set(scrollMemoryKey, {
+            top: wrapper.scrollTop,
+            left: wrapper.scrollLeft,
+            anchorLine: topLine?.line,
+            anchorOffset: topLine?.offset,
+            winStart: visibleLineWindowRef.current.startLine,
+            winEnd: visibleLineWindowRef.current.endLine,
+          })
+        }
+        return
+      }
+      if (scrollMemoryKey) editorScrollMemory.set(scrollMemoryKey, { ...lastScrollRef.current })
+    }
+    // scroll 事件触发时虚拟窗口还没重算（DOM 里还是旧窗口的行，全在视口外）→ 读不到锚点行。
+    // 等 rAF 更新窗口、行渲染出来后再读一次（带重试），把「视口顶部那一行」记进记忆。
+    let anchorRaf = 0
+    let anchorFrames = 0
+    const trackAnchor = (): void => {
+      anchorRaf = 0
+      if (scrollRestoringRef.current) return
+      const topLine = readTopVisibleLine(wrapper)
+      if (topLine) {
+        const win = visibleLineWindowRef.current
+        lastScrollRef.current = { top: wrapper.scrollTop, left: wrapper.scrollLeft, anchorLine: topLine.line, anchorOffset: topLine.offset, winStart: win.startLine, winEnd: win.endLine }
+        if (scrollMemoryKey) editorScrollMemory.set(scrollMemoryKey, { top: wrapper.scrollTop, left: wrapper.scrollLeft, anchorLine: topLine.line, anchorOffset: topLine.offset, winStart: win.startLine, winEnd: win.endLine })
+      }
+      // 滚动后虚拟窗口/布局还要过几帧才稳定（实测 scrollHeight 5978 → 6648 时可见首行 183 → 163），
+      // 所以不是读一次就完：滚动后持续跟 ~20 帧，锚点随最终布局更新。
+      anchorFrames += 1
+      if (anchorFrames < 20) anchorRaf = window.requestAnimationFrame(trackAnchor)
+    }
     const onScroll = (): void => {
+      if (scrollRestoringRef.current) {
+        scheduleMinimapViewportUpdate()
+        scheduleVisibleLineWindowUpdate()
+        return
+      }
+      const topLine = readTopVisibleLine(wrapper)
+      lastScrollRef.current = {
+        top: wrapper.scrollTop,
+        left: wrapper.scrollLeft,
+        anchorLine: topLine?.line ?? lastScrollRef.current.anchorLine,
+        anchorOffset: topLine?.offset ?? lastScrollRef.current.anchorOffset,
+        winStart: visibleLineWindowRef.current.startLine,
+        winEnd: visibleLineWindowRef.current.endLine,
+      }
       scheduleMinimapViewportUpdate()
       scheduleVisibleLineWindowUpdate()
       clearCmdHoverTip()
+      saveScroll()
+      anchorFrames = 0
+      if (!anchorRaf) anchorRaf = window.requestAnimationFrame(trackAnchor)
     }
     wrapper.addEventListener('scroll', onScroll, { passive: true })
     const onResize = (): void => {
@@ -1119,10 +1223,153 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         visibleLineWindowRafRef.current = null
       }
       wrapper.removeEventListener('scroll', onScroll)
+      if (anchorRaf) { window.cancelAnimationFrame(anchorRaf); anchorRaf = 0 }
       view.removeEventListener('resize', onResize)
       resizeObserver?.disconnect()
+      saveScroll()
     }
-  }, [view, scheduleMinimapViewportUpdate, scheduleVisibleLineWindowUpdate, clearCmdHoverTip])
+  }, [view, scheduleMinimapViewportUpdate, scheduleVisibleLineWindowUpdate, clearCmdHoverTip, scrollMemoryKey])
+
+  // 切标签会重挂载本组件（Editor.tsx 的 .editor-content 以 activeTab.id 为 key）——挂载后恢复上次的滚动位置
+  useLayoutEffect(() => {
+    const wrapper = wrapperRef.current
+    if (!wrapper || !scrollMemoryKey) return
+    // React StrictMode（npm run dev 的 React 开发版）会在挂载后先 setup → 模拟 cleanup → 再 setup。
+    // 第一次 setup 已把 scrollTop 贴到当前被截断的底部（maxTop 偏小），模拟卸载的 passive cleanup
+    // 若把截断值写回记忆，第二次 setup 就只恢复到 862。用 ref 保住最初的恢复目标，跨 StrictMode 重跑不变。
+    let pending = scrollRestoreTargetRef.current
+    if (!pending || pending.key !== scrollMemoryKey) {
+      const mem = editorScrollMemory.get(scrollMemoryKey)
+      if (!mem || (mem.top <= 0 && mem.left <= 0)) return
+      pending = { key: scrollMemoryKey, top: mem.top, left: mem.left, anchorLine: mem.anchorLine, anchorOffset: mem.anchorOffset }
+      scrollRestoreTargetRef.current = pending
+    }
+    const target = pending
+    // 真实工程挂载瞬间行高/块模型还没撑开（scrollHeight 偏小，maxTop 只有最终值的一部分），
+    // 只恢复一次会被截断（实测 1085 → 860）。所以每帧重试，直到 maxTop 够大再把目标值设进去。
+    scrollRestoringRef.current = true
+    // 恢复期间临时关掉浏览器的滚动锚定：布局从「不完整窗口」撑开的那一帧，锚定会把 scrollTop
+    // 顶到别处（实测 623.1 → 787.4 → 623.1 的可见抽搐），而我们的 rAF 只能下一帧再拉回。
+    const prevOverflowAnchor = wrapper.style.overflowAnchor
+    wrapper.style.overflowAnchor = 'none'
+    let raf = 0
+    const startedAt = performance.now()
+    let lastLayoutKey = ''
+    let stableFrames = 0
+    let alignedFrames = 0
+    const finish = (): void => {
+      scrollRestoringRef.current = false
+      scrollRestoreTargetRef.current = null
+      wrapper.style.overflowAnchor = prevOverflowAnchor
+      const w = wrapperRef.current
+      const top = w ? w.scrollTop : target.top
+      const left = w ? w.scrollLeft : target.left
+      const win = visibleLineWindowRef.current
+      lastScrollRef.current = { top, left, anchorLine: target.anchorLine, anchorOffset: target.anchorOffset, winStart: win.startLine, winEnd: win.endLine }
+      editorScrollMemory.set(scrollMemoryKey, { top, left, anchorLine: target.anchorLine, anchorOffset: target.anchorOffset, winStart: win.startLine, winEnd: win.endLine })
+    }
+    const apply = (): void => {
+      const w = wrapperRef.current
+      if (!w) { scrollRestoringRef.current = false; return }
+      // 根节点的 CSS zoom 是在 passive useEffect 里才写上去的（本 useLayoutEffect 比它早）→
+      // 首帧量到的 clientHeight/scrollHeight 是未缩放的（530 vs 492，6318 vs 6818），maxTop 会算小。
+      // zoom 还没生效就等下一帧（passive effect 跑完后）再量。
+      const rootEl = editorRootRef.current
+      if (rootEl && Math.abs(parseFloat(rootEl.style.zoom || '1') - eycScale) > 0.001) {
+        raf = window.requestAnimationFrame(apply)
+        return
+      }
+      const maxTop = Math.max(w.scrollHeight - w.clientHeight, 0)
+      // 挂载后 scrollHeight 会先小后大（真实工程实测 1228 → 1606）。滚到中间时目标 567 在 1228 的布局里
+      // 已经「够得着」，但等文本/块模型撑开后浏览器滚动锚定会把 scrollTop 顶到 731（偏 164px）。
+      // 所以贴到目标后还不能算完，要等布局连续若干帧不变才算稳定。
+      const layoutKey = w.scrollHeight + '|' + w.clientHeight
+      if (layoutKey === lastLayoutKey) stableFrames += 1
+      else { lastLayoutKey = layoutKey; stableFrames = 0 }
+      if (target.top <= maxTop + 0.5) {
+        // 虚拟滚动用估算的 spacer 高度，同一个 scrollTop 在布局撑开后可能对应不同的行（实测 程序集1：
+        // scrollTop 不变，但可见首行 163 → 217 → 208 → 160 乱跳）。所以按「切走前视口顶部那一行」做锚点：
+        // 每帧把该行拉回原来的视口偏移；该行还没渲染进窗口时先用 scrollTop 兜底，不结束恢复。
+        let wantTop = target.top
+        let anchorReady = target.anchorLine == null || target.anchorOffset == null
+        if (target.anchorLine != null && target.anchorOffset != null) {
+          const row = w.querySelector<HTMLElement>(`[data-line-index="${target.anchorLine}"]`)
+          if (row) {
+            const wr = w.getBoundingClientRect()
+            const rr = row.getBoundingClientRect()
+            // 偏移是缩放后的视口 px，scrollTop 是未缩放 CSS px，差值要除以 zoom
+            wantTop = w.scrollTop + ((rr.top - wr.top) - target.anchorOffset) / eycScale
+            wantTop = Math.min(Math.max(wantTop, 0), maxTop)
+            anchorReady = true
+          }
+        }
+        if (Math.abs(w.scrollTop - wantTop) > 0.5 || Math.abs(w.scrollLeft - target.left) > 0.5) {
+          w.scrollTop = wantTop
+          w.scrollLeft = target.left
+        }
+        const aligned = anchorReady && Math.abs(w.scrollTop - wantTop) <= 0.5
+        alignedFrames = aligned ? alignedFrames + 1 : 0
+        if (anchorReady ? alignedFrames >= 4 && stableFrames >= 4 : stableFrames >= 12) { finish(); return }
+      } else {
+        // 还没撑开：先贴到当前底部（触发可见窗口重算），下一帧再试
+        w.scrollTop = maxTop
+        w.scrollLeft = target.left
+      }
+      // 冷启动/首次挂载可能明显慢于热切换（实测有一次 >1.6s 才撑开），给足 5s；用户输入仍会立即取消
+      if (performance.now() - startedAt > 5000) { finish(); return }
+      raf = window.requestAnimationFrame(apply)
+    }
+    const cancel = (): void => {
+      window.cancelAnimationFrame(raf)
+      scrollRestoringRef.current = false
+      scrollRestoreTargetRef.current = null
+      wrapper.style.overflowAnchor = prevOverflowAnchor
+      const w = wrapperRef.current
+      if (w) lastScrollRef.current = { top: w.scrollTop, left: w.scrollLeft }
+    }
+    wrapper.addEventListener('wheel', cancel, { passive: true })
+    wrapper.addEventListener('pointerdown', cancel)
+    wrapper.addEventListener('keydown', cancel)
+    apply()
+    return () => {
+      window.cancelAnimationFrame(raf)
+      wrapper.removeEventListener('wheel', cancel)
+      wrapper.removeEventListener('pointerdown', cancel)
+      wrapper.removeEventListener('keydown', cancel)
+      wrapper.style.overflowAnchor = prevOverflowAnchor
+      // 这里不清 scrollRestoringRef：StrictMode 模拟卸载会先跑 layout cleanup 再跑 passive cleanup，
+      // 若清掉，passive cleanup 的 saveScroll 会把截断的 scrollTop 写回记忆（实测 1125 → 862）。
+    }
+  }, [scrollMemoryKey, eycScale])
+
+  // 虚拟窗口每次变化都同步进滚动记忆（winStart/winEnd）：trackAnchor 只跟 20 帧，之后窗口可能还会再变，
+  // 若记忆里是旧窗口，切回时首帧的种子窗口就对不上，会先差几行再落位。
+  useEffect(() => {
+    if (scrollRestoringRef.current || !scrollMemoryKey) return
+    const mem = editorScrollMemory.get(scrollMemoryKey)
+    if (!mem) return
+    if (mem.winStart === visibleLineWindow.startLine && mem.winEnd === visibleLineWindow.endLine) return
+    editorScrollMemory.set(scrollMemoryKey, { ...mem, winStart: visibleLineWindow.startLine, winEnd: visibleLineWindow.endLine })
+    lastScrollRef.current = { ...lastScrollRef.current, winStart: visibleLineWindow.startLine, winEnd: visibleLineWindow.endLine }
+  }, [visibleLineWindow, scrollMemoryKey])
+
+  // 恢复期间每次重排（clientHeight 从 530 → 492 → 481 等）都在绘制前同步把锚点行校正回原位，
+  // 否则 rAF 的校正晚一帧，那一帧会被画出来（可见首行 141 → 151 → 163 的跳动）。
+  useLayoutEffect(() => {
+    if (!scrollRestoringRef.current) return
+    const rootEl = editorRootRef.current
+    if (rootEl && Math.abs(parseFloat(rootEl.style.zoom || '1') - eycScale) > 0.001) return
+    const w = wrapperRef.current
+    const target = scrollRestoreTargetRef.current
+    if (!w || !target || target.anchorLine == null || target.anchorOffset == null) return
+    const row = w.querySelector<HTMLElement>(`[data-line-index="${target.anchorLine}"]`)
+    if (!row) return
+    const wr = w.getBoundingClientRect()
+    const rr = row.getBoundingClientRect()
+    const maxTop = Math.max(w.scrollHeight - w.clientHeight, 0)
+    const wantTop = Math.min(Math.max(w.scrollTop + ((rr.top - wr.top) - target.anchorOffset) / eycScale, 0), maxTop)
+    if (Math.abs(w.scrollTop - wantTop) > 0.5) w.scrollTop = wantTop
+  })
 
   const focusWrapper = useCallback(() => {
     const wrapper = wrapperRef.current
