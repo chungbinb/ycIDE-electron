@@ -36,7 +36,9 @@ export function collectProjectCallables(sources: Array<{ filePath: string; text:
         current = undefined
         if (isClass && assembly && !classes.has(assembly)) classes.set(assembly, [])
       } else if (line.type === 'sub') {
-        const [name, returnType = '', visibility, description = ''] = fields
+        const [name, returnType = '', visibility, ...restFields] = fields
+        // 备注可能在第 4 段（公开, 保留, 备注）或第 3 段：取后续非空字段拼接，避免丢掉备注
+        const description = restFields.map(field => field.trim()).filter(Boolean).join(', ')
         current = undefined
         const projectInternal = !isClass && visibility === '工程内'
         if (name && (visibility === '公开' || projectInternal) && (!isClass || assembly)) {

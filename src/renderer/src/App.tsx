@@ -558,6 +558,53 @@ function parseProjectDllCommandsByParsedLines(content: string, out: Map<string, 
   }
 }
 
+function findUserSubprogramDetailInText(content: string, subName: string, preferredAssembly = ''): CommandDetail | null {
+  const parsed = parseLines(content)
+  const candidates: CommandDetail[] = []
+  let assembly = ''
+  for (let i = 0; i < parsed.length; i++) {
+    const ln = parsed[i]
+    if (ln.type === 'assembly') { assembly = (ln.fields[0] || '').trim(); continue }
+    if (ln.type !== 'sub') continue
+    const f = ln.fields
+    const name = (f[0] || '').trim()
+    if (name !== subName) continue
+    const params: CommandDetail['params'] = []
+    for (let j = i + 1; j < parsed.length; j++) {
+      const next = parsed[j]
+      if (next.type === 'blank' || next.type === 'comment') continue
+      if (next.type !== 'subParam') break
+      const pf = next.fields
+      const pName = (pf[0] || '').trim()
+      if (!pName) continue
+      const flags = (pf[2] || '').trim()
+      params.push({
+        name: pName,
+        type: (pf[1] || '').trim() || '整数型',
+        description: pf.slice(3).map(part => part.trim()).filter(Boolean).join(', '),
+        optional: flags.includes('可空'),
+        isVariable: flags.includes('传址') || flags.includes('参考'),
+        isArray: flags.includes('数组'),
+      })
+    }
+    const remark = f.slice(3).map(part => part.trim()).filter(Boolean).join(', ')
+    candidates.push({
+      name,
+      englishName: '',
+      description: remark || '用户子程序',
+      returnType: (f[1] || '').trim(),
+      category: '子程序',
+      libraryName: '当前源码',
+      assemblyName: assembly || undefined,
+      isEventSubroutine: false,
+      eventDescription: '',
+      params,
+    })
+  }
+  if (candidates.length === 0) return null
+  return (preferredAssembly && candidates.find(c => c.assemblyName === preferredAssembly)) || candidates[0]
+}
+
 async function findProjectDllDetail(
   lookupName: string,
   projectDir: string,
@@ -1568,6 +1615,43 @@ function App(): React.JSX.Element {
       '通用型': '可承载多种类型的值。',
     }
 
+    const resolveSubprogramDetail = async (subName: string, preferredAssembly: string): Promise<CommandDetail | null> => {
+      const tabs = openTabsRef.current || []
+      let found: CommandDetail | null = null
+      for (const tab of tabs) {
+        const content = tab?.value
+        if (!content) continue
+        if (tab.language !== 'eyc' && !/\.(eyc|ecc)$/i.test(tab.filePath || '')) continue
+        const hit = findUserSubprogramDetailInText(content, subName, preferredAssembly)
+        if (hit) {
+          if (!found || (preferredAssembly && hit.assemblyName === preferredAssembly)) found = hit
+          if (preferredAssembly && hit.assemblyName === preferredAssembly) break
+        }
+      }
+      if (preferredAssembly && found?.assemblyName === preferredAssembly) return found
+      if (currentProjectDir) {
+        try {
+          const opened = new Set(tabs.map(t => (t.filePath || '').replace(/\\/g, '/').toLowerCase()))
+          const files = await window.api?.file?.readDir(currentProjectDir) as string[] | undefined
+          if (files) {
+            for (const f of files) {
+              if (!/\.(eyc|ecc)$/i.test(f)) continue
+              const fp = joinPath(currentProjectDir, f)
+              if (opened.has(fp.replace(/\\/g, '/').toLowerCase())) continue
+              const content = await window.api?.project?.readFile(fp)
+              if (!content) continue
+              const hit = findUserSubprogramDetailInText(content, subName, preferredAssembly)
+              if (hit) {
+                if (!found || (preferredAssembly && hit.assemblyName === preferredAssembly)) found = hit
+                if (preferredAssembly && hit.assemblyName === preferredAssembly) break
+              }
+            }
+          }
+        } catch { /* 读取工程文件失败时退回已收集结果 */ }
+      }
+      return found
+    }
+
     if (commandName.startsWith('__TYPE__:')) {
       const typeName = commandName.slice('__TYPE__:'.length).trim()
       if (!typeName) return
@@ -1654,19 +1738,20 @@ function App(): React.JSX.Element {
         }
       }
 
+      const resolved = await resolveSubprogramDetail(subName, assemblyName)
       if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
       setCommandDetail({
         name: subName,
         englishName: '',
-        description: '',
-        returnType: '',
+        description: resolved?.description || '',
+        returnType: resolved?.returnType || '',
         category: '子程序',
         libraryName: '当前源码',
-        assemblyName,
+        assemblyName: assemblyName || resolved?.assemblyName || '',
         isEventSubroutine: !!eventDescription,
         eventDescription,
-        params: [],
+        params: resolved?.params || [],
       })
       setShowOutput(true)
       return
@@ -1726,8 +1811,13 @@ function App(): React.JSX.Element {
       const subName = (sep >= 0 ? payload.slice(0, sep) : payload).trim()
       const assemblyName = (sep >= 0 ? payload.slice(sep + 1) : '').trim()
       if (!subName) return
+      const resolved = await resolveSubprogramDetail(subName, assemblyName)
+      if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
-      setCommandDetail({
+      setCommandDetail(resolved ? {
+        ...resolved,
+        assemblyName: resolved.assemblyName || assemblyName,
+      } : {
         name: subName,
         englishName: '',
         description: '',
@@ -1784,7 +1874,14 @@ function App(): React.JSX.Element {
         if (projectDllDetail) {
           setCommandDetail(projectDllDetail)
         } else {
-          setCommandDetail({ name, englishName: '', description: NOT_FOUND_DESC, returnType: '', category: '', libraryName: '', params: [] })
+          // 库命令/控件方法/DLL 均未命中：尝试按用户子程序（含 .ecc 类方法，对象.方法 已归一化为方法名）解析真实签名
+          const userSubDetail = await resolveSubprogramDetail(name, '')
+          if (version !== commandHintVersion.current) return
+          if (userSubDetail) {
+            setCommandDetail(userSubDetail)
+          } else {
+            setCommandDetail({ name, englishName: '', description: NOT_FOUND_DESC, returnType: '', category: '', libraryName: '', params: [] })
+          }
         }
       }
     }

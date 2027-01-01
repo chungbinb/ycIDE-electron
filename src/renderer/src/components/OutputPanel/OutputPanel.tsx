@@ -824,11 +824,15 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
                   </div>
                 )
               }
-              return (
-                <div className="cmd-detail">
-                  <div className="cmd-detail-desc">子程序名：{cd.name};  所处程序集: {cd.assemblyName || '（未识别）'}</div>
-                </div>
-              )
+              // 已解析出返回类型/参数/备注的用户子程序：走下方完整调用格式展示；无签名数据才保留原简要信息
+              const hasSourceSignature = !!cd.returnType || cd.params.length > 0 || !!cd.description
+              if (!hasSourceSignature) {
+                return (
+                  <div className="cmd-detail">
+                    <div className="cmd-detail-desc">子程序名：{cd.name};  所处程序集: {cd.assemblyName || '（未识别）'}</div>
+                  </div>
+                )
+              }
             }
             // 中文类型名对应的英文名映射
             const typeEnglishMap: Record<string, string> = {

@@ -511,6 +511,25 @@ const pluginPage: EditorTab = { id: 'ycide:plugins', label: '插件管理', lang
 
 type RecentProject = { label: string; path: string }
 
+// 断点映射键（App.toggleBreakpoint 用 getBaseName(fileId)）与调试器输出的 file 都是工程文件名
+// （如「程序集1.eyc」「_启动窗口.eyc」）；而标签页标题是 .程序集 里的名字（如「程序集1」
+// 「窗口程序集_启动窗口」）。只按标题匹配会永远匹配不上，断点圆点 / 调试行高亮 / 调试变量悬停
+// （变量信息）就全部失效。下面统一取文件名（全名、主名）与标签标题作为候选键。
+function editorSourceBaseName(value: string): string {
+  const raw = (value || '').trim()
+  const parts = raw.split(/[\\/]/)
+  return parts[parts.length - 1] || raw
+}
+function normalizeEditorSourceKey(value: string): string {
+  return editorSourceBaseName(value).toLowerCase()
+}
+function editorTabSourceKeys(tab: EditorTab | null | undefined): string[] {
+  if (!tab) return []
+  const fileName = editorSourceBaseName(tab.filePath || tab.id || '')
+  const keys = [fileName, tab.label || '', fileName.replace(/\.[^.]+$/, '')]
+  return keys.map(k => k.trim()).filter(Boolean)
+}
+
 const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path: string) => Promise<EditorTab | null>; renameManifest?: string; recentProjects?: RecentProject[]; onOpenRecentProject?: (item: RecentProject) => void; onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; targetArch?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ loadRenameTab, renameManifest, recentProjects, onOpenRecentProject, themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'topleft', targetPlatform = 'windows', targetArch = 'x64', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
   const [tabs, setTabs] = useState<EditorTab[]>([])
   const [activeTabId, setActiveTabId] = useState<string | null>(null)
@@ -2276,9 +2295,21 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     },
   })
   // 装饰服务：当前文档的断点、调试位置与变量、AI 改动差异
-  const activeTabLabel = activeTab?.label ?? ''
-  const activeBreakpointLines = breakpointsByFile[activeTabLabel]
-  const activeDebugLine = debugLocation?.file === activeTabLabel ? debugLocation.line : undefined
+  // 文件名 / 主名 / 标签标题都作为候选键：断点与调试器按工程文件名（*.eyc）记录，
+  // 标签标题可能是 .程序集 名称（两者不一致时旧代码永远匹配不上）。
+  const activeTabSourceKeys = useMemo(() => editorTabSourceKeys(activeTab), [activeTab])
+  const activeBreakpointLines = useMemo(() => {
+    for (const key of activeTabSourceKeys) {
+      const lines = breakpointsByFile[key] || breakpointsByFile[key.toLowerCase()]
+      if (lines && lines.length > 0) return lines
+    }
+    return undefined
+  }, [breakpointsByFile, activeTabSourceKeys])
+  const activeDebugLine = useMemo(() => {
+    if (!debugLocation || !debugLocation.file) return undefined
+    const fileKey = normalizeEditorSourceKey(debugLocation.file)
+    return activeTabSourceKeys.some(key => normalizeEditorSourceKey(key) === fileKey) ? debugLocation.line : undefined
+  }, [debugLocation, activeTabSourceKeys])
   const activeDocumentDecorations = useMemo(() => ({
     ...EMPTY_DECORATIONS,
     breakpointLines: activeBreakpointLines || EMPTY_BREAKPOINT_LINES,

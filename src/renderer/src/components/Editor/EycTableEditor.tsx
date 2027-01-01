@@ -375,6 +375,132 @@ function ensureMinimalFlowBodies(lines: string[]): string[] {
 const EMPTY_ARRAY: never[] = []
 const EMPTY_LINE_SET: Set<number> = new Set()
 
+// 变量悬停信息：普通编辑显示声明信息（名称/类型/作用域/数组/备注）；调试暂停时附加当前值 value
+interface HoverVariableInfo {
+  name: string
+  type: string
+  value?: string
+  scope?: string
+  arrayText?: string
+  remark?: string
+  // 自定义数据类型成员列表 / 子程序参数列表
+  sectionTitle?: string
+  members?: string[]
+}
+
+interface HoverClassMember { name: string; type: string; array?: string; remark?: string }
+interface HoverClassMethod { name: string; returnType: string; visibility: string; remark?: string; params: Array<{ name: string; type: string; flags?: string; remark?: string }> }
+interface HoverClassInfo { name: string; base: string; visibility: string; remark?: string; sourceFile: string; members: HoverClassMember[]; methods: HoverClassMethod[] }
+
+// 从 .ecc 解析行收集类名/基类/类成员（.程序集变量）与类方法（.子程序 + .参数）
+function parseClassInfoFromLines(lines: ReturnType<typeof parseLines>, sourceFile: string): HoverClassInfo | null {
+  let cls: HoverClassInfo | null = null
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i]
+    const f = ln.fields
+    if (ln.type === 'assembly') {
+      const name = (f[0] || '').trim()
+      if (!name) { cls = null; continue }
+      cls = {
+        name,
+        base: (f[1] || '').trim(),
+        visibility: (f[2] || '').trim(),
+        remark: f.slice(3).map(part => part.trim()).filter(Boolean).join(', ') || undefined,
+        sourceFile,
+        members: [],
+        methods: [],
+      }
+      continue
+    }
+    if (!cls) continue
+    if (ln.type === 'assemblyVar') {
+      const name = (f[0] || '').trim()
+      if (!name || cls.members.some(m => m.name === name)) continue
+      cls.members.push({
+        name,
+        type: (f[1] || '').trim() || '整数型',
+        array: unquote((f[3] || '').trim()) || undefined,
+        remark: f.slice(4).map(part => part.trim()).filter(Boolean).join(', ') || undefined,
+      })
+      continue
+    }
+    if (ln.type === 'sub') {
+      const name = (f[0] || '').trim()
+      if (!name || cls.methods.some(m => m.name === name)) continue
+      const params: HoverClassMethod['params'] = []
+      for (let j = i + 1; j < lines.length; j++) {
+        const next = lines[j]
+        if (next.type === 'blank' || next.type === 'comment') continue
+        if (next.type !== 'subParam') break
+        const pf = next.fields
+        const pName = (pf[0] || '').trim()
+        if (!pName) continue
+        const flags = (pf[2] || '').trim()
+        params.push({
+          name: pName,
+          type: (pf[1] || '').trim() || '整数型',
+          flags: flags || undefined,
+          remark: pf.slice(3).map(part => part.trim()).filter(Boolean).join(', ') || undefined,
+        })
+      }
+      cls.methods.push({
+        name,
+        returnType: (f[1] || '').trim(),
+        visibility: (f[2] || '').trim(),
+        remark: f.slice(3).map(part => part.trim()).filter(Boolean).join(', ') || undefined,
+        params,
+      })
+    }
+  }
+  return cls
+}
+// ===== 行内编辑输入框悬停：按鼠标横坐标 + 输入框实际字体测量定位所在标识符 =====
+let codeHoverMeasureCtx: CanvasRenderingContext2D | null = null
+const CODE_HOVER_TOKEN_CHAR = /[A-Za-z0-9_\u4e00-\u9fff\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ff.．。]/
+function resolveCodeTokenAtPoint(input: HTMLInputElement, text: string, clientX: number): { token: string; left: number; right: number } | null {
+  if (!text) return null
+  try {
+    const rect = input.getBoundingClientRect()
+    const style = window.getComputedStyle(input)
+    if (!codeHoverMeasureCtx) codeHoverMeasureCtx = document.createElement('canvas').getContext('2d')
+    const ctx = codeHoverMeasureCtx
+    if (!ctx) return null
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    const padL = parseFloat(style.paddingLeft) || 0
+    const padR = parseFloat(style.paddingRight) || 0
+    const borderL = parseFloat(style.borderLeftWidth) || 0
+    const borderR = parseFloat(style.borderRightWidth) || 0
+    const contentLeft = rect.left + borderL + padL
+    const contentRight = rect.right - borderR - padR
+    if (clientX < contentLeft || clientX > contentRight) return null
+    const offsetX = clientX - contentLeft + input.scrollLeft
+    let pos = 0
+    let hit = -1
+    for (let i = 0; i < text.length; i++) {
+      const w = ctx.measureText(text[i]).width
+      if (offsetX >= pos && offsetX < pos + w) { hit = i; break }
+      pos += w
+    }
+    if (hit < 0) return null
+    if (!CODE_HOVER_TOKEN_CHAR.test(text[hit])) return null
+    let a = hit
+    let b = hit
+    while (a > 0 && CODE_HOVER_TOKEN_CHAR.test(text[a - 1])) a--
+    while (b + 1 < text.length && CODE_HOVER_TOKEN_CHAR.test(text[b + 1])) b++
+    let token = text.slice(a, b + 1)
+    while (token.length > 0 && /^[.．。]/.test(token)) { token = token.slice(1); a++ }
+    while (token.length > 0 && /[.．。]$/.test(token)) { token = token.slice(0, -1); b-- }
+    if (!token || !/[\p{L}_]/u.test(token)) return null
+    let prefixW = 0
+    for (let i = 0; i < a; i++) prefixW += ctx.measureText(text[i]).width
+    let tokenW = 0
+    for (let i = a; i <= b; i++) tokenW += ctx.measureText(text[i]).width
+    return { token, left: contentLeft + prefixW - input.scrollLeft, right: contentLeft + prefixW + tokenW - input.scrollLeft }
+  } catch {
+    return null
+  }
+}
+
 // 同一源码行可生成多个表格行。用行对象关联编号，折叠后块索引会变化。
 
 
@@ -420,6 +546,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const flowIndentRef = useRef<string>('')
   const userVarNamesRef = useRef<Set<string>>(new Set())
   const userSubNamesRef = useRef<Set<string>>(new Set())
+  // 全部用户子程序名（当前文档 + 跨文件项目公开/工程内子程序），用于点击提示/格式化判定
+  const userSubCompletionNamesRef = useRef<Set<string>>(new Set())
   const wasFlowStartRef = useRef(false) // 编辑行是否为流程起始行（用于防止流程命令缩进翻倍）
   const wasFlowKwRef = useRef<string>('') // 编辑行原始流程关键字（如果/如果真/判断/循环...），用于在删除流程命令时溶解流程块
   const wasFlowOrigIndentRef = useRef<string>('') // 编辑流程起始行的"真实"前导空格（flowIndent 在回退路径下可能虚撑，需要真值用于熔解）
@@ -479,7 +607,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const [resourcePreviewMsg, setResourcePreviewMsg] = useState('')
   const [resourcePreviewMeta, setResourcePreviewMeta] = useState<{ mime: string; ext: string; filePath: string; sizeBytes: number; modifiedAtMs: number } | null>(null)
   const [resourcePreviewMediaMeta, setResourcePreviewMediaMeta] = useState<{ width?: number; height?: number; durationSec?: number }>({})
-  const [debugHover, setDebugHover] = useState<{ x: number; y: number; variable: { name: string; type: string; value: string } } | null>(null)
+  const [debugHover, setDebugHover] = useState<{ x: number; y: number; variable: HoverVariableInfo } | null>(null)
+  // 统一符号悬停查询（变量 / a.b 成员 / 子程序 / 自定义数据类型）与表格单元格悬停查询，由下方 symbolHover useMemo 每次渲染更新
+  const symbolHoverLookupRef = useRef<(name: string, lineIndex: number) => HoverVariableInfo | null>(() => null)
+  const tableCellHoverLookupRef = useRef<(lineIndex: number, fieldIdx: number) => HoverVariableInfo | null>(() => null)
+  // 对象.成员/方法 访问解析（用于点击提示把 类实例.方法 路由到用户子程序提示）
+  const resolveClassMemberAccessRef = useRef<(name: string, lineIndex: number) => { className: string; memberName: string; isMethod: boolean } | null>(() => null)
   const [themeRevision, setThemeRevision] = useState(0)
   const [diagnosticsText, setDiagnosticsText] = useState(value)
   const [diagnosticsErrorLines, setDiagnosticsErrorLines] = useState<number[]>([])
@@ -491,22 +624,38 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return map
   }, [debugVariables])
 
-  const renderDebugAwareSpan = useCallback((text: string, className: string, keyPrefix: string) => {
+  const renderDebugAwareSpan = useCallback((text: string, className: string, keyPrefix: string, lineIndex = -1) => {
     const parts = splitDebugRenderableText(text)
     return parts.map((part, index) => {
-      const variable = part.token ? debugVariableMap.get(part.token) : undefined
-      if (!variable) {
-        return <span key={`${keyPrefix}-${index}`} className={className}>{part.text}</span>
+      const token = part.token
+      // 调试暂停：悬停显示当前值（优先于普通变量信息）
+      const dbgVar = token ? debugVariableMap.get(token) : undefined
+      if (dbgVar) {
+        const variable: HoverVariableInfo = { name: dbgVar.name, type: dbgVar.type, value: dbgVar.value }
+        return (
+          <span
+            key={`${keyPrefix}-${index}`}
+            className={`${className} eyc-debug-hoverable`}
+            onMouseEnter={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable })}
+            onMouseMove={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable })}
+            onMouseLeave={() => setDebugHover(current => (current?.variable.name === variable.name ? null : current))}
+          >{part.text}</span>
+        )
       }
-      return (
-        <span
-          key={`${keyPrefix}-${index}`}
-          className={`${className} eyc-debug-hoverable`}
-          onMouseEnter={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable })}
-          onMouseMove={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable })}
-          onMouseLeave={() => setDebugHover(current => (current?.variable.name === variable.name ? null : current))}
-        >{part.text}</span>
-      )
+      // 普通编辑：悬停已声明的变量 → 显示变量信息（名称/类型/作用域/数组/备注）
+      const info = token ? symbolHoverLookupRef.current(token, lineIndex) : null
+      if (info) {
+        return (
+          <span
+            key={`${keyPrefix}-${index}`}
+            className={`${className} eyc-var-hoverable`}
+            onMouseEnter={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable: info })}
+            onMouseMove={(e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable: info })}
+            onMouseLeave={() => setDebugHover(current => (current?.variable.name === info.name ? null : current))}
+          >{part.text}</span>
+        )
+      }
+      return <span key={`${keyPrefix}-${index}`} className={className}>{part.text}</span>
     })
   }, [debugVariableMap])
 
@@ -595,14 +744,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const pendingParamDragRef = useRef<{ lineIndex: number; anchorArg: number; x: number; y: number } | null>(null)
   const suppressParamClickRef = useRef(false)  // 拖选刚结束时吞掉随后的 click，避免误进入编辑
 
-  // 悬停命令说明窗（照易语言）：鼠标停在命令名上稍候弹出签名+解释的浮动提示
+  // 悬停命令说明窗（照易语言）：鼠标停在命令名上即时弹出签名+解释的浮动提示
   const [cmdHoverTip, setCmdHoverTip] = useState<{ cmd: CompletionItem; x: number; y: number } | null>(null)
-  const cmdHoverTimerRef = useRef<number | null>(null)
   const clearCmdHoverTip = useCallback(() => {
-    if (cmdHoverTimerRef.current !== null) {
-      window.clearTimeout(cmdHoverTimerRef.current)
-      cmdHoverTimerRef.current = null
-    }
     setCmdHoverTip(prev => (prev ? null : prev))
   }, [])
   const resolveHoverCommand = useCallback((spanText: string, isMember: boolean): CompletionItem | null => {
@@ -618,19 +762,52 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [])
   const scheduleCmdHoverTip = useCallback((e: React.MouseEvent, spanText: string, isMember: boolean) => {
     const target = e.currentTarget as HTMLElement
-    if (cmdHoverTimerRef.current !== null) window.clearTimeout(cmdHoverTimerRef.current)
-    cmdHoverTimerRef.current = window.setTimeout(() => {
-      cmdHoverTimerRef.current = null
-      const cmd = resolveHoverCommand(spanText, isMember)
-      if (!cmd) return
-      // 延时到点时目标 span 可能已被重渲染/卸载（乐观编辑把代码行换成输入框、滚动虚拟化等）：
-      // 此时 getBoundingClientRect() 全为 0，会把提示弹到 IDE 左上角(0,0)。脱离 DOM 或零尺寸则不弹。
-      if (!target.isConnected) return
-      const rect = target.getBoundingClientRect()
-      if (rect.width === 0 && rect.height === 0) return
-      setCmdHoverTip({ cmd, x: rect.left, y: rect.bottom + 4 })
-    }, 420)
+    const cmd = resolveHoverCommand(spanText, isMember)
+    if (!cmd) return
+    // 目标 span 可能刚被重渲染/卸载（乐观编辑把代码行换成输入框、滚动虚拟化等）：脱离 DOM 或零尺寸则不弹
+    if (!target.isConnected) return
+    const rect = target.getBoundingClientRect()
+    if (rect.width === 0 && rect.height === 0) return
+    setCmdHoverTip({ cmd, x: rect.left, y: rect.bottom + 4 })
   }, [resolveHoverCommand])
+  // 点击选中代码行/参数值后会切成行内 <input>，原 token span 被卸载；在输入框内按鼠标位置命中标识符继续显示悬停提示
+  const lastCodeInputHoverRef = useRef<string>('')
+  const clearCodeInputHover = useCallback(() => {
+    lastCodeInputHoverRef.current = ''
+    setDebugHover(current => (current ? null : current))
+    setCmdHoverTip(prev => (prev ? null : prev))
+  }, [])
+  const handleCodeInputHover = useCallback((e: React.MouseEvent<HTMLInputElement>, lineIndex: number) => {
+    const hit = resolveCodeTokenAtPoint(e.currentTarget, e.currentTarget.value, e.clientX)
+    if (!hit) {
+      lastCodeInputHoverRef.current = ''
+      setDebugHover(current => (current ? null : current))
+      setCmdHoverTip(prev => (prev ? null : prev))
+      return
+    }
+    const key = `${lineIndex}:${hit.token}`
+    if (lastCodeInputHoverRef.current === key) return
+    lastCodeInputHoverRef.current = key
+    const info = symbolHoverLookupRef.current(hit.token, lineIndex)
+    if (info) {
+      setCmdHoverTip(prev => (prev ? null : prev))
+      setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable: info })
+      return
+    }
+    const cmd = resolveHoverCommand(hit.token, /[.．。]/.test(hit.token))
+    if (cmd) {
+      setDebugHover(current => (current ? null : current))
+      setCmdHoverTip({ cmd, x: hit.left, y: e.currentTarget.getBoundingClientRect().bottom + 4 })
+      return
+    }
+    setDebugHover(current => (current ? null : current))
+    setCmdHoverTip(prev => (prev ? null : prev))
+  }, [resolveHoverCommand])
+  const inlineExprHoverProps = useCallback((lineIndex: number) => ({
+    onMouseEnter: (e: React.MouseEvent<HTMLInputElement>) => handleCodeInputHover(e, lineIndex),
+    onMouseMove: (e: React.MouseEvent<HTMLInputElement>) => handleCodeInputHover(e, lineIndex),
+    onMouseLeave: clearCodeInputHover,
+  }), [handleCodeInputHover, clearCodeInputHover])
   // 命令悬停提示是纯信息弹窗：任何点击/按键/滚动都关掉它。仅靠 span 的 onMouseLeave 不够——
   // 点击触发乐观编辑会把 span 换成输入框、mouseLeave 不触发，弹窗会卡住不消失。
   useEffect(() => {
@@ -2978,6 +3155,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const isCallable = (isCodeLineEdit || isParamExprEdit) && (
       commandPool.some(c => c.name === item.name)
       || userSubNamesRef.current.has(item.name)
+      // 用户定义子程序（含当前文档与跨文件项目公开子程序）：与支持库命令一致，按空格/回车自动补括号与参数占位
+      || (item.category === '子程序' && item.libraryName === '用户定义')
       // 项目类的公开方法（对象.方法）同样可调用
       || (item.isMember && item.category === '方法')
     )
@@ -2995,7 +3174,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       } else {
         callSuffix = '（）'
       }
-      caretExtra = 2
+      // 光标落在左括号后的第 1 个参数槽（空括号时即括号内）
+      caretExtra = 1
     }
 
     const normalizedAfter = isCodeLineEdit
@@ -3257,7 +3437,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     if (trimmed.startsWith('.')) return [val]
     const cmd = resolved.command || allCmdPool.find(c => c.name === lookupCmdName)
     if (!cmd) {
-      if (userSubNamesRef.current.has(cmdName)) {
+      if (userSubCompletionNamesRef.current.has(cmdName)) {
         return [prefix + cmdName + '（）']
       }
       return [val]
@@ -3547,6 +3727,18 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return ''
   }, [parsedLines])
 
+  // 点击提示：把用户子程序（当前文档/跨文件）与 类实例.方法 调用路由到 __SUB__（App 解析真实签名）
+  const toUserSubHintName = useCallback((cmdName: string, lineIndex: number, ownerAssembly: string): string => {
+    const trimmed = (cmdName || '').trim()
+    if (!trimmed) return trimmed
+    if (userSubCompletionNamesRef.current.has(trimmed)) return `__SUB__:${trimmed}:${ownerAssembly}`
+    if (/[.．。]/.test(trimmed)) {
+      const access = resolveClassMemberAccessRef.current(trimmed, lineIndex)
+      if (access?.isMethod) return `__SUB__:${access.memberName}:${access.className}`
+    }
+    return trimmed
+  }, [])
+
   const handleTableCellHint = useCallback((lineIndex: number, fieldIdx: number, cellText: string): void => {
     if (!onCommandClick || fieldIdx < 0) return
     const ln = parsedLines[lineIndex]
@@ -3762,6 +3954,365 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     return groups
   }, [parsedLines, subFoldRanges, varPanelCurrentSub, varPanelQuery])
+
+  // ===== 普通编辑悬停变量的声明信息（名称/类型/作用域/数组/备注）=====
+  // 作用域解析：先按所在行定位所属子程序（参数/局部变量，重名时子程序内优先），再回退程序集变量/全局变量/窗口组件。
+  const variableHoverLookup = useMemo(() => {
+    const typeOf = (f: string[]): string => (f[1] || '').trim() || '整数型'
+    const arrayOf = (raw: string): string => {
+      const size = (raw || '').trim()
+      return size ? `数组[${size}]` : ''
+    }
+    const remarkOf = (f: string[], from: number): string | undefined => {
+      const text = f.slice(from).join(', ').trim()
+      return text || undefined
+    }
+    const globalMap = new Map<string, HoverVariableInfo>()
+    const assemblyMap = new Map<string, HoverVariableInfo>()
+    const controlMap = new Map<string, HoverVariableInfo>()
+    for (const v of projectGlobalVars) {
+      const name = (v.name || '').trim()
+      if (name) globalMap.set(name, { name, type: (v.type || '').trim() || '整数型', scope: '全局变量' })
+    }
+    for (const item of windowControlTypes) {
+      const name = ((item && item.name) || '').trim()
+      if (name) controlMap.set(name, { name, type: ((item && item.type) || '').trim() || '窗口组件', scope: '窗口组件' })
+    }
+    for (let i = 0; i < parsedLines.length; i++) {
+      const ln = parsedLines[i]
+      const f = ln.fields
+      const name = (f[0] || '').trim()
+      if (!name) continue
+      if (ln.type === 'globalVar') {
+        globalMap.set(name, { name, type: typeOf(f), arrayText: arrayOf(unquote((f[3] || '').trim())), remark: remarkOf(f, 4), scope: '全局变量' })
+      } else if (ln.type === 'assemblyVar') {
+        assemblyMap.set(name, { name, type: typeOf(f), arrayText: arrayOf(unquote((f[3] || '').trim())), remark: remarkOf(f, 4), scope: isClassModule ? '类成员' : '程序集变量' })
+      }
+    }
+    const subVars = subFoldRanges.map(range => ({ range, vars: new Map<string, HoverVariableInfo>() }))
+    const subOfLine: number[] = new Array(parsedLines.length).fill(-1)
+    subVars.forEach((sv, si) => {
+      const start = Math.max(0, sv.range.startLine)
+      const end = Math.min(parsedLines.length - 1, sv.range.endLine)
+      for (let i = start; i <= end; i++) {
+        subOfLine[i] = si
+        const ln = parsedLines[i]
+        const f = ln.fields
+        const name = (f[0] || '').trim()
+        if (!name) continue
+        if (ln.type === 'subParam') {
+          const flags = f[2] || ''
+          sv.vars.set(name, {
+            name, type: typeOf(f),
+            arrayText: flags.includes('数组') ? '数组' : '',
+            remark: remarkOf(f, 3),
+            scope: `参数 · ${sv.range.name}`,
+          })
+        } else if (ln.type === 'localVar') {
+          sv.vars.set(name, {
+            name, type: typeOf(f),
+            arrayText: arrayOf(unquote((f[3] || '').trim())),
+            remark: remarkOf(f, 4),
+            scope: `${f[2] === '静态' ? '静态局部变量' : '局部变量'} · ${sv.range.name}`,
+          })
+        }
+      }
+    })
+    return (name: string, lineIndex: number): HoverVariableInfo | null => {
+      const si = lineIndex >= 0 && lineIndex < subOfLine.length ? subOfLine[lineIndex] : -1
+      if (si >= 0) {
+        const hit = subVars[si].vars.get(name)
+        if (hit) return hit
+      }
+      return assemblyMap.get(name) || globalMap.get(name) || controlMap.get(name) || null
+    }
+  }, [parsedLines, subFoldRanges, projectGlobalVars, windowControlTypes, isClassModule])
+  // ===== 普通编辑悬停：自定义数据类型 / 子程序 / 成员访问 / 表格声明单元格 =====
+  const symbolHover = useMemo(() => {
+    interface HoverDataTypeMember { name: string; type: string; array?: string; remark?: string }
+    interface HoverDataType { name: string; remark?: string; members: HoverDataTypeMember[] }
+    interface HoverSubParam { name: string; type: string; flags?: string; remark?: string }
+    interface HoverSubprogram { name: string; returnType: string; visibility: string; remark?: string; params: HoverSubParam[]; sourceFile: string }
+    const cleanJoin = (arr: string[]): string | undefined => {
+      const text = arr.map(part => (part || '').trim()).filter(Boolean).join(', ')
+      return text || undefined
+    }
+    const baseNameOf = (p?: string): string => ((p || '').split(/[\\/]/).pop() || '')
+    // --- 自定义数据类型：项目级（含磁盘 .edt / 已打开标签）打底，当前文档解析覆盖（带备注/数组） ---
+    const dataTypeMap = new Map<string, HoverDataType>()
+    for (const dt of projectDataTypes || []) {
+      const nm = (dt?.name || '').trim()
+      if (!nm) continue
+      dataTypeMap.set(nm, {
+        name: nm,
+        members: (dt.fields || []).map(f => ({ name: (f.name || '').trim(), type: (f.type || '').trim() || '整数型' })).filter(m => m.name),
+      })
+    }
+    let currentDataType: HoverDataType | null = null
+    for (let i = 0; i < parsedLines.length; i++) {
+      const ln = parsedLines[i]
+      const f = ln.fields
+      if (ln.type === 'dataType') {
+        const nm = (f[0] || '').trim()
+        if (!nm) { currentDataType = null; continue }
+        currentDataType = { name: nm, remark: cleanJoin(f.slice(2)), members: [] }
+        dataTypeMap.set(nm, currentDataType)
+        continue
+      }
+      if (ln.type === 'dataTypeMember') {
+        if (!currentDataType) continue
+        const nm = (f[0] || '').trim()
+        if (!nm || currentDataType.members.some(m => m.name === nm)) continue
+        currentDataType.members.push({
+          name: nm,
+          type: (f[1] || '').trim() || '整数型',
+          array: unquote((f[3] || '').trim()) || undefined,
+          remark: cleanJoin(f.slice(4)),
+        })
+        continue
+      }
+      if (ln.type !== 'blank' && ln.type !== 'comment') currentDataType = null
+    }
+    const dataTypeInfo = (rawName: string): HoverVariableInfo | null => {
+      const nm = (rawName || '').trim()
+      if (!nm) return null
+      const dt = dataTypeMap.get(nm)
+      if (!dt) return null
+      const MAX_MEMBERS = 16
+      const memberLines = dt.members.slice(0, MAX_MEMBERS).map(m =>
+        `${m.name}  ${m.type}${m.array ? `[${m.array}]` : ''}${m.remark ? `  // ${m.remark}` : ''}`)
+      if (dt.members.length > MAX_MEMBERS) memberLines.push(`… 其余 ${dt.members.length - MAX_MEMBERS} 个成员`)
+      return {
+        name: dt.name,
+        type: '自定义数据类型',
+        remark: dt.remark,
+        sectionTitle: dt.members.length > 0 ? `成员（${dt.members.length}）` : undefined,
+        members: memberLines.length > 0 ? memberLines : undefined,
+      }
+    }
+    const memberInfo = (owner: HoverDataType, m: HoverDataTypeMember): HoverVariableInfo => ({
+      name: m.name,
+      type: m.type,
+      arrayText: m.array ? `数组[${m.array}]` : '',
+      scope: `成员 · ${owner.name}`,
+      remark: m.remark,
+    })
+    const findMemberInfo = (typeName: string, memberName: string): HoverVariableInfo | null => {
+      const tn = (typeName || '').trim()
+      if (!tn || !memberName) return null
+      const dt = dataTypeMap.get(tn) || dataTypeMap.get(tn.split(/[.．。]/).pop() || '')
+      if (!dt) return null
+      const m = dt.members.find(item => item.name === memberName)
+      return m ? memberInfo(dt, m) : null
+    }
+    // --- 子程序：项目公开子程序打底，当前文档全部子程序（含私有、参数、备注）覆盖 ---
+    const subMap = new Map<string, HoverSubprogram>()
+    for (const sp of projectSubprograms || []) {
+      const nm = (sp?.name || '').trim()
+      if (!nm) continue
+      subMap.set(nm, {
+        name: nm,
+        returnType: (sp.returnType || '').trim(),
+        visibility: sp.projectInternal ? '工程内' : '公开',
+        remark: (sp.description || '').trim() || undefined,
+        params: (sp.params || []).map(p => ({ name: (p.name || '').trim(), type: (p.type || '').trim() || '整数型' })),
+        sourceFile: baseNameOf(sp.filePath),
+      })
+    }
+    const currentSourceName = baseNameOf(filePath)
+    for (let i = 0; i < parsedLines.length; i++) {
+      const ln = parsedLines[i]
+      if (ln.type !== 'sub') continue
+      const f = ln.fields
+      const nm = (f[0] || '').trim()
+      if (!nm) continue
+      const params: HoverSubParam[] = []
+      for (let j = i + 1; j < parsedLines.length; j++) {
+        const next = parsedLines[j]
+        if (next.type === 'blank' || next.type === 'comment') continue
+        if (next.type !== 'subParam') break
+        const pf = next.fields
+        const pn = (pf[0] || '').trim()
+        if (!pn) continue
+        const flags = (pf[2] || '').trim()
+        params.push({ name: pn, type: (pf[1] || '').trim() || '整数型', flags: flags || undefined, remark: cleanJoin(pf.slice(3)) })
+      }
+      const vis = (f[2] || '').trim()
+      subMap.set(nm, {
+        name: nm,
+        returnType: (f[1] || '').trim(),
+        visibility: vis === '公开' || vis === '工程内' ? vis : '',
+        remark: cleanJoin(f.slice(3)),
+        params,
+        sourceFile: currentSourceName,
+      })
+    }
+    const subInfo = (rawName: string): HoverVariableInfo | null => {
+      const nm = (rawName || '').trim()
+      if (!nm) return null
+      const sp = subMap.get(nm)
+      if (!sp) return null
+      const scopeParts: string[] = []
+      if (sp.returnType) scopeParts.push(`返回值 ${sp.returnType}`)
+      if (sp.visibility) scopeParts.push(sp.visibility)
+      if (sp.sourceFile) scopeParts.push(sp.sourceFile)
+      const paramLines = sp.params.map(p =>
+        `${p.name}  ${p.type}${p.flags ? ` · ${p.flags}` : ''}${p.remark ? `  // ${p.remark}` : ''}`)
+      return {
+        name: sp.name,
+        type: '子程序',
+        scope: scopeParts.join(' · '),
+        remark: sp.remark,
+        sectionTitle: sp.params.length > 0 ? `参数（${sp.params.length}）` : undefined,
+        members: paramLines.length > 0 ? paramLines : undefined,
+      }
+    }
+    // --- 类模块（.ecc）：类名/基类/类成员/类方法 ---
+    const classMap = new Map<string, HoverClassInfo>()
+    for (const source of projectSources || []) {
+      if (!/\.ecc$/i.test(source.filePath || '')) continue
+      const parsedClass = parseClassInfoFromLines(parseLines(source.text || ''), baseNameOf(source.filePath))
+      if (parsedClass) classMap.set(parsedClass.name, parsedClass)
+    }
+    if (isClassModule) {
+      const currentClass = parseClassInfoFromLines(parsedLines, currentSourceName)
+      if (currentClass) classMap.set(currentClass.name, currentClass)
+    }
+    const classInfo = (rawName: string): HoverVariableInfo | null => {
+      const nm = (rawName || '').trim()
+      if (!nm) return null
+      const cls = classMap.get(nm)
+      if (!cls) return null
+      const scopeParts: string[] = []
+      if (cls.visibility) scopeParts.push(cls.visibility)
+      if (cls.base) scopeParts.push(`基类 ${cls.base}`)
+      if (cls.sourceFile) scopeParts.push(cls.sourceFile)
+      const bodyLines: string[] = []
+      for (const m of cls.members) bodyLines.push(`${m.name}  ${m.type}${m.array ? `[${m.array}]` : ''}${m.remark ? `  // ${m.remark}` : ''}`)
+      for (const m of cls.methods) {
+        const sig = m.params.map(p => `${p.name} ${p.type}${p.flags ? ` · ${p.flags}` : ''}`).join(', ')
+        bodyLines.push(`${m.name}（${sig}）${m.returnType ? ` → ${m.returnType}` : ''}${m.visibility ? ` · ${m.visibility}` : ''}${m.remark ? `  // ${m.remark}` : ''}`)
+      }
+      const MAX_CLASS_LINES = 20
+      const memberLines = bodyLines.slice(0, MAX_CLASS_LINES)
+      if (bodyLines.length > MAX_CLASS_LINES) memberLines.push(`… 其余 ${bodyLines.length - MAX_CLASS_LINES} 项`)
+      const titleParts: string[] = []
+      if (cls.members.length > 0) titleParts.push(`成员（${cls.members.length}）`)
+      if (cls.methods.length > 0) titleParts.push(`方法（${cls.methods.length}）`)
+      return {
+        name: cls.name,
+        type: '类模块',
+        scope: scopeParts.join(' · '),
+        remark: cls.remark,
+        sectionTitle: titleParts.join(' · ') || undefined,
+        members: memberLines.length > 0 ? memberLines : undefined,
+      }
+    }
+    const findClassMemberOrMethod = (typeName: string, memberName: string): HoverVariableInfo | null => {
+      const tn = (typeName || '').trim()
+      if (!tn) return null
+      const cls = classMap.get(tn) || classMap.get(tn.split(/[.．。]/).pop() || '')
+      if (!cls) return null
+      const member = cls.members.find(item => item.name === memberName)
+      if (member) {
+        return {
+          name: member.name,
+          type: member.type,
+          arrayText: member.array ? `数组[${member.array}]` : '',
+          scope: `类成员 · ${cls.name}`,
+          remark: member.remark,
+        }
+      }
+      const method = cls.methods.find(item => item.name === memberName)
+      if (!method) return null
+      const paramLines = method.params.map(p => `${p.name}  ${p.type}${p.flags ? ` · ${p.flags}` : ''}${p.remark ? `  // ${p.remark}` : ''}`)
+      const scopeParts: string[] = []
+      if (method.returnType) scopeParts.push(`返回值 ${method.returnType}`)
+      if (method.visibility) scopeParts.push(method.visibility)
+      scopeParts.push(cls.name)
+      if (cls.sourceFile) scopeParts.push(cls.sourceFile)
+      return {
+        name: method.name,
+        type: '类方法',
+        scope: scopeParts.join(' · '),
+        remark: method.remark,
+        sectionTitle: method.params.length > 0 ? `参数（${method.params.length}）` : undefined,
+        members: paramLines.length > 0 ? paramLines : undefined,
+      }
+    }
+    // --- 自由文本里的符号：变量（含 a.b 成员访问）/ 子程序 / 自定义数据类型 ---
+    const lookupSymbol = (rawName: string, lineIndex: number): HoverVariableInfo | null => {
+      const name = (rawName || '').trim()
+      if (!name) return null
+      const memberMatch = /^([^.．。]+)[.．。](.+)$/.exec(name)
+      if (memberMatch) {
+        const baseName = memberMatch[1].trim()
+        const memberName = memberMatch[2].trim()
+        const baseInfo = variableHoverLookup(baseName, lineIndex)
+        if (!baseInfo) return null
+        return findMemberInfo(baseInfo.type, memberName) || findClassMemberOrMethod(baseInfo.type, memberName) || baseInfo
+      }
+      const varInfo = variableHoverLookup(name, lineIndex)
+      if (varInfo) return varInfo
+      const spInfo = subInfo(name)
+      if (spInfo) return spInfo
+      return dataTypeInfo(name) || classInfo(name)
+    }
+    // --- 表格声明单元格：按所在行类型 + 列字段决定显示内容 ---
+    const lookupTableCell = (lineIndex: number, fieldIdx: number): HoverVariableInfo | null => {
+      if (lineIndex < 0 || lineIndex >= parsedLines.length) return null
+      const ln = parsedLines[lineIndex]
+      const f = ln.fields
+      const at = (idx: number): string => (f[idx] || '').trim()
+      if (fieldIdx === 0) {
+        if (ln.type === 'assembly') return classInfo(at(0))
+        if (ln.type === 'dataType') return dataTypeInfo(at(0))
+        if (ln.type === 'dataTypeMember') {
+          for (let j = lineIndex - 1; j >= 0; j--) {
+            const t = parsedLines[j].type
+            if (t === 'dataType') {
+              const ownerName = (parsedLines[j].fields[0] || '').trim()
+              const owner = dataTypeMap.get(ownerName)
+              if (!owner) return null
+              const m = owner.members.find(item => item.name === at(0))
+              return m ? memberInfo(owner, m) : null
+            }
+            if (t === 'assembly' || t === 'sub') break
+          }
+          return null
+        }
+        if (ln.type === 'sub') return subInfo(at(0))
+        if (ln.type === 'subParam' || ln.type === 'localVar' || ln.type === 'assemblyVar' || ln.type === 'globalVar') {
+          return variableHoverLookup(at(0), lineIndex)
+        }
+        return null
+      }
+      if (fieldIdx === 1 && ln.type === 'assembly') return classInfo(at(1))
+      if (fieldIdx === 1 && (ln.type === 'subParam' || ln.type === 'localVar' || ln.type === 'assemblyVar' || ln.type === 'globalVar' || ln.type === 'sub' || ln.type === 'dataTypeMember' || ln.type === 'dll')) {
+        return dataTypeInfo(at(1)) || classInfo(at(1))
+      }
+      return null
+    }
+    // 对象.成员/方法：解析出目标类模块与成员名（仅类模块成员/方法命中）
+    const lookupClassMemberAccess = (rawName: string, lineIndex: number): { className: string; memberName: string; isMethod: boolean } | null => {
+      const name = (rawName || '').trim()
+      const m = /^([^.．。]+)[.．。](.+)$/.exec(name)
+      if (!m) return null
+      const baseInfo = variableHoverLookup(m[1].trim(), lineIndex)
+      if (!baseInfo) return null
+      const tn = (baseInfo.type || '').trim()
+      const cls = classMap.get(tn) || classMap.get(tn.split(/[.．。]/).pop() || '')
+      if (!cls) return null
+      const memberName = m[2].trim()
+      if (cls.methods.some(item => item.name === memberName)) return { className: cls.name, memberName, isMethod: true }
+      if (cls.members.some(item => item.name === memberName)) return { className: cls.name, memberName, isMethod: false }
+      return null
+    }
+    return { lookupSymbol, lookupTableCell, lookupClassMemberAccess }
+  }, [parsedLines, projectDataTypes, projectSubprograms, projectSources, variableHoverLookup, filePath, isClassModule])
+  symbolHoverLookupRef.current = symbolHover.lookupSymbol
+  tableCellHoverLookupRef.current = symbolHover.lookupTableCell
+  resolveClassMemberAccessRef.current = symbolHover.lookupClassMemberAccess
 
   const handleVarPanelItemClick = useCallback((lineIndex: number) => {
     expandSubContainingLine(lineIndex)
@@ -4458,23 +5009,47 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   const userSubCompletionItems = useMemo<CompletionItem[]>(() => {
     const items: CompletionItem[] = []
-    for (const subName of userSubNames) {
-      const name = (subName || '').trim()
-      if (!name) continue
+    const names = new Set<string>()
+    // 当前文档：直接按解析行收集每个子程序的返回值与 .参数 列表（原来只给名字、params 恒为空 → 按空格只补「（）」）
+    const parsed = parsedLinesForCurrentText
+    for (let i = 0; i < parsed.length; i++) {
+      const ln = parsed[i]
+      if (ln.type !== 'sub') continue
+      const f = ln.fields
+      const name = (f[0] || '').trim()
+      if (!name || names.has(name)) continue
+      names.add(name)
+      const params: CompletionParam[] = []
+      for (let j = i + 1; j < parsed.length; j++) {
+        const next = parsed[j]
+        if (next.type === 'blank' || next.type === 'comment') continue
+        if (next.type !== 'subParam') break
+        const pf = next.fields
+        const pName = (pf[0] || '').trim()
+        if (!pName) continue
+        const flags = (pf[2] || '').trim()
+        params.push({
+          name: pName,
+          type: (pf[1] || '').trim() || '整数型',
+          description: pf.slice(3).map(part => part.trim()).filter(Boolean).join(', '),
+          optional: flags.includes('可空'),
+          isArray: flags.includes('数组'),
+          isVariable: flags.includes('传址') || flags.includes('参考'),
+        })
+      }
       items.push({
         name,
         englishName: '',
         description: '用户子程序',
-        returnType: '',
+        returnType: (f[1] || '').trim(),
         category: '子程序',
         libraryName: '用户定义',
         isMember: false,
         ownerTypeName: '',
-        params: [],
+        params,
       })
     }
     const activePath = sourcePathKey(filePath || '')
-    const names = new Set(userSubNames)
     for (const sub of projectSubprograms) {
       if (sourcePathKey(sub.filePath) === activePath || names.has(sub.name)) continue
       names.add(sub.name)
@@ -4491,8 +5066,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       })
     }
     return items
-  }, [userSubNames, filePath, projectSubprograms])
+  }, [parsedLinesForCurrentText, filePath, projectSubprograms])
   const userSubCompletionNames = useMemo(() => new Set(userSubCompletionItems.map(item => item.name)), [userSubCompletionItems])
+  userSubCompletionNamesRef.current = userSubCompletionNames
   useEffect(() => {
     userSubCompletionItemsRef.current = userSubCompletionItems
   }, [userSubCompletionItems])
@@ -5681,7 +6257,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (cmdName) {
         hintRequestedOnMouseDown.current = true
         const ownerAssembly = findOwnerAssemblyName(li)
-        const hintName = userSubNamesRef.current.has(cmdName) ? `__SUB__:${cmdName}:${ownerAssembly}` : cmdName
+        const hintName = toUserSubHintName(cmdName, li, ownerAssembly)
         onCommandClick?.(hintName)
       }
     }
@@ -8290,7 +8866,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
             if (item.commandName) {
               const ownerAssembly = findOwnerAssemblyName(lineIndex)
               const cmdName = item.commandName
-              const hintName = userSubNamesRef.current.has(cmdName) ? `__SUB__:${cmdName}:${ownerAssembly}` : cmdName
+              const hintName = toUserSubHintName(cmdName, lineIndex, ownerAssembly)
               onCommandClick?.(hintName, item.commandParamIndex)
             }
             const valEl = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.eyc-param-expand-val')
@@ -8316,6 +8892,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       className="eyc-param-val-input"
                       aria-label={`编辑参数 ${item.name}`}
                       value={editVal}
+                      {...inlineExprHoverProps(lineIndex)}
                       onChange={e => { const v = e.target.value; setEditVal(v); updateCompletion(v, e.currentTarget.selectionStart ?? v.length) }}
                       onBlur={() => {
                         if (shouldSuppressBlurCommit()) return
@@ -8340,7 +8917,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         })}
       </div>
     )
-  }, [commit, editCell, editVal, findOwnerAssemblyName, flowLineModeConfig, focusParamInputAt, handleParamInputCtrlKey, onCommandClick, shouldSuppressBlurCommit, applyCompletionPopupKey, updateCompletion])
+  }, [commit, editCell, editVal, findOwnerAssemblyName, flowLineModeConfig, focusParamInputAt, handleParamInputCtrlKey, inlineExprHoverProps, toUserSubHintName, onCommandClick, shouldSuppressBlurCommit, applyCompletionPopupKey, updateCompletion])
 
 
   // 查找代码行中第一个命令名（不要求有参数）
@@ -9005,12 +9582,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                             {row.cells.map((cell, ci) => (
                               (() => {
                                 const isInvalidVarNameCell = !row.isHeader && cell.fieldIdx === 0 && (invalidVarNameLineSet.has(row.lineIndex) || duplicateDeclLineSet.has(row.lineIndex))
+                                const cellHoverInfo = !row.isHeader ? tableCellHoverLookupRef.current(row.lineIndex, cell.fieldIdx ?? -1) : null
                                 return (
                               <td
                                 key={ci}
-                                className={`${cell.cls} Rowheight${cell.align ? ' eyc-cell-align-center' : ''}${isInvalidVarNameCell ? ' eyc-cell-invalid' : ''}${editCell && editCell.booleanCell && editCell.lineIndex === row.lineIndex && editCell.cellIndex === ci ? ' eyc-cell-bool-focus' : ''}`}
+                                className={`${cell.cls} Rowheight${cell.align ? ' eyc-cell-align-center' : ''}${isInvalidVarNameCell ? ' eyc-cell-invalid' : ''}${cellHoverInfo ? ' eyc-var-hoverable' : ''}${editCell && editCell.booleanCell && editCell.lineIndex === row.lineIndex && editCell.cellIndex === ci ? ' eyc-cell-bool-focus' : ''}`}
                                 colSpan={cell.colSpan}
                                 data-field={cell.fieldIdx}
+                                onMouseEnter={cellHoverInfo ? (e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable: cellHoverInfo }) : undefined}
+                                onMouseLeave={cellHoverInfo ? () => setDebugHover(current => (current?.variable.name === cellHoverInfo.name ? null : current)) : undefined}
                                 onMouseDown={handleTableCellMouseDown}
                                 onClick={(e) => {
                                   // 长文本常量的值格：弹多行文本编辑框，绝不进行内编辑
@@ -9224,6 +9804,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       className="eyc-inline-input"
                       aria-label="编辑代码行"
                       value={editVal}
+                      {...inlineExprHoverProps(blk.lineIndex)}
                       // 同单元格输入框：取消「拖放已选中文字」，否则拖出输入框转跳行拖选时收不到 mousemove
                       onDragStart={(e) => e.preventDefault()}
                       onPaste={(e) => {
@@ -9376,7 +9957,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                 className={className}
                                 onMouseEnter={hoverable ? (e) => scheduleCmdHoverTip(e, s.text, isObjMethod) : undefined}
                                 onMouseLeave={hoverable ? clearCmdHoverTip : undefined}
-                              >{renderDebugAwareSpan(displayText, className, `code-${blk.lineIndex}-${si}`)}</span>
+                              >{renderDebugAwareSpan(displayText, className, `code-${blk.lineIndex}-${si}`, blk.lineIndex)}</span>
                             )
                           }
                           // 表达式/流程条件里引用的干净标识符，非命令/子程序/变量/保留字 → 未定义变量，红标（与问题面板诊断一致）。
@@ -9391,7 +9972,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                           return (
                             <span key={si} className={className}>
                               {s.swatch ? <span className="eyc-color-swatch" style={{ backgroundColor: s.swatch }} aria-hidden="true" /> : null}
-                              {renderDebugAwareSpan(displayText, className, `code-${blk.lineIndex}-${si}`)}
+                              {renderDebugAwareSpan(displayText, className, `code-${blk.lineIndex}-${si}`, blk.lineIndex)}
                             </span>
                           )
                         })}
@@ -9465,7 +10046,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                           const cmdName = findFirstCommandName(rawCode)
                           if (cmdName) {
                             const ownerAssembly = findOwnerAssemblyName(blk.lineIndex)
-                            const hintName = userSubNamesRef.current.has(cmdName) ? `__SUB__:${cmdName}:${ownerAssembly}` : cmdName
+                            const hintName = toUserSubHintName(cmdName, blk.lineIndex, ownerAssembly)
                             onCommandClick?.(hintName, row.defIdx)
                           }
                           const valEl = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.eyc-param-expand-val')
@@ -9562,6 +10143,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                     className="eyc-param-val-input"
                                     aria-label={`编辑参数 ${p.name}`}
                                     value={editVal}
+                                    {...inlineExprHoverProps(blk.lineIndex)}
                                     onChange={e => { const v = e.target.value; setEditVal(v); scheduleLiveUpdate(v); updateCompletion(v, e.currentTarget.selectionStart ?? v.length) }}
                                     onBlur={() => {
                                       if (shouldSuppressBlurCommit()) return
@@ -9670,6 +10252,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                             className="eyc-param-val-input"
                             aria-label="编辑赋值内容"
                             value={editVal}
+                            {...inlineExprHoverProps(blk.lineIndex)}
                             onChange={e => { const v = e.target.value; setEditVal(v); scheduleLiveUpdate(v); updateCompletion(v, e.currentTarget.selectionStart ?? v.length) }}
                             onBlur={() => {
                               if (shouldSuppressBlurCommit()) return
@@ -9701,7 +10284,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                   const cmdName = findFirstCommandName(assignDetail.value || '')
                                   if (cmdName) {
                                     const ownerAssembly = findOwnerAssemblyName(blk.lineIndex)
-                                    const hintName = userSubNamesRef.current.has(cmdName) ? `__SUB__:${cmdName}:${ownerAssembly}` : cmdName
+                                    const hintName = toUserSubHintName(cmdName, blk.lineIndex, ownerAssembly)
                                     onCommandClick?.(hintName, pi)
                                   }
                                   setEditCell({ lineIndex: blk.lineIndex, cellIndex: -2, fieldIdx: -1, sliceField: false, paramIdx: assignParamEditIdx })
@@ -9719,6 +10302,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                     className="eyc-param-val-input"
                                     aria-label={`编辑赋值命令参数 ${p.name}`}
                                     value={editVal}
+                                    {...inlineExprHoverProps(blk.lineIndex)}
                                     onChange={e => { const v = e.target.value; setEditVal(v); scheduleLiveUpdate(v); updateCompletion(v, e.currentTarget.selectionStart ?? v.length) }}
                                     onBlur={() => {
                                       if (shouldSuppressBlurCommit()) return
@@ -10231,8 +10815,23 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           })}
         >
           <div className="eyc-debug-hover-name">{debugHover.variable.name}</div>
-          <div className="eyc-debug-hover-type">{debugHover.variable.type}</div>
-          <div className="eyc-debug-hover-value">{debugHover.variable.value || '（空）'}</div>
+          <div className="eyc-debug-hover-type">
+            {debugHover.variable.type}
+            {debugHover.variable.arrayText ? ` · ${debugHover.variable.arrayText}` : ''}
+            {debugHover.variable.scope ? ` · ${debugHover.variable.scope}` : ''}
+          </div>
+          {debugHover.variable.remark ? <div className="eyc-debug-hover-remark">{debugHover.variable.remark}</div> : null}
+          {debugHover.variable.sectionTitle ? <div className="eyc-debug-hover-section">{debugHover.variable.sectionTitle}</div> : null}
+          {debugHover.variable.members && debugHover.variable.members.length > 0 ? (
+            <div className="eyc-debug-hover-members">
+              {debugHover.variable.members.map((member, memberIndex) => (
+                <div key={memberIndex} className="eyc-debug-hover-member">{member}</div>
+              ))}
+            </div>
+          ) : null}
+          {debugHover.variable.value !== undefined && (
+            <div className="eyc-debug-hover-value">{debugHover.variable.value || '（空）'}</div>
+          )}
         </div>
       )}
 
