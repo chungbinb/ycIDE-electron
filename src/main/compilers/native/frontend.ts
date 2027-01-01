@@ -111,6 +111,9 @@ function lowerFunction(
       if(unit&&field)return {field,unit}
     }
     const obj=objects.get(name)
+    // iext 的类型编号与 Win32 的 LVS_TYPEMASK 不同，统一走控件专用的读写适配器。
+    if (obj?.library === adapters.iext && obj.name === '超级列表框' &&
+        obj.library.properties?.some(field => field.owner === obj.name && field.name === property)) return
     if(obj?.library===adapters.krnln && obj.name==='画板' && !obj.control && property.startsWith('字体.')){
       const field=adapters.krnln.properties?.find(p=>p.owner==='窗口' && p.name===property)
       if(field){
@@ -5086,7 +5089,8 @@ function lowerFunction(
             fail(cb.location,control.name+' 的'+event+(event==='项目被选择'?'事件需要一个整数型选择方式参数':'事件需要一个整数型索引并返回逻辑型'))
           return {type:'int',value:{kind:'callback',symbol:cb.symbol}}
         })
-        if(events.some(e=>e.value.kind==='callback'))initializers.push(invoke(adapters.iext,list?20013:20201,[
+        // 允许用户直接编辑表项时，即使没有声明编辑事件，也要接收并保存 LVN_ENDLABELEDIT。
+        if(list||events.some(e=>e.value.kind==='callback'))initializers.push(invoke(adapters.iext,list?20013:20201,[
           {type:'int',value:{kind:'widget',control:idx+1}},formHandle,...events],'int',[8,8,...events.map(()=>8)]))
       }
       if(control.className==='msctls_updown32'){
@@ -5177,7 +5181,8 @@ function lowerFunction(
         initializers.push(invoke(adapters.iext3,20012,[
           {type:'int',value:{kind:'widget',control:idx+1}},formHandle,...events],'int',[8,8,8,8,8,8,8]))
       }
-      if(control.adapter&&control.nativeLists){
+      const initNativeLists = (): void => {
+        if (!control.adapter || !control.nativeLists) return
         const library=adapters[control.adapter.id]
         for(const [name,data] of control.nativeLists){
           const field=library.properties?.find(p=>p.name===name&&p.owner===control.adapter?.type)
@@ -5187,6 +5192,8 @@ function lowerFunction(
           ],'int',[8,4]))
         }
       }
+      const listView = control.adapter?.id === 'iext' && control.adapter.type === '超级列表框'
+      if (!listView) initNativeLists()
       if(control.adapter?.id==='iext2'&&control.spriteRotation){
         for(const [name,value] of [['角度',control.spriteRotation.angle],['旋转跟随',Number(control.spriteRotation.follow)]] as const){
           const field=adapters.iext2.properties?.find(p=>p.name===name&&p.owner==='动画物体')
@@ -5222,18 +5229,6 @@ function lowerFunction(
             {type:'text',value:{kind:'string',value:String(title)}}],'int',[tag.object,tag.text]))
         }
       }
-      const columns = control.librarySettings.列
-      if (control.adapter?.id === 'iext' && control.adapter.type === '超级列表框' && Array.isArray(columns)) {
-        const method = adapters.iext.methods.find(m => m.owner === '超级列表框' && m.name === '插入列')
-        if (!method) fail(fn.location, '超级列表框缺少插入列方法')
-        for (const col of columns) {
-          if (!col || typeof col.title !== 'string') fail(fn.location, '超级列表框列定义无效')
-          initializers.push(invoke(adapters.iext, method.op, [
-            receiver(control.name,fn.location),numberArg(-1),{type:'text',value:{kind:'string',value:col.title}},
-            numberArg(col.width|0),numberArg(col.align|0),numberArg(col.image|0),numberArg(Number(!!col.right))
-          ],'int',[8,tag.int,tag.text,tag.int,tag.int,tag.int,tag.bool]))
-        }
-      }
       const items = control.librarySettings.列表项目
       if (control.adapter?.id === 'krnln' && ['列表框','组合框','选择列表框'].includes(control.adapter.type) && Array.isArray(items)) {
         for (const item of items) {
@@ -5242,7 +5237,7 @@ function lowerFunction(
         }
       }
       for (const field of (adapters[control.adapter!.id].properties ?? []).filter(p => p.owner === control.adapter?.type)) {
-        if(field.type==='数据源'||field.name==='数据提供者')continue
+        if(field.type==='数据源'||field.name==='数据提供者'||(listView&&field.name==='现行选中项'))continue
         const v = control.librarySettings[field.name]
         if (field.write && field.type === '字节集' && Buffer.isBuffer(v)) {
           initializers.push(invoke(adapters[control.adapter!.id], field.write, [receiver(control.name,fn.location),
@@ -5257,6 +5252,42 @@ function lowerFunction(
         const core = control.adapter!.id === 'krnln'
         const hooks = core && field.name === '端口' ? channelHooks(control.name,fn.location) : []
         initializers.push(invoke(adapters[control.adapter!.id], field.write, [receiver(control.name, fn.location), input,...hooks], 'int', [core ? tag.object : 8, tag[type],...hooks.map(()=>tag.int)]))
+      }
+      if (listView) {
+        const columns = control.librarySettings.列
+        const method = adapters.iext.methods.find(m => m.owner === '超级列表框' && m.name === '插入列')
+        if (!method) fail(fn.location, '超级列表框缺少插入列方法')
+        for (const col of (Array.isArray(columns) ? columns : [])) {
+          if (!col || typeof col.title !== 'string') fail(fn.location, '超级列表框列定义无效')
+          initializers.push(invoke(adapters.iext, method.op, [
+            receiver(control.name,fn.location),numberArg(-1),{type:'text',value:{kind:'string',value:col.title}},
+            numberArg(col.width|0),numberArg(col.align|0),numberArg(col.image|0),numberArg(Number(!!col.right))
+          ],'int',[8,tag.int,tag.text,tag.int,tag.int,tag.int,tag.bool]))
+        }
+        // 先建列、图片和表项，选中项索引才有效。最后绑定事件，避免向用户代码报告初始化过程。
+        initNativeLists()
+        const selected = Number(control.librarySettings.现行选中项)
+        if (selected >= 0) {
+          const select = control.librarySettings.单一选择
+            ? adapters.iext.properties?.find(p=>p.name==='现行选中项'&&p.owner==='超级列表框')?.write
+            : adapters.iext.methods.find(m=>m.name==='选择表项'&&m.owner==='超级列表框')?.op
+          if (select) initializers.push(invoke(adapters.iext,select,[
+            receiver(control.name,fn.location),numberArg(selected|0)
+          ],'int',[8,tag.int]))
+        }
+        const notifications = ['当前表项被改变','表项被激活','表头被单击','表项跟踪','左键单击表项','右键单击表项','检查框状态被改变']
+        const handlers = notifications.map((event,i):TypedValue => {
+          const callback = functions.get('_'+control.name+'_'+event)?.find(f=>f.form===window||(!f.form&&forms.length===1))
+          if (!callback) return numberArg(0)
+          const count = [0,0,1,1,0,0,2][i]
+          if (callback.resultType || callback.parameters.length !== count || callback.parameters.some(p=>p.type!=='int'||p.byRef||p.array)) {
+            fail(callback.location,control.name+' 的'+event+'事件需要'+count+'个整数型参数且无返回值')
+          }
+          return {type:'int',value:{kind:'callback',symbol:callback.symbol}}
+        })
+        if (handlers.some(e=>e.value.kind==='callback')) initializers.push(invoke(adapters.iext,20202,[
+          {type:'int',value:{kind:'widget',control:idx+1}},formHandle,...handlers
+        ],'int',[8,8,...handlers.map(()=>8)]))
       }
     }
     // Bind providers before views regardless of designer order.
@@ -5396,7 +5427,7 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     ordered.push(init)
     return init
   }
-  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.progress || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || Array.isArray(control.librarySettings?.列) || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
+  for (const window of forms) if (window.backgroundMusic || window.menu?.length || window.controls.some(control => ['调节钮被按下','滚轮被滚动','鼠标左键被按下','鼠标左键被放开','鼠标右键被放开','鼠标右键被按下','字符输入','按下某键','放开某键','被双击'].some(suffix=>functions.has('_'+control.name+'_'+suffix)) || (control.adapter && adapters[control.adapter.id]?.surfaces) || control.adapter?.id==='iext3' || control.adapter?.id==='iext5' || control.markText || control.standard || control.progress || control.spriteRotation || control.nativeLists || control.buttonImages?.length || control.adapter?.id === 'krnln' || control.adapter?.type === '超级列表框' || (control.librarySettings && control.adapter && adapters[control.adapter.id]?.external))) {
     ensureWindowInitializer(window)
   }
   for(const form of forms){

@@ -9,6 +9,7 @@ import '../Icon/Icon.css'
 import './VisualDesigner.css'
 import MenuEditorDialog from './MenuEditorDialog'
 import ListViewPreview from './ListViewPreview'
+import { isListView, type ListViewColumn } from '../../../../shared/listView'
 import type { WindowUiPreviewTheme } from '../../../../shared/plugin/windowUiProviders'
 import { euiControlType, findWindowControlUnit, windowUnitKey, type EuiControlType } from '../../../../shared/plugin/windowControls'
 import { captionIconPaths, captionIconSize } from '../../../../../lib/eui/theme-tokens.json'
@@ -60,6 +61,8 @@ export interface LibWindowUnit {
   toolboxCategory?: string
 }
 
+export type ControlPropertyValue = string | number | boolean | ListViewColumn[]
+
 /** 控件实例 */
 export interface DesignControl {
   libraryId?: string
@@ -75,7 +78,7 @@ export interface DesignControl {
   visible: boolean
   enabled: boolean
   locked?: boolean      // 设计器中锁定：可选中（便于解锁）但不可拖动/缩放
-  properties: Record<string, string | number | boolean>  // 支持库属性值
+  properties: Record<string, ControlPropertyValue>  // 支持库属性值
 }
 
 /** 窗口属性 */
@@ -293,7 +296,7 @@ function colorFromNumber(value: number): string | null {
   return `rgb(${r}, ${g}, ${b})`
 }
 
-function normalizeColor(value: string | number | boolean | undefined): string | null {
+function normalizeColor(value: unknown): string | null {
   if (typeof value === 'number') return colorFromNumber(value)
   if (typeof value !== 'string') return null
   const raw = value.trim()
@@ -305,7 +308,7 @@ function normalizeColor(value: string | number | boolean | undefined): string | 
 }
 
 function readColorProperty(
-  properties: Record<string, string | number | boolean> | undefined,
+  properties: Record<string, unknown> | undefined,
   names: string[],
 ): string | null {
   if (!properties) return null
@@ -1981,6 +1984,13 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       </div>
     }
 
+    if (isListView(ctrl) && (!unitInfo || (unitInfo.libraryName === 'iext' && unitInfo.englishName === 'ListView'))) {
+      return <ListViewPreview properties={ctrl.properties}
+        background={readColorProperty(ctrl.properties, ['背景颜色']) || '#ffffff'}
+        color={readColorProperty(ctrl.properties, ['文本颜色']) || '#000000'}
+        textBackground={readColorProperty(ctrl.properties, ['文本背景色']) || undefined} />
+    }
+
     switch (ctrl.type) {
       case '按钮': {
         const props = ctrl.properties || {}
@@ -2188,9 +2198,9 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
               <g fill={axis} fontSize="12">
                 <path d="M35 48 H304 M35 84 H304 M35 120 H304" stroke="#dce4eb" />
                 <path d="M35 46 V156 H304" stroke={axis} fill="none" />
-                <text x="10" y="40">{p['Y轴单位']}</text>
-                <text x="300" y="174" textAnchor="end">{p['X轴单位']}</text>
-                <text x="170" y="174" textAnchor="middle">{p['当前X轴标注文字'] || '1'}</text>
+                <text x="10" y="40">{String(p['Y轴单位'] ?? '')}</text>
+                <text x="300" y="174" textAnchor="end">{String(p['X轴单位'] ?? '')}</text>
+                <text x="170" y="174" textAnchor="middle">{String(p['当前X轴标注文字'] || '1')}</text>
                 {ctrl.type === '柱状图控件' ? <rect x="121" y={y} width="98" height={156 - y} fill={fill} /> : <circle cx="170" cy={y} r="4" fill={fill} />}
                 {flag('显示标注', true) && <text x="170" y={y - 9} textAnchor="middle">{caption}</text>}
               </g>
@@ -2310,11 +2320,6 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
         return (
           <div className="vd-preview vd-preview-list" />
         )
-      case '超级列表框':
-        return <ListViewPreview properties={ctrl.properties}
-          background={readColorProperty(ctrl.properties, ['背景颜色']) || '#ffffff'}
-          color={readColorProperty(ctrl.properties, ['文本颜色']) || '#000000'}
-          textBackground={readColorProperty(ctrl.properties, ['文本背景色']) || undefined} />
       case '组合框': {
         const props = ctrl.properties || {}
         const kind = Number(props['类型'] ?? 2)

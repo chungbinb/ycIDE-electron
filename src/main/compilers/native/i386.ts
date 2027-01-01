@@ -11,6 +11,7 @@ import { linkProjectCoff, type CoffCall } from './coffLink'
 import { adapters } from './bridge'
 import { i386Assembler, type Arg, type Label } from './i386Assembler'
 import { runtimeI386 } from './i386Runtime'
+import { win32ControlFont } from './win32Window'
 import { storedValue, isManaged, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import type { RealExpression, NativeMenuItem } from './ir'
 import type { MachineImage } from './pe'
@@ -920,10 +921,29 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   begin(Symbol('entry'))
   const once=handles+forms.length+1,initializer=Symbol()
   let staticCount=once+Number(dll)
+  // 同一字体只创建一次。超级列表框据此决定图标间距、行高和换行位置。
+  const listFonts = new Map<string,{slot:Arg, spec:ReturnType<typeof win32ControlFont>}>()
+  const controlFonts = new Map<typeof forms[number]['controls'][number],Arg>()
+  for (const form of forms) for (const control of form.controls) {
+    if (control.adapter?.id !== 'iext' || control.adapter.type !== '超级列表框') continue
+    const spec = win32ControlFont(control.font)
+    const key = JSON.stringify(spec)
+    let font = listFonts.get(key)
+    if (!font) {
+      font = {slot:global(staticCount++), spec}
+      listFonts.set(key,font)
+    }
+    controlFonts.set(control,field(font.slot))
+  }
   function initializeLibraries(){
     for(const name of program.runtimeInitializers??[]){
       api(name,'$initialize',[()=>kernel('GetModuleHandleW',0),1,0])
       if(legacyDatabase(name))initializeSqlite(a,name,callbacks)
+    }
+    for (const {slot,spec} of listFonts.values()) {
+      store(slot,()=>api('GDI32.dll','CreateFontW',[
+        spec.height,0,0,0,spec.weight,spec.italic,spec.underline,spec.strikeout,1,0,0,0,0,wide(spec.name)
+      ]))
     }
   }
   if(dll){
@@ -944,6 +964,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     const status=temp()
     if(forms.length)call(pump,0)
     program.managedStatics.forEach(drop)
+    for (const {slot} of listFonts.values()) api('GDI32.dll','DeleteObject',[field(slot)])
     api('ole32.dll','OleUninitialize',[])
     kernel('ExitProcess',forms.length?0:status)
     end()
@@ -1003,7 +1024,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         (c.className==='EDIT'?(c.multiline?0xa11044:0x810080):c.className==='BUTTON'?(c.buttonStyle??0)|0x10000:c.align===2?2:c.align===1?1:0)
       user('CreateWindowExW',c.progress?.exStyle??0,wide(c.className),wide(c.text),style|(c.progress?.style??0),c.x,c.y,c.width,c.height+(c.className==='COMBOBOX'?160:0),h,i+1,inst,0)
       const child=temp();test(child,bad)
-      user('SendMessageW',child,48,()=>api('GDI32.dll','GetStockObject',[17]),0)
+      user('SendMessageW',child,48,controlFonts.get(c) ?? (()=>api('GDI32.dll','GetStockObject',[17])),0)
       if(c.checked)user('SendMessageW',child,241,1,0)
       for(const [key,v] of c.initialProps??[])user('SendMessageW',child,0x8001,key,v)
     })

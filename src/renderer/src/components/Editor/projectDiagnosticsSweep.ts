@@ -29,7 +29,7 @@ export interface SweepWindowControl {
   typeId?: string
   name: string
   type: string
-  properties?: Record<string, string | number | boolean>
+  properties?: Record<string, unknown>
 }
 
 export interface SweepUnit {

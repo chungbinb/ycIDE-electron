@@ -1188,7 +1188,7 @@
       "dwmapi",
       "urlmon"
     ],
-    "sha256": "ad69b1ed9c2518e1050acb46afc326d576992d3b99d993b8ead166bbbefdea11"
+    "sha256": "1e2028ebafa8b8e381ad0e38f37b1e62c5ff583a9e43b2a12fec9043f7f53336"
   },
   "yc-iext2-v1.dll": {
     "file": "yc-iext2.lib.gz",

@@ -63,7 +63,7 @@ const INPUT_MODE_CONTENT_TYPES: Record<string, string> = {
  * 数值/日期输入方式 → 对应数值/日期类型，文本类方式保持单元定义的类型。
  */
 export function buildControlPropTypes(
-  controls: Array<{ name?: string; type?: string; libraryId?: string; typeId?: string; properties?: Record<string, string | number | boolean> }>,
+  controls: Array<{ name?: string; type?: string; libraryId?: string; typeId?: string; properties?: Record<string, unknown> }>,
   units: Array<{ name?: string; libraryName?: string; englishName?: string; properties?: Array<{ name?: string; typeName?: string; pickOptions?: string[]; defaultValue?: string | number | boolean }> }>,
 ): Record<string, Record<string, string>> | undefined {
   if (!controls.length || !units.length) return undefined

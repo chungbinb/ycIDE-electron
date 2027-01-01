@@ -1,4 +1,5 @@
 import { copyEditorSettings, copyCompatibilityAssets, copyOgreRuntime, sourceCompatibility } from './sourceCompatibility'
+import { readListViewProperties } from './listViewProperties'
 import { staticPath, readStatic } from '../compilers/native/staticCoff'
 import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
@@ -179,26 +180,8 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
         }
       }
     }
-    if (type==='超级列表框' && e.extension && e.extension.length>=116) {
-      const data=Buffer.from(e.extension)
-      if (data.readInt32LE(0)===1) {
-        let pos=100
-        for(let n=0;n<3 && pos+4<=data.length;n++) pos+=4+data.readUInt32LE(pos)
-        if(pos+4<=data.length) {
-          const end=pos+4+data.readUInt32LE(pos)
-          pos+=4
-          const columns=[]
-          const decoder=new TextDecoder('gbk')
-          while(end<=data.length && pos+13<end) {
-            const stop=data.indexOf(0,pos+13)
-            if(stop<0 || stop>=end) break
-            columns.push({title:decoder.decode(data.subarray(pos+13,stop)),width:data.readInt32LE(pos+9),
-              align:data.readInt32LE(pos+5),image:data.readInt32LE(pos+1),right:!!data[pos]})
-            pos=stop+1
-          }
-          if(pos===end && columns.length) properties.列=columns
-        }
-      }
+    if (type==='超级列表框' && e.extension) {
+      Object.assign(properties, readListViewProperties(Buffer.from(e.extension)))
     }
     if ((type==='组合框' || type==='列表框') && e.extension?.length) {
       const block=Buffer.from(e.extension)

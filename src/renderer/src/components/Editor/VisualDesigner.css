@@ -1293,7 +1293,10 @@
 .vd-preview-listview-header { display: flex; flex-shrink: 0; min-height: 24px; background: #f0f0f0; color: #000; border-bottom: 1px solid #d6d6d6; }
 .vd-preview-listview-header > span { flex-shrink: 0; padding: 3px 6px; border-right: 1px solid #d6d6d6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .vd-preview-listview[data-view="report"] .vd-preview-listview-items { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; }
+.vd-preview-listview[data-view="report"] .vd-preview-listview-item { gap: 0; }
 .vd-preview-listview-cell { height: 22px; padding: 2px 6px; flex-shrink: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vd-preview-listview-cell .vd-preview-listview-check { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.vd-preview-listview-header > span, .vd-preview-listview-cell { box-sizing: border-box; min-width: 0; }
 .vd-preview-listview[data-grid="true"] .vd-preview-listview-cell { border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; }
 /* 选择夹 */
 .vd-preview-tab { display: flex; flex-direction: column; }

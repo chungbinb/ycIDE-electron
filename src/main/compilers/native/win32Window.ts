@@ -1,5 +1,17 @@
 import type { NativeWindow } from './ir'
 
+/** 两个机器码后端使用相同的磅值换算、字形与默认字体。 */
+export function win32ControlFont(font: NativeWindow['controls'][number]['font']) {
+  return {
+    name: font?.name ?? 'Microsoft YaHei UI',
+    height: font ? -Math.max(1, Math.min(1024, Math.round(font.size * 96 / 72))) : -15,
+    weight: font?.bold ? 700 : 400,
+    italic: Number(!!font?.italic),
+    underline: Number(!!font?.underline),
+    strikeout: Number(!!font?.strikeout),
+  }
+}
+
 export interface WindowEmitter {
   reserve: () => number
   ref: (slot:number,...opcode:number[]) => void
@@ -130,7 +142,8 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
   const fontBase=FONT + (window.menu?.length ? 272 : 0)
   const fonts = new Map<string, number>()
   const fontSlots = window.controls.map(({ font }) => {
-    const key = JSON.stringify(font ?? null)
+    const spec = win32ControlFont(font)
+    const key = JSON.stringify(spec)
     const known = fonts.get(key)
     if (known !== undefined) return known
     const slot = fontBase + fonts.size * 8
@@ -143,14 +156,14 @@ export function emitWin32Window(window: NativeWindow, functions: ReadonlySet<str
       relative(cached,0x0f,0x85)
     }
     emit(0xb9)
-    int32(font ? -Math.max(1, Math.min(1024, Math.round(font.size * 96 / 72))) : -15)
+    int32(spec.height)
     emit(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x45, 0x31, 0xc9)
-    setStack(32, font?.bold ? 700 : 400)
-    setStack(40, Number(!!font?.italic))
-    setStack(48, Number(!!font?.underline))
-    setStack(56, Number(!!font?.strikeout))
+    setStack(32, spec.weight)
+    setStack(40, spec.italic)
+    setStack(48, spec.underline)
+    setStack(56, spec.strikeout)
     for (let offset = 64; offset <= 96; offset += 8) setStack(offset, offset === 64 ? 1 : 0)
-    loadWide(font?.name ?? 'Microsoft YaHei UI', 'rax')
+    loadWide(spec.name, 'rax')
     stackAt(104, 0x48, 0x89)
     callImport('GDI32.dll', 'CreateFontW')
     if (state) state.ref(fontSlot!,0x48,0x89,0x05)

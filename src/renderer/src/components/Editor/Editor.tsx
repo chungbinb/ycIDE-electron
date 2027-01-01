@@ -28,7 +28,7 @@ import type { EditorDiagnosticsProblem } from './editorDiagnosticsShared'
 import { sweepFileDiagnostics, type SweepWindowControl } from './projectDiagnosticsSweep'
 import { moduleCommands, useModules } from '../../modules'
 import { buildCompletionCatalog } from './editorCompletionCatalogUtils'
-import VisualDesigner, { type DesignForm, type DesignControl, type SelectionTarget, type LibUnitEvent } from './VisualDesigner'
+import VisualDesigner, { type DesignForm, type DesignControl, type ControlPropertyValue, type SelectionTarget, type LibUnitEvent } from './VisualDesigner'
 import { eycToInternalFormat, eycToYiFormat, sanitizePastedTextForCurrent, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted } from './eycFormat'
 import { parseLines } from './eycBlocks'
 import { canEditAsTable, parseSourceVersion } from '../../../../shared/languageVersion'
@@ -363,7 +363,7 @@ export interface EditorHandle {
   navigateToLine: (line: number, expectedTabId?: string) => void
   navigateToSubprogram: (subName: string, fallbackLine?: number) => void
   getVisibleLineForSourceLine: (line: number) => number
-  updateFormProperty: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean) => void
+  updateFormProperty: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue) => void
   navigateToEventSub: (sel: SelectionTarget, eventName: string, eventArgs: Array<{ name: string; description: string; dataType: string; isByRef: boolean }>, eventReturnType?: string) => void
 }
 
@@ -680,7 +680,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   // 撤销/重做改名时会反向调用 updateFormProperty，用它抑制那次调用再产生新的撤销记录
   const isApplyingUndoRef = useRef(false)
   // 打破声明顺序环：applyRename 需调用 updateFormProperty，但后者定义在后面，用 ref 中转
-  const updateFormPropertyRef = useRef<((targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean, forTabId?: string) => void) | null>(null)
+  const updateFormPropertyRef = useRef<((targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue, forTabId?: string) => void) | null>(null)
   // 同理：命令式 editorAction('navBack')(供 App 全局 Ctrl+J)需要 navigateBack，但后者定义在后面
   const navigateBackRef = useRef<(() => void) | null>(null)
 
@@ -1258,7 +1258,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   }, [activeTabId, applyClassRenameToContent, onOpenTabsChange, onProjectTreeRefresh, projectDir])
 
   // 属性面板修改属性值 → 更新 formData 和 selection
-  const updateFormProperty = useCallback((targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean, forTabId?: string) => {
+  const updateFormProperty = useCallback((targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue, forTabId?: string) => {
     const activeId = forTabId ?? activeTabId
     if (tabsRef.current.find(t=>t.id===activeId)?.formDraft) return
     if (propName === '__name__' && targetKind === 'control' && controlId && !isApplyingUndoRef.current && projectDir && loadRenameTab) {
@@ -1290,6 +1290,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       let updatedTabs = prev
 
       if (targetKind === 'form') {
+        if (Array.isArray(value)) return prev
         if (propName === '__name__') {
           const oldName = form.name
           const newName = String(value)
@@ -1378,6 +1379,11 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           ...form,
           controls: form.controls.map(c => {
             if (c.id !== controlId) return c
+            if (propName === '列' && Array.isArray(value)) {
+              const properties: DesignControl['properties'] = { ...c.properties, 列: value }
+              delete properties.报表列
+              return { ...c, properties }
+            }
             if (propName === '__name__') {
               return { ...c, name: String(value) }
             }

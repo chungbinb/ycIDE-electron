@@ -1,5 +1,7 @@
 import { adapters } from './bridge'
+import { listViewBlocks } from '../../eproject/listViewProperties'
 import { parseFontSpec } from '../../../shared/fontSpec'
+import { isListView, listViewDefaults, listViewFlag, listViewType, readListViewColumns } from '../../../shared/listView'
 import { basename } from 'node:path'
 import type { NativeMenuItem, NativeWindow } from './ir'
 import { NativeDiagnosticError } from './diagnostic'
@@ -61,10 +63,24 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
   const controlNames = new Set<string>()
   const controls = rawControls.map(raw => {
     const control = record(raw)
-    const originalType = text(control.type)
+    const listView = isListView({type: text(control.type), libraryId: text(control.libraryId), typeId: text(control.typeId) || undefined})
+    const originalType = listView ? '超级列表框' : text(control.type)
     const scroll = originalType==='横向滚动条'||originalType==='纵向滚动条'
     const type = scroll ? '滑块条' : originalType
     const settings = record(control.properties)
+    if (listView) {
+      const columns = readListViewColumns(settings)
+      if (!columns) return fail('超级列表框「' + text(control.name) + '」的列定义无效，请在报表列中检查标题和格式')
+      if (columns.length || (settings.类型 != null && settings.类型 !== '')) settings.类型 = listViewType(settings,columns)
+      else delete settings.类型
+      settings.列 = columns
+      for (const [key, value] of Object.entries(listViewDefaults)) {
+        // 没有显式设置允许编辑的旧窗体仍可通过绑定编辑事件启用它。
+        if (key === '允许编辑' && settings[key] == null) continue
+        settings[key] ??= value
+        if (typeof value === 'boolean') settings[key] = listViewFlag(settings[key])
+      }
+    }
     if (scroll) Object.assign(settings,{方向:originalType==='纵向滚动条',刻度类型:3})
     if (type === '图片框' && typeof control.nativeProperties === 'string') {
       const block=Buffer.from(control.nativeProperties,'base64')
@@ -94,7 +110,7 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
     }
     const name = text(control.name)
     const nonvisual = ['外部数据提供者','数据库提供者','通用提供者','打印机','数据源','客户','服务器','数据报','端口'].includes(type)
-    const id = (['表格','驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
+    const id = listView ? 'iext' : (['表格','驱动器框','文件框','目录框'].includes(type) ? 'krnln' : '') || text(control.libraryId).replace(/^ycide\./, '') || (nonvisual ? 'krnln' : '') || (['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) ? 'krnln' : '')
     const lib = adapters[id]
     if(typeof control.nativeProperties==='string'&&['表格','通用提供者','数据源'].includes(type)){
       const data=Buffer.from(control.nativeProperties,'base64')
@@ -169,7 +185,16 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
           nativeLists.set(type==='动画框'?'背景图片':'图片',block.subarray(offset,offset+size))
       }
     }
-    if(['工具条','树型框','超级列表框'].includes(type)&&typeof control.nativeProperties==='string'){
+    if (listView && typeof control.nativeProperties === 'string') {
+      const blocks = listViewBlocks(Buffer.from(control.nativeProperties,'base64'))
+      for (const field of ['表头图片组','图片组','状态图片组'] as const) {
+        const image = blocks[field]
+        if (image && image.length >= 10 && image.toString('ascii',0,4) === 'MITL' && image.toString('ascii',8,10) === 'IL')
+          nativeLists.set(field,image)
+      }
+      if (blocks.表项 && settings.表项 === undefined) nativeLists.set('表项',blocks.表项)
+    }
+    if(['工具条','树型框'].includes(type)&&typeof control.nativeProperties==='string'){
       const block=Buffer.from(control.nativeProperties,'base64')
       const start=block.indexOf('MITL')
       if(start>=4){
@@ -223,7 +248,10 @@ export function readNativeWindow(fileName: string, source: string): NativeWindow
       originalType,binding,
       parentIndex:control.parentId ? rawControls.findIndex(c=>record(c).id===control.parentId)+1 : 0,
       markText: text(settings.标记),
-      adapter: unit && { id, type, dll: lib.dll, style: unit.style, click: unit.click },
+      // iext 类型顺序为大图标、小图标、列表、报表。Win32 低两位的顺序不同。
+      // 图片组由支持库持有，窗口销毁时不可重复释放。
+      adapter: unit && { id, type, dll: lib.dll, click: unit.click,
+        style: listView ? 0x10000 | 0x40 | [0,2,3,1][Number(settings.类型 ?? 0)] : unit.style },
       librarySettings: (lib?.surfaces || ['表格','驱动器框','文件框','目录框'].includes(type) || nonvisual || (id === 'iext' && type === '超级列表框') || id === 'echartbar' || id === 'figures' || ['画板','图片框','列表框','组合框','时钟','通用对话框','选择夹','选择列表框','日期框','月历','外部数据库'].includes(type) || lib?.external) ? settings : undefined,
       initialProps: id === 'ycui' ? [[1, Number(settings['圆角半径'] ?? 4)], [2, Number(!!settings['主色模式'])]] as [number, number][] : undefined,
       text: text(settings[className === 'EDIT' ? '内容' : '标题'] ?? control.text),

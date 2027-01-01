@@ -7,11 +7,12 @@ import { findWindowControlUnit } from '../../../../shared/plugin/windowControls'
 import { createPortal } from 'react-dom'
 import { sanitizeImageDisplaySrc } from '../../utils/imageDisplay'
 import { documentText, type FormDraft } from '../../languages/eyc/formDocument'
-import type { DesignControl, SelectionTarget, LibWindowUnit, LibUnitProperty, LibUnitEvent } from '../Editor/VisualDesigner'
+import type { ControlPropertyValue, DesignControl, SelectionTarget, LibWindowUnit, LibUnitProperty, LibUnitEvent } from '../Editor/VisualDesigner'
 import { parseFontSpec, stringifyFontSpec, formatFontSummary, fontSpecToCss, colorrefToHex, hexToColorref, COMMON_FONT_FAMILIES, DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, type FontSpec } from '../Editor/fontSpec'
 import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
 import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
+import ListViewColumns from '../Editor/ListViewColumns'
 import ModuleReferences, { withModuleReferences } from './ModuleReferences'
 import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
 import { projectSourcePath } from '../../languages/eyc/projectCallables'
@@ -55,7 +56,7 @@ interface SidebarProps {
   themeListRef?: React.Ref<HTMLDivElement>
   activeTab: SidebarTab
   onSelectControl?: (target: SelectionTarget) => void
-  onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean) => void
+  onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue) => void
   projectTree?: TreeNode[]
   onOpenFile?: (fileId: string, fileName: string, targetLine?: number, targetType?: TreeNode['type'], targetLabel?: string) => void
   activeFileId?: string | null
@@ -1828,7 +1829,7 @@ function renderEditableCell(prop: LibUnitProperty, val: string | number | boolea
   return <EditableTextCell value={String(val ?? '')} ariaLabel={prop.name} onChange={v => onChange(v)} />
 }
 
-function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChange, projectNames }: { selection?: SelectionTarget; windowUnits: LibWindowUnit[]; onSelectControl?: (target: SelectionTarget) => void; onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: string | number | boolean) => void; projectNames?: string[] }): React.JSX.Element {
+function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChange, projectNames }: { selection?: SelectionTarget; windowUnits: LibWindowUnit[]; onSelectControl?: (target: SelectionTarget) => void; onPropertyChange?: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue) => void; projectNames?: string[] }): React.JSX.Element {
   // 获取当前窗口数据（从任意选中状态中提取）
   const form = selection?.kind === 'form' ? selection.form
     : selection?.kind === 'control' ? selection.form
@@ -2012,6 +2013,15 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
               const gradBgMode = resolveByName('渐变背景方式')
               const gradBorderOn = resolveByName('边框') === 6  // 6=渐变镜框
               return unit.properties.filter(p => !p.isReadOnly).map(p => {
+                if (unit.libraryName === 'iext' && unit.englishName === 'ListView' && p.name === '报表列') {
+                  return <tr key={p.name} className="prop-row">
+                    <th className="prop-name" scope="row" title={p.description}>{p.name}</th>
+                    <td className="prop-value">
+                      <ListViewColumns key={control.id} controlName={control.name} properties={control.properties}
+                        onSave={columns => onPropertyChange?.('control', control.id, '列', columns)} />
+                    </td>
+                  </tr>
+                }
                 if (typeName === '选择列表框' && (p.name === '列表项目' || p.name === '项目数值')) {
                   const mode: 'items' | 'values' = p.name === '项目数值' ? 'values' : 'items'
                   return (

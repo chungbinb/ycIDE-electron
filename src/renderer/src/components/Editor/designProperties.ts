@@ -1,4 +1,5 @@
 import type { DesignForm, DesignControl, LibUnitProperty } from './VisualDesigner'
+import { isListView, listViewDefault, listViewDefaults, listViewType } from '../../../../shared/listView'
 
 /** 从窗口字段获取属性的映射值 */
 function getFormFieldValue(propName: string, form: DesignForm): string | number | boolean | undefined {
@@ -53,7 +54,12 @@ function getDefaultPropValue(prop: LibUnitProperty): string | number | boolean {
 /** 获取控件属性的显示值（优先 properties，再映射字段，最后类型默认值） */
 export function resolveControlPropValue(prop: LibUnitProperty, control: DesignControl): string | number | boolean {
   const stored = control.properties[prop.name]
-  if (stored !== undefined) return stored
+  if (isListView(control)) {
+    if (prop.name === '类型') return listViewType(control.properties)
+    const fallback = listViewDefault(prop.name)
+    if (stored === undefined && fallback !== undefined) return fallback
+  }
+  if (stored !== undefined && !Array.isArray(stored)) return stored
   const field = getControlFieldValue(prop.name, control)
   if (field !== undefined) return field
   return getDefaultPropValue(prop)
@@ -69,5 +75,6 @@ const coreDefaults: Record<string, DesignControl['properties']> = {
 }
 
 export function initialProperties(library:string,type:string): DesignControl['properties'] {
+  if (library === 'iext' && type === '超级列表框') return { ...listViewDefaults }
   return library==='krnln' ? {...coreDefaults[type]} : {}
 }

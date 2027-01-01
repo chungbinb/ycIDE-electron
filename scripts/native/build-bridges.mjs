@@ -422,6 +422,12 @@ async function generate(id) {
       if(info.hItem)for(int i=0;i<c.size();i++)if(c.items[i].handle==info.hItem){token=i+1;break;}
       f.out(3,int(info.flags));f.out(4,token);return token;
     }
+    case 20202:{
+      auto& list=ycext::control((HWND)f.raw(0),4);
+      list.form=(void*)f.raw(1);
+      list.listEvents={f.raw(2),f.raw(3),f.raw(4),f.raw(5),f.raw(6),f.raw(7),f.raw(8)};
+      return 0;
+    }
     case 20010:case 20013:case 20201:{
       bool isTree=op!=20013;
       HWND tree=(HWND)f.raw(0);
@@ -429,8 +435,10 @@ async function generate(id) {
       control.form=(void*)f.raw(1);control.beginEdit=f.raw(2);control.endEdit=f.raw(3);
       if(op==20201)control.selectionChanged=f.raw(6);
       if(isTree){control.beforeExpand=f.raw(4);control.beforeCollapse=f.raw(5);}
-      if(control.beginEdit||control.endEdit)
-        SetWindowLongPtrW(tree,GWL_STYLE,GetWindowLongPtrW(tree,GWL_STYLE)|(isTree?TVS_EDITLABELS:LVS_EDITLABELS));
+      if(control.beginEdit||control.endEdit){
+        if(isTree)SetWindowLongPtrW(tree,GWL_STYLE,GetWindowLongPtrW(tree,GWL_STYLE)|TVS_EDITLABELS);
+        else control.listOption(ycext::ListOption::Editable,true,1);
+      }
       SendMessageW(tree,CCM_SETUNICODEFORMAT,TRUE,0);
       return SetWindowSubclass(GetParent(tree),[](HWND parent,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR) CALLBACK ->LRESULT{
         if(msg==WM_NOTIFY&&l){
@@ -607,29 +615,7 @@ async function generate(id) {
       code+=`case ${read}:case ${write}:{
         auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),${kind}):f.object<ycext::Control>(0);
         if(op==${read})return f.bin(c.imageBytes);
-        auto data=bytes(f.raw(1));
-        HIMAGELIST images=nullptr;
-        if(!data.empty()){
-          IStream* stream=nullptr;
-          if(FAILED(CreateStreamOnHGlobal(nullptr,TRUE,&stream)))return 0;
-          size_t prefix=data.size()>=10&&!memcmp(data.data(),"MITL",4)?8:0;
-          if(SUCCEEDED(stream->Write(data.data()+prefix,ULONG(data.size()-prefix),nullptr))&&SUCCEEDED(stream->Seek({},STREAM_SEEK_SET,nullptr)))images=ImageList_Read(stream);
-          stream->Release();
-          if(!images)return 0;
-        }
-        HWND h=(HWND)c.window;
-        if(h){
-          if(${kind}==1)TreeView_SetImageList(h,images,TVSIL_NORMAL);
-          else if(${kind}==3)SendMessageW(h,TB_SETIMAGELIST,0,(LPARAM)images);
-          else{
-            SetWindowLongW(h,GWL_STYLE,GetWindowLongW(h,GWL_STYLE)|LVS_SHAREIMAGELISTS);
-            ListView_SetImageList(h,images,LVSIL_NORMAL);
-            ListView_SetImageList(h,images,LVSIL_SMALL);
-          }
-          InvalidateRect(h,nullptr,TRUE);
-        }
-        c.imageList.reset(images,[](void* p){if(p)ImageList_Destroy((HIMAGELIST)p);});
-        c.imageBytes=std::move(data);return 0;
+        c.setImages(0,bytes(f.raw(1)));return 0;
       }\n`
     }
     for(const [owner,kind] of [['树型框',1],['超级列表框',4]]){
@@ -643,6 +629,8 @@ async function generate(id) {
           for(int i=0;i<c.size();i++)if(h && ${kind}==1?tree && c.items[i].handle==tree:c.items[i].selected)return i;
           return -1;
         }
+        // 多选时“现行选中项”只读，使用选择表项/取消表项选择修改各行。
+        if(h && ${kind}==4 && !(GetWindowLongW(h,GWL_STYLE)&LVS_SINGLESEL))return 0;
         int n=int(f.raw(1));
         for(int i=0;i<c.size();i++)c.items[i].selected=i==n;
         if(h && ${kind}==1)TreeView_SelectItem(h,c.valid(n)?(HTREEITEM)c.items[n].handle:nullptr);
@@ -1423,6 +1411,38 @@ async function generate(id) {
     code+='}\n'
   }
   laterFields.forEach(addFields)
+  // 追加到已有命令之后，保留 v1 的构造器、方法和属性编号。
+  if(id==='iext'){
+    for(const [name,key,type='逻辑型'] of [
+      ['类型','View','整数型'],['边框','Border','整数型'],['图标对齐方式','Alignment','整数型'],
+      ['自动排列图标','Arrange'],['标题自动换行','Wrap'],['无表头','HideHeader'],['表头可单击','HeaderButtons'],
+      ['整行选择','FullRow'],['显示表格线','Grid'],['表列可拖动','DragHeader'],['热点跟踪','Track'],
+      ['手形指针','Hand'],['标注非热点','UnderlineCold'],['标注热点','UnderlineHot'],['允许编辑','Editable'],
+      ['排序方式','Sort','整数型'],['是否有检查框','Checks'],['平面滚动条','FlatScroll'],
+      ['单一选择','Single'],['始终显示选择项','AlwaysShow']
+    ]){
+      const read=++op,write=++op
+      properties.push({owner:'超级列表框',name,type,read,write})
+      code+=`case ${read}:case ${write}:{
+        auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),4):f.object<ycext::Control>(0);
+        return c.listOption(ycext::ListOption::${key},op==${write},op==${write}?int(f.raw(1)):0);
+      }\n`
+    }
+    for(const [name,readData,writeData] of [
+      ['表头图片组','c.headerBytes','c.setImages(1,bytes(f.raw(1)))'],
+      ['状态图片组','c.stateBytes','c.setImages(2,bytes(f.raw(1)))'],
+      ['报表列','c.listData(true)','c.loadListData(bytes(f.raw(1)),true)'],
+      ['表项','c.listData(false)','c.loadListData(bytes(f.raw(1)),false)']
+    ]){
+      const read=++op,write=++op
+      properties.push({owner:'超级列表框',name,type:'字节集',read,write})
+      code+=`case ${read}:case ${write}:{
+        auto& c=args[0].tag==8?ycext::control((void*)f.raw(0),4):f.object<ycext::Control>(0);
+        if(op==${read})return f.bin(${readData});
+        ${writeData};return 0;
+      }\n`
+    }
+  }
   // Sprites share the display element ABI with vector buttons.
   if(id==='evectoraframe'){
     for(const owner of ['矢量图形','精灵','矢量按钮','矢量编辑框']){

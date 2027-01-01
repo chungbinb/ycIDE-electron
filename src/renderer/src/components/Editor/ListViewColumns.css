@@ -1,0 +1,26 @@
+.lv-columns { width: min(580px, 96vw); margin: auto; padding: 0; overflow: hidden; }
+.lv-columns:not([open]) { display: none; }
+.lv-columns::backdrop { background: rgb(0 0 0 / 35%); }
+.lv-columns form { display: flex; flex-direction: column; min-height: 0; }
+.lv-columns-body { margin: 10px 12px 0; overflow: auto; max-height: 52vh; border: 1px solid var(--border-color); }
+.lv-columns table { width: 100%; min-width: 478px; border-spacing: 0; table-layout: fixed; }
+.lv-columns th, .lv-columns td { padding: 4px; text-align: center; }
+.lv-columns th { position: sticky; top: 0; background: var(--bg-secondary); font-weight: 500; }
+.lv-columns td { border-top: 1px solid var(--border-color); }
+.lv-columns th:first-child { text-align: left; padding-left: 9px; }
+.lv-columns th:nth-child(2), .lv-columns th:nth-child(4) { width: 79px; }
+.lv-columns th:nth-child(3) { width: 73px; }
+.lv-columns th:nth-child(5) { width: 54px; }
+.lv-columns th:last-child { width: 86px; }
+.lv-columns .lv-columns-empty { padding: 18px 0; color: var(--text-secondary); }
+.lv-columns input:not([type=checkbox]), .lv-columns select {
+  width: 100%; height: 25px; padding: 0 5px; font: inherit; color: inherit;
+  border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-primary);
+}
+.lv-columns input[type=checkbox] { accent-color: var(--accent); }
+.lv-columns td button { color: inherit; width: 25px; height: 25px; font-size: 16px; border-radius: 3px; background: none; border: 0; cursor: pointer; }
+.lv-columns td button:disabled { opacity: .3; cursor: default; }
+.lv-columns td button:hover:not(:disabled) { background: var(--bg-hover, #8883); }
+.lv-columns td button:last-child:hover { color: var(--error-color, #e65a5a); }
+.lv-columns .menued-footer { align-items: center; flex-wrap: wrap; }
+.lv-columns .menued-footer span { margin-right: auto; color: var(--text-secondary); }

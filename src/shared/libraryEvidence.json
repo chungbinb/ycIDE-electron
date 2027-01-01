@@ -1892,7 +1892,7 @@
         },
         {
           "path": "impl/windows.cpp",
-          "sha256": "abc15317da4ab256ec9912915d094c2e4afcf4e42e865071b7c4bffbc018d92b"
+          "sha256": "62e7fe99068f27848e32f55cd2f1308548cfa94a3da27de46cc9dfdcfd4591d8"
         },
         {
           "path": "plugin.json",

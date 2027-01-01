@@ -12,7 +12,7 @@ import { parseLines } from '../../components/Editor/eycBlocks'
 import { windowUnitKey, type WindowControlIdentity } from '../../../../shared/plugin/windowControls'
 import { projectSourcePath, sourcePathKey } from './projectCallables'
 
-type WindowControlSymbol = WindowControlIdentity & { name: string; properties?: Record<string, string | number | boolean> }
+type WindowControlSymbol = WindowControlIdentity & { name: string; properties?: Record<string, unknown> }
 type WinControlEntry = { path: string; source: string; name: string; controls: WindowControlSymbol[]; subs: string[] }
 
 export function windowControlSymbolType({ type, libraryId, typeId }: WindowControlIdentity) {

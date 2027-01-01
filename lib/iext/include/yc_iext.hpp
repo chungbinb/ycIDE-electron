@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <string>
 #include <vector>
 #include <map>
@@ -20,12 +21,30 @@ struct ColumnArg {
     ColumnArg(const std::vector<long long>& data):values(&data){}
     int at(size_t i) const {return values?int((*values)[i]):constant;}
 };
+enum class ListOption {
+    View,Border,Alignment,Arrange,Wrap,HideHeader,HeaderButtons,FullRow,Grid,DragHeader,
+    Track,Hand,UnderlineCold,UnderlineHot,Editable,Sort,Checks,FlatScroll,Single,AlwaysShow,Count
+};
+struct ListEvents {
+    uintptr_t focus=0,activate=0,column=0,track=0,left=0,right=0,check=0;
+};
 struct Control {
     void* form=nullptr;
     uintptr_t beginEdit=0,endEdit=0,beforeExpand=0,beforeCollapse=0,selectionChanged=0;
     bool refreshing=false;
     void* window=nullptr;
     int kind=0;
+    ListEvents listEvents;
+    bool explicitView=false;
+    std::vector<unsigned char> headerBytes,stateBytes;
+    std::shared_ptr<void> headerImages,stateImages;
+    void* defaultChecks=nullptr;
+    bool setImages(int slot,std::vector<unsigned char> bytes);
+    std::vector<unsigned char> listData(bool columnsOnly) const;
+    bool loadListData(const std::vector<unsigned char>& data,bool columnsOnly);
+    std::array<int,static_cast<size_t>(ListOption::Count)> options{};
+    int listOption(ListOption option,bool write,int value);
+    void sortItems();
     std::vector<unsigned char> imageBytes;
     std::shared_ptr<void> imageList;
     std::vector<Item> items,columns;
@@ -33,7 +52,8 @@ struct Control {
     int selectedCount() const {return int(selection().size());}
     int cols() const {return int(columns.size());}
     bool valid(int i) const {return i>=0 && i<size();}
-    void refresh();
+    void rememberColumnWidths();
+    void refresh(bool rebuildColumns=false);
     void sync();
     void arrange();
     void clear();
