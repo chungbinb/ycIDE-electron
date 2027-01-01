@@ -105,6 +105,17 @@ export function isArgParensBalanced(val: string): boolean {
 }
 
 /**
+ * 命令调用行「右括号之后不允许输入内容」的保护判定。
+ * 只有整个调用的括号已经闭合时才拦截；行尾还缺右括号时（如「信息框 (到文本 (1)」）必须放行，
+ * 否则用户补不上缺失的右括号，表现为「无法输入右括号」。
+ */
+export function shouldBlockAfterCallParen(codeLine: string, insertAt: number): boolean {
+  const trimmed = codeLine.trimEnd()
+  const pureCall = /^\s*\.?[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_.。．]*\s*[(（][\s\S]*[)）]$/.test(trimmed)
+  return pureCall && insertAt >= trimmed.length && isArgParensBalanced(trimmed)
+}
+
+/**
  * 为参数值补齐缺失的右括号/右引号（提交时兜底）：按开括号的半/全角逐个补相应的闭括号；
  * 引号未闭合先补引号。深度为负（多余的右括号）无法可靠修复，原样返回交给诊断标红。
  */

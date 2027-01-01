@@ -11,6 +11,7 @@ import {
   isQuotedTextLiteral,
   parseCallArgs,
   replaceCallArg,
+  shouldBlockAfterCallParen,
 } from '@/components/Editor/editorTextUtils'
 
 describe('表格备注写回', () => {
@@ -300,5 +301,39 @@ describe('formatOps 数组字面量间距（照易语言）', () => {
 
   it('参数区逗号统一为逗号+空格', () => {
     expect(formatOps('1,2, 3 ,4')).toBe('1, 2, 3, 4')
+  })
+})
+
+describe('命令调用行右括号之后的输入保护', () => {
+  it('括号已闭合时才拦截，避免在调用后面粘内容', () => {
+    expect(shouldBlockAfterCallParen('信息框 (“内容”)', '信息框 (“内容”)'.length)).toBe(true)
+    expect(shouldBlockAfterCallParen('调试输出 (1)', '调试输出 (1)'.length)).toBe(true)
+  })
+
+  it('行尾缺右括号时放行，用户才能补上括号', () => {
+    // 用户反馈：无法单独输入右括号——旧逻辑只按正则判断，缺括号的行也被当成完整调用而吞掉输入
+    expect(shouldBlockAfterCallParen('信息框 (到文本 (1)', '信息框 (到文本 (1)'.length)).toBe(false)
+    expect(shouldBlockAfterCallParen('信息框 (', 5)).toBe(false)
+    expect(shouldBlockAfterCallParen('信息框 (“未闭合', '信息框 (“未闭合'.length)).toBe(false)
+  })
+
+  it('多层调用少括号时逐次补右括号都能输入', () => {
+    // 用户实测场景：调试输出(取高精度时间戳(  之后要连续补两个右括号
+    const first = '调试输出(取高精度时间戳('
+    expect(shouldBlockAfterCallParen(first, first.length)).toBe(false)
+    const second = '调试输出(取高精度时间戳()'
+    expect(shouldBlockAfterCallParen(second, second.length)).toBe(false)
+    const closed = '调试输出(取高精度时间戳())'
+    expect(shouldBlockAfterCallParen(closed, closed.length)).toBe(true)
+  })
+
+  it('赋值语句与普通文本不受该保护影响', () => {
+    expect(shouldBlockAfterCallParen('a ＝ 取文本 (x)', 'a ＝ 取文本 (x)'.length)).toBe(false)
+    expect(shouldBlockAfterCallParen('这是注释', 4)).toBe(false)
+  })
+
+  it('在右括号之前插入仍然放行', () => {
+    const line = '信息框 (“内容”)'
+    expect(shouldBlockAfterCallParen(line, line.length - 1)).toBe(false)
   })
 })
