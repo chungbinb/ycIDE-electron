@@ -1,3 +1,6 @@
+import { emitLinearLoop } from './linearLoop'
+import { checkedSwap } from './checkedSwap'
+import { lowerCountedLoop } from './countedLoop'
 import { emitDebugProbe } from './debugProbe'
 import { adapters } from './bridge'
 import { liftCoffCall, type CoffExpression } from './coffExpressions'
@@ -1588,6 +1591,29 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             int32(stmt.bytes)
             callImport('msvcrt.dll', 'memset')
             break
+          case 'moveInts': {
+            const done=Symbol()
+            highSlot=Math.max(highSlot,scratchBase+5)
+            emitValue(stmt.count,scratchBase)
+            code.push(0x85,0xc0)
+            relative(done,0x0f,0x84)
+            code.push(0x48,0xc1,0xe0,2) // byte count
+            stackOperand(scratchBase,0x48,0x89)
+            const span=(a:NativeArray,offset:NativeValue)=>{
+              emitValue(offset,scratchBase+4)
+              variableOperand(a,0x8d,true)
+              if(!a.length)code.push(0x48,0x8b,0x09)
+              code.push(0x48,0x8d,0x04,0x81) // rax = base + index*4
+            }
+            span(stmt.dest,stmt.to)
+            stackOperand(scratchBase+2,0x48,0x89)
+            span(stmt.source,stmt.from)
+            code.push(0x48,0x89,0xc2)
+            moveRegister(0,scratchBase+2,false,true)
+            moveRegister(2,scratchBase,false,true)
+            callImport(stmt.direction==='copy'?'ucrtbase.dll':'msvcrt.dll','memmove')
+            mark(done);break
+          }
           case 'resize':
             highSlot = Math.max(highSlot, scratchBase + 1)
             emitValue(stmt.preserve, scratchBase)
@@ -1788,8 +1814,23 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           case 'if': {
             const otherwise = Symbol()
             const end = Symbol()
-            branchIfZero(stmt.condition, otherwise, scratchBase)
-            emitBlock(stmt.yes, loop, scratchBase)
+            const swap = !fn.debugLayout && checkedSwap(stmt)
+            if (swap) {
+              highSlot = Math.max(highSlot,scratchBase+2)
+              elementAddress(swap.left,scratchBase)
+              stackOperand(scratchBase,0x48,0x89)
+              elementAddress(swap.right,scratchBase+2)
+              moveRegister(0,scratchBase,false,true) // RCX = left, RAX = right
+              code.push(0x8b,0x11,0x3b,0x10)
+              relative(otherwise,0x0f,swap.skip)
+              moveRegister(1,swap.tmp.slot,true)
+              // R8D = right value. Write left then right, keeping the old left in EDX.
+              code.push(0x44,0x8b,0x00,0x44,0x89,0x01,0x89,0x10)
+              emitBlock(stmt.yes.slice(3),loop,scratchBase)
+            } else {
+              branchIfZero(stmt.condition, otherwise, scratchBase)
+              emitBlock(stmt.yes, loop, scratchBase)
+            }
             if (stmt.no.length) relative(end, 0xe9)
             mark(otherwise)
             emitBlock(stmt.no, loop, scratchBase)
@@ -1838,6 +1879,14 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             break
           }
           case 'for': {
+            const lowered = !fn.debugLayout && lowerCountedLoop(stmt)
+            if (lowered) {
+              const fallback = () => emitBlock(lowered, undefined, scratchBase)
+              if (!emitLinearLoop(stmt, {
+                emit:(...bytes)=>code.push(...bytes),int32,mark,relative,variableOperand,
+              },fallback)) fallback()
+              break
+            }
             const test = Symbol()
             const descending = Symbol()
             const enter = Symbol()

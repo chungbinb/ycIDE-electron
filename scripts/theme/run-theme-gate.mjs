@@ -7,13 +7,19 @@ const steps = [
     args: [
       '--test',
       'tests/contract/theme-qual-gate.spec.mjs',
+      'tests/contract/editor-theme-switch.spec.mjs',
       'tests/contract/theme-compatibility-contract.spec.mjs',
+      'tests/contract/theme-token-contract.spec.mjs',
     ],
   },
   {
     label: 'ui gate',
     command: 'node',
-    args: ['node_modules/@playwright/test/cli.js', 'test', 'tests/ui/theme-qual-gate.spec.js', '-g', 'QUAL-02'],
+    args: [
+      'node_modules/@playwright/test/cli.js', 'test',
+      'tests/ui/theme-editor.spec.js', 'tests/ui/theme-qual-gate.spec.js',
+      '--output=test-results/theme-gate',
+    ],
   },
 ]
 

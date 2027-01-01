@@ -55,11 +55,12 @@ for(const arch of ['x86','x64'] as const){
       expect(pe.readUInt16LE(pe.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
       const child=spawnSync(result.outputFile!,[],{...cwd,timeout:15000,encoding:'utf8'})
       expect(child.status,child.stderr).toBe(0)
-      expect(child.stdout).toBe('[A\n][中文B]真|真|真|真|真')
+      // Windows 控制台输出可能扩展换行。上面程序仍逐字节核对原始 UTF-8 和 UTF-16 数据。
+      expect(child.stdout.replace(/\r\n/g,'\n')).toBe('[A\n][中文B]真|真|真|真|真')
       writeFileSync(join(projectDir,'主.eyc'),program.replace('.参数 消息, 文本型','.参数 消息, 整数型'))
       expect(build().error).toContain('回调签名不匹配')
     }finally{
-      rmSync(projectDir,{recursive:true,force:true,maxRetries:3})
+      rmSync(projectDir,{recursive:true,force:true,maxRetries:6,retryDelay:150})
     }
   },45000)
 }

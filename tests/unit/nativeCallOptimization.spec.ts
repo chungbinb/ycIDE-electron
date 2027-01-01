@@ -8,10 +8,11 @@ import { buildNativeProject } from '../../src/main/compilers/native/build'
 
 const run = it.skipIf(process.platform !== 'win32' || process.arch !== 'x64')
 
-async function check(source: string) {
+async function check(source: string, instance?:string) {
   const projectDir = mkdtempSync(join(tmpdir(), 'ycide-call-'))
   try {
-    writeFileSync(join(projectDir, 'p.epp'), 'ProjectName=demo\nOutputType=WindowsConsole\nPlatform=windows\nFile=EYC|启动.eyc|1\n')
+    writeFileSync(join(projectDir, 'p.epp'), 'ProjectName=demo\nOutputType=WindowsConsole\nPlatform=windows\nFile=EYC|启动.eyc|1\n'+(instance?'File=EYC|类.eyc|0\n':''))
+    if(instance)writeFileSync(join(projectDir,'类.eyc'),instance)
     writeFileSync(join(projectDir, '启动.eyc'), '.版本 2\n.程序集 启动\n.子程序 _启动子程序, 整数型\n' + source)
     for (const arch of ['x64', 'x86']) {
       const result = buildNativeProject({ projectDir, arch, mode: 'compile' })
@@ -114,4 +115,58 @@ i ＝ -2147483648
 .参数 目标, 整数型, 参考
 目标 ＝ 目标 ＋ 1
 返回 (目标)
+`))
+
+run('二阶递推保留运算次序、负参数和非零起始边界', () => check(`
+.如果真 (差 (-4) ≠ -4 或 差 (3) ≠ 3 或 差 (4) ≠ -1 或 差 (5) ≠ 4)
+    返回 (1)
+.如果真结束
+.如果真 (积 (4) ≠ 32 或 积 (1) ≠ 2)
+    返回 (2)
+.如果真结束
+返回 (0)
+.子程序 差, 整数型
+.参数 n, 整数型
+.如果真 (n ≤ 3)
+    返回 (n)
+.如果真结束
+返回 (差 (n - 2) - 差 (n - 1))
+.子程序 积, 整数型
+.参数 n, 整数型
+.如果真 (n < 2)
+    返回 (2)
+.如果真结束
+返回 (积 (n - 1) * 积 (n - 2))
+`))
+
+run('内联整数属性读写不混淆实例，带副作用的方法仍逐次求值',()=>check(`
+.局部变量 甲, 计数器
+.局部变量 乙, 计数器
+.局部变量 i, 整数型
+.局部变量 和, 整数型
+乙.写 (500)
+.计次循环首 (1000, i)
+    甲.写 (i)
+    和 = 位与 (和 + 甲.读 (), 65535)
+.计次循环尾 ()
+.如果真 (和 ≠ 41748 或 甲.读 () ≠ 1000 或 乙.读 () ≠ 500)
+    返回 (1)
+.如果真结束
+甲.写 (乙.递增 ())
+.如果真 (甲.读 () ≠ 501 或 乙.读 () ≠ 501)
+    返回 (2)
+.如果真结束
+返回 (0)
+`,`.版本 2
+.程序集 计数器
+.程序集变量 名, 文本型
+.程序集变量 数, 整数型
+.子程序 写, , 公开
+.参数 新值, 整数型
+数 = 新值
+.子程序 读, 整数型, 公开
+返回 (数)
+.子程序 递增, 整数型, 公开
+数 = 数 + 1
+返回 (数)
 `))

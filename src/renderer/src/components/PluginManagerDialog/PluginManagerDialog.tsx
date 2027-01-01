@@ -142,6 +142,7 @@ function usePluginCatalog() {
 }
 
 const pluginIcons = new Map(Object.entries({
+  'ycide.git': 'source-control',
   'ycide.workbench': 'windows-form', 'ycide.project': 'folder-opened', 'ycide.build': 'toolbox',
   'ycide.debug': 'step-over', 'ycide.themes-colorful': 'color-picker', 'ycide.terminal': 'procedure',
   'ycide.editor-form-designer': 'windows-form', 'ycide.editor-text': 'new-document', 'ycide.render-image': 'image',

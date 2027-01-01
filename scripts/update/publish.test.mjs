@@ -1,13 +1,31 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { zstdDecompressSync } from 'node:zlib'
 import { publish, publishLegacyTransition, decodeLatest, sha } from './publish.mjs'
-import { archivePaths, buildArchive, publishArchive } from './archive.mjs'
+import { archivePaths, buildArchive, extractArchive, publishArchive } from './archive.mjs'
+
+for (const ext of ['.7z', '.zip']) {
+  test('用项目自带的 7-Zip 解压含中文和空格的发布包 ' + ext, {skip:process.platform !== 'win32'}, async t => {
+    const tool = resolve('node_modules/electron-winstaller/vendor/7z.exe')
+    const root = await mkdtemp(join(tmpdir(), 'ycide-发布 测试-'))
+    t.after(() => rm(root, { recursive:true, force:true }))
+    const archive = join(root, '完整 包' + ext)
+    const out = join(root, '解压 目录')
+    const name = '中文 主题.json'
+    const text = JSON.stringify({ name:'浅色主题' })
+    await mkdir(out)
+    await writeFile(join(root, name), text)
+    execFileSync(tool, ['a', '-bso0', '-bsp0', archive, name], { cwd:root, windowsHide:true })
+    extractArchive(archive, out, tool)
+    assert.equal(await readFile(join(out, name), 'utf8'), text)
+  })
+}
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'ycide-test-'))

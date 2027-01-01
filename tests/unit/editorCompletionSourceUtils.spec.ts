@@ -308,6 +308,13 @@ describe('成员补全：跨窗口引用（在 A 窗口代码里打 B 窗口名�
     expect(out.some(i => i.name === '标签1')).toBe(false) // 不串 B 窗口的控件
   })
 
+  it('普通程序集访问第一个窗口时，只列出该窗口的控件与未保存的事件', () => {
+    const both = [['窗口B', '窗口'], ['标签1','标签'], ['窗口C','窗口'], ['别窗按钮','按钮']]
+    const out = runX('窗口B.', both, ['普通程序集的过程'], projMap)
+    const names = out.filter(item => ['组件', '子程序'].includes(item.category)).map(item => item.name)
+    expect(names).toEqual(['标签1','列表框1','_列表框1_被选择','B窗口子程序'])
+  })
+
   it('打不存在的窗口名不弹窗（空列表）', () => {
     const out = runX('并不存在.', [['_启动窗口', '窗口']], [], projMap)
     expect(out).toHaveLength(0)

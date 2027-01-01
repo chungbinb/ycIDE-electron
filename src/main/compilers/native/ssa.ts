@@ -21,6 +21,8 @@ function walk(v: Value, read: (slot: number) => void): boolean {
   if (v.kind === 'load' && localInt(v.source)) { read(v.source.slot); return true }
   if (v.kind === 'binary' || v.kind === 'divide') return walk(v.left, read) && walk(v.right, read)
   if (v.kind === 'unary') return walk(v.operand, read)
+  if (v.kind==='runtime' && !v.scan && v.operation==='bitAnd' && v.args.length===2 &&
+      v.args.every(a=>a.type==='int') && v.args[1].value.kind==='literal')return walk(v.args[0].value,read)
   return false
 }
 

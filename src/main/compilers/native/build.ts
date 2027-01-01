@@ -421,7 +421,10 @@ function buildWithAdapters(
     writeImage(outputFile,image)
     if (!singleFile && runtimes.size) emit?.({type:'info',text:'随程序分发的运行库（' + arch + '）' + [...runtimes.keys()].join('、')})
     emit?.({ type: 'success', text: `原生编译成功：${outputFile}` })
-    return { success: true, outputFile, errorCount: 0, warningCount: runtimeWarning?1:0, elapsedMs: Date.now() - started }
+    return {
+      success: true, outputFile, errorCount: 0, warningCount: runtimeWarning ? 1 : 0, elapsedMs: Date.now() - started,
+      ...(singleFile ? { staticLibraries: [...linked] } : {}),
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return {

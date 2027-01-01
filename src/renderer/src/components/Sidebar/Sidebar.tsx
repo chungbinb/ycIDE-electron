@@ -1,3 +1,4 @@
+import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { resolveFormPropValue, resolveControlPropValue } from '../Editor/designProperties'
 import { LibrarySidebar } from '../LibraryDialog/LibraryDialog'
 import { PluginSidebar } from '../PluginManagerDialog/PluginManagerDialog'
@@ -5,7 +6,8 @@ import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { findWindowControlUnit } from '../../../../shared/plugin/windowControls'
 import { createPortal } from 'react-dom'
 import { sanitizeImageDisplaySrc } from '../../utils/imageDisplay'
-import type { DesignControl, DesignForm, SelectionTarget, LibWindowUnit, LibUnitProperty, LibUnitEvent } from '../Editor/VisualDesigner'
+import { documentText, type FormDraft } from '../../languages/eyc/formDocument'
+import type { DesignControl, SelectionTarget, LibWindowUnit, LibUnitProperty, LibUnitEvent } from '../Editor/VisualDesigner'
 import { parseFontSpec, stringifyFontSpec, formatFontSummary, fontSpecToCss, colorrefToHex, hexToColorref, COMMON_FONT_FAMILIES, DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, type FontSpec } from '../Editor/fontSpec'
 import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import ChildTabEditorDialog from '../Editor/ChildTabEditorDialog'
@@ -49,6 +51,7 @@ interface SidebarProps {
   onResize: (width: number) => void
   placement?: 'left' | 'right'
   selection?: SelectionTarget
+  gitPanelRef?: React.Ref<HTMLDivElement>
   themeListRef?: React.Ref<HTMLDivElement>
   activeTab: SidebarTab
   onSelectControl?: (target: SelectionTarget) => void
@@ -57,7 +60,7 @@ interface SidebarProps {
   onOpenFile?: (fileId: string, fileName: string, targetLine?: number, targetType?: TreeNode['type'], targetLabel?: string) => void
   activeFileId?: string | null
   projectDir?: string
-  openTabs?: Array<{ id: string; filePath?: string; language: string; value: string; savedValue?: string; formData?: DesignForm; aiModified?: boolean }>
+  openTabs?: Array<{ id: string; filePath?: string; language: string; value: string; savedValue?: string; formDraft?: FormDraft; aiModified?: boolean }>
   onEventNavigate?: (selection: SelectionTarget, eventName: string, eventArgs: Array<{ name: string; description: string; dataType: string; isByRef: boolean }>, eventReturnType?: string) => void
   onSaveProject?: (projectDir: string) => void
   onCloseProject?: (projectDir: string) => void
@@ -790,6 +793,43 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
     }
   }, [focusAdjacentLibraryItem, focusParentLibraryItem])
 
+  const [destination, setDestination] = useState<{library:string;name:string;kind:string}>()
+  useEffect(()=>{
+    const locate=()=>{
+      const raw=sessionStorage.getItem('ycide.locateLibrary')
+      if (!raw) return
+      sessionStorage.removeItem('ycide.locateLibrary')
+      const target=JSON.parse(raw)
+      setQuery('')
+      setExpandedLibs(prev=>new Set(prev).add(target.library))
+      setDestination(target)
+    }
+    locate()
+    window.addEventListener('ycide:locate-library',locate)
+    return ()=>window.removeEventListener('ycide:locate-library',locate)
+  },[])
+  useEffect(()=>{
+    if (!destination) return
+    const {library,name,kind}=destination
+    const detail=libDetails[library]
+    if (!detail) return
+    const type=kind==='类'||kind==='数据类型'
+    const cat=type ? '__dt__' : detail.commands.find(c=>c.name===name)?.category || '其他'
+    const group=library+'::'+cat
+    if (!expandedCats.has(group)) {
+      setExpandedCats(prev=>new Set(prev).add(group))
+      return
+    }
+    const id=type ? getLibraryItemId(kind==='类'?'dt-unit':'dt',library,name) : getLibraryItemId('cmd',library,cat,name)
+    const el=Array.from(document.querySelectorAll<HTMLElement>('[data-interface-key]')).find(e=>e.dataset.interfaceKey===id)
+    if(el) {
+      setFocusedLibraryItemId(id)
+      el.focus()
+      el.scrollIntoView({block:'center'})
+      setDestination(undefined)
+    }
+  },[destination,libDetails,expandedCats,rows,getLibraryItemId])
+
   const applyLibrarySelection = useCallback((itemId: string, hintInfo: LibraryHintInfo) => {
     setFocusedLibraryItemId(itemId)
     onHint?.(hintInfo)
@@ -805,6 +845,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
         status={listState === 'loading' || libs.some(lib => !Object.prototype.hasOwnProperty.call(libDetails, lib.name)) ? '搜索中…' : undefined}
       />
       <div className="library-tree-wrap">
+        <button type="button" onClick={() => openLibraryViewer()}>支持库查看器</button>
         <ul className="tree" aria-label="支持库列表">
         {rows.map(({ lib, detail, isExpanded, windowUnits, plainDataTypes, catMap, catNames }) => {
           return (
@@ -899,7 +940,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                                   <div
                                     className={`tree-item ${hasUnitChildren ? 'tree-branch' : 'tree-leaf'}`}
                                     data-library-item="true"
-                                    aria-label={`窗口组件 ${unit.name}，${hasUnitChildren ? (unitExpanded ? '已展开' : '已折叠') : '无子项'}`}
+                                    data-interface-key={unitItemId} aria-label={`窗口组件 ${unit.name}，${hasUnitChildren ? (unitExpanded ? '已展开' : '已折叠') : '无子项'}`}
                                     ref={(element) => setCssVars(element, {
                                       '--tree-item-padding-left': 'calc(var(--tree-indent-base, 8px) + var(--tree-indent-step, 16px) * 2)',
                                     })}
@@ -1098,7 +1139,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
 
                             {plainDataTypes.map(dt => (
                               <li key={dt.name} className="tree-node">
-                                <div className="tree-item tree-leaf" data-library-item="true" aria-label={`数据类型 ${dt.name}${dt.description ? `，${dt.description}` : ''}`}
+                                <div className="tree-item tree-leaf" data-library-item="true" data-interface-key={getLibraryItemId('dt',lib.name,dt.name)} aria-label={`数据类型 ${dt.name}${dt.description ? `，${dt.description}` : ''}`}
                                   ref={(element) => setCssVars(element, {
                                     '--tree-item-padding-left': 'calc(var(--tree-indent-base, 8px) + var(--tree-indent-step, 16px) * 2)',
                                   })}
@@ -1172,7 +1213,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
                           <ul>
                             {cmds.map(cmd => (
                               <li key={cmd.name} className="tree-node">
-                                <div className="tree-item tree-leaf" data-library-item="true" aria-label={`命令 ${cmd.name}${cmd.description ? `，${cmd.description}` : ''}`}
+                                <div className="tree-item tree-leaf" data-library-item="true" data-interface-key={getLibraryItemId('cmd',lib.name,cat,cmd.name)} aria-label={`命令 ${cmd.name}${cmd.description ? `，${cmd.description}` : ''}`}
                                   ref={(element) => setCssVars(element, {
                                     '--tree-item-padding-left': 'calc(var(--tree-indent-base, 8px) + var(--tree-indent-step, 16px) * 2)',
                                   })}
@@ -2021,7 +2062,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
   )
 }
 
-function Sidebar({ themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree: roots, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
+function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree: roots, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
   const SIDEBAR_MIN_WIDTH = 150
   const SIDEBAR_MAX_WIDTH = 500
   const SIDEBAR_RESIZE_STEP = 16
@@ -2129,6 +2170,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
     : activeTab === 'library' ? '支持库'
     : activeTab === 'libraries' ? '支持库管理'
     : activeTab === 'plugins' ? '插件管理'
+    : activeTab === 'git' ? '源代码管理'
     : activeTab === 'themes' ? '主题管理器'
     : '属性'
 
@@ -2170,9 +2212,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
     const aiKeys = new Set<string>()
     for (const tab of openTabs) {
       if (typeof tab.savedValue !== 'string') continue
-      const persistedValue = tab.language === 'efw' && tab.formData
-        ? JSON.stringify(tab.formData, null, 2)
-        : tab.value
+      const persistedValue = documentText(tab)
       if (persistedValue === tab.savedValue) continue
       const tabPath = tab.filePath || tab.id
       const fileKey = (tabPath || '').replace(/^.*[\\/]/, '').toLowerCase()
@@ -2388,6 +2428,7 @@ function Sidebar({ themeListRef, width, onResize, placement = 'left', selection,
             )}
           </div>
         )}
+        {activeTab === 'git' && <div id="sidebar-panel-git" ref={gitPanelRef} />}
         {activeTab === 'themes' && <div id="sidebar-panel-themes" ref={themeListRef} />}
         {activeTab === 'libraries' && <LibrarySidebar />}
         {activeTab === 'plugins' && <PluginSidebar />}

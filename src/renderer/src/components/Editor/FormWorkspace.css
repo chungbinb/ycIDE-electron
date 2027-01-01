@@ -1,0 +1,126 @@
+.form-workspace, .form-panes, .form-design, .form-source {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.form-workspace {
+  flex-direction: column;
+  font: var(--font-size) var(--font-family);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+.form-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 10px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  user-select: none;
+}
+.form-modes {
+  display: flex;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.form-bar button, .form-notice button, .form-removal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.form-modes button { border: 0; border-radius: 0; color: var(--text-secondary); }
+.form-modes button + button { border-left: 1px solid var(--border-color); }
+.form-modes svg { fill: none; stroke: currentColor; stroke-linejoin: round; stroke-width: 1.45; }
+.form-bar button:enabled:hover, .form-notice button:enabled:hover, .form-removal button:enabled:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.form-bar button[aria-pressed=true] {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg-primary));
+  box-shadow: inset 0 -2px var(--accent);
+}
+.form-bar button:disabled, .form-removal button:disabled { opacity: .5; cursor: default; }
+.form-workspace button:focus-visible, .form-removal button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.form-context, .form-removal header span, .form-removal li strong, .form-removal li small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-context { margin-left: auto; }
+.form-count, .form-removal small, .form-removal header span { color: var(--text-secondary); font-size: .93em; }
+.form-count { white-space: nowrap; }
+.form-panes.stacked { flex-direction: column; }
+.form-workspace[data-view=split] .form-design { flex-grow: 0; }
+.form-divider {
+  flex: 0 0 5px;
+  background: linear-gradient(to right, transparent 2px, var(--border-color) 2px 3px,transparent 3px);
+  cursor: col-resize;
+  touch-action: none;
+}
+.stacked .form-divider {
+  background: linear-gradient(transparent 2px, var(--border-color) 2px 3px,transparent 3px);
+  cursor: row-resize;
+}
+.form-divider:is(:hover,:active,:focus-visible) { background: var(--accent); outline: 0; }
+.form-source { position: relative; }
+.form-source-selected { background: color-mix(in srgb, var(--accent) 24%, transparent); border-radius: 2px; }
+.form-notice {
+  --notice: var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--notice) 9%, var(--bg-primary));
+  padding: 5px 10px;
+  border-left: 3px solid var(--notice);
+}
+.form-notice.invalid { --notice: var(--error); }
+.form-notice span { flex: 1 1 200px; overflow-wrap: anywhere; }
+.form-notice .form-location { color: var(--text-primary); padding: 0; background: transparent; border: none; text-decoration: underline; }
+.form-removal {
+  width: min(440px, calc(100vw - 36px));
+  max-height: calc(100vh - 52px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  font: var(--font-size) var(--font-family);
+  box-shadow: 0 12px 42px #0005;
+}
+.form-removal::backdrop { background: #0005; }
+.form-removal header, .form-removal footer { display: flex; align-items: center; gap: 9px; padding: 12px 15px; }
+.form-removal header { border-bottom: 1px solid var(--border-color); }
+.form-removal header strong { flex: none; font-size: 1.08em; }
+.form-removal p { margin: 12px 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.form-removal [role=alert] { color: var(--error); }
+.form-removal .form-warning { color: var(--text-secondary); }
+.form-removal ul { list-style: none; padding: 0; max-height: 34vh; overflow: auto; margin: 0 15px 14px; }
+.form-removal li { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,33%); gap: 9px; padding: 7px 9px; align-items: center; }
+.form-removal li:nth-child(odd) { background: var(--bg-secondary); }
+.form-removal li span { color: var(--text-secondary); }
+.form-removal li strong { font-weight: 500; }
+.form-removal li small { text-align: right; }
+.form-removal footer { border-top: 1px solid var(--border-color); }
+.form-removal footer small { margin-right: auto; }
+.form-removal footer button:last-child { border-color: var(--error); }
+.form-removal footer button:last-child:hover:enabled { background: color-mix(in srgb, var(--error) 18%, var(--bg-primary)); }

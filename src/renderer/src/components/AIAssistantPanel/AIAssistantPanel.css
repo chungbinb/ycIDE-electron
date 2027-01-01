@@ -690,6 +690,15 @@
   font-weight: 500;
 }
 
+.ai-change-bar select.ai-change-bar-name {
+  min-width: 0;
+  font: inherit;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  padding: 2px;
+}
+
 .ai-change-bar-added {
   color: #28a745;
   font-weight: 600;

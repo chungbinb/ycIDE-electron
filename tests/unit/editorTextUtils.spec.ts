@@ -1,4 +1,5 @@
-import { formatOps } from '@/components/Editor/editorCoreUtils'
+import { formatOps, rebuildLineField } from '@/components/Editor/editorCoreUtils'
+import { buildBlocks } from '@/components/Editor/eycBlocks'
 import { describe, it, expect } from 'vitest'
 import {
   balanceArgParens,
@@ -11,6 +12,24 @@ import {
   parseCallArgs,
   replaceCallArg,
 } from '@/components/Editor/editorTextUtils'
+
+describe('表格备注写回', () => {
+  it.each([
+    ['.程序集 窗口程序集_启动窗口', 3, '.程序集 窗口程序集_启动窗口, , , '],
+    ['.子程序 计算金额, 整数型', 3, '.子程序 计算金额, 整数型, , '],
+    ['.局部变量 数量, 整数型', 4, '.局部变量 数量, 整数型, , , '],
+    ['.DLL命令 读取, 整数型, "a.dll", "Read"', 5, '.DLL命令 读取, 整数型, "a.dll", "Read", , '],
+  ] as const)('在省略了中间列的声明中首次填写、修改和清空备注 %s', (line, field, prefix) => {
+    const first = rebuildLineField(line, field, '原备注, 补充', true)
+    expect(first).toBe(prefix + '原备注, 补充')
+    const edited = rebuildLineField(first, field, '已更新', true)
+    expect(edited).toBe(prefix + '已更新')
+    const remarks = buildBlocks(edited).flatMap(block => block.kind === 'table' ? block.rows : [])
+      .flatMap(row => row.cells).filter(cell => cell.cls === 'Remarkscolor')
+    expect(remarks.map(cell => cell.text)).toContain('已更新')
+    expect(rebuildLineField(edited, field, '', true)).toBe(line)
+  })
+})
 
 describe('parseAssignmentDetail', () => {
   it('解析普通赋值', () => {

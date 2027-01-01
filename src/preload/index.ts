@@ -7,6 +7,7 @@ import type { IDESettings } from '../shared/settings'
 import type { CommunityAccountState, CommunityAction, CommunityQuotaResult } from '../shared/communityAccount'
 import type { PluginManifest } from '../shared/plugin/manifest'
 import type { WindowUiProviderEntry } from '../shared/plugin/windowUiProviders'
+import type { GitContext, GitRequest, GitResponse } from '../shared/git'
 import type { AIChatRequest, AIChatResult, AIChatWithToolsRequest, AIChatWithToolsResult, AIEditRequest, AIEditResult } from '../shared/ai'
 import type { EProjectImportRequest, EProjectImportResult, OpenProjectSelectionResult, OpenWorkspaceFolderSelectionResult } from '../shared/eprojectImport'
 import type {
@@ -164,6 +165,13 @@ const api = {
     readDir: (path: string) => ipcRenderer.invoke('file:readDir', path)
   },
   // 项目管理
+  git: <T extends GitRequest>(dir: string, request: T): Promise<GitResponse<T>> =>
+    ipcRenderer.invoke('git:request', dir, request),
+  onGitContext: (read: () => GitContext) => {
+    const reply = (_event: Electron.IpcRendererEvent, id: number) => ipcRenderer.send('git:context', id, read())
+    ipcRenderer.on('git:context', reply)
+    return () => { ipcRenderer.removeListener('git:context', reply) }
+  },
   project: {
     modules: (dir: string, action: import('../shared/modules').ModuleAction = 'list', ref = '') =>
       ipcRenderer.invoke('project:modules', dir, action, ref) as Promise<import('../shared/modules').ModuleState>,
@@ -180,6 +188,9 @@ const api = {
     readFile: (filePath: string) => ipcRenderer.invoke('project:readFile', filePath) as Promise<string | null>,
     readFileWithEncoding: (filePath: string, preferredEncoding?: string) =>
       ipcRenderer.invoke('project:readFileWithEncoding', filePath, preferredEncoding) as Promise<{ content: string; encoding: string } | null>,
+    renameFiles: (dir: string, manifest: string) => ipcRenderer.invoke('project:renameFiles', dir, manifest) as Promise<{
+      manifest: string; files: Array<{ name: string; path: string; version: string; writable: boolean }>
+    }>,
     parseEpp: (eppPath: string) => ipcRenderer.invoke('project:parseEpp', eppPath) as Promise<{
       projectName: string; outputType: string; platform: string;
       files: Array<{ type: string; fileName: string; flag: number }>;
@@ -263,7 +274,8 @@ const api = {
     installLocal: (): Promise<import('../shared/library-store').LibraryInstallResult | null> => ipcRenderer.invoke('library:installLocal'),
     installFromRemote: (name: string) => ipcRenderer.invoke('library:installFromRemote', name),
     removeInstalled: (name: string) => ipcRenderer.invoke('library:removeInstalled', name),
-    getInfo: (name: string) => ipcRenderer.invoke('library:getInfo', name),
+    definition: (id:string,command:string,platform:string) => ipcRenderer.invoke('library:definition',id,command,platform) as Promise<{verified:boolean; fixture?:string; source?:{file:string;line:number;text:string}} | null>,
+    getInfo: (name: string, withSamples = false) => ipcRenderer.invoke('library:getInfo', name, withSamples),
     getAllCommands: (targetPlatform?: string) => ipcRenderer.invoke('library:getAllCommands', targetPlatform),
     getAllDataTypes: (targetPlatform?: string) => ipcRenderer.invoke('library:getAllDataTypes', targetPlatform),
     getWindowUnits: (targetPlatform?: string, projectDir?: string) => ipcRenderer.invoke('library:getWindowUnits', targetPlatform, projectDir),
@@ -323,6 +335,7 @@ const api = {
   },
   ai: {
     mcpResult: (id: string, result: OpenCodeToolResult) => ipcRenderer.send('ai:mcpResult', id, result),
+    validateSymbolQuery: (dir: string, input: unknown) => ipcRenderer.invoke('ai:validateSymbolQuery', dir, input) as Promise<Record<string,string>>,
     openCodeAvailable: () => ipcRenderer.invoke('ai:openCodeAvailable') as Promise<boolean>,
     openCode: (request: OpenCodeRequest) => ipcRenderer.invoke('ai:openCode', request) as Promise<OpenCodeResult>,
     openCodeStop: () => ipcRenderer.send('ai:openCodeStop'),

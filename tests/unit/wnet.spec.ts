@@ -19,7 +19,7 @@ describe('局域网操作支持库', () => {
   })
 
   it.skipIf(!canBuild)('直接编译并运行 probe，验证 WNet API 封装不崩溃', () => {
-    lib.probe(['-Ilib/wnet/include', '-lmpr'])
+    lib.probe(['-Ilib/wnet/include', '-include', 'tests/fixtures/wnet-offline.hpp', '-lmpr'])
   }, 140000)
 
   it.skipIf(!canBuild)('经 IDE 编译链验证对象命令与文本输出参数可编译执行', async () => {

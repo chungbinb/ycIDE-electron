@@ -10,6 +10,7 @@ export interface ModuleSymbol {
   resourceType?: '图片' | '声音'
   callable: boolean
   sourceAvailable?: boolean
+  publicSource?: string
 }
 export interface ModuleInfo {
   formatVersion?: number

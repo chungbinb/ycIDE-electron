@@ -1,3 +1,5 @@
+import { acceptBlocks, reviewChanges } from '../../../../shared/changeReview'
+import { ReviewDialog } from '../ChangeReview/ReviewDialog'
 import { useConversations, type PanelMode } from './useConversations'
 import { ChatTimeline } from './ChatTimeline'
 import { localizeToolLog, toolSummary } from '../../../../shared/aiLanguage'
@@ -21,13 +23,6 @@ import './AIAssistantPanel.css'
 const AI_PANEL_MIN_WIDTH = 280
 const AI_PANEL_MAX_WIDTH = 800
 const AI_PANEL_DEFAULT_WIDTH = 420
-
-type DiffHunk = {
-  id: number
-  oldStart: number
-  oldCount: number
-  lines: string[]
-}
 
 type EditChangeSummary = {
   filePath: string
@@ -60,6 +55,8 @@ const modes = [
 ] as const
 
 interface AIAssistantPanelProps {
+  libraryDraft?:string
+  consumeDraft?:()=>void
   popupRef?: React.MutableRefObject<Window | null>
   model: AISupportedModel
   customModels: AICustomModelConfig[]
@@ -81,6 +78,7 @@ interface AIAssistantPanelProps {
   onRequestEditStream?: (instruction: string, targetFilePath: string, onDelta: (delta: string) => void, onReasoning?: (delta: string) => void, images?: string[]) => Promise<AIEditResult>
   onApplyEdit: (result: AIEditResult, overrideContent?: string) => Promise<boolean>
   onUndoEdit: (result: AIEditResult) => Promise<boolean>
+  getAppliedEdit: (filePath: string) => AIEditResult | null
   onKeepEdit: (filePath: string) => void
   onCancelRunning?: () => void
   resume?: { dir: string; goal: string; engine: string; images: string[] } | null
@@ -104,76 +102,15 @@ function setCssVars(element: HTMLElement | null, vars: Record<string, string>): 
   }
 }
 
-function parseDiffHunks(diffText: string): DiffHunk[] {
-  const lines = (diffText || '').replace(/\r\n/g, '\n').split('\n')
-  const hunks: DiffHunk[] = []
-  let current: DiffHunk | null = null
-
-  for (const line of lines) {
-    const header = /^@@\s+-(\d+)(?:,(\d+))?\s+\+(\d+)(?:,(\d+))?\s+@@/.exec(line)
-    if (header) {
-      if (current) hunks.push(current)
-      current = {
-        id: hunks.length,
-        oldStart: Number.parseInt(header[1], 10),
-        oldCount: Number.parseInt(header[2] || '1', 10),
-        lines: [],
-      }
-      continue
-    }
-    if (current) current.lines.push(line)
+function editSummary(result: AIEditResult): EditChangeSummary {
+  const { blocks } = reviewChanges(result.filePath, result.originalContent, result.proposedContent)
+  return {
+    filePath: result.filePath,
+    fileName: getFileName(result.filePath),
+    addedLines: blocks.reduce((sum,b) => sum + b.added.length, 0),
+    deletedLines: blocks.reduce((sum,b) => sum + b.removed.length, 0),
+    applied: true,
   }
-
-  if (current) hunks.push(current)
-  return hunks
-}
-
-function buildContentFromSelectedHunks(original: string, hunks: DiffHunk[], selectedIds: Set<number>): string {
-  const normalized = (original || '').replace(/\r\n/g, '\n')
-  const hadTrailingNewline = normalized.endsWith('\n')
-  const originalLines = normalized.split('\n')
-  if (hadTrailingNewline) originalLines.pop()
-
-  const output: string[] = []
-  let cursor = 1
-
-  for (const hunk of hunks) {
-    while (cursor < hunk.oldStart && cursor <= originalLines.length) {
-      output.push(originalLines[cursor - 1] || '')
-      cursor++
-    }
-
-    const selected = selectedIds.has(hunk.id)
-    let localCursor = cursor
-
-    for (const line of hunk.lines) {
-      if (line.startsWith('\\')) continue
-
-      if (selected) {
-        if (line.startsWith(' ')) {
-          output.push(originalLines[localCursor - 1] || '')
-          localCursor++
-        } else if (line.startsWith('-')) {
-          localCursor++
-        } else if (line.startsWith('+')) {
-          output.push(line.slice(1))
-        }
-      } else if (line.startsWith(' ') || line.startsWith('-')) {
-        output.push(originalLines[localCursor - 1] || '')
-        localCursor++
-      }
-    }
-
-    cursor = localCursor
-  }
-
-  while (cursor <= originalLines.length) {
-    output.push(originalLines[cursor - 1] || '')
-    cursor++
-  }
-
-  const rebuilt = output.join('\n')
-  return hadTrailingNewline ? `${rebuilt}\n` : rebuilt
 }
 
 function getFileName(pathOrLabel: string): string {
@@ -215,7 +152,7 @@ function ProjectConversations(props: ProjectProps) {
 }
 
 function ConversationPanel({
-  windows, conversations, sidebar, setSidebar, drafts, available,
+  windows, conversations, sidebar, setSidebar, drafts, available, libraryDraft, consumeDraft,
   model,
   customModels,
   activeFilePath,
@@ -235,6 +172,7 @@ function ConversationPanel({
   onRequestEditStream,
   onApplyEdit,
   onUndoEdit,
+  getAppliedEdit,
   onKeepEdit,
   onCancelRunning,
   onOpenCodeTool, resume, onResumeConsumed,
@@ -316,13 +254,23 @@ function ConversationPanel({
   useLayoutEffect(() => {
     drafts.set(current.id, { chat: chatInput, edit: editInput, plan: planInput, agent: agentInput })
   }, [current.id, drafts, chatInput, editInput, planInput, agentInput])
+  const receivedDraft = useRef('')
+  useEffect(()=>{
+    if (!libraryDraft) {receivedDraft.current='';return}
+    if (receivedDraft.current===libraryDraft) return
+    receivedDraft.current=libraryDraft
+    setMode('chat')
+    setChatInput(previous=>previous ? previous+'\n\n'+libraryDraft : libraryDraft)
+    consumeDraft?.()
+  },[libraryDraft,consumeDraft])
   const { chat: chatHistory, plan: planHistory, agent: agentHistory, edit: editMessages } = current
   const setChatHistory = conversations.update('chat')
   const setPlanHistory = conversations.update('plan')
   const setAgentHistory = conversations.update('agent')
   const setEditMessages = conversations.update('edit')
   const [pendingEdit, setPendingEdit] = useState<AIEditResult | null>(null)
-  const [lastEditInstruction, setLastEditInstruction] = useState('')
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const [reviewFiles, setReviewFiles] = useState<AIEditResult[]>([])
   const [activeStart, setActiveStart] = useState<number | null>(null)
   const timing = useRef<{ startedAt: number; update: typeof setAgentHistory } | null>(null)
   const startTiming = (kind: PanelMode) => {
@@ -355,7 +303,6 @@ function ConversationPanel({
   const withImagePrompt = (text: string) => text.trim() || (images.length ? '请分析所附图片。' : '')
   const [busy, setBusy] = useState(false)
 
-  const [selectedHunks, setSelectedHunks] = useState<number[]>([])
   const [editChangeSummary, setEditChangeSummary] = useState<EditChangeSummary | null>(null)
   const [showModelConfig, setShowModelConfig] = useState(false)
   const [configModel, setConfigModel] = useState<AISupportedModel>(model)
@@ -403,14 +350,12 @@ function ConversationPanel({
 
   const resolvedEditTarget = activeFilePath || ''
 
-  const parsedHunks = useMemo(() => {
-    if (!pendingEdit?.ok) return [] as DiffHunk[]
-    return parseDiffHunks(pendingEdit.diff)
-  }, [pendingEdit])
-
   useEffect(() => {
-    setSelectedHunks(parsedHunks.map(item => item.id))
-  }, [parsedHunks])
+    setReviewOpen(false)
+    setReviewFiles([])
+    setPendingEdit(null)
+    setEditChangeSummary(null)
+  }, [current.id, projectDir])
 
   const composerValue = mode === 'chat'
     ? chatInput
@@ -633,6 +578,16 @@ function ConversationPanel({
     finishRun(runId)
   }
 
+  const selectReview = (edit?: AIEditResult) => {
+    setPendingEdit(edit ?? null)
+    setEditChangeSummary(edit ? editSummary(edit) : null)
+  }
+  const finishReview = () => {
+    const remaining = reviewFiles.filter(edit => edit.filePath !== pendingEdit?.filePath)
+    setReviewFiles(remaining)
+    selectReview(remaining[0])
+  }
+
   const runOpenCode = async (kind: 'plan' | 'agent', prompt: string, resumedImages?: string[]): Promise<void> => {
     if (busy || !prompt.trim()) return
     if (mode === kind) attachments.clear()
@@ -653,6 +608,8 @@ function ConversationPanel({
       if (!last || last.role !== 'assistant') return prev
       return [...prev.slice(0, -1), { ...last, content: last.content + text }]
     })
+    // Keep snapshots inside the workbench. Only tool status goes back to the agent.
+    const edited = new Set<string>()
     const dispose = window.api.on('ai:openCodeEvent', raw => {
       const event = raw as OpenCodeEvent
       if (event.id !== id || currentTask.current !== id) return
@@ -673,6 +630,9 @@ function ConversationPanel({
           } catch (error) { result = { ok: false, data: String(error) } }
           if (currentTask.current !== id) return
           if (kind === 'agent') {
+            if (result.ok && args.path && ['edit_source','add_event','set_property','add_control'].includes(name)) {
+              edited.add(args.path)
+            }
             const trace = { id: callId, tool: name, ok: result.ok, args: JSON.stringify(args).slice(0, 2000), result: JSON.stringify(result.data ?? null).slice(0, 2000) }
             setAgentHistory(prev => {
               const last = prev[prev.length - 1]
@@ -694,6 +654,11 @@ function ConversationPanel({
     } finally {
       dispose()
       if (currentTask.current === id) {
+        if (edited.size) {
+          const files = [...edited].map(getAppliedEdit).filter((edit): edit is AIEditResult => !!edit)
+          setReviewFiles(files)
+          selectReview(files[0])
+        }
         finishTiming()
         cancel()
         currentTask.current = null
@@ -818,6 +783,7 @@ function ConversationPanel({
     setAgentInput('')
     setAgentRunning(true)
     setAgentActivity(null)
+    setReviewFiles([])
     setBusy(true)
     setStatus(null)
     setPendingEdit(null)
@@ -866,7 +832,9 @@ function ConversationPanel({
       setAgentHistory(prev => [...prev, { role: 'assistant', content: finalMessage }])
     }
     if (result.primaryEdit) {
-      setEditChangeSummary({
+      const applied = getAppliedEdit(result.primaryEdit.filePath)
+      setPendingEdit(applied)
+      setEditChangeSummary(applied ? editSummary(applied) : {
         filePath: result.primaryEdit.filePath,
         fileName: getFileName(result.primaryEdit.filePath),
         addedLines: result.primaryEdit.addedLines,
@@ -901,9 +869,9 @@ function ConversationPanel({
 
     attachments.clear()
     setEditInput('')
-    setLastEditInstruction(instruction)
     setEditMessages(prev => [...prev, { role: 'user', content: instruction, images, startedAt }])
     setEditBusy(true)
+    setReviewFiles([])
     setEditApplying(false)
     setBusy(true)
     setStatus(null)
@@ -984,22 +952,7 @@ function ConversationPanel({
     } else {
       const applied = await onApplyEdit(result)
       if (applied) {
-        const hunks = parseDiffHunks(result.diff)
-        let added = 0
-        let deleted = 0
-        for (const hunk of hunks) {
-          for (const line of hunk.lines) {
-            if (line.startsWith('+')) added++
-            else if (line.startsWith('-')) deleted++
-          }
-        }
-        setEditChangeSummary({
-          filePath: result.filePath,
-          fileName: getFileName(result.filePath),
-          addedLines: added,
-          deletedLines: deleted,
-          applied: true,
-        })
+        setEditChangeSummary(editSummary(result))
         // 追加编辑结果摘要
         setEditMessages(prev => [...prev, { role: 'assistant', content: result.summary || '编辑已应用。' }])
         setStatus(null)
@@ -1013,56 +966,17 @@ function ConversationPanel({
     finishRun(runId)
   }
 
-  const handleApplyEdit = async (): Promise<void> => {
-    if (!pendingEdit || !pendingEdit.ok || busy) return
-    setBusy(true)
-    const selectedSet = new Set(selectedHunks)
-    const mergedContent = buildContentFromSelectedHunks(
-      pendingEdit.originalContent || '',
-      parsedHunks,
-      selectedSet,
-    )
-    const ok = await onApplyEdit(pendingEdit, mergedContent)
-    if (ok) {
-      let added = 0
-      let deleted = 0
-      for (const hunk of parsedHunks) {
-        if (!selectedSet.has(hunk.id)) continue
-        for (const line of hunk.lines) {
-          if (line.startsWith('+')) added++
-          else if (line.startsWith('-')) deleted++
-        }
-      }
-      setEditChangeSummary({
-        filePath: pendingEdit.filePath,
-        fileName: getFileName(pendingEdit.filePath),
-        addedLines: added,
-        deletedLines: deleted,
-        applied: true,
-      })
-      setStatus(null)
-    } else {
-      setStatus('应用失败，请检查目标文件状态。')
-    }
-    setBusy(false)
-  }
-
   const handleUndoEdit = async (): Promise<void> => {
     if (!pendingEdit || !pendingEdit.ok || busy) return
     setBusy(true)
     const ok = await onUndoEdit(pendingEdit)
     if (ok) {
-      setEditChangeSummary(null)
-      setPendingEdit(null)
-      setStatus('已撤销本次 AI 编辑。')
+      finishReview()
+      setStatus('已撤销该文件的 AI 编辑。')
     } else {
       setStatus('撤销失败，请检查文件状态。')
     }
     setBusy(false)
-  }
-
-  const toggleHunk = (id: number): void => {
-    setSelectedHunks((prev) => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]))
   }
 
   const normalizeCustomModelId = (raw: string, fallback: string): string => {
@@ -1258,7 +1172,13 @@ function ConversationPanel({
         <div className="ai-change-bar" aria-label="文件变更摘要">
           <div className="ai-change-bar-file">
             <Icon name="module" size={14} />
-            <span className="ai-change-bar-name" title={editChangeSummary.filePath}>{editChangeSummary.fileName}</span>
+            {reviewFiles.length > 1 ? <select className="ai-change-bar-name" aria-label="查看修改文件"
+              title={editChangeSummary.filePath} disabled={busy || reviewOpen} value={editChangeSummary.filePath}
+              onChange={e => selectReview(reviewFiles.find(edit => edit.filePath === e.target.value))}>
+              {reviewFiles.map(edit => <option key={edit.filePath} value={edit.filePath}>
+                {projectDir && edit.filePath.startsWith(projectDir) ? edit.filePath.slice(projectDir.length+1) : getFileName(edit.filePath)}
+              </option>)}
+            </select> : <span className="ai-change-bar-name" title={editChangeSummary.filePath}>{editChangeSummary.fileName}</span>}
             {editChangeSummary.addedLines > 0 && (
               <span className="ai-change-bar-added">+{editChangeSummary.addedLines}</span>
             )}
@@ -1267,15 +1187,20 @@ function ConversationPanel({
             )}
           </div>
           <div className="ai-change-bar-actions">
+            {pendingEdit?.ok && <button type="button" className="ai-btn ai-btn-icon" title="查看差异" aria-label="查看 AI 差异"
+              disabled={busy} onClick={() => setReviewOpen(true)}>
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M8 2v12M3 8h3.5M9.5 8H13M11.25 6.25v3.5"/>
+              </svg>
+            </button>}
             <button
               type="button"
               className="ai-btn ai-btn-icon"
               title="保留更改"
               onClick={() => {
                 onKeepEdit(editChangeSummary.filePath)
-                setEditChangeSummary(null)
-                setPendingEdit(null)
-                setStatus('已保留本次 AI 编辑。')
+                finishReview()
+                setStatus('已保留该文件的 AI 编辑。')
               }}
               disabled={busy}
             >
@@ -1286,7 +1211,7 @@ function ConversationPanel({
               className="ai-btn ai-btn-icon"
               title="撤销更改"
               onClick={() => { void handleUndoEdit() }}
-              disabled={busy}
+              disabled={busy || !pendingEdit?.ok}
             >
               <Icon name="undo" size={14} />
             </button>
@@ -1294,6 +1219,19 @@ function ConversationPanel({
         </div>
       )}
 
+      {reviewOpen && pendingEdit?.ok && <ReviewDialog title="AI 编辑差异" owner={popup?.document}
+        left="编辑前" right="AI 建议" path={getFileName(pendingEdit.filePath)}
+        before={pendingEdit.originalContent} after={pendingEdit.proposedContent}
+        close={() => setReviewOpen(false)}
+        note={/\.efw$/i.test(pendingEdit.filePath) ? '窗口属性和控件联动更新。关闭后可保留或撤销该文件的全部操作。' : undefined}
+        actions={/\.efw$/i.test(pendingEdit.filePath) ? undefined : [{ label:'仅保留所选', run:async (ids,review) => {
+          const proposedContent = acceptBlocks(review, ids)
+          if (!await onApplyEdit(pendingEdit, proposedContent)) throw Error('编辑器内容已变化，未覆盖后续修改。')
+          const next = { ...pendingEdit, proposedContent }
+          setReviewFiles(files => files.map(edit => edit.filePath === next.filePath ? next : edit))
+          selectReview(next)
+          setStatus('已保留所选更改，尚未保存。')
+        }}]} />}
       {activity && <div className="ai-status" role="status">{activity}</div>}
       {(mode === 'plan' || mode === 'agent') && (
         <div className="ai-engine-row">

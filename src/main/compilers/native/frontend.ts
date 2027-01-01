@@ -3751,6 +3751,9 @@ function lowerFunction(
       ]})
   }
 
+  function plainInts(a:NativeArray) {
+    return a.type==='int' && (a.integerBytes??4)===4 && !a.addressedBuffer && !a.addressedWide
+  }
   function removeMembers(dest:NativeArray[],rest:Expr[],location:string,statements:NativeStatement[]){
     const array=dest[0]
     // Use element stores so text and byte buffers keep their ownership rules.
@@ -3771,7 +3774,12 @@ function lowerFunction(
     statements.push({kind:'store',target:index,value:start.value},{kind:'store',target:slot,value:size.value},
       {kind:'if',condition:{kind:'binary',operator:'&&',left:valid,right:{kind:'binary',operator:'>',left:n,right:zero}},no:[],yes:[
         {kind:'if',condition:{kind:'binary',operator:'>',left:n,right:available},yes:[{kind:'store',target:slot,value:available}],no:[]},
-        {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:limit},body:[
+        dest.length===1 && plainInts(array) ? {
+          kind:'moveInts',direction:'left',dest:array,source:array,
+          to:{kind:'binary',operator:'-',left:i,right:one},
+          from:{kind:'binary',operator:'+',left:{kind:'binary',operator:'-',left:i,right:one},right:n},
+          count:{kind:'binary',operator:'-',left:available,right:n}
+        } : {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:limit},body:[
           ...dest.map((column):NativeStatement=>({kind:'storeElement',target:{array:column,index:i,location},
             value:{kind:'element',target:{array:column,index:{kind:'binary',operator:'+',left:i,right:n},location}}})),step]},
         ...dest.slice().reverse().map((column):NativeStatement=>({kind:'resize',array:column,preserve:one,count:limit,location}))
@@ -4755,7 +4763,10 @@ function lowerFunction(
                   {kind:'store',target:idx,value:size},
                   {kind:'if',condition:{kind:'binary',operator:'&&',left:{kind:'binary',operator:'>=',left:start,right:one},right:{kind:'binary',operator:'<=',left:start,right:i}},no:[],yes:[
                     {kind:'resize',array,count:i,preserve:one,location},
-                    {kind:'while',condition:{kind:'binary',operator:'>',left:i,right:start},body:[
+                    plainInts(array) ? {kind:'moveInts',direction:'right',dest:array,source:array,to:start,
+                      from:{kind:'binary',operator:'-',left:start,right:one},
+                      count:{kind:'binary',operator:'-',left:i,right:start}
+                    } : {kind:'while',condition:{kind:'binary',operator:'>',left:i,right:start},body:[
                       {kind:'storeElement',target:{array,index:i,location},value:{kind:'element',target:{array,index:prev,location}}},
                       {kind:'store',target:idx,value:prev}]},
                     {kind:'storeElement',target:{array,index:start,location},value:{kind:'load',source:saved}}
@@ -4787,6 +4798,10 @@ function lowerFunction(
                 const count: NativeValue = source.length ? {kind:'literal',value:source.length} : {kind:'arrayCount',array:source}
                 if(dest[k].length && dest[k].length!==source.length)fail(location,'复制数组需要等长定长数组','array.dimension')
                 if(!dest[k].length)statements.push({kind:'resize',array:dest[k],preserve:one,count,location})
+                if(plainInts(source)&&plainInts(dest[k])){
+                  statements.push({kind:'moveInts',direction:'copy',dest:dest[k],source,to:zero,from:zero,count})
+                  continue
+                }
                 statements.push(
                   {kind:'store',target:index,value:one},
                   {kind:'while',condition:{kind:'binary',operator:'<=',left:i,right:count},body:[

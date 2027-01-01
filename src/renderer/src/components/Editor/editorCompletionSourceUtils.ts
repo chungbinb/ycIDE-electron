@@ -178,28 +178,20 @@ export function buildMemberCompletionSource(params: {
     .filter(c => WINDOW_METHOD_WHITELIST.has((c.name || '').trim()))
     .filter(c => !((c.category || '').includes('事件')))
 
-  // 3) 当访问对象就是「窗口」本身时，补入该窗口的子控件与子程序（易语言 窗口.按钮1 / 窗口._按钮1_被单击）。
-  // 控件/子程序只归属窗口对象，故仅 typeName==='窗口' 时注入，不出现在控件成员列表里。
-  const isWindowItself = typeName === normalizeMemberTypeName('窗口')
-  // 决定用「哪个窗口」的控件/子程序：当前窗口(windowControlTypeMap 里 '窗口' 那项)用实时数据；
-  // 引用的别的项目窗口用读盘的 projectWindowMemberMap。
-  const currentWindowName = Array.from(windowControlTypeMap.entries())
-    .find(([, t]) => normalizeMemberTypeName(t) === normalizeMemberTypeName('窗口'))?.[0]
-  const crossWindow = projectWindowMemberMap?.get(objName)
-  const isCurrentWindow = !!currentWindowName && objName === currentWindowName
+  // 控件名映射包含所有窗口，首项未必是当前程序集对应的窗口。按对象名取窗口快照，
+  // 否则在普通程序集里输入“订单窗口.”时会混入其他窗口的组件和当前文件的子程序。
+  const win = projectWindowMemberMap?.get(objName)
+  const isWindow = typeName === normalizeMemberTypeName('窗口')
   let controlPairs: Array<[string, string]> = []
   let subNames: string[] = []
-  if (isWindowItself) {
-    if (isCurrentWindow || !crossWindow) {
-      // 当前窗口（或无跨窗口数据时的兜底）：实时控件表 + 实时子程序
-      controlPairs = Array.from(windowControlTypeMap.entries())
-        .filter(([ctrlName, ctrlType]) => ctrlName !== objName && normalizeMemberTypeName(ctrlType) !== normalizeMemberTypeName('窗口'))
-      subNames = windowSubNames ? Array.from(windowSubNames) : []
-    } else {
-      // 引用的另一个项目窗口：读盘控件 + 读盘子程序
-      controlPairs = crossWindow.controls.map(c => [c.name, c.type] as [string, string])
-      subNames = crossWindow.subs
-    }
+  if (win && (isWindow || windowControlTypeMap.get(objName) === mappedType)) {
+    controlPairs = win.controls.map(c => [c.name, c.type])
+    subNames = win.subs
+  } else if (isWindow) {
+    // 未关联工程快照的独立文件仍从当前文档提供成员。
+    controlPairs = Array.from(windowControlTypeMap.entries())
+      .filter(([name, type]) => name !== objName && normalizeMemberTypeName(type) !== normalizeMemberTypeName('窗口'))
+    subNames = windowSubNames ? Array.from(windowSubNames) : []
   }
   const childControlMembers: CompletionItem[] = controlPairs
     .filter(([ctrlName]) => !!ctrlName)

@@ -161,7 +161,8 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
       used.add('dp1')
     }
     if(c.kind==='runtime'&&c.operation==='bridge'&&c.bridge?.dll===adapters.krnln.dll&&
-       (staticLink||caller.name.startsWith('$builtin.')||c.bridge.op===10062||c.bridge.op===234)) {
+       (staticLink||caller.name.startsWith('$builtin.')||c.bridge.op===10062||c.bridge.op===234||
+        c.bridge.op===10237 || (c.bridge.op===208 && c.args.length===3 && c.args.every(a=>a.type==='int')))) {
       switch(c.bridge.op){
         case 306:case 311:case 10059:case 153:{
           const op=c.bridge.op

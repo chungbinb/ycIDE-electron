@@ -308,7 +308,9 @@ export function runtimeI386(a:Assembler32) {
       }
       case 'mid':case 'right':case 'byteMid':case 'byteRight':{
         const binary=op.startsWith('byte'),right=op==='right'||op==='byteRight'
-        const size=temp(binary?len(x):expr('length',x)),n=reserve(),pos=reserve()
+        // A byte count is a safe upper bound on UTF-8 positions. Only a
+        // right-aligned slice needs the exact code point count up front.
+        const size=temp(binary||!right?len(x):expr('length',x)),n=reserve(),pos=reserve()
         save(n,right?y:z)
         cmp(local(n),0);branch(skip,0x8d);save(n,0);label(skip)
         if(!right){cmp(y,1);branch(other,0x8d);save(12,1);label(other)}
@@ -320,9 +322,11 @@ export function runtimeI386(a:Assembler32) {
         save(n,sub(size,local(pos)));label(count)
         if(binary)invoke('bytes',add(x,local(pos)),local(n))
         else{
-          const from=temp(expr('offset',x,len(x),local(pos)))
-          const to=temp(expr('offset',x,len(x),add(local(pos),local(n))))
-          invoke('bytes',add(x,from),sub(to,from))
+          const bytes=right?temp(len(x)):size
+          const from=temp(expr('offset',x,bytes,local(pos)))
+          const start=temp(add(x,from))
+          const countBytes=temp(expr('offset',start,sub(bytes,from),local(n)))
+          invoke('bytes',start,countBytes)
         }
         break
       }

@@ -158,7 +158,7 @@ async function isolatedBuild(task:McpTask,options:CompileOptions,editorFiles?:Re
         if(m.kind==='ready'){
           try{
             worker.postMessage({kind:'compile',reqId:1,options,editorFiles,compilerSettings:compilerSettingsReader?.(),
-              nativeLibraries:options.backend==='native'?libraryManager.getNativeBuildLibraries():undefined,
+              nativeLibraries:libraryManager.getNativeBuildLibraries(),
               disabledLibraries:libraryManager.getDisabledLibraries()})
           }catch(e){reject(e)}
         }else if(m.kind==='output'){
@@ -191,7 +191,7 @@ export async function compileViaWorker(
     pending.set(reqId, resolve)
     worker.postMessage({
       kind: 'compile', reqId, options, editorFiles, compilerSettings,
-      nativeLibraries: options.backend === 'native' ? libraryManager.getNativeBuildLibraries() : undefined,
+      nativeLibraries: libraryManager.getNativeBuildLibraries(),
       disabledLibraries: libraryManager.getDisabledLibraries(),
     })
   })

@@ -1,4 +1,5 @@
-import { approvalPrompt } from './openCodeTools'
+import { validateExistingDirectory } from './security/pathGuard'
+import { approvalPrompt, executeTool } from './openCodeTools'
 import { app, ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -39,6 +40,12 @@ export function registerOpenCode(getProvider: (id: string, event: IpcMainInvokeE
   ipcMain.on('ai:openCodeResult', ({ sender }, callId: string, result: OpenCodeToolResult) => {
     const entry = callbacks.get(callId)
     if (entry?.owner === sender) entry.finish(result)
+  })
+  // 内置助手也走与 OpenCode、MCP 一致的参数和真实路径校验。这里不读取文件内容。
+  ipcMain.handle('ai:validateSymbolQuery', async (_event, projectDir: string, input: unknown) => {
+    const result = await executeTool({ id: randomUUID(), mode: 'plan', model: 'builtin', prompt: 'query_symbol', projectDir: await validateExistingDirectory(projectDir) },
+      'query_symbol', input, async (_name, args) => ({ ok: true, data: args }))
+    return result.data
   })
   ipcMain.handle('ai:openCodeAvailable', () => process.platform === 'win32' && process.arch === 'x64' && existsSync(binary))
   ipcMain.handle('ai:openCode', async (event, request: OpenCodeRequest): Promise<OpenCodeResult> => {

@@ -1,0 +1,17 @@
+{
+  "id": "ycide.git",
+  "displayName": "Git 源代码管理",
+  "description": "在工作区查看 Git 更改与历史，比较易承源码和窗口，分块暂存、提交、处理冲突和同步远程分支。需要系统已安装 Git。",
+  "publisher": "ycide",
+  "builtin": true,
+  "version": "1.0.0",
+  "engines": { "ycide": ">=0.0.5" },
+  "hosts": ["electron"],
+  "contributes": {
+    "commands": [{ "id": "git:open", "title": "源代码管理" }],
+    "menus": {
+      "menubar/view": [{ "command": "git:open", "group": "2_explorer@2" }]
+    },
+    "keybindings": [{ "command": "git:open", "key": "CmdOrCtrl+Shift+G" }]
+  }
+}

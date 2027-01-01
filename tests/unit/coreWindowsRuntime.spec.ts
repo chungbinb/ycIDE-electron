@@ -230,7 +230,7 @@ it.skipIf(process.platform !== 'win32' || !existsSync(join(samples,'地理.edb')
   }
 })
 
-it.skipIf(process.platform !== 'win32' || !existsSync(join(samples,'地理.edb')))('Zig 编译使用同一核心库读取样例并处理配置项', async () => {
+it.skipIf(process.platform !== 'win32' || !hasLocalZig || !existsSync(join(samples,'地理.edb')))('Zig 编译使用同一核心库读取样例并处理配置项', async () => {
   const { setRuntimeEnv } = await import('../../src/main/runtimeEnv')
   const { setCompilerHost, compileProject } = await import('../../src/main/compiler')
   const projectDir = mkdtempSync(join(tmpdir(),'yc-zig-db-'))

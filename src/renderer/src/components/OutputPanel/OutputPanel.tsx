@@ -363,7 +363,6 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
     try { fit.fit() } catch { /* 容器尺寸未就绪，ResizeObserver 会稍后再拟合 */ }
     xtermRef.current = term
     fitAddonRef.current = fit
-    term.focus()
 
     // 先订阅实时输出并暂存（带 seq），回放快照后只写 seq 大于快照末尾的块——
     // 主进程 push 时递增 seq，故"快照与实时订阅重叠"的块会被精确丢弃，既不丢也不重。
@@ -721,7 +720,12 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
             aria-selected={activeTab === tab.id}
             aria-controls={activeTab === tab.id ? `output-panel-${tab.id}` : undefined}
             tabIndex={activeTab === tab.id ? 0 : -1}
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => {
+              setActiveTab(tab.id)
+              // Explicit activation puts the caret in the terminal. Arrow-key
+              // navigation must leave focus on the tab to reach the next one.
+              if (tab.id === 'terminal') window.requestAnimationFrame(() => xtermRef.current?.focus())
+            }}
             onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
             onContextMenu={handleTabsContextMenu}
           >{tab.label}</button>

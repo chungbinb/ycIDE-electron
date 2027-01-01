@@ -56,6 +56,7 @@
       { "id": "documents:applyEdit", "title": "修改文档内容（显示差异）" },
 
       { "id": "aiTool:listFiles", "title": "AI 工具：列出项目文件" },
+      { "id": "aiTool:querySymbol", "title": "AI 工具：查询符号" },
       { "id": "aiTool:readFile", "title": "AI 工具：读取文件" },
       { "id": "aiTool:openFile", "title": "AI 工具：在编辑器中打开文件" },
       { "id": "aiTool:editFile", "title": "AI 工具：按说明修改文件" },
@@ -117,6 +118,13 @@
         "description": "列出项目内源码文件，可按 pattern 过滤。",
         "parameters": { "type": "object", "properties": { "pattern": { "type": "string" }, "limit": { "type": "integer" } }, "additionalProperties": false },
         "command": "aiTool:listFiles",
+        "risk": "read"
+      },
+      {
+        "name": "query_symbol",
+        "description": "只读查询指定源码的声明和文件内引用。path 为项目相对路径，name 为完整标识符，line 可选，按从 1 开始的行号消除同名歧义。",
+        "parameters": { "type": "object", "properties": { "path": { "type": "string" }, "name": { "type": "string" }, "line": { "type": "integer", "minimum": 1 } }, "required": ["path","name"], "additionalProperties": false },
+        "command": "aiTool:querySymbol",
         "risk": "read"
       },
       {

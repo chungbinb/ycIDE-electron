@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test')
+const { captureAtomicSnapshot } = require('./helpers/theme-qual-fixtures')
 const {
   getAppRoot,
   launchApp,
@@ -34,6 +35,31 @@ async function openThemeContextMenu(manager, themeId) {
   await themeListItem(manager, themeId).first().click({ button: 'right' })
   await expect(manager.locator('.theme-manager-context-menu')).toBeVisible()
 }
+
+test('D16-01 内置主题的重命名和删除请求被拒绝，配置与主题内容不变', async ({}, info) => {
+  const app = await launchApp(getAppRoot())
+  try {
+    // 即使只读保护回归，操作也只会落在本用例的应用副本中。
+    expect(await app.electronApp.evaluate(({ app }) => app.getAppPath())).toBe(info.outputPath('theme-app'))
+    await ensureBuiltinDark(app)
+    const before = await captureAtomicSnapshot(app)
+    for (const themeId of ['默认深色', '默认浅色']) {
+      const load = () => app.window.evaluate(id => window.api.theme.load(id), themeId)
+      const theme = await load()
+      expect(theme?.name).toBe(themeId)
+      const rename = await app.window.evaluate(id =>
+        window.api.theme.rename({ themeId: id, newName: '重命名保护验证' }), themeId)
+      expect(rename).toMatchObject({ success: false, code: 'builtin_readonly' })
+      const remove = await app.window.evaluate(id =>
+        window.api.theme.delete({ themeId: id, confirmThemeName: id }), themeId)
+      expect(remove).toMatchObject({ success: false, code: 'builtin_readonly' })
+      expect(await load()).toEqual(theme)
+    }
+    expect(await captureAtomicSnapshot(app)).toEqual(before)
+  } finally {
+    await closeApp(app)
+  }
+})
 
 test.describe('theme management portability', () => {
   test.describe.configure({ mode: 'serial' })

@@ -176,6 +176,8 @@ function resolveToolboxCategory(params: {
 }
 
 export interface LibraryInfo {
+  /** 查看器专用，按架构记录通过验收的库样例构建方式。 */
+  verifiedSamples?: { x86: string[]; x64: string[] }
   name: string
   guid: string
   version: string

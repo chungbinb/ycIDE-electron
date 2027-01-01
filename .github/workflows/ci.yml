@@ -30,8 +30,23 @@ jobs:
       - name: 单元测试 (vitest)
         run: npm run test:unit
 
+      - name: 发行验证器与双架构运行库检查
+        run: npm run test:distribution:unit
+
       - name: 编辑器契约测试
         run: npm run test:contract:editor:all
+
+      # 标准运行器没有项目配套的 Zig、LLVM 和 MSVCSDK。这里只运行不依赖这些工具的样例。
+      - name: 自研编译器 Windows 双架构语义检查
+        id: semantics
+        run: node scripts/compiler-matrix.mjs --native-only core flow canvas dll variant object window
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.semantics.outputs.matrix_dir != ''
+        with:
+          name: native-semantics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.semantics.outputs.matrix_dir }}/report.*
+          retention-days: 30
 
       # 构建（electron-vite）：拦截仅在打包时才暴露的渲染端/主进程构建错误
       - name: 构建

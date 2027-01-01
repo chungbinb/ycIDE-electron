@@ -13,9 +13,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const zlib = require('node:zlib');
-const { test, expect, _electron: electron } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
+const { closeAppDiscardingChanges } = require('./helpers/close-app');
 
-const appRoot = path.resolve(__dirname, '..', '..');
 let projDir = '';
 
 // ===== 构造带冲突块的合法 1x1 PNG =====
@@ -74,7 +75,7 @@ test.afterAll(async () => {
 });
 
 test('脏 PNG 底图：显示副本已剥除 iCCP/cHRM（存储数据不动），libpng 不再有警告源', async () => {
-  const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
+  const { app } = await launchIsolatedApp();
   try {
     const win = await app.firstWindow();
     await win.waitForLoadState('domcontentloaded');
@@ -119,6 +120,6 @@ test('脏 PNG 底图：显示副本已剥除 iCCP/cHRM（存储数据不动）�
     expect(chunkTypes).not.toContain('iCCP');
     expect(chunkTypes).not.toContain('cHRM');
   } finally {
-    await app.close();
+    await closeAppDiscardingChanges(app);
   }
 });

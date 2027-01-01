@@ -76,7 +76,7 @@ export function inspectModule(path: string, bytes: Buffer, indexOnly=false) {
     const indexed=ext==='.yec'?openIndex(bytes,info):undefined
     if(indexed && indexOnly)return {info,bodies}
     const decoded:ModuleInfo=indexed?{path,name:info.name,symbols:[],dependencies:[]}:info
-    const bundle=readBundle(decoded,indexed?.image??bytes,ext==='.yec')
+    const bundle=readBundle(decoded,indexed?.image??bytes,ext==='.yec',indexOnly)
     if(indexed)indexed.verify(decoded)
     if(bundle)return {info,bodies,bundle}
     let source = ext === '.yec' ? readYec(bytes) : new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n').trim()
@@ -101,6 +101,7 @@ export function inspectModule(path: string, bytes: Buffer, indexOnly=false) {
         throw Error('模块仅允许名称唯一的公开子程序，声明无效 ' + head)
       }
       const item = symbol(name, '子程序', doc.join(','))
+      if (indexOnly && ext === '.ycm') item.publicSource = part.trim()
       item.returnType = result
       item.callable = true
       for (const line of lines.filter(line => /^\s*\.参数\s/.test(line))) {

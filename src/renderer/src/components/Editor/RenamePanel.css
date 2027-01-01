@@ -1,0 +1,49 @@
+.rename-panel {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  width:min(420px,94vw);
+  max-height:min(560px,85vh);
+  overflow:auto;
+  padding:16px 18px;
+
+  font-size:13px;
+  line-height:1.5;
+  color:var(--text-primary,#ddd);
+  background:var(--bg-primary,#202124);
+  border:1px solid #8886;
+  border-radius:9px;
+  box-shadow:0 12px 40px #0006;
+}
+.rename-panel header,.rename-panel footer {display:flex; align-items:center; gap:8px; flex:none}
+.rename-panel header {margin-bottom:14px; white-space:nowrap}
+.rename-panel header svg {color:var(--accent);flex:none}
+.rename-panel header strong {font-size:14px;font-weight:600}
+.rename-panel header span {overflow:hidden;text-overflow:ellipsis;opacity:.7}
+.rename-panel input,.rename-panel button {
+  font:inherit; color:inherit; background:#8881; border:1px solid #8886;
+  border-radius:4px; box-sizing:border-box; flex:none;
+}
+.rename-panel input {height:34px; padding:0 10px; width:100%}
+.rename-panel input:focus {outline:1px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.rename-panel [role=status]:not(:empty) {margin-top:9px; font-size:12px;overflow-wrap:anywhere}
+.rename-panel .rename-error {color:var(--error-color,#ec775f)}
+.rename-panel footer {justify-content:flex-end;margin-top:15px}
+.rename-panel footer small {margin-right:auto;opacity:.7;font-size:12px}
+.rename-panel button {padding:4px 15px;cursor:pointer}
+.rename-panel .rename-apply {background:var(--accent,#0078d4);color:white;border-color:transparent}
+.rename-panel button:hover:enabled {filter:brightness(1.18);border-color:#8889}
+.rename-panel button:disabled {opacity:.48;cursor:default}
+.rename-preview {
+  margin-top:9px; overflow:auto; min-height:0; padding:0 10px;
+  border:1px solid #8884; border-radius:5px; background:#8881;
+  user-select:text; overflow-wrap:anywhere; font-size:12px;
+}
+.rename-preview section {padding:9px 0}
+.rename-preview section+section {border-top:1px solid #8884}
+.rename-preview strong {display:block; margin-bottom:5px}
+.rename-preview small,.rename-preview button {opacity:.75; font-size:12px; padding:0; border:0; background:none}
+.rename-row {margin-top:5px}
+.rename-row del,.rename-row ins {display:block;white-space:pre-wrap;text-decoration:none;padding:1px 5px;font-family:Consolas,monospace}
+.rename-row del {background:#df52521c;border-left:2px solid #d86464}
+.rename-row ins {background:#37b8751c;border-left:2px solid #41ac77}

@@ -25,13 +25,28 @@
 | --- | --- | --- |
 | 了解工作区 | `get_state`、`get_project` | 查看活动文件、编译运行状态和项目文件清单 |
 | 新建项目 | `create_project` | 空工作区传入 `{"name":"记事本","type":"windows-app"}`。还支持 `console`、`dll`，均为 Windows 项目。默认使用系统设置的项目目录。可选 path 是已授权且存在的父目录绝对路径，不覆盖已有项目 |
-| 查询 | `read_source`、`find_subroutine`、`get_window`、`search_library`、`query_library`、`get_property`、`get_errors` | 文件路径以项目根目录为基准。未打开项目时仍可查询支持库 |
+| 查询 | `read_source`、`query_symbol`、`find_subroutine`、`get_window`、`search_library`、`query_library`、`get_property`、`get_errors` | 文件路径以项目根目录为基准。未打开项目时仍可查询支持库 |
 | 编辑 | `edit_source`、`add_control`、`set_property`、`add_event` | 编辑器内应用更改，检查后保存。替换时提供唯一原文。事件参数、传址标记及返回类型取自组件声明 |
 | 保存 | `save_file` | 传入 path，只保存当前工程已打开的单个源码或窗口文件，包含用户的未保存更改。磁盘文件与编辑器原始内容冲突时拒绝保存 |
 | 构建调试 | `compile`、`run`、`debug` | 使用 IDE 当前编译器和当前项目编辑器快照。compile 的 staticLink 可传布尔值，缺省读取系统设置，返回包含 outputFile、诊断、架构和链接方式的结果。运行沿用已有断点，debug 查询暂停位置 |
 | 工作台 | `list_commands`、`execute_command` | 列出有处理程序的公开命令，按 ID 传位置参数数组。例如 `{"id":"file:saveAll","args":[]}` 会保存全部已打开的文件。部分命令仍需操作界面中的对话框 |
 | 开发 | `dev_list`、`dev_read`、`dev_patch` | scope 取 plugin 或 compiler。写入时用 oldText 和 newText 做单处精确替换，新文件的 oldText 为空。文件上限 1 MiB，审批参数超过 6000 个字符须拆分 |
 | 验证 | `reload_plugins`、`verify_compiler` | 重新加载插件或运行指定的原生编译器测试，返回结果 |
+
+## 查询符号与引用
+
+内置 AI、OpenCode 和本机 MCP 共用只读工具 `query_symbol`。它按 F12 的作用域规则查询一个项目源码文件，优先使用编辑器中的未保存内容。文件必须在当前项目内且不超过 1 MiB。工具不会打开标签、改动文件或返回源码。
+
+例如，在第 5 行查询变量“计数”时传入以下参数。
+
+```json
+{"path":"主.eyc","name":"计数","line":5}
+```
+
+- `path` 为项目相对路径，`name` 为完整标识符。可省略 `line` 来列出同名声明。行列均从 1 开始。
+- `line` 为源码行，`column` 和 `endColumn` 为 UTF-16 起始列与不含在内的结束列，均从 1 开始。有对应表格行时，`tableLine` 返回编辑器显示行号。
+- `status` 为 `resolved` 时，`declarations` 和 `references` 分别列出声明与文件内引用。遇到 `ambiguous` 时，传入使用位置的行号再次查询。`not_found` 表示该文件中没有匹配声明。
+- 两个列表各最多返回 200 项。`declarationCount`、`referenceCount` 为总数，`truncated` 表示结果有截断。存在歧义时不合并不同声明的引用。
 
 ## 从组件查询到构建
 

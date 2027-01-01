@@ -1,4 +1,5 @@
-import { statSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, statSync } from 'node:fs'
 import { extname } from 'node:path'
 import { checkRelease, decodeLatest } from './publish.mjs'
 
@@ -16,6 +17,16 @@ export function buildArchive(base, build) {
   })
   if (output.length !== 1) throw Error('无法确定本次生成的完整包')
   return output[0]
+}
+
+// Windows 10 自带的 tar 可能未编入 LZMA。优先用打包时选定的 7-Zip 解开已核对摘要的本地归档。
+export function extractArchive(file, destination, sevenZip) {
+  const options = { stdio: 'inherit', windowsHide: true }
+  if (existsSync(sevenZip)) {
+    execFileSync(sevenZip, ['x', '-y', '-bso0', '-bsp0', '-o' + destination, file], options)
+  } else {
+    execFileSync('tar.exe', ['-xf', file, '-C', destination], options)
+  }
 }
 
 export function archivePaths(channel, version, ext) {

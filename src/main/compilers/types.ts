@@ -37,4 +37,6 @@ export interface CompileResult {
   warningCount: number
   elapsedMs: number
   diagnostics?: CompileDiagnostic[]
+  /** 自研单文件编译实际合入的支持库 ID，不依赖异步日志的到达次序。 */
+  staticLibraries?: string[]
 }

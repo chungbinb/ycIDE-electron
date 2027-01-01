@@ -1,6 +1,5 @@
 const fs = require('node:fs')
-const path = require('node:path')
-const { expect } = require('@playwright/test')
+const { expect, test } = require('@playwright/test')
 const {
   getAppRoot,
   launchApp,
@@ -26,25 +25,25 @@ async function closeThemeManager(app) {
 }
 
 async function createCompatibilityProject(window, projectName) {
-  const appRoot = getAppRoot()
-  const workspaceRoot = path.join(appRoot, 'test-results', 'theme-compatibility-workspace')
-  fs.mkdirSync(workspaceRoot, { recursive: true })
-  const targetRoot = path.join(workspaceRoot, `${projectName}-${Date.now()}`)
+  // 手动填写的项目目录需要位于 IDE 已授权的路径内。
+  const targetRoot = test.info().outputPath('theme-profile', 'workspace')
   fs.mkdirSync(targetRoot, { recursive: true })
 
   await window.getByRole('menuitem', { name: '文件(F)' }).click()
   await window.getByRole('menuitem', { name: '新建项目(N)' }).click()
-  const dialog = window.locator('.np-dialog')
+  const dialog = window.getByRole('dialog', { name: '新建项目' })
   await expect(dialog).toBeVisible()
-  const inputs = dialog.locator('input[type=text]')
-  await inputs.nth(0).fill(projectName)
-  await inputs.nth(1).fill(targetRoot)
+  await dialog.getByLabel('窗口 UI 支持库：', { exact: true }).selectOption('ycide.krnln.win32')
+  await dialog.getByLabel('项目名称：', { exact: true }).fill(projectName)
+  await dialog.getByLabel('项目路径：', { exact: true }).fill(targetRoot)
+  await expect(dialog.getByRole('button', { name: '确认创建项目' })).toBeEnabled()
   await dialog.getByRole('button', { name: '确认创建项目' }).click()
   await expect(window.locator('.editor-tab').first()).toBeVisible()
 
   // 新建窗口程序项目默认打开可视化设计器；表格编辑器需双击程序集节点打开。
-  await window.locator('.sidebar-tab').filter({ hasText: '项目' }).click()
-  const assemblyNode = window.locator('.tree-item').filter({ hasText: '窗口程序集' }).first()
+  const project = window.locator('#sidebar-panel-project')
+  if (!await project.isVisible()) await window.getByRole('button', { name: '项目管理器', exact: true }).click()
+  const assemblyNode = project.locator('.tree-item:has([data-file-icon="eyc"])').first()
   await expect(assemblyNode).toBeVisible()
   await assemblyNode.dblclick()
   await expect(window.locator('.eyc-table-editor')).toBeVisible()
@@ -79,6 +78,9 @@ async function createCustomTheme(app, themeName) {
   await renameInput.press('Enter')
   await expect(themeListItem(manager, themeName).first()).toBeVisible()
   await closeThemeManager(app)
+  // 关闭设置页可能回到设计器，显式激活刚打开的源码页。
+  await app.window.locator('.editor-tab:has([data-file-icon="eyc"]) .editor-tab-label').click()
+  await expect(app.window.locator('.eyc-table-editor tr.eyc-data-row').first()).toBeVisible()
 }
 
 async function ensureThemeSelected(window, themeId) {
@@ -150,18 +152,22 @@ async function stopJitterSampling(window) {
 
 async function probeEditorInputAndCursor(window, marker) {
   const { row, input } = await openEditableTableCell(window)
+  const previous = await input.inputValue()
   await input.press('End')
-  await input.type(marker)
+  await input.pressSequentially(marker)
+  // 检查整段文字，既要保留原备注，也要确保快速输入一直追加在行尾。
+  await expect(input).toHaveValue(previous + marker)
   const before = await input.evaluate(el => el.selectionStart ?? 0)
+  expect(before).toBe(previous.length + marker.length)
   await window.keyboard.press('ArrowLeft')
   const after = await input.evaluate(el => el.selectionStart ?? 0)
-  expect(after).toBeLessThan(before)
+  expect(after).toBe(before - 1)
   await window.keyboard.press('Enter')
-  await expect(row).toContainText(marker)
+  await expect(row).toContainText(previous + marker)
 }
 
 async function probeTableEditAndSelection(window, marker) {
-  const { row, input } = await openEditableTableCell(window, 1)
+  const { row, input } = await openEditableTableCell(window)
   await input.fill(marker)
   await input.dblclick()
   const selection = await input.evaluate(el => ({
@@ -179,9 +185,8 @@ async function probeScroll(window) {
   await wrapper.hover()
   const before = await wrapper.evaluate(el => ({ top: el.scrollTop, scrollable: el.scrollHeight > el.clientHeight }))
   await window.mouse.wheel(0, 360)
-  const after = await wrapper.evaluate(el => el.scrollTop)
   if (before.scrollable) {
-    expect(after).toBeGreaterThan(before.top)
+    await expect.poll(() => wrapper.evaluate(el => el.scrollTop)).toBeGreaterThan(before.top)
   }
 }
 
@@ -196,24 +201,13 @@ async function probeFocusSwitch(window) {
   await expect(window.locator('.eyc-cell-input')).toBeVisible()
 }
 
-async function openEditableTableCell(window, preferredRowIndex = 0) {
-  const rows = window.locator('tr.eyc-data-row')
-  const rowCount = await rows.count()
-  expect(rowCount).toBeGreaterThan(0)
-  const input = window.locator('.eyc-cell-input')
-  for (let rowOffset = 0; rowOffset < rowCount; rowOffset++) {
-    const rowIndex = (preferredRowIndex + rowOffset) % rowCount
-    const row = rows.nth(rowIndex)
-    const cells = row.locator('td')
-    const cellCount = await cells.count()
-    for (let ci = 0; ci < cellCount; ci++) {
-      await cells.nth(ci).click()
-      if (await input.isVisible().catch(() => false)) {
-        return { row, input, rowIndex }
-      }
-    }
-  }
-  throw new Error('QUAL-01 table probe could not find editable table cell')
+async function openEditableTableCell(window) {
+  // 备注允许场景标记里的连字符，编辑它不会触发窗口程序集重命名。
+  const row = window.locator('.eyc-block-content tr.eyc-data-row').filter({ hasText: '窗口程序集_启动窗口' })
+  await row.locator('td.Remarkscolor').click()
+  const input = row.locator('.eyc-cell-input')
+  await expect(input).toBeVisible()
+  return { row, input }
 }
 
 async function runInteractionProbe(window, stateLabel, marker) {

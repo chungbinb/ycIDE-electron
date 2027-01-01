@@ -55,13 +55,14 @@ export function writeBundle(sources:Map<string,string>, resources:Map<string,Buf
   return image
 }
 
-function describe(info:ModuleInfo, file:string, text:string) {
+function describe(info:ModuleInfo, file:string, text:string, showSource:boolean) {
   const parsed=parseSourceVersion(text)
   if(parsed.diagnostics.length) throw Error(parsed.diagnostics[0].message)
   if(!info.language || file.endsWith('.eyc'))info.language=parsed.version
   const cls=file.endsWith('.ecc')
   let owner='', current:ModuleSymbol|undefined
-  for(const line of text.split('\n')){
+  const lines = text.split('\n')
+  for(const [i,line] of lines.entries()){
     const match=/^\s*\.(\S+)\s+(.+)$/.exec(line)
     if(!match)continue
     const [,kind,tail]=match
@@ -85,11 +86,20 @@ function describe(info:ModuleInfo, file:string, text:string) {
       returnType:['子程序','DLL命令','全局变量'].includes(kind)?type:'',params:[],
       callable:kind==='子程序'||kind==='DLL命令',sourceAvailable:true}
     if(kind==='数据类型')current.members=[]
+    if (showSource) {
+      let end = i + 1
+      if (kind === '子程序') {
+        while (end < lines.length && !/^\s*\.(子程序|程序集|程序集变量|数据类型|DLL命令|常量|长文本常量|全局变量)\s/.test(lines[end])) end++
+      } else if (kind === '数据类型' || kind === 'DLL命令') {
+        while (end < lines.length && /^\s*\.(成员|参数)\s/.test(lines[end])) end++
+      }
+      current.publicSource = lines.slice(i,end).join('\n').trim()
+    }
     info.symbols.push(current)
   }
 }
 
-export function readBundle(info:ModuleInfo,bytes:Buffer,compiled:boolean) {
+export function readBundle(info:ModuleInfo,bytes:Buffer,compiled:boolean, preview=false) {
   const magic=compiled?binary:plain
   if(!bytes.subarray(0,magic.length).equals(magic))return
   const payload=bytes.subarray(magic.length+(compiled?32:0))
@@ -117,7 +127,7 @@ export function readBundle(info:ModuleInfo,bytes:Buffer,compiled:boolean) {
     }
     const text=compiled||embedded?readYec(compiled?chunk:Buffer.from(chunk.toString(),'base64')).trimStart():new TextDecoder('utf8',{fatal:true}).decode(chunk)
     if((size+=text.length)>max)throw Error('模块展开过大')
-    if(!dependency)describe(info,file,text)
+    if(!dependency)describe(info,file,text,preview && !compiled && !embedded)
     if(file.endsWith('.ecc')){
       const name=/^\.程序集\s+([^,\n]+)/m.exec(text)?.[1].trim()
       if(!name)throw Error('类模块缺少类名')

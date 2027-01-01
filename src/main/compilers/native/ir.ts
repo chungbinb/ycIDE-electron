@@ -173,6 +173,8 @@ export type NativeStatement =
   | { kind: 'clear'; slot: number; bytes: number }
   | { kind: 'defaultReference'; slot: number; fallback: number; omitted: NativeSlot }
   | { kind: 'storeElement'; target: NativeElement; value: NativeValue }
+  // Checked 32-bit scalar spans only. Offsets and count are in elements, zero-based.
+  | { kind: 'moveInts'; direction:'copy'|'left'|'right'; dest:NativeArray; source:NativeArray; to:NativeValue; from:NativeValue; count:NativeValue }
   | { kind: 'resize'; array: NativeArray; width?: NativeSlot; depth?: NativeSlot; preserve: NativeValue; count: NativeValue; location: string }
   | { kind: 'append'; array: NativeArray; values: TypedValue[]; location: string }
   | NativeCall

@@ -1,23 +1,10 @@
-const { test, expect, _electron: electron } = require('@playwright/test')
+const { test, expect } = require('@playwright/test')
+const { launchApp: launch } = require('./helpers/theme-token-coverage-fixtures')
 const fs = require('node:fs')
 const path = require('node:path')
 
 // 注：repair_required 的一次性警告由渲染进程消费（自动打开主题管理器修复入口），
 // 其 UI 行为由 theme-baseline.spec.js 覆盖。
-
-async function launch(appRoot) {
-  const electronApp = await electron.launch({
-    args: [appRoot],
-    cwd: appRoot,
-    env: {
-      ...process.env,
-      CI: '1',
-    },
-  })
-  const window = await electronApp.firstWindow()
-  await window.waitForLoadState('domcontentloaded')
-  return { electronApp, window }
-}
 
 test.describe('theme persistence contract', () => {
   test('persists selected theme across restart', async () => {
@@ -26,7 +13,7 @@ test.describe('theme persistence contract', () => {
 
     try {
       await first.window.evaluate(async () => {
-        await window.api.theme.setCurrent('默认深色')
+        await window.api.theme.setCurrent('默认浅色')
       })
     } finally {
       await first.electronApp.close()
@@ -35,7 +22,7 @@ test.describe('theme persistence contract', () => {
     const second = await launch(appRoot)
     try {
       const current = await second.window.evaluate(async () => window.api.theme.getCurrent())
-      expect(current.effectiveThemeId).toBe('默认深色')
+      expect(current.effectiveThemeId).toBe('默认浅色')
       expect(current.warning).toBeNull()
     } finally {
       await second.electronApp.close()

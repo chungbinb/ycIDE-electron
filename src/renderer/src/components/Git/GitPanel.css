@@ -1,0 +1,88 @@
+.git-panel {
+  --line: var(--border-color,#8885);
+  box-sizing: border-box;
+  font-size: 12px;
+  color: var(--text-primary);
+  min-width: 0;
+}
+.git-panel *, .git-panel *::before, .git-panel *::after { box-sizing: border-box }
+.git-panel fieldset { padding: 0; margin: 0; min-width: 0; border: 0 }
+.git-panel input, .git-panel textarea, .git-panel select {
+  font: inherit;
+  width: 100%;
+  border: 1px solid var(--line);
+  color: inherit;
+  background: var(--bg-primary);
+  border-radius: 4px;
+  padding: 5px 7px;
+  min-width: 0;
+}
+.git-panel input:focus, .git-panel textarea:focus, .git-panel select:focus { outline: 1px solid var(--accent); outline-offset: -1px }
+.git-panel button { line-height: 18px; padding: 4px 9px }
+.git-panel p, .git-panel [role=status], .git-panel [role=alert] {
+  margin: 6px 10px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  user-select: text;
+}
+.git-panel [role=alert] { max-height: 140px; overflow: auto; color: color-mix(in srgb, #df5353 78%,var(--text-primary)); white-space: pre-wrap }
+.git-panel [role=status] { padding: 4px 8px; background: #8881; border-radius: 4px }
+.git-heading, .git-panel nav, .git-row, .git-panel .git-file, .git-history-files button, .git-group-title, .git-buttons {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.git-heading { padding: 0 9px 4px; min-height: 28px }
+.git-heading strong { margin-right: auto; font-size: 13px; font-weight: 550 }
+.git-heading strong, .git-file span + span, .git-file small, .git-commit span, .git-commit strong, .git-filter span, .git-history-files span + span {
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden; min-width: 0;
+}
+.git-heading button, .git-panel nav button, .git-row button, .git-group-title, .git-history .git-commit, .git-history-files button { border: 0; border-radius: 0 }
+.git-heading button, .git-row button:not(.git-file) {
+  display: grid; place-items: center; padding: 0; width: 23px; height: 23px;
+  border-radius: 3px; flex-shrink: 0; font-size: 17px;
+}
+.git-panel nav { border-bottom: 1px solid var(--line); gap: 0; padding: 0 6px }
+.git-panel nav button { flex: 1; padding: 4px 0 6px; border-bottom: 2px solid transparent; opacity: .76 }
+.git-panel nav button[aria-pressed=true] { border-color: var(--accent); opacity: 1; font-weight: 600 }
+.git-compose { padding: 10px 10px 6px; display: grid; gap: 6px }
+.git-compose textarea { resize: vertical; min-height: 40px; max-height: 160px }
+.git-compose button { font-size: 12px }
+.git-panel .git-find { width: calc(100% - 20px); margin: 0 10px 8px; height: 25px }
+.git-group-title { padding: 3px 10px; text-align: left; width: 100%; background: #8881; font-weight: 600; border-block: 1px solid var(--line) }
+.git-group-title small { margin-left: auto; padding: 0 6px; border-radius: 10px; background: #8882; font-size: 11px }
+.git-panel .git-row { gap: 1px; padding: 1px 6px; height: 27px }
+.git-row:hover, .git-history .current { background: #8881 }
+.git-panel .git-file { flex: 1; text-align: left; padding: 4px 2px; height: 25px; gap: 5px }
+.git-panel .git-file:hover:enabled { background: transparent }
+.git-letter { width: 15px; flex: none; font: 600 12px Consolas, monospace; text-align: center; color: color-mix(in srgb,#c68d28 78%,var(--text-primary)) }
+.git-letter.A, .git-letter[class~="?"] { color: color-mix(in srgb,#25b071 78%,var(--text-primary)) }
+.git-letter.D, .git-letter.U { color: color-mix(in srgb,#ed6262 78%,var(--text-primary)) }
+.git-file small, .git-heading small { color: var(--text-secondary); font-size: 11px }
+.git-file small { max-width: 34%; flex-shrink: 2 }
+.git-row button[title="文件历史"] { opacity: .6 }
+.git-panel .git-undo { margin: 8px 10px 0 }
+.git-panel .git-op { padding: 5px 7px; background: #c98a1517; border-left: 2px solid #c98a15 }
+.git-panel .git-abort { display: block; padding: 2px 5px; margin-top: 4px; color: var(--text-primary) }
+.git-welcome, .git-form section { display: flex; flex-direction: column; gap: 8px; padding: 12px 10px; overflow-wrap: anywhere }
+.git-welcome p, .git-form section p { margin: 0 }
+.git-form section { border-bottom: 1px solid var(--line) }
+.git-form summary { cursor: pointer }
+.git-form details[open] > * + * { margin-top: 7px }
+.git-form details[open] > button { width: 100% }
+.git-form label { display: grid; gap: 5px; min-width: 0 }
+.git-buttons { justify-content: flex-end; flex-wrap: wrap }
+.git-buttons button:only-child { flex: 1 }
+.git-url, .git-route { color: var(--text-secondary); font-size: 12px; line-height: 1.55; user-select: text; overflow-wrap: anywhere }
+.git-url { font: 12px/1.5 Consolas, monospace }
+.git-route b { color: var(--text-primary); margin-right: 4px }
+.git-history { margin: 4px 0 }
+.git-panel .git-current-file { margin: 7px 10px 0; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis }
+.git-history .git-commit { display: flex; align-items: stretch; flex-direction: column; text-align: left; width: 100%; padding: 7px 10px 7px 21px; position: relative }
+.git-commit::before { content: ''; position: absolute; left: 10px; height: 100%; top: 0; border-left: 1px solid var(--line) }
+.git-commit::after { content: ''; position: absolute; left: 7px; top: 13px; border-radius: 50%; width: 7px; height: 7px; background: var(--accent) }
+.git-commit strong { font-weight: 500 }
+.git-commit span { font-size: 11px; color: var(--text-secondary) }
+.git-commit code { color: var(--text-primary) }
+.git-history-files { padding: 0 0 5px 12px }
+.git-history-files button { width: 100%; text-align: left }
+.git-history .git-filter { max-width: calc(100% - 20px); display: flex; margin: 6px 10px; gap: 8px }

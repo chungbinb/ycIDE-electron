@@ -347,6 +347,18 @@ describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 
       expect(execute(arch, single, true, measuring)).toBe('66|45|18|5|6|5')
       expect(execute(arch, single, false, measuring)).toBe('46|33|12|3|3|3')
     })
+    it(build + '截取保留短 ASCII、向量边界、越界和混合编码语义', () => {
+      for (const legacy of [false, true]) {
+        expect(execute(arch, single, legacy, `
+.局部变量 源, 文本型
+源 = “0123456789ABCDEF中文”
+标准输出 (, 取文本中间 (源, 12, 5), “|”, 取文本中间 (源, 17, ${legacy ? 2 : 1}), “|”, 取文本中间 (源, 99, 3))
+源 = “0123456789ABCDEF”
+标准输出 (, “|”, 取文本中间 (源, 0, 3), “|”, 取文本中间 (源, 16, 100), “|”, 取文本中间 (源, 2, 0))
+源 = “A中B”
+标准输出 (, “|”, 取文本中间 (源, 2, ${legacy ? 2 : 1}), “|”, 取代码 (“abc”, 2))`)).toBe('BCDEF|中||012|F||中|98')
+      }
+    })
     it(build + '普通工程保留 Unicode 位置、尾部空项和受限分割的剩余文本', () => {
       expect(execute(arch, single, false, `
 .局部变量 表, 文本型, , "0"

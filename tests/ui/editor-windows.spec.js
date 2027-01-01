@@ -20,7 +20,7 @@ test('插件、设计器和源码可独立显示，关闭窗口后停靠回原�
   try {
     const main = await app.firstWindow()
     const errors = []
-    main.on('pageerror', err => errors.push(err.message))
+    main.on('pageerror', err => errors.push(err.stack || err.message))
     const form = main.locator('.vd-form-canvas')
     await expect(form).toBeVisible()
     const plugins = main.getByRole('button', { name: '插件', exact: true })

@@ -601,13 +601,11 @@ export function rebuildLineField(rawLine: string, fieldIdx: number, newValue: st
       const fieldsStr = stripped.slice(pf.length)
       const fields = splitCSV(fieldsStr)
 
-      if (isSlice) {
-        // slice 模式用于“从某字段起整体替换”，常见于参数串重建。
-        fields.splice(fieldIdx, fields.length - fieldIdx, newValue)
-      } else {
-        while (fields.length <= fieldIdx) fields.push('')
-        fields[fieldIdx] = newValue
-      }
+      // 声明可省略末尾空列。首次填备注时要先补齐前面的保留列，
+      // 否则 splice 会把超出长度的起点截到行尾，导致备注落入错误的列。
+      while (fields.length < fieldIdx) fields.push('')
+      if (isSlice) fields.splice(fieldIdx)
+      fields[fieldIdx] = newValue
 
       while (fields.length > 0 && fields[fields.length - 1] === '') fields.pop()
 

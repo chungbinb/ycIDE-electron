@@ -68,14 +68,7 @@ test('MGMT-03 D16-14 conflict result union branches stay complete and mutually e
   assert.match(source, /overwrite 分支不能携带 newThemeName/)
 })
 
-test('management and export ipc: D16-01 built-in theme rename/delete is rejected', () => {
-  const source = readMainSource()
-  assert.match(source, /ipcMain\.handle\('theme:rename'/)
-  assert.match(source, /ipcMain\.handle\('theme:delete'/)
-  assert.match(source, /built-in 主题不可重命名/)
-  assert.match(source, /built-in 主题不可删除/)
-})
-
+// D16-01 通过 tests/ui/theme-management-portability.spec.js 调用实际的重命名和删除接口。
 test('management and export ipc: D16-03 createFromCurrent clones current active theme as baseline', () => {
   const source = readMainSource()
   assert.match(source, /ipcMain\.handle\('theme:createFromCurrent'/)

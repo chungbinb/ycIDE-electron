@@ -18,7 +18,11 @@ async function runWindow(name: string, change: (program: string) => string) {
   const form = JSON.parse(readFileSync(join(example, '_启动窗口.efw'), 'utf8'))
   form.properties = { 可视: false }
   writeFileSync(join(projectDir, '_启动窗口.efw'), JSON.stringify(form))
-  writeFileSync(join(projectDir, '压缩进度.epp'), readFileSync(join(example, '压缩进度.epp')))
+  // 本测试只复制表单与程序集，不沿用演示工程本地添加的独立模块。
+  writeFileSync(join(projectDir, '压缩进度.epp'), [
+    'Version=1','ProjectName=压缩进度','OutputType=WindowsApp','Platform=windows',
+    'UiProvider=ycide.krnln.win32','Compiler=ycide.zig','File=EFW|_启动窗口.efw|1','File=EYC|_启动窗口.eyc|0',
+  ].join('\n'))
   const src = readFileSync(join(example, '_启动窗口.eyc'), 'utf8').replaceAll('\r', '')
   writeFileSync(join(projectDir, '_启动窗口.eyc'), change(src))
   const { result, errors } = await lib.compileDirectory(projectDir)

@@ -146,7 +146,7 @@ const readonlyThemeFail = { success: false as const, code: 'save_failed' as cons
 // ---------- 插件（内置插件清单，只读） ----------
 const pluginManifests = Object.values(import.meta.glob<Record<string, unknown>>(
   '../../plugins/*/plugin.json', { eager: true, import: 'default' },
-))
+)).filter(m => m.id !== 'ycide.git')
 const pluginState = {
   plugins: pluginManifests.map(m => ({
     id: String(m.id),
@@ -185,7 +185,8 @@ const loadSnap = (): Promise<Snapshot> => {
 const libData = async () => (await loadSnap()).byPlatform.windows
 
 // ---------- 设置 ----------
-let settings: IDESettings = resolveIDESettings({ ...DEFAULT_IDE_SETTINGS, ...store.get<Partial<IDESettings>>(SETTINGS_KEY, {}) })
+// 在线体验默认打开虚拟示例，已有的浏览器偏好优先，桌面端启动设置不受影响。
+let settings: IDESettings = resolveIDESettings({ ...DEFAULT_IDE_SETTINGS, restoreLastProject:true, ...store.get<Partial<IDESettings>>(SETTINGS_KEY, {}) })
 
 // ---------- 其它 ----------
 const sessions = store.get<Record<string, { openTabs: string[]; activeTabPath?: string }>>(SESSION_KEY, {})
@@ -332,6 +333,27 @@ const api = {
     importResourceFile: async () => ({ success: false as const, canceled: true as const }),
     replaceResourceFile: async () => ({ success: false as const, canceled: true as const }),
     getResourcePreviewData: async () => ({ success: false as const, message: WEB_NOTICE }),
+    // 网页版只检查本页的虚拟工程。原文可直接用作版本，确认前重新核对清单及各文件。
+    renameFiles: async (dir: string, manifest: string) => {
+      if (!/^[^\\/:]+\.epp$/i.test(manifest)) throw Error('需要当前工程的项目文件')
+      const project = readVfs(dir+'\\'+manifest)
+      if (project===null) throw Error('找不到当前工程')
+      const entries = []
+      const seen = new Set<string>()
+      for (const line of project.split(/\r?\n/)) {
+        const name = /^File=[^|]+\|([^|]+)/i.exec(line.trim())?.[1]
+        if (!name || !/\.(eyc|ecc|efw|egv|ell|ecs|edt)$/i.test(name)) continue
+        if (/^[\\/]|[:\0]/.test(name) || name.split(/[\\/]/).includes('..')) throw Error('不支持工程外引用 '+name)
+        const path = dir+'\\'+name.replace(/\//g,'\\')
+        const key = norm(path)
+        const version = readVfs(path)
+        if (version===null) throw Error('无法读取 '+name)
+        if (seen.has(key)) throw Error('重复工程文件 '+name)
+        seen.add(key)
+        entries.push({name,path,writable:true,version})
+      }
+      return {manifest:project,files:entries}
+    },
     renameWindow: async (projectDir: string, oldName: string, newName: string) => {
       for (const ext of ['efw', 'eyc']) {
         const content = readVfs(`${projectDir}\\${oldName}.${ext}`)

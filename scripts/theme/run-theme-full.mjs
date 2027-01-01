@@ -10,7 +10,10 @@ function getThemeSpecs(dirPath, ext) {
     .map((name) => path.join(dirPath, name).replace(/\\/g, '/'))
 }
 
-const contractSpecs = getThemeSpecs(path.join('tests', 'contract'), '.spec.mjs')
+const contractSpecs = [
+  'tests/contract/editor-theme-switch.spec.mjs',
+  ...getThemeSpecs(path.join('tests', 'contract'), '.spec.mjs'),
+]
 const uiSpecs = getThemeSpecs(path.join('tests', 'ui'), '.spec.js')
 
 const steps = [
@@ -22,7 +25,7 @@ const steps = [
   {
     label: 'full ui suite',
     command: 'node',
-    args: ['node_modules/@playwright/test/cli.js', 'test', ...uiSpecs],
+    args: ['node_modules/@playwright/test/cli.js', 'test', ...uiSpecs, '--output=test-results/theme-full'],
   },
 ]
 

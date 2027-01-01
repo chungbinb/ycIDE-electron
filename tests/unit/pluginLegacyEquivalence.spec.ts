@@ -163,7 +163,7 @@ function toLegacyAction(command: string, args?: unknown[]): string | undefined {
 }
 
 /** 插件化之后有意新增的菜单项（改造前没有），对照时剔除 */
-const INTENDED_MENU_ADDITIONS = new Set(['plugins:reload', 'plugins:openManager', 'build:static', 'help:update'])
+const INTENDED_MENU_ADDITIONS = new Set(['plugins:reload', 'plugins:openManager', 'build:static', 'help:update', 'git:open'])
 
 function normalizeNew(items: ResolvedMenuItem[]): Normalized[] {
   // 剔除新增项后，去掉因此落单的分隔线（开头、结尾、连续）
@@ -276,6 +276,12 @@ function legacyResolveShortcut(e: LegacyKeyEvent, runtimePlatform: RuntimePlatfo
 
 /** 有意的修复：改造前的 if-else 链里这些组合判断有误，新实现按清单精确匹配 */
 const INTENDED_SHORTCUT_CHANGES: Array<{ when: (e: LegacyKeyEvent) => boolean; legacy: string | null; now: string | null; why: string }> = [
+  {
+    when: e => e.code === 'KeyG' && e.shiftKey && !e.altKey && (e.ctrlKey || e.metaKey),
+    legacy: null,
+    now: 'git:open',
+    why: 'Ctrl+Shift+G 打开源代码管理',
+  },
   {
     // 改造前「打开文件」的判断没排除 Alt，先于「打开文件夹工作区」命中，Ctrl+Alt+O 永远打开的是文件
     when: e => e.code === 'KeyO' && e.altKey && !e.shiftKey && (e.ctrlKey || e.metaKey),

@@ -11,11 +11,11 @@ int main() {
 
     std::wstring names;
     int n = ycwnet::getServerName(&names);
-    assert(n >= 0); // 无网络时 0，有网络时 >0；都不应崩溃
+    assert(n == 0 && names.empty());
 
     std::wstring share; int rtype = -1;
     int c = ycwnet::getSharedRes(0, &share, &rtype);
-    assert(c >= 0);
+    assert(c == 0 && share.empty());
 
     // 连接速度返回正数估算
     assert(ycwnet::getConnectionSpeed(L"\\\\server\\share") > 0);
@@ -28,9 +28,11 @@ int main() {
     std::wstring unc, conn, rel;
     assert(ycwnet::getUNCPath(L"not-a-drive", &unc, &conn, &rel) == 0);
 
-    // 对话框命令安全降级
+    // 通过测试替身检查真实封装传递的参数和用户取消后的结果。
     assert(ycwnet::openMapDlg(L"", 0, 0, 0, 0).empty());
+    assert(testWnetDialogOpened && !ycwnet::lastError().empty());
     ycwnet::openCancelMapDlg(0);
+    assert(testWnetDialogClosed && !ycwnet::lastError().empty());
 
     ycwnet::release();
     return 0;

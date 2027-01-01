@@ -1,0 +1,3024 @@
+{
+  "ide": "0.1.9",
+  "library": "5.7#64",
+  "platform": "windows",
+  "manifest": "25e0022a3b4b6d1f36ecc8c67188ce7287cbdb9da28f5dafc8a95e06416ae9f4",
+  "implementation": "1e71d6419121554e1965bed3bc77c3908414ec4eabb36ae04d0588a3d2f8ab17",
+  "groups": [
+    {
+      "id": "core",
+      "sources": [
+        {
+          "path": "tests/fixtures/compiler-matrix/测试.eyc",
+          "sha256": "f46195191bdfe169a01f3b7dfcba5a3010667f8196497407c62fb469f49f72ea"
+        }
+      ],
+      "commands": [
+        {
+          "commandId": "krnln.mid",
+          "name": "取文本中间",
+          "owner": ""
+        },
+        {
+          "commandId": "krnln.SpaceBin",
+          "name": "取空白字节集",
+          "owner": ""
+        },
+        {
+          "commandId": "krnln.band",
+          "name": "位与",
+          "owner": ""
+        },
+        {
+          "commandId": "krnln.fputs",
+          "name": "标准输出",
+          "owner": ""
+        }
+      ],
+      "expected": [
+        "sum=627",
+        "bytes=100/1/1",
+        "mid=cdefg",
+        "call=42"
+      ],
+      "report": [
+        {
+          "arch": "x86",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "sum=627",
+            "bytes=100/1/1",
+            "mid=cdefg",
+            "call=42"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "sources": [
+        {
+          "path": "tests/fixtures/compiler-matrix/flow/测试.eyc",
+          "sha256": "4610c0765f6a20c4443e54cbd7d1fe3c3e153bfabb224878275ab3d452f9077e"
+        }
+      ],
+      "commands": [
+        {
+          "commandId": "krnln.ToInt",
+          "name": "到整数",
+          "owner": ""
+        }
+      ],
+      "expected": [
+        "static=7/12",
+        "branch=40",
+        "float=20",
+        "array=7"
+      ],
+      "report": [
+        {
+          "arch": "x86",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "static=7/12",
+            "branch=40",
+            "float=20",
+            "array=7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canvas",
+      "sources": [
+        {
+          "path": "tests/fixtures/compiler-matrix/canvas/测试.eyc",
+          "sha256": "7227c180fa78b54c70dd1e632142a7a77d9e229a7b38685353709d5e51d92bd0"
+        }
+      ],
+      "commands": [
+        {
+          "commandId": "krnln.Core282_GetPixel",
+          "name": "取点",
+          "owner": "画板"
+        },
+        {
+          "commandId": "krnln.Core291_FillRect",
+          "name": "填充矩形",
+          "owner": "画板"
+        }
+      ],
+      "expected": [
+        "pixel=255",
+        "edge=65280"
+      ],
+      "report": [
+        {
+          "arch": "x86",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "pixel=255",
+            "edge=65280"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variant",
+      "sources": [
+        {
+          "path": "tests/fixtures/compiler-matrix/variant/测试.eyc",
+          "sha256": "1552b959b40d45c3a4e1404b846beafdeacaf8f00c9c3304e738480aef25f1fa"
+        }
+      ],
+      "commands": [
+        {
+          "commandId": "krnln.Core613_GetNum",
+          "name": "取数值",
+          "owner": "变体型"
+        },
+        {
+          "commandId": "krnln.Core618_set",
+          "name": "赋值",
+          "owner": "变体型"
+        }
+      ],
+      "expected": [
+        "number=42"
+      ],
+      "report": [
+        {
+          "arch": "x86",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "number=42"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "sources": [
+        {
+          "path": "tests/fixtures/compiler-matrix/window/_启动窗口.efw",
+          "sha256": "448334ea52cce2616347ae2ba16949b16495d194ed1870979a4fe0d70d964c54"
+        },
+        {
+          "path": "tests/fixtures/compiler-matrix/window/测试.eyc",
+          "sha256": "d398ddad7d1a817177877f0a6d0e628e642d0a037d3ab06b78287cbf8c9bd7c6"
+        }
+      ],
+      "commands": [
+        {
+          "commandId": "krnln.WriteFile",
+          "name": "写到文件",
+          "owner": ""
+        },
+        {
+          "commandId": "krnln.ToBin",
+          "name": "到字节集",
+          "owner": ""
+        },
+        {
+          "commandId": "krnln.DestroyWin",
+          "name": "销毁",
+          "owner": ""
+        }
+      ],
+      "expected": [
+        "window=ready"
+      ],
+      "report": [
+        {
+          "arch": "x86",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        },
+        {
+          "arch": "x86",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "native",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "zig",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        },
+        {
+          "arch": "x64",
+          "backend": "llvm",
+          "status": "通过",
+          "diff": [],
+          "actual": [
+            "window=ready"
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "bmpoperate",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "bmpoperate.commands.ycmd.json",
+          "sha256": "9f43cb28ca97082f9a89d78a967fb47afdfcf364b2b1bc88517eb6ac0d27e0ca"
+        },
+        {
+          "path": "bmpoperate.library.json",
+          "sha256": "b48ce6fd114f1db382421924b1e62d44b8d310cc1e0e1a9b7df7d9c1f796b3d9"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "677504c4b4cb95656d4b24c202627c6e848e39ef0ef329be1c7289a91473a21a"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "6ee1c7fba545134440d5157c0cd8f1cbcd4b0665743bc3cd3f8a8311e182a154"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "btdownload",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "btdownload.commands.ycmd.json",
+          "sha256": "2f4af361276d492c84488d43538484de4905feab4a221f7081d6b4ce6126a3d9"
+        },
+        {
+          "path": "btdownload.library.json",
+          "sha256": "a390d5860440bcf387be9d206448d9163e6c3c731e050e7071173763374a78f3"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "42c8ed910af1936bea338e372cf316b5a12b26913ba5de81341d6e0c6bfe75cd"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "30efe2fcb948f380beefef236f32d840bd8cd1365d47593410e4c5fdb275edef"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "cncalendar",
+      "version": "2.0.1",
+      "inputs": [
+        {
+          "path": "cncalendar.commands.ycmd.json",
+          "sha256": "ff22c145984cc272a6ff03fbd6424a88779c1655387419a4bf92a95629a4b752"
+        },
+        {
+          "path": "cncalendar.constants.json",
+          "sha256": "a573ed8b72b6aa0557891536c027935549676663fcb5bbe47a3ae8cae1dfa104"
+        },
+        {
+          "path": "cncalendar.library.json",
+          "sha256": "300d8ba1853368ac24545f11b8780aed42fda531b6803981ae8a9ac8ef8599c4"
+        },
+        {
+          "path": "cncalendar.window-units.json",
+          "sha256": "5c25d128bbbc6f29e28381eb670506014fe36c46aec513f479930fd17c337f05"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "77bd5e3c17335d49f2c8fe7ebaea8bd509734722cec9d9359c77025e5d7b8b6a"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f178afbdcd179052d77defa63a14627f9a2a7391db08234e449675323e4603ad"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "cncnv",
+      "version": "2.0.50",
+      "inputs": [
+        {
+          "path": "cncnv.commands.ycmd.json",
+          "sha256": "19905fff70cdc39b07c1e6f4f44683a1d1d286c79fe90586f5e9b59fa755cb87"
+        },
+        {
+          "path": "cncnv.constants.json",
+          "sha256": "6f3e0824d6d43d6d8448b346b3e9229264669beebc3f0cb09be11a0f11bf4b86"
+        },
+        {
+          "path": "cncnv.library.json",
+          "sha256": "54b3772c51d8a73280e2b74066ebd237e50e907a0e5567e9e71bbceaeadd32a9"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "1980b96634edb53efedc90173e5a61a458cf1cfaa1e5556a853f9f2b5a9667f4"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f4f124aacce42ed268b78d62faeb8a4e287384df617a9472d9168983eff2553c"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "cnvpe",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "cnvpe.commands.ycmd.json",
+          "sha256": "6ad357affb88be7207a4798e6f7fe51d206beafb2b708db67986b65872be5109"
+        },
+        {
+          "path": "cnvpe.library.json",
+          "sha256": "3af31525c8665957202f0d8c8c886b63eb46dc8ad1fb71c9f24f79c9a77ac4b1"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "2b3ecfa70dc3f5512ba7ce7d9edfef83f13a686c057f27a44cd6b41ebf6012b4"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "32a384193099f427f235785e55d9e9316829cb17cd0eac729884861edf6f59e5"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "zig"
+        ],
+        "x64": [
+          "zig"
+        ]
+      }
+    },
+    {
+      "id": "codestyleedit",
+      "version": "2.2.0",
+      "inputs": [
+        {
+          "path": "codestyleedit.commands.ycmd.json",
+          "sha256": "311d9fbdc71fe7b1f3fc6c51b7520d870c2f305122cd636088d007684e42c884"
+        },
+        {
+          "path": "codestyleedit.library.json",
+          "sha256": "fd6d01f6081aa5a2806ebb94ed077d5ef568b63a46aa83d6eecfc07d6b4983f4"
+        },
+        {
+          "path": "codestyleedit.window-units.json",
+          "sha256": "c3b67cefd0697cd39a9d153426c85e65df581cafa3e39b02202a133d7aa8170b"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "615773124716bd1f16e43793f1a99220dfe2eecfb29e17569f495caf9ebffba1"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "9809447d2b68ffd5180cc871e02b0ec29ae8961c3a72ec5fd3f5e7a2c6109a27"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "commobj",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "commobj.commands.ycmd.json",
+          "sha256": "e2fbb0344fb66682fac21889ac47000a9ee88ae6e8ff98e1e77ddb5a59df09d4"
+        },
+        {
+          "path": "commobj.library.json",
+          "sha256": "cdcd73d230ddada501f16d611fbeb40e2bdc8a7d6dbb67eaff16f7a1996c3b84"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "2f2da225bd9764c5fd4684eb76c5b27c06cb58429e1a9e678886760b1e577a03"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "50c79d9646ccbea36a33ca96643ee45acc7eace7862067e36cb40bb5a85d5ef4"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "console",
+      "version": "2.0.1",
+      "inputs": [
+        {
+          "path": "console.commands.ycmd.json",
+          "sha256": "3872a91ba9b9ab8f8aab5e30b95126740628d74c4016d96ad016563398983566"
+        },
+        {
+          "path": "console.library.json",
+          "sha256": "fd8725b9b543d99c38d843ac714e93d54c30e79d9cd48bd3b574ec21b0b3906d"
+        },
+        {
+          "path": "console.window-units.json",
+          "sha256": "d33f76dae2242a31ea68b48b0a60db1a81f1ff7f1e63f5a87e2fb48b5be42850"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "7c5f75a98daa75b543bafec4744d6f6a0f429030c8fbe64d232d30beb28a68da"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "0c7870f202e549ea8243c616081e8fcc90de1b6aec00c3f4a0aa1b1b51a0ebd1"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "deelxregex",
+      "version": "2.3.0",
+      "inputs": [
+        {
+          "path": "deelxregex.commands.ycmd.json",
+          "sha256": "dac93bb6d546f083213064aff64a09a1b676db3511eb7e7c72214f995965d73b"
+        },
+        {
+          "path": "deelxregex.library.json",
+          "sha256": "856bd4b9dbfc2d740bd4bdbec824b669feff73a19e6c871ee6a690b7d3c2d35a"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "12bca7c64194b31534317b9692fb852c5617ac7512daa7310a2b89f1cc5c1ae2"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "8c1d5e38aea53f6f25e99def3dc6825f7da883749e2699cb1c8a5805057fc9e1"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "downlib",
+      "version": "3.1.0",
+      "inputs": [
+        {
+          "path": "downlib.commands.ycmd.json",
+          "sha256": "a9effd3683ecc3b79ec6cfc033856af4dce2100f67bf898ed5c6745ad6d28b7d"
+        },
+        {
+          "path": "downlib.library.json",
+          "sha256": "870ec843a9db642e0d6ee46e7377dd58c144bb433b73f0a3e01ad787fc6abe83"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "d0df3a16ac60b93f5eb7ebdb736492814368e5bb0a7860f5018258fffe7fa426"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "9c258234ad05eacb291cf9a2ba8b4aeb4fd120fd436ad1991db24edd0fbc50f2"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "dp1",
+      "version": "2.0.50",
+      "inputs": [
+        {
+          "path": "dp1.commands.ycmd.json",
+          "sha256": "6a54d11eb90e9360353c7a09ac2a16f68657a16a7824ddbf9494f13a482f5169"
+        },
+        {
+          "path": "dp1.constants.json",
+          "sha256": "35fcb8ee99b52933cd85b37041b5b78375cf6f77950f5beb861d5fdd2b34a4f0"
+        },
+        {
+          "path": "dp1.library.json",
+          "sha256": "4469c510c0cb75a3cee1144fbff213b0d5177b0f68d1edf84835e03222adc390"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "838505e4c238de04ce72ebf46c90e4b792d69f132d9996c9ea320d2e90ceeb4b"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "bdfdd2aa43408aa311b00250e5b14a54bf6ca4e01e13fe2ef0fd6084859caf5e"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eapi",
+      "version": "3.2.0",
+      "inputs": [
+        {
+          "path": "eapi.commands.ycmd.json",
+          "sha256": "8c456ecd925708f4851dac5c7f8fcee5e65a4bcd9600e7256949e4304c58a1f7"
+        },
+        {
+          "path": "eapi.library.json",
+          "sha256": "b15dfd11125a4040bdec28a5538160f249aef4dd7d431d2e4ff865f431fd13f2"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "792ffa3922917c1333167c2204f6a634d0149918c1f54bf7cbd6b68da35dd290"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c3cd51596c9f53eafc9a37993de21bfd3bad435b0e8698273a2a5d7e70f30596"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ecalc",
+      "version": "2.3.0",
+      "inputs": [
+        {
+          "path": "ecalc.commands.ycmd.json",
+          "sha256": "9b4af95ba7bae5a2a0e0070bcb5a31eca825bb4f053e223688b1f89ba123047a"
+        },
+        {
+          "path": "ecalc.library.json",
+          "sha256": "8988e2fc2515fd1e844fcd377ab14d09a857bc4678de092ea5107dfaae936aad"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "40f2c0caee7302cc1c31bf1f8da6a5fd2571e68f3b7c377864d9d437cf338f74"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "58eb37b45509672a1a006e8e9cc385c5e13d84e934e5fd4417f08666213084c8"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "echartbar",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "echartbar.commands.ycmd.json",
+          "sha256": "777966bb6b0dda0b4347a3453375846187d1aef7d8ef5050c0e2dd6b442a9e47"
+        },
+        {
+          "path": "echartbar.library.json",
+          "sha256": "fe60b33b4003fe428788fb30033cdebd002dbf87d22200b86633a5343fda8753"
+        },
+        {
+          "path": "echartbar.window-units.json",
+          "sha256": "76a1a460078be8755fe1bb757419f474415a5cee52a07198b4324c5e5ab422db"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "5ba258f08ae3f546af3da6064c4ddc9bde2a3c86b527201d6dd3377a871ca472"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "eb91c8c6c5658d78225ffe004ccafcb27b09a3989ea59ae685f3b53531aff43a"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ecompress",
+      "version": "2.1.0",
+      "inputs": [
+        {
+          "path": "ecompress.commands.ycmd.json",
+          "sha256": "0cd779d673445d08e88459b0f0f8f466a355b796e278a28e8893f751d7d0b7a8"
+        },
+        {
+          "path": "ecompress.library.json",
+          "sha256": "51c84dd8f475e07268119942194a455e8adba81f8196e669d214e19a6ed34a04"
+        },
+        {
+          "path": "ecompress.window-units.json",
+          "sha256": "0d810dcb2dfc9074e799e01de2eaa7ba10b157110e29ac9e65bb5854fb372586"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "251872bee8cc64e9108e7a49f39ff60d35b497b682ef2a9492668b72859e081e"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "e35605082c2c2a71b970ea7d01e8d680c2d7d1f678ba0b1622e281ab1f6a8c49"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "edatastructure",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "edatastructure.commands.ycmd.json",
+          "sha256": "a6e06c531b0eda2e0ac2843ee276644c9ae06761570f10dbba1c918af9defff4"
+        },
+        {
+          "path": "edatastructure.library.json",
+          "sha256": "6a0806b26693558f92c41c8dc334fb9769cb13ed14d742e0b3615f2ee020dccc"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "84800524259746be4cfa252b807ac525501e29073f3573ee253fe9d47c7393d3"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "250dfc2c6ba0e18afcb259c1ff83df10a5686ad816f8163f4484d38ee5193c5d"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "edb",
+      "version": "2.7.0",
+      "inputs": [
+        {
+          "path": "edb.commands.ycmd.json",
+          "sha256": "64f4264df8482a2e442823a2b23308dec3482b51607d68cc611b9742970804ca"
+        },
+        {
+          "path": "edb.constants.json",
+          "sha256": "c903a51d979a8e7f22f86cf717ae9489bf175eab7f60c8afa7bb138c2c958e6e"
+        },
+        {
+          "path": "edb.library.json",
+          "sha256": "a95c80c7fe38ba956308b7b43adfa3388738f956735ba1557d2a3ec0583aaf3d"
+        },
+        {
+          "path": "edb.window-units.json",
+          "sha256": "5a5312f0323ebeb47e3271117acefae04910c9a17f44dfa9ac5b8152d44ba482"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "f324fe5332e89bd5cb6349545bfe89437654e3bf669c6d76c76ad15b5c576408"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "8987fa7e1aefe9ceb3c99977a470bd9235c40031d319d66e9939cfa625f3c7f5"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "edirectx",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "edirectx.commands.ycmd.json",
+          "sha256": "b8e1570a2f8a222dd09e3b4101dbfb87de52dd0e049f90cb699a021539a40dd6"
+        },
+        {
+          "path": "edirectx.library.json",
+          "sha256": "d469e77fb6965abe1c864f4f93ef2e4d0ac5605386b7ffd4c78f18e923e76b02"
+        },
+        {
+          "path": "edirectx.window-units.json",
+          "sha256": "cd3ec8ce569fa19e78f0b7edfe037c38688933fb6e93ec63dc41c7819ec7972c"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "88add50d2396d67d0675a63b574f9ed56c04314ecf6425754cda95eaaf6b2ae0"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "ea89edd14543569903121bf6ff24db9be6e00b39a90d2fd7df0f734901259050"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "edroptarget",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "edroptarget.commands.ycmd.json",
+          "sha256": "e9f5b34cef7403d2e93d42b7273bd985d2e3563d018397b68f69f1393d0a6efb"
+        },
+        {
+          "path": "edroptarget.library.json",
+          "sha256": "67bd8d290c2336281d5f69e0b06444c02ce02000cb9b8b851e28033c365088df"
+        },
+        {
+          "path": "edroptarget.window-units.json",
+          "sha256": "873d5d6b0d87b18c39f2761f0f2e80ca4299a239f5ce59d77f4111f6a38cbdd2"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "c35e832be0490ebdda516cb92c2f7de6e8315d216dec9683c40fdcd290f08f94"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "00b2dda1582f457b992f3c866789afa256754579dfa8d78da3cedd5057a64bd8"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eexcel2000",
+      "version": "2.0.8",
+      "inputs": [
+        {
+          "path": "eexcel2000.commands.ycmd.json",
+          "sha256": "fa9945e8ae6412405e86bb247b8aede3d6ecee86988092294423c2bfe19ab0dd"
+        },
+        {
+          "path": "eexcel2000.library.json",
+          "sha256": "16f45efbc174ae9182a336d6570a92e3fe3ef8b4f37698ed9f328c6b33709f68"
+        },
+        {
+          "path": "eexcel2000.window-units.json",
+          "sha256": "89c1fed8129b731043b2fa9f83fe34eaeee4ad7cee5310c72453ff3a04fe6c4f"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "5dc5561d3e0c465f83f03322dcb091b3183b69c76b4298b8f3d8d40702a71b20"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "5e2b02ad98b3cd1906e30f43828f94a2cfafe1d2e8975119653c621590492c08"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "egrid",
+      "version": "2.11.0",
+      "inputs": [
+        {
+          "path": "egrid.commands.ycmd.json",
+          "sha256": "24e85bcf4c9d670b89ac9fd590d13368481173f45416b3e250f7cde0230ade08"
+        },
+        {
+          "path": "egrid.library.json",
+          "sha256": "6faf1cf79782696897a6ded4f0af58bb45ebbe34419630f43979ca0df00a75aa"
+        },
+        {
+          "path": "egrid.window-units.json",
+          "sha256": "663a28a8b9c003890e32abb439edf869e4c0e5a89ff1c3e022d5034294e01feb"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "cd8b17a48118f12c49a13605f74f4db59db6d25db924f8a0aa02ba632d4b7ccf"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c216d301d5041abff43906211b5a1d2828325d4a868d162427f91aaa0ca2ab25"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eimgconverter",
+      "version": "2.0.4",
+      "inputs": [
+        {
+          "path": "eimgconverter.commands.ycmd.json",
+          "sha256": "6890c851110dea5c64df93f8b7da8231b38717a7fc28e0e74d81b8d3a8a81705"
+        },
+        {
+          "path": "eimgconverter.library.json",
+          "sha256": "edd0a09369e799b0c92840222f04bb8a7df96084a20bf9c8350d627c8fac8f08"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "41b03a2c3df3c90c238b80215f5d557fc03d64de2e0a3dac6c904d71ee0640d0"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "1faa6d3c7dcd8ff4065eba5cc9338f86bc2eaf9f5664ae779f2dbf5058914f79"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "einterprocess",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "einterprocess.commands.ycmd.json",
+          "sha256": "9707771843aaf412c055ae8e86e7a2e7b632010ba4006f89085a512e028c6a30"
+        },
+        {
+          "path": "einterprocess.library.json",
+          "sha256": "d635f8bde0947c57d184db46e5f5ac7475d0c67c2c563022015f33ef4bea750a"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "924f74a04e8e8782660bf058a189cc9aabd2c2759f1e2e14e08fcf6754e6c5e5"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "ed4b8ab1f77d36411c18320b8d6782fbd20385b47014ac183081538a51679e5e"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "emmedia",
+      "version": "3.0.0",
+      "inputs": [
+        {
+          "path": "emmedia.commands.ycmd.json",
+          "sha256": "6c5e3bb73eb9a31f139f7d40a69ab2fa4d6470929bf658baa6d02e832f6c9bc9"
+        },
+        {
+          "path": "emmedia.library.json",
+          "sha256": "1a1073197a79ccf60c6efbae8cded229f0906f8e2f5f0467f39c75372a7bd304"
+        },
+        {
+          "path": "emmedia.window-units.json",
+          "sha256": "53c76a54097b2f68dbe60f78a50b7fc0fecf4bf6304e96885b7899d0a74696d6"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "89c8b2f505b4b982b9185a9bca49a8b3afc0d0cac3f5443e0d2803b3a40104dc"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "175a15c2d878b4c246b09b8db197f49bb463e178465dc6500a34d93d72f18279"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "enetintercept",
+      "version": "1.1.6",
+      "inputs": [
+        {
+          "path": "enetintercept.commands.ycmd.json",
+          "sha256": "d4aa03eea7af73de56272d1975c49a3c478e08d5ca41fa901d024e2b0bee13a1"
+        },
+        {
+          "path": "enetintercept.library.json",
+          "sha256": "9de1df9f7b69f34ff1d0246ed294f6f97e9eb790f50d3ea04121faf69f35e870"
+        },
+        {
+          "path": "enetintercept.window-units.json",
+          "sha256": "33427967f3aa7a993f70c0bfb94a18437d33f44dcc7ed007904dc00c3208fcf5"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "12df0960cc2ad26e5f193903eb76071da0df604d0611b72bee74498155cb5991"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "ff4f0c49abecbcc7824de42d3872de070765017ab2f82ee288ed27f36899c9d1"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eoalib",
+      "version": "4.0.1",
+      "inputs": [
+        {
+          "path": "eoalib.commands.ycmd.json",
+          "sha256": "24e2423baee943f7fd74204631acc55fda6f2670f8d0f003d8568bd47de03468"
+        },
+        {
+          "path": "eoalib.library.json",
+          "sha256": "1841a5e70d0eac996d8eeb89b0805af3735470d0d9f45956d2a0f230c30f331d"
+        },
+        {
+          "path": "eoalib.window-units.json",
+          "sha256": "1465d36aafcac5ce5df36f01ae607fcc2a90afdb03f75262adbfe54145b89de0"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "3578d1553d304d43a946b3de0971b1fde674ea99b2e1ccab590259f50b10ebdc"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "6339760ffb5a458da02837c2691a9bfa0cfb2aa3eacf06bd834b6c441308e660"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static",
+          "zig"
+        ],
+        "x64": [
+          "ordinary",
+          "static",
+          "zig"
+        ]
+      }
+    },
+    {
+      "id": "eppt2000",
+      "version": "2.0.28",
+      "inputs": [
+        {
+          "path": "eppt2000.commands.ycmd.json",
+          "sha256": "bba35c883e568c6956f5c4b32618bffed74de70482b19a8f7fdad859c4a5b92b"
+        },
+        {
+          "path": "eppt2000.library.json",
+          "sha256": "c18b764a1fb87d49097a44cfb4e30adcb908904a03b04b8f5810d639edeb3df1"
+        },
+        {
+          "path": "eppt2000.window-units.json",
+          "sha256": "40c22267f003f228b853d4e5a522fb9ec7e4a0dd9973275a46df4d37b49ca48c"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "4583116d03818246d5236bb537bdbfc248de0e947dfdde9927118c3403750955"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "3d299d9d0b27f392ff600898d3ecd34b36b6f5b05d8dc61a3ab2b825bb4d3aa6"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "erawsock",
+      "version": "2.0.4",
+      "inputs": [
+        {
+          "path": "erawsock.commands.ycmd.json",
+          "sha256": "22f18e570ff17f548f178068296bd4c9787ce1fb18a919e927e1497c2eb10161"
+        },
+        {
+          "path": "erawsock.library.json",
+          "sha256": "4aefa44c385f2779c47fd4a59bd0356ce46f14d45c8020071c9baaf0083ac6f2"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "6a0e2c0120765b90139c16d9e90ebd2499ee27c25b7c719f568bcef37a87510e"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "10934bac25bf68a6f6cca8af11557d2f591c9f7e6405d4d73bd19062bf5889ec"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "espeechengine",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "espeechengine.commands.ycmd.json",
+          "sha256": "79b29f08311e80e2fdd6fba2c8251d03ce3e02200f468977b98a48eccf950bd7"
+        },
+        {
+          "path": "espeechengine.library.json",
+          "sha256": "a25c207acf3b2bb09df2eecc49f9bf56d73f47ea036c46adcfba978892f55fc5"
+        },
+        {
+          "path": "espeechengine.window-units.json",
+          "sha256": "a6146faf823f8ac38307b386754cfe1b2c7225f3e4938157144da0e83087125b"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "da988dba90ee47a98767f96de353a6e8359bbc42f469ae701ab7d40e075456d0"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c76d6ea9af499c26ff064aff0dd18476b3794eb58e7f5ee71aefab49c007db64"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "esslayer",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "esslayer.commands.ycmd.json",
+          "sha256": "7be92e54be830f14afc0a89fb89b959a57c8e0a656a45a60999bdee820ecea8b"
+        },
+        {
+          "path": "esslayer.library.json",
+          "sha256": "5c6e659f2f79e34c3e418ea2006865d8e160cd5b84b39d84d08d155f1b033aae"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "cea3ef543ad0183e8fdd94dbc3c6fbefa7dfcc48c024ec1471daf1f1fe549ded"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c818a75223abcc75a8c42c539d6ce351927813cbe36141e905f7e8f0ffaf89a8"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ethread",
+      "version": "3.0.3",
+      "inputs": [
+        {
+          "path": "ethread.commands.ycmd.json",
+          "sha256": "bacaaaf570e78767206a27a83fa82e65dfe00e8c9e72d9905b2eea7b0e3674b7"
+        },
+        {
+          "path": "ethread.constants.json",
+          "sha256": "f239f8ca803539aca85a938d187185f7d9c89693bb79310c863e3ab8c56fadbe"
+        },
+        {
+          "path": "ethread.library.json",
+          "sha256": "ea5e722cbeb62e5758768727eb982002317adec53147210c5c29a83d2fe76784"
+        },
+        {
+          "path": "ethread.window-units.json",
+          "sha256": "b03196c495f5a44f64797087b4ee56425f2c1aeb97d5b8771bf39962202ee2db"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "74744b9577c9d3674fb2e15492160de3537c5e45ecb3d905e2e3c734c3691bf5"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "476f8f1669510bc7cea3a48606bdbb07a849de6770f75384b394878122cb7bf7"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eui",
+      "version": "0.1.0",
+      "inputs": [
+        {
+          "path": "eui.commands.ycmd.json",
+          "sha256": "42f030f7f903cbe5805726af66b65aa141a45a39de08a8df06a9b53c08e644c7"
+        },
+        {
+          "path": "eui.library.json",
+          "sha256": "26d74ffc53eb15cefed0ea73323dc6bb311fa150094d3198b34c067fad492f3a"
+        },
+        {
+          "path": "eui.window-units.json",
+          "sha256": "cd5440772b80d66466ce6e9dec0da031e0145c3d689ee7f5e728813cd609bd06"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f3bb4f9404cb1021ddabae1386f4ae0989f2d736373c72ff70986cfa0b82e69b"
+        },
+        {
+          "path": "runtime.cpp",
+          "sha256": "de087a330ceab38a02546af23c61134dbefcf37a94ef6e2fa4f637d1330613ec"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "eui"
+        ],
+        "x64": [
+          "eui"
+        ]
+      }
+    },
+    {
+      "id": "evectoraframe",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "evectoraframe.commands.ycmd.json",
+          "sha256": "9c2e56ad82214e9c253722eef42fda0ce13e4823235ff49ea90735796e4b4284"
+        },
+        {
+          "path": "evectoraframe.library.json",
+          "sha256": "e77b7b8cd0e4698607d8835133d4f44c339d4b98367795fdb07ffba0f8e037e3"
+        },
+        {
+          "path": "evectoraframe.window-units.json",
+          "sha256": "dcac02f4efd02631149a711bad722873ed6e073fe7e704992686acfc1f035082"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "8f10c305b3e177bc63f5e574890fef29b6ac8550bf9c79dbb64be69fd319dad4"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "285a7f8393ffdf06259b2ec44e0943b7e9313f33160027f45a1873a1d4a2b714"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "eword2000",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "eword2000.commands.ycmd.json",
+          "sha256": "07aac5c5c64c3449fc6c135409880d3359b8b36e49465969f155f4c158b0fe6c"
+        },
+        {
+          "path": "eword2000.library.json",
+          "sha256": "4e9d59c80babe1b7dcc08eb035cd0af408981368c68175d075e433f090b0bdd9"
+        },
+        {
+          "path": "eword2000.window-units.json",
+          "sha256": "ceb77a6a1a19f5ef2ae1612af6b07c90130f2fcb9656cbb9c2784a3e42ba1e6b"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "346a69bfce7f112e98f948a9abe3ffdeef1e468826f7bd0cafbff8b3e93a2099"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f27d6306c130bbe13fb84c16bf749f23ccf2db770c4479759800067c3d4ac52f"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "exmlparser",
+      "version": "2.2.1",
+      "inputs": [
+        {
+          "path": "exmlparser.commands.ycmd.json",
+          "sha256": "f0077d8caf656d59e53f9288d72704e881be5674479ceeb5cf06fe201ae732c2"
+        },
+        {
+          "path": "exmlparser.library.json",
+          "sha256": "78ba061037c171b17009f8c8bd03b303b9ba758a55af9129e84e02b2ef808588"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "c5871364d26d54c768d46e78c02e9098ab116aa666d0363e3d598602d658121f"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "20dc400210f5d30703e8107f7ae67b18593a63a0e9473ae2557af416b523c74c"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static",
+          "zig"
+        ],
+        "x64": [
+          "ordinary",
+          "static",
+          "zig"
+        ]
+      }
+    },
+    {
+      "id": "exmlrpc",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "exmlrpc.commands.ycmd.json",
+          "sha256": "418fa9c7017c16bb08fbe0512a9d4f7bd467c37e3c3ce71e5fd04579d0acc6d8"
+        },
+        {
+          "path": "exmlrpc.library.json",
+          "sha256": "4cec54619f84d8b18080152d2e973a64df8a748396edd81b9d0711671cbbfdb4"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "01dad15756f4f3bc387a32662ea7f30fdfd4ca6002432062ec67466631268af5"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "6e2ba0af3619f9462a4d3c12f21e00bbf5c622fbf666c47e4ac511951de68ab9"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "extmenu",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "extmenu.commands.ycmd.json",
+          "sha256": "132c70372385718cf42976b6ea288795a0ab9c54ee817021a064ef665b6ce8f5"
+        },
+        {
+          "path": "extmenu.library.json",
+          "sha256": "6b1b9f73f8789fa77844e4a55f158cf255fc4c9cd1626f037c0babe9f3ef3bb9"
+        },
+        {
+          "path": "extmenu.window-units.json",
+          "sha256": "fb9db4adbb0fe9eeb45df7ad3298f68d2ae5da4ecacf3d6eb67a2cae0d8e6ba8"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "7320bde24e6c0001d10a279a1af168c05fda4e349973544a6c212c98bde38648"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f89af52ef38178f56d80d4f4850ebeba5fd353ad9df4fcab497183303b9f8c95"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "figures",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "figures.commands.ycmd.json",
+          "sha256": "2fc7aa5ca41e6a601f4d9193d6e42bc57871a9487066d746adec7770d71663c0"
+        },
+        {
+          "path": "figures.constants.json",
+          "sha256": "9b5dafec2452089d6f809ff92ee29c1a060b1a745bdeb7b986f4fa418495433a"
+        },
+        {
+          "path": "figures.library.json",
+          "sha256": "cb7dfc4a4a70a2e3dcae640f2797a4782fbe3efefb13a02049d5d0f63d7095e2"
+        },
+        {
+          "path": "figures.window-units.json",
+          "sha256": "37255a096b154714ff92a940ce14013de39d8b312f6c9f111e1414b4edca31a3"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "228d34b7c0cade754c6ed6a08aabd8b76882e32c35694e7b3a298d7278bd5cbe"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "0e13db7b3b1c0342cc6f1a00edcbdbc742ee5ca4a5f11de42d5791d83a4ceec7"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "htmlview",
+      "version": "2.2.1",
+      "inputs": [
+        {
+          "path": "htmlview.commands.ycmd.json",
+          "sha256": "e6a9e37063206b1ff5f8fca32b287af4438dc146d1b692da5978fec52ea099c2"
+        },
+        {
+          "path": "htmlview.constants.json",
+          "sha256": "622d5d381cc849fad5e98b43d3af28ba51ab0c20bcd895c21147284879846efe"
+        },
+        {
+          "path": "htmlview.library.json",
+          "sha256": "1d31f1167dc9b0372cd921336174fd2326cfb18bf8cb019b32d52e783161416d"
+        },
+        {
+          "path": "htmlview.window-units.json",
+          "sha256": "7d5202ac355144b86b6c7c772f3f15f0d189b8771fd182ce2629240a930a92e5"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "99138d8af6259fcd9f909095cd29f2adffd433b4d3c69c9c9b7631f77485d815"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "4e6f265dc58f09625ae73e469be0447957163f68ba322a1ef5da39d0d7969fd5"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iconv",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "iconv.commands.ycmd.json",
+          "sha256": "dc835be4f618a2ad385194534a200e7eea90c73df68d30d6d9cd0654724dd6e8"
+        },
+        {
+          "path": "iconv.constants.json",
+          "sha256": "c9831e3649dd8979373d4d30829483db215c341961c5df82871675755a7a51b3"
+        },
+        {
+          "path": "iconv.library.json",
+          "sha256": "75854e4b402e52dc1dc5d70ffc85368988383897f0f0e45b685a3c49b14f6c1e"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "65689e86ebb44a515ee51e8c1d2a89d53247530b0a3288be272b999565cdb126"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "7f3d308271a42ec9e0895d18a945ad956549c846f807bb4c7ff34a0a0c5a3eb9"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iext",
+      "version": "2.0.3",
+      "inputs": [
+        {
+          "path": "iext.commands.ycmd.json",
+          "sha256": "72970f69f5b5d99d3e4888022b8a3d96fa179e5e73adfa7decb7399b6b56151f"
+        },
+        {
+          "path": "iext.constants.json",
+          "sha256": "f3661ece78f4347b04ab76ace6382d2050ef291eefbe8462f4daf14e4369c5d5"
+        },
+        {
+          "path": "iext.library.json",
+          "sha256": "f22657210d14d8ab33fe2c3d4b362badcf14e0cc23e51fd5aaa562dfbd830293"
+        },
+        {
+          "path": "iext.window-units.json",
+          "sha256": "2990bd8a50f02e73d3eb191cdbd9e6fb4ee587b5bcf7d21011a255058b57ca09"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "abc15317da4ab256ec9912915d094c2e4afcf4e42e865071b7c4bffbc018d92b"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "61d9a8919b4ddd674d740dfc286c9f39c2a7e036997dfaa2fedd437ca0c833d2"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iext2",
+      "version": "2.0.2",
+      "inputs": [
+        {
+          "path": "iext2.commands.ycmd.json",
+          "sha256": "e182ead1d3bf713d9d0d9ee7f990daab9275f651111cdfaf49d14525f2cd6ec8"
+        },
+        {
+          "path": "iext2.constants.json",
+          "sha256": "638291e75cba2699a5f80c425021edc7bacd78ea4ba87f5dc31949c6c4852346"
+        },
+        {
+          "path": "iext2.library.json",
+          "sha256": "66386ae38d695bf75e8e650d1f699cc7055cb33e167684f5209f14610f2022ed"
+        },
+        {
+          "path": "iext2.window-units.json",
+          "sha256": "b2938744284b4a6b3021aa301f8c909aa92b9db26cb3b4b873ba8015e8c62fb2"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "92087bf307aaf7d2038882dc057811e92052c2dd28005962eebb42a6e04896eb"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "4f6a363be56a29690c895490867ec3be67cabc40b4fe7793e1f4e7127293a511"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iext3",
+      "version": "3.1.0",
+      "inputs": [
+        {
+          "path": "iext3.commands.ycmd.json",
+          "sha256": "cc1323ec01c61485e0b3931b86303c00c554eb41e6b174d16f4ae3936fd435a1"
+        },
+        {
+          "path": "iext3.constants.json",
+          "sha256": "b22befd0887db6f36a2752866d107911873360697755bc9c2280ec5ce663367f"
+        },
+        {
+          "path": "iext3.library.json",
+          "sha256": "0af32d82e4d801839b1af9692ca79667e45deb4bfeceffa7d687e0f5c6dd60f9"
+        },
+        {
+          "path": "iext3.window-units.json",
+          "sha256": "c34ed0b1ee27cfddf693ae02e2d5961f683a000ad28fdcba2bf6af78b3574e7d"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "10f9c707c26684ce1c0c8fc33cce6c3c94a7f057985475320246192a1b303b4f"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "959a927e0718f48254d473dfb30c42e9f02a15f03eabc12f26172f22a1f7fabb"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iext5",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "iext5.commands.ycmd.json",
+          "sha256": "54682b4fd72436fe0daa2cbfc91e9ca6d98b85a041cc6eefed0f00bf74924ed5"
+        },
+        {
+          "path": "iext5.library.json",
+          "sha256": "ecbc757dc47c3c99924dd608117344272a7902ba2eff76d63563c1036d96b680"
+        },
+        {
+          "path": "iext5.window-units.json",
+          "sha256": "ee2ed168057c82d2a6de9e8bbb6a5db13102ef0c87f861b2cc039b0fe7f9f57b"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "40654edc7d7544396d143273c94a77eaa7f11270a01245143362d8fa9bd1210c"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "2bfdac99ae8d2090eeec90b2364080bad11c4a06b5f67b663aa387c2c6c70109"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "iext6",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "iext6.commands.ycmd.json",
+          "sha256": "5400d62686364a6534a6b1fd267d7aecc3c902dd3c38725606306eb6edec80db"
+        },
+        {
+          "path": "iext6.library.json",
+          "sha256": "e7f9519ccaec4aca17042a7f9537c8008667cc39df606d200a6ca5dfa784d296"
+        },
+        {
+          "path": "iext6.window-units.json",
+          "sha256": "850309c74ebe7179153771c1094edb4abb1b0e32f4409466b72fb533fff3eff7"
+        },
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "3ad12372118b06139cc861351120a01c3734befa1125b2c7f9a8b8717adb303d"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "46e750d2c1fa715dbd74b048f2f80d0192b325447ea144e2138db60a9e5e6fb3"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "internet",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "be0ff2ce758a414db2df18e0ff0f9887d8c481e93726e6a02b3c3eb16660cb86"
+        },
+        {
+          "path": "internet.commands.ycmd.json",
+          "sha256": "5ede56796c152a7692b6d138dcb943413b1bab65af98c2758ef0347fd307b4a4"
+        },
+        {
+          "path": "internet.library.json",
+          "sha256": "1624e1756bf95d9328f28f425ee98d2c148b1f002dc249029cc1b8eef145ba12"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "b6446273018b883ccc3728de6859cd8eba0169f94d7698f43484225352876d32"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "isapi",
+      "version": "3.1.1",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "e49b8ee0e9bb6f5968ddb46078d510f647dd910ccadde47e11c1bb1be4321d35"
+        },
+        {
+          "path": "isapi.commands.ycmd.json",
+          "sha256": "f734d64cfe4c541a02a464f6e00b6ef1d0351a92a688c6c9b592f00bde7b5dd3"
+        },
+        {
+          "path": "isapi.library.json",
+          "sha256": "31f05d864524f1946dc789b4f2740cc7bfeab67425510f13dc866d2bf1c34788"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "74d8e7c9f479afb4d5eeb953af8bdaadbc24525612a3c61786656008729916ca"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "javalib",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "15b5ce3424e9434efca78bcba1897ea789f97fa88c2b7aa26f6b0afdaf619142"
+        },
+        {
+          "path": "javalib.commands.ycmd.json",
+          "sha256": "6eda6fdd8cf9ad56f53e01bdbcb3ccd48d9579eb0f5af415fbdc7772aa020909"
+        },
+        {
+          "path": "javalib.constants.json",
+          "sha256": "e4fa30c121a2dddceabd27526218d37452774e84b0942df1cfd40522dc73902c"
+        },
+        {
+          "path": "javalib.library.json",
+          "sha256": "faedd66f1c467a7f6b01711968b12182a94627bd9a97ff07ce8cebe66c845b46"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "813e97c57ee833200a2c707e495b125239645d096256f3bd0d0e815ab2c2874f"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "jedi",
+      "version": "1.0.2",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "a371db84683c0904aa65e6921b0d69e876bb2a1b70d091fa7fc52fb2b8f1644e"
+        },
+        {
+          "path": "jedi.commands.ycmd.json",
+          "sha256": "4364f360b1111f5275dd8c2a2658c63daadb3bad5df049d772522fd540670c98"
+        },
+        {
+          "path": "jedi.library.json",
+          "sha256": "d9bde7a8928993c3e11b8e73a247cb1790e71c42b29f31fe56ac8ffb9c3cfa55"
+        },
+        {
+          "path": "jedi.window-units.json",
+          "sha256": "be2aad4b816523b50bffdb976f808945804c13aa5e1cbc7ae8fac4ef2f760acd"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f8a91bb9567ecdcc44fe6db08ed62ad2c1ad3317dfc13ce6fd10409fb376b81e"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "krnln",
+      "version": "5.7#64",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "1e71d6419121554e1965bed3bc77c3908414ec4eabb36ae04d0588a3d2f8ab17"
+        },
+        {
+          "path": "krnln.commands.ycmd.json",
+          "sha256": "25e0022a3b4b6d1f36ecc8c67188ce7287cbdb9da28f5dafc8a95e06416ae9f4"
+        },
+        {
+          "path": "krnln.constants.json",
+          "sha256": "a11f02a67fac640ee6b31f806ca2981140b5fc401c01052c1ac7e0bbcb794978"
+        },
+        {
+          "path": "krnln.library.json",
+          "sha256": "76458fa1dc019c5d46a69d61738001eacdace4fab10d3ad5de5f5dbb8e9c1354"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f3598e1de04725b81fade958779047579b5548b5e070b1938e40dd0ec57bd354"
+        },
+        {
+          "path": "window-units.json",
+          "sha256": "c0d1cab5a85c024039f2a201111f768d2086f40301c6add2720b528add82352a"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "mysql",
+      "version": "3.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "fc4617f15adb2885bc4bccea990f6b4f9713e3bde3ae645f40c177e555ddab15"
+        },
+        {
+          "path": "mysql.commands.ycmd.json",
+          "sha256": "b2a7f4a3aad7325e79abc6d98f50f0e3995a34db1b55516f728f812d2347b27b"
+        },
+        {
+          "path": "mysql.constants.json",
+          "sha256": "03081cc3a6281da3bbd8ffcedc4254ca7dffd5f02d7ebf2dff66dcbcfce5aaab"
+        },
+        {
+          "path": "mysql.library.json",
+          "sha256": "f82a3620832b10990b600392cb222313b7b606b824333cf65a5bb777dd1528fb"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "f4e6ac21a36030e54dc8c31c2b693c57175d9386e8ad92e82dc5f34c4fa21329"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ogrelib",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "8485e34c3db8f3c6fb0214f076775c69c99155619729c6fa8d865cf13f161a33"
+        },
+        {
+          "path": "ogrelib.commands.ycmd.json",
+          "sha256": "c3fedcbeb1385465ba29649d1235951e56dcc5e867a2c5e4f8ec8edea4763887"
+        },
+        {
+          "path": "ogrelib.library.json",
+          "sha256": "7b10f785dd4ca81045e8004266a09d6174e0074480744d19ad848f788a83b08c"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "49e2be5c6b095ae1c7b3c32149f34ab171987fe7cec80a23fe9733b67d4cd9dd"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static",
+          "zig"
+        ],
+        "x64": [
+          "ordinary",
+          "static",
+          "zig"
+        ]
+      }
+    },
+    {
+      "id": "opengl",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "6cd6426690c083b53d4dbbfdabe793fd972424e5c7119c13cbaded47ae45e7de"
+        },
+        {
+          "path": "opengl.commands.ycmd.json",
+          "sha256": "0f59627ac4ebe0787602981183218a2623e230b22bfbe9e8c3010ccbb86ef665"
+        },
+        {
+          "path": "opengl.constants.json",
+          "sha256": "61a5d8980945741eb3ee1ff1466eada40f5d4f6b6e2b54a2b8c360bc5fbdf42b"
+        },
+        {
+          "path": "opengl.library.json",
+          "sha256": "eb4d23ab3686c9f37310ca699b975c4a87b41b05161fe27d6c30e1df7d00725b"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "09120172d802c95cb5c227285982f95feaac54bf9beb51bbccfe9c1221ccccb1"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "phonecortrol",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "53f4b07bde98753d9e4878fa81e7d5a8208351339a0c761812789cd3392218c3"
+        },
+        {
+          "path": "phonecortrol.commands.ycmd.json",
+          "sha256": "f1f0379d9d30e5f08f4034b037581cd9d3108d941d0d3a67c7cc646f40dfa29f"
+        },
+        {
+          "path": "phonecortrol.library.json",
+          "sha256": "5189e361726f8c6196bcd413730be49ea5f9bdd869acdc4a8b500c72233b773f"
+        },
+        {
+          "path": "phonecortrol.window-units.json",
+          "sha256": "0dd2d166270f291d1b39f83ed7c5f958be85861a7bcd12e3a10135083e95889d"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "d27d4dec07590c67faf7a51643b450a4ccd48e52fe3550e5d9620b3223cd8982"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "pop3",
+      "version": "2.0.1",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "51f3de7117e5d1b0976e6ee2fb6ce212c2f6d7e41fc58f7dad0d7d72aa6d0fac"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "e29d428315362f84c474b295b6de62ab30f1c391ef328a17a4123f599506c483"
+        },
+        {
+          "path": "pop3.commands.ycmd.json",
+          "sha256": "e9098badc242f8f1d3791eda89cb0a8789b90061dbe710a07cdf2170b08fa010"
+        },
+        {
+          "path": "pop3.library.json",
+          "sha256": "84aaed4a64251b5e6a2097ebae37cc5afd055527597866401b260d2a7c2fdfbd"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static",
+          "zig"
+        ],
+        "x64": [
+          "ordinary",
+          "static",
+          "zig"
+        ]
+      }
+    },
+    {
+      "id": "portio",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "57abd605e4d7252f409433bec5d7aa96cc1c959e35ecc3ff4d757f5372e4a0f0"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "eb80aa8d3670f30363db9c2846b08ca2c5a15356ed12ef1304e43ffdf15a1066"
+        },
+        {
+          "path": "portio.commands.ycmd.json",
+          "sha256": "3d9d5b1bd132475c1a83b4a406466fa6928d2a8f255ce87ae33c14beb05b1988"
+        },
+        {
+          "path": "portio.library.json",
+          "sha256": "f3a79cdec0227ea9baf3782016166745d841a652546c710677aead0adfeb854a"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "regex",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "875bb46be846ca1b213d8e5b24ce75334494ae29a2184ae2eaa69cc5547decfb"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "087993446f0d47856c5b67cc6f8e0c81063c89ef5d49be467b76a405666e842c"
+        },
+        {
+          "path": "regex.commands.ycmd.json",
+          "sha256": "eec21a5a98201e52b046f359f0e0f2462417fde527232e1d1d7c9f6f83fbb815"
+        },
+        {
+          "path": "regex.library.json",
+          "sha256": "8652619fa9a9b06e50f73d716d45cc78181b83edf8fc52605f31bb24a5ab9d4e"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "script",
+      "version": "2.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "37a77a5a1b7c3d0b9da960e18c04f77d0e26ede308a3905942ec8e60753df7eb"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c5f6f2af175f794986b228ba96153cd076b4f2e0a756d5f48fd0f2f64850f408"
+        },
+        {
+          "path": "script.commands.ycmd.json",
+          "sha256": "ff8c1b37d9c9284e82b9d7e2439a0c28d881aac4e62451bc96495a2549ca7caa"
+        },
+        {
+          "path": "script.constants.json",
+          "sha256": "bcd32ef7a5788877ee582f2c8e11c5a90e736f925988888d61198bfecd41b657"
+        },
+        {
+          "path": "script.library.json",
+          "sha256": "3c52837ba77fd984895bc85e6b0e20c4303c32e888b4c20b4e647665061a2622"
+        },
+        {
+          "path": "script.window-units.json",
+          "sha256": "3be33c66cf9135f028a2a5c6bce4d98a517995caa7df2ef13ee4575897a884ce"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "shell",
+      "version": "3.2.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "78f5472085fcc9a49948e1f462e831d9af2560d8d3c4c54509a90169ce2e30c7"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "cb2e5a924b4c9daefe4e6f1603c254b1cdd06f8d7e73f29816a49c70c31ace83"
+        },
+        {
+          "path": "shell.commands.ycmd.json",
+          "sha256": "20698dbfa0de805b8de5e407f5fafc6420fcd0b8b0abcd2538059fbbccca96f6"
+        },
+        {
+          "path": "shell.constants.json",
+          "sha256": "d7867be6712689bf76f4ef8f440214709a2ed5f4c0639d2e643628b3c1ea4561"
+        },
+        {
+          "path": "shell.library.json",
+          "sha256": "5dc1a9fda9b62f144c45488a083b5f47cf0c2b2d532f1b2c4ee2a754042ec27a"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "shellex",
+      "version": "3.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "83a07779d1b3b750a4ad6a9e27d181ab7200e72687e8f6d2345e8c7551dfea53"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "98c7ae7de9d6256c87bc5a1b1f964384a140c3e9718a4b9ad7569478191ea596"
+        },
+        {
+          "path": "shellex.commands.ycmd.json",
+          "sha256": "b4da0a49005a963cb3dc83076c6e392e92f14a2f771f5c9ae05b0dabddc9fec5"
+        },
+        {
+          "path": "shellex.library.json",
+          "sha256": "a5a1f4150d1573a690e523e7b9f802473d8c0508a8196683ddc2e66c4b7e26f3"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "sock",
+      "version": "2.0.2",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "5e5fbf89f47f005bf99014cc49a003983ebb5a5ceb326f6603b8035dbee2cb81"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "c01cd169d00705653865c8f0f14c7f4f92b3e8ff7d2926262b006647e5bb805f"
+        },
+        {
+          "path": "sock.commands.ycmd.json",
+          "sha256": "7f9f125a48af6c57e013654122331fe2b9923b3994144d986c51cbf96f844138"
+        },
+        {
+          "path": "sock.library.json",
+          "sha256": "9a83243ad8964d7c31db6d6d218d18fdecf3e45d4532db7e9c9981c5e6359f4b"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "spec",
+      "version": "1.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "3b14113ba1f6c284904463cf1f9d01c61fb02af56bb4eb9fd9e898afad7199d9"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "122cb4f231628197d0b268cba1c06a316d08834a37edee1bb291338bad3a806c"
+        },
+        {
+          "path": "spec.commands.ycmd.json",
+          "sha256": "8c4ee163ff78a2c8778fcf64029cb76b9f07af9812da4be5667e23614c4877e2"
+        },
+        {
+          "path": "spec.library.json",
+          "sha256": "ee350b878c4590193415e749674709d69953a4efdc15a4cd6d41da82ee93f15d"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "sqlite3",
+      "version": "2.1.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "1586ec5c4e78fea4f37f647537beea36080a84be847a4382755a720d691e57e9"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "1bf34aa62e2422335b74a6ba8c5697f895ebbd2f29f85fb553f7de2192d7b137"
+        },
+        {
+          "path": "sqlite3.commands.ycmd.json",
+          "sha256": "ef30be86c21fcda18a4ab1ea872abd774b16d0c56ae83e7025a71d831dc511f8"
+        },
+        {
+          "path": "sqlite3.library.json",
+          "sha256": "0ff23e0c4c6662ad0a389976a3ff82292a47265d49c38eec5af2a589aefeeaf9"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "sqlitedb",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "d0c8c2e550e9b3bfe0a9d15b45fc9eef32123904a7b38a7540ee14fd243cc75d"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "a3bc0babf58c3383d341e25abe902a1031b2dd5f5732fcb4f24c4900070390b5"
+        },
+        {
+          "path": "sqlitedb.commands.ycmd.json",
+          "sha256": "3f9e263af48c7ef63255ce7f00da716d0522c35810e827b9fe77338d31302819"
+        },
+        {
+          "path": "sqlitedb.library.json",
+          "sha256": "06797bedfc4ef7069eaacffadc87582f1ebdb2cb1c81a9a755017caa934cdedc"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "twain",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "037e7eee4281a2cd770c8cc48c9d620356caf4b4fd6c3be537946b07556881b2"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "235ae80c157975d2966bef8fa9a9f2b0a9281824e9d68b2f59f3c75d36a7e819"
+        },
+        {
+          "path": "twain.commands.ycmd.json",
+          "sha256": "8faafc53656f8d9085cf84d0f661022af69e6de6513258b58e50518128d61b5d"
+        },
+        {
+          "path": "twain.library.json",
+          "sha256": "7fade7598996047f3a52471c6ae94da5f8674a307da0b588e96515c14504dcfc"
+        },
+        {
+          "path": "twain.window-units.json",
+          "sha256": "3b657f4a18bfd330a2d5fc68c3bd62395cbdc8e569dda62cf6926183d7125446"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "vclbase",
+      "version": "1.0.2",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "48ef17f47c6ad1bddc5d4255c8e42d8f9f3607a21a6d35a2589e2d7c903a7165"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "ba70f042ce3b51e69e696cce95c8981ffbb87e41a4f787c8865ba99b257b7bf5"
+        },
+        {
+          "path": "vclbase.commands.ycmd.json",
+          "sha256": "0e7296a1b97c61fd789dcdd3e566db21c4e5b3c7090eeb8a136e229b89c8bfc7"
+        },
+        {
+          "path": "vclbase.library.json",
+          "sha256": "128aad412e8fc5821a63be3b403948d0983304315ffe85f2a7cc8a4f6fa06118"
+        },
+        {
+          "path": "vclbase.window-units.json",
+          "sha256": "0b33a5f4787386b4211c582edb359cc3d57860e5c35ddd83bbe6b074f72f8f4f"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "webview2",
+      "version": "1.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "9233dc81b921bc993f9613e10d2e32ad65f470c90530859bcf0c79d2867634cb"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "90205e6f1d512346c575468c2dc4ee05a23de7bc0af8790f6381ba197d667bd5"
+        },
+        {
+          "path": "webview2.commands.ycmd.json",
+          "sha256": "771e1d1c26c4b7267be9697e7e1a9406a21c03d017d651a79c38c09f24f6427c"
+        },
+        {
+          "path": "webview2.library.json",
+          "sha256": "73a875432f87e006803b9519ec8a8426571713195f7a7c9570edf13052a0ebed"
+        },
+        {
+          "path": "webview2.window-units.json",
+          "sha256": "3e3c586fcc715df8c945d52c1275e89fcf577d10e5fda0edf3d81c2039f981b0"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "wnet",
+      "version": "3.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "8d9ed6b83038afd36deea2dcd55c9f6d2a6c8ffbca21af5c7f37f9dfbfc5fbd5"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "47f8e1a8c6d06f6c1a8106ea75b18ae17457497716993c84163b605f9edc16ca"
+        },
+        {
+          "path": "wnet.commands.ycmd.json",
+          "sha256": "4c37c3943211293da3a05f8fb3ac9324522d0adb5f200d42455978dd00fed1ba"
+        },
+        {
+          "path": "wnet.library.json",
+          "sha256": "a7ca2800cad88dae96da878a2948b637d5b0a619151b1b7ad45dcfad786129b0"
+        },
+        {
+          "path": "wnet.window-units.json",
+          "sha256": "9ea3842361a2ba0893aac8b5c25a9839ded2a0113595e4ac1f67b1c67e547f8b"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "xplib",
+      "version": "2.0.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "00c6b70984fdfa1c2484bbac6d28b830ce775013721ddb44fad54fe6aa808fc1"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "263056269fa741e91b4fc49c5100385bf98d4b9f720b33faa4c07672fa0074bb"
+        },
+        {
+          "path": "xplib.commands.ycmd.json",
+          "sha256": "e3f745d9083ba06dba37367fd4de548371b8dc198a5deb72db17e25072227e00"
+        },
+        {
+          "path": "xplib.constants.json",
+          "sha256": "4640e50f3facf0eb7a91cda12af509a8dad4ca62460a47506453aee796bb6856"
+        },
+        {
+          "path": "xplib.library.json",
+          "sha256": "53b14d00f749bdd0f4af3ee44f8584a423713fb01418c536ca3175c81397c517"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ycplugin",
+      "version": "1.0",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "7e4bf8a38d5e98df61b9ef9471d0323b1a2da1a5f313358de68cb21a7ae6d179"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "5e8a094cc283bcac6a1ecb83ec36ba624ef6055e2889fbe5991c05ab49639af4"
+        },
+        {
+          "path": "ycplugin.commands.ycmd.json",
+          "sha256": "9c235a340d0cb6ade0800a6b63812e33921f0244e348c842c14839e2a6b65dc5"
+        },
+        {
+          "path": "ycplugin.library.json",
+          "sha256": "4114ffd6e470f1a73ad445de49777d85af86086343ddba84e3fb78ed65becb3b"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    },
+    {
+      "id": "ycui",
+      "version": "1.0.1",
+      "inputs": [
+        {
+          "path": "impl/windows.cpp",
+          "sha256": "8e8caa6f4cfc2617076d57b5e00b9539b835f3c646db6a3f5dcf91ce3773663e"
+        },
+        {
+          "path": "plugin.json",
+          "sha256": "236126d1f0ad36fe6e498c3bb1c340cb8e853010cb32af6aab8766313097ad69"
+        },
+        {
+          "path": "ycui.commands.ycmd.json",
+          "sha256": "25806654796d4466c4f41070c887220b68697fc0b24b4c1279fb36390ffe3606"
+        },
+        {
+          "path": "ycui.library.json",
+          "sha256": "eefd0fc16ddfcd4aa46480c2466be72161564583aa56e4e2d0b8c3bb1c6d38ec"
+        },
+        {
+          "path": "ycui.window-units.json",
+          "sha256": "0c0482530fa94c706d4bbb903a87694e9c60d68bb07390be6b2060f1d92219e4"
+        }
+      ],
+      "modes": {
+        "x86": [
+          "ordinary",
+          "static"
+        ],
+        "x64": [
+          "ordinary",
+          "static"
+        ]
+      }
+    }
+  ],
+  "sampleFixtures": [
+    {
+      "path": "scripts/native/library-probes.mjs",
+      "sha256": "f37ce70cfcd8c617233e3a47e3866687f2b16aeb64b7dbb060e66df840f0ab84"
+    },
+    {
+      "path": "scripts/distribution/eui.mjs",
+      "sha256": "cf1aef9953050bc97764b4747c5926401a7857fa1620a3d79b6b053b8a254919"
+    },
+    {
+      "path": "scripts/distribution/libraries.mjs",
+      "sha256": "8313faf6331016d9ccdfac031564117e61bd0af377d5e235eebbc882b7093ed6"
+    },
+    {
+      "path": "examples/pop3/本机邮箱.mjs",
+      "sha256": "9eed6afb1a83b9c0305ab938f1bf819d7729454c32c9192ebebe61ca2cf1034b"
+    },
+    {
+      "path": "examples/cnvpe/数据转换.epp",
+      "sha256": "012b6f9056bcafbf7d0370d7aa7aa35233693ead422e75f3bbad337e22a321e8"
+    },
+    {
+      "path": "examples/cnvpe/数据转换.eyc",
+      "sha256": "9380077fe4c3824ecbdaf9dba60dac4227236c4bd0fe2cbd0ae0848752e1349f"
+    },
+    {
+      "path": "examples/eoalib/办公文档.epp",
+      "sha256": "f5453eb7db7411cd1619c66bd5eacbba26852620523ad78287279ae5dfea982c"
+    },
+    {
+      "path": "examples/eoalib/办公文档.eyc",
+      "sha256": "dcb135360e49ad1b54ee619d67e29b2f4c928af2dcbe314e2da39a3a3b40b138"
+    },
+    {
+      "path": "examples/exmlparser/图书数据.epp",
+      "sha256": "9fb484a23b19111e1b34a8d02cb326c93d23e22ba9f47a319df1d95ddb4d678a"
+    },
+    {
+      "path": "examples/exmlparser/图书数据.eyc",
+      "sha256": "90dd73a9a76d2ab02ed9eac6a3623ba35575c1f2fb57eee296b4ed7ba0c31188"
+    },
+    {
+      "path": "examples/ogrelib/向量变换.epp",
+      "sha256": "98085ada8db6603e4074c9cd891216f5b08bfb49ab0805801efd0bf1aed1f682"
+    },
+    {
+      "path": "examples/ogrelib/向量变换.eyc",
+      "sha256": "2cbc405970f1ce529f741b0c40d600895769aad39d9ddb2955f2ee4a11e5d076"
+    },
+    {
+      "path": "examples/pop3/本机收信.epp",
+      "sha256": "b4f1cacaba285393e1149dca11a4b757974edbde32585f67876327f1b05e9956"
+    },
+    {
+      "path": "examples/pop3/本机收信.eyc",
+      "sha256": "74cbb0ad0c3af801fb527338fc5a5192daa2de850253ad8344fe63f3186c0708"
+    }
+  ]
+}

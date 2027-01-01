@@ -5,7 +5,7 @@ import path from 'node:path'
 
 const editorPath = path.resolve(process.cwd(), 'src/renderer/src/components/Editor/Editor.tsx')
 const monacoTokenPath = path.resolve(process.cwd(), 'src/renderer/src/components/Editor/monacoThemeTokens.ts')
-const appPath = path.resolve(process.cwd(), 'src/renderer/src/App.tsx')
+// Monaco 实际配色和运行中切换由 tests/ui/theme-editor.spec.js 验证。
 
 test('Editor consumes editable token payload to build Monaco rules/colors', () => {
   const source = fs.readFileSync(editorPath, 'utf-8')
@@ -33,9 +33,4 @@ test('Monaco mapping helper exposes independently configurable major syntax clas
   assert.match(source, /identifier/i)
   assert.match(source, /operator/i)
   assert.match(source, /delimiter/i)
-})
-
-test('App passes active theme and token payload into Editor for runtime Monaco switching', () => {
-  const source = fs.readFileSync(appPath, 'utf-8')
-  assert.match(source, /debugVariables=\{debugPause\?\.variables \|\| \[\]\}\s*currentTheme=\{currentTheme\}\s*themeTokenValues=\{themeTokenValues\}/)
 })

@@ -10,7 +10,9 @@ import os from 'node:os'
 import { promisify } from 'node:util'
 process.chdir(fileURLToPath(new URL('../..', import.meta.url)))
 const x86=process.argv.includes('--x86')
-const output=x86?'resources/native/x86':'resources/native'
+// 发布复核时将重建结果写到独立目录，避免在检查前覆盖待验证的库。
+const outputArg = process.argv.slice(2).find(arg => arg.startsWith('--out-dir='))
+const output = outputArg?.slice('--out-dir='.length) || (x86 ? 'resources/native/x86' : 'resources/native')
 fs.mkdirSync(output,{recursive:true})
 const config={
   regex:[], exmlparser:['ole32','oleaut32','crypt32','uuid'], sqlite3:[], sqlitedb:[],
@@ -72,7 +74,7 @@ const legacy={
 const inline=new Set(['portio','shellex','script'])
 const cLibraries=new Set(['dp1','shell','eimgconverter','internet'])
 const staticRuntime=process.argv.includes('--static')
-const ids=process.argv.slice(2).filter(id=>!['--static','--x86'].includes(id))
+const ids=process.argv.slice(2).filter(id=>id!==outputArg && !['--static','--x86'].includes(id))
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'))
 const catalog=fs.existsSync(output+'/catalog.json')?json(output+'/catalog.json'):{}
 const scalar={长整数型:'long long',小数型:'float',双精度小数型:'double',日期时间型:'double',整数型:'int',短整数型:'int',字节型:'int',逻辑型:'bool',文本型:'Text',字节集:'Bytes'}

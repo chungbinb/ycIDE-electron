@@ -29,7 +29,8 @@
         "acceptsImplementations": [
           "cpp",
           "objcpp",
-          "c"
+          "c",
+          "yc-abi-v1"
         ]
       }
     ]

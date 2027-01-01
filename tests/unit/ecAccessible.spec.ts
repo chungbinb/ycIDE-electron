@@ -12,6 +12,8 @@ const original=join('易语言模块和源码','精易模块v10.3.5【模块】'
 const dll=`.版本 2
 .DLL命令 测试焦点, 整数型, user32.dll, SetFocus
 .参数 窗, 整数型
+.DLL命令 测试禁用输入法, 整数型, imm32.dll, ImmDisableIME
+.参数 线程, 整数型
 .DLL命令 测试激活, 整数型, user32.dll, SetActiveWindow
 .参数 窗, 整数型
 .DLL命令 初始控件, , comctl32.dll, InitCommonControls
@@ -66,6 +68,8 @@ const source=`.版本 2
 .如果真 (独立桌面 () != 1)
     返回 ()
 .如果真结束
+' 隔离桌面没有交互式输入法服务。只在测试线程禁用 IME，避免编辑框销毁时等待跨桌面消息。
+测试禁用输入法 (0)
 初始控件 ()
 父 = 创建本地控件 (0, “STATIC”, “Test”, 0, 0, 0, 320, 240, 0, 0, 0, 0)
 子 = 创建本地控件 (0, “EDIT”, “Item”, 1342177281, 8, 10, 120, 24, 父, 101, 0, 0)
@@ -146,7 +150,7 @@ for(const arch of ['x86','x64'] as const){
       const image=readFileSync(result.outputFile!)
       expect(image.readUInt16LE(image.readUInt32LE(60)+4)).toBe(arch==='x86'?0x14c:0x8664)
       const run=spawnSync(join(projectDir,'run.exe'),[result.outputFile!],{cwd:projectDir,encoding:'utf8',windowsHide:true,timeout:18000})
-      expect(run.status,run.stderr).toBe(0)
+      expect(run.status,run.error?.message || run.stderr || run.stdout).toBe(0)
       // The module also writes its match count to the debug console.
       expect(run.stdout.replace(/\* 共计取到1个信息\r?\n/,'')).toBe([
         '假|真|Test|9|真|7|真|41|1|真|真|120|24|1|真|假|假|真|2',

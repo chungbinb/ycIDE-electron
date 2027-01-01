@@ -3,6 +3,7 @@
 // 命令的处理函数暂时仍由工作台（App.tsx）注册；后续阶段逐个把实现迁进各自的插件目录。
 
 import workbench from '../../../plugins/ycide.workbench/plugin.json'
+import git from '../../../plugins/ycide.git/plugin.json'
 import modules from '../../../plugins/ycide.modules/plugin.json'
 import project from '../../../plugins/ycide.project/plugin.json'
 import build from '../../../plugins/ycide.build/plugin.json'
@@ -26,6 +27,7 @@ import { buildContributionModel, type ContributionModel } from './contributions'
 
 export const BUILTIN_PLUGIN_CANDIDATES: PluginCandidate[] = [
   { manifest: workbench, source: '内置:ycide.workbench' },
+  { manifest: git, source: '内置:ycide.git' },
   { manifest: modules, source: '内置:ycide.modules' },
   { manifest: project, source: '内置:ycide.project' },
   { manifest: build, source: '内置:ycide.build' },

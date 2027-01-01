@@ -70,10 +70,11 @@ describe('AI 模型提供方贡献点', () => {
 })
 
 describe('AI 工具贡献点', () => {
-  it('原来写死在 App.tsx 的 7 个工具改由内置插件声明，内置工具不需要确认', () => {
+  it('内置插件按风险声明项目、符号查询及终端工具', () => {
     const tools = collectAITools(builtinManifests)
     expect(tools.map(t => [t.name, t.command, t.risk, t.builtin])).toEqual([
       ['list_files', 'aiTool:listFiles', 'read', true],
+      ['query_symbol', 'aiTool:querySymbol', 'read', true],
       ['read_file', 'aiTool:readFile', 'read', true],
       ['open_file', 'aiTool:openFile', 'read', true],
       ['edit_file', 'aiTool:editFile', 'write', true],

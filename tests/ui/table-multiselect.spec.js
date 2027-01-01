@@ -17,6 +17,8 @@ function writeProject(fileType, fileName, source) {
 }
 
 async function openInIde(app, win, dir, file) {
+  // domcontentloaded 可能早于渲染端订阅菜单事件。
+  await expect(win.locator('.titlebar')).toBeVisible()
   const send = (p) => app.evaluate(({ BrowserWindow }, p) => {
     BrowserWindow.getAllWindows()[0].webContents.send('menu:action', { command: 'file:openRecent', args: [p] })
   }, p)
@@ -507,5 +509,45 @@ test('表格勾选标记在公开、参考、可空及静态列使用同一图�
     await expect(checked.locator('svg')).toHaveCount(1)
   } finally {
     await closeAppDiscardingChanges(app)
+  }
+})
+
+test('点击备注后立刻按 End 并连续输入，光标不会被退回原点击处', async ({}, info) => {
+  const dir = info.outputPath('备注工程')
+  fs.mkdirSync(dir, { recursive: true })
+  const file = path.join(dir, '主程序.eyc')
+  const before = '保留这条原备注'
+  const extra = '-fast-追加'
+  fs.writeFileSync(path.join(dir, 'p.epp'), 'ProjectName=多选\nOutputType=WindowsConsole\nPlatform=windows\nFile=EYC|主程序.eyc|0\n')
+  fs.writeFileSync(file, '.版本 2\n.程序集 主程序, , , ' + before + '\n.子程序 计算\n')
+  const { getAppRoot, launchApp, closeApp } = require('./helpers/theme-token-coverage-fixtures')
+  const app = await launchApp(getAppRoot(), [path.join(dir,'p.epp')])
+  try {
+    const win = app.window
+    const cell = win.locator('td.Remarkscolor').filter({ hasText: before })
+    // 观察单元格进入编辑时的真实焦点，避免测试框架先等待、再自动给输入框聚焦。
+    const state = await cell.evaluateHandle(td => {
+      const seen = { focused: false }
+      const observer = new MutationObserver(() => {
+        const input = td.querySelector('input')
+        if (!input) return
+        seen.focused = document.activeElement === input
+        observer.disconnect()
+      })
+      observer.observe(td,{ childList: true, subtree: true })
+      return seen
+    })
+    await cell.click({position:{x:9,y:10}})
+    await win.keyboard.press('End')
+    await win.keyboard.type(extra)
+    const input = win.locator('input.eyc-cell-input')
+    await expect(input).toHaveValue(before + extra)
+    expect(await state.jsonValue()).toEqual({ focused: true })
+    await win.keyboard.press('Enter')
+    await expect(cell).toHaveText(before + extra)
+    await win.keyboard.press('Control+s')
+    await expect.poll(() => fs.readFileSync(file, 'utf8')).toContain('.程序集 主程序, , , ' + before + extra)
+  } finally {
+    await closeApp(app)
   }
 })

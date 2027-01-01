@@ -60,6 +60,7 @@ for (const arch of ['x86','x64']) {
         const output = join(dir,'build','native','windows-'+arch,'static-window')
         expect(readdirSync(output)).toEqual(['mixed.exe'])
         const linked = messages.find(m=>m.startsWith('静态链接支持库：'))
+        expect(result.staticLibraries?.slice().sort()).toEqual(ids.slice().sort())
         expect(linked?.split(/[：、]/).slice(1).sort()).toEqual(ids.sort())
         const run=spawnSync(result.outputFile,[],{cwd:output,windowsHide:true,encoding:'utf8',timeout:10000})
         expect(run.status,run.stderr).toBe(0)

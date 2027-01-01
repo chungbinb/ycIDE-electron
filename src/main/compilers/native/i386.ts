@@ -1,3 +1,6 @@
+import { emitLinearLoop } from './linearLoop'
+import { checkedSwap } from './checkedSwap'
+import { lowerCountedLoop } from './countedLoop'
 import { emitDebugProbe } from './debugProbe'
 import { compareBranch, emitBaseCase } from './callOptimization'
 import { borrowText, matchRefill } from './textOptimization'
@@ -8,7 +11,7 @@ import { linkProjectCoff, type CoffCall } from './coffLink'
 import { adapters } from './bridge'
 import { i386Assembler, type Arg, type Label } from './i386Assembler'
 import { runtimeI386 } from './i386Runtime'
-import { storedValue, isManaged, slotCount, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
+import { storedValue, isManaged, type NativeArray, type NativeElement, type NativeProgram, type NativeSlot, type NativeStatement, type NativeValue, type RuntimeCall, type TypedValue } from './ir'
 import type { RealExpression, NativeMenuItem } from './ir'
 import type { MachineImage } from './pe'
 import { matchWideElementUpdate, matchWideUpdate, pureIndex, type WideElementUpdate, type WideUpdate } from './wideUpdate'
@@ -635,6 +638,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     branch(done)
   }
   let epilogue:Label,result:number
+  let debugging = false
   function statements(body:NativeStatement[],loop?:{exit:Label;next:Label}){
     for(const s of body){
       const checkpoint=a.checkpoint()
@@ -675,6 +679,35 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           save(locals+s.slot*4,addr(locals+s.fallback*4));label(skip);break
         }
         case 'clear':crt('memset',addr(locals+s.slot*4),0,s.bytes);break
+        case 'moveInts':{
+          const done=Symbol(), n=temp(value(s.count))
+          test(n,done)
+          const span=(arr:NativeArray,offset:NativeValue)=>{
+            const base=arr.length?address(arr):field(address(arr))
+            return temp(add(base,mul(value(offset),4)))
+          }
+          const dst=span(s.dest,s.to),src=span(s.source,s.from)
+          if(s.direction==='left'){
+            // Deletion moves toward lower addresses. Read a complete cache line
+            // before writing, then copy the remaining 0..15 cells individually.
+            const blocks=Symbol(),tail=Symbol(),cell=Symbol()
+            load(n);emit(0x89,0xc1)
+            load(src);emit(0x89,0xc2)
+            load(dst)
+            label(blocks)
+            emit(0x83,0xf9,16);branch(tail,0x82)
+            for(let i=0;i<4;i++)emit(0xf3,0x0f,0x6f,0x42+i*8,i*16)
+            for(let i=0;i<4;i++)emit(0xf3,0x0f,0x7f,0x40+i*8,i*16)
+            emit(0x83,0xc2,64,0x83,0xc0,64,0x83,0xe9,16)
+            branch(blocks)
+            label(tail)
+            emit(0x85,0xc9);branch(done,0x84)
+            label(cell)
+            emit(0x66,0x0f,0x6e,0x02,0x66,0x0f,0x7e,0x00)
+            emit(0x83,0xc2,4,0x83,0xc0,4,0x49);branch(cell,0x85)
+          }else api('ucrtbase.dll','memmove',[dst,src,mul(n,4)],true)
+          label(done);break
+        }
         case 'resize':{
           const p=array(s.array)
           invoke('resize',p,temp(value(s.count)),temp(value(s.preserve)),width(s.array))
@@ -765,7 +798,24 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
         case 'return':save(result,value(s.value));branch(epilogue);break
         case 'if':{
           const no=Symbol(),done=Symbol()
-          conditional(s.condition, no); statements(s.yes, loop); if (s.no.length) branch(done)
+          const swap = !debugging && checkedSwap(s)
+          if (swap) {
+            fixedElement(swap.left)
+            const left = temp()
+            fixedElement(swap.right)
+            emit(0x89,0xc1) // ECX = right address
+            load(left)
+            emit(0x8b,0x10,0x3b,0x11) // EDX = left value, compare right
+            branch(no,swap.skip)
+            emit(0x89,0x95); word(locals + 4 * swap.tmp.slot)
+            emit(0x8b,0x11,0x89,0x10,0x8b,0x95); word(locals + 4 * swap.tmp.slot)
+            emit(0x89,0x11)
+            statements(s.yes.slice(3),loop)
+          } else {
+            conditional(s.condition,no)
+            statements(s.yes,loop)
+          }
+          if (s.no.length) branch(done)
           label(no);statements(s.no,loop);label(done);break
         }
         case 'break':case 'continue':
@@ -796,6 +846,16 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           conditional(s.condition, start, true); label(exit); break
         }
         case 'for':{
+          const lowered = !debugging && lowerCountedLoop(s)
+          if (lowered) {
+            const fallback = () => statements(lowered)
+            if (!emitLinearLoop(s, {
+              x86:true,emit,int32:word,mark:label,
+              relative:(target,op,cc)=>branch(target,op===0xe9?undefined:cc),
+              variableOperand(slot,op){emit(op,0x85);word(locals+4*slot.slot)},
+            },fallback)) fallback()
+            break
+          }
           const exit=Symbol(),next=Symbol(),start=Symbol(),descending=Symbol(),enter=Symbol()
           const first=temp(value(s.start)),limit=temp(value(s.limit)),step=temp(value(s.step))
           const counter=variable(s.counter)
@@ -1002,6 +1062,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     })
     fn.parameters.filter(p=>p.optional).forEach((_,i)=>save(pos+i*4,arg(1+fn.parameters.length+i)))
     const debug = fn.debugLayout
+    debugging = !!debug
     if (debug) {
       const pos = locals + debug.node.slot * 4
       save(pos, field(global(debug.top.slot)))

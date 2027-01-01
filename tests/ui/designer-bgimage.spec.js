@@ -12,9 +12,10 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { test, expect, _electron: electron } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
+const { closeAppDiscardingChanges } = require('./helpers/close-app');
 
-const appRoot = path.resolve(__dirname, '..', '..');
 let projDir = '';
 let bigJpg = '';
 
@@ -34,7 +35,7 @@ test.beforeAll(async () => {
 test.afterAll(() => { try { fs.rmSync(projDir, { recursive: true, force: true }); } catch { /* 占用中 */ } });
 
 test('大图底图经属性面板选入后：画布显示底图，且用 Blob URL 而非塞 data URL', async () => {
-  const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
+  const { app } = await launchIsolatedApp();
   try {
     const win = await app.firstWindow();
     await win.waitForLoadState('domcontentloaded');
@@ -67,6 +68,6 @@ test('大图底图经属性面板选入后：画布显示底图，且用 Blob UR
     expect(bgVar).toMatch(/^url\(["']?blob:/);
     expect(bgVar).not.toContain('data:image');
   } finally {
-    await app.close();
+    await closeAppDiscardingChanges(app);
   }
 });

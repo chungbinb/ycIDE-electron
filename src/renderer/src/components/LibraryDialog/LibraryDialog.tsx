@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Icon from '../Icon/Icon'
 import '../PluginManagerDialog/PluginManagerDialog.css'
 import './LibraryDialog.css'
+import { openLibraryViewer } from './LibraryViewer'
 import type { Platform, StoreLibraryCard as Card } from '../../../../shared/library-store'
 
 interface Detail {
@@ -56,6 +57,23 @@ function useLibraries({ visible, targetPlatform, openDetail }: Props) {
     if (visible) void run(refresh)
   }, [visible, refresh, run])
 
+  useEffect(()=>{
+    const locate=(event:Event)=>{
+      const id=(event as CustomEvent<string>).detail
+      void run(async()=>{
+        const list:Card[]=await window.api.library.getStoreCards()
+        const item=list.find(c=>c.id===id)
+        if(!item) throw Error('未找到该库')
+        setLibs(list)
+        setQuery('')
+        setFilter('all')
+        setActiveId(id)
+        openDetail(nameOf(item))
+      })
+    }
+    window.addEventListener('ycide:manage-library',locate)
+    return ()=>window.removeEventListener('ycide:manage-library',locate)
+  },[openDetail,run])
   const enabled = (lib: Card) => compatible(lib, targetPlatform)
   const checked = (lib: Card) => lib.isCore || (!!lib.isInstalled && enabled(lib) && (draft.get(lib.id) ?? lib.isLoaded))
   const toggle = (id: string, value: boolean) => setDraft(prev => new Map(prev).set(id, value))
@@ -171,6 +189,7 @@ function LibraryInfo({ lib }: {lib: Card}) {
     <div className="pm-item-head">
       <span className="pm-mark"><Icon name="library-manager" size={22} /></span>
       <span className="pm-item-name">{nameOf(lib)}</span>
+      {lib.isInstalled && <button onClick={() => openLibraryViewer({ library: lib.id })}>查看接口</button>}
       <span className="pm-item-meta">{lib.id} · {lib.version || lib.remoteVersion || '—'}</span>
       <span className="pm-status">{lib.isCore ? '核心支持库' : lib.isInstalled ? '已安装' : '未安装'}</span>
       <span className="pm-status">{lib.isLoaded ? '已加载' : '未加载'}</span>

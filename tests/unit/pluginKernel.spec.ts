@@ -228,6 +228,15 @@ describe('命令注册表', () => {
 })
 
 describe('内置插件', () => {
+  it('源代码管理的菜单命令和快捷键随 Git 插件启停', () => {
+    const shortcut = key({ code:'KeyG', key:'g', ctrlKey:true, shiftKey:true })
+    for (const disabled of [new Set<string>(),new Set(['ycide.git'])]) {
+      const { model } = loadPlugins({ platform:'windows', host:'electron', disabled })
+      expect(model.commands.has('git:open')).toBe(!disabled.size)
+      expect(matchKeybinding(model, shortcut, 'windows', {})?.command).toBe(disabled.size ? undefined : 'git:open')
+    }
+  })
+
   it('全部清单合法，OpenCode 限 Windows x64，其他内置插件跨平台启用且没有合并警告', () => {
     for (const candidate of BUILTIN_PLUGIN_CANDIDATES) {
       const result = validatePluginManifest(candidate.manifest)

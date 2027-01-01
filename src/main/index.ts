@@ -1,3 +1,4 @@
+import { libraryDefinition, librarySamples } from './libraryDefinition'
 import { defaultModuleOptions, moduleTemplate, moduleTestTemplate } from '../shared/modules'
 import { debugCommands } from '../shared/debugCommand'
 import { convertCom, comMetadata } from './comSupport'
@@ -6,6 +7,7 @@ import { attachCommunityAccount, communityAccess } from './community/ipc'
 import { communityEndpoint } from './community/gateway'
 import { communityModel } from '../shared/communityAccount'
 import { registerIdeMcp, syncIdeMcp, revokeIdeMcpGrants, mcpBuildTask } from './ideMcp'
+import { projectRenameFiles } from './projectRenameFiles'
 import { registerOpenCode } from './openCodeIpc'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
 import { join, dirname, basename, extname } from 'path'
@@ -23,6 +25,7 @@ import { setRuntimeEnv } from './runtimeEnv'
 import { buildAndRunAndroidProject, shouldRunAsAndroid } from './android-runner'
 import { normalizeRuntimePlatform } from '../shared/platform'
 import { initPluginHost, getPluginService } from './plugins/electronPluginHost'
+import { registerGit } from './git/ipc'
 import { CompilerService, ZIG_COMPILER_ID, NATIVE_COMPILER_ID, readProjectValue, type CompilerEntry, type CompilerBackend } from './compilers/compilerService'
 import { filterWindowUnits, projectWindowUi, resolveWindowProviders, validateProjectWindowUi } from './windowUiService'
 import { collectWindowUiProviders, readWindowUiProject, requireWindowUiProvider } from '../shared/plugin/windowUiProviders'
@@ -70,6 +73,9 @@ import { collectOpenFiles, fileOpenArguments } from './fileOpen'
 import { registerWindowsFileAssociations } from './windowsFileAssociations'
 
 const isDev = !app.isPackaged
+// 隔离的发行包验收进程不接管用户文件关联、不触发在线更新，也不弹出资源管理器。
+const verifyDistribution = app.commandLine.hasSwitch('ycide-verify-distribution') &&
+  !!app.commandLine.getSwitchValue('user-data-dir')
 if(!process.env.YCIDE_COM_HOME)process.env.YCIDE_COM_HOME=isDev?join(app.getAppPath(),'.ycide-com'):join(app.getPath('userData'),'com')
 const runtimePlatform = normalizeRuntimePlatform(process.platform)
 const startupFiles = fileOpenArguments(process.argv.slice(process.defaultApp ? 2 : 1), process.cwd())
@@ -1056,7 +1062,7 @@ function createWindow(): void {
     }
   })
   externalOpenWindow = mainWindow
-  attachUpdater(mainWindow)
+  if (!verifyDistribution) attachUpdater(mainWindow)
   mainWindow.webContents.on('did-stop-loading', syncIdeMcp)
   mainWindow.on('closed', () => {
     if (externalOpenWindow === mainWindow) externalOpenWindow = undefined
@@ -1331,7 +1337,7 @@ function getEffectiveWarmupState(projectDir?: string): ReturnType<typeof getWarm
 if (primaryInstance) void app.whenReady().then(() => {
   if (process.platform === 'win32') {
     app.setAppUserModelId('com.ycide.app')
-    if (app.isPackaged) registerWindowsFileAssociations(process.execPath)
+    if (app.isPackaged && !verifyDistribution) registerWindowsFileAssociations(process.execPath)
   }
 
   // 存量明文 API Key 一次性升级为密文（仅在真检测到明文时重写，避免每次启动 churn）。
@@ -1428,6 +1434,8 @@ if (primaryInstance) void app.whenReady().then(() => {
   )
   const fromWorkbench = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
     event.sender === externalOpenWindow?.webContents && event.senderFrame === event.sender.mainFrame
+  registerGit(() => externalOpenWindow, fromWorkbench, () =>
+    !!getPluginService()?.getState().plugins.some(p => p.id === 'ycide.git' && p.builtin && p.status === 'enabled'))
   ipcMain.on('file:externalDrop', (event, files: unknown) => {
     if (fromWorkbench(event)) enqueueExternalFiles(files, true)
   })
@@ -1749,6 +1757,7 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   // 解析 epp 项目文件，返回项目信息和关联文件列表
+  ipcMain.handle('project:renameFiles', (_event, dir: string, manifest: string) => projectRenameFiles(dir, manifest))
   ipcMain.handle('project:parseEpp', async (_event, eppPath: string) => {
     const safeEppPath = validatePath(eppPath)
     if (!existsSync(safeEppPath)) return null
@@ -2524,8 +2533,19 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
     return result
   })
-  ipcMain.handle('library:getInfo', (_event, name: string) => {
-    return libraryManager.getLibInfo(name)
+  ipcMain.handle('library:definition', async (_event,id:string,command:string,platform:string)=>{
+    if (!/^[a-zA-Z0-9_.-]+$/.test(id) || id.startsWith('.') || !['windows','linux','macos','android','ios','harmony'].includes(platform)) return null
+    const info=libraryManager.getLibInfo(id)
+    if (!info || info.fileName!==id) return null
+    return libraryDefinition(join(libraryManager.getLibFolder(),id),info,command,platform,app.getVersion()).catch(()=>null)
+  })
+  ipcMain.handle('library:getInfo', async (_event, name: string, withSamples?: boolean) => {
+    const info = libraryManager.getLibInfo(name)
+    if (!withSamples || !info) return info
+    const item = libraryManager.getList().find(lib => lib.name === name && lib.source === 'bundled')
+    if (!item || item.name !== info.fileName) return info
+    const verifiedSamples = await librarySamples(item.filePath, info, app.getVersion()).catch(() => undefined)
+    return verifiedSamples ? { ...info, verifiedSamples } : info
   })
   ipcMain.handle('library:getAllCommands', (_event, targetPlatform?: string) => {
     return libraryManager.getAllCommands(targetPlatform).concat(comMetadata().commands)
@@ -3309,7 +3329,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     const result=mcpId ? await mcpCompilerContext.run(mcpBuildTask(mcpId,projectDir),compile) : await compile()
     if (result.error) broadcastCompilerOutput({ type: 'error', text: result.error })
     // 编译成功后在资源管理器里打开输出目录并选中产物，方便用户直接取用 exe
-    if (!mcpId && result.success && result.outputFile) {
+    if (!verifyDistribution && !mcpId && result.success && result.outputFile) {
       try { shell.showItemInFolder(result.outputFile) } catch { /* 打开资源管理器失败无害，不影响编译结果 */ }
     }
     return result

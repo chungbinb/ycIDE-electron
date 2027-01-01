@@ -1,3 +1,4 @@
+import { canvasCpp, cppSdk } from './cppExtensions'
 import { blockAbi } from './compilers/memoryAbi'
 import { cppTextValue } from './compilers/cppTextValue'
 import { ADDRESS_RETURN_COMMANDS, addressAssignmentError } from '../shared/addressDiagnostics'
@@ -345,7 +346,8 @@ interface TranspileCacheFile {
 // 39: 多窗口（载入/销毁）——prelude 新增 yc_win_load/yc_win_destroy 声明
 // 40: 图形按钮（PicBtn）——prelude 新增 yc_picbtn_get/set_checked 声明
 // 57: parser.ts 补全角运算符转换（÷/＝/－/＋/×/＜/＞/≤/≥/≠/<>/％/＼/？=），否则 AST 路径会把全角运算符原样带过产生 undefined
-const TRANSPILE_CACHE_VERSION = 86
+const TRANSPILE_CACHE_VERSION = 89
+const emptySdk = cppSdk([], '', new Set())
 
 function cppRuntimeTypes() {
   const root = hasRuntimeEnv() ? getAppDirectory() : process.cwd()
@@ -1776,9 +1778,10 @@ function nativeArguments(type: string, method: string, library: string, declarat
     if (!a.trim()) return ''
     const param = declaration?.params[i]
     // Keep the original support-library output parameter layout for one call.
-    if (param && !param.isArray && YC_IDENT_RE.test(a.trim())) {
+    // 有的协议允许同一个输出参数接收标量或数组（例如邮件序号），不能把文本数组当作单个文本写回。
+    if (param && !param.isArray && YC_IDENT_RE.test(a.trim()) && !currentTranspileArrayVars.has(a.trim())) {
       const actual = currentVariableTypeResolver?.(a.trim()) || param.type
-      if (library === 'edatastructure' && actual === '字节集' && param.type === '通用型' && !param.isVariable)
+      if (actual === '字节集' && param.type === '通用型' && !param.isVariable && library !== 'downlib')
         return 'YC_BIN(' + tx(a) + ')'
       if (actual === '字节集' && (param.isVariable || library === 'downlib'))
         return 'yc_bin_ref(' + tx(a) + ').value()'
@@ -1858,7 +1861,12 @@ function nativeArguments(type: string, method: string, library: string, declarat
       }
       return '&' + callbackName
     }
-    if (param?.type === '字节集' && !param.isArray) return withBinLiteralContext(() => tx(a))
+    if (param?.type === '字节集' && !param.isArray) {
+      const bytes = withBinLiteralContext(() => tx(a))
+      // 旧协议接收 vector（包括非 const 引用和带转换构造的 Value）。
+      // 输入值只借给本次调用，输出变量仍经 yc_bin_ref 写回。
+      return param.isVariable ? bytes : 'YC_BIN_INPUT{' + bytes + '}.value()'
+    }
     return tx(a)
   })
 }
@@ -1872,6 +1880,9 @@ function translateControlMethodCall(call: { name: string; args: string[]; hasPar
   const valueType = memberObjectType(objName)
   if (!YC_IDENT_RE.test(objName) && !nativeValueTypes.has(valueType)) return null
   if (activeProjectClassNames.has(valueType) || activeProjectCustomTypeNames.has(valueType)) return null
+  if (valueType === '画板' && !localControlRefs.has(objName) && !currentProjectControls.has(objName) && call.hasParens) {
+    return objName+'.'+method+'('+call.args.map(tx).join(', ')+')'
+  }
   const native = nativeValueTypes.get(valueType)
   const type = native ? valueType : resolveProjectControlType(objName)
   if (!type) return null
@@ -3934,6 +3945,11 @@ function rewriteArrayIndexOnce(
 }
 
 /** 表达式是否恰为一个数组字面量 { e1, e2, … }（配平判定，引号感知） */
+function byteLiteralExpression(inner: string, translate: (element: string) => string): string {
+  const parts = splitArguments(inner).filter(e => e.trim()).map(e => '(unsigned char)(' + translate(e) + ')')
+  return 'YC_BIN{' + parts.join(', ') + '}'
+}
+
 function matchArrayLiteral(expr: string): { inner: string } | null {
   const t = (expr || '').trim()
   if (!t.startsWith('{') && !t.startsWith('｛')) return null
@@ -4930,9 +4946,14 @@ function mapYcmdNativeParamType(typeName: string): { cType: string; expr: (arg: 
   if (cType === 'YC_BIN') {
     return {
       cType: 'const void*',
-      expr: (arg, commandMap, directCallables) => (arg
-        ? `(const void*)&yc_bin_tmp(${formatArgForC(arg, commandMap, directCallables)})`
-        : '(const void*)nullptr'),
+      expr: (arg, commandMap, directCallables) => {
+        if (!arg) return '(const void*)nullptr'
+        const literal = matchArrayLiteral(arg.trim())
+        const value = literal
+          ? byteLiteralExpression(literal.inner, e => translateExpressionToC(e, commandMap, directCallables))
+          : formatArgForC(arg, commandMap, directCallables)
+        return '(const void*)&yc_bin_tmp(' + value + ')'
+      },
     }
   }
   if (cType === 'YC_BIG') {
@@ -6218,7 +6239,7 @@ const BLOCK_FLOW_KEYWORDS = new Set([
 // .eyc 转 C 代码转译器
 // 将易语言源代码中的子程序转译成 C 函数
 // 命令识别基于已加载的支持库，支持第三方支持库扩展
-function transpileEycContent(eycContent: string, fileName: string, projectGlobals: GlobalVarDef[] = [], projectConstants: ConstantDef[] = [], projectResources: ProjectResourceEntry[] = [], libraryConstants: LibraryConstantDef[] = [], projectSubprograms: SubprogramDef[] = [], projectDataTypes: ProjectDataTypeDef[] = [], projectDllCommands: ProjectDllCommandDef[] = [], debugBuild = false, breakpoints: Record<string, number[]> = {}, targetPlatform: TargetPlatform = 'windows', projectClassModules: ProjectClassModuleDef[] = []): string {
+function transpileEycContent(eycContent: string, fileName: string, projectGlobals: GlobalVarDef[] = [], projectConstants: ConstantDef[] = [], projectResources: ProjectResourceEntry[] = [], libraryConstants: LibraryConstantDef[] = [], projectSubprograms: SubprogramDef[] = [], projectDataTypes: ProjectDataTypeDef[] = [], projectDllCommands: ProjectDllCommandDef[] = [], debugBuild = false, breakpoints: Record<string, number[]> = {}, targetPlatform: TargetPlatform = 'windows', projectClassModules: ProjectClassModuleDef[] = [], currentSdk = emptySdk): string {
   // 从已加载的支持库构建命令查找表
   const commandMap = buildCommandMap(targetPlatform)
   const useV3=parseSourceVersion(eycContent).version===3
@@ -6234,6 +6255,7 @@ function transpileEycContent(eycContent: string, fileName: string, projectGlobal
       .filter(sub => !sub.isClassModule || ownClassNames.has(sub.className))
       .map(sub => sub.name),
   )
+  for (const name of currentSdk.names) { directCallables.add(name); commandMap.delete(name) }
   for (const dllCmd of projectDllCommands) directCallables.add(dllCmd.name)
   currentCallbacks = new Map(projectSubprograms.filter(sub => !sub.isClassModule).map(sub => [sub.name, sub]))
 
@@ -6902,11 +6924,13 @@ template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
   result += '    yc_debug_line_part((const char*)s);\n'
   result += '#endif\n'
   result += '}\n'
-  result += 'static void yc_debug_line_part(const YC_BIN& value) {\n'
+  result += 'template <typename B> static void yc_debug_bin(const B& value) {\n'
   result += '#if YC_DEBUG_BUILD\n'
   result += '    printf("<字节集 %zu>", value.size());\n'
   result += '#endif\n'
   result += '}\n'
+  result += 'static void yc_debug_line_part(const YC_BIN& value) { yc_debug_bin(value); }\n'
+  result += 'static void yc_debug_line_part(const YC_BYTES& value) { yc_debug_bin(value); }\n'
   result += 'static void yc_debug_line_part(const YC_BIG& value) {\n'
   result += '#if YC_DEBUG_BUILD\n'
   result += '    if (value.neg && value.digits != "0") printf("-");\n'
@@ -7656,6 +7680,8 @@ template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
     }
   }
 
+  if (/^\s*\.局部变量\s+[^,，\n]+[,，]\s*画板(?:[,，\s]|$)/m.test(eycContent)) result += canvasCpp
+  result += currentSdk.code
   const externalSubprograms = projectSubprograms.filter(sub => !sub.isClassModule)
   if (externalSubprograms.length > 0) {
     result += '/* 项目子程序前置声明 */\n'
@@ -7923,13 +7949,14 @@ template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
       const varName = parts[0] || 'v'
       const varType = parts[1] || '整数型'
       // parts[2]=静态，parts[3]=数组尺寸（"0"=动态数组）
+      const storage = parts[2] === '静态' ? 'static ' : ''
       const dims = parseArrayDimsField(parts[3])
       if (dims.isArray) {
         if (dims.invalid) throwSourceError(lineIndex + 1, dims.invalid)
         if (!isSupportedArrayElemType(varType)) {
           throwSourceError(lineIndex + 1, `暂不支持 ${varType} 数组（${SUPPORTED_ARRAY_ELEM_HINT}）`)
         }
-        emitSubLine(`${arrayDeclaration(varType, varName, dims.dims)}`)
+        emitSubLine(storage + arrayDeclaration(varType, varName, dims.dims))
         // 静态多维声明进运行时维度登记表：数组作参数传给子程序后（转译期维度信息丢失），
         // 取数组下标/链式下标 仍能按登记表拿到各维尺寸。
         if (dims.dims.length > 1) {
@@ -7939,11 +7966,15 @@ template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
         continue
       }
       const controlType = controlTypes.get(varType)
-      if (controlType && !activeProjectClassNames.has(varType) && !activeProjectCustomTypeNames.has(varType) && !nativeValueTypes.has(varType)) {
+      if (currentSdk.objects.has(varType) && !activeProjectClassNames.has(varType) && !activeProjectCustomTypeNames.has(varType)) {
+        emitSubLine(storage+'yc_sdk_'+varType+' '+varName+';')
+      } else if (varType==='画板' && !controlType && !activeProjectClassNames.has(varType) && !activeProjectCustomTypeNames.has(varType)) {
+        emitSubLine(storage+'yc_offscreen_canvas '+varName+';')
+      } else if (controlType && !activeProjectClassNames.has(varType) && !activeProjectCustomTypeNames.has(varType) && !nativeValueTypes.has(varType)) {
         localControlRefs.set(varName, controlType)
-        emitSubLine(`HWND ${varName} = nullptr;`)
+        emitSubLine(`${storage}HWND ${varName} = nullptr;`)
       } else {
-        emitSubLine(`${mapTypeToVarCType(varType)} ${varName} = ${getTypeDefaultInitializer(varType)};`)
+        emitSubLine(`${storage}${mapTypeToVarCType(varType)} ${varName} = ${getTypeDefaultInitializer(varType)};`)
       }
       pushVisibleDebugVar(varName, varType)
       continue
@@ -8303,9 +8334,7 @@ template<class T> static int yc_mem_write(const T& v, long long p, int limit) {
         if (leftSimpleVarType === '字节集' || propSetIsBin) {
           const binLit = matchArrayLiteral(rightRaw)
           if (binLit) {
-            const parts = splitArguments(binLit.inner).filter(e => e.trim().length > 0)
-              .map(e => translateExpressionToC(e, commandMap, directCallables, resolveVisibleVarType))
-            const binExpr = `YC_BIN{${parts.map(x => `(unsigned char)(${x})`).join(', ')}}`
+            const binExpr = byteLiteralExpression(binLit.inner, e => translateExpressionToC(e, commandMap, directCallables, resolveVisibleVarType))
             if (propSetTpl) { emitPropSet(binExpr); continue }
             emitSubLine(`${left} = ${binExpr};`)
             continue
@@ -8416,6 +8445,7 @@ function generateMainC(
   debugBuild = false,
   breakpoints: Record<string, number[]> = {},
   targetPlatform: TargetPlatform = 'windows',
+  currentSdk = emptySdk,
   previewWindow?: string, // 非空 = 窗口预览：以该窗体为启动窗口 + 跳过源代码转译
 ): string[] {
   const mainCPath = join(tempDir, 'main.cpp')
@@ -8465,6 +8495,9 @@ function generateMainC(
   configureLibraryTypes(librariesForBuild)
   mainCode += libraryIncludes
   const libraryConstants = collectLibraryConstants(usedLibraryNames)
+  for (const entry of currentSdk.constants) {
+    if (!libraryConstants.some(c=>c.name===entry.name)) libraryConstants.push(entry)
+  }
   // 已知常量名（供颜色名色转换防遮蔽）：库常量 + 项目常量，剥去前导 #。
   currentKnownConstantNames = new Set<string>()
   for (const c of libraryConstants) currentKnownConstantNames.add((c.name || '').replace(/^#/, ''))
@@ -8516,7 +8549,7 @@ function generateMainC(
     // 且在转译缓存命中的分支之前——缓存命中不重跑转译，但报错回显仍然需要源码。
     activeEycSourceLines.set(fileName, content.split('\n'))
     const fingerprint = createHash('sha1').update([
-      String(TRANSPILE_CACHE_VERSION),
+      String(TRANSPILE_CACHE_VERSION),currentSdk.code,
       JSON.stringify(currentDataComponents.map(({control, symbol}) => [control.type,control.name,symbol])),
       fileName,
       transpileContextDigest,
@@ -8549,6 +8582,7 @@ function generateMainC(
       breakpoints,
       targetPlatform,
       projectClassModules,
+      currentSdk,
     )
     if (cCode.includes('yc_controls::')) cCode = '#include "yc_controls.hpp"\n' + cCode
     if (cCode.includes('yc_window::')) cCode = '#include "yc_window.hpp"\n' + cCode
@@ -8746,6 +8780,7 @@ function generateMainC(
     mainCode += `static int g_nHeight = ${winInfo.height};\n`
     mainCode += 'static HINSTANCE g_hInstance;\n'
     mainCode += 'static HWND g_hMainWnd = NULL;\n'
+    mainCode += 'static bool yc_main_destroyed = false;\n'
     // 窗体背景刷全局化：类注册与 WM_PRINTCLIENT（主题化公共控件向父窗要背景）共用
     mainCode += 'static HBRUSH g_hFormBgBrush = NULL;\n\n'
 
@@ -10690,6 +10725,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += `        ${windowEventPrefix}_${krnlnEvents().windowDestroyed}();\n`
     // 易语言语义：销毁主窗只销毁它自己；程序在**所有窗口**都销毁后才退出（无父窗口的辅助窗继续存活）
     mainCode += '        g_hMainWnd = NULL;\n'
+    mainCode += '        yc_main_destroyed = true;\n'
     mainCode += '        if (!yc_any_window_alive()) PostQuitMessage(0);\n'
     mainCode += '        break;\n'
     if (!winInfo.movable) {
@@ -11492,10 +11528,12 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     mainCode += '        dwStyle,\n'
     mainCode += '        posX, posY, winW, winH,\n'
     mainCode += '        NULL, NULL, hInstance, NULL);\n'
-    mainCode += '    if (!hWnd) {\n'
+    // 创建完毕回调可以同步销毁主窗。此时继续处理辅助窗口或已排队的 WM_QUIT。
+    mainCode += '    if (!hWnd && !yc_main_destroyed) {\n'
     mainCode += '        MessageBoxW(NULL, L"窗口创建失败!", L"错误", MB_ICONERROR);\n'
     mainCode += '        return 1;\n'
     mainCode += '    }\n'
+    mainCode += '    if (!yc_main_destroyed) {\n'
     mainCode += '    g_hMainWnd = hWnd;\n'
     if (iconImageBytes) {
       // 图标：显式设置标题栏(小)与任务栏(大)图标
@@ -11522,6 +11560,7 @@ void yc_dp_set_prop(const wchar_t* n, int prop, int v){ YC_DP_V(n); switch(prop)
     if (winInfo.disabled) mainCode += '    EnableWindow(hWnd, FALSE);\n'
     mainCode += `    ShowWindow(hWnd, ${winInfo.visible ? 'nCmdShow' : 'SW_HIDE'});\n`
     mainCode += '    UpdateWindow(hWnd);\n'
+    mainCode += '    }\n'
     mainCode += '    MSG msg;\n'
     mainCode += '    for (;;) {\n'
     mainCode += formEvents.idle
@@ -11696,7 +11735,7 @@ ${generateTextComparisonRuntimeCode()}`
 }
 
 // 编译项目
-export async function compileProject(options: CompileOptions, editorFiles?: Map<string, string>): Promise<CompileResult> {
+export async function compileProject(options: CompileOptions, editorFiles?: Map<string, string>, sdkLibraries = libraryManager.getNativeLibraries()): Promise<CompileResult> {
   const result: CompileResult = {
     success: false, outputFile: '', errorCount: 0, warningCount: 0, elapsedMs: 0
   }
@@ -11770,12 +11809,14 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
       : (projectPlatform || hostPlatform)
 
     await yieldToEventLoop()
-    // 编译按钮允许工具栏架构覆盖；运行按钮固定宿主架构。
+    // Windows 运行和预览也要遵循工具栏架构，避免按 IDE 进程位数校验置入代码。
+    const selectedArch = normalizeTargetArch(options.arch)
     const targetArch: TargetArch = buildMode === 'run'
-      ? hostArch
-      : (normalizeTargetArch(options.arch)
+      ? (hostPlatform === 'windows' && selectedArch ? selectedArch : hostArch)
+      : (selectedArch
         || normalizeTargetArch(project.platform)
         || (targetPlatform === 'macos' ? 'arm64' : 'x64'))
+    compileLogRaw(`目标平台: ${targetPlatform}, 目标架构: ${targetArch}, 构建模式: ${buildMode}`)
     if (project.modules?.length && !options.previewWindow) {
       const { linkModules } = await import('./moduleLinker')
       const sources = editorFiles ??= snapshotProjectSources(project)
@@ -11883,7 +11924,20 @@ export async function compileProject(options: CompileOptions, editorFiles?: Map<
     sendMessage({ type: 'info', text: '正在生成C++代码...' })
     compileLogMark('开始生成C++代码')
     await yieldToEventLoop()
-    const additionalCFiles = generateMainC(project, tempDir, editorFiles, libsToLink, staticCmdDispatchLibs, !!options.debug, options.breakpoints || {}, targetPlatform, options.previewWindow)
+    const requestedSdk = new Set<string>()
+    if (targetPlatform==='windows' && !options.previewWindow && sdkLibraries.length) {
+      for (const file of project.files) {
+        if(file.type!=='EYC') continue
+        const text=editorFiles?.get(file.fileName) ?? readFileSync(join(projectDir,file.fileName),'utf8')
+        for (const match of text.matchAll(/^\s*\.支持库\s+([a-z][a-z0-9_]*)\b/gm)) requestedSdk.add(match[1])
+      }
+    }
+    const currentSdk=cppSdk(sdkLibraries,targetArch,requestedSdk)
+    for(const [file,bytes] of currentSdk.binaries){
+      const dest=join(outputDir,file)
+      if(!existsSync(dest)||!readFileSync(dest).equals(bytes))writeFileSync(dest,bytes)
+    }
+    const additionalCFiles = generateMainC(project, tempDir, editorFiles, libsToLink, staticCmdDispatchLibs, !!options.debug, options.breakpoints || {}, targetPlatform, currentSdk, options.previewWindow)
     if (targetPlatform === 'windows' && additionalCFiles.some(file => readFileSync(file, 'utf8').includes('yc_window::'))) {
       copyFileSync(join(getAppDirectory(), 'lib/krnln/include/yc_window.hpp'), join(tempDir,'yc_window.hpp'))
     }

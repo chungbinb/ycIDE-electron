@@ -60,7 +60,7 @@ it.skipIf(process.platform !== 'win32' || !existsSync(join(root, 'compiler/zig/z
     expect(result.success).toBe(true)
     const main = readFileSync(join(dir, 'temp/main.cpp'), 'utf8')
     for(const code of ['123456','123457','123458','123459','123460','attachSheet','nav.attach','device->signal','device->data']) expect(main.includes(code),code).toBe(true)
-    execFileSync('powershell.exe', ['-NoProfile','-File',join(__dirname,'helpers/core-data-components.ps1'),result.outputFile!],
+    execFileSync('powershell.exe', ['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',join(__dirname,'helpers/core-data-components.ps1'),result.outputFile!],
       {windowsHide:true,timeout:30000})
   } finally {
     rmSync(dir, { recursive: true, force: true })

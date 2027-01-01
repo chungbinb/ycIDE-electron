@@ -1,6 +1,11 @@
+import { tableLineMap } from './components/Editor/editorBlocksModelShared'
+import { querySymbol } from './languages/eyc/symbolIndex'
 import { queryLibrary } from './workbench/agentLibrary'
 import { appendEvent, changeForm, readProperty, resolveUnit } from './workbench/agentDesigner'
 import type { OpenCodeToolResult } from '../../shared/openCode'
+import { eycToInternalFormat, eycToYiFormat } from './components/Editor/eycFormat'
+import { GitPanel } from './components/Git/GitPanel'
+import type { GitOutcome } from '../../shared/git'
 import { PluginBrowser } from './components/PluginManagerDialog/PluginManagerDialog'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { findWindowControlUnit, windowUnitKey } from '../../shared/plugin/windowControls'
@@ -16,6 +21,7 @@ import { addSnapshotValue, evaluateWatch } from '../../shared/debugExpression'
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
 import StatusBar from './components/StatusBar/StatusBar'
 import { LibraryBrowser } from './components/LibraryDialog/LibraryDialog'
+import { LibraryViewer } from './components/LibraryDialog/LibraryViewer'
 import NewProjectDialog from './components/NewProjectDialog/NewProjectDialog'
 import EProjectImportDialog, { type EProjectImportDialogSubmit } from './components/EProjectImportDialog/EProjectImportDialog'
 import ThemeSettingsDialog from './components/ThemeSettingsDialog/ThemeSettingsDialog'
@@ -25,14 +31,15 @@ import AboutDialog from './components/AboutDialog/AboutDialog'
 import CommunityAccount from './components/CommunityAccount/CommunityAccount'
 import { agentProjectInfo, createProjectTool } from '../../shared/agentProject'
 import AIAssistantPanel from './components/AIAssistantPanel/AIAssistantPanel'
-import type { SelectionTarget, DesignForm, DesignControl, LibWindowUnit } from './components/Editor/VisualDesigner'
+import { applyDesign, createFormTab, documentText, formSnapshot } from './languages/eyc/formDocument'
+import type { SelectionTarget, DesignForm, LibWindowUnit } from './components/Editor/VisualDesigner'
 import { parseLines, splitCSV, unquote } from './components/Editor/eycBlocks'
 import { mediaSymbol } from './components/Sidebar/ProjectTreeIcon'
 import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
 import { type RuntimePlatform } from './utils/shortcuts'
 import { documentVersion, DOCUMENT_VERSION_STALE } from '../../shared/plugin/documentVersion'
 import { isBuildOutput, type BuildTarget } from '../../shared/buildTargets'
-import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests } from './workbench/commands'
+import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests, useEnabledManifests } from './workbench/commands'
 import { runAgentTask, createProjectPathHelpers, collectEditableFiles, type AgentTaskResult, type AgentToolTrace, type AgentToolContext } from './workbench/aiAgent'
 import { collectAITools } from '../../shared/plugin/aiContributions'
 import { mountIdeActionLogger } from './utils/ideActionLogger'
@@ -319,10 +326,7 @@ function isFilePathInProject(filePath: string | undefined, projectDir: string): 
 }
 
 function isEditorTabModifiedSnapshot(tab: EditorTab): boolean {
-  const persistedValue = tab.language === 'efw' && tab.formData
-    ? JSON.stringify(tab.formData, null, 2)
-    : tab.value
-  return persistedValue !== tab.savedValue
+  return documentText(tab) !== tab.savedValue
 }
 
 function normalizeProjectPathForCompare(path: string): string {
@@ -661,6 +665,7 @@ function App(): React.JSX.Element {
   const setShowThemeManager = useUiLayoutStore(s => s.setShowThemeManager)
   const showSettings = useUiLayoutStore(s => s.showSettings)
   const setShowSettings = useUiLayoutStore(s => s.setShowSettings)
+  const [libraryDraft,setLibraryDraft]=useState('')
   const showAIPanel = useUiLayoutStore(s => s.showAIPanel)
   const toggleAIPanel = useUiLayoutStore(s => s.toggleAIPanel)
   const ideSettings = useSettingsStore(s => s.ideSettings)
@@ -668,6 +673,8 @@ function App(): React.JSX.Element {
   const ideSettingsRef = useRef(ideSettings)
   ideSettingsRef.current = ideSettings
   const setIdeSettings = useSettingsStore(s => s.setIdeSettings)
+  const gitEnabled = useEnabledManifests().some(m => m.id === 'ycide.git' && m.builtin) && !!window.api?.git
+  const [gitRoot, setGitRoot] = useState<HTMLDivElement | null>(null)
   const [themeListRoot, setThemeListRoot] = useState<HTMLDivElement | null>(null)
   const [themeManagerPortalRoot, setThemeManagerPortalRoot] = useState<HTMLElement | null>(null)
   const settingsWindowRef = useRef<Window | null>(null)
@@ -679,6 +686,9 @@ function App(): React.JSX.Element {
   const [selection, setSelection] = useState<SelectionTarget>(null)
   const sidebarTab = useUiLayoutStore(s => s.sidebarTab)
   const setSidebarTab = useUiLayoutStore(s => s.setSidebarTab)
+  useEffect(() => {
+    if (!gitEnabled && sidebarTab === 'git') setSidebarTab('project')
+  }, [gitEnabled, sidebarTab, setSidebarTab])
   const [fileEncodingByPath, setFileEncodingByPath] = useState<Record<string, string>>({})
 
   const [openProjectFiles, setOpenProjectFiles] = useState<EditorTab[]>()
@@ -689,6 +699,7 @@ function App(): React.JSX.Element {
   const insertResourceChainRef = useRef<Promise<void>>(Promise.resolve())
   const [openEditorTabs, setOpenEditorTabs] = useState<EditorTab[]>([])
   const [projectTree, setProjectTree] = useState<TreeNode[]>([])
+  useEffect(()=>{ window.dispatchEvent(new Event('ycide:project-index-change')) },[projectTree])
   const [currentProjectDir, setCurrentProjectDir] = useState<string>('')
   const [isProjectWorkspace, setIsProjectWorkspace] = useState<boolean>(false)
   const [eProjectImportDialog, setEProjectImportDialog] = useState<EProjectImportDialogState | null>(null)
@@ -730,6 +741,7 @@ function App(): React.JSX.Element {
   const [debugResumePending, setDebugResumePending] = useState(false)
   const [commandDetail, setCommandDetail] = useState<CommandDetail | null>(null)
   const commandCacheRef = useRef<Map<string, CommandDetail | null>>(new Map())
+  const commandHintVersion = useRef(0)
   const [fileProblems, setFileProblems] = useState<FileProblem[]>([])
   const fileProblemsRef = useRef(fileProblems)
   fileProblemsRef.current = fileProblems
@@ -772,6 +784,12 @@ function App(): React.JSX.Element {
     }
   }, [currentProjectDir])
   const [isRunning, setIsRunning] = useState(false)
+  useEffect(() => window.api?.onGitContext?.(() => ({
+    dir: currentProjectDirRef.current,
+    session: projectSession.current,
+    dirty: openTabsRef.current.filter(isEditorTabModifiedSnapshot).flatMap(t => t.filePath ? [t.filePath] : []),
+    busy: isCompilingRef.current || isRunning || !!debugPause,
+  })), [isRunning, debugPause])
   const [forceOutputTab, setForceOutputTab] = useState<'compile' | 'hint' | 'problems' | 'debug' | null>(null)
   const [breakpointsByFile, setBreakpointsByFile] = useState<Record<string, number[]>>({})
   const [conditions, setConditions] = useState<Record<string, string>>({})
@@ -1341,7 +1359,9 @@ function App(): React.JSX.Element {
   }, [activeFileId, debugPause, syncDebugDisplayLine])
 
   // 检查设计时诊断：扫描所有 efw 标签页中的控件类型，找出依赖库未加载的
+  const designCheckVersion = useRef(0)
   const checkDesignProblems = useCallback(async (tabs: EditorTab[]) => {
+    const version = ++designCheckVersion.current
     try {
       const units = await window.api.library.getWindowUnits(targetPlatform, currentProjectDir || undefined) as Array<{ name: string; englishName?: string }>
       const knownTypes = new Set<string>(
@@ -1349,6 +1369,12 @@ function App(): React.JSX.Element {
       )
       const problems: FileProblem[] = []
       for (const tab of tabs) {
+        if (tab.formDraft) {
+          const lines = tab.formDraft.text.slice(0,tab.formDraft.offset).split('\n')
+          problems.push({file:getBaseName(tab.filePath || tab.label), line:lines.length, column:lines[lines.length-1].length+1,
+            severity:'error', message:tab.formDraft.message})
+          continue
+        }
         if (tab.language !== 'efw' || !tab.formData) continue
         for (const ctrl of tab.formData.controls) {
           if (!knownTypes.has(ctrl.type)) {
@@ -1362,7 +1388,7 @@ function App(): React.JSX.Element {
           }
         }
       }
-      setDesignProblems(problems)
+      if (version === designCheckVersion.current) setDesignProblems(problems)
       return problems
     } catch {
       // 无法获取窗口单元列表时忽略
@@ -1371,14 +1397,26 @@ function App(): React.JSX.Element {
 
   // 硬件加载或卸载时重新检查
   const handleLibraryChange = useCallback(() => {
+    commandHintVersion.current++
     commandCacheRef.current.clear()
     checkDesignProblems(openTabsRef.current)
   }, [checkDesignProblems])
 
   useEffect(() => {
+    commandHintVersion.current++
     commandCacheRef.current.clear()
     checkDesignProblems(openTabsRef.current)
   }, [checkDesignProblems, targetPlatform])
+
+  const pendingWindow = useCallback(() => openTabsRef.current.find(t=>t.formDraft && isFilePathInProject(t.filePath,currentProjectDirRef.current)),[])
+  const checkWindowDrafts = useCallback(() => {
+    const tab = pendingWindow()
+    if (!tab?.formDraft) return false
+    setShowOutput(true)
+    setForceOutputTab('compile')
+    appendOutputMessage({type:'error',text:tab.label+' 的窗口源码尚未通过检查。'+tab.formDraft.message})
+    return true
+  },[pendingWindow,setShowOutput,appendOutputMessage])
 
   // 编译前全项目诊断扫描：未打开的文件也检查（问题面板只覆盖当前打开文件），
   // 有错误则拦截编译，并在输出面板按文件列出错误明细。
@@ -1427,6 +1465,7 @@ function App(): React.JSX.Element {
       await continueDebugRun()
       return
     }
+    if (checkWindowDrafts()) return
     // 有无效命令时阻断运行，切换到问题面板
     if (fileProblems.length > 0 || designProblems.length > 0) {
       setShowOutput(true)
@@ -1452,11 +1491,11 @@ function App(): React.JSX.Element {
     setIsCompiling(false)
     setForceOutputTab(null)
     if (result?.success && targetPlatform !== 'android') setIsRunning(true)
-  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, targetPlatform, fileProblems, designProblems, debugPause, continueDebugRun, breakpointsByFile, sweepAndReportProjectErrors])
+  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, targetPlatform, fileProblems, designProblems, debugPause, continueDebugRun, breakpointsByFile, sweepAndReportProjectErrors, checkWindowDrafts, resetOutputMessages, setShowOutput])
 
   // 普通编译
   const handleCompile = useCallback(async (target?: BuildTarget) => {
-    if (!isProjectWorkspace || !currentProjectDir || isCompiling) return
+    if (!isProjectWorkspace || !currentProjectDir || isCompiling || checkWindowDrafts()) return
     if (fileProblems.length > 0 || designProblems.length > 0) {
       setShowOutput(true)
       setForceOutputTab('problems')
@@ -1479,12 +1518,12 @@ function App(): React.JSX.Element {
       setIsCompiling(false)
       setForceOutputTab(null)
     }
-  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, fileProblems, designProblems, sweepAndReportProjectErrors, resetOutputMessages, appendOutputMessage])
+  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, fileProblems, designProblems, sweepAndReportProjectErrors, resetOutputMessages, appendOutputMessage, checkWindowDrafts, setShowOutput])
 
   // 窗口预览：编译运行【当前窗体】作为启动窗口，但跳过所有源代码转译（只出纯 UI 窗口，
   // 事件走 WEAK 空实现）。因不编译源代码，故不受问题面板(代码/设计错误)阻断。
   const handlePreviewWindow = useCallback(async (efwFileName: string) => {
-    if (!isProjectWorkspace || !currentProjectDir || isCompiling) return
+    if (!isProjectWorkspace || !currentProjectDir || isCompiling || checkWindowDrafts()) return
     setIsCompiling(true)
     editorRef.current?.save()
     resetOutputMessages()
@@ -1495,7 +1534,7 @@ function App(): React.JSX.Element {
     setIsCompiling(false)
     setForceOutputTab(null)
     if (result?.success && targetPlatform !== 'android') setIsRunning(true)
-  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, targetPlatform])
+  }, [isProjectWorkspace, currentProjectDir, isCompiling, targetArch, targetPlatform, checkWindowDrafts, resetOutputMessages, setShowOutput])
 
   // 停止运行
   const handleStop = useCallback(() => {
@@ -1512,6 +1551,8 @@ function App(): React.JSX.Element {
   const [highlightParamIndex, setHighlightParamIndex] = useState<number | undefined>(undefined)
 
   const handleCommandClick = useCallback(async (commandName: string, paramIndex?: number) => {
+    // 成员、事件和命令查询可能乱序返回，只显示最后一次点击的结果。
+    const version = ++commandHintVersion.current
     const builtinTypeDescriptions: Record<string, string> = {
       '字节型': '可容纳 0 到 255 之间的数值。',
       '短整数型': '可容纳 -32768 到 32767 之间的数值。',
@@ -1613,6 +1654,7 @@ function App(): React.JSX.Element {
         }
       }
 
+      if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
       setCommandDetail({
         name: subName,
@@ -1646,6 +1688,7 @@ function App(): React.JSX.Element {
           libraryName: string
           properties?: Array<{ name: string; englishName?: string; typeName?: string; description?: string; pickOptions?: string[] }>
         }>
+        if (version !== commandHintVersion.current) return
         const unit = units.find(u => windowUnitKey(u) === unitType) || units.find(u => u.name === unitType)
         const prop = unit?.properties?.find(p => p.name === member || (p.englishName || '') === member)
         if (unit && prop) {
@@ -1715,6 +1758,7 @@ function App(): React.JSX.Element {
 
     // 从支持库加载全部命令并查找
     const allCommands = await window.api.library.getAllCommands(targetPlatform)
+    if (version !== commandHintVersion.current) return
     const cmd = allCommands.find((c: CommandDetail) => c.name === name || (c.englishName || '').trim() === name)
     if (cmd) {
       const detail: CommandDetail = {
@@ -1735,7 +1779,8 @@ function App(): React.JSX.Element {
         commandCacheRef.current.set(name, ctrlMethodDetail)
         setCommandDetail(ctrlMethodDetail)
       } else {
-        const projectDllDetail = await findProjectDllDetail(name, currentProjectDirRef.current, openTabsRef.current || [], joinPath)
+        const projectDllDetail = await findProjectDllDetail(name, currentProjectDir, openTabsRef.current || [], joinPath)
+        if (version !== commandHintVersion.current) return
         if (projectDllDetail) {
           setCommandDetail(projectDllDetail)
         } else {
@@ -1744,9 +1789,10 @@ function App(): React.JSX.Element {
       }
     }
     setShowOutput(true)
-  }, [targetPlatform])
+  }, [targetPlatform, currentProjectDir, joinPath, setShowOutput])
 
   const handleCommandClear = useCallback(() => {
+    commandHintVersion.current++
     setCommandDetail(null)
   }, [])
 
@@ -1758,6 +1804,7 @@ function App(): React.JSX.Element {
   }, [])
 
   const handleLibraryHint = useCallback((hint: { title: string; lines: string[] }) => {
+    commandHintVersion.current++
     setHighlightParamIndex(undefined)
     setCommandDetail({
       name: hint.title,
@@ -3095,7 +3142,7 @@ function App(): React.JSX.Element {
       const action = await window.api?.dialog?.confirmSaveBeforeClose('未保存文件')
       if (action === 'cancel') return
       if (action === 'save') {
-        editorRef.current?.saveAll()
+        if (!await editorRef.current?.saveAll()) return
       }
     }
     window.api?.window.forceClose()
@@ -3151,26 +3198,7 @@ function App(): React.JSX.Element {
     if (!readResult) return null
     const content = readResult.content
 
-    if (ext === 'efw') {
-      const efwData = JSON.parse(content)
-      const formData: DesignForm = {
-        name: efwData.name || fileName.replace('.efw', ''),
-        title: efwData.title || '',
-        width: efwData.width || 592,
-        height: efwData.height || 384,
-        sourceFile: efwData.sourceFile,
-        properties: efwData.properties || undefined,
-        menu: Array.isArray(efwData.menu) ? efwData.menu : undefined,
-        controls: (efwData.controls || []).map((c: any) => ({
-          id: c.id, type: c.type, name: c.name, libraryId: c.libraryId, typeId: c.typeId,
-          left: c.x ?? c.left ?? 0, top: c.y ?? c.top ?? 0,
-          width: c.width ?? 100, height: c.height ?? 30,
-          text: c.properties?.['标题'] ?? c.properties?.['内容'] ?? c.properties?.['文本'] ?? c.text ?? c.name ?? '',
-          visible: c.visible ?? true, enabled: c.enabled ?? true, properties: c.properties || {},
-        })),
-      }
-      return { id: fp, label: formData.name || displayName, language: 'efw', value: '', savedFormSource: content, savedValue: JSON.stringify(formData, null, 2), filePath: fp, formData }
-    }
+    if (ext === 'efw') return createFormTab(fp, content)
 
     if (ext === 'eyc' || ext === 'ecc' || ext === 'egv' || ext === 'ecs' || ext === 'edt' || ext === 'ell' || ext === 'erc') {
       const normalized = ext === 'erc'
@@ -3206,7 +3234,7 @@ function App(): React.JSX.Element {
         const action = await window.api?.dialog?.confirmSaveBeforeClose('未保存文件')
         if (action === 'cancel') return false
         if (action === 'save') {
-          editorRef.current?.saveAll()
+          if (!await editorRef.current?.saveAll()) return false
         }
       }
     }
@@ -3509,7 +3537,7 @@ function App(): React.JSX.Element {
     editorRef.current?.openFile(tab)
     if (targetLine && targetLine > 0) {
       // 跨文档切换时，目标编辑器与行布局可能尚未稳定；分多拍重试可避免需要二次双击。
-      window.setTimeout(() => editorRef.current?.navigateToLine(targetLine), 80)
+      window.setTimeout(() => editorRef.current?.navigateToLine(targetLine, tab.id), 80)
     }
     const label = getBaseName(filePath) || filePath
     pushRecentOpened({ type: 'file', path: filePath, label })
@@ -3559,6 +3587,7 @@ function App(): React.JSX.Element {
   // 命令处理函数。命令本身（标题、所在菜单、快捷键）由 plugins/*/plugin.json 声明，这里只负责实现；
   // 阶段 0 先集中留在 App.tsx，后续阶段再迁进各自的插件（见 docs/插件架构设计稿.md §11）。
   useCommandHandlers({
+    'git:open': () => { if (gitEnabled) openSidebarPanel('git') },
     'file:openRecent': async (rawPayload: unknown) => {
       const payload = rawPayload as { type: 'project' | 'file'; path: string } | undefined
       if (!payload?.path) return
@@ -3711,6 +3740,7 @@ function App(): React.JSX.Element {
       setBreakpointsByFile({})
     },
     'debug:runToCursor': async () => {
+      if (checkWindowDrafts()) return
       if (!isProjectWorkspace || !currentProjectDir || !(cursorRef.current.sourceLine || cursorRef.current.line)) return
       {
         const fileId = activeFileIdRef.current
@@ -4457,7 +4487,7 @@ function App(): React.JSX.Element {
       const action = await window.api?.dialog?.confirmSaveBeforeClose('未保存文件')
       if (action === 'cancel') return
       if (action === 'save') {
-        editorRef.current?.saveProject(projectDir)
+        if (!await editorRef.current?.saveProject(projectDir)) return
       }
     }
 
@@ -4529,42 +4559,7 @@ function App(): React.JSX.Element {
       if (info.type === 'windows-app' || info.type === 'mobile-app') {
         const efwPath = joinPath(result.projectDir, '_启动窗口.efw')
         const efwContent = await window.api?.project?.readFile(efwPath)
-        if (efwContent) {
-          const efwData = JSON.parse(efwContent)
-          const formData: DesignForm = {
-            name: efwData.name || '_启动窗口',
-            title: efwData.title || info.name,
-            width: efwData.width || 592,
-            height: efwData.height || 384,
-            sourceFile: efwData.sourceFile,
-            properties: efwData.properties || undefined,
-            controls: (efwData.controls || []).map((c: any) => ({
-              id: c.id,
-              type: c.type,
-              libraryId: c.libraryId,
-              typeId: c.typeId,
-              name: c.name,
-              left: c.x ?? c.left ?? 0,
-              top: c.y ?? c.top ?? 0,
-              width: c.width ?? 100,
-              height: c.height ?? 30,
-              text: c.properties?.['标题'] ?? c.properties?.['内容'] ?? c.properties?.['文本'] ?? c.text ?? c.name ?? '',
-              visible: c.visible ?? true,
-              enabled: c.enabled ?? true,
-              properties: c.properties || {},
-            }))
-          }
-          setOpenProjectFiles([{
-            id: efwPath,
-            label: formData.name || '_启动窗口',
-            language: 'efw',
-            value: '',
-            savedValue: JSON.stringify(formData, null, 2),
-            filePath: efwPath,
-            savedFormSource: efwContent,
-            formData,
-          }])
-        }
+        if (typeof efwContent === 'string') setOpenProjectFiles([createFormTab(efwPath,efwContent)])
       }
       // 控制台/DLL：打开 eyc 文件
       else {
@@ -4613,12 +4608,34 @@ function App(): React.JSX.Element {
     setSidebarTab(panel)
   }
 
-  const openScmPanel = useCallback(() => {
-    setSidebarCollapsed(false)
-    setSidebarTab('project')
-    setShowOutput(true)
-    setOutputMessages(prev => [...prev, { type: 'info', text: '源代码管理功能正在开发中。' }])
-  }, [])
+  const reloadAfterGit = async (root: string, scope: NonNullable<GitOutcome['reload']>) => {
+    const session = projectSession.current
+    if (!currentProjectDir || currentProjectDirRef.current !== currentProjectDir) return
+    const updates = new Map<EditorTab, EditorTab | null>()
+    const affected = scope === 'all' ? '' : normalizeProjectPathForCompare(joinPath(root, scope.path))
+    const failures: string[] = []
+    for (const tab of openTabsRef.current) {
+      const file = tab.filePath
+      if (!file || !isFilePathInProject(file, root) || isEditorTabModifiedSnapshot(tab) ||
+          (affected && normalizeProjectPathForCompare(file) !== affected)) continue
+      try {
+        const fresh = await buildTabFromPath(file, resolveFileEncoding(file))
+        if (!fresh) {
+          const names = await window.api.file.readDir(getDirName(file)) as string[] | undefined
+          if (names?.includes(getBaseName(file))) { failures.push(file); continue }
+        }
+        updates.set(tab, fresh)
+      } catch { failures.push(file) }
+    }
+    if (projectSession.current !== session) return
+    editorRef.current?.refreshDiskTabs(updates)
+    if (isProjectWorkspace) await refreshProjectTree()
+    else {
+      const tree = await buildFolderWorkspaceTree(currentProjectDir)
+      if (projectSession.current === session) setProjectTree(tree)
+    }
+    if (failures.length) throw Error('请手动检查 ' + failures.join('、'))
+  }
 
   const openSearchPanel = useCallback(() => {
     setSidebarCollapsed(false)
@@ -4651,10 +4668,10 @@ function App(): React.JSX.Element {
 
   const getTextTabByPath = useCallback((targetPath: string): EditorTab | null => {
     if (!targetPath) return null
-    const normalized = targetPath.toLowerCase()
+    const normalized = normalizeProjectPathForCompare(targetPath)
     const tab = openTabsRef.current.find(item => {
       if (item.language === 'efw') return false
-      const itemPath = (item.filePath || item.label).toLowerCase()
+      const itemPath = normalizeProjectPathForCompare(item.filePath || item.label)
       return itemPath === normalized
     })
     return tab || null
@@ -4834,6 +4851,7 @@ function App(): React.JSX.Element {
 
   const handleAIRequestEdit = useCallback(async (instruction: string, targetFilePath: string, images?: string[]): Promise<AIEditResult> => {
     const tab = getTextTabByPath(targetFilePath)
+    const session = projectSession.current
     const language = inferAIEditableLanguage(targetFilePath)
     if (!language) {
       return {
@@ -4849,9 +4867,7 @@ function App(): React.JSX.Element {
 
     let currentContent = ''
     if (tab) {
-      const fileKey = tab.filePath?.replace(/^.*[\\/]/, '') || tab.label
-      const editorFiles = editorRef.current?.getEditorFiles() || {}
-      currentContent = editorFiles[fileKey] ?? tab.value
+      currentContent = eycToYiFormat(tab.value)
     } else {
       const fromDisk = await window.api?.project?.readFile(targetFilePath)
       if (typeof fromDisk !== 'string') {
@@ -4897,6 +4913,9 @@ function App(): React.JSX.Element {
       }
     }
 
+    if (session !== projectSession.current || result.filePath !== targetFilePath) {
+      return { ...result, ok: false, error: '编辑目标已变化，请重新发起编辑。' }
+    }
     return result
   }, [getTextTabByPath, ideSettings.aiModel, fileProblems, designProblems, aiIdeContext])
 
@@ -4907,6 +4926,7 @@ function App(): React.JSX.Element {
     onReasoning?: (delta: string) => void,
     images?: string[],
   ): Promise<AIEditResult> => {
+    const session = projectSession.current
     const tab = getTextTabByPath(targetFilePath)
     const language = inferAIEditableLanguage(targetFilePath)
     if (!language) {
@@ -4923,9 +4943,7 @@ function App(): React.JSX.Element {
 
     let currentContent = ''
     if (tab) {
-      const fileKey = tab.filePath?.replace(/^.*[\\/]/, '') || tab.label
-      const editorFiles = editorRef.current?.getEditorFiles() || {}
-      currentContent = editorFiles[fileKey] ?? tab.value
+      currentContent = eycToYiFormat(tab.value)
     } else {
       const fromDisk = await window.api?.project?.readFile(targetFilePath)
       if (typeof fromDisk !== 'string') {
@@ -5000,6 +5018,9 @@ function App(): React.JSX.Element {
           error: 'AI 编辑服务暂不可用。',
         }
       }
+      if (session !== projectSession.current || result.filePath !== targetFilePath) {
+        return { ...result, ok: false, error: '编辑目标已变化，请重新发起编辑。' }
+      }
       return result
     } finally {
       aiActiveEditRequestIdsRef.current.delete(requestId)
@@ -5019,12 +5040,15 @@ function App(): React.JSX.Element {
 
   const handleAIApplyEdit = useCallback(async (result: AIEditResult, overrideContent?: string): Promise<boolean> => {
     const nextContent = typeof overrideContent === 'string' ? overrideContent : result.proposedContent
-    if (!result.ok || !nextContent) return false
+    if (!result.ok || typeof nextContent !== 'string') return false
+    const expected = overrideContent === undefined ? result.originalContent : result.proposedContent
     const language = inferAIEditableLanguage(result.filePath)
     if (!language) return false
 
     const tab = getTextTabByPath(result.filePath)
     if (tab) {
+      if (overrideContent !== undefined && !tab.aiModified) return false
+      if (tab.value !== expected && eycToInternalFormat(expected) !== tab.value && eycToYiFormat(tab.value) !== expected) return false
       editorRef.current?.upsertFile({
         ...tab,
         value: nextContent,
@@ -5032,8 +5056,10 @@ function App(): React.JSX.Element {
         aiModified: true,
       })
     } else {
+      if (overrideContent !== undefined) return false
+      const session = projectSession.current
       const diskContent = await window.api?.project?.readFile(result.filePath)
-      if (typeof diskContent !== 'string') return false
+      if (session !== projectSession.current || diskContent !== expected || getTextTabByPath(result.filePath)) return false
       const fileName = getBaseName(result.filePath)
       const label = language === 'eyc'
         ? (extractAssemblyLabel(nextContent) || stripFileExtension(fileName))
@@ -5054,39 +5080,33 @@ function App(): React.JSX.Element {
     return true
   }, [getTextTabByPath, getBaseName])
 
-  const handleAIUndoEdit = useCallback(async (result: AIEditResult): Promise<boolean> => {
-    if (!result.ok || !result.originalContent) return false
-    const language = inferAIEditableLanguage(result.filePath)
-    if (!language) return false
+  const getAppliedAIEdit = useCallback((filePath: string): AIEditResult | null => {
+    const tab = openTabsRef.current.find(t => t.filePath && normalizeProjectPathForCompare(t.filePath) === normalizeProjectPathForCompare(filePath))
+    if (!tab?.aiModified || tab.formDraft || tab.aiDiffBase === undefined) return null
+    const originalContent = tab.formData ? tab.aiDiffBase : eycToYiFormat(tab.aiDiffBase)
+    const proposedContent = tab.formData ? tab.value : eycToYiFormat(tab.value)
+    return originalContent === proposedContent ? null : { ok: true, filePath: tab.filePath!, summary: '', diff: '', originalContent, proposedContent }
+  }, [])
 
-    const tab = getTextTabByPath(result.filePath)
-    if (tab) {
-      editorRef.current?.upsertFile({
-        ...tab,
-        value: result.originalContent,
-        savedValue: tab.savedValue,
-        aiModified: undefined,
-      })
-    } else {
-      const diskContent = await window.api?.project?.readFile(result.filePath)
-      if (typeof diskContent !== 'string') return false
-      const fileName = getBaseName(result.filePath)
-      const label = language === 'eyc'
-        ? (extractAssemblyLabel(result.originalContent) || stripFileExtension(fileName))
-        : stripFileExtension(fileName)
-      editorRef.current?.upsertFile({
-        id: result.filePath,
-        label,
-        language,
-        value: result.originalContent,
-        savedValue: diskContent,
-        filePath: result.filePath,
-      })
+  const handleAIUndoEdit = useCallback(async (result: AIEditResult): Promise<boolean> => {
+    if (!result.ok || typeof result.originalContent !== 'string') return false
+    if (/\.efw$/i.test(result.filePath)) {
+      const tab = openTabsRef.current.find(t => t.filePath === result.filePath)
+      if (!tab?.formData || !tab.aiModified || !tab.aiDiffBase || tab.aiDiffBase !== result.originalContent ||
+          tab.formDraft || tab.value !== result.proposedContent) return false
+      // Only restore our designer snapshot, never JSON generated by a model.
+      editorRef.current?.upsertFile({ ...tab, ...formSnapshot(createFormTab(tab.id,tab.aiDiffBase)), aiModified: undefined })
+      return true
     }
+    const tab = getTextTabByPath(result.filePath)
+    if (!tab?.aiModified || tab.value !== eycToInternalFormat(result.proposedContent)) return false
+    editorRef.current?.upsertFile({
+      ...tab, value: result.originalContent, savedValue: tab.savedValue, aiModified: undefined,
+    })
 
     setOutputMessages(prev => [...prev, { type: 'info', text: `已撤销 AI 编辑：${result.filePath}` }])
     return true
-  }, [getTextTabByPath, getBaseName])
+  }, [getTextTabByPath])
 
   const handleAIKeepEdit = useCallback((filePath: string) => {
     editorRef.current?.clearDiffHighlight(filePath)
@@ -5145,6 +5165,7 @@ function App(): React.JSX.Element {
         const packageModule = name==='compile' && String(args.packageModule)==='true'
         const staticLink = !packageModule && name==='compile' && (args.staticLink===undefined ? (await window.api.settings.get()).compilerDefaultStaticLink : args.staticLink==='true')
         if(dir!==currentProjectDirRef.current)throw new Error('当前项目已切换。')
+        if (pendingWindow()) throw new Error('窗口源码尚未通过检查，暂时不能编译运行。')
         const files = editor.getEditorFiles(true)
         const diagnostics=await diagnosticsForProject()
         const result = name === 'compile'
@@ -5168,15 +5189,25 @@ function App(): React.JSX.Element {
     if (name === 'get_property' || name === 'add_control' || name === 'set_property') {
       const units: LibWindowUnit[] = await window.api.library.getWindowUnits(targetPlatform, dir)
       const existing = tab ?? await buildTabFromPath(file)
+      if (existing?.formDraft) throw new Error('窗口源码尚未通过检查，请先修复或确认草稿。')
       if (!existing?.formData || dir !== currentProjectDirRef.current) throw new Error('无法读取窗口设计数据。')
       if(name==='get_property')return {ok:true,data:readProperty(existing.formData,args,units)}
+      const current = openTabsRef.current.find(t => t.filePath && normalizeProjectPathForCompare(t.filePath) === normalizeProjectPathForCompare(file))
+      if (current !== tab) throw new Error('窗口已变化，请重新读取。')
       const formData = changeForm(existing.formData, name, args, units)
-      editorRef.current?.upsertFile({ ...existing, formData, aiModified: true })
+      const updated = applyDesign(existing,formData)
+      if (updated.formDraft) throw new Error(updated.formDraft.message)
+      editorRef.current?.upsertFile({ ...updated, aiModified: true })
       return { ok: true, data: '已在窗口设计器更新，尚未保存。' }
     }
-    const content: string | null = tab?.formData ? JSON.stringify(tab.formData) : tab?.value ?? await window.api.project.readFile(file)
+    const content: string | null = tab ? documentText(tab) : await window.api.project.readFile(file)
     if (typeof content !== 'string') throw new Error('文件读取失败。')
     if (name === 'read_source' || name === 'get_window') return { ok: true, data: content }
+    if (name === 'query_symbol') {
+      if (dir !== currentProjectDirRef.current) throw new Error('当前项目已切换。')
+      const path = createProjectPathHelpers(dir, joinPath, pathSeparator).toRelative(file)
+      return { ok: true, data: { path, ...querySymbol(content, args.name, args.line === undefined ? undefined : Number(args.line),tableLineMap(content,file)) } }
+    }
     if (name === 'find_subroutine') {
       return { ok: true, data: content.split('\n').flatMap((line, i) =>
         line.includes('子程序') && line.includes(args.keyword) ? [{ line: i + 1, text: line }] : []) }
@@ -5296,6 +5327,12 @@ function App(): React.JSX.Element {
       const logs = [`工具 list_files：匹配 ${matched.length} 个文件${pattern ? `（pattern=${pattern}）` : ''}。`]
       if (preview.length > 0) logs.push(`文件预览：${preview.join('、')}${matched.length > preview.length ? ' ...' : ''}`)
       return { ok: true, logs, data: { ok: true, count: matched.length, files: matched.slice(0, maxLimit) } }
+    },
+    'aiTool:querySymbol': async (input: unknown, context: unknown) => {
+      const dir = (context as AgentToolContext)?.projectDir
+      if (!dir || dir !== currentProjectDirRef.current) throw Error('请在当前项目查询符号。')
+      const args = await window.api.ai.validateSymbolQuery(dir, input)
+      return handleOpenCodeTool(dir, 'query_symbol', args)
     },
     'aiTool:readFile': async (rawArgs: unknown, rawCtx: unknown) => {
       const args = (rawArgs ?? {}) as { path?: unknown }
@@ -5667,15 +5704,17 @@ function App(): React.JSX.Element {
           >
             <Icon preserveOriginalColors className="activity-icon-original" name="search" size={ideSettings.toolbarIconSize} />
           </button>
-          <button
+          {gitEnabled && <button
             type="button"
-            className="activity-button"
+            className={`activity-button${!sidebarCollapsed && sidebarTab === 'git' ? ' active' : ''}`}
+            aria-pressed={!sidebarCollapsed && sidebarTab === 'git'}
+            aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             title="源代码管理"
             aria-label="源代码管理"
-            onClick={openScmPanel}
+            onClick={() => void executeCommand('git:open')}
           >
             <Icon preserveOriginalColors className="activity-icon-original" name="source-control" size={ideSettings.toolbarIconSize} />
-          </button>
+          </button>}
           <button
             type="button"
             className={`activity-button${!sidebarCollapsed && sidebarTab === 'libraries' ? ' active' : ''}`}
@@ -5738,6 +5777,26 @@ function App(): React.JSX.Element {
           </div>
         )}
         <div className="app-content">
+          <LibraryViewer platform={targetPlatform}
+            insert={text=>editorRef.current?.insertLibraryCode(text) ?? false}
+            locate={target=>{
+              openSidebarPanel('library')
+              sessionStorage.setItem('ycide.locateLibrary',JSON.stringify(target))
+              window.dispatchEvent(new Event('ycide:locate-library'))
+            }}
+            manage={id=>{
+              openSidebarPanel('libraries')
+              window.dispatchEvent(new CustomEvent('ycide:manage-library',{detail:id}))
+            }}
+            explain={text=>{
+              setLibraryDraft(text)
+              if (!showAIPanel) toggleAIPanel()
+              aiPopupRef.current?.focus()
+            }} />
+          {gitEnabled && <GitPanel key={currentProjectDir} target={gitRoot} dir={currentProjectDir}
+            activeFile={openEditorTabs.find(tab => tab.id === activeFileId)?.filePath}
+            dirty={gitRoot ? openEditorTabs.filter(isEditorTabModifiedSnapshot).flatMap(t => t.filePath ? [t.filePath] : []) : []}
+            reload={reloadAfterGit} />}
           <LibraryBrowser visible={!sidebarCollapsed && sidebarTab === 'libraries'} targetPlatform={targetPlatform}
             openDetail={name => editorRef.current?.openLibraryDetail(name)}>
           <PluginBrowser visible={!sidebarCollapsed && sidebarTab === 'plugins'} storeIndexUrl={ideSettings.libraryStoreIndexUrl}
@@ -5748,7 +5807,7 @@ function App(): React.JSX.Element {
               data-original-icon-colors={themeIconConfig.preserveToolbarIconOriginalColors}
             >
               {!sidebarCollapsed && (
-                <Sidebar themeListRef={setThemeListRoot} width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
+                <Sidebar gitPanelRef={setGitRoot} themeListRef={setThemeListRoot} width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
               )}
               <div className="app-main">
                 <Editor
@@ -5764,6 +5823,8 @@ function App(): React.JSX.Element {
                   openProjectFiles={openProjectFiles}
                   onOpenTabsChange={handleOpenTabsChange}
                   onActiveTabChange={setActiveFileId}
+                  loadRenameTab={buildTabFromPath}
+                  renameManifest={isProjectWorkspace ? localStorage.getItem(LAST_PROJECT_EPP_KEY) || undefined : undefined}
                   onOpenDefinition={openFileByPath}
                   onCommandClick={handleCommandClick}
                   onCommandClear={handleCommandClear}
@@ -5826,6 +5887,7 @@ function App(): React.JSX.Element {
         </div>
         {showAIPanel && (
           <AIAssistantPanel
+            libraryDraft={libraryDraft} consumeDraft={()=>setLibraryDraft('')}
             workbenchSidebarWidth={sidebarCollapsed ? 0 : sidebarWidth}
             popupRef={aiPopupRef}
             model={ideSettings.aiModel}
@@ -5844,6 +5906,7 @@ function App(): React.JSX.Element {
             onChatStream={handleAIChatStream}
             onRequestEdit={handleAIRequestEdit}
             onRequestEditStream={handleAIRequestEditStream}
+            getAppliedEdit={getAppliedAIEdit}
             onApplyEdit={handleAIApplyEdit}
             onUndoEdit={handleAIUndoEdit}
             onKeepEdit={handleAIKeepEdit}

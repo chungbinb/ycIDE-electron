@@ -913,6 +913,22 @@ export function createRuntime(asm: RuntimeEmitter) {
       loadManaged('')
       jump(end)
       mark(nonEmpty)
+      // For a slice contained in a full ASCII prefix, byte and code-point
+      // positions agree. Guard both the vector load and position arithmetic.
+      const unicode = Symbol()
+      emit(0x83,0x79,0xfc,16)
+      branch('lt',unicode)
+      emit(0x83,0xfa,16)
+      relative(unicode,0x0f,0x87) // unsigned: negative positions use clampPosition
+      emit(0x85,0xd2)
+      branch('eq',unicode)
+      emit(0xb8,17,0,0,0,0x29,0xd0,0x41,0x39,0xc0)
+      branch('gt',unicode)
+      emit(0xf3,0x0f,0x6f,0x01,0x66,0x0f,0xd7,0xc0,0x85,0xc0)
+      branch('ne',unicode)
+      call('byteMid')
+      jump(end)
+      mark(unicode)
       save(a, 'rcx')
       clampPosition()
       save(b, 'rdx')

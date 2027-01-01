@@ -150,6 +150,19 @@ describe('编译器贡献点与选择', () => {
     expect(executeCommand).toHaveBeenCalledWith('clang:stop', [])
   })
 
+  it('Zig 的实际插件入口允许预编译 SDK，并继续拒绝不支持的源码实现', async () => {
+    const dir = projectDir(['Compiler=ycide.zig', 'Platform=windows'])
+    for (const language of ['yc-abi-v1', 'yc-source-v1']) {
+      const { service, zigBuild } = makeService(builtinManifests, {
+        languages: [{ library: 'democalc', languages: [language] }],
+      })
+      const result = await service.compile({ projectDir: dir, mode: 'compile', arch: 'x86', debug: false }, 'windows')
+      expect(result.success).toBe(language === 'yc-abi-v1')
+      expect(zigBuild).toHaveBeenCalledTimes(result.success ? 1 : 0)
+      if (!result.success) expect(result.error).toContain('democalc（yc-source-v1）')
+    }
+  })
+
   it('编译器不接受某个已加载支持库的实现语言时，编译前报出是哪个库', async () => {
     const { service, executeCommand } = makeService([...builtinManifests, llvmPlugin], {
       defaultId: 'acme.clang',

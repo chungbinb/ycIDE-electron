@@ -1,3 +1,4 @@
+const fs = require('node:fs')
 const path = require('node:path')
 const { _electron: electron, expect, test } = require('@playwright/test')
 
@@ -9,9 +10,27 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-async function launchApp(appRoot) {
+// 开发版把主题文件放在应用目录，只有配置保存在 userData。两边都按用例隔离，
+// 同一用例重启时则复用文件，避免误改真实主题或用全新的配置验证“重启”。
+function prepareThemeApp(appRoot) {
+  const dir = test.info().outputPath('theme-app')
+  const manifestPath = path.join(dir, 'package.json')
+  if (!fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8'))
+    manifest.main = path.relative(dir, path.resolve(appRoot, manifest.main))
+    // 窗口工程依赖核心库的窗口单元才能创建并打开程序集。
+    for (const folder of ['themes', 'plugins', 'lib/krnln']) {
+      fs.cpSync(path.join(appRoot, folder), path.join(dir, folder), { recursive: true })
+    }
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+  }
+  return dir
+}
+
+async function launchApp(appRoot, files = []) {
+  const dir = prepareThemeApp(appRoot)
   const electronApp = await electron.launch({
-    args: [appRoot, '--user-data-dir=' + test.info().outputPath('theme-profile')],
+    args: [dir, '--user-data-dir=' + test.info().outputPath('theme-profile'), ...files],
     cwd: appRoot,
     env: {
       ...process.env,
@@ -178,6 +197,7 @@ async function getThemeList(window) {
 
 module.exports = {
   getAppRoot,
+  prepareThemeApp,
   escapeRegExp,
   launchApp,
   closeApp,

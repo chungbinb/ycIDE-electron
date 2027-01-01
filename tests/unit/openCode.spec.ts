@@ -126,3 +126,18 @@ describe('MCP P0',()=>{
     expect(code).toContain('.参数 行号, 整数型, 传址')
   })
 })
+
+it('query_symbol 仅开放工程内只读查询，拒绝越界、错误参数和非源码',async()=>{
+  const req=project()
+  const invoke=vi.fn().mockResolvedValue({ok:true,data:{}})
+  writeFileSync(join(req.projectDir,'例.eyc'),'.版本 2')
+  writeFileSync(join(req.projectDir,'例.efw'),'{}')
+  expect(approvalPrompt('query_symbol')).toBe('')
+  expect(listTools(true).map(t=>t.name)).toContain('query_symbol')
+  const input={path:'例.eyc',name:'数',line:2}
+  for (const patch of [{path:'../例.eyc'},{path:'例.efw'},{line:-1},{line:1.5},{name:' '},{newText:'写入'}])
+    await expect(executeTool(req,'query_symbol',{...input,...patch},invoke)).rejects.toThrow()
+  expect(invoke).not.toHaveBeenCalled()
+  await executeTool(req,'query_symbol',input,invoke)
+  expect(invoke).toHaveBeenCalledWith('query_symbol',{...input,path:join(req.projectDir,input.path),line:'2'})
+})

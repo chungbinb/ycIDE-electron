@@ -282,6 +282,7 @@ export function encodeX86(p:NativeProgram, roots:string[], check:boolean, dll=fa
         case 'return':return 'result='+value(s.value)+';goto done;'
         case 'defaultReference':return 'if(*'+address(s.omitted)+')l['+s.slot+']=(W)&l['+s.fallback+'];'
         case 'clear':return 'memset(l+'+s.slot+',0,'+s.bytes+');'
+        case 'moveInts':return '{int n='+value(s.count)+';if(n)memmove((int*)'+array(s.dest)+'->data+('+value(s.to)+'),(int*)'+array(s.source)+'->data+('+value(s.from)+'),(size_t)n*4);}'
         case 'resize':return '{Arr*ar='+array(s.array)+';resize(ar,'+value(s.count)+','+value(s.preserve)+','+slotCount(s.array.type)*4+');ar->cols='+(s.width?'*'+address(s.width):0)+';ar->depth='+(s.depth?'*'+address(s.depth):0)+';}'
         case 'append':{
           const n=slotCount(s.array.type)

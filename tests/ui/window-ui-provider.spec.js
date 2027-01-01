@@ -2,25 +2,37 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { test, expect } = require('@playwright/test')
-const { launchIsolatedApp } = require('./helpers/launch-app')
-const { closeAppDiscardingChanges } = require('./helpers/close-app')
-const { switchThemeFromMenu } = require('./helpers/theme-token-coverage-fixtures')
+const { getAppRoot, prepareThemeApp, launchApp, closeApp, switchThemeFromMenu } = require('./helpers/theme-token-coverage-fixtures')
 const { createEuiControlLibrary } = require('../fixtures/eui-control-library.cjs')
 
 test('窗口提供者选择、实验确认、控件身份保存及不兼容平台拒绝', async ({}, testInfo) => {
   const euiDir = path.resolve(__dirname, '../../lib/eui')
-  const hasEuiSdk = ['portable/ready-v1', 'sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake']
+  const hasEuiSdk = ['portable/ready-v2', 'sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake','sdk/msvc-x64/lib/cmake/EuiNeo/EuiNeoConfig.cmake']
     .some(file => fs.existsSync(path.join(euiDir, file)))
   test.skip(process.platform !== 'win32' || process.arch !== 'x64' || !hasEuiSdk,
     'Requires a Windows x64 EUI build bundle or local EUI SDK')
+  // ABI v1 的外部控件只支持 Win32。测试自绘重名时在隔离应用的第二个随包库中声明同名按钮。
+  const root = getAppRoot()
+  const distribution = prepareThemeApp(root)
+  for (const lib of ['eui','script','spec']) {
+    fs.cpSync(path.join(root,'lib',lib),path.join(distribution,'lib',lib),{recursive:true})
+  }
+  const definitions = path.join(distribution,'lib','script','script.window-units.json')
+  const script = JSON.parse(fs.readFileSync(definitions,'utf8'))
+  const button = JSON.parse(fs.readFileSync(path.join(euiDir,'eui.window-units.json'),'utf8')).windowUnits.find(u=>u.englishName==='EuiButton')
+  button.toolboxCategory = '跨库测试控件'
+  button.events[0].name = '外库单击'
+  script.windowUnits.push(button)
+  fs.writeFileSync(definitions, JSON.stringify(script))
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ycide-provider-ui-'))
-  const { app, userData } = await launchIsolatedApp()
+  const instance = await launchApp(root)
+  const {electronApp:app,window:page} = instance
   try {
-    const page = await app.firstWindow()
-    await page.locator('.titlebar').waitFor()
-    createEuiControlLibrary(userData, path.resolve(__dirname, '../..'))
+    page.setDefaultTimeout(8000)
+    createEuiControlLibrary(testInfo.outputPath('theme-profile'), root)
     const loaded = await page.evaluate(async () => { await window.api.library.scan(); return window.api.library.load('fixturecontrols') })
-    expect(loaded.success).toBe(true)
+    expect(loaded.success).toBe(false)
+    expect(loaded.error).toMatch(/ABI|清单|nativeAbi|来源/)
     expect((await page.evaluate(() => window.api.library.load('script'))).success).toBe(true)
     await switchThemeFromMenu(page, '默认浅色')
     await page.getByRole('menuitem', { name: '文件(F)', exact: true }).click()
@@ -67,12 +79,14 @@ test('窗口提供者选择、实验确认、控件身份保存及不兼容平�
     await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).controls[0]?.typeId).toBe('EuiButton')
     expect(JSON.parse(fs.readFileSync(formPath, 'utf8')).controls[0].libraryId).toBe('eui')
     await page.getByLabel('组件分类').selectOption({ label: '跨库测试控件' })
-    await page.getByRole('button', { name: 'EUI按钮 (fixturecontrols)', exact: true }).click()
+    await page.getByRole('button', { name: 'EUI按钮 (script)', exact: true }).click()
     await page.locator('.vd-form-canvas').click({ position: { x: 100, y: 190 } })
     await expect(page.locator('.vd-eui-preview-button')).toHaveCount(2)
+    await expect(page.locator('.vd-control-selected')).toHaveAttribute('aria-label','EUI按钮2')
+    await expect(page.locator('.form-context')).toHaveText('EUI按钮2')
     await expect(page.locator('select[title="选择并加入事件处理子程序"] option').filter({ hasText: '外库单击' })).toHaveCount(1)
     await page.keyboard.press('Control+s')
-    await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).controls[1]?.libraryId).toBe('fixturecontrols')
+    await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).controls[1]?.libraryId).toBe('script')
     expect(JSON.parse(fs.readFileSync(formPath, 'utf8')).controls[1].typeId).toBe('EuiButton')
     await page.getByLabel('组件分类').selectOption({ label: '功能组件' })
     await page.getByRole('button', { name: '脚本组件 (script)', exact: true }).click()
@@ -99,14 +113,28 @@ test('窗口提供者选择、实验确认、控件身份保存及不兼容平�
     await expect(page.locator('.vd-preview-slider')).toBeVisible()
     await page.keyboard.press('Control+s')
     expect(JSON.parse(fs.readFileSync(formPath, 'utf8')).controls.slice(3).map(control => control.typeId)).toEqual(['CheckBox', 'SliderBar'])
+    // 捕捉平台切换中短暂插入又移除的提示，不能把等待新平台的元数据误报成缺少控件库。
+    await page.evaluate(() => {
+      const notices = []
+      const observer = new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.textContent?.includes('没有加载当前项目的兼容窗口组件')) notices.push(node.textContent)
+        }
+      })
+      observer.observe(document.querySelector('.vd-shell'), { childList:true, subtree:true })
+      window.finishNoticeCheck = () => { observer.disconnect(); return notices }
+    })
     await page.getByLabel('目标平台', { exact: true }).selectOption('linux')
-    await expect(page.getByRole('alert')).toContainText('不支持目标平台 linux')
+    await expect(page.getByRole('alert')).toContainText('5 个已放置控件不支持目标平台 linux')
     await expect(page.locator('.vd-control-unsupported')).toHaveCount(5)
     expect(fs.readFileSync(epp, 'utf8')).toContain('Platform=linux')
     await page.getByLabel('目标平台', { exact: true }).selectOption('windows')
     await expect(page.locator('.vd-control-unsupported')).toHaveCount(0)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    expect(await page.evaluate(() => window.finishNoticeCheck())).toEqual([])
     const units = await page.evaluate(directory => window.api.library.getWindowUnits('windows', directory), projectDir)
-    expect(units.some(unit => unit.libraryName === 'fixturecontrols')).toBe(true)
+    expect(units.some(unit => unit.libraryName === 'fixturecontrols')).toBe(false)
+    expect(units.filter(unit=>unit.englishName==='EuiButton').map(unit=>unit.libraryName).sort()).toEqual(['eui','script'])
     expect(units.some(unit => unit.libraryName === 'script' && unit.englishName === 'Script')).toBe(true)
     expect(units.some(unit => unit.libraryName === 'krnln' && unit.englishName === 'CheckBox')).toBe(true)
     await app.evaluate(({ dialog }, filename) => {
@@ -196,9 +224,11 @@ test('窗口提供者选择、实验确认、控件身份保存及不兼容平�
     await captionProperty('总在最前').selectOption({ label: '真' })
     await page.keyboard.press('Control+s')
     await expect.poll(() => JSON.parse(fs.readFileSync(formPath, 'utf8')).properties).toMatchObject({ 边框: 0, 外形: 1, 总在最前: true })
+  } catch (error) {
+    await page.screenshot({path:testInfo.outputPath('failure.png')}).catch(()=>{})
+    throw error
   } finally {
-    await closeAppDiscardingChanges(app)
+    await closeApp(instance)
     fs.rmSync(directory, { recursive: true, force: true })
-    fs.rmSync(userData, { recursive: true, force: true })
   }
 })

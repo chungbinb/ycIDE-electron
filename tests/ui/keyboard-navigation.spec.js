@@ -3,7 +3,7 @@ const path = require('node:path');
 const { test, expect, _electron: electron } = require('@playwright/test');
 
 test.describe('ycIDE keyboard navigation regression', () => {
-  test('resizers and tablists are keyboard operable', async () => {
+  test('resizers, activity buttons and tablists are keyboard operable', async ({}, info) => {
     const appRoot = path.resolve(__dirname, '..', '..');
     const builtMainEntry = path.join(appRoot, 'out', 'main', 'index.js');
     const builtRendererEntry = path.join(appRoot, 'out', 'renderer', 'index.html');
@@ -12,7 +12,7 @@ test.describe('ycIDE keyboard navigation regression', () => {
     expect(fs.existsSync(builtRendererEntry)).toBeTruthy();
 
     const electronApp = await electron.launch({
-      args: [appRoot],
+      args: [appRoot, '--user-data-dir=' + info.outputPath('profile')],
       cwd: appRoot,
       env: {
         ...process.env,
@@ -40,18 +40,23 @@ test.describe('ycIDE keyboard navigation regression', () => {
       const outputAfter = parseInt(await outputResizer.getAttribute('aria-valuenow'), 10);
       expect(outputAfter).toBeGreaterThanOrEqual(outputBefore);
 
-      const sidebarTabProject = window.getByRole('tab', { name: '项目' });
-      const sidebarTabProperty = window.getByRole('tab', { name: '属性' });
-      await sidebarTabProject.focus();
-      await window.keyboard.press('ArrowRight');
-      await expect(sidebarTabProperty).toHaveAttribute('aria-selected', 'true');
+      const activity = window.getByRole('navigation', { name: '主活动栏' });
+      for (const name of ['属性', '源代码管理', '项目管理器']) {
+        const button = activity.getByRole('button', { name, exact: true });
+        await button.press('Enter');
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        await expect(window.locator('#workbench-side-panel')).toHaveAccessibleName(name);
+      }
 
       const outputTabOutput = window.getByRole('tab', { name: '输出' });
       const outputTabHint = window.getByRole('tab', { name: '提示' });
       await outputTabOutput.focus();
       await window.keyboard.press('ArrowRight');
+      await expect(window.getByRole('tab', { name: '终端' })).toBeFocused();
       await window.keyboard.press('ArrowRight');
       await expect(outputTabHint).toHaveAttribute('aria-selected', 'true');
+      await window.getByRole('tab', { name: '终端' }).click();
+      await expect(window.locator('.output-terminal-xterm textarea')).toBeFocused();
     } finally {
       await electronApp.close();
     }

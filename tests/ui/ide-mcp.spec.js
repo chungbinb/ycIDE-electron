@@ -394,3 +394,53 @@ test('MCP P0 组件、带参事件、工程授权、保存和两种编译',async
     fs.rmSync(userData,{recursive:true,force:true,maxRetries:5})
   }
 })
+
+test('内置 AI 与本机 MCP 查询同一份未保存源码，查询不写盘',async ({},info)=>{
+  const root = path.resolve(__dirname,'../..')
+  const project = info.outputPath('查询.epp')
+  const file = info.outputPath('主.eyc')
+  const original = ['.版本 2','.程序集 主','.子程序 计算','.局部变量 计数, 整数型','计数 = 1','返回 ()'].join('\n')
+  fs.writeFileSync(file,original)
+  fs.writeFileSync(project,'ProjectName=查询\nOutputType=WindowsConsole\nPlatform=windows\nFile=EYC|主.eyc|1\n')
+  const app=await electron.launch({args:[root,'--user-data-dir='+info.outputPath('profile'),project],env:{...process.env,CI:'1'}})
+  try {
+    const page=await setup(app)
+    await page.evaluate(()=>window.api.plugins.setEnabled('ycide.mcp',true))
+    await page.evaluate(()=>window.api.plugins.copyMcpUrl())
+    const url=await app.evaluate(()=>global.url)
+    const call=async (name,args={})=>{
+      const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})})
+      const {result}=await response.json()
+      if(result.isError) throw Error(result.content[0].text)
+      return JSON.parse(result.content[0].text)
+    }
+    const input={path:'主.eyc',name:'计数',line:5}
+    const {projectDir}=await call('get_state')
+    expect((await call('query_symbol',input)).referenceCount).toBe(1)
+    await call('edit_source',{path:input.path,oldText:'计数 = 1',newText:'计数 = 计数 + 1'})
+    const result=await call('query_symbol',input)
+    expect(result).toMatchObject({status:'resolved',path:input.path,declarationCount:1,referenceCount:2,
+      declarations:[{line:4,kind:'局部变量'}],references:[{line:5,column:1,endColumn:expect.any(Number),tableLine:expect.any(Number)},{line:5,column:6}]})
+    const builtin=await call('execute_command',{id:'aiTool:querySymbol',args:[input,{projectDir}]})
+    expect(builtin.data).toEqual(result)
+    await expect(call('query_symbol',{...input,path:'../主.eyc'})).rejects.toThrow()
+    expect(fs.readFileSync(file,'utf8')).toBe(original)
+    const row=page.locator('[data-line-index="4"] .eyc-code-line').first()
+    await row.click()
+    await expect(row.locator('input')).toBeFocused()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('F2')
+    await page.getByLabel('新名称').fill('次数')
+    const apply=page.getByText('应用修改',{exact:true})
+    await expect(apply).toBeEnabled()
+    await call('edit_source',{path:input.path,oldText:'计数 = 计数 + 1',newText:'计数 = 2'})
+    await expect(page.locator('.symbol-search')).toContainText('文档已变化')
+    await expect(apply).toBeDisabled()
+    expect((await call('query_symbol',input)).referenceCount).toBe(1)
+    expect(fs.readFileSync(file,'utf8')).toBe(original)
+  } finally {
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().forEach(w=>w.destroy())).catch(()=>{})
+    await app.close()
+  }
+})

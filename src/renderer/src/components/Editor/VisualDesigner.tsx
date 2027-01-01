@@ -1,3 +1,4 @@
+import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { initialProperties } from './designProperties'
 import { EditorWindow } from './useTabWindows'
 import { useContext, useState, useRef, useCallback, useEffect, useMemo } from 'react'
@@ -126,6 +127,8 @@ const VD_ALIGN_BUTTONS: { action: Exclude<AlignAction, null>; icon: string; titl
 interface VisualDesignerProps {
   form: DesignForm
   onChange: (form: DesignForm) => void
+  onRequestDelete?: (ids: string[], approved: () => void) => void
+  readOnly?: boolean
   onSelectControl: (target: SelectionTarget) => void
   windowUnits?: LibWindowUnit[]
   targetPlatform?: string
@@ -424,12 +427,13 @@ let vdControlClipboard: DesignControl[] = []
 // 记住上次选中的 id（跨重渲染保持）
 let lastSelectedId: string = '__form__'
 
-function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'topleft' }: VisualDesignerProps): React.JSX.Element {
+function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'topleft' }: VisualDesignerProps): React.JSX.Element {
   const view = useContext(EditorWindow)
   const document = view.document
   const [compatibilityError, setCompatibilityError] = useState('')
   // '__form__' 表示选中窗口自身，null 表示无选中
-  const [selectedId, setSelectedId] = useState<string | null>(lastSelectedId)
+  const [selectedId, setSelectedId] = useState<string | null>(()=>externalSelectedId ??
+    (form.controls.some(c=>c.id===lastSelectedId) ? lastSelectedId : '__form__'))
   // 多选支持
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [activeTool, setActiveTool] = useState<string | null>(null)
@@ -749,7 +753,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.code !== 'Space') return
-      if (isTypingTarget(event.target)) return
+      if (isTypingTarget(event.target) || (event.target as HTMLElement)?.closest?.('button,dialog,.monaco-editor,[role=dialog]')) return
       event.preventDefault()
       event.stopPropagation()
       setIsSpacePressed(true)
@@ -1106,19 +1110,15 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
 
   // 外部选中同步（属性面板下拉框切换）
   useEffect(() => {
-    if (externalSelectedId !== undefined && externalSelectedId !== selectedId) {
-      setSelectedId(externalSelectedId)
-    }
+    // 仅消费外部选择的变化，避免新建组件时旧选中项把本地状态覆盖。
+    if (externalSelectedId !== undefined) setSelectedId(externalSelectedId)
   }, [externalSelectedId])
 
-  // 通知父组件选中状态变化。
-  // 只在「选中目标」真正变化时通知，不依赖 form——否则 form 每次引用变化（如设底图后）
-  // 都会重发 onSelectControl，而它 setSelection 又触发重渲染，在 StrictMode 下被放大成大量
-  // 重渲染。属性面板要的最新 form 由 updateFormProperty 自身的 onSelectControl 保证，这里用
-  // formRef.current 取最新即可，无需把 form 列入依赖。
+  // 旧组件的属性变动由 selectedControl 触发，选中窗体时也跟踪 JSON 或撤销产生的新窗体。
+  const selectedForm = selectedId==='__form__' ? form : undefined
   useEffect(() => {
-    if (selectedId === '__form__') {
-      onSelectControl({ kind: 'form', form: formRef.current })
+    if (selectedForm) {
+      onSelectControl({ kind: 'form', form: selectedForm })
     } else if (selectedControl) {
       pendingNewIdRef.current = null
       onSelectControl({ kind: 'control', control: selectedControl, form: formRef.current })
@@ -1126,7 +1126,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       // 仅在非新建控件等待期间才发送 null（避免 addControl 后渲染间隙闪烁）
       onSelectControl(null)
     }
-  }, [selectedId, selectedControl, onSelectControl])
+  }, [selectedId, selectedControl, selectedForm, onSelectControl])
 
   const updateControl = useCallback((id: string, patch: Partial<DesignControl>) => {
     const latestForm = formRef.current
@@ -1182,19 +1182,6 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     setActiveTool(null)
   }, [windowUnits])
 
-  const deleteSelected = useCallback(() => {
-    const latestForm = formRef.current
-    if (selectedIds.size > 0) {
-      onChangeRef.current({ ...latestForm, controls: latestForm.controls.filter(c => !selectedIds.has(c.id)) })
-      setSelectedIds(new Set())
-      setSelectedId(null)
-      return
-    }
-    if (!selectedId) return
-    onChangeRef.current({ ...latestForm, controls: latestForm.controls.filter(c => c.id !== selectedId) })
-    setSelectedId(null)
-  }, [selectedId, selectedIds])
-
   // ===== 右键菜单动作：复制/剪切/粘贴/层级/锁定，均作用于当前选中控件 =====
   const getSelectedControlIds = useCallback((): string[] => {
     if (selectedIds.size > 0) return [...selectedIds]
@@ -1241,10 +1228,21 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     }
   }, [windowUnits])
 
-  const cutSelected = useCallback(() => {
-    copySelected()
-    deleteSelected()
-  }, [copySelected, deleteSelected])
+  const deleteSelected = useCallback((cut = false) => {
+    const ids = getSelectedControlIds()
+    if (!ids.length || readOnly) return
+    const approved = () => {
+      if (cut) copySelected()
+      setSelectedIds(new Set())
+      setSelectedId(null)
+    }
+    if (onRequestDelete) return onRequestDelete(ids,approved)
+    const latest = formRef.current
+    approved()
+    onChangeRef.current({...latest,controls:latest.controls.filter(c=>!ids.includes(c.id))})
+  }, [getSelectedControlIds,copySelected,onRequestDelete,readOnly])
+
+  const cutSelected = useCallback(() => deleteSelected(true),[deleteSelected])
 
   const bringToFront = useCallback(() => {
     const ids = new Set(getSelectedControlIds())
@@ -1393,7 +1391,9 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
   // 键盘事件
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
-      if (e.key === 'Delete' && selectedId) {
+      if (readOnly || e.defaultPrevented || e.isComposing ||
+          (e.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable=true],.monaco-editor,dialog,[role=dialog],.form-bar')) return
+      if (e.key === 'Delete' && (selectedId || selectedIds.size)) {
         e.preventDefault()
         deleteSelected()
       }
@@ -1404,14 +1404,15 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     }
     view.addEventListener('keydown', handler)
     return () => view.removeEventListener('keydown', handler)
-  }, [view, selectedId, deleteSelected])
+  }, [view, selectedId, selectedIds, deleteSelected, readOnly])
 
   // 设计器编辑快捷键（Ctrl+C/X/V 复制剪切粘贴、Ctrl+T 置顶）。用「捕获阶段」抢在 App 全局
   // 快捷键之前处理并阻断：否则 App 的 edit:paste 对 efw 会触发命令粘贴，与控件粘贴冲突。
   // 仅在真正有可操作对象时才拦截（否则放行，交给 App/浏览器）。
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return
+      if (readOnly || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey ||
+          (e.target as HTMLElement)?.closest?.('.monaco-editor,dialog,[role=dialog],.form-bar')) return
       const tgt = e.target
       if (tgt instanceof document.defaultView!.HTMLElement && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable)) return
       const hasSel = getSelectedControlIds().length > 0
@@ -1430,7 +1431,7 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
     }
     view.addEventListener('keydown', handler, true)
     return () => view.removeEventListener('keydown', handler, true)
-  }, [view, document, getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
+  }, [view, document, readOnly, getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
 
   // 画布鼠标按下 — 开始创建控件或选中窗口
   const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
@@ -2975,6 +2976,10 @@ function VisualDesigner({ form, onChange, onSelectControl, windowUnits = [], tar
       <div className="vd-typeinfo-overlay" onMouseDown={() => setTypeInfoUnit(null)}>
         <div className="vd-typeinfo-dialog" onMouseDown={(e) => e.stopPropagation()}>
           <div className="vd-typeinfo-header">
+            <button type="button" onClick={() => {
+              openLibraryViewer({ library: u.libraryName, name: u.name, kind: '组件' })
+              setTypeInfoUnit(null)
+            }}>在支持库中查看</button>
             <span className="vd-typeinfo-title">{u.name}{u.englishName ? `（${u.englishName}）` : ''}</span>
             <button type="button" className="vd-typeinfo-close" onClick={() => setTypeInfoUnit(null)} aria-label="关闭">×</button>
           </div>

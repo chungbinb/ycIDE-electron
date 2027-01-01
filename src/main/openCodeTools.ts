@@ -22,6 +22,7 @@ const tools = [
   tool('read_source', '读取项目相对路径对应的文本，含编辑器未保存内容。', ['path']),
   tool('get_property','读取窗口或控件的设计器属性，含默认值及枚举名称。',['path','target','property']),
   tool('get_window', '读取 .efw 窗口布局、控件和属性。', ['path']),
+  tool('query_symbol', '只读查询项目源码中指定名称的声明和文件内引用。path 为项目相对路径，name 为完整标识符，line 可选，按从 1 开始的行号消除同名歧义。', ['path','name'], '', { line: { type: 'integer', minimum: 1 } }),
   tool('find_subroutine', '按子程序名称关键词查找指定源文件中的声明和行号。', ['path', 'keyword']),
   tool('get_errors', '读取当前项目的 IDE 诊断。'),
   tool('search_library', '按关键词查询易语言支持库命令。', ['keyword']),
@@ -96,6 +97,9 @@ export async function executeTool(request: OpenCodeRequest, name: string, input:
   }
   if (name === 'get_project') return { ok: true, data: request.projectDir ? await projectFiles(request.projectDir) : [] }
   if (!request.projectDir && !['create_project', 'search_library', 'query_library'].includes(name)) throw new Error('请先新建或打开项目。')
+  if (name === 'query_symbol' && (!args.path.trim() || !args.name.trim() || (args.line !== undefined && Number(args.line) < 1))) {
+    throw new Error('请提供源码路径、符号名和有效的行号。')
+  }
   if (args.path && name !== 'create_project') {
     if (isAbsolute(args.path) || /[:\0]/.test(args.path) || args.path.split(/[\\/]/).includes('..')) throw new Error('仅允许项目相对路径。')
     const file = resolve(request.projectDir, args.path)

@@ -1,3 +1,4 @@
+import { workspaceIndex } from './workspaceIndex'
 // 编辑器插件读取宿主服务的入口（设计稿 §5.1、§6.2、§6.3）：
 //   EycLanguageServiceContext —— ycide.lang-eyc 语言服务提供的项目级符号（eyc/symbols）
 //   EditorDecorationsContext  —— 宿主的装饰服务：断点、调试当前行与变量、AI 改动的差异标记
@@ -17,6 +18,8 @@ export const EMPTY_PROJECT_SYMBOLS: EycProjectSymbols = {
   projectDataTypes: EMPTY_ARRAY,
   projectClassNames: EMPTY_ARRAY,
   projectSubprograms: EMPTY_ARRAY,
+  projectSources: EMPTY_ARRAY,
+  workspace: workspaceIndex([]),
   projectWindows: EMPTY_ARRAY,
   activeWindowControls: EMPTY_ARRAY,
   activeWindowControlNames: EMPTY_ARRAY,

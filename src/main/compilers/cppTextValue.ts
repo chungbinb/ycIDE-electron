@@ -87,6 +87,10 @@ struct YC_TEXT_WRITE {
     YC_TEXT_WRITE& value() { return *this; }
     operator const wchar_t*() const { return s.c_str(); }
 };
+struct YC_BIN_INPUT {
+    YC_VECTOR tmp;
+    YC_VECTOR& value() { return tmp; }
+};
 struct YC_BIN_WRITE {
     YC_BYTES& target;
     YC_VECTOR tmp;

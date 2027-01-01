@@ -46,7 +46,7 @@ it.skipIf(process.platform !== 'win32' || !existsSync(join(root, 'compiler/zig/z
     expect(result.success).toBe(true)
     const main = readFileSync(join(dir, 'temp/main.cpp'), 'utf8')
     for (const code of ['DTN_DATETIMECHANGE','MCN_SELCHANGE','TCN_SELCHANGING','CBN_DROPDOWN','CBN_CLOSEUP','UDN_DELTAPOS','YC_CHECK_CHANGED']) expect(main).toContain(code)
-    execFileSync('powershell.exe', ['-NoProfile', '-File', join(__dirname,'helpers/core-control-events.ps1'), result.outputFile!,
+    execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', join(__dirname,'helpers/core-control-events.ps1'), result.outputFile!,
       String(controls.length), String(1001 + controls.findIndex(c => c.type === '进度条'))], { windowsHide: true, timeout: 30000 })
     const preview = await compileProject({ projectDir: dir, mode: 'run', previewWindow: '_启动窗口' })
     expect(preview.success, errors.join('\n')).toBe(true)

@@ -118,6 +118,11 @@ test('真实 OpenCode 通过 ACP 规划和执行，MCP 读取源码并经确认�
     const added = main.locator('.eyc-block-row-wrap.eyc-diff-added').filter({ hasText: '返回' })
     await expect(edited).toBeVisible()
     await expect(added).toBeVisible()
+    await main.getByRole('button', { name: '查看 AI 差异' }).click()
+    const review = main.getByRole('dialog', { name: 'AI 编辑差异' })
+    await expect(review).toContainText('子程序 旧名称')
+    await expect(review).toContainText('子程序 新名称')
+    await review.getByRole('button', { name: '关闭比较' }).click()
     for (const row of [edited.locator('td').first(), added]) {
       await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     }

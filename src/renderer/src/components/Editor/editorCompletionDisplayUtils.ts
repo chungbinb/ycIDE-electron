@@ -36,7 +36,21 @@ export function paginateCompletionDisplayItems(fullMatches: AcDisplayItem[], pag
   ]
 }
 
+const scopeRank = new Map([['局部变量', 5], ['参数', 5], ['程序集变量', 4], ['窗口组件', 3], ['全局变量', 2], ['子程序', 1]])
+const usage = new Map<string, number>()
+function completionKey(item: CompletionItem) {
+  return [item.libraryName, item.ownerTypeName, item.category, item.name].join('\0')
+}
+export function recordCompletion(item: CompletionItem) {
+  const key = completionKey(item)
+  const count = usage.get(key) ?? 0
+  usage.delete(key)
+  usage.set(key, count + 1)
+  if (usage.size > 512) usage.delete(usage.keys().next().value!)
+}
+
 interface BuildCompletionMatchesParams {
+  expectedType?: string
   sourceList: CompletionItem[]
   word: string
   isClassNameCellEdit: boolean
@@ -63,10 +77,12 @@ export function buildCompletionMatches(params: BuildCompletionMatchesParams): Ac
       const score = shouldAllowByEmptyWord
         ? (word.length === 0 ? (cmd.name.length > 0 ? 1 : 0) : matchScore(word, cmd.name, cmd.englishName))
         : matchScore(word, cmd.name, cmd.englishName)
-      return { cmd, score }
+      const type = params.expectedType && cmd.returnType === params.expectedType ? 1 : 0
+      const scope = scopeRank.get(cmd.category) ?? 0
+      return { cmd, score, type, scope, count: score ? usage.get(completionKey(cmd)) ?? 0 : 0 }
     })
     .filter(m => m.score > 0)
-    .sort((a, b) => b.score - a.score || a.cmd.name.length - b.cmd.name.length)
+    .sort((a, b) => b.score - a.score || b.type - a.type || b.scope - a.scope || b.count - a.count || a.cmd.name.length - b.cmd.name.length)
     .map(m => ({
       cmd: m.cmd,
       engMatch: !isTypeCellEdit

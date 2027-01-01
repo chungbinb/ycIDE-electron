@@ -1,0 +1,306 @@
+{
+  "archive": {
+    "file": "ycIDE-win-unpacked-v0.1.9.7z",
+    "version": "0.1.9",
+    "sha256": "a00d187b837368e449e5366d3a04313c811d56b86709918a335a76ae58420ca0",
+    "files": 16026,
+    "bytes": 1267302754
+  },
+  "archives": [
+    {
+      "file": "ycIDE-win-unpacked-v0.1.9.7z",
+      "version": "0.1.9",
+      "sha256": "a00d187b837368e449e5366d3a04313c811d56b86709918a335a76ae58420ca0",
+      "files": 16026,
+      "bytes": 1267302754
+    },
+    {
+      "file": "ycIDE-win-unpacked-v0.1.9.zip",
+      "version": "0.1.9",
+      "sha256": "dfd1f2c1e0b99738ef2a26115eae0fabaa7baaf06c3a1c89008e54378d0baf1a",
+      "files": 16026,
+      "bytes": 1267302754
+    }
+  ],
+  "system": "10.0.19045",
+  "started": "2027-01-01T10:14:22.840Z",
+  "tools": {
+    "zig": "0.17.0-dev.1417+20befa4e6",
+    "llvm": "clang version 22.1.0 (https://github.com/llvm/llvm-project 4434dabb69916856b824f68a64b029c67175e532)"
+  },
+  "runtime": {
+    "x86": {
+      "dlls": 66,
+      "symbols": 86,
+      "dependencies": [
+        "advapi32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-multibyte-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "avicap32.dll",
+        "bcrypt.dll",
+        "comctl32.dll",
+        "comdlg32.dll",
+        "crypt32.dll",
+        "d2d1.dll",
+        "d3d9.dll",
+        "d3dx9_43.dll",
+        "dsound.dll",
+        "dwrite.dll",
+        "gdi32.dll",
+        "gdiplus.dll",
+        "glu32.dll",
+        "imm32.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "mpr.dll",
+        "msimg32.dll",
+        "ncrypt.dll",
+        "netapi32.dll",
+        "odbc32.dll",
+        "ole32.dll",
+        "oleacc.dll",
+        "oleaut32.dll",
+        "opengl32.dll",
+        "rasapi32.dll",
+        "secur32.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "tapi32.dll",
+        "urlmon.dll",
+        "user32.dll",
+        "version.dll",
+        "winhttp.dll",
+        "wininet.dll",
+        "winmm.dll",
+        "winspool.drv",
+        "ws2_32.dll",
+        "xinput9_1_0.dll"
+      ],
+      "static": 66,
+      "objects": 179,
+      "staticSymbols": 83,
+      "eui": 7,
+      "euiObjects": 124
+    },
+    "x64": {
+      "dlls": 66,
+      "symbols": 86,
+      "dependencies": [
+        "advapi32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-multibyte-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "avicap32.dll",
+        "bcrypt.dll",
+        "comctl32.dll",
+        "comdlg32.dll",
+        "crypt32.dll",
+        "d2d1.dll",
+        "d3d9.dll",
+        "d3dx9_43.dll",
+        "dsound.dll",
+        "dwrite.dll",
+        "gdi32.dll",
+        "gdiplus.dll",
+        "glu32.dll",
+        "imm32.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "mpr.dll",
+        "msimg32.dll",
+        "ncrypt.dll",
+        "netapi32.dll",
+        "odbc32.dll",
+        "ole32.dll",
+        "oleacc.dll",
+        "oleaut32.dll",
+        "opengl32.dll",
+        "rasapi32.dll",
+        "secur32.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "tapi32.dll",
+        "urlmon.dll",
+        "user32.dll",
+        "version.dll",
+        "winhttp.dll",
+        "wininet.dll",
+        "winmm.dll",
+        "winspool.drv",
+        "ws2_32.dll",
+        "xinput9_1_0.dll"
+      ],
+      "static": 66,
+      "objects": 179,
+      "staticSymbols": 83,
+      "eui": 7,
+      "euiObjects": 124
+    },
+    "additional": {
+      "x86": 5,
+      "x64": 41,
+      "arm64": 9
+    }
+  },
+  "loaded": {
+    "x86": 66,
+    "x64": 66
+  },
+  "viewer": 12,
+  "registered": 71,
+  "faults": [
+    {
+      "name": "x86 缺少核心 DLL",
+      "code": "missing",
+      "path": "resources/native/x86/yc-krnln-v1.dll",
+      "detail": "缺少运行文件"
+    },
+    {
+      "name": "x86 动态库混装",
+      "code": "arch",
+      "path": "resources/native/x86/yc-krnln-v1.dll",
+      "detail": "预期 x86，实际 x64"
+    },
+    {
+      "name": "x86 静态库混装",
+      "code": "arch",
+      "path": "resources/native/x86/yc-krnln.lib.gz",
+      "detail": "预期 x86，实际 x64"
+    },
+    {
+      "name": "x86 同位数错误导出",
+      "code": "export",
+      "path": "resources/native/x86/yc-krnln-v1.dll",
+      "detail": "缺少导出 yc_invoke"
+    },
+    {
+      "name": "x86 同位数摘要错误",
+      "code": "digest",
+      "path": "resources/native/x86/yc-krnln-v1.dll",
+      "detail": "与编译器记录的 SHA-256 不一致"
+    },
+    {
+      "name": "x86 模拟缺少 DirectX 依赖",
+      "code": "dependency",
+      "path": "resources/native/x86/yc-ogrelib-v1.dll",
+      "detail": "直接导入缺少 d3dx9_43.dll"
+    },
+    {
+      "name": "x64 缺少核心 DLL",
+      "code": "missing",
+      "path": "resources/native/yc-krnln-v1.dll",
+      "detail": "缺少运行文件"
+    },
+    {
+      "name": "x64 动态库混装",
+      "code": "arch",
+      "path": "resources/native/yc-krnln-v1.dll",
+      "detail": "预期 x64，实际 x86"
+    },
+    {
+      "name": "x64 静态库混装",
+      "code": "arch",
+      "path": "resources/native/yc-krnln.lib.gz",
+      "detail": "预期 x64，实际 x86"
+    },
+    {
+      "name": "x64 同位数错误导出",
+      "code": "export",
+      "path": "resources/native/yc-krnln-v1.dll",
+      "detail": "缺少导出 yc_invoke"
+    },
+    {
+      "name": "x64 同位数摘要错误",
+      "code": "digest",
+      "path": "resources/native/yc-krnln-v1.dll",
+      "detail": "与编译器记录的 SHA-256 不一致"
+    },
+    {
+      "name": "x64 模拟缺少 DirectX 依赖",
+      "code": "dependency",
+      "path": "resources/native/yc-ogrelib-v1.dll",
+      "detail": "直接导入缺少 d3dx9_43.dll"
+    },
+    {
+      "name": "缺少 Windows 实现",
+      "code": "missing",
+      "path": "lib/krnln/impl/windows.cpp",
+      "detail": "Windows 实现缺失"
+    },
+    {
+      "name": "重复命令 ID",
+      "code": "metadata",
+      "path": "lib/krnln/krnln.commands.ycmd.json",
+      "detail": "无效或重复命令 ID krnln.ife"
+    },
+    {
+      "name": "清单内容改变",
+      "code": "digest",
+      "path": "lib/krnln/krnln.commands.ycmd.json",
+      "detail": "大小或 SHA-256 与压缩前不一致"
+    },
+    {
+      "name": "额外发行文件",
+      "code": "unexpected",
+      "path": "extra.txt",
+      "detail": "发行清单外的文件"
+    },
+    {
+      "name": "x86 SDK 安装拒绝",
+      "code": "missing",
+      "path": "democalc.yclib/yc-democalc-v1-x86.dll",
+      "detail": "第三方支持库「democalc」加载失败，缺少 yc-democalc-v1-x86.dll"
+    },
+    {
+      "name": "x86 SDK 安装拒绝",
+      "code": "arch",
+      "path": "democalc.yclib/yc-democalc-v1-x86.dll",
+      "detail": "第三方支持库「democalc」加载失败，yc-democalc-v1-x86.dll 需要有效的 Windows x86 DLL"
+    },
+    {
+      "name": "x86 SDK 安装拒绝",
+      "code": "export",
+      "path": "democalc.yclib/yc-democalc-v1-x86.dll",
+      "detail": "第三方支持库「democalc」加载失败，yc-democalc-v1-x86.dll 缺少导出 yc_abi_v1"
+    },
+    {
+      "name": "x64 SDK 安装拒绝",
+      "code": "missing",
+      "path": "democalc.yclib/yc-democalc-v1.dll",
+      "detail": "第三方支持库「democalc」加载失败，缺少 yc-democalc-v1.dll"
+    },
+    {
+      "name": "x64 SDK 安装拒绝",
+      "code": "arch",
+      "path": "democalc.yclib/yc-democalc-v1.dll",
+      "detail": "第三方支持库「democalc」加载失败，yc-democalc-v1.dll 需要有效的 Windows x64 DLL"
+    },
+    {
+      "name": "x64 SDK 安装拒绝",
+      "code": "export",
+      "path": "democalc.yclib/yc-democalc-v1.dll",
+      "detail": "第三方支持库「democalc」加载失败，yc-democalc-v1.dll 缺少导出 yc_abi_v1"
+    }
+  ]
+}

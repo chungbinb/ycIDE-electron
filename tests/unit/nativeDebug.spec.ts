@@ -96,7 +96,8 @@ it.skipIf(process.platform !== 'win32').each(['x86', 'x64'])('%s 无断点暂停
 .判断循环尾 ()
 返回 (0)`
     for (const manual of [false, true]) {
-      writeFileSync(join(projectDir, '启动.eyc'), manual ? source.replace('次 < 4', '次 < 100000000') : source)
+      // 快速 x64 主机可能在 120 ms 的暂停请求到达前完成一亿次循环。
+      writeFileSync(join(projectDir, '启动.eyc'), manual ? source.replace('次 < 4', '次 < 400000000') : source)
       let values: SnapshotValue[] = []
       const hits: number[] = []
       let finish!: (status: number | null) => void

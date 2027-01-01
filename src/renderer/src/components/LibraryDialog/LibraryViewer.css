@@ -1,0 +1,46 @@
+.lib-view-bg { position:fixed; inset:0; z-index:10050; display:grid; place-items:center; background:#0006 }
+.lib-view { display:grid; grid-template:48px minmax(0,1fr) / minmax(180px,29%) minmax(0,1fr); width:min(980px,94vw); height:min(740px,90vh); color:var(--text-primary,#ddd); background:var(--bg-primary,#202124); border:1px solid #8886; box-shadow:0 16px 64px #0005; font-size:14px }
+.lib-view header { grid-column:1/-1; display:flex; align-items:center; gap:12px; padding:0 14px; border-bottom:1px solid #8885 }
+.lib-view header strong { margin-right:auto }
+.lib-view :is(input,button,select) { padding:6px 8px; color:inherit; background:#8881; border:1px solid #8885; border-radius:4px; min-width:0 }
+.lib-view button { cursor:pointer }
+.lib-view button:hover { background:#8883 }
+.lib-view small { opacity:.76; font-weight:400; margin-right:10px }
+.lib-view article { padding:24px; line-height:1.7; overflow-wrap:anywhere; user-select:text }
+
+.lib-view.symbol-search article { grid-column:1/-1 }
+
+.library-public.docked {
+  z-index: 10050;
+  inset: 5vh 4vw;
+  box-shadow: 0 0 0 100vmax #0006, 0 16px 60px #0006;
+  border: 1px solid var(--mp-border);
+}
+.library-public header { flex-wrap: wrap; }
+.library-public header input { min-width: 150px; }
+.library-public header select {
+  max-width: 18%;
+  padding: 4px 6px;
+  background: var(--bg-primary,#1e1e1e);
+  color: inherit;
+  border: 1px solid var(--border-color,#444);
+  border-radius: 3px;
+  font: inherit;
+}
+.library-public header select[aria-label="收藏和历史"] { width: 110px; }
+.library-public header span { white-space: nowrap; }
+.library-public.docked::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+.lib-view.symbol-search article { overflow:auto; min-height:0 }
+
+.library-public .definition-details { margin-top:16px; border-top:1px solid var(--mp-border); padding-top:12px; line-height:1.8 }
+.library-public .definition-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 }
+.library-public .definition-details pre { white-space:pre-wrap; max-height:340px; overflow:auto; user-select:text; background:var(--bg-primary); padding:10px }
+.library-public .definition-details summary { cursor:pointer; margin-top:8px }
+.library-public .library-matrix { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:8px 0; gap:1px; background:var(--mp-border) }
+.library-public .library-matrix > * { text-align:center; background:var(--bg-primary,#222); padding:5px }
+.library-public button:disabled { opacity:.5; cursor:default }

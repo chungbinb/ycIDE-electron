@@ -28,6 +28,8 @@ export function emitRegisterLoop(input: Loop | NativeStatement[], e: ScalarEmitt
     return v.kind === 'literal' || (v.kind === 'load' && touch(v.source))
   }
   function arithmetic(v: NativeValue): boolean {
+    if (v.kind==='runtime' && !v.scan && v.operation==='bitAnd' && v.args.length===2 &&
+        v.args.every(a=>a.type==='int') && v.args[1].value.kind==='literal')return arithmetic(v.args[0].value)
     if (v.kind === 'divide') return v.right.kind === 'literal' && v.right.value > 0 &&
       v.right.value <= 0x7fffffff && arithmetic(v.left)
     if (v.kind === 'binary') return ['+', '-', '*'].includes(v.operator) && simple(v.right) && arithmetic(v.left)
@@ -78,6 +80,10 @@ export function emitRegisterLoop(input: Loop | NativeStatement[], e: ScalarEmitt
     if (v.kind === 'load' && v.source.slot === cached) return
     if (v.kind === 'literal') { emit(0xb8); int32(v.value) }
     else if (v.kind === 'load') access(v.source, 0x8b)
+    else if(v.kind==='runtime' && v.operation==='bitAnd' && v.args[1].value.kind==='literal'){
+      evaluate(v.args[0].value)
+      emit(0x25); int32(v.args[1].value.value)
+    }
     else if (v.kind === 'binary' || v.kind === 'divide') {
       evaluate(v.left)
       if (immediate(v, emit, int32)) return

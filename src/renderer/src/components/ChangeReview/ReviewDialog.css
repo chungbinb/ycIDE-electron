@@ -1,0 +1,151 @@
+.review-dialog {
+  --positive: color-mix(in srgb, #20a465 62%, var(--text-primary));
+  --negative: color-mix(in srgb, #df5353 68%, var(--text-primary));
+  --line: var(--border-color, #8885);
+  box-sizing: border-box;
+  margin: auto;
+  width: min(1040px, 94vw);
+  max-width: none;
+  max-height: min(840px, 88vh);
+  overflow: hidden;
+  padding: 0;
+  color: var(--text-primary, #ddd);
+  background: var(--bg-primary, #202124);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 14px 50px #0005;
+  font: 13px/1.5 var(--font-family, "Microsoft YaHei UI", sans-serif);
+}
+.review-dialog[open] { display: flex; flex-direction: column }
+.review-dialog::backdrop { background: #0006 }
+.review-dialog header, .review-dialog footer, .review-toolbar, .review-pages,
+.review-block-title, .review-toolbar label, .review-modes {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.review-dialog header, .review-dialog footer, .review-toolbar { padding: 9px 14px; flex: none }
+.review-dialog header { border-bottom: 1px solid var(--line) }
+.review-dialog header strong { flex: none; font-size: 14px }
+.review-path { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; opacity: .8 }
+.review-switches, .review-pages { margin-left: auto; flex: none }
+.review-switches { display: flex; align-items: center; gap: 10px }
+.review-dialog button, .git-panel button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.review-dialog button:enabled:hover, .git-panel button:enabled:hover { background: #8882 }
+.review-dialog button:disabled, .git-panel button:disabled { opacity: .45; cursor: default }
+.review-dialog button:focus-visible, .git-panel button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px }
+.review-dialog button[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.review-dialog button.primary, .git-panel button.primary { background: var(--accent,#0078d4); color: white; border-color: transparent }
+.review-dialog button.primary:hover:enabled, .git-panel button.primary:hover:enabled { background: var(--accent,#0078d4); filter: brightness(1.1) }
+.review-dialog button.danger { background: #b73f3f; color: white }
+.review-dialog .review-close { padding: 0 4px; border: none; font-size: 21px; line-height: 1.2 }
+.review-modes { gap: 0 }
+.review-modes button { font-size: 12px; padding: 3px 11px; border-radius: 0 }
+.review-modes button:first-child { border-radius: 4px 0 0 4px }
+.review-modes button:last-child { border-radius: 0 4px 4px 0 }
+.review-dialog input[type=checkbox] { accent-color: var(--accent); margin: 0; cursor: pointer }
+.review-toolbar { font-size: 12px }
+.review-body { overflow: auto; min-height: 0; user-select: text; padding: 0 14px 14px; overflow-wrap: anywhere }
+.review-body p { margin: 10px 0; opacity: .85 }
+.review-block, .review-conflict, .review-props { border: 1px solid var(--line); border-radius: 5px; margin-bottom: 9px; overflow: hidden }
+.review-block-title, .review-props summary {
+  font-size: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-secondary));
+  border-bottom: 1px solid var(--line);
+  padding: 6px 9px;
+}
+.review-block-title:has(input), .review-props summary, .review-conflict summary { cursor: pointer }
+.review-block-title strong { font-weight: 600 }
+.review-block-title code { font-size: 11px; opacity: .72; margin-left: auto; flex: none }
+.review-block-title > span { opacity: .65 }
+.review-props > div { display: grid; grid-template-columns: 28% 36% 36%; font-size: 12px; border-top: 1px solid var(--line) }
+.review-props > div > * { padding: 4px 9px; white-space: pre-wrap; text-decoration: none }
+.review-body.split .review-pair, .review-labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.review-labels { position: sticky; top: 0; padding-bottom: 5px; font-size: 12px; background: var(--bg-primary); z-index: 1 }
+.review-labels span { padding-left: 8px; font-weight: 600 }
+.review-labels span::before { content: '− '; color: var(--negative) }
+.review-labels span + span::before { content: '+ '; color: var(--positive) }
+.review-cell { display: flex; font: 13px/1.7 Consolas, "Microsoft YaHei UI", monospace }
+.review-cell.blank { background: #8881 }
+.review-cell > span, .review-gutter { box-sizing: border-box; flex: none; width: 4.4em; text-align: right; font-size: 12px; opacity: .68; user-select: none; padding-right: 6px }
+.review-cell > span::after, .review-gutter::after { display: inline-block; width: 1em; content: '' }
+.review-cell.del > span::after, .review-data-row.del .review-gutter:not(:empty)::after { content: '−'; color: var(--negative) }
+.review-cell.add > span::after, .review-data-row.add .review-gutter:not(:empty)::after { content: '+'; color: var(--positive) }
+.review-cell code { white-space: pre-wrap; tab-size: 4; padding-right: 6px; font: inherit; min-width: 0 }
+.review-cell code small { opacity: .78; margin-left: 12px }
+.review-cell mark { color: inherit; border-radius: 2px; font-weight: 600; padding: 1px 0 }
+.review-cell.del mark, .review-declarations .del mark { background: #e35a5a52 }
+.review-cell.add mark, .review-declarations .add mark { background: #2fbd7640 }
+.review-body.split .review-pair > .review-cell + .review-cell, .review-conflict .review-pair pre + pre { border-left: 1px solid var(--line) }
+.review-cell.del, .review-props del, .review-conflict .review-pair pre:first-child { background: #e35a5a1e }
+.review-cell.add, .review-props ins, .review-conflict .review-pair pre + pre { background: #2fbd7620 }
+.review-tables .review-pair { background: var(--table-bg, var(--bg-primary)); color: var(--table-text, var(--text-primary)) }
+.review-tables .review-cell {
+  min-width: 0;
+  font: 13px/1.8 var(--eyc-editor-font-family, Consolas, "Microsoft YaHei UI", monospace);
+}
+.review-cell.review-declarations { display: block; overflow-x: auto; padding: 6px 8px 6px 0 }
+.review-declarations .eyc-decl-table {
+  margin: 0;
+  width: max-content;
+  max-width: 100%;
+  font-family: var(--font-family, "Microsoft YaHei UI", sans-serif);
+}
+.review-declarations .Rowheight {
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 18px;
+  padding: 4px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.review-declarations th.Rowheight { white-space: nowrap }
+.review-declarations .eyc-cell-align-center { text-align: center }
+.review-declarations .review-gutter {
+  padding: 0 6px 0 0;
+  min-width: 4.4em;
+  font-family: Consolas, monospace;
+  white-space: nowrap;
+}
+.review-declarations .del { --diff-tint: #e35a5a1e; --field-tint: #e35a5a38 }
+.review-declarations .add { --diff-tint: #2fbd7620; --field-tint: #2fbd7636 }
+.review-declarations .review-data-row td, .review-declarations .review-original { background: var(--diff-tint, transparent) }
+.review-declarations .review-data-row .review-field-change { background: var(--field-tint) }
+.review-field { display: grid; justify-items: start; align-items: center }
+.eyc-cell-align-center .review-field { justify-items: center }
+.review-field > * { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere }
+.review-field .review-measure { visibility: hidden; user-select: none; pointer-events: none }
+.review-measure::before { content: attr(data-value) }
+.review-declarations .review-field mark, .review-measure { font-weight: 600; padding: 0 2px }
+.review-declarations .review-original td + td { padding: 2px 8px; font-size: 12px }
+.review-declarations .review-original small { font-size: 11px; opacity: .8 }
+.review-cell mark span { -webkit-text-fill-color: currentColor; background-image: none; color: inherit }
+.review-minus, .review-alert { color: var(--negative) }
+.review-plus { color: var(--positive) }
+.review-conflict pre { white-space: pre-wrap; margin: 0; padding: 10px }
+.review-conflict pre b { display: block; margin-bottom: 5px; opacity: .72; font: 12px/1.4 "Microsoft YaHei UI", sans-serif }
+.review-result { border-top: 1px solid var(--line) }
+.review-conflict summary { padding: 6px }
+.review-alert { padding: 6px 14px; overflow: auto; overflow-wrap: anywhere; max-height: 88px }
+.review-dialog footer { border-top: 1px solid var(--line); justify-content: flex-end; flex-wrap: wrap }
+.review-dialog footer span { margin-right: auto; font-size: 12px; opacity: .85 }
+.review-dialog .review-more { display: block; margin: 5px auto; font-size: 12px }
+@media (max-width: 600px) {
+  .review-dialog header { flex-wrap: wrap; gap: 4px }
+  .review-path { max-width: 40vw }
+  .review-switches { order: 1; width: 100%; justify-content: flex-end; padding-top: 4px }
+  .review-dialog .review-close { margin-left: auto }
+  .review-toolbar { flex-wrap: wrap }
+  .review-block-title { flex-wrap: wrap }
+  .review-block-title code { display: none }
+}

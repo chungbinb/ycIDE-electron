@@ -1,17 +1,84 @@
 // ycide.lang-eyc 语言服务：项目级符号索引（设计稿 §6.2 eyc/symbols）。
 // 全局变量、常量与资源名、DLL 命令、自定义数据类型、类与公开方法、窗口与控件、窗口组件。
 // 优先用已打开标签页里的最新内容（含未保存修改），再读盘补齐未打开的文件。
-// 由 Editor.tsx 中原样迁出（阶段 3），行为不变。
+// 共享索引和独立编辑窗口按同一份文档快照解析成员。
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { workspaceIndex, type WorkspaceIndex } from './workspaceIndex'
+import { useRef, useCallback, useEffect, useMemo, useState } from 'react'
 import type { EditorTab } from '../../components/Editor/Editor'
 import type { LibWindowUnit } from '../../components/Editor/VisualDesigner'
 import { eycToYiFormat } from '../../components/Editor/eycFormat'
 import { parseLines } from '../../components/Editor/eycBlocks'
 import { windowUnitKey, type WindowControlIdentity } from '../../../../shared/plugin/windowControls'
-import { collectProjectCallables, projectSourcePath, sourcePathKey } from './projectCallables'
+import { projectSourcePath, sourcePathKey } from './projectCallables'
 
-const EMPTY_CALLABLES: ReturnType<typeof collectProjectCallables> = { subprograms: [], classes: [] }
+type WindowControlSymbol = WindowControlIdentity & { name: string; properties?: Record<string, string | number | boolean> }
+type WinControlEntry = { path: string; source: string; name: string; controls: WindowControlSymbol[]; subs: string[] }
+
+export function windowControlSymbolType({ type, libraryId, typeId }: WindowControlIdentity) {
+  if (libraryId === undefined && typeId === undefined) return type
+  return windowUnitKey({ name: type, libraryName: libraryId || '', englishName: typeId || '' })
+}
+
+function windowSubroutines(text: string) {
+  const names: string[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const name = /^\s*\.子程序\s+([^,，\n]+)/.exec(line)?.[1].trim()
+    if (name) names.push(name)
+  }
+  return names
+}
+
+// 以文件路径覆盖整个窗口。只按名称合并会让已改名、已删除的组件从磁盘重新出现。
+export function windowSymbols(disk: WinControlEntry[], tabs: EditorTab[], topLevel: string) {
+  const unopened = new Map(disk.map(win => [sourcePathKey(win.path), win]))
+  const sources = new Map(tabs.filter(tab => tab.language === 'eyc').map(tab => [sourcePathKey(tab.filePath || tab.id), tab.value]))
+  const projectWindows: WinControlEntry[] = []
+  for (const tab of tabs) {
+    if (tab.language !== 'efw') continue
+    const path = tab.filePath || tab.id
+    const key = sourcePathKey(path)
+    const previous = unopened.get(key)
+    unopened.delete(key)
+    const form = tab.formData
+    if (!form) continue
+    const source = form.sourceFile || form.name + '.eyc'
+    const subs = previous && sourcePathKey(previous.source) === sourcePathKey(source) ? previous.subs : []
+    projectWindows.push({ path, name: form.name, source, controls: form.controls, subs })
+  }
+  projectWindows.push(...unopened.values())
+  // A4 会一次改动窗口和关联程序集，未保存的事件名也要同步到其他窗口的补全。
+  for (const [i, win] of projectWindows.entries()) {
+    const directory = win.path.slice(0, Math.max(win.path.lastIndexOf('/'), win.path.lastIndexOf('\\')) + 1)
+    const path = /^(?:[a-z]:|[\\/])/i.test(win.source) ? win.source : directory + win.source
+    const source = sources.get(sourcePathKey(path))
+    if (source !== undefined) projectWindows[i] = { ...win, subs: windowSubroutines(source) }
+  }
+
+  const controlsForSource = (sourceFileName: string) => {
+    const items: Array<{ name: string; type: string; properties?: WindowControlSymbol['properties'] }> = []
+    const seen = new Set<string>()
+    const add = (control: WindowControlSymbol) => {
+      const key = control.name.trim()
+      if (!key || seen.has(key)) return
+      seen.add(key)
+      items.push({ name: key, type: windowControlSymbolType(control), properties: control.properties })
+    }
+    const include = (win: WinControlEntry) => {
+      add({name:win.name, type:topLevel})
+      win.controls.forEach(add)
+    }
+    // 独立编辑窗口按自身关联的程序集优先处理同名组件，与当前焦点无关。
+    const file = sourceFileName.toLowerCase()
+    const own = projectWindows.find(win => win.source.replace(/^.*[\\/]/,'').toLowerCase() === file)
+      ?? projectWindows.find(win => win.name.toLowerCase() + '.eyc' === file ||
+        win.path.replace(/^.*[\\/]/,'').replace(/\.efw$/i,'.eyc').toLowerCase() === file)
+    if (own) include(own)
+    for (const win of projectWindows) if (win !== own) include(win)
+    return items
+  }
+  return { projectWindows, controlsForSource }
+}
 
 export interface ProjectDllParam {
   name: string
@@ -55,23 +122,50 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
   const [projectConstants, setProjectConstants] = useState<Array<{ name: string; value: string; kind?: 'constant' | 'resource' }>>([])
   const [projectDllCommands, setProjectDllCommands] = useState<ProjectDllCommand[]>([])
   const [projectDataTypes, setProjectDataTypes] = useState<Array<{ name: string; fields: Array<{ name: string; type: string }> }>>([])
-  const [projectCallables, setProjectCallables] = useState(EMPTY_CALLABLES)
+  const [diskSources,setProjectSources] = useState<Array<{filePath:string; text:string}>>([])
+  const previous = useRef<{dir?:string; index:WorkspaceIndex} | undefined>(undefined)
+  const tabPaths=JSON.stringify(tabs.map(t=>t.filePath))
+  const [refresh, setRefresh] = useState(0)
+  useEffect(()=>{
+    setProjectSources([])
+    const invalidate=()=>setRefresh(n=>n+1)
+    window.addEventListener('focus',invalidate)
+    window.addEventListener('ycide:project-index-change',invalidate)
+    return ()=>{window.removeEventListener('focus',invalidate);window.removeEventListener('ycide:project-index-change',invalidate)}
+  },[projectDir])
+  const projectSources=useMemo(()=>{
+    const open=new Map(tabs.filter(t=>t.filePath).map(t=>[sourcePathKey(t.filePath!),t.value]))
+    return diskSources.flatMap(s=>{
+      if (!projectDir || !sourcePathKey(s.filePath).startsWith(sourcePathKey(projectDir).replace(/\/$/,'')+'/')) return []
+      const text=open.get(sourcePathKey(s.filePath))
+      return [text===undefined || text===s.text ? s : {...s,text}]
+    })
+  },[diskSources,tabs,projectDir])
+  const workspace=useMemo(()=>workspaceIndex(projectSources,previous.current?.dir===projectDir ? previous.current?.index : undefined),[projectDir,projectSources])
+  useEffect(()=>{ previous.current={dir:projectDir,index:workspace} },[projectDir,workspace])
+  const projectCallables=workspace.callables
   const [windowUnits, setWindowUnits] = useState<LibWindowUnit[]>([])
 
-  // 从支持库加载窗口组件信息，并在支持库加载后刷新
-  const loadWindowUnits = useCallback(() => {
-    window.api.library.getWindowUnits(targetPlatform, projectDir).then(setWindowUnits).catch(error => {
-      console.error('[window-ui] 无法加载项目窗口组件', error)
-      setWindowUnits([])
-    })
-  }, [targetPlatform, projectDir])
-
+  // 换工程时清空旧库。同一工程切换目标平台时保留现有定义，等新支持状态一次性替换，
+  // 避免在等待查询的几毫秒内把所有已放置控件误报为“支持库未加载”。
+  useEffect(() => { setWindowUnits([]) }, [projectDir])
   useEffect(() => {
-    loadWindowUnits()
+    let version = 0
+    const loadWindowUnits = async () => {
+      const request = ++version
+      try {
+        const units = await window.api.library.getWindowUnits(targetPlatform, projectDir)
+        if (request === version) setWindowUnits(units)
+      } catch (error) {
+        if (request !== version) return
+        console.error('[window-ui] 无法加载项目窗口组件', error)
+        setWindowUnits([])
+      }
+    }
+    void loadWindowUnits()
     const dispose = window.api.on('library:loaded', loadWindowUnits)
-    return () => { dispose() }
-  }, [loadWindowUnits])
-
+    return () => { version++; dispose() }
+  }, [targetPlatform, projectDir])
 
   // 收集项目内全局变量（.egv + 已打开标签页），用于 EYC 补全
   useEffect(() => {
@@ -413,39 +507,44 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
     const load = async (): Promise<void> => {
       try {
         const files = projectDir ? await window.api.file.readDir(projectDir) as string[] | undefined : []
-        const epp = files?.find(name => /\.epp$/i.test(name))
+        const active=localStorage.getItem('ycide.lastProject.epp.v1')
+        const epp = files?.find(name=>active && projectDir && sourcePathKey(projectSourcePath(projectDir,name))===sourcePathKey(active)) || files?.find(name => /\.epp$/i.test(name))
         const project = epp && projectDir ? await window.api.project.parseEpp(projectSourcePath(projectDir, epp)) : null
         if (!projectDir || !project?.files) {
-          if (!cancelled) setProjectCallables(EMPTY_CALLABLES)
+          if (!cancelled) { setProjectSources([]) }
           return
         }
-        const buffers = new Map(debouncedTabs.filter(tab => tab.filePath).map(tab => [sourcePathKey(tab.filePath!), tab.value]))
-        const sources = await Promise.all(project.files.filter(file => /\.(eyc|ecc)$/i.test(file.fileName)).map(async file => {
+        const sources = await Promise.all(project.files.filter(file => /\.(eyc|ecc|egv|ell|edt|ecs)$/i.test(file.fileName)).map(async file => {
           const filePath = projectSourcePath(projectDir, file.fileName)
-          const text = buffers.get(sourcePathKey(filePath)) ?? await window.api.project.readFile(filePath).catch(() => null) ?? ''
+          const text = await window.api.project.readFile(filePath).catch(() => null) ?? ''
           return { filePath, text }
         }))
-        if (!cancelled) setProjectCallables(collectProjectCallables(sources))
+        if (!cancelled) {
+          setProjectSources(previous => {
+            const prior = new Map(previous.map(s => [s.filePath,s]))
+            return sources.map(s => {
+              const old = prior.get(s.filePath)
+              return old?.text === s.text ? old : s
+            })
+          })
+        }
       } catch {
-        if (!cancelled) setProjectCallables(EMPTY_CALLABLES)
+        if (!cancelled) { setProjectSources([]) }
       }
     }
     void load()
     return () => { cancelled = true }
-  }, [projectDir, debouncedTabs])
+  }, [projectDir, refresh, tabPaths])
 
 
   // 项目内所有窗口的控件表+子程序（读盘）：供「.eyc 代码打开但对应 .efw 未打开」时解析窗口成员，
   // 以及「在任意窗口代码里引用另一个窗口名」的跨窗口成员补全。
-  type WindowControlSymbol = WindowControlIdentity & { name: string; properties?: Record<string, string | number | boolean> }
-  type WinControlEntry = { name: string; controls: WindowControlSymbol[]; subs: string[] }
-  const [projectWindowControlsMap, setProjectWindowControlsMap] = useState<Map<string, WinControlEntry>>(new Map())
-  const [projectWindows, setProjectWindows] = useState<WinControlEntry[]>([])
+  const [diskWindows, setDiskWindows] = useState<WinControlEntry[]>([])
+  useEffect(() => { setDiskWindows([]) }, [projectDir])
   useEffect(() => {
-    if (!projectDir) { setProjectWindowControlsMap(new Map()); setProjectWindows([]); return }
+    if (!projectDir) return
     let cancelled = false
     ;(async () => {
-      const map = new Map<string, WinControlEntry>()
       const list: WinControlEntry[] = []
       const files = await window.api?.file?.readDir(projectDir)
       if (files) {
@@ -454,7 +553,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
           const content = await window.api?.project?.readFile(projectSourcePath(projectDir, f))
           if (!content) continue
           try {
-            const data = JSON.parse(content)
+            const data = JSON.parse(content.replace(/^\uFEFF/,''))
             const name = (data.name || data.formName || f.replace(/\.efw$/i, '')).trim()
             if (!name) continue
             const controls = (Array.isArray(data.controls) ? data.controls : [])
@@ -462,74 +561,21 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
               .filter((c: { name: string }) => c.name)
             // 关联 .eyc 里提取子程序名（`.子程序 名, ...`）
             const eycName = (data.sourceFile || `${name}.eyc`)
-            const subs: string[] = []
             const eycContent = await window.api?.project?.readFile(projectSourcePath(projectDir, eycName))
-            if (eycContent) {
-              for (const rawLine of eycContent.split(/\r?\n/)) {
-                const m = /^\s*\.子程序\s+([^,，\n]+)/.exec(rawLine)
-                if (m) { const sn = m[1].trim(); if (sn) subs.push(sn) }
-              }
-            }
-            const entry: WinControlEntry = { name, controls, subs }
+            const subs = windowSubroutines(eycContent || '')
+            const entry: WinControlEntry = { path: projectSourcePath(projectDir, f), source: eycName, name, controls, subs }
             list.push(entry)
-            map.set((data.sourceFile || `${name}.eyc`).toLowerCase(), entry)
-            map.set(`${name}.eyc`.toLowerCase(), entry)  // 名字兜底
-            map.set(f.toLowerCase().replace(/\.efw$/i, '.eyc'), entry)  // 文件名兜底
           } catch { /* 跳过无法解析的 .efw */ }
         }
       }
-      if (!cancelled) { setProjectWindowControlsMap(map); setProjectWindows(list) }
+      if (!cancelled) setDiskWindows(list)
     })()
     return () => { cancelled = true }
-  }, [projectDir, debouncedTabs])
+  }, [projectDir, debouncedTabs, refresh])
 
-  // 分离后可同时显示多个源码页，控件作用域取决于源码文件，和哪个窗口获得焦点无关。
-  const controlsForSource = useCallback((sourceFileName: string) => {
-    const items: Array<{ name: string; type: string; properties?: Record<string, string | number | boolean> }> = []
-    const seen = new Set<string>()
-    const add = (name: string, type: string, properties?: Record<string, string | number | boolean>, identity?: WindowControlIdentity): void => {
-      const n = (name || '').trim()
-      const t = (type || '').trim()
-      if (!n || seen.has(n)) return
-      seen.add(n)
-      const stable = identity && (identity.libraryId !== undefined || identity.typeId !== undefined)
-      const key = stable ? windowUnitKey({ name: t, libraryName: identity.libraryId || '', englishName: identity.typeId || '' }) : t
-      items.push({ name: n, type: key, properties })
-    }
-    const buildFrom = (winName: string, controls: WindowControlSymbol[]): typeof items => {
-      add(winName, windowUnits.find(unit => unit.topLevel)?.name || '窗口')
-      for (const control of controls) add(control.name, control.type, control.properties, control)
-      return items
-    }
-
-    // 1) 优先用已打开的 .efw 标签页（含未落盘的实时编辑）。
-    const matchedFormTab = tabs.find(t => {
-      if (t.language !== 'efw' || !t.formData) return false
-      const linkedSource = (t.formData.sourceFile || `${t.formData.name}.eyc`).toLowerCase()
-      return linkedSource === sourceFileName
-    })
-    if (matchedFormTab?.formData) {
-      buildFrom(matchedFormTab.formData.name, matchedFormTab.formData.controls)
-    } else {
-      // 2) .efw 未打开：从读盘的项目窗口控件表按关联源文件名解析（用户即使不开设计器也能补全窗口成员）。
-      const diskEntry = projectWindowControlsMap.get(sourceFileName)
-      if (diskEntry) buildFrom(diskEntry.name, diskEntry.controls)
-    }
-
-    // 3) 多窗口：项目里其它窗口的窗名/控件名也是合法标识符（载入 (选题窗口, …)、跨窗控件访问）。
-    // 本窗条目在前（add 按 seen 去重，重名时本窗类型优先）。
-    for (const t of tabs) {
-      if (t.language !== 'efw' || !t.formData) continue
-      add(t.formData.name, windowUnits.find(unit => unit.topLevel)?.name || '窗口')
-      for (const c of t.formData.controls || []) add(c.name, c.type, c.properties, c)
-    }
-    for (const [, entry] of projectWindowControlsMap) {
-      add(entry.name, windowUnits.find(unit => unit.topLevel)?.name || '窗口')
-      for (const c of entry.controls || []) add(c.name, c.type, c.properties, c)
-    }
-
-    return items
-  }, [tabs, projectWindowControlsMap, windowUnits])
+  const {projectWindows, controlsForSource} = useMemo(() =>
+    windowSymbols(diskWindows, tabs, windowUnits.find(unit => unit.topLevel)?.name || '窗口'),
+  [diskWindows, tabs, windowUnits])
 
   const shared = useMemo(() => ({
     projectGlobalVars,
@@ -538,9 +584,10 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
     projectDataTypes,
     projectClassNames: projectCallables.classes,
     projectSubprograms: projectCallables.subprograms,
+    projectSources, workspace,
     projectWindows,
     windowUnits,
-  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectCallables, projectWindows, windowUnits])
+  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectCallables, projectWindows, windowUnits, projectSources, workspace])
 
   const forSource = useCallback((tab: EditorTab) => {
     const sourceFileName = (tab.filePath?.split(/[\\/]/).pop() || tab.label).toLowerCase()

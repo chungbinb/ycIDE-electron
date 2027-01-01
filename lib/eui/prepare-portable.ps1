@@ -2,7 +2,9 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $portable = Join-Path $PSScriptRoot 'portable'
 $ready = Join-Path $portable 'ready-v2'
+$recipe = 'relative-source-paths-v1'
 if ((Test-Path -LiteralPath $ready) -and
+    ((Get-Content -LiteralPath $ready -Raw) -eq $recipe) -and
     (Test-Path -LiteralPath (Join-Path $portable 'sdk-x86/lib/cmake/EuiNeo/EuiNeoConfig.cmake')) -and
     (Test-Path -LiteralPath (Join-Path $portable 'toolchain/bin/i686-w64-mingw32-clang++.exe')) -and
     (Test-Path -LiteralPath (Join-Path $portable 'sdk/lib/cmake/EuiNeo/EuiNeoConfig.cmake')) -and
@@ -68,6 +70,10 @@ Expand-PinnedArchive 'ninja.zip' 'https://github.com/ninja-build/ninja/releases/
 $ninjaLicense = Get-PinnedFile 'ninja-LICENSE' 'https://raw.githubusercontent.com/ninja-build/ninja/v1.13.1/COPYING' 'eb7e9ab9690124c5c9f42bdc81383d886a3dede26345b6ed15bbad7caf81f7ea'
 
 $cmake = "$cmakeRoot/bin/cmake.exe"
+# image_source.cpp uses __FILE__ as a narrow filesystem path at runtime.
+# Avoid leaking the build directory and converting UTF-8 checkout paths through the user's ANSI codepage.
+$prefixMap = "$cache/relative-source.cmake"
+Set-Content -LiteralPath $prefixMap -Encoding ASCII -Value 'add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fmacro-prefix-map=${CMAKE_SOURCE_DIR}=.>")'
 foreach ($driver in @('i686', 'x86_64')) {
     $suffix = if ($driver -eq 'i686') { '-x86' } else { '' }
     $build = "$cache/gnu-build-4.3.1$suffix"
@@ -77,7 +83,7 @@ foreach ($driver in @('i686', 'x86_64')) {
         "-DCMAKE_MAKE_PROGRAM=$ninja", "-DCMAKE_C_COMPILER=$llvm/bin/$driver-w64-mingw32-clang.exe",
         "-DCMAKE_CXX_COMPILER=$llvm/bin/$driver-w64-mingw32-clang++.exe",
         "-DCMAKE_RC_COMPILER=$llvm/bin/$driver-w64-mingw32-windres.exe",
-        "-DCMAKE_INSTALL_PREFIX=$sdk", '-DCMAKE_BUILD_TYPE=Release',
+        "-DCMAKE_PROJECT_INCLUDE=$prefixMap", "-DCMAKE_INSTALL_PREFIX=$sdk", '-DCMAKE_BUILD_TYPE=Release',
         '-DEUI_BUILD_APPS=OFF', '-DEUI_BUILD_USER_APPS=OFF', '-DEUI_ENABLE_MODULES=OFF', '-DEUI_ENABLE_INSTALL=ON'
     )
     Invoke-Checked $cmake @('--build', $build, '--parallel', '6')
@@ -119,5 +125,5 @@ Get-ChildItem -LiteralPath "$source/3rd" -Recurse -File | Where-Object Name -Mat
     Copy-Item -LiteralPath $_.FullName -Destination $destination -Force
 }
 Invoke-Checked "$portable/toolchain/bin/x86_64-w64-mingw32-clang++.exe" @('--version')
-New-Item -ItemType File -Path $ready -Force | Out-Null
+Set-Content -LiteralPath $ready -NoNewline -Encoding ASCII -Value $recipe
 Write-Host "EUI portable build bundle prepared at $portable"

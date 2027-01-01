@@ -74,7 +74,7 @@ function runCompile(message: CompileRequestMessage): void {
     try {
       const result = message.options.backend === 'native'
         ? buildNativeProject({ ...message.options, ...message.nativeLibraries }, editorFiles, msg => port.postMessage({ kind: 'output', msg }))
-        : await compileProject(message.options, editorFiles)
+        : await compileProject(message.options, editorFiles, message.nativeLibraries?.sdkLibraries)
       port.postMessage({ kind: 'compileResult', reqId: message.reqId, result })
     } catch (err) {
       port.postMessage({ kind: 'output', msg: { type: 'error', text: `编译线程异常: ${err instanceof Error ? err.message : String(err)}` } })

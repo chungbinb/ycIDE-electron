@@ -153,12 +153,16 @@ export function validateSdkPackage(id: string, entries?: Map<string, Buffer>, di
     const sha256 = createHash('sha256').update(bytes).digest('hex')
     check(win.sha256 === sha256, entry + ' SHA-256 不匹配')
     const targets:SdkPackage['targets'] = isSource ? {} : x86 ? { x86:bytes } : { x64:bytes }
-    const exports = isSource ? undefined : exportsOf(bytes,x86)
+    function dllExports(file: string, data: Buffer, is32: boolean) {
+      try { return exportsOf(data, is32) }
+      catch (error) { throw new Error(file + ' ' + (error instanceof Error ? error.message : String(error))) }
+    }
+    const exports = isSource ? undefined : dllExports(entry,bytes,x86)
     let exports32:Set<string>|undefined
     if(companion){
       const data=read(file32,128*1024*1024)
       check(companion.sha256===createHash('sha256').update(data).digest('hex'),file32+' SHA-256 不匹配')
-      exports32=exportsOf(data,true)
+      exports32=dllExports(file32,data,true)
       targets.x86=data
     }
     const adapter: Library = { dll, sha256, external: true, constructors: Object.create(null), methods: [], units: [], properties: [], constants: [] }
@@ -264,7 +268,7 @@ export function validateSdkPackage(id: string, entries?: Map<string, Buffer>, di
     }
     if (exports) for (const symbol of ['yc_abi_v1', 'yc_invoke', ...(adapter.units!.length ? ['yc_register'] : [])]) {
       if(exports32)check(exports32.has(symbol),file32+' 缺少导出 '+symbol)
-      check(exports.has(symbol), 'DLL 缺少导出 ' + symbol)
+      check(exports.has(symbol), entry + ' 缺少导出 ' + symbol)
     }
     return { id, adapter, bytes, targets, sourceText, fingerprint: createHash('sha256').update(source).digest('hex') }
   } catch (err) {

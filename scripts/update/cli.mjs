@@ -27,7 +27,7 @@ if (!existsSync('scripts/update/node_modules/basic-ftp') || !existsSync('scripts
   npm('ci', '--prefix', 'scripts/update', '--ignore-scripts')
 const { createStore } = await import('./ftps.mjs')
 const { decodeLatest, publish, publishLegacyTransition, sha } = await import('./publish.mjs')
-const { buildArchive, publishArchive } = await import('./archive.mjs')
+const { buildArchive, extractArchive, publishArchive } = await import('./archive.mjs')
 const read = path => readFileSync(path, 'utf8')
 let dir = process.env.YCIDE_SIGNING_DIR
 if (!dir) {
@@ -73,12 +73,13 @@ const cache = resolve('.local-build-cache')
 mkdirSync(cache, {recursive:true})
 const stamp = join(cache, channel + '.json')
 const base = resolve('dist','ycIDE-win-unpacked-v' + version)
+const installer = resolve('node_modules/electron-winstaller')
+const vendor = join(installer,'vendor')
+const sevenZip = join(vendor,'7z.exe')
 if (mode === channel || (mode === 'preview' && !existsSync(stamp))) {
   if (!existsSync('node_modules/.bin/electron-builder.cmd')) npm('ci')
   mkdirSync('compiler', {recursive:true})
-  const installer = resolve('node_modules/electron-winstaller')
-  const vendor = join(installer,'vendor')
-  if (!existsSync(join(vendor,'7z.exe')) && existsSync(join(installer,'script/select-7z-arch.js')))
+  if (!existsSync(sevenZip) && existsSync(join(installer,'script/select-7z-arch.js')))
     execFileSync(process.execPath,['script/select-7z-arch.js'],{cwd:installer,stdio:'inherit'})
   const env = {...process.env, YCIDE_RELEASE_CHANNEL: channel, ELECTRON_CACHE: join(cache,'electron')}
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path')
@@ -92,7 +93,7 @@ if (saved.commit !== commit || saved.version !== version || !['.7z','.zip'].incl
     saved.digest !== sha(readFileSync(base + saved.ext))) throw Error('完整包与当前提交不匹配，请重新打包')
 const root = mkdtempSync(join(cache,'release-'))
 try {
-  run('tar.exe',['-xf',base + saved.ext,'-C',root])
+  extractArchive(base + saved.ext, root, sevenZip)
   guard()
   const store = connect()
   try {

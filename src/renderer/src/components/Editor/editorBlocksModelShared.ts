@@ -1,3 +1,4 @@
+import { unfoldFlowBlocks } from './editorDisplayFlow'
 import { buildBlocks } from './eycBlocks'
 import { computeFlowLines, type FlowSegment } from './eycFlow'
 import type { RenderBlock } from './eycTableModel'
@@ -107,4 +108,27 @@ export function getBlocksFlowModelCached(
   blocksFlowCache.unshift({ text, isClassModule, isResourceTableDoc, model })
   if (blocksFlowCache.length > BLOCKS_FLOW_CACHE_MAX) blocksFlowCache.pop()
   return model
+}
+
+export function numberTableBlocks(blocks: RenderBlock[]) {
+  const tableRowNumMap = new Map<RenderBlock['rows'][number], number>()
+  const sourceLineNumMap = new Map<number, number>()
+  let display = 0
+  for (const blk of blocks) {
+    if (blk.kind === 'table') {
+      for (const row of blk.rows) {
+        if (row.isHeader) continue
+        tableRowNumMap.set(row, ++display)
+        sourceLineNumMap.set(row.lineIndex, display)
+      }
+    } else if (!blk.isVirtual) {
+      sourceLineNumMap.set(blk.lineIndex, ++display)
+    }
+  }
+  return { tableRowNumMap, sourceLineNumMap }
+}
+
+export function tableLineMap(text:string, path:string) {
+  const {blocks,flowMap,flowMaxDepth}=getBlocksFlowModelCached(text,/\.ecc$/i.test(path),/\.erc$/i.test(path))
+  return numberTableBlocks(unfoldFlowBlocks(blocks,{map:flowMap,maxDepth:flowMaxDepth})).sourceLineNumMap
 }
