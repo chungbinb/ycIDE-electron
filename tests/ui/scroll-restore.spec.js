@@ -1,0 +1,38 @@
+const { test, expect } = require('@playwright/test')
+const fs = require('node:fs')
+const path = require('node:path')
+const { _electron: electron } = require('@playwright/test')
+const { closeAppDiscardingChanges } = require('./helpers/close-app')
+
+test('切换程序集标签后保持滚动位置', async ({}, info) => {
+  const root = path.resolve(__dirname, '../..')
+  const dir = info.outputPath('project')
+  fs.mkdirSync(dir, { recursive: true })
+  const mk = (name) => '.版本 2\n.程序集 ' + name + '\n.子程序 _启动子程序\n' + Array.from({ length: 300 }, (_, i) => '调试输出 (' + i + ')').join('\n') + '\n'
+  fs.writeFileSync(path.join(dir, '窗口程序集_启动窗口.eyc'), mk('窗口程序集_启动窗口'))
+  fs.writeFileSync(path.join(dir, '程序集1.eyc'), mk('程序集1'))
+  fs.writeFileSync(path.join(dir, 'p.epp'), ['# YiCode Project File', 'Version=1', 'ProjectName=滚动', 'OutputType=WindowsConsole', 'Platform=windows', '', 'File=EYC|窗口程序集_启动窗口.eyc|1', 'File=EYC|程序集1.eyc|0', ''].join('\n'))
+  const app = await electron.launch({ args: [root, '--user-data-dir=' + info.outputPath('profile'), path.join(dir, 'p.epp')], cwd: root, env: { ...process.env, CI: '1' } })
+  try {
+    const win = await app.firstWindow()
+    await expect(win.locator('#sidebar-panel-project .tree-item').first()).toContainText('滚动')
+    const eycItems = win.locator('#sidebar-panel-project .tree-item:has([data-file-icon="eyc"])')
+    await eycItems.nth(0).dblclick()
+    await expect(win.locator('.eyc-table-wrapper:visible').first()).toBeVisible()
+    await eycItems.nth(1).dblclick()
+    await expect(win.locator('.editor-tab-label').filter({ hasText: '程序集1' }).first()).toBeVisible()
+    await win.locator('.editor-tab-label').filter({ hasText: '窗口程序集_启动窗口' }).first().click()
+    const wrapper = win.locator('.eyc-table-wrapper:visible').first()
+    await wrapper.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await win.waitForTimeout(200)
+    const ratio = () => wrapper.evaluate(el => el.scrollTop / Math.max(el.scrollHeight - el.clientHeight, 1))
+    await expect.poll(ratio).toBeGreaterThan(0.98)
+    await win.locator('.editor-tab-label').filter({ hasText: '程序集1' }).first().click()
+    await expect(win.locator('.eyc-table-wrapper:visible').first()).toBeVisible()
+    await win.locator('.editor-tab-label').filter({ hasText: '窗口程序集_启动窗口' }).first().click()
+    await expect(win.locator('.eyc-table-wrapper:visible').first()).toBeVisible()
+    await expect.poll(ratio).toBeGreaterThan(0.98)
+  } finally {
+    await closeAppDiscardingChanges(app)
+  }
+})
