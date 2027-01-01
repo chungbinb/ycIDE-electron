@@ -101,6 +101,7 @@ import {
   quoteDllTextFieldValue,
   textPosForRelativeX,
   getEffectiveZoom,
+  relativeTextX,
   rebuildLineFlagField,
   splitDebugRenderableText,
   findControlMethodCompletion,
@@ -1494,15 +1495,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const updateLineTextSelect = useCallback((anchorX: number, headX: number): void => {
     const input = inputRef.current
     if (!input) return
-    const rect = input.getBoundingClientRect()
-    const cs = getComputedStyle(input)
-    const text = input.value
-    const zoom = getEffectiveZoom(input)
-
-    // 按输入框真实字体换算 + 计入水平滚动（详见 textPosForRelativeX 的注释）
-    const contentLeft = rect.left + (parseFloat(cs.paddingLeft || '0') + parseFloat(cs.borderLeftWidth || '0')) * zoom
+    const origin = relativeTextX(input, 0)
     const posForClientX = (cx: number): number =>
-      textPosForRelativeX(input, text, cx - contentLeft + input.scrollLeft * zoom)
+      textPosForRelativeX(input, input.value, cx + origin)
     const anchorPos = posForClientX(anchorX)
     const headPos = posForClientX(headX)
     input.setSelectionRange(Math.min(anchorPos, headPos), Math.max(anchorPos, headPos), headPos < anchorPos ? 'backward' : 'forward')
@@ -7434,9 +7429,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       let text = lines[line] ?? ''
       if (target.tagName === 'INPUT') {
         const input = target as HTMLInputElement
-        const style = view.getComputedStyle(input)
-        const x = e.clientX - input.getBoundingClientRect().left - parseFloat(style.paddingLeft)
-          - parseFloat(style.borderLeftWidth) + input.scrollLeft
+        const x = relativeTextX(input, e.clientX)
+        if (x < 0) return
         const pos = textPosForRelativeX(input, input.value, x, 'character')
         text = input.value
         token = codeNames(text,line,true).find(t => t.start <= pos && pos < t.end)
@@ -7453,10 +7447,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     let name = ''
     if (target.tagName === 'INPUT') {
       const input = target as HTMLInputElement
-      const style = getComputedStyle(input)
-      const zoom = getEffectiveZoom(input)
-      const x = e.clientX - input.getBoundingClientRect().left - (parseFloat(style.paddingLeft)
-        + parseFloat(style.borderLeftWidth)) * zoom + input.scrollLeft * zoom
+      const x = relativeTextX(input, e.clientX)
       if (x < 0) return
       const pos = textPosForRelativeX(input, input.value, x, 'character')
       // 只命中实际调用名，跳过字符串、注释及对象成员。
