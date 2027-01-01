@@ -1275,6 +1275,26 @@
 .vd-preview-listbox { display: flex; flex-direction: column; background: var(--vd-preview-bg, #fff); color: var(--vd-preview-text, #000); border: 1px solid var(--vd-preview-border, #828790); overflow: hidden; }
 .vd-preview-listbox-item { padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 1.4; }
 .vd-preview-listbox-item-sel { background: #2a6099; color: #fff; }
+/* 超级列表框：属性面板的类型直接决定设计预览布局。 */
+.vd-preview-listview { display: flex; flex-direction: column; overflow: hidden; }
+.vd-preview-listview-items { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; min-height: 0; padding: 4px; overflow: hidden; }
+.vd-preview-listview-item { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-width: 0; }
+.vd-preview-listview-icon { display: block; width: 16px; height: 16px; flex-shrink: 0; border: 1px solid #7795b3; background: linear-gradient(135deg, #eaf4ff 55%, #94badb 56%); }
+.vd-preview-listview-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-preview-listview-check { width: 12px; height: 12px; border: 1px solid #828790; background: #fff; flex-shrink: 0; }
+.vd-preview-listview[data-view="large-icon"] .vd-preview-listview-item { flex-direction: column; width: 72px; padding: 4px 0; text-align: center; }
+.vd-preview-listview[data-view="large-icon"] .vd-preview-listview-icon { width: 32px; height: 32px; }
+.vd-preview-listview[data-view="large-icon"] .vd-preview-listview-caption { max-width: 100%; }
+.vd-preview-listview[data-view="large-icon"][data-wrap="true"] .vd-preview-listview-caption { white-space: normal; overflow-wrap: anywhere; }
+.vd-preview-listview[data-view="small-icon"] .vd-preview-listview-item { width: 100px; }
+.vd-preview-listview[data-view="list"] .vd-preview-listview-items,
+.vd-preview-listview[data-align-left="true"]:is([data-view="large-icon"], [data-view="small-icon"]) .vd-preview-listview-items { flex-direction: column; flex: 1; }
+.vd-preview-listview[data-view="list"] .vd-preview-listview-item { width: 100px; height: 20px; }
+.vd-preview-listview-header { display: flex; flex-shrink: 0; min-height: 24px; background: #f0f0f0; color: #000; border-bottom: 1px solid #d6d6d6; }
+.vd-preview-listview-header > span { flex-shrink: 0; padding: 3px 6px; border-right: 1px solid #d6d6d6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vd-preview-listview[data-view="report"] .vd-preview-listview-items { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; }
+.vd-preview-listview-cell { height: 22px; padding: 2px 6px; flex-shrink: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vd-preview-listview[data-grid="true"] .vd-preview-listview-cell { border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; }
 /* 选择夹 */
 .vd-preview-tab { display: flex; flex-direction: column; }
 .vd-preview-tab-headers { display: flex; gap: 1px; }

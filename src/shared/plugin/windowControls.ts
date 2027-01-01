@@ -32,10 +32,12 @@ export function windowUnitKey(unit: WindowUnitIdentity): string {
 }
 
 export function findWindowControlUnit<T extends WindowUnitIdentity>(units: T[], control: WindowControlIdentity): T | undefined {
-  const stable = control.libraryId !== undefined || control.typeId !== undefined
-  const matches = units.filter(unit => stable
+  // Imported .e controls may have a library ID and localized type but no type ID.
+  // Keep the library constraint while resolving that type within its own library.
+  const matches = units.filter(unit => control.typeId !== undefined
     ? unit.libraryName === control.libraryId && unit.englishName === control.typeId
-    : unit.name === control.type || unit.englishName === control.type)
+    : (control.libraryId === undefined || unit.libraryName === control.libraryId) &&
+      (unit.name === control.type || unit.englishName === control.type))
   return matches.length === 1 ? matches[0] : undefined
 }
 
