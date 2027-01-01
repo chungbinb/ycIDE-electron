@@ -525,10 +525,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       setDiagnosticsText(currentText)
       return
     }
-    const timer = window.setTimeout(() => {
-      setDiagnosticsText(currentText)
-    }, 120)
-    return () => window.clearTimeout(timer)
+    // 编辑期间冻结诊断：命令还没敲完时实时算诊断，会让当前行立刻出现错误标记（波浪线/标红），
+    // 该行样式与高度随之变化并触发重排，输入框被重建后失焦，用户无法继续输入或退格。
+    // 诊断等提交（editCell 归空）后再一次性刷新，保证「最多提示命令不存在，但不打断输入」。
+    return
   }, [currentText, editCell])
 
   // ===== 行选择状态 =====
@@ -3368,11 +3368,20 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   useEffect(() => {
     const normalizedValue = normalizeNonFlowCommandIndent(value)
     if (normalizedValue !== prevRef.current) {
+      // value 与本编辑器上次写入的值相同（selfEcho），差异只可能来自 normalizeNonFlowCommandIndent
+      // 去掉行首缩进：这是自身回流，不是外部替换，不能借它清空编辑态，否则行内退格/输入会让
+      // 输入框被卸载而失焦。只在确实处于编辑态时才做这项比较，避免非编辑期多算一遍全文。
+      // 用户光标还在行内输入框里，说明任何文本回流都来自自身键入/退格，绝不能清空编辑态：
+      // 否则输入框被卸载，表现为「打几个字母或退格到空行时光标消失，必须重新点这一行」。
+      const typingInInput = document.activeElement === inputRef.current || document.activeElement === paramInputRef.current
+      const selfEcho = value === prevRef.current
+      const indentOnly = typingInInput || (selfEcho && !!editCellRef.current &&
+        normalizedValue.replace(/^[ \t]+/gm, '') === value.replace(/^[ \t]+/gm, ''))
       // 外部替换了整份文本（切换文档标签复用同一编辑器实例 / 全局撤销等外部写入）：挂着的
       // 单元格/行编辑态必须丢弃并抑制其 blur 提交——否则旧文档的编辑值会按旧行号、旧字段
       // commit 进新文本（实测：常量值单元格编辑中切到全局变量文档，「全局变量2, 整数型」被
-      // 写成「全局变量2, 6」）。编辑自身提交的 value 回流不走这里（commit 已同步 prevRef）。
-      if (editCellRef.current) {
+      // 写成「全局变量2, 6」）。
+      if (editCellRef.current && !indentOnly) {
         suppressBlurCommitUntilRef.current = Date.now() + 300
         setEditCell(null)
       }
@@ -9202,10 +9211,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       onChange={e => {
                         const raw = e.target.value
                         const rawPos = e.target.selectionStart ?? raw.length
-                        // IME 组合期间不做任何值改写/光标干预/弹窗更新，否则输入法组合会被取消（候选框闪退）
+                        // IME 组合期间不做任何值改写/光标干预/弹窗更新，否则输入法组合会被取消（候选框闪退）。
+                        // 同时也不能把组合中的拼音实时写回文档：此时命令尚未成词，写回会被当成无效命令
+                        // 触发截断/结构重算，导致输入中途失焦。文档统一等到组合结束（空格或回车选词）再写。
                         if ((e.nativeEvent as InputEvent).isComposing) {
                           setEditVal(raw)
-                          scheduleLiveUpdate(raw)
                           return
                         }
                         const old = editVal
@@ -9274,16 +9284,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       }}
                       onCompositionStart={() => setAcVisible(false)}
                       onCompositionEnd={e => {
-                        // 组合提交后补跑归一化（组合期间跳过了所有改写），并恢复补全弹窗
+                        // 组合提交后补跑归一化（组合期间跳过了所有改写），并恢复补全弹窗。
+                        // 组合期间没有写回文档，这里必须无条件同步一次，否则上屏的内容不会进入源码。
                         const raw = e.currentTarget.value
                         const rawPos = e.currentTarget.selectionStart ?? raw.length
                         const v = normalizeCodeLineInput(raw)
                         const pos = v === raw ? rawPos : normalizeCodeLineInput(raw.slice(0, rawPos)).length
-                        if (v !== raw) {
-                          setEditVal(v)
-                          scheduleLiveUpdate(v)
-                          pendingInputCaretRef.current = pos
-                        }
+                        if (v !== raw) pendingInputCaretRef.current = pos
+                        setEditVal(v)
+                        scheduleLiveUpdate(v)
                         updateCompletion(v, pos)
                       }}
                       onBlur={event => {
