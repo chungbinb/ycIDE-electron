@@ -470,7 +470,13 @@ function parseBlock(reader: MethodCodeReader, resolveName: ResolveName, resolveL
           const call = parseCallWithoutType(reader, resolveName, resolveLibraryName)
           if (call.mask) masked++
           else active++
-          lines.push(indentLine(indent, `${call.mask ? "' " : ''}.判断 (${expressionToText(call.params[0], resolveName, resolveLibraryName)})${call.comment ? `  ' ${call.comment}` : ''}`))
+          // The table editor displays 判断开始 as the first condition itself.
+          // Keep a separate header only when the first condition is masked.
+          const firstActive = masked === 0 && active === 1
+          const keyword = firstActive ? '判断开始' : '判断'
+          const line = indentLine(indent, `${call.mask ? "' " : ''}.${keyword} (${expressionToText(call.params[0], resolveName, resolveLibraryName)})${call.comment ? `  ' ${call.comment}` : ''}`)
+          if (firstActive) lines[start] = line
+          else lines.push(line)
           lines.push(...parseBlock(reader, resolveName, resolveLibraryName, indent + 1, new Set([0x53])))
           if (!reader.eof && reader.readU8() !== 0x53) break
           continue
