@@ -46,6 +46,9 @@ export function filterWindowUnits(
   target = 'windows',
   providerAdapters: WindowControlAdapter[] = providerId === EUI_WINDOW_UI_PROVIDER ? ['eui', 'win32'] : ['win32'],
 ) {
+  // 工程文件里的 Platform 可能只写架构（导入 .e 后写成 x64）：补上系统平台前缀，
+  // 才能与控件声明的 windows-x64 / windows-x86 等目标对上，否则整个组件箱都会被判成不支持。
+  if (/^(x64|x86|arm64)$/.test(target)) target = `${normalizeRuntimePlatform(process.platform)}-${target}`
   const euiProperties: Partial<Record<NonNullable<LibraryWindowUnit['runtimeType']>, string[]>> = {
     EuiButton: ['标题'],
     EuiInput: ['内容', '是否允许多行'],

@@ -311,6 +311,7 @@ export const UNIT_ICON_MAP: Record<string, string> = {
   '横向滚动条': 'hscrollbar',
   '纵向滚动条': 'vscrollbar',
   '通用对话框': 'dialog',
+  '拖放对象': 'cursor',
   '画板': 'panel',
   '超级列表框': 'datagrid',
   '选择夹': 'tab',
@@ -398,25 +399,15 @@ export const UNIT_ICON_FILE_MAP: Record<string, string> = {
   'VideoCamera_16x.png': 'image',
 }
 
-function isCoreLibraryUnit(libraryName?: string): boolean {
-  const raw = typeof libraryName === 'string' ? libraryName.trim().toLowerCase() : ''
-  if (!raw) return false
-  if (raw === 'krnln' || raw === 'core') return true
-  return raw.includes('核心支持库')
-}
-
 export function resolveUnitIconName(unitName: string, iconFileName?: string, libraryName?: string): string {
   const iconFile = typeof iconFileName === 'string' ? iconFileName.trim() : ''
   if (iconFile) {
     const fileName = iconFile.replace(/\\/g, '/').split('/').pop() || iconFile
     const mapped = UNIT_ICON_FILE_MAP[fileName]
     if (mapped && ICON_MAP[mapped]) return mapped
-    return 'unknown-unit'
   }
-
-  if (isCoreLibraryUnit(libraryName)) {
-    return UNIT_ICON_MAP[unitName] || 'unknown-unit'
-  }
-
-  return 'unknown-unit'
+  // 组件中文名映射对核心库与第三方库通用：没有图标文件的单元（如拖放对象、超级列表框）不会再退成未知问号。
+  // libraryName 保留在签名里供调用方传参，未知库仍由下面的兜底处理。
+  void libraryName
+  return UNIT_ICON_MAP[unitName] || 'unknown-unit'
 }
