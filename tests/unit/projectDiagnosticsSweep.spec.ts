@@ -133,4 +133,11 @@ describe('sweepFileDiagnostics：未打开文件的编译前扫描', () => {
     expect(problems.some(p => p.message.includes('未知命令"取盘符"'))).toBe(false)
     expect(problems.some(p => p.message.includes('括号不匹配'))).toBe(true)
   })
+
+  it('菜单名与省略对象前缀的窗口方法不误报（弹出菜单 (菜单, , )）', () => {
+    const problems = run('.子程序 _超级列表框_数据_右键单击表项\n弹出菜单 (菜单, , )', {
+      windowControls: [{ name: '超级列表框1', type: '超级列表框' }, { name: '菜单', type: '菜单' }],
+    })
+    expect(problems).toEqual([])
+  })
 })

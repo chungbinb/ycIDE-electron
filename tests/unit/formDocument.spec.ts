@@ -276,3 +276,12 @@ test('新窗口未读盘即可查询，改绑程序集后不沿用旧程序集�
   expect(windowSymbols([], [live], '窗口').controlsForSource('新的.eyc').map(c=>c.name)).toEqual(['主窗','按钮1'])
   expect(windowSymbols(disk, [live], '窗口').projectWindows[0].subs).toEqual([])
 })
+
+test('窗口菜单项名称与控件一起作为窗口对象符号',()=>{
+  const form = {name:'主窗',sourceFile:'主窗.eyc',controls:[{name:'按钮1',type:'按钮'}],
+    menu:[{name:'菜单',caption:'文件',children:[{name:'菜单_打开',caption:'打开'},{separator:true}]}]}
+  const live = createFormTab('主窗.efw',JSON.stringify(form))
+  const symbols = windowSymbols([], [live], '窗口')
+  expect(symbols.controlsForSource('主窗.eyc').map(c=>c.name)).toEqual(['主窗','按钮1','菜单','菜单_打开'])
+  expect(symbols.controlsForSource('主窗.eyc')[2]).toMatchObject({type:'菜单'})
+})

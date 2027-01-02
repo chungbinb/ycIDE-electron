@@ -17,7 +17,7 @@ import { DocumentWindows } from './DocumentWindows'
 import PluginManagerDialog from '../PluginManagerDialog/PluginManagerDialog'
 import Icon from '../Icon/Icon'
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, useImperativeHandle, forwardRef, Component, type ErrorInfo, type ReactNode } from 'react'
-import { useEycProjectSymbols, isEycSourceLanguage } from '../../languages/eyc/projectSymbols'
+import { useEycProjectSymbols, isEycSourceLanguage, windowMenuNames } from '../../languages/eyc/projectSymbols'
 import { collectProjectCallables, projectSourcePath, sourcePathKey } from '../../languages/eyc/projectCallables'
 import { EycLanguageServiceContext, EMPTY_DECORATIONS } from '../../languages/eyc/languageService'
 import { collectRenderers, pickRenderer } from '../../../../shared/plugin/rendererContributions'
@@ -1734,6 +1734,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { welcomePage?: React.R
             controls: [
               { name: fd.name, type: '窗口' },
               ...(fd.controls || []).map(c => ({ name: c.name, type: c.type, libraryId: c.libraryId, typeId: c.typeId, properties: c.properties })),
+              // 窗口菜单项也是源码里可引用的对象名（「弹出菜单 (菜单, , )」），一并作为已知窗口对象。
+              ...windowMenuNames(fd.menu).map(name => ({ name, type: '菜单' })),
             ],
           })
         }
