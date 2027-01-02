@@ -60,6 +60,8 @@ export function resolveControlPropValue(prop: LibUnitProperty, control: DesignCo
     if (stored === undefined && fallback !== undefined) return fallback
   }
   if (stored !== undefined && !Array.isArray(stored)) return stored
+  // 组合框：旧窗体未保存「现行选中项」时按 -1（无选中项）解析，0 才是第一项
+  if (control.type === '组合框' && prop.name === '现行选中项') return -1
   const field = getControlFieldValue(prop.name, control)
   if (field !== undefined) return field
   return getDefaultPropValue(prop)

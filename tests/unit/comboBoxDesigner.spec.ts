@@ -63,6 +63,8 @@ it('组合框默认现行选中项为 -1，预览显示空白，0 显示第一�
   const defaults = initialProperties('krnln', '组合框')
   expect(defaults['现行选中项']).toBe(-1)
   expect(resolveControlPropValue(curSelProp, comboControl(defaults))).toBe(-1)
+  // 旧窗体未保存「现行选中项」时属性面板同样显示 -1，而不是类型默认的 0
+  expect(resolveControlPropValue(curSelProp, comboControl({}))).toBe(-1)
 
   const latest = await renderCombo(comboControl({ ...defaults, 列表项目: '甲\n乙\n丙' }))
   const previewText = () => host.querySelector('.vd-preview-combo .vd-preview-combo-text')?.textContent
