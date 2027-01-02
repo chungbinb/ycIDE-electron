@@ -13,7 +13,7 @@ import { windowUnitKey, type WindowControlIdentity } from '../../../../shared/pl
 import { projectSourcePath, sourcePathKey } from './projectCallables'
 
 type WindowControlSymbol = WindowControlIdentity & { name: string; properties?: Record<string, unknown> }
-type WinControlEntry = { path: string; source: string; name: string; controls: WindowControlSymbol[]; subs: string[] }
+type WinControlEntry = { path: string; source: string; name: string; controls: WindowControlSymbol[]; subs: string[]; menus?: string[] }
 
 export function windowControlSymbolType({ type, libraryId, typeId }: WindowControlIdentity) {
   if (libraryId === undefined && typeId === undefined) return type
@@ -26,6 +26,22 @@ function windowSubroutines(text: string) {
     const name = /^\s*\.子程序\s+([^,，\n]+)/.exec(line)?.[1].trim()
     if (name) names.push(name)
   }
+  return names
+}
+
+// 窗口菜单项在源码里也是可引用的对象名（如「弹出菜单 (菜单, , )」），按菜单树逐级收集名称。
+export function windowMenuNames(items: unknown): string[] {
+  const names: string[] = []
+  const walk = (list: unknown) => {
+    if (!Array.isArray(list)) return
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue
+      const name = String((item as { name?: unknown }).name ?? '').trim()
+      if (name) names.push(name)
+      walk((item as { children?: unknown }).children)
+    }
+  }
+  walk(items)
   return names
 }
 
@@ -44,7 +60,7 @@ export function windowSymbols(disk: WinControlEntry[], tabs: EditorTab[], topLev
     if (!form) continue
     const source = form.sourceFile || form.name + '.eyc'
     const subs = previous && sourcePathKey(previous.source) === sourcePathKey(source) ? previous.subs : []
-    projectWindows.push({ path, name: form.name, source, controls: form.controls, subs })
+    projectWindows.push({ path, name: form.name, source, controls: form.controls, subs, menus: windowMenuNames(form.menu) })
   }
   projectWindows.push(...unopened.values())
   // A4 会一次改动窗口和关联程序集，未保存的事件名也要同步到其他窗口的补全。
@@ -67,6 +83,7 @@ export function windowSymbols(disk: WinControlEntry[], tabs: EditorTab[], topLev
     const include = (win: WinControlEntry) => {
       add({name:win.name, type:topLevel})
       win.controls.forEach(add)
+      for (const menu of win.menus ?? []) add({ name: menu, type: '菜单' })
     }
     // 独立编辑窗口按自身关联的程序集优先处理同名组件，与当前焦点无关。
     const file = sourceFileName.toLowerCase()
@@ -564,7 +581,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
             const eycName = (data.sourceFile || `${name}.eyc`)
             const eycContent = await window.api?.project?.readFile(projectSourcePath(projectDir, eycName))
             const subs = windowSubroutines(eycContent || '')
-            const entry: WinControlEntry = { path: projectSourcePath(projectDir, f), source: eycName, name, controls, subs }
+            const entry: WinControlEntry = { path: projectSourcePath(projectDir, f), source: eycName, name, controls, subs, menus: windowMenuNames(data.menu) }
             list.push(entry)
           } catch { /* 跳过无法解析的 .efw */ }
         }

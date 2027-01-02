@@ -1,6 +1,6 @@
 import { parseLines } from './eycBlocks'
 import { FLOW_KW } from './eycFlow'
-import { LOGIC_OPERATOR_ALIASES } from './editorCoreUtils'
+import { LOGIC_OPERATOR_ALIASES, WINDOW_METHOD_WHITELIST } from './editorCoreUtils'
 import {
   buildControlPropTypes,
   buildEditorDiagnosticsProblems,
@@ -94,6 +94,8 @@ export function sweepFileDiagnostics(opts: DiagnosticProjectTypes & {
     if (n) validCommandNames.add(n)
   }
   for (const a of LOGIC_OPERATOR_ALIASES) validCommandNames.add(a)
+  // 窗口/组件通用方法（如「弹出菜单」）只存在于 ABI 映射，不在命令目录里，但易语言允许省略对象前缀调用。
+  for (const name of WINDOW_METHOD_WHITELIST) validCommandNames.add(name)
 
   return buildEditorDiagnosticsProblems({
     text,

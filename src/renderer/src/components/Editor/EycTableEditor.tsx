@@ -97,6 +97,7 @@ import {
   BUILTIN_TYPE_ITEMS,
   LOGIC_OPERATOR_ALIASES,
   MEMBER_DELIMITER_REGEX,
+  WINDOW_METHOD_WHITELIST,
   clampNumber,
   colorize,
   formatOps,
@@ -5342,8 +5343,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     for (const c of allCommandsRef.current) {
       if (c.category.includes('常量') || c.name.startsWith('#')) continue
       s.add(c.name)
-      if (c.name === '对象.取窗口句柄') s.add('取窗口句柄')
     }
+    // 窗口/组件通用方法（如「取窗口句柄」「弹出菜单」）只存在于 ABI 映射，不进独立命令表，
+    // 但易语言允许省略对象前缀直接调用，这里按内置白名单放行，避免原版源码被判成「未知命令」。
+    for (const name of WINDOW_METHOD_WHITELIST) s.add(name)
     for (const c of dllCompletionItemsRef.current) s.add(c.name)
     for (const name of userSubCompletionNames) s.add(name)
     for (const k of FLOW_KW) s.add(k)
