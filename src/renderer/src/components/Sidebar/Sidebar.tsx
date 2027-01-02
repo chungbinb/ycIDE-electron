@@ -1,3 +1,4 @@
+import { v3Item, v3Info } from '../v3Library'
 import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { resolveFormPropValue, resolveControlPropValue } from '../Editor/designProperties'
 import { LibrarySidebar } from '../LibraryDialog/LibraryDialog'
@@ -15,7 +16,8 @@ import ListItemEditorDialog from '../Editor/ListItemEditorDialog'
 import ListViewColumns from '../Editor/ListViewColumns'
 import ModuleReferences, { withModuleReferences } from './ModuleReferences'
 import { filterProjectTree, matchesProjectTreeQuery, parseProjectTreeQuery, splitLabelByQuery } from './projectTreeFilter'
-import { projectSourcePath } from '../../languages/eyc/projectCallables'
+import { projectSourcePath, sourcePathKey } from '../../languages/eyc/projectCallables'
+import { debugFileKey } from '../Editor/documentView'
 import type { SidebarTab } from '../../stores/uiLayoutStore'
 import '../Icon/Icon.css'
 import { ProjectTreeIcon, projectSymbol, projectSymbolLabel, type SymbolName } from './ProjectTreeIcon'
@@ -47,9 +49,10 @@ const setCssVars = (element: HTMLElement | null, vars: Record<string, string>): 
   }
 }
 
-interface SidebarProps {
-  width: number
-  onResize: (width: number) => void
+import { views } from '../../workbench/layout/views'
+
+export interface SidebarProps {
+  primary?: boolean
   placement?: 'left' | 'right'
   selection?: SelectionTarget
   gitPanelRef?: React.Ref<HTMLDivElement>
@@ -125,7 +128,7 @@ function resolveNodeFileKey(node: TreeNode): string {
   const ownerFile = declMatch?.[1]
   const openFileId = node.fileId || ownerFile || node.id
   const openFileName = node.fileName || ownerFile || node.label
-  return (openFileId || openFileName || '').replace(/^.*[\\/]/, '').toLowerCase()
+  return (node.fileName || openFileId || openFileName || '').replace(/\\/g,'/').toLowerCase()
 }
 
 function hasModifiedDescendant(node: TreeNode, modifiedFileKeys?: Set<string>): boolean {
@@ -182,7 +185,8 @@ function TreeItem({
   const openFileName = node.fileName || ownerFile || (isFileNode ? node.id : node.label)
   // 同一文件的声明共用 openFileId，选中状态只匹配一个节点。
   const activeItemId = activeFileId && focusedItemId?.startsWith(activeFileId + '::') ? focusedItemId : activeFileId
-  const isActiveItem = node.referenceMenu ? focusedItemId === node.id : node.id === activeItemId
+  const isActiveItem = node.referenceMenu ? focusedItemId === node.id : node.id === activeItemId ||
+    !!(isFileNode && activeItemId && resolveNodeFileKey(node)===activeItemId.toLowerCase())
   const fileKey = resolveNodeFileKey(node)
   const isModifiedFile = isFileNode && !!fileKey && !!modifiedFileKeys?.has(fileKey)
   const isModifiedCategory = node.type === 'folder' && depth > 0 && hasModifiedDescendant(node, modifiedFileKeys)
@@ -573,9 +577,9 @@ function toggleKey(keys: Set<string>, key: string): Set<string> {
 }
 
 function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }): React.JSX.Element {
-  const [libs, setLibs] = useState<LibItem[]>([])
+  const [libs, setLibs] = useState<LibItem[]>([v3Item])
   const [listState, setListState] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [libDetails, setLibDetails] = useState<Record<string, LibDetail | null>>({})
+  const [libDetails, setLibDetails] = useState<Record<string, LibDetail | null>>({ [v3Item.name]: v3Info })
   const [expandedLibs, setExpandedLibs] = useState<Set<string>>(new Set())
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
   const [query, setQuery] = useState('')
@@ -589,7 +593,7 @@ function LibraryPanel({ onHint }: { onHint?: (hint: LibraryHintInfo) => void }):
     let active = true
     window.api.library.getList().then((list: LibItem[]) => {
       if (!active) return
-      setLibs(list.filter(lib => lib.loaded))
+      setLibs([...list.filter(lib => lib.loaded), v3Item])
       setListState('ready')
     }).catch(() => { if (active) setListState('error') })
     return () => { active = false }
@@ -2072,10 +2076,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
   )
 }
 
-function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree: roots, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
-  const SIDEBAR_MIN_WIDTH = 150
-  const SIDEBAR_MAX_WIDTH = 500
-  const SIDEBAR_RESIZE_STEP = 16
+function Sidebar({ gitPanelRef, themeListRef, primary, placement = 'left', selection, activeTab, onSelectControl, onPropertyChange, projectTree: roots, onOpenFile, activeFileId, projectDir, openTabs = [], onEventNavigate, onSaveProject, onCloseProject, onLibraryChange, onLibraryHint, onProjectNodeAction, canPasteWindow = false }: SidebarProps): React.JSX.Element {
   const [windowUnits, setWindowUnits] = useState<LibWindowUnit[]>([])
   const [projectNames, setProjectNames] = useState<string[]>([])
 
@@ -2088,11 +2089,12 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
   }, [projectDir])
 
   useEffect(() => {
-    loadWindowUnits()
-    const handler = () => { loadWindowUnits(); onLibraryChange?.() }
+    if (activeTab !== 'project' && activeTab !== 'property') return
+    if (activeTab === 'property') loadWindowUnits()
+    const handler = () => { if (activeTab === 'property') loadWindowUnits(); else onLibraryChange?.() }
     const dispose = window.api.on('library:loaded', handler)
     return () => { dispose() }
-  }, [loadWindowUnits, onLibraryChange])
+  }, [loadWindowUnits, onLibraryChange, activeTab])
 
   // 加载项目中所有 .efw 的窗口名称（用于项目级窗口重名检查，控件只在窗口内检查）
   useEffect(() => {
@@ -2120,69 +2122,7 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
     return () => { cancelled = true }
   }, [projectDir, activeTab, selection])
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault()
-    const startX = e.clientX
-    const startWidth = width
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const delta = e.clientX - startX
-      const nextWidth = placement === 'right' ? startWidth - delta : startWidth + delta
-      const newWidth = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, nextWidth))
-      onResize(newWidth)
-    }
-
-    const handleMouseUp = () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-    }
-
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseup', handleMouseUp)
-  }, [width, onResize, placement, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH])
-
-  const handleResizerKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      const next = placement === 'right'
-        ? Math.min(SIDEBAR_MAX_WIDTH, width + SIDEBAR_RESIZE_STEP)
-        : Math.max(SIDEBAR_MIN_WIDTH, width - SIDEBAR_RESIZE_STEP)
-      onResize(next)
-      return
-    }
-
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      const next = placement === 'right'
-        ? Math.max(SIDEBAR_MIN_WIDTH, width - SIDEBAR_RESIZE_STEP)
-        : Math.min(SIDEBAR_MAX_WIDTH, width + SIDEBAR_RESIZE_STEP)
-      onResize(next)
-      return
-    }
-
-    if (event.key === 'Home') {
-      event.preventDefault()
-      onResize(SIDEBAR_MIN_WIDTH)
-      return
-    }
-
-    if (event.key === 'End') {
-      event.preventDefault()
-      onResize(SIDEBAR_MAX_WIDTH)
-    }
-  }, [onResize, width, placement, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_RESIZE_STEP])
-
-  const tabTitle = activeTab === 'project' ? '项目管理器'
-    : activeTab === 'library' ? '支持库'
-    : activeTab === 'libraries' ? '支持库管理'
-    : activeTab === 'plugins' ? '插件管理'
-    : activeTab === 'git' ? '源代码管理'
-    : activeTab === 'themes' ? '主题管理器'
-    : '属性'
+  const tabTitle = views[activeTab].label
 
   // 当前选中组件的事件列表
   const selectedEvents = useMemo<LibUnitEvent[]>(() => {
@@ -2225,20 +2165,14 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
       const persistedValue = documentText(tab)
       if (persistedValue === tab.savedValue) continue
       const tabPath = tab.filePath || tab.id
-      const fileKey = (tabPath || '').replace(/^.*[\\/]/, '').toLowerCase()
+      const fileKey = debugFileKey(projectDir,tabPath).toLowerCase()
       if (!fileKey) continue
       keys.add(fileKey)
       if (tab.aiModified) aiKeys.add(fileKey)
     }
     return { modifiedFileKeys: keys, aiModifiedFileKeys: aiKeys }
-  }, [openTabs])
+  }, [openTabs,projectDir])
   const eventSubsCacheRef = useRef<Map<string, Set<string>>>(new Map())
-  const sidebarRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    sidebarRef.current?.style.setProperty('--sidebar-width', `${width}px`)
-  }, [width])
-
   useEffect(() => {
     if (!projectContextMenu) return
     const close = (): void => setProjectContextMenu(null)
@@ -2326,12 +2260,8 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
     let cancelled = false
     ;(async () => {
       const sourceFile = currentForm.sourceFile || `${currentForm.name}.eyc`
-      const sourceFileName = sourceFile.replace(/^.*[\\/]/, '')
-      const liveTab = openTabs.find(tab => {
-        if (tab.language !== 'eyc') return false
-        const tabFileName = (tab.filePath || tab.id || '').replace(/^.*[\\/]/, '')
-        return tabFileName === sourceFileName
-      })
+      const sourceKey = sourcePathKey(projectSourcePath(projectDir,sourceFile))
+      const liveTab = openTabs.find(tab => tab.language==='eyc' && sourcePathKey(tab.filePath || tab.id)===sourceKey)
       const content = liveTab?.value ?? await window.api?.project?.readFile(projectSourcePath(projectDir, sourceFile))
       const next = new Set<string>()
       if (content) {
@@ -2405,9 +2335,9 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
   }, [activeTab, projectTree])
 
   return (
-    <aside id="workbench-side-panel" ref={sidebarRef} className={`sidebar ${placement === 'right' ? 'sidebar-right' : ''}`} aria-labelledby="workbench-side-panel-title">
-      <div className="sidebar-header" id="workbench-side-panel-title">{tabTitle}</div>
-      {roots?.map(root => root.projectDir && <ModuleReferences key={root.projectDir} dir={root.projectDir} register={registerModuleNode} />)}
+    <aside id={primary ? 'workbench-side-panel' : undefined} className={`sidebar ${placement === 'right' ? 'sidebar-right' : ''}`} aria-label={tabTitle}>
+      <div className="sidebar-header" title="拖动调整停靠位置，右键设置布局">{tabTitle}</div>
+      {activeTab === 'project' && roots?.map(root => root.projectDir && <ModuleReferences key={root.projectDir} dir={root.projectDir} register={registerModuleNode} />)}
       <div className="sidebar-content">
         {activeTab === 'project' && (
           <div id="sidebar-panel-project">
@@ -2633,18 +2563,6 @@ function Sidebar({ gitPanelRef, themeListRef, width, onResize, placement = 'left
           )}
         </div>
       )}
-      <div
-        className="sidebar-resizer"
-        onMouseDown={handleMouseDown}
-        onKeyDown={handleResizerKeyDown}
-        role="separator"
-        aria-label="调整侧栏宽度"
-        aria-orientation="vertical"
-        aria-valuenow={Math.round(width)}
-        aria-valuemin={SIDEBAR_MIN_WIDTH}
-        aria-valuemax={SIDEBAR_MAX_WIDTH}
-        tabIndex={0}
-      />
     </aside>
   )
 }

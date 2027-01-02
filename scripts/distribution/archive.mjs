@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { basename, dirname, join, relative } from 'node:path'
 import { extractFile, listPackage } from '@electron/asar'
 import AdmZip from 'adm-zip'
+import { isPersonalPath } from './release-paths.mjs'
 import { pkg, root, sevenZip } from './build.mjs'
 
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -94,12 +95,16 @@ export function unexpectedCredential(path, hash) {
 
 // 这几类交付文件可能在打包时就被过滤掉，单纯核对压缩前后的文件列表无法发现。
 export function checkSourceFiles(files, issue) {
+  for (const path of Object.keys(files)) {
+    if (isPersonalPath(path)) issue('unexpected',path,'包内包含个人配置或非发布主题')
+  }
   for (const dir of ['plugins','themes','sdk/native']) {
     const base=join(root,dir)
     for (const entry of readdirSync(base,{recursive:true,withFileTypes:true})) {
       if (!entry.isFile()) continue
       const src=join(entry.parentPath,entry.name)
       const suffix=relative(base,src).replaceAll('\\','/')
+      if (dir==='themes' && isPersonalPath('themes/'+suffix)) continue
       if (dir==='sdk/native' && suffix.split('/').includes('build')) continue
       const path=(dir==='sdk/native'?'resources/':'')+dir+'/'+suffix
       if (!Object.hasOwn(files,path)) issue('missing',path,'构建产物中缺少发布源文件')

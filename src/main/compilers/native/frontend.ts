@@ -3847,10 +3847,34 @@ function lowerFunction(
   }
   // parent, source location, then null-terminated pairs of descriptor and slot address
   if (layout) localCount += 6 + 4 * layout.slots.length
+  // x86 易语言兼容：成员赋值之后，紧随的汇编可从 EBX 访问整个记录。
+  // 只允许可证明与原始 DWORD 布局一致的实际存储，不能把托管指针当作成员值。
+  function x86RecordBase(name: string): NativeSlot | undefined {
+    const scope = scopeOf(name)
+    const record = scope?.records.get(name)
+    if (!scope || !record || record.arrayLength !== undefined || record.classTag !== undefined ||
+        record.refs.size || record.lengths.size || record.procedureFields?.size) return
+    let first: NativeSlot | undefined
+    let offset = 0
+    for (const [field, type] of record.fields) {
+      const slot = scope.get(name + '.' + field)
+      if (!slot || slot.indirect || slot.length !== undefined || (type !== 'int' && type !== 'bool') ||
+          record.widths.get(field) !== 4 || (slot.integerBytes ?? 4) !== 4) return
+      first ??= slot
+      if (slot.storage !== first.storage || slot.slot !== first.slot + offset) return
+      offset++
+    }
+    return first
+  }
+
+  let preserveX86Ebx = false
   function readBlock(loopDepth: number): NativeStatement[] {
     const statements: NativeStatement[] = []
+    let assignedRecord: string | undefined
     let line: SourceLine | undefined
     while ((line = lines[position])) {
+      const previousRecord: string | undefined = assignedRecord
+      assignedRecord = undefined
       const { location } = line
       let text=line.text
       if (callableNames.has(text) && !scopeOf(text)) text += ' ()'
@@ -4041,7 +4065,9 @@ function lowerFunction(
           statements.push({ kind: 'return', value: runtimeValue('timestampCounter', 'long').value })
           position = lines.length
         } else {
-          statements.push({ kind: 'inlineBytes', bytes })
+          const base = previousRecord && x86RecordBase(previousRecord)
+          if (base) preserveX86Ebx = true
+          statements.push(base ? { kind: 'inlineBytes', bytes, x86RecordBase: base } : { kind: 'inlineBytes', bytes })
         }
       } else if (name === '返回') {
         const args = command?.args ?? []
@@ -4239,6 +4265,7 @@ function lowerFunction(
         if (member && scopeOf(member[1])) {
           const target = variable(member[1] + '.' + member[2], location)
           statements.push({ kind: 'store', target, value: value(member[3], location, target.type, false, target.integerBytes) })
+          if (pointerSize === 4) assignedRecord = member[1]
           continue
         }
         const control = window && lowerControlAssignment(text, location, window, callableNames, arg => lowerValue(arg, location))
@@ -5364,6 +5391,7 @@ function lowerFunction(
   return {
     debugLayout: layout, name: fn.symbol, location: fn.location, parameters, resultType: fn.resultRecord ? undefined : fn.resultType,
     module: fn.module, version: fn.version, exported: fn.exported, exportName:fn.exportName,
+    ...(preserveX86Ebx ? {preserveX86Ebx: true} : {}),
     maxCallArgs, localCount, managedLocals, finalizers, body: [...initializers, ...body],
   }
 }

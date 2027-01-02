@@ -36,7 +36,7 @@ test('启动默认列出最近项目，点击打开后可切换到自动恢复',
     const first = await launch(project);
     await expect(first.locator('.editor-tab-label').first()).toContainText('程序');
     const home = await launch();
-    const recent = home.locator('.editor-recent button').filter({ hasText: '示例项目' });
+    const recent = home.locator('.skin-welcome .recent-open').filter({ hasText: '示例项目' });
     await expect(recent).toHaveAttribute('title', project);
     await expect(home.locator('.editor-tab-label')).toHaveCount(0);
     await recent.click();

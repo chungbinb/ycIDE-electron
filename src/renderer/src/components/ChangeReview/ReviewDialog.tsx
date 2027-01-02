@@ -22,12 +22,13 @@ interface Props {
   note?: string
   owner?: Document
   actions?: ReviewAction[]
+  locate?: (line: number) => Promise<void>
   conflict?: { text: string; apply: (choices: ConflictChoice[]) => Promise<void> }
   close: () => void
 }
 
 const PAGE = 30
-export function ReviewDialog({ path, before, after, title, left, right, note, owner, actions, conflict, close }: Props) {
+export function ReviewDialog({ path, before, after, title, left, right, note, owner, actions, locate, conflict, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const anchor = useRef<{ section: HTMLElement; offset: number } | null>(null)
@@ -162,13 +163,20 @@ export function ReviewDialog({ path, before, after, title, left, right, note, ow
         {blocks.slice(page*PAGE, (page+1)*PAGE).map((block, i) => {
           const id = page*PAGE + i
           return <section key={id} className="review-block">
-            <label className="review-block-title">
-              {selectable && <input type="checkbox" aria-label={'选择差异 ' + (id+1)} disabled={busy || !!pending}
-                checked={selected.includes(id)} onChange={e => setSelected(e.target.checked ? [...selected,id] : selected.filter(n => n !== id))} />}
-              <span>#{id+1}</span>
-              <strong>{block.title || '第 ' + (block.newAt+1) + ' 行'}</strong>
-              <code>−{block.oldAt+1},{block.removed.length}　+{block.newAt+1},{block.added.length}</code>
-            </label>
+            <div className="review-block-heading">
+              <label className="review-block-title">
+                {selectable && <input type="checkbox" aria-label={'选择差异 ' + (id+1)} disabled={busy || !!pending}
+                  checked={selected.includes(id)} onChange={e => setSelected(e.target.checked ? [...selected,id] : selected.filter(n => n !== id))} />}
+                <span>#{id+1}</span>
+                <strong>{block.title || '第 ' + (block.newAt+1) + ' 行'}</strong>
+                <code>−{block.oldAt+1},{block.removed.length}　+{block.newAt+1},{block.added.length}</code>
+              </label>
+              {locate && <button type="button" disabled={busy || !!pending} className="review-locate"
+                aria-label={'定位差异 ' + (id+1)} title="在编辑器中定位当前工作区文件"
+                onClick={() => void submit(() => locate(Math.max(1, Math.min(review.after.length, block.newAt + 1))))}>
+                定位
+              </button>}
+            </div>
             <BlockRows index={id} block={block} review={review} split={split} sources={table ? sources : undefined} />
           </section>
         })}

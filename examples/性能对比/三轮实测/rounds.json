@@ -1,0 +1,3067 @@
+{
+  "rounds": 3,
+  "started": "2026-12-31T18:41:14.248Z",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+  "windows": "10.0.19045",
+  "cpp": "0e7bb891e72aa9e174933bf69fa87a8710714d1b4e916576ae157d22f0aaeeed",
+  "zig": "0.17.0-dev.1417+20befa4e6",
+  "clang": "clang version 22.1.0 (https://github.com/llvm/llvm-project 4434dabb69916856b824f68a64b029c67175e532)",
+  "binaries": [
+    {
+      "arch": "x86",
+      "tool": "native",
+      "sha256": "a392604d2d0294d5da531d7202775721b45b7ec48d8e55d16021bfae4bd06e7c"
+    },
+    {
+      "arch": "x86",
+      "tool": "zig",
+      "sha256": "c50a08e034ee8b6f1c376ae77a1575237ec5270cd49405d2722ad3cbad94999a"
+    },
+    {
+      "arch": "x86",
+      "tool": "llvm",
+      "sha256": "5cc3721bb6f73780d99cab9bda77a2f7709b70eda74df35a2eb21873534e52d1"
+    },
+    {
+      "arch": "x64",
+      "tool": "native",
+      "sha256": "c919ac546bd3f531b1051533f68cac51ebe33247c45a3966a96ead6fa8457acf"
+    },
+    {
+      "arch": "x64",
+      "tool": "zig",
+      "sha256": "a648940e6dbb61329ac9eab49690f323d387a2ede7123f2bbb9292a685514206"
+    },
+    {
+      "arch": "x64",
+      "tool": "llvm",
+      "sha256": "89761a0a59275c5745804b50737c0bbb8ec812e59997455759bac8edc6035097"
+    }
+  ],
+  "samples": [
+    {
+      "round": 1,
+      "arch": "x86",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 59155,
+          "result": 101000
+        },
+        {
+          "ticks": 36408,
+          "result": 100400505
+        },
+        {
+          "ticks": 1116460,
+          "result": 499
+        },
+        {
+          "ticks": 1731957,
+          "result": 1260
+        },
+        {
+          "ticks": 3139355,
+          "result": 10000
+        },
+        {
+          "ticks": 396866,
+          "result": -420015000
+        },
+        {
+          "ticks": 207497,
+          "result": 3
+        },
+        {
+          "ticks": 8745,
+          "result": 60000
+        },
+        {
+          "ticks": 5548194,
+          "result": 1
+        },
+        {
+          "ticks": 6283354,
+          "result": 0
+        },
+        {
+          "ticks": 1005196,
+          "result": 50048
+        },
+        {
+          "ticks": 21113903,
+          "result": 2000000
+        },
+        {
+          "ticks": 622808,
+          "result": 23
+        },
+        {
+          "ticks": 278038,
+          "result": 10000
+        },
+        {
+          "ticks": 10593991,
+          "result": 2816
+        },
+        {
+          "ticks": 2617135,
+          "result": 400000
+        },
+        {
+          "ticks": 5463029,
+          "result": 23
+        },
+        {
+          "ticks": 10730003,
+          "result": 40000
+        },
+        {
+          "ticks": 14367331,
+          "result": 2896
+        },
+        {
+          "ticks": 8905339,
+          "result": 6784
+        },
+        {
+          "ticks": 8422281,
+          "result": 19584
+        },
+        {
+          "ticks": 9860944,
+          "result": 5000
+        },
+        {
+          "ticks": 15976,
+          "result": 8
+        },
+        {
+          "ticks": 33226,
+          "result": 64505
+        },
+        {
+          "ticks": 1394117,
+          "result": 1000
+        },
+        {
+          "ticks": 9809203,
+          "result": 40000
+        },
+        {
+          "ticks": 6344560,
+          "result": 26624
+        },
+        {
+          "ticks": 644514,
+          "result": 10000000
+        },
+        {
+          "ticks": 682266,
+          "result": 10000000
+        },
+        {
+          "ticks": 18793471,
+          "result": 32768
+        },
+        {
+          "ticks": 915202,
+          "result": 1152
+        },
+        {
+          "ticks": 18430705,
+          "result": 28800
+        },
+        {
+          "ticks": 964033,
+          "result": 5000000
+        },
+        {
+          "ticks": 1339396,
+          "result": 1152
+        },
+        {
+          "ticks": 30083048,
+          "result": 20000000
+        },
+        {
+          "ticks": 30237231,
+          "result": 0
+        },
+        {
+          "ticks": 12046389,
+          "result": 23
+        },
+        {
+          "ticks": 13150227,
+          "result": 52992
+        },
+        {
+          "ticks": 562407,
+          "result": 23
+        },
+        {
+          "ticks": 15386653,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "arch": "x64",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 49427,
+          "result": 101000
+        },
+        {
+          "ticks": 33852,
+          "result": 100400505
+        },
+        {
+          "ticks": 809026,
+          "result": 499
+        },
+        {
+          "ticks": 728671,
+          "result": 1260
+        },
+        {
+          "ticks": 1146362,
+          "result": 10000
+        },
+        {
+          "ticks": 257645,
+          "result": -420015000
+        },
+        {
+          "ticks": 67487,
+          "result": 3
+        },
+        {
+          "ticks": 7344,
+          "result": 60000
+        },
+        {
+          "ticks": 2129199,
+          "result": 1
+        },
+        {
+          "ticks": 2827428,
+          "result": 0
+        },
+        {
+          "ticks": 256509,
+          "result": 50048
+        },
+        {
+          "ticks": 14199499,
+          "result": 2000000
+        },
+        {
+          "ticks": 185872,
+          "result": 23
+        },
+        {
+          "ticks": 275186,
+          "result": 10000
+        },
+        {
+          "ticks": 3629234,
+          "result": 2816
+        },
+        {
+          "ticks": 749557,
+          "result": 400000
+        },
+        {
+          "ticks": 3355752,
+          "result": 23
+        },
+        {
+          "ticks": 11821193,
+          "result": 40000
+        },
+        {
+          "ticks": 7576276,
+          "result": 2896
+        },
+        {
+          "ticks": 3270168,
+          "result": 6784
+        },
+        {
+          "ticks": 4766806,
+          "result": 19584
+        },
+        {
+          "ticks": 8237148,
+          "result": 5000
+        },
+        {
+          "ticks": 15702,
+          "result": 8
+        },
+        {
+          "ticks": 32468,
+          "result": 64505
+        },
+        {
+          "ticks": 1373058,
+          "result": 1000
+        },
+        {
+          "ticks": 11980070,
+          "result": 40000
+        },
+        {
+          "ticks": 4145726,
+          "result": 26624
+        },
+        {
+          "ticks": 205173,
+          "result": 10000000
+        },
+        {
+          "ticks": 207524,
+          "result": 10000000
+        },
+        {
+          "ticks": 3271724,
+          "result": 32768
+        },
+        {
+          "ticks": 110426,
+          "result": 1152
+        },
+        {
+          "ticks": 2750481,
+          "result": 28800
+        },
+        {
+          "ticks": 707204,
+          "result": 5000000
+        },
+        {
+          "ticks": 154191,
+          "result": 1152
+        },
+        {
+          "ticks": 28582495,
+          "result": 20000000
+        },
+        {
+          "ticks": 25883861,
+          "result": 0
+        },
+        {
+          "ticks": 11284059,
+          "result": 23
+        },
+        {
+          "ticks": 10772586,
+          "result": 52992
+        },
+        {
+          "ticks": 556873,
+          "result": 23
+        },
+        {
+          "ticks": 14455620,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "arch": "x86",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 114673,
+          "result": 101000
+        },
+        {
+          "ticks": 76887,
+          "result": 100400505
+        },
+        {
+          "ticks": 1053423,
+          "result": 499
+        },
+        {
+          "ticks": 24173703,
+          "result": 1260
+        },
+        {
+          "ticks": 25321955,
+          "result": 10000
+        },
+        {
+          "ticks": 64902,
+          "result": -420015000
+        },
+        {
+          "ticks": 2182891,
+          "result": 3
+        },
+        {
+          "ticks": 7792,
+          "result": 60000
+        },
+        {
+          "ticks": 212264,
+          "result": 1
+        },
+        {
+          "ticks": 269028,
+          "result": 0
+        },
+        {
+          "ticks": 68910,
+          "result": 50048
+        },
+        {
+          "ticks": 2316955,
+          "result": 2000000
+        },
+        {
+          "ticks": 10502849,
+          "result": 23
+        },
+        {
+          "ticks": 11663522,
+          "result": 10000
+        },
+        {
+          "ticks": 30576879,
+          "result": 2816
+        },
+        {
+          "ticks": 242801873,
+          "result": 400000
+        },
+        {
+          "ticks": 17492356,
+          "result": 23
+        },
+        {
+          "ticks": 223576046,
+          "result": 40000
+        },
+        {
+          "ticks": 30997713,
+          "result": 2896
+        },
+        {
+          "ticks": 21488691,
+          "result": 6784
+        },
+        {
+          "ticks": 338983864,
+          "result": 19584
+        },
+        {
+          "ticks": 11391679,
+          "result": 5000
+        },
+        {
+          "ticks": 5500491,
+          "result": 8
+        },
+        {
+          "ticks": 5467426,
+          "result": 64505
+        },
+        {
+          "ticks": 6438773,
+          "result": 1000
+        },
+        {
+          "ticks": 40581292,
+          "result": 40000
+        },
+        {
+          "ticks": 20116975,
+          "result": 26624
+        },
+        {
+          "ticks": 5935322,
+          "result": 10000000
+        },
+        {
+          "ticks": 5999147,
+          "result": 10000000
+        },
+        {
+          "ticks": 53715775,
+          "result": 32768
+        },
+        {
+          "ticks": 27729,
+          "result": 1152
+        },
+        {
+          "ticks": 763446,
+          "result": 28800
+        },
+        {
+          "ticks": 2716208,
+          "result": 5000000
+        },
+        {
+          "ticks": 28061,
+          "result": 1152
+        },
+        {
+          "ticks": 17590193,
+          "result": 20000000
+        },
+        {
+          "ticks": 121025672,
+          "result": 0
+        },
+        {
+          "ticks": 6708173,
+          "result": 23
+        },
+        {
+          "ticks": 13744757,
+          "result": 52992
+        },
+        {
+          "ticks": 734576,
+          "result": 23
+        },
+        {
+          "ticks": 8580498,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "arch": "x64",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 67614,
+          "result": 101000
+        },
+        {
+          "ticks": 76394,
+          "result": 100400505
+        },
+        {
+          "ticks": 676010,
+          "result": 499
+        },
+        {
+          "ticks": 20159955,
+          "result": 1260
+        },
+        {
+          "ticks": 19647152,
+          "result": 10000
+        },
+        {
+          "ticks": 71590,
+          "result": -420015000
+        },
+        {
+          "ticks": 1875416,
+          "result": 3
+        },
+        {
+          "ticks": 5592,
+          "result": 60000
+        },
+        {
+          "ticks": 188801,
+          "result": 1
+        },
+        {
+          "ticks": 267522,
+          "result": 0
+        },
+        {
+          "ticks": 61490,
+          "result": 50048
+        },
+        {
+          "ticks": 1213401,
+          "result": 2000000
+        },
+        {
+          "ticks": 8734188,
+          "result": 23
+        },
+        {
+          "ticks": 11339243,
+          "result": 10000
+        },
+        {
+          "ticks": 24900922,
+          "result": 2816
+        },
+        {
+          "ticks": 230219227,
+          "result": 400000
+        },
+        {
+          "ticks": 12348628,
+          "result": 23
+        },
+        {
+          "ticks": 202223006,
+          "result": 40000
+        },
+        {
+          "ticks": 20370541,
+          "result": 2896
+        },
+        {
+          "ticks": 14465710,
+          "result": 6784
+        },
+        {
+          "ticks": 285601071,
+          "result": 19584
+        },
+        {
+          "ticks": 10315767,
+          "result": 5000
+        },
+        {
+          "ticks": 5496803,
+          "result": 8
+        },
+        {
+          "ticks": 5473285,
+          "result": 64505
+        },
+        {
+          "ticks": 5121479,
+          "result": 1000
+        },
+        {
+          "ticks": 34968380,
+          "result": 40000
+        },
+        {
+          "ticks": 15542004,
+          "result": 26624
+        },
+        {
+          "ticks": 4546984,
+          "result": 10000000
+        },
+        {
+          "ticks": 4534761,
+          "result": 10000000
+        },
+        {
+          "ticks": 44428310,
+          "result": 32768
+        },
+        {
+          "ticks": 25089,
+          "result": 1152
+        },
+        {
+          "ticks": 763798,
+          "result": 28800
+        },
+        {
+          "ticks": 2295777,
+          "result": 5000000
+        },
+        {
+          "ticks": 25095,
+          "result": 1152
+        },
+        {
+          "ticks": 15989405,
+          "result": 20000000
+        },
+        {
+          "ticks": 74570984,
+          "result": 0
+        },
+        {
+          "ticks": 6665611,
+          "result": 23
+        },
+        {
+          "ticks": 11748240,
+          "result": 52992
+        },
+        {
+          "ticks": 569437,
+          "result": 23
+        },
+        {
+          "ticks": 7996145,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "arch": "x86",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 452071,
+          "result": 101000
+        },
+        {
+          "ticks": 268512,
+          "result": 100400505
+        },
+        {
+          "ticks": 1281031,
+          "result": 499
+        },
+        {
+          "ticks": 22577956,
+          "result": 1260
+        },
+        {
+          "ticks": 26500379,
+          "result": 10000
+        },
+        {
+          "ticks": 152786,
+          "result": -420015000
+        },
+        {
+          "ticks": 2165156,
+          "result": 3
+        },
+        {
+          "ticks": 7418,
+          "result": 60000
+        },
+        {
+          "ticks": 186729,
+          "result": 1
+        },
+        {
+          "ticks": 3328351,
+          "result": 0
+        },
+        {
+          "ticks": 75014,
+          "result": 50048
+        },
+        {
+          "ticks": 1046108,
+          "result": 2000000
+        },
+        {
+          "ticks": 11103262,
+          "result": 23
+        },
+        {
+          "ticks": 10541493,
+          "result": 10000
+        },
+        {
+          "ticks": 31086394,
+          "result": 2816
+        },
+        {
+          "ticks": 241175995,
+          "result": 400000
+        },
+        {
+          "ticks": 15158512,
+          "result": 23
+        },
+        {
+          "ticks": 212934109,
+          "result": 40000
+        },
+        {
+          "ticks": 25100676,
+          "result": 2896
+        },
+        {
+          "ticks": 19830954,
+          "result": 6784
+        },
+        {
+          "ticks": 248453262,
+          "result": 19584
+        },
+        {
+          "ticks": 8989548,
+          "result": 5000
+        },
+        {
+          "ticks": 5539394,
+          "result": 8
+        },
+        {
+          "ticks": 4145285,
+          "result": 64505
+        },
+        {
+          "ticks": 6451736,
+          "result": 1000
+        },
+        {
+          "ticks": 31648123,
+          "result": 40000
+        },
+        {
+          "ticks": 20033426,
+          "result": 26624
+        },
+        {
+          "ticks": 5827225,
+          "result": 10000000
+        },
+        {
+          "ticks": 5793432,
+          "result": 10000000
+        },
+        {
+          "ticks": 58317133,
+          "result": 32768
+        },
+        {
+          "ticks": 67653,
+          "result": 1152
+        },
+        {
+          "ticks": 646832,
+          "result": 28800
+        },
+        {
+          "ticks": 2850603,
+          "result": 5000000
+        },
+        {
+          "ticks": 66694,
+          "result": 1152
+        },
+        {
+          "ticks": 17172039,
+          "result": 20000000
+        },
+        {
+          "ticks": 128735114,
+          "result": 0
+        },
+        {
+          "ticks": 7395194,
+          "result": 23
+        },
+        {
+          "ticks": 14753644,
+          "result": 52992
+        },
+        {
+          "ticks": 653694,
+          "result": 23
+        },
+        {
+          "ticks": 8313570,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "arch": "x64",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 255995,
+          "result": 101000
+        },
+        {
+          "ticks": 211264,
+          "result": 100400505
+        },
+        {
+          "ticks": 851379,
+          "result": 499
+        },
+        {
+          "ticks": 18972511,
+          "result": 1260
+        },
+        {
+          "ticks": 19460914,
+          "result": 10000
+        },
+        {
+          "ticks": 152809,
+          "result": -420015000
+        },
+        {
+          "ticks": 1736807,
+          "result": 3
+        },
+        {
+          "ticks": 4434,
+          "result": 60000
+        },
+        {
+          "ticks": 193080,
+          "result": 1
+        },
+        {
+          "ticks": 192729,
+          "result": 0
+        },
+        {
+          "ticks": 64879,
+          "result": 50048
+        },
+        {
+          "ticks": 663962,
+          "result": 2000000
+        },
+        {
+          "ticks": 9339551,
+          "result": 23
+        },
+        {
+          "ticks": 11393376,
+          "result": 10000
+        },
+        {
+          "ticks": 23093161,
+          "result": 2816
+        },
+        {
+          "ticks": 229630700,
+          "result": 400000
+        },
+        {
+          "ticks": 12359311,
+          "result": 23
+        },
+        {
+          "ticks": 191900182,
+          "result": 40000
+        },
+        {
+          "ticks": 21797846,
+          "result": 2896
+        },
+        {
+          "ticks": 15277526,
+          "result": 6784
+        },
+        {
+          "ticks": 191636766,
+          "result": 19584
+        },
+        {
+          "ticks": 6719270,
+          "result": 5000
+        },
+        {
+          "ticks": 5491938,
+          "result": 8
+        },
+        {
+          "ticks": 4043505,
+          "result": 64505
+        },
+        {
+          "ticks": 4875379,
+          "result": 1000
+        },
+        {
+          "ticks": 31899486,
+          "result": 40000
+        },
+        {
+          "ticks": 15168360,
+          "result": 26624
+        },
+        {
+          "ticks": 4490964,
+          "result": 10000000
+        },
+        {
+          "ticks": 4469846,
+          "result": 10000000
+        },
+        {
+          "ticks": 44206022,
+          "result": 32768
+        },
+        {
+          "ticks": 24769,
+          "result": 1152
+        },
+        {
+          "ticks": 629687,
+          "result": 28800
+        },
+        {
+          "ticks": 2277389,
+          "result": 5000000
+        },
+        {
+          "ticks": 25088,
+          "result": 1152
+        },
+        {
+          "ticks": 16715208,
+          "result": 20000000
+        },
+        {
+          "ticks": 83064408,
+          "result": 0
+        },
+        {
+          "ticks": 6481502,
+          "result": 23
+        },
+        {
+          "ticks": 11680420,
+          "result": 52992
+        },
+        {
+          "ticks": 578964,
+          "result": 23
+        },
+        {
+          "ticks": 8168474,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x64",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 67598,
+          "result": 101000
+        },
+        {
+          "ticks": 75250,
+          "result": 100400505
+        },
+        {
+          "ticks": 672214,
+          "result": 499
+        },
+        {
+          "ticks": 20079231,
+          "result": 1260
+        },
+        {
+          "ticks": 19774011,
+          "result": 10000
+        },
+        {
+          "ticks": 71221,
+          "result": -420015000
+        },
+        {
+          "ticks": 1852124,
+          "result": 3
+        },
+        {
+          "ticks": 6864,
+          "result": 60000
+        },
+        {
+          "ticks": 190407,
+          "result": 1
+        },
+        {
+          "ticks": 271692,
+          "result": 0
+        },
+        {
+          "ticks": 62879,
+          "result": 50048
+        },
+        {
+          "ticks": 1195247,
+          "result": 2000000
+        },
+        {
+          "ticks": 8977846,
+          "result": 23
+        },
+        {
+          "ticks": 11528507,
+          "result": 10000
+        },
+        {
+          "ticks": 25098062,
+          "result": 2816
+        },
+        {
+          "ticks": 229510932,
+          "result": 400000
+        },
+        {
+          "ticks": 12371898,
+          "result": 23
+        },
+        {
+          "ticks": 202751104,
+          "result": 40000
+        },
+        {
+          "ticks": 20457537,
+          "result": 2896
+        },
+        {
+          "ticks": 14663696,
+          "result": 6784
+        },
+        {
+          "ticks": 289772094,
+          "result": 19584
+        },
+        {
+          "ticks": 10362092,
+          "result": 5000
+        },
+        {
+          "ticks": 5506377,
+          "result": 8
+        },
+        {
+          "ticks": 5507881,
+          "result": 64505
+        },
+        {
+          "ticks": 5208685,
+          "result": 1000
+        },
+        {
+          "ticks": 34822254,
+          "result": 40000
+        },
+        {
+          "ticks": 15480992,
+          "result": 26624
+        },
+        {
+          "ticks": 4667225,
+          "result": 10000000
+        },
+        {
+          "ticks": 4634526,
+          "result": 10000000
+        },
+        {
+          "ticks": 45593289,
+          "result": 32768
+        },
+        {
+          "ticks": 24579,
+          "result": 1152
+        },
+        {
+          "ticks": 759216,
+          "result": 28800
+        },
+        {
+          "ticks": 2299062,
+          "result": 5000000
+        },
+        {
+          "ticks": 25280,
+          "result": 1152
+        },
+        {
+          "ticks": 16126079,
+          "result": 20000000
+        },
+        {
+          "ticks": 74310884,
+          "result": 0
+        },
+        {
+          "ticks": 6397914,
+          "result": 23
+        },
+        {
+          "ticks": 11566539,
+          "result": 52992
+        },
+        {
+          "ticks": 573047,
+          "result": 23
+        },
+        {
+          "ticks": 8024398,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x86",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 110288,
+          "result": 101000
+        },
+        {
+          "ticks": 75660,
+          "result": 100400505
+        },
+        {
+          "ticks": 1038144,
+          "result": 499
+        },
+        {
+          "ticks": 24341143,
+          "result": 1260
+        },
+        {
+          "ticks": 25123340,
+          "result": 10000
+        },
+        {
+          "ticks": 65704,
+          "result": -420015000
+        },
+        {
+          "ticks": 2163327,
+          "result": 3
+        },
+        {
+          "ticks": 8265,
+          "result": 60000
+        },
+        {
+          "ticks": 213304,
+          "result": 1
+        },
+        {
+          "ticks": 265678,
+          "result": 0
+        },
+        {
+          "ticks": 68956,
+          "result": 50048
+        },
+        {
+          "ticks": 2307735,
+          "result": 2000000
+        },
+        {
+          "ticks": 10642222,
+          "result": 23
+        },
+        {
+          "ticks": 11157704,
+          "result": 10000
+        },
+        {
+          "ticks": 30254646,
+          "result": 2816
+        },
+        {
+          "ticks": 240702301,
+          "result": 400000
+        },
+        {
+          "ticks": 17373731,
+          "result": 23
+        },
+        {
+          "ticks": 222978033,
+          "result": 40000
+        },
+        {
+          "ticks": 30891412,
+          "result": 2896
+        },
+        {
+          "ticks": 21339261,
+          "result": 6784
+        },
+        {
+          "ticks": 337857911,
+          "result": 19584
+        },
+        {
+          "ticks": 11332565,
+          "result": 5000
+        },
+        {
+          "ticks": 5476603,
+          "result": 8
+        },
+        {
+          "ticks": 5442413,
+          "result": 64505
+        },
+        {
+          "ticks": 6374411,
+          "result": 1000
+        },
+        {
+          "ticks": 40049293,
+          "result": 40000
+        },
+        {
+          "ticks": 19672853,
+          "result": 26624
+        },
+        {
+          "ticks": 5684872,
+          "result": 10000000
+        },
+        {
+          "ticks": 5739452,
+          "result": 10000000
+        },
+        {
+          "ticks": 52993795,
+          "result": 32768
+        },
+        {
+          "ticks": 28082,
+          "result": 1152
+        },
+        {
+          "ticks": 768460,
+          "result": 28800
+        },
+        {
+          "ticks": 2673509,
+          "result": 5000000
+        },
+        {
+          "ticks": 28101,
+          "result": 1152
+        },
+        {
+          "ticks": 17555615,
+          "result": 20000000
+        },
+        {
+          "ticks": 119730468,
+          "result": 0
+        },
+        {
+          "ticks": 7110623,
+          "result": 23
+        },
+        {
+          "ticks": 13710502,
+          "result": 52992
+        },
+        {
+          "ticks": 646277,
+          "result": 23
+        },
+        {
+          "ticks": 8685315,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x64",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 257073,
+          "result": 101000
+        },
+        {
+          "ticks": 211977,
+          "result": 100400505
+        },
+        {
+          "ticks": 851211,
+          "result": 499
+        },
+        {
+          "ticks": 433931090,
+          "result": 1260
+        },
+        {
+          "ticks": 417447548,
+          "result": 10000
+        },
+        {
+          "ticks": 152878,
+          "result": -420015000
+        },
+        {
+          "ticks": 1693234,
+          "result": 3
+        },
+        {
+          "ticks": 4494,
+          "result": 60000
+        },
+        {
+          "ticks": 187704,
+          "result": 1
+        },
+        {
+          "ticks": 188549,
+          "result": 0
+        },
+        {
+          "ticks": 61966,
+          "result": 50048
+        },
+        {
+          "ticks": 612474,
+          "result": 2000000
+        },
+        {
+          "ticks": 8900572,
+          "result": 23
+        },
+        {
+          "ticks": 11525965,
+          "result": 10000
+        },
+        {
+          "ticks": 23060930,
+          "result": 2816
+        },
+        {
+          "ticks": 229555970,
+          "result": 400000
+        },
+        {
+          "ticks": 12325705,
+          "result": 23
+        },
+        {
+          "ticks": 192069560,
+          "result": 40000
+        },
+        {
+          "ticks": 21861980,
+          "result": 2896
+        },
+        {
+          "ticks": 15132400,
+          "result": 6784
+        },
+        {
+          "ticks": 191585688,
+          "result": 19584
+        },
+        {
+          "ticks": 6679841,
+          "result": 5000
+        },
+        {
+          "ticks": 5493317,
+          "result": 8
+        },
+        {
+          "ticks": 4049215,
+          "result": 64505
+        },
+        {
+          "ticks": 4856382,
+          "result": 1000
+        },
+        {
+          "ticks": 32156999,
+          "result": 40000
+        },
+        {
+          "ticks": 15334087,
+          "result": 26624
+        },
+        {
+          "ticks": 4432224,
+          "result": 10000000
+        },
+        {
+          "ticks": 4427698,
+          "result": 10000000
+        },
+        {
+          "ticks": 43947563,
+          "result": 32768
+        },
+        {
+          "ticks": 25177,
+          "result": 1152
+        },
+        {
+          "ticks": 629671,
+          "result": 28800
+        },
+        {
+          "ticks": 2248331,
+          "result": 5000000
+        },
+        {
+          "ticks": 25088,
+          "result": 1152
+        },
+        {
+          "ticks": 16822552,
+          "result": 20000000
+        },
+        {
+          "ticks": 83099859,
+          "result": 0
+        },
+        {
+          "ticks": 6539043,
+          "result": 23
+        },
+        {
+          "ticks": 11719271,
+          "result": 52992
+        },
+        {
+          "ticks": 569326,
+          "result": 23
+        },
+        {
+          "ticks": 8199595,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x86",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 358315,
+          "result": 101000
+        },
+        {
+          "ticks": 265054,
+          "result": 100400505
+        },
+        {
+          "ticks": 1274292,
+          "result": 499
+        },
+        {
+          "ticks": 22183095,
+          "result": 1260
+        },
+        {
+          "ticks": 440408133,
+          "result": 10000
+        },
+        {
+          "ticks": 153338,
+          "result": -420015000
+        },
+        {
+          "ticks": 2087202,
+          "result": 3
+        },
+        {
+          "ticks": 6993,
+          "result": 60000
+        },
+        {
+          "ticks": 187134,
+          "result": 1
+        },
+        {
+          "ticks": 3315096,
+          "result": 0
+        },
+        {
+          "ticks": 76646,
+          "result": 50048
+        },
+        {
+          "ticks": 766592,
+          "result": 2000000
+        },
+        {
+          "ticks": 10942406,
+          "result": 23
+        },
+        {
+          "ticks": 10686746,
+          "result": 10000
+        },
+        {
+          "ticks": 30292785,
+          "result": 2816
+        },
+        {
+          "ticks": 238457597,
+          "result": 400000
+        },
+        {
+          "ticks": 14969230,
+          "result": 23
+        },
+        {
+          "ticks": 211727786,
+          "result": 40000
+        },
+        {
+          "ticks": 24817025,
+          "result": 2896
+        },
+        {
+          "ticks": 19490473,
+          "result": 6784
+        },
+        {
+          "ticks": 245667331,
+          "result": 19584
+        },
+        {
+          "ticks": 8946970,
+          "result": 5000
+        },
+        {
+          "ticks": 5433238,
+          "result": 8
+        },
+        {
+          "ticks": 4116224,
+          "result": 64505
+        },
+        {
+          "ticks": 6432291,
+          "result": 1000
+        },
+        {
+          "ticks": 31520667,
+          "result": 40000
+        },
+        {
+          "ticks": 20814749,
+          "result": 26624
+        },
+        {
+          "ticks": 5613566,
+          "result": 10000000
+        },
+        {
+          "ticks": 5692845,
+          "result": 10000000
+        },
+        {
+          "ticks": 55568713,
+          "result": 32768
+        },
+        {
+          "ticks": 67703,
+          "result": 1152
+        },
+        {
+          "ticks": 647990,
+          "result": 28800
+        },
+        {
+          "ticks": 2838794,
+          "result": 5000000
+        },
+        {
+          "ticks": 66241,
+          "result": 1152
+        },
+        {
+          "ticks": 16770605,
+          "result": 20000000
+        },
+        {
+          "ticks": 126925987,
+          "result": 0
+        },
+        {
+          "ticks": 7585920,
+          "result": 23
+        },
+        {
+          "ticks": 14807416,
+          "result": 52992
+        },
+        {
+          "ticks": 651962,
+          "result": 23
+        },
+        {
+          "ticks": 8249708,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x64",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 49059,
+          "result": 101000
+        },
+        {
+          "ticks": 34392,
+          "result": 100400505
+        },
+        {
+          "ticks": 805107,
+          "result": 499
+        },
+        {
+          "ticks": 719236,
+          "result": 1260
+        },
+        {
+          "ticks": 1149492,
+          "result": 10000
+        },
+        {
+          "ticks": 258592,
+          "result": -420015000
+        },
+        {
+          "ticks": 67329,
+          "result": 3
+        },
+        {
+          "ticks": 8658,
+          "result": 60000
+        },
+        {
+          "ticks": 2184889,
+          "result": 1
+        },
+        {
+          "ticks": 2735555,
+          "result": 0
+        },
+        {
+          "ticks": 248216,
+          "result": 50048
+        },
+        {
+          "ticks": 14134766,
+          "result": 2000000
+        },
+        {
+          "ticks": 188229,
+          "result": 23
+        },
+        {
+          "ticks": 273715,
+          "result": 10000
+        },
+        {
+          "ticks": 3550860,
+          "result": 2816
+        },
+        {
+          "ticks": 740650,
+          "result": 400000
+        },
+        {
+          "ticks": 3256506,
+          "result": 23
+        },
+        {
+          "ticks": 11375106,
+          "result": 40000
+        },
+        {
+          "ticks": 7396933,
+          "result": 2896
+        },
+        {
+          "ticks": 3259742,
+          "result": 6784
+        },
+        {
+          "ticks": 4719021,
+          "result": 19584
+        },
+        {
+          "ticks": 8214460,
+          "result": 5000
+        },
+        {
+          "ticks": 15553,
+          "result": 8
+        },
+        {
+          "ticks": 32493,
+          "result": 64505
+        },
+        {
+          "ticks": 1360852,
+          "result": 1000
+        },
+        {
+          "ticks": 11692386,
+          "result": 40000
+        },
+        {
+          "ticks": 4103328,
+          "result": 26624
+        },
+        {
+          "ticks": 205594,
+          "result": 10000000
+        },
+        {
+          "ticks": 208634,
+          "result": 10000000
+        },
+        {
+          "ticks": 3151025,
+          "result": 32768
+        },
+        {
+          "ticks": 108247,
+          "result": 1152
+        },
+        {
+          "ticks": 2687366,
+          "result": 28800
+        },
+        {
+          "ticks": 685330,
+          "result": 5000000
+        },
+        {
+          "ticks": 148482,
+          "result": 1152
+        },
+        {
+          "ticks": 28389659,
+          "result": 20000000
+        },
+        {
+          "ticks": 25268154,
+          "result": 0
+        },
+        {
+          "ticks": 11099946,
+          "result": 23
+        },
+        {
+          "ticks": 10681094,
+          "result": 52992
+        },
+        {
+          "ticks": 550014,
+          "result": 23
+        },
+        {
+          "ticks": 14350585,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "arch": "x86",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 49088,
+          "result": 101000
+        },
+        {
+          "ticks": 33630,
+          "result": 100400505
+        },
+        {
+          "ticks": 1089270,
+          "result": 499
+        },
+        {
+          "ticks": 1601590,
+          "result": 1260
+        },
+        {
+          "ticks": 2968300,
+          "result": 10000
+        },
+        {
+          "ticks": 360848,
+          "result": -420015000
+        },
+        {
+          "ticks": 192390,
+          "result": 3
+        },
+        {
+          "ticks": 8988,
+          "result": 60000
+        },
+        {
+          "ticks": 5084698,
+          "result": 1
+        },
+        {
+          "ticks": 6018036,
+          "result": 0
+        },
+        {
+          "ticks": 996805,
+          "result": 50048
+        },
+        {
+          "ticks": 20858588,
+          "result": 2000000
+        },
+        {
+          "ticks": 617760,
+          "result": 23
+        },
+        {
+          "ticks": 272294,
+          "result": 10000
+        },
+        {
+          "ticks": 10396450,
+          "result": 2816
+        },
+        {
+          "ticks": 2460079,
+          "result": 400000
+        },
+        {
+          "ticks": 5341043,
+          "result": 23
+        },
+        {
+          "ticks": 13006113,
+          "result": 40000
+        },
+        {
+          "ticks": 14397047,
+          "result": 2896
+        },
+        {
+          "ticks": 8826173,
+          "result": 6784
+        },
+        {
+          "ticks": 7359738,
+          "result": 19584
+        },
+        {
+          "ticks": 9700185,
+          "result": 5000
+        },
+        {
+          "ticks": 15633,
+          "result": 8
+        },
+        {
+          "ticks": 32550,
+          "result": 64505
+        },
+        {
+          "ticks": 1361014,
+          "result": 1000
+        },
+        {
+          "ticks": 9555825,
+          "result": 40000
+        },
+        {
+          "ticks": 6270097,
+          "result": 26624
+        },
+        {
+          "ticks": 625546,
+          "result": 10000000
+        },
+        {
+          "ticks": 638991,
+          "result": 10000000
+        },
+        {
+          "ticks": 18659818,
+          "result": 32768
+        },
+        {
+          "ticks": 893199,
+          "result": 1152
+        },
+        {
+          "ticks": 18035678,
+          "result": 28800
+        },
+        {
+          "ticks": 946123,
+          "result": 5000000
+        },
+        {
+          "ticks": 1299229,
+          "result": 1152
+        },
+        {
+          "ticks": 29035921,
+          "result": 20000000
+        },
+        {
+          "ticks": 29397703,
+          "result": 0
+        },
+        {
+          "ticks": 11920984,
+          "result": 23
+        },
+        {
+          "ticks": 12822282,
+          "result": 52992
+        },
+        {
+          "ticks": 546358,
+          "result": 23
+        },
+        {
+          "ticks": 15034157,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x86",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 348245,
+          "result": 101000
+        },
+        {
+          "ticks": 263036,
+          "result": 100400505
+        },
+        {
+          "ticks": 1253451,
+          "result": 499
+        },
+        {
+          "ticks": 22466716,
+          "result": 1260
+        },
+        {
+          "ticks": 440037095,
+          "result": 10000
+        },
+        {
+          "ticks": 149327,
+          "result": -420015000
+        },
+        {
+          "ticks": 2084048,
+          "result": 3
+        },
+        {
+          "ticks": 6601,
+          "result": 60000
+        },
+        {
+          "ticks": 186576,
+          "result": 1
+        },
+        {
+          "ticks": 3325890,
+          "result": 0
+        },
+        {
+          "ticks": 75203,
+          "result": 50048
+        },
+        {
+          "ticks": 1031630,
+          "result": 2000000
+        },
+        {
+          "ticks": 11042267,
+          "result": 23
+        },
+        {
+          "ticks": 10445117,
+          "result": 10000
+        },
+        {
+          "ticks": 30349878,
+          "result": 2816
+        },
+        {
+          "ticks": 237935277,
+          "result": 400000
+        },
+        {
+          "ticks": 15221348,
+          "result": 23
+        },
+        {
+          "ticks": 209992177,
+          "result": 40000
+        },
+        {
+          "ticks": 24705523,
+          "result": 2896
+        },
+        {
+          "ticks": 19545816,
+          "result": 6784
+        },
+        {
+          "ticks": 245512353,
+          "result": 19584
+        },
+        {
+          "ticks": 8873847,
+          "result": 5000
+        },
+        {
+          "ticks": 5434137,
+          "result": 8
+        },
+        {
+          "ticks": 4120752,
+          "result": 64505
+        },
+        {
+          "ticks": 6373583,
+          "result": 1000
+        },
+        {
+          "ticks": 31141550,
+          "result": 40000
+        },
+        {
+          "ticks": 19809801,
+          "result": 26624
+        },
+        {
+          "ticks": 5667517,
+          "result": 10000000
+        },
+        {
+          "ticks": 5621001,
+          "result": 10000000
+        },
+        {
+          "ticks": 57350692,
+          "result": 32768
+        },
+        {
+          "ticks": 66224,
+          "result": 1152
+        },
+        {
+          "ticks": 637226,
+          "result": 28800
+        },
+        {
+          "ticks": 2874935,
+          "result": 5000000
+        },
+        {
+          "ticks": 66318,
+          "result": 1152
+        },
+        {
+          "ticks": 16959914,
+          "result": 20000000
+        },
+        {
+          "ticks": 126707559,
+          "result": 0
+        },
+        {
+          "ticks": 7558430,
+          "result": 23
+        },
+        {
+          "ticks": 14839254,
+          "result": 52992
+        },
+        {
+          "ticks": 641575,
+          "result": 23
+        },
+        {
+          "ticks": 8285479,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x64",
+      "tool": "llvm",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 254413,
+          "result": 101000
+        },
+        {
+          "ticks": 210906,
+          "result": 100400505
+        },
+        {
+          "ticks": 840921,
+          "result": 499
+        },
+        {
+          "ticks": 431821534,
+          "result": 1260
+        },
+        {
+          "ticks": 414797294,
+          "result": 10000
+        },
+        {
+          "ticks": 154455,
+          "result": -420015000
+        },
+        {
+          "ticks": 1681699,
+          "result": 3
+        },
+        {
+          "ticks": 5338,
+          "result": 60000
+        },
+        {
+          "ticks": 187302,
+          "result": 1
+        },
+        {
+          "ticks": 186281,
+          "result": 0
+        },
+        {
+          "ticks": 61870,
+          "result": 50048
+        },
+        {
+          "ticks": 602873,
+          "result": 2000000
+        },
+        {
+          "ticks": 8739051,
+          "result": 23
+        },
+        {
+          "ticks": 11186262,
+          "result": 10000
+        },
+        {
+          "ticks": 22861637,
+          "result": 2816
+        },
+        {
+          "ticks": 227491571,
+          "result": 400000
+        },
+        {
+          "ticks": 12186966,
+          "result": 23
+        },
+        {
+          "ticks": 189255361,
+          "result": 40000
+        },
+        {
+          "ticks": 21468877,
+          "result": 2896
+        },
+        {
+          "ticks": 14941520,
+          "result": 6784
+        },
+        {
+          "ticks": 189728955,
+          "result": 19584
+        },
+        {
+          "ticks": 6592465,
+          "result": 5000
+        },
+        {
+          "ticks": 5400476,
+          "result": 8
+        },
+        {
+          "ticks": 3981411,
+          "result": 64505
+        },
+        {
+          "ticks": 4745860,
+          "result": 1000
+        },
+        {
+          "ticks": 31469567,
+          "result": 40000
+        },
+        {
+          "ticks": 15135375,
+          "result": 26624
+        },
+        {
+          "ticks": 4416715,
+          "result": 10000000
+        },
+        {
+          "ticks": 4414151,
+          "result": 10000000
+        },
+        {
+          "ticks": 43464623,
+          "result": 32768
+        },
+        {
+          "ticks": 26001,
+          "result": 1152
+        },
+        {
+          "ticks": 625330,
+          "result": 28800
+        },
+        {
+          "ticks": 2208821,
+          "result": 5000000
+        },
+        {
+          "ticks": 25281,
+          "result": 1152
+        },
+        {
+          "ticks": 16538733,
+          "result": 20000000
+        },
+        {
+          "ticks": 82268828,
+          "result": 0
+        },
+        {
+          "ticks": 6523669,
+          "result": 23
+        },
+        {
+          "ticks": 11684486,
+          "result": 52992
+        },
+        {
+          "ticks": 576401,
+          "result": 23
+        },
+        {
+          "ticks": 7993229,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x86",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 57533,
+          "result": 101000
+        },
+        {
+          "ticks": 34088,
+          "result": 100400505
+        },
+        {
+          "ticks": 1118412,
+          "result": 499
+        },
+        {
+          "ticks": 1622094,
+          "result": 1260
+        },
+        {
+          "ticks": 2964170,
+          "result": 10000
+        },
+        {
+          "ticks": 395140,
+          "result": -420015000
+        },
+        {
+          "ticks": 202675,
+          "result": 3
+        },
+        {
+          "ticks": 9535,
+          "result": 60000
+        },
+        {
+          "ticks": 5437020,
+          "result": 1
+        },
+        {
+          "ticks": 5969436,
+          "result": 0
+        },
+        {
+          "ticks": 993596,
+          "result": 50048
+        },
+        {
+          "ticks": 20899398,
+          "result": 2000000
+        },
+        {
+          "ticks": 605869,
+          "result": 23
+        },
+        {
+          "ticks": 272645,
+          "result": 10000
+        },
+        {
+          "ticks": 10346029,
+          "result": 2816
+        },
+        {
+          "ticks": 2638606,
+          "result": 400000
+        },
+        {
+          "ticks": 5315593,
+          "result": 23
+        },
+        {
+          "ticks": 10294730,
+          "result": 40000
+        },
+        {
+          "ticks": 14150556,
+          "result": 2896
+        },
+        {
+          "ticks": 8773743,
+          "result": 6784
+        },
+        {
+          "ticks": 7349880,
+          "result": 19584
+        },
+        {
+          "ticks": 9756164,
+          "result": 5000
+        },
+        {
+          "ticks": 15862,
+          "result": 8
+        },
+        {
+          "ticks": 31945,
+          "result": 64505
+        },
+        {
+          "ticks": 1356410,
+          "result": 1000
+        },
+        {
+          "ticks": 9627708,
+          "result": 40000
+        },
+        {
+          "ticks": 6264765,
+          "result": 26624
+        },
+        {
+          "ticks": 626089,
+          "result": 10000000
+        },
+        {
+          "ticks": 675641,
+          "result": 10000000
+        },
+        {
+          "ticks": 18641672,
+          "result": 32768
+        },
+        {
+          "ticks": 918984,
+          "result": 1152
+        },
+        {
+          "ticks": 18029350,
+          "result": 28800
+        },
+        {
+          "ticks": 927031,
+          "result": 5000000
+        },
+        {
+          "ticks": 1319525,
+          "result": 1152
+        },
+        {
+          "ticks": 29439428,
+          "result": 20000000
+        },
+        {
+          "ticks": 29536516,
+          "result": 0
+        },
+        {
+          "ticks": 12005282,
+          "result": 23
+        },
+        {
+          "ticks": 12878263,
+          "result": 52992
+        },
+        {
+          "ticks": 551811,
+          "result": 23
+        },
+        {
+          "ticks": 15141384,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x64",
+      "tool": "native",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 52171,
+          "result": 101000
+        },
+        {
+          "ticks": 35366,
+          "result": 100400505
+        },
+        {
+          "ticks": 841220,
+          "result": 499
+        },
+        {
+          "ticks": 725615,
+          "result": 1260
+        },
+        {
+          "ticks": 1146154,
+          "result": 10000
+        },
+        {
+          "ticks": 250362,
+          "result": -420015000
+        },
+        {
+          "ticks": 66677,
+          "result": 3
+        },
+        {
+          "ticks": 7286,
+          "result": 60000
+        },
+        {
+          "ticks": 2165899,
+          "result": 1
+        },
+        {
+          "ticks": 2751510,
+          "result": 0
+        },
+        {
+          "ticks": 246237,
+          "result": 50048
+        },
+        {
+          "ticks": 14020336,
+          "result": 2000000
+        },
+        {
+          "ticks": 182994,
+          "result": 23
+        },
+        {
+          "ticks": 270950,
+          "result": 10000
+        },
+        {
+          "ticks": 3670744,
+          "result": 2816
+        },
+        {
+          "ticks": 750013,
+          "result": 400000
+        },
+        {
+          "ticks": 3291093,
+          "result": 23
+        },
+        {
+          "ticks": 11424203,
+          "result": 40000
+        },
+        {
+          "ticks": 7448273,
+          "result": 2896
+        },
+        {
+          "ticks": 3268617,
+          "result": 6784
+        },
+        {
+          "ticks": 4478826,
+          "result": 19584
+        },
+        {
+          "ticks": 8227787,
+          "result": 5000
+        },
+        {
+          "ticks": 15214,
+          "result": 8
+        },
+        {
+          "ticks": 31863,
+          "result": 64505
+        },
+        {
+          "ticks": 1367923,
+          "result": 1000
+        },
+        {
+          "ticks": 11598698,
+          "result": 40000
+        },
+        {
+          "ticks": 4164540,
+          "result": 26624
+        },
+        {
+          "ticks": 205425,
+          "result": 10000000
+        },
+        {
+          "ticks": 209071,
+          "result": 10000000
+        },
+        {
+          "ticks": 3186389,
+          "result": 32768
+        },
+        {
+          "ticks": 106998,
+          "result": 1152
+        },
+        {
+          "ticks": 2782579,
+          "result": 28800
+        },
+        {
+          "ticks": 679331,
+          "result": 5000000
+        },
+        {
+          "ticks": 150759,
+          "result": 1152
+        },
+        {
+          "ticks": 28184892,
+          "result": 20000000
+        },
+        {
+          "ticks": 25319313,
+          "result": 0
+        },
+        {
+          "ticks": 11067934,
+          "result": 23
+        },
+        {
+          "ticks": 10533606,
+          "result": 52992
+        },
+        {
+          "ticks": 551601,
+          "result": 23
+        },
+        {
+          "ticks": 14237013,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x86",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 85238,
+          "result": 101000
+        },
+        {
+          "ticks": 74987,
+          "result": 100400505
+        },
+        {
+          "ticks": 1029684,
+          "result": 499
+        },
+        {
+          "ticks": 23980439,
+          "result": 1260
+        },
+        {
+          "ticks": 25034468,
+          "result": 10000
+        },
+        {
+          "ticks": 64731,
+          "result": -420015000
+        },
+        {
+          "ticks": 2146850,
+          "result": 3
+        },
+        {
+          "ticks": 7949,
+          "result": 60000
+        },
+        {
+          "ticks": 212998,
+          "result": 1
+        },
+        {
+          "ticks": 267256,
+          "result": 0
+        },
+        {
+          "ticks": 68872,
+          "result": 50048
+        },
+        {
+          "ticks": 2300110,
+          "result": 2000000
+        },
+        {
+          "ticks": 10390842,
+          "result": 23
+        },
+        {
+          "ticks": 11092280,
+          "result": 10000
+        },
+        {
+          "ticks": 30288675,
+          "result": 2816
+        },
+        {
+          "ticks": 241957135,
+          "result": 400000
+        },
+        {
+          "ticks": 17147280,
+          "result": 23
+        },
+        {
+          "ticks": 220671324,
+          "result": 40000
+        },
+        {
+          "ticks": 30651142,
+          "result": 2896
+        },
+        {
+          "ticks": 21197481,
+          "result": 6784
+        },
+        {
+          "ticks": 334677126,
+          "result": 19584
+        },
+        {
+          "ticks": 11296266,
+          "result": 5000
+        },
+        {
+          "ticks": 5455622,
+          "result": 8
+        },
+        {
+          "ticks": 5401497,
+          "result": 64505
+        },
+        {
+          "ticks": 6355624,
+          "result": 1000
+        },
+        {
+          "ticks": 40325361,
+          "result": 40000
+        },
+        {
+          "ticks": 19389012,
+          "result": 26624
+        },
+        {
+          "ticks": 5623602,
+          "result": 10000000
+        },
+        {
+          "ticks": 5675639,
+          "result": 10000000
+        },
+        {
+          "ticks": 52145837,
+          "result": 32768
+        },
+        {
+          "ticks": 27307,
+          "result": 1152
+        },
+        {
+          "ticks": 757564,
+          "result": 28800
+        },
+        {
+          "ticks": 2656796,
+          "result": 5000000
+        },
+        {
+          "ticks": 28866,
+          "result": 1152
+        },
+        {
+          "ticks": 17250489,
+          "result": 20000000
+        },
+        {
+          "ticks": 118395012,
+          "result": 0
+        },
+        {
+          "ticks": 6917330,
+          "result": 23
+        },
+        {
+          "ticks": 13680870,
+          "result": 52992
+        },
+        {
+          "ticks": 650927,
+          "result": 23
+        },
+        {
+          "ticks": 8600510,
+          "result": 1000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "arch": "x64",
+      "tool": "zig",
+      "check": 648563,
+      "rows": [
+        {
+          "ticks": 65736,
+          "result": 101000
+        },
+        {
+          "ticks": 75256,
+          "result": 100400505
+        },
+        {
+          "ticks": 667047,
+          "result": 499
+        },
+        {
+          "ticks": 20984912,
+          "result": 1260
+        },
+        {
+          "ticks": 19577557,
+          "result": 10000
+        },
+        {
+          "ticks": 71694,
+          "result": -420015000
+        },
+        {
+          "ticks": 1858948,
+          "result": 3
+        },
+        {
+          "ticks": 6616,
+          "result": 60000
+        },
+        {
+          "ticks": 185874,
+          "result": 1
+        },
+        {
+          "ticks": 271191,
+          "result": 0
+        },
+        {
+          "ticks": 62151,
+          "result": 50048
+        },
+        {
+          "ticks": 1180162,
+          "result": 2000000
+        },
+        {
+          "ticks": 8699715,
+          "result": 23
+        },
+        {
+          "ticks": 11201510,
+          "result": 10000
+        },
+        {
+          "ticks": 24955888,
+          "result": 2816
+        },
+        {
+          "ticks": 226633204,
+          "result": 400000
+        },
+        {
+          "ticks": 12323962,
+          "result": 23
+        },
+        {
+          "ticks": 200138836,
+          "result": 40000
+        },
+        {
+          "ticks": 20169480,
+          "result": 2896
+        },
+        {
+          "ticks": 14324230,
+          "result": 6784
+        },
+        {
+          "ticks": 283208605,
+          "result": 19584
+        },
+        {
+          "ticks": 10194303,
+          "result": 5000
+        },
+        {
+          "ticks": 5401071,
+          "result": 8
+        },
+        {
+          "ticks": 5441254,
+          "result": 64505
+        },
+        {
+          "ticks": 5118607,
+          "result": 1000
+        },
+        {
+          "ticks": 34515406,
+          "result": 40000
+        },
+        {
+          "ticks": 16028604,
+          "result": 26624
+        },
+        {
+          "ticks": 4420578,
+          "result": 10000000
+        },
+        {
+          "ticks": 4415448,
+          "result": 10000000
+        },
+        {
+          "ticks": 43823323,
+          "result": 32768
+        },
+        {
+          "ticks": 28490,
+          "result": 1152
+        },
+        {
+          "ticks": 780281,
+          "result": 28800
+        },
+        {
+          "ticks": 2224642,
+          "result": 5000000
+        },
+        {
+          "ticks": 24568,
+          "result": 1152
+        },
+        {
+          "ticks": 16050729,
+          "result": 20000000
+        },
+        {
+          "ticks": 73855926,
+          "result": 0
+        },
+        {
+          "ticks": 6290667,
+          "result": 23
+        },
+        {
+          "ticks": 11484984,
+          "result": 52992
+        },
+        {
+          "ticks": 566520,
+          "result": 23
+        },
+        {
+          "ticks": 8028361,
+          "result": 1000
+        }
+      ]
+    }
+  ]
+}

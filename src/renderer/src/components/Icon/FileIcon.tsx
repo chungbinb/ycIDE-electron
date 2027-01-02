@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import './FileIcon.css'
 
 // 只使用随程序构建的 SVG，文件名仅用于查找静态资源。
@@ -13,6 +14,7 @@ for (const [path, svg] of Object.entries(assets)) {
   group.set(key, svg)
 }
 
+export const fileIconNames = [...new Set([...projectFiles.keys(), ...commonFiles.keys()])]
 const aliases = new Map(Object.entries({
   eyw: 'efw', typescript: 'ts', tsx: 'ts', javascript: 'js', jsx: 'js', mjs: 'js', cjs: 'js',
   py: 'python', markdown: 'md', txt: 'text', plaintext: 'text', yml: 'config', yaml: 'config',
@@ -36,7 +38,7 @@ export function fileIconKey(path: string, language = ''): string | undefined {
   }
 }
 
-export function FileIcon({ icon, symbol }: { icon: string; symbol?: string }): React.JSX.Element {
+export const FileIcon = memo(function FileIcon({ icon, symbol }: { icon: string; symbol?: string }): React.JSX.Element {
   const svg = projectFiles.get(icon) ?? commonFiles.get(icon) ?? commonFiles.get('text')!
   const outline = outlines.get(icon)
   return (
@@ -45,4 +47,4 @@ export function FileIcon({ icon, symbol }: { icon: string; symbol?: string }): R
       {outline && <span className="file-icon-outline" dangerouslySetInnerHTML={{ __html: outline }} />}
     </span>
   )
-}
+})

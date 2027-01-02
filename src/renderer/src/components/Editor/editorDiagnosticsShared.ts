@@ -656,7 +656,7 @@ export function buildEditorDiagnosticsProblems(
       let col = 1
       for (const s of spans) {
         if (s.cls === 'funccolor' && !validCommandNames.has(s.text) && !LOGIC_OPERATOR_ALIASES.has(s.text)) {
-          problems.push({ line: i + 1, column: col, message: `未知命令"${s.text}"`, severity: 'error' })
+          problems.push({ line: i + 1, column: col, message: !v3 && v3Commands.includes(s.text) ? `“${s.text}”需要 .版本 3，请右键源码标签切换语言版本` : `未知命令"${s.text}"`, severity: 'error' })
         }
         if (s.cls === 'assignTarget' && !isKnownAssignmentTarget(s.text, allKnownVarNames)) {
           problems.push({ line: i + 1, column: col, message: `未知变量"${s.text}"`, severity: 'error' })

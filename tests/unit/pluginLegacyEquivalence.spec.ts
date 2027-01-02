@@ -95,7 +95,11 @@ function legacyBuildMenus(runtimePlatform: RuntimePlatform, hasProject: boolean,
       { label: '支持库', action: 'view:library' },
       { label: '', divider: true },
       { label: '项目管理器', action: 'view:project' },
+      { label: '搜索项目', action: 'view:search' },
+      { label: 'AI 助手', action: 'view:ai' },
+      { label: '社区账号', action: 'view:account' },
       { label: '', divider: true },
+      { label: '皮肤与布局…', action: 'view:skins' },
       { label: '主题', submenu: themeSubmenu },
     ]},
     { label: '插入(I)', items: [
@@ -204,6 +208,32 @@ describe('标题栏菜单：插件清单生成的结果与改造前一致', () =
             [THEMES_SUBMENU]: buildThemeEntries(state.themes, state.currentTheme, BUILTIN_THEME_IDS),
           },
         })
+        // 旧版没有“窗口”菜单。保持原有菜单的完整对照，并逐项核对新增菜单的顺序、分组和键位。
+        legacy.splice(legacy.findIndex(m=>m.label==='帮助(H)'),0,{label:'窗口(W)',items:[
+          {label:'布局与面板…',action:'window:layout',shortcut:'Ctrl+Shift+L'},
+          {label:'复位当前布局',action:'window:reset'},
+          {label:'恢复 ycIDE 默认界面',action:'window:home'},
+          {label:'起始页',action:'window:welcome'},
+          {label:'',divider:true},
+          {label:'标签页模式',action:'window:tabs'},
+          {label:'多文档模式（MDI）',action:'window:mdi'},
+          {label:'',divider:true},
+          {label:'横向平铺',action:'window:rows'},
+          {label:'纵向平铺',action:'window:columns'},
+          {label:'层叠窗口',action:'window:cascade'},
+          {label:'全部还原',action:'window:restoreAll'},
+          {label:'',divider:true},
+          {label:'上一个文档',action:'window:previous',shortcut:'Ctrl+Shift+Tab'},
+          {label:'下一个文档',action:'window:next',shortcut:'Ctrl+Tab'},
+          {label:'最大化或还原当前文档',action:'window:maximize'},
+          {label:'最小化当前文档',action:'window:minimize'},
+          {label:'',divider:true},
+          {label:'分离当前文档',action:'window:detach'},
+          {label:'召回全部窗口',action:'window:recall'},
+          {label:'关闭其他文档',action:'window:closeOthers'},
+          {label:'',divider:true},
+          {label:'窗口列表…',action:'window:list',shortcut:'Ctrl+Shift+W'},
+        ]})
         expect(resolved.map(m => ({ label: m.label, items: normalizeNew(m.items) })))
           .toEqual(legacy.map(m => ({ label: m.label, items: normalizeLegacy(m.items) })))
       })
@@ -276,6 +306,16 @@ function legacyResolveShortcut(e: LegacyKeyEvent, runtimePlatform: RuntimePlatfo
 
 /** 有意的修复：改造前的 if-else 链里这些组合判断有误，新实现按清单精确匹配 */
 const INTENDED_SHORTCUT_CHANGES: Array<{ when: (e: LegacyKeyEvent) => boolean; legacy: string | null; now: string | null; why: string }> = [
+  ...(['KeyL','KeyW'] as const).map(code=>({
+    when: (e:LegacyKeyEvent) => e.code===code && e.shiftKey && !e.altKey && (e.ctrlKey||e.metaKey),
+    legacy:null, now:code==='KeyL'?'window:layout':'window:list',
+    why:code==='KeyL'?'布局与面板':'窗口列表',
+  })),
+  ...[true,false].map(shift=>({
+    when: (e:LegacyKeyEvent) => e.key==='Tab' && e.ctrlKey && !e.metaKey && !e.altKey && e.shiftKey===shift,
+    legacy:null, now:shift?'window:previous':'window:next',
+    why:shift?'上一个文档':'下一个文档',
+  })),
   {
     when: e => e.code === 'KeyG' && e.shiftKey && !e.altKey && (e.ctrlKey || e.metaKey),
     legacy: null,
@@ -309,6 +349,7 @@ describe('全局快捷键：插件清单分发的结果与改造前一致', () =
     ...'0123456789'.split('').map(d => ({ key: d, code: `Digit${d}` })),
     ...Array.from({ length: 12 }, (_, i) => ({ key: `F${i + 1}`, code: `F${i + 1}` })),
     { key: 'Delete', code: 'Delete' },
+    { key: 'Tab', code: 'Tab' },
     { key: 'Escape', code: 'Escape' },
     { key: 'Enter', code: 'Enter' },
   ]
@@ -318,6 +359,7 @@ describe('全局快捷键：插件清单分发的结果与改造前一致', () =
       const { model } = loadPlugins({ platform, host: 'electron' })
       const unexpected: string[] = []
       const intendedHits = new Set<string>()
+      let redoAlias = false
       for (const mk of mainKeys) {
         for (let mask = 0; mask < 64; mask++) {
           const e: LegacyKeyEvent = {
@@ -332,6 +374,12 @@ describe('全局快捷键：插件清单分发的结果与改造前一致', () =
           const legacy = legacyResolveShortcut(e, platform)
           const now = matchKeybinding(model, e, platform, { editableFocus: e.editable, nativeTextSelection: e.nativeSelection })?.command ?? null
           if (legacy === now) continue
+          // 保留独立设计器已有的 Ctrl+Shift+Z，并让主窗口通过同一命令重做。
+          if (platform !== 'macos' && !e.editable && !e.altKey && e.shiftKey && (e.ctrlKey || e.metaKey)
+            && e.code === 'KeyZ' && legacy === null && now === 'edit:redo') {
+            redoAlias = true
+            continue
+          }
           const intended = INTENDED_SHORTCUT_CHANGES.find(c => c.when(e) && c.legacy === legacy && c.now === now)
           if (intended) {
             intendedHits.add(intended.why)
@@ -344,6 +392,7 @@ describe('全局快捷键：插件清单分发的结果与改造前一致', () =
         }
       }
       expect(unexpected).toEqual([])
+      expect(redoAlias).toBe(platform !== 'macos')
       expect([...intendedHits].sort()).toEqual(INTENDED_SHORTCUT_CHANGES.map(c => c.why).sort())
     })
   }

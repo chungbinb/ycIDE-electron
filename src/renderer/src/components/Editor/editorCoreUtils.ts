@@ -377,7 +377,13 @@ export function colorize(raw: string): Span[] {
       spans.push(...colorExpr(code))
     }
   } else {
-    const exprSpans = colorExpr(code)
+    // 仅置入代码字节集开头的架构标记是常量，普通数组下标仍按表达式检查。
+    const arch = /^置入代码\s*[(（]\s*\{\s*(\[\s*x(?:86|64)\s*\])/i.exec(code)
+    const exprSpans = arch ? [
+      ...colorExpr(code.slice(0, arch[0].length - arch[1].length)),
+      { text: arch[1], cls: 'conscolor' },
+      ...colorExpr(code.slice(arch[0].length)),
+    ] : colorExpr(code)
     // 非 . 开头行在易语言里通常是命令调用；这里补齐“无括号调用”的着色判定。
     if (exprSpans.length > 0 && exprSpans[0].cls === '') {
       const firstText = exprSpans[0].text

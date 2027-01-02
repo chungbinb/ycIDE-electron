@@ -60,24 +60,6 @@
   overflow: hidden;
 }
 
-.app-workspace {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-
-.app-side {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-}
-
-.app-side-right {
-  flex-direction: row-reverse;
-}
-
 .activity-bar {
   width: var(--activity-bar-width, 44px);
   display: flex;

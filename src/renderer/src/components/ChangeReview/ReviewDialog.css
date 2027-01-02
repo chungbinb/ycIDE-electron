@@ -57,6 +57,20 @@
 .review-body { overflow: auto; min-height: 0; user-select: text; padding: 0 14px 14px; overflow-wrap: anywhere }
 .review-body p { margin: 10px 0; opacity: .85 }
 .review-block, .review-conflict, .review-props { border: 1px solid var(--line); border-radius: 5px; margin-bottom: 9px; overflow: hidden }
+.review-block-heading {
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-secondary));
+  border-bottom: 1px solid var(--line);
+}
+.review-block-heading .review-block-title {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border-bottom: 0;
+}
+.review-block-title strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.review-dialog .review-locate { flex: none; padding: 2px 7px; margin: 0 7px }
 .review-block-title, .review-props summary {
   font-size: 12px;
   background: color-mix(in srgb, var(--accent) 9%, var(--bg-secondary));

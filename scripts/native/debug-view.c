@@ -210,6 +210,9 @@ static int snapshot(byte_t *frame, int selected, int offset, int index,
         byte_t *slot=pointer(entry+8);
         if (!slot) continue;
         char kind=tag[0];
+        // x64 unboxed scalar. Keep the inspector wire format unchanged.
+        int rawLong=kind=='L';
+        if (rawLong) kind='l';
         int length=atoi(tag+1);
         const char *name=strchr(tag,'|')+1;
         const char *type=strchr(name,'|')+1;
@@ -241,13 +244,21 @@ static int snapshot(byte_t *frame, int selected, int offset, int index,
             else if (expected=='o' && kind=='o' && length<0 && size==4)
                 ok=rebind(frame,tag,slot,integer(input));
             else if (kind==expected && ((length<0 && index==0) ||
-                    (index>start && index<=length && index-start<=64)))
-                ok=assign(slot+(index?(size_t)(index-1)*width:0),kind,input,size);
+                    (index>start && index<=length && index-start<=64))) {
+                if (rawLong) {
+                    ok=size==8;
+                    if (ok) memcpy(slot,input,8);
+                } else ok=assign(slot+(index?(size_t)(index-1)*width:0),kind,input,size);
+            }
         }
         printf("__YCDBG_SLOT__|%d|%d|%c|%d|%d|%d\n",id,start,kind,resizable,columns,depth);
         if (length<0) {
             printf("__YCDBG_VAR__|%s|",name);
-            display(slot,kind);
+            if (rawLong) {
+                long long number;
+                memcpy(&number,slot,8);
+                printf("%lld",number);
+            } else display(slot,kind);
             putchar('\n');
         } else {
             printf("__YCDBG_VAR__|%.*s|%s数组|%d\n",n,name,type,length);

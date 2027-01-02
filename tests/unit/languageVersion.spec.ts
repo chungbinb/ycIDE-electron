@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
+import { colorize } from '@/components/Editor/editorCoreUtils'
 import { canEditAsTable, parseSourceVersion } from '../../src/shared/languageVersion'
 import { lowerSources } from '../../src/main/compilers/native/frontend'
 import { matchEditorFiles, snapshotProjectSources } from '../../src/main/compilers/sourceSnapshot'
 import { buildBlocks } from '@/components/Editor/eycBlocks'
 import { eycToInternalFormat, eycToYiFormat, sanitizePastedTextForCurrent } from '@/components/Editor/eycFormat'
 import { buildEditorDiagnosticsProblems } from '@/components/Editor/editorDiagnosticsShared'
-import { requestFeatureUpgrade } from '@/components/Editor/languageUpgrade'
+import { v3Info } from '@/components/v3Library'
+import { v3Commands } from '../../src/shared/languageV3'
+import { requestVersionChange, requestFeatureUpgrade } from '@/components/Editor/languageUpgrade'
 import { collectProjectCallables } from '@/languages/eyc/projectCallables'
 
 const entry = '.子程序 _启动子程序'
@@ -16,6 +19,13 @@ function diagnose(text: string) {
 }
 
 describe('逐文件语言版本', () => {
+  it.each(['[x64]', '[x86]', '[ X64 ]'])('仅将置入代码开头的 %s 识别为架构标记', tag => {
+    const source = '置入代码 （{ ' + tag + ' 144}）'
+    const spans = colorize(source)
+    expect(spans.map(s => s.text).join('')).toBe(source)
+    expect(spans).toContainEqual({ text: tag, cls: 'conscolor' })
+    expect(colorize('调试输出 (列表' + tag + ')')).toContainEqual({ text: tag.slice(1,-1).trim(), cls: '' })
+  })
   it.each(['', '\uFEFF'])('V01 保留 BOM、注释和前置空行之后的行号 %j', bom => {
     const text = bom + "\r\n ' 注释\r\n  .版本\t2 ' 说明\r\n.子程序 测试, , 公开\r\n未知 ()"
     expect(parseSourceVersion(text)).toMatchObject({ version: 2, declaration: { line: 3, column: 3 }, diagnostics: [] })
@@ -92,5 +102,34 @@ describe('逐文件语言版本', () => {
     expect(files[1]).toBe(other)
     files[0] = history.pop()!
     expect(files[0]).toBe(original)
+  })
+})
+
+describe('语言版本菜单与内置命令', () => {
+  it('版本切换只修改声明，保留 BOM、备注与换行，取消后不写入', () => {
+    const original = "\uFEFF.版本 2 ' 备注\r\n.程序集 启动"
+    const upgraded = original.replace('版本 2', '版本 3')
+    const edit = vi.fn()
+    requestVersionChange(original, 3, () => true, edit)
+    expect(edit).toHaveBeenCalledWith(original, upgraded)
+    requestVersionChange(upgraded, 2, () => false, edit)
+    expect(edit).toHaveBeenCalledTimes(1)
+    requestVersionChange(upgraded, 2, () => true, edit)
+    expect(edit).toHaveBeenLastCalledWith(upgraded, original)
+  })
+
+  it('内置命令与语言清单一致，提供版本说明和参数', () => {
+    expect(v3Info.commands.map(c => c.name).sort()).toEqual([...v3Commands].sort())
+    expect(v3Info.commands.every(c => c.description.includes('.版本 3'))).toBe(true)
+    expect(v3Info.commands.find(c => c.name === '取成员偏移')?.params).toHaveLength(2)
+  })
+
+  it('旧版提示切换入口，升级后识别命令', () => {
+    const check = (version: number) => buildEditorDiagnosticsProblems({
+      text: '.版本 ' + version + '\n.程序集 启动\n' + entry + '\n取高精度时间戳 ()',
+      hasCommandCatalog: true, validCommandNames: [], allKnownVarNames: [], reservedNames: []
+    })
+    expect(check(2).some(p => p.message.includes('右键源码标签'))).toBe(true)
+    expect(check(3)).toEqual([])
   })
 })

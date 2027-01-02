@@ -1,21 +1,29 @@
+import { TabIcon } from '../../workbench/skins/WorkbenchIcon'
+import { useClipHistory } from '../../stores/clipHistory'
+import type { WorkspaceIndex } from '../../languages/eyc/workspaceIndex'
 import FormWorkspace, { type FormView } from './FormWorkspace'
 import ControlRemovalDialog, { type RemovalRequest } from './ControlRemovalDialog'
 import ProjectRenameDialog from './ProjectRenameDialog'
 import { publishBatch, type RenameBatch, type RenameRequest } from '../../languages/eyc/projectRename'
 import { LibraryDetail } from '../LibraryDialog/LibraryDialog'
 import { SourceDecorations, SourceTextEditor } from './SourceDecorations'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { applyDesign, createFormTab, documentText, editFormSource, formSnapshot, type FormDraft, type FormSnapshot } from '../../languages/eyc/formDocument'
+import { useUiLayoutStore } from '../../stores/uiLayoutStore'
+import { useEditorLibraries } from './editorLibraries'
+import { DocumentViewContext, DocumentRevisions, debugFileKey } from './documentView'
 import { EditorWindow, useTabWindows } from './useTabWindows'
+import { DocumentWindows } from './DocumentWindows'
 import PluginManagerDialog from '../PluginManagerDialog/PluginManagerDialog'
 import Icon from '../Icon/Icon'
-import { useState, useRef, useCallback, useEffect, useMemo, useImperativeHandle, forwardRef, Component, type ErrorInfo, type ReactNode } from 'react'
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, useImperativeHandle, forwardRef, Component, type ErrorInfo, type ReactNode } from 'react'
 import { useEycProjectSymbols, isEycSourceLanguage } from '../../languages/eyc/projectSymbols'
 import { collectProjectCallables, projectSourcePath, sourcePathKey } from '../../languages/eyc/projectCallables'
 import { EycLanguageServiceContext, EMPTY_DECORATIONS } from '../../languages/eyc/languageService'
 import { collectRenderers, pickRenderer } from '../../../../shared/plugin/rendererContributions'
 import { FlowLineRendererContext, getFlowLineRenderer } from './flowLineRenderers'
-import { useEnabledManifests, useCommandHandlers } from '../../workbench/commands'
+import TabStrip from '../../workbench/layout/TabStrip'
+import { useEnabledManifests, useCommandHandlers, dispatchKeybinding } from '../../workbench/commands'
 import { getBlocksFlowModelCached } from './editorBlocksModelShared'
 import { collectEditors, editorsForLanguage, pickEditor, type EditorEntry } from '../../../../shared/plugin/editorContributions'
 import PluginWebEditor from '../../workbench/pluginWebEditor'
@@ -31,6 +39,7 @@ import { buildCompletionCatalog } from './editorCompletionCatalogUtils'
 import VisualDesigner, { type DesignForm, type DesignControl, type ControlPropertyValue, type SelectionTarget, type LibUnitEvent } from './VisualDesigner'
 import { eycToInternalFormat, eycToYiFormat, sanitizePastedTextForCurrent, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted } from './eycFormat'
 import { parseLines } from './eycBlocks'
+import { requestVersionChange } from './languageUpgrade'
 import { canEditAsTable, parseSourceVersion } from '../../../../shared/languageVersion'
 import { parseColorLiteralToColorref } from '../../../../shared/colorNames'
 import { buildMultiLinePasteResult } from './editorPasteUtils'
@@ -342,6 +351,8 @@ export interface EditorHandle {
   saveAll: () => Promise<boolean>
   saveProject: (projectDir: string) => Promise<boolean>
   openThemeDetail: () => void
+  rememberNavigation: ()=>void
+  pasteHistory: (text:string)=>boolean
   insertLibraryCode: (text:string)=>boolean
   openLibraryDetail: (name: string) => void
   openPluginDetail: (name: string) => void
@@ -353,7 +364,7 @@ export interface EditorHandle {
   editorAction: (action: string) => void
   getEditorFiles: (projectOnly?: boolean) => Record<string, string>
   sweepProjectDiagnostics: () => Promise<Array<{ file: string; problems: EditorDiagnosticsProblem[] }>>
-  openFile: (tab: EditorTab) => void
+  openFile: (tab: EditorTab, targetLine?: number) => void
   upsertFile: (tab: EditorTab) => void
   refreshDiskTabs: (updates: Map<EditorTab, EditorTab | null>) => void
   clearDiffHighlight: (filePath: string) => void
@@ -444,12 +455,10 @@ const ROUTED_DECL_DEFAULTS: Record<RoutedDeclLanguage, { label: string; language
   edt: { label: '自定义数据类型.edt', language: 'edt' },
 }
 
-type TabBarPosition = 'top' | 'bottom'
 type EycEditorMode = 'table' | 'text'
 type PendingSubNavigation =
   | { kind: 'create-or-open'; subName: string; params: Array<{ name: string; dataType: string; isByRef: boolean }>; returnType?: string }
-  | { kind: 'navigate'; subName: string; fallbackLine?: number; targetFilePath?: string; createdAt?: number }
-const EDITOR_TAB_BAR_POS_KEY = 'ycide.editor.tabbar.position'
+  | { kind: 'navigate'; subName: string; fallbackLine?: number; createdAt?: number }
 
 // EycTableEditor 已用 memo 隔离重渲染，空值兜底必须用稳定引用，禁止内联 || []
 const EMPTY_BREAKPOINT_LINES: number[] = []
@@ -510,28 +519,8 @@ interface ThemePageProps {
 const libraryPage: EditorTab = { id: 'ycide:libraries', label: '支持库管理', language: 'libraries', value: '', savedValue: '' }
 const pluginPage: EditorTab = { id: 'ycide:plugins', label: '插件管理', language: 'plugins', value: '', savedValue: '' }
 
-type RecentProject = { label: string; path: string }
 
-// 断点映射键（App.toggleBreakpoint 用 getBaseName(fileId)）与调试器输出的 file 都是工程文件名
-// （如「程序集1.eyc」「_启动窗口.eyc」）；而标签页标题是 .程序集 里的名字（如「程序集1」
-// 「窗口程序集_启动窗口」）。只按标题匹配会永远匹配不上，断点圆点 / 调试行高亮 / 调试变量悬停
-// （变量信息）就全部失效。下面统一取文件名（全名、主名）与标签标题作为候选键。
-function editorSourceBaseName(value: string): string {
-  const raw = (value || '').trim()
-  const parts = raw.split(/[\\/]/)
-  return parts[parts.length - 1] || raw
-}
-function normalizeEditorSourceKey(value: string): string {
-  return editorSourceBaseName(value).toLowerCase()
-}
-function editorTabSourceKeys(tab: EditorTab | null | undefined): string[] {
-  if (!tab) return []
-  const fileName = editorSourceBaseName(tab.filePath || tab.id || '')
-  const keys = [fileName, tab.label || '', fileName.replace(/\.[^.]+$/, '')]
-  return keys.map(k => k.trim()).filter(Boolean)
-}
-
-const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path: string) => Promise<EditorTab | null>; renameManifest?: string; recentProjects?: RecentProject[]; onOpenRecentProject?: (item: RecentProject) => void; onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; targetArch?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ loadRenameTab, renameManifest, recentProjects, onOpenRecentProject, themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'topleft', targetPlatform = 'windows', targetArch = 'x64', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
+const Editor = forwardRef<EditorHandle, ThemePageProps & { welcomePage?: React.ReactNode; loadRenameTab?: (path: string) => Promise<EditorTab | null>; renameManifest?: string; onSelectControl?: (target: SelectionTarget) => void; onSidebarTab?: (tab: 'project' | 'library' | 'property') => void; selection?: SelectionTarget; onMultiSelectChange?: (count: number) => void; openProjectFiles?: EditorTab[]; onIndex?: (index?:WorkspaceIndex)=>void; onOpenTabsChange?: (tabs: EditorTab[]) => void; onActiveTabChange?: (tabId: string | null) => void; onOpenDefinition?: (filePath: string, line: number) => void; onCommandClick?: (commandName: string, paramIndex?: number) => void; onCommandClear?: () => void; onProblemsChange?: (problems: FileProblem[]) => void; onCursorChange?: (line: number, column: number, sourceLine?: number) => void; onDocTypeChange?: (docType: string) => void; projectDir?: string; onProjectTreeRefresh?: () => void; breakpointsByFile?: Record<string, number[]>; debugLocation?: { file: string; line: number } | null; debugVariables?: Array<{ name: string; type: string; value: string }>; currentTheme?: string; themeTokenValues?: Record<string, string>; editorFontFamily?: string; editorFontSize?: number; editorLineHeight?: number; editorFreezeSubTableHeader?: boolean; editorShowMinimapPreview?: boolean; editorShowVarSummaryPanel?: boolean; tableRendererId?: string; designerCanvasMode?: 'center' | 'topleft'; targetPlatform?: string; targetArch?: string; readFileForExternalCheck?: (filePath: string) => Promise<string | null>; resolveFileEncoding?: (filePath: string) => string | undefined; onPreviewWindow?: (efwFileName: string) => void }>(function Editor({ welcomePage, loadRenameTab, renameManifest, themeName, themeDirty, themeDetailRef, onCloseTheme, onSelectControl, onSidebarTab, selection, onMultiSelectChange, openProjectFiles, onIndex, onOpenTabsChange, onActiveTabChange, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onDocTypeChange, projectDir, onProjectTreeRefresh, breakpointsByFile = {}, debugLocation = null, debugVariables = [], currentTheme = '', themeTokenValues = {}, editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, editorFreezeSubTableHeader = false, editorShowMinimapPreview = true, editorShowVarSummaryPanel = true, tableRendererId = '', designerCanvasMode = 'topleft', targetPlatform = 'windows', targetArch = 'x64', readFileForExternalCheck, resolveFileEncoding, onPreviewWindow }, ref) {
   const [tabs, setTabs] = useState<EditorTab[]>([])
   const [activeTabId, setActiveTabId] = useState<string | null>(null)
   // 工具页不参与项目保存、编译和源文件索引。
@@ -541,7 +530,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     id: THEME_PAGE_ID, label: '主题 · ' + themeName, language: 'theme', value: '', savedValue: '',
   } : null, [themeName])
   const pages = useMemo(() => [...tabs, ...[pluginTab, libraryTab, themeTab].filter((t): t is EditorTab => !!t)], [tabs, pluginTab, libraryTab, themeTab])
-  const { floating, current, docked, dock, gestures } = useTabWindows(pages, activeTabId, setActiveTabId)
+  const { floating, current, docked, dock, detach, gestures } = useTabWindows(pages, activeTabId, setActiveTabId)
   const lastFile = useRef<string | null>(null)
   useEffect(() => {
     if (current && !isToolPage(current.id)) lastFile.current = current.id
@@ -572,6 +561,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     setActiveTabId(pluginPage.id)
     floating.get(pluginPage.id)?.popup.focus()
   }, [floating])
+  const viewStates = useRef(new Map<string, Map<string, unknown>>())
+  const [revisions] = useState(() => new DocumentRevisions())
   const monacoEditors = useRef(new Map<string, editor.IStandaloneCodeEditor>())
   // 标签切换会卸载编辑器，保留文档模型才能在返回后撤销版本修改。
   const sourceModels = useRef(new Map<string, editor.ITextModel>())
@@ -592,16 +583,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   // 项目语义（全局变量、常量、DLL 命令、数据类型、类、窗口与控件、窗口组件）由 ycide.lang-eyc 语言服务索引，
   // 经 EycLanguageServiceContext 提供给表格编辑器（设计稿 §6.2 eyc/symbols），不再逐个作为 props 下传
   const { modules: referencedModules } = useModules(projectDir)
+  const editorLibraries = useEditorLibraries(projectDir, targetPlatform)
   const { shared: eycLanguageService, forSource } = useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPlatform })
+  useEffect(()=>onIndex?.(eycLanguageService.workspace),[onIndex,eycLanguageService.workspace])
   const { projectGlobalVars, projectDataTypes, projectDllCommands, windowUnits } = eycLanguageService
-  const [tabBarPosition, setTabBarPosition] = useState<TabBarPosition>(() => {
-    try {
-      const saved = localStorage.getItem(EDITOR_TAB_BAR_POS_KEY)
-      return saved === 'top' ? 'top' : 'bottom'
-    } catch {
-      return 'bottom'
-    }
-  })
+  const mdi = useUiLayoutStore(s=>s.layout.documents==='mdi')
+  const tabBarPosition = useUiLayoutStore(s=>s.layout.editorEdge)
+  const changeLayout = useUiLayoutStore(s=>s.changeLayout)
+  const menuLocation = useRef<SourceLocation | undefined>(undefined)
   const [tabContextMenu, setTabContextMenu] = useState<{ x: number; y: number; tabId: string | null } | null>(null)
   const [eycFallbackTabs, setEycFallbackTabs] = useState<Record<string, true>>({})
   const [eycEditorModeTabs, setEycEditorModeTabs] = useState<Record<string, EycEditorMode>>({})
@@ -609,6 +598,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     for (const [id, model] of sourceModels.current) {
       if (model.isAttachedToEditor()) continue
       const tab = tabs.find(candidate => candidate.id === id)
+      if (tab && !isEycSourceLanguage(tab.language) && model.getValue() === tab.value) continue
       if (tab && (eycEditorModeTabs[id] === 'text' || !canEditAsTable(tab.value))
         && model.getValue() === eycToYiFormat(tab.value)) continue
       model.dispose()
@@ -649,15 +639,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
   const monacoRef = useRef<Monaco | null>(null)
   const eycEditorRef = useRef<EycTableEditorHandle | null>(null)
-  const pendingNavigateRef = useRef<PendingSubNavigation | null>(null)
+  const pendingNavigateRef = useRef<(PendingSubNavigation & {target: string; expectedVersion?: number; expectedText?: string}) | null>(null)
+  const navigationSequence = useRef(0)
+  const pendingLine = useRef<{id: string; line: number; text: string; version?: number} | null>(null)
   const tabsRef = useRef<EditorTab[]>([])
   const activeTabIdRef = useRef<string | null>(null)
 
-  // ===== 全局撤销/重做：跨「代码表格编辑器」与「可视化设计器」，按动作时间顺序记录 =====
-  // 每条记录 = 某个标签页的一次可撤销改动（content=代码文本 / formData=设计器窗体）。
-  // 两个编辑器的 onChange 都写进同一个栈；撤销时回退对应标签页内容并自动切到该标签页，
-  // 于是「先撤设计器移动控件、再撤代码修改」按真实时间顺序发生。
-  type GlobalUndoKind = 'content' | 'formData' | 'formSource' | 'formDraft' | 'formDelete'
+  // 按活动文档挑选撤销记录。表格与设计器共享多文件事务，重命名一次整体撤回。
+  type GlobalUndoKind = 'content' | 'formData' | 'formSource' | 'formDraft' | 'formDelete' | 'property'
   // 普通快照条目：回退某标签页的 content(代码文本) / formData(设计器窗体)
   interface GlobalUndoSnapshotEntry { kind: GlobalUndoKind; tabId: string; before: string | FormSnapshot; after: string | FormSnapshot }
   // 改名条目：窗口/控件改名牵连磁盘文件重命名，撤销=反向改名（复用 updateFormProperty 的完整改名机制）
@@ -720,7 +709,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     const last = stack[stack.length - 1]
     const lastMeta = undoLastRef.current
     // 同一标签页、同类型、且 600ms 内的连续改动（拖动控件、连续输入）合并为一条撤销
-    if (last && last.kind !== 'rename' && last.kind !== 'batch' && lastMeta && last.tabId === tabId && last.kind === kind && kind !== 'formDelete' && (kind === 'formDraft' || now - lastMeta.time < 600)) {
+    if (last && last.kind !== 'rename' && last.kind !== 'batch' && lastMeta && last.tabId === tabId && last.kind === kind && kind !== 'formDelete' && kind !== 'property' && (kind === 'formDraft' || now - lastMeta.time < 600)) {
       last.after = after
       lastMeta.time = now
     } else {
@@ -728,7 +717,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       undoLastRef.current = { tabId, kind, time: now }
       if (stack.length > 300) stack.shift()
     }
-    redoStackRef.current = []
+    redoStackRef.current = redoStackRef.current.filter(e => e.kind === 'batch'
+      ? e.changes.every(c => c.before.id !== tabId && c.after.id !== tabId)
+      : e.kind !== 'rename' && e.tabId !== tabId)
   }, [])
 
   // 已确认或已修复的草稿并入同一次操作，撤销直接回到上一个有效窗口。
@@ -790,56 +781,39 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     }
   }, [])
 
-  const globalUndo = useCallback(() => {
-    const stack = undoStackRef.current
-    let entry: Exclude<GlobalUndoEntry,RenameBatch> | undefined
-    while (stack.length > 0) {
-      const e = stack.pop()!
-      if (e.kind === 'batch') {
+  // 编辑归活动文档。跨文件改名仍是一条事务，任一参与文件都能发起整批撤销。
+  const travelHistory = useCallback((direction: 'undo' | 'redo') => {
+    const active = tabsRef.current.find(t => t.id === activeTabIdRef.current)
+    if (!active) return
+    const undo = direction === 'undo'
+    const stack = undo ? undoStackRef.current : redoStackRef.current
+    const destination = undo ? redoStackRef.current : undoStackRef.current
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const entry = stack[i]
+      if (entry.kind === 'batch') {
+        if (!entry.changes.some(c => c.before.id === active.id || c.after.id === active.id)) continue
         try {
-          publishRename(e, 'undo')
-          redoStackRef.current.push(e)
+          publishRename(entry, direction)
         } catch (error) {
-          stack.push(e)
           window.alert((error as Error).message)
+          return
         }
-        return
+      } else if (entry.kind === 'rename') {
+        const name = entry.targetKind === 'form' ? (undo ? entry.newName : entry.oldName) : entry.formName
+        if (active.formData?.name !== name) continue
+        applyRename(entry, direction)
+      } else {
+        if (entry.tabId !== active.id) continue
+        applyUndoEntry(entry, undo ? 'before' : 'after')
       }
-      if (e.kind === 'rename') { entry = e; break }
-      if (tabsRef.current.some(t => t.id === e.tabId)) { entry = e; break }
-      // 该标签页已关闭：丢弃这条撤销记录，继续找上一条
+      stack.splice(i, 1)
+      destination.push(entry)
+      undoLastRef.current = null
+      return
     }
-    if (!entry) return
-    redoStackRef.current.push(entry)
-    undoLastRef.current = null
-    if (entry.kind === 'rename') applyRename(entry, 'undo')
-    else applyUndoEntry(entry, 'before')
   }, [applyUndoEntry, applyRename, publishRename])
-
-  const globalRedo = useCallback(() => {
-    const stack = redoStackRef.current
-    let entry: Exclude<GlobalUndoEntry,RenameBatch> | undefined
-    while (stack.length > 0) {
-      const e = stack.pop()!
-      if (e.kind === 'batch') {
-        try {
-          publishRename(e, 'redo')
-          undoStackRef.current.push(e)
-        } catch (error) {
-          stack.push(e)
-          window.alert((error as Error).message)
-        }
-        return
-      }
-      if (e.kind === 'rename') { entry = e; break }
-      if (tabsRef.current.some(t => t.id === e.tabId)) { entry = e; break }
-    }
-    if (!entry) return
-    undoStackRef.current.push(entry)
-    undoLastRef.current = null
-    if (entry.kind === 'rename') applyRename(entry, 'redo')
-    else applyUndoEntry(entry, 'after')
-  }, [applyUndoEntry, applyRename, publishRename])
+  const globalUndo = useCallback(() => travelHistory('undo'), [travelHistory])
+  const globalRedo = useCallback(() => travelHistory('redo'), [travelHistory])
 
   const monacoThemeId = currentTheme === '默认浅色' ? 'ycide-light' : 'ycide-dark'
   const monacoEditorOptions = useMemo(
@@ -862,7 +836,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     if (tab.formDraft) throw Error(tab.label + ' 的窗口源码尚未通过检查')
     if (!filePathOverride && tab.language === 'efw' && tab.savedValue === tab.value) return
     // 用户保存的版本必须可以单独撤回，不能与紧随其后的输入合并。
-    if (tab.language === 'efw' && undoLastRef.current?.tabId === tab.id) undoLastRef.current = null
+    if (undoLastRef.current?.tabId === tab.id) undoLastRef.current = null
     const content = getTabSaveContent(tab)
     const encoding = resolveFileEncoding?.(targetFilePath)
     await window.api?.file?.save(targetFilePath, content, encoding)
@@ -891,14 +865,52 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const before=tabsRef.current
+    revisions.sync(tabs)
     tabsRef.current = tabs
-  }, [tabs])
+    if(before.length===tabs.length && before.every((tab,i)=>tab.id===tabs[i].id))return
+    const open = new Set(tabs.map(tab => tab.id))
+    for (const id of viewStates.current.keys()) if (!open.has(id)) viewStates.current.delete(id)
+    // 关闭后重新打开同一文件时，不继承旧缓冲区里的普通撤销记录。
+    const keep = (e: GlobalUndoEntry) => e.kind === 'batch' || e.kind === 'rename' || open.has(e.tabId)
+    undoStackRef.current = undoStackRef.current.filter(keep)
+    redoStackRef.current = redoStackRef.current.filter(keep)
+  }, [tabs, revisions])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     activeTabIdRef.current = activeTabId
     editorRef.current = monacoEditors.current.get(activeTabId ?? '') ?? null
   }, [activeTabId])
+
+  const showLine = useCallback((line: number) => {
+    const editor = editorRef.current
+    if (editor) {
+      editor.setPosition({ lineNumber: line, column: 1 })
+      editor.revealLineInCenter(line)
+      editor.focus()
+    } else eycEditorRef.current?.navigateToLine(line)
+  }, [])
+
+  // 在目标视图提交后定位，延迟挂载的 Monaco 在 onMount 再接收请求。
+  // 使用文档版本约束异步结果，避免旧请求在快速切换时把光标移动到另一个文件。
+  const deliverLine = useCallback(() => {
+    const request = pendingLine.current
+    if (!request) return
+    const target = tabsRef.current.find(t => t.id === request.id)
+    if (activeTabIdRef.current !== request.id || !target || target.value !== request.text ||
+        (request.version !== undefined && request.version !== revisions.version(request.id))) {
+      pendingLine.current = null
+      return
+    }
+    if (!editorRef.current && !eycEditorRef.current) return
+    pendingLine.current = null
+    showLine(request.line)
+  }, [revisions, showLine])
+
+  useEffect(() => {
+    deliverLine()
+  }, [activeTabId, tabs, deliverLine])
 
   const revealDraft = useCallback((tab: EditorTab) => {
     if (!tab.formDraft) return false
@@ -908,14 +920,32 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     return true
   }, [floating])
 
+  // 表格连续输入会延迟同步。键盘切页、保存和退出必须先接收最后一个字符。
+  const finishInput = useCallback((id = activeTabIdRef.current) => {
+    if (!id) return
+    if (id === activeTabIdRef.current) eycEditorRef.current?.flushPendingInput()
+    const popup = floating.get(id)?.popup
+    if (popup?.closed) return
+    const input = (popup?.document ?? document).activeElement as HTMLElement | null
+    if (input?.matches('.eyc-cell-input, .eyc-inline-input, .eyc-param-input')
+      && input.closest<HTMLElement>('[data-document]')?.dataset.document === id) {
+      flushSync(() => input.blur())
+    }
+  }, [floating])
+
   const saveTabAs = useCallback(async (tabId: string): Promise<string | null> => {
-    if (tabId === activeTabIdRef.current) eycEditorRef.current?.flushPendingInput()
+    finishInput(tabId)
     const tab = tabsRef.current.find(t => t.id === tabId)
     if (!tab || revealDraft(tab)) return null
 
     const defaultFileName = tab.filePath ? getFileNameFromPath(tab.filePath) : tab.label
     const savedPath = await window.api?.file?.saveDialog?.(defaultFileName)
     if (!savedPath) return null
+    const existing = tabsRef.current.find(t => t.id !== tabId && t.filePath && sourcePathKey(t.filePath) === sourcePathKey(savedPath))
+    if (existing || tabsRef.current.find(t => t.id === tabId) !== tab) {
+      window.alert(existing ? '目标文件已在编辑器中打开。' : '文档已更改，请重新保存。')
+      return null
+    }
 
     await saveTabToDisk(tab, savedPath)
 
@@ -942,13 +972,13 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     }
 
     return nextTabId
-  }, [onOpenTabsChange, saveTabToDisk, revealDraft])
+  }, [onOpenTabsChange, saveTabToDisk, revealDraft, finishInput])
 
   // 保存当前文件
   const saveCurrentFile = useCallback((currentId = activeTabIdRef.current) => {
     void (async () => {
       if (!currentId) return
-      if (currentId === activeTabIdRef.current) eycEditorRef.current?.flushPendingInput()
+      finishInput(currentId)
       const tab = tabsRef.current.find(t => t.id === currentId)
       if (!tab || revealDraft(tab)) return
       if (!tab.filePath) {
@@ -963,15 +993,20 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         return nextTabs
       })
     })().catch(error=>window.alert('保存失败，修改已保留。'+String(error)))
-  }, [onOpenTabsChange, saveTabAs, saveTabToDisk, revealDraft])
+  }, [onOpenTabsChange, saveTabAs, saveTabToDisk, revealDraft, finishInput])
 
   // 先检查整个范围，再写盘。窗口草稿未通过检查时保留所有未保存状态，阻止关闭。
   const saveAllFiles = useCallback(async (directory?: string) => {
-    eycEditorRef.current?.flushPendingInput()
-    const pending = tabsRef.current.filter(t=>t.filePath && (!directory || isFileInProjectDir(t.filePath,directory)) && isTabModified(t))
+    finishInput()
+    const pending = tabsRef.current.filter(t => (!directory || (t.filePath && isFileInProjectDir(t.filePath,directory))) && isTabModified(t))
     if (pending.some(revealDraft)) return false
     try {
       for (const tab of pending) {
+        if (!tabsRef.current.includes(tab)) return false
+        if (!tab.filePath) {
+          if (!await saveTabAs(tab.id)) return false
+          continue
+        }
         await saveTabToDisk(tab)
         setTabs(prev=>{
           const next = prev.map(t=>t.id===tab.id ? markSaved(t,tab) : t)
@@ -979,12 +1014,12 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           return next
         })
       }
-      return pending.every(t=>tabsRef.current.some(live=>live.id===t.id && documentText(live)===documentText(t)))
+      return pending.every(t => !t.filePath || tabsRef.current.some(live => live.id === t.id && documentText(live) === documentText(t)))
     } catch (error) {
       window.alert('保存失败，修改已保留。'+String(error))
       return false
     }
-  }, [saveTabToDisk, revealDraft, onOpenTabsChange])
+  }, [saveTabToDisk, revealDraft, onOpenTabsChange, finishInput, saveTabAs])
 
   const saveProjectFiles = useCallback((directory: string) =>
     directory ? saveAllFiles(directory) : Promise.resolve(false), [saveAllFiles])
@@ -1046,21 +1081,23 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
   // 统一关闭标签逻辑：有改动时先提示保存（保存/不保存/取消）
   const closeTabWithPrompt = useCallback(async (tabId: string) => {
-    const tab = tabs.find(t => t.id === tabId)
-    if (!tab) return
+    finishInput(tabId)
+    const tab = tabsRef.current.find(t => t.id === tabId)
+    if (!tab) return true
 
     let closingTabId = tabId
 
     if (isTabModified(tab)) {
       const action = await window.api?.dialog?.confirmSaveBeforeClose(tab.label)
-      if (action === 'cancel') return
+      if (action === 'cancel' || tabsRef.current.find(t => t.id === tabId) !== tab) return false
       if (action === 'save') {
-        if (revealDraft(tab)) return
+        if (revealDraft(tab)) return false
         if (tab.filePath) {
           await saveTabToDisk(tab)
+          if (tabsRef.current.find(t => t.id === tabId) !== tab) return false
         } else {
           const savedTabId = await saveTabAs(tab.id)
-          if (!savedTabId) return
+          if (!savedTabId) return false
           closingTabId = savedTabId
         }
       }
@@ -1078,7 +1115,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       const newTabs = updatedPrev.filter(t => t.id !== closingTabId)
       if (newTabs.length === 0) {
         setActiveTabId(null)
-      } else if (activeTabId === closingTabId) {
+      } else if (activeTabIdRef.current === closingTabId) {
         const idx = updatedPrev.findIndex(t => t.id === closingTabId)
         const newActive = newTabs[Math.min(idx, newTabs.length - 1)]
         setActiveTabId(newActive.id)
@@ -1098,7 +1135,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       })
       return newTabs
     })
-  }, [tabs, activeTabId, onOpenTabsChange, saveTabAs, saveTabToDisk, revealDraft])
+    return true
+  }, [onOpenTabsChange, saveTabAs, saveTabToDisk, revealDraft, finishInput])
 
   // 关闭当前标签页
   const closeActiveFile = useCallback(() => {
@@ -1119,6 +1157,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     setEycFallbackTabs({})
     setEycEditorModeTabs({})
     setFormViews({})
+    navigationSequence.current++
+    pendingNavigateRef.current = null
     setRemoval(undefined)
     onOpenTabsChange?.([])
   }, [onOpenTabsChange])
@@ -1455,7 +1495,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       const changed = applyDesign(tab,newForm)
       if (changed === tab) return prev
       if (activeId && propName !== '__name__') {
-        recordUndo(activeId, 'formData', formSnapshot(tab), formSnapshot(changed))
+        recordUndo(activeId, 'property', formSnapshot(tab), formSnapshot(changed))
       }
       const next = updatedTabs.map(t => t.id === activeId ? changed : t)
       onOpenTabsChange?.(next)
@@ -1465,7 +1505,48 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   // 把最新的 updateFormProperty 暴露给 applyRename（打破声明顺序环，见上方 updateFormPropertyRef）
   updateFormPropertyRef.current = updateFormProperty
 
-  // 属性面板事件栏 → 跳转到或创建指定事件的子程序
+  // 设计器、菜单和属性面板共用同一个源码入口。读取期间若设计器被关闭或修改，
+  // 或已激活其他文件，就放弃旧请求。读取完成后再核对是否已有相同路径的缓冲区。
+  const openCompanion = useCallback(async (owner: EditorTab,
+    request?: Extract<PendingSubNavigation, {kind:'create-or-open'}>, showProject = true) => {
+    if (owner.language !== 'efw' || !owner.filePath) return
+    const sequence = ++navigationSequence.current
+    const filePath = owner.formData?.sourceFile
+      ? joinPathByBaseDir(owner.filePath.replace(/[/\\][^/\\]+$/, ''), owner.formData.sourceFile)
+      : owner.filePath.replace(/\.efw$/i, '.eyc')
+    const key = sourcePathKey(filePath)
+    const find = () => tabsRef.current.find(t => t.filePath && sourcePathKey(t.filePath) === key)
+    let target = find()
+    if (!target) {
+      const start = activeTabIdRef.current
+      const version = revisions.version(owner.id)
+      const content = await window.api?.project?.readFile(filePath)
+      if (navigationSequence.current !== sequence || !version || revisions.version(owner.id) !== version ||
+        activeTabIdRef.current !== start || content == null) return
+      target = find()
+      if (!target) {
+        const value = eycToInternalFormat(content)
+        target = {id:filePath, filePath, value, savedValue:value, label:resolveEycTabLabel(filePath, content), language:'eyc'}
+        const next = [...tabsRef.current, target]
+        tabsRef.current = next
+        setTabs(next)
+        onOpenTabsChange?.(next)
+      }
+    }
+    if (showProject) onSidebarTab?.('project')
+    pendingNavigateRef.current = request
+      ? { ...request, target: key, expectedVersion: revisions.version(target.id), expectedText: target.value }
+      : null
+    const popup = floating.get(target.id)?.popup
+    if (popup && !popup.closed) popup.focus()
+    else if (floating.has(owner.id)) window.focus()
+    setActiveTabId(target.id)
+    if (request && target.id === activeTabIdRef.current) {
+      pendingNavigateRef.current = null
+      eycEditorRef.current?.navigateOrCreateSub(request.subName, request.params, request.returnType)
+    }
+  }, [floating, revisions, onOpenTabsChange, onSidebarTab])
+
   const navigateToEventSub = useCallback(async (
     sel: SelectionTarget,
     eventName: string,
@@ -1473,48 +1554,15 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     eventReturnType?: string
   ) => {
     if (!sel) return
-    const form = sel.form
-    const efwTab = tabs.find(t => t.language === 'efw' && t.formData?.name === form.name)
-    if (!efwTab || !efwTab.filePath) return
-    const efwDir = efwTab.filePath.replace(/[/\\][^/\\]+$/, '')
-    const eycPath = form.sourceFile
-      ? joinPathByBaseDir(efwDir, form.sourceFile)
-      : efwTab.filePath.replace(/\.efw$/i, '.eyc')
-    let subName: string
-    if (sel.kind === 'form') {
-      subName = `_${form.name}_${eventName}`
-    } else {
-      subName = buildEventSubName(sel.control.name, eventName)
-    }
+    const owner = tabsRef.current.find(t => t.formData === sel.form)
+      ?? tabsRef.current.find(t => t.id === activeTabIdRef.current && t.formData?.name === sel.form.name)
+    if (!owner) return
+    const subName = sel.kind === 'form' ? `_${sel.form.name}_${eventName}` : buildEventSubName(sel.control.name,eventName)
     const params = eventArgs.map(arg => ({
-      name: arg.name || 'param',
-      dataType: arg.dataType || '整数型',
-      isByRef: arg.isByRef ?? false,
+      name:arg.name || 'param', dataType:arg.dataType || '整数型', isByRef:arg.isByRef ?? false
     }))
-    const existingTab = tabs.find(t => t.filePath === eycPath)
-    if (existingTab) {
-      if (existingTab.id === activeTabId) {
-        eycEditorRef.current?.navigateOrCreateSub(subName, params, eventReturnType)
-      } else {
-        pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-        setActiveTabId(existingTab.id)
-      }
-    } else {
-      const content = await window.api?.project?.readFile(eycPath)
-      if (content === null || content === undefined) return
-      const newTab: EditorTab = {
-        id: eycPath, label: resolveEycTabLabel(eycPath, content), language: 'eyc',
-        value: content, savedValue: content, filePath: eycPath,
-      }
-      setTabs(prev => {
-        const merged = [...prev, newTab]
-        onOpenTabsChange?.(merged)
-        return merged
-      })
-      pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-      setActiveTabId(eycPath)
-    }
-  }, [tabs, activeTabId, buildEventSubName, onOpenTabsChange])
+    await openCompanion(owner, {kind:'create-or-open', subName, params, returnType:eventReturnType}, false)
+  }, [openCompanion, buildEventSubName])
 
   // 暴露给父组件的方法
   useImperativeHandle(ref, () => ({
@@ -1526,6 +1574,20 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         if (sources.get(key)?.text !== tab.value) sources.set(key, {filePath:tab.filePath, text:tab.value})
       }
       return [...sources.values()]
+    },
+    rememberNavigation: ()=>pushNavLocation(eycEditorRef.current?.captureLocation()),
+    pasteHistory: text=>{
+      const tab=tabsRef.current.find(t=>t.id===activeTabIdRef.current)
+      if (!tab || !isEycSourceLanguage(tab.language)) return false
+      if (eycEditorRef.current) return eycEditorRef.current.pasteHistory(text)
+      const ed=editorRef.current
+      const range=ed?.getSelection()
+      if (!ed || !range || ed.getRawOptions().readOnly) return false
+      ed.pushUndoStop()
+      const ok=ed.executeEdits('clipHistory',[{range,text,forceMoveMarkers:true}])
+      ed.pushUndoStop()
+      ed.focus()
+      return ok
     },
     insertLibraryCode: text=>eycEditorRef.current?.insertLibraryCode(text) ?? false,
     openLibraryDetail,
@@ -1574,7 +1636,10 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       })
     },
     clearAllTabs,
-    hasModifiedTabs: () => tabs.some(t => isTabModified(t)),
+    hasModifiedTabs: () => {
+      finishInput()
+      return tabsRef.current.some(isTabModified)
+    },
     editorAction: (action: string) => {
       if (action === 'navBack') { navigateBackRef.current?.(); return } // 「跳回先前位置」(Ctrl+J)，全局可用
       const active = tabs.find(t => t.id === activeTabId)
@@ -1720,12 +1785,20 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         return []
       }
     },
-    openFile: (tab: EditorTab) => {
-      const incoming = normalizeIncomingTab(tab)
-      floating.get(incoming.id)?.popup.focus()
+    openFile: (tab: EditorTab, targetLine?: number) => {
+      const match = (t: EditorTab) => t.id === tab.id || !!(t.filePath && tab.filePath && sourcePathKey(t.filePath) === sourcePathKey(tab.filePath))
+      const incoming = tabsRef.current.find(match) ?? normalizeIncomingTab(tab)
+      const popup = floating.get(incoming.id)?.popup
+      if (popup && !popup.closed) popup.focus()
+      else if (targetLine) window.focus()
+      pendingLine.current = targetLine && targetLine > 0 && !incoming.formData
+        ? {id: incoming.id, line: targetLine, text: incoming.value, version: revisions.version(incoming.id)}
+        : null
+      if (incoming.id === activeTabIdRef.current) deliverLine()
       setTabs(prev => {
-        if (prev.some(t => t.id === incoming.id)) {
-          setActiveTabId(incoming.id)
+        const existing = prev.find(match)
+        if (existing) {
+          setActiveTabId(existing.id)
           return prev
         }
         const merged = [...prev, incoming]
@@ -1773,11 +1846,20 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       }
     },
     upsertFile: (tab: EditorTab) => {
-      const incoming = normalizeIncomingTab(tab)
+      const key = sourcePathKey(tab.filePath || tab.id)
+      const open = tabsRef.current.find(t => sourcePathKey(t.filePath || t.id) === key)
+      const incoming = normalizeIncomingTab(open ? {...tab, id:open.id, filePath:open.filePath} : tab)
+      floating.get(incoming.id)?.popup.focus()
       if (incoming.aiModified) {
-        const before = tabsRef.current.find(t => t.id === tab.id)
-        if (incoming.formData) recordUndo(tab.id,'formData',formSnapshot(before ?? createFormTab(tab.id,tab.savedValue)),formSnapshot(incoming))
-        else recordUndo(tab.id, 'content', before?.value ?? incoming.savedValue, incoming.value)
+        // 一个 AI 操作单独撤销，路径写法不同时仍归已有缓冲区所有。
+        undoLastRef.current = null
+        if (incoming.formData) {
+          const previous = open ?? createFormTab(incoming.id, incoming.savedValue)
+          recordUndo(incoming.id, 'formData', formSnapshot(previous), formSnapshot(incoming))
+        } else {
+          recordUndo(incoming.id, 'content', open?.value ?? incoming.savedValue, incoming.value)
+        }
+        undoLastRef.current = null
       }
       setTabs(prev => {
         const idx = prev.findIndex(t => t.id === incoming.id)
@@ -1796,7 +1878,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     },
     clearDiffHighlight: (filePath: string) => {
       setTabs(prev => {
-        const next = prev.map(t => t.filePath === filePath || t.id === filePath ? { ...t, aiDiffBase: undefined } : t)
+        const key = sourcePathKey(filePath)
+        const next = prev.map(t => sourcePathKey(t.filePath || t.id) === key ? { ...t, aiDiffBase: undefined } : t)
         onOpenTabsChange?.(next)
         return next
       })
@@ -1812,21 +1895,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     },
     navigateToLine: (line: number, expectedTabId?: string) => {
       if (expectedTabId && expectedTabId !== activeTabIdRef.current) return
-      const editor = editorRef.current
-      if (editor) {
-        editor.setPosition({ lineNumber: line, column: 1 })
-        editor.revealLineInCenter(line)
-        editor.focus()
-      } else eycEditorRef.current?.navigateToLine(line)
+      pendingLine.current = null
+      showLine(line)
     },
     navigateToSubprogram: (subName: string, fallbackLine?: number, targetFilePath?: string) => {
       const active = tabs.find(t => t.id === activeTabId)
       const activeIsSource = !!active && isEycSourceLanguage(active.language)
-      // 调用方（项目树点击）刚 openFile(tab) 就调用本方法时，React 提交可能还没发生：
-      // 闭包里的 activeTabId/tabs 与 eycEditorRef 仍指向旧标签的编辑器实例，跳转会落在旧实例上随后随卸载丢失。
-      // 目标文件尚未成为当前活动标签 → 先挂起，由 activeTabId/tabs 变化后的 effect 在目标标签提交、编辑器挂载后执行。
-      if (targetFilePath && (!active?.filePath || sourcePathKey(active.filePath) !== sourcePathKey(targetFilePath))) {
-        pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, targetFilePath, createdAt: Date.now() }
+      if (targetFilePath && (!active || sourcePathKey(active.filePath || active.id) !== sourcePathKey(targetFilePath))) {
+        pendingNavigateRef.current = {kind:'navigate', subName, fallbackLine, target:sourcePathKey(targetFilePath), createdAt:Date.now()}
         return
       }
       if (active && activeIsSource && !canEditAsTable(active.value)) {
@@ -1847,7 +1923,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
         return
       }
 
-      pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, targetFilePath, createdAt: Date.now() }
+      if (!active) return
+      pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, target: sourcePathKey(active.filePath || active.id) }
 
       if (active && activeIsSource && activeMode === 'text' && !fallbackTextMode) {
         setEycEditorModeTabs(prev => {
@@ -1863,12 +1940,21 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     },
     updateFormProperty,
     navigateToEventSub,
-  }), [referencedModules, floating, openThemeDetail, openLibraryDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, onSelectControl, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, targetArch, projectGlobalVars, projectDataTypes, projectDllCommands, windowUnits, recordUndo, saveTabToDisk])
+  }), [finishInput, deliverLine, showLine, revisions, referencedModules, floating, openThemeDetail, openLibraryDetail, openPluginDetail, saveCurrentFile, saveTabAs, saveAllFiles, saveProjectFiles, closeActiveFile, closeProjectTabs, clearAllTabs, tabs, activeTabId, onOpenTabsChange, onSelectControl, syncSidebarByLanguage, updateFormProperty, navigateToEventSub, eycEditorModeTabs, eycFallbackTabs, globalUndo, globalRedo, projectDir, targetPlatform, targetArch, projectGlobalVars, projectDataTypes, projectDllCommands, windowUnits, recordUndo, saveTabToDisk])
 
   // 接收外部打开的项目文件
   useEffect(() => {
     if (openProjectFiles && openProjectFiles.length > 0) {
-      const normalizedIncoming = openProjectFiles.map(normalizeIncomingTab)
+      const seen = new Set<string>()
+      const normalizedIncoming = openProjectFiles.map(tab => {
+        const key = sourcePathKey(tab.filePath || tab.id)
+        return tabsRef.current.find(t => sourcePathKey(t.filePath || t.id) === key) ?? normalizeIncomingTab(tab)
+      }).filter(tab => {
+        const key = sourcePathKey(tab.filePath || tab.id)
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
       setTabs(prev => {
         const existingIds = new Set(prev.map(t => t.id))
         const newTabs = normalizedIncoming.filter(t => !existingIds.has(t.id))
@@ -1912,10 +1998,11 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       if (!latestActiveTabId) return
       const latestTab = tabsRef.current.find(t => t.id === latestActiveTabId)
       if (!latestTab?.filePath) return
+      const version = revisions.version(latestActiveTabId)
       const diskContent = readFileForExternalCheck
         ? await readFileForExternalCheck(latestTab.filePath)
         : await window.api?.project?.readFile(latestTab.filePath)
-      if (disposed || diskContent == null) return
+      if (disposed || diskContent == null || version !== revisions.version(latestActiveTabId)) return
 
       const current = tabsRef.current.find(t => t.id === latestActiveTabId)
       if (!current || activeTabIdRef.current !== latestActiveTabId || current.filePath !== latestTab.filePath ||
@@ -1942,7 +2029,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       disposed = true
       window.clearInterval(timer)
     }
-  }, [activeTabId, readFileForExternalCheck])
+  }, [activeTabId, readFileForExternalCheck, revisions])
 
   // 设计器双击/属性事件跳转创建子程序后，仅刷新项目树，不自动保存。
   // 保持标签页 dirty 状态，避免“先变更后瞬间变已保存”的误导行为。
@@ -2024,7 +2111,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing ||
           (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
       const target = event.target as HTMLElement
-      if (target.closest?.('[role="dialog"],.module-public') || target.ownerDocument?.querySelector('.library-public,.symbol-search')) return
+      if (target.closest?.('dialog,[role="dialog"],.module-public,.output-tabs,.editor-tabs,[data-dock-tab]') || target.ownerDocument?.querySelector('.library-public,.symbol-search')) return
       if (travel(event.key === 'ArrowLeft')) {
         event.preventDefault()
         event.stopPropagation()
@@ -2035,168 +2122,15 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   }, [floating,travel])
   navigateBackRef.current = navigateBack // 暴露给命令式 editorAction('navBack')
 
-  // 「到对应窗口程序集」：从设计器打开/切到该窗体关联的 .eyc 代码文件
-  const handleOpenWindowSource = useCallback(async () => {
-    const activeT = tabsRef.current.find(t => t.id === activeTabIdRef.current)
-    if (!activeT || activeT.language !== 'efw' || !activeT.filePath) return
-    const efwDir = activeT.filePath.replace(/[/\\][^/\\]+$/, '')
-    const sourceFileName = activeT.formData?.sourceFile
-    const eycPath = sourceFileName
-      ? joinPathByBaseDir(efwDir, sourceFileName)
-      : activeT.filePath.replace(/\.efw$/i, '.eyc')
+  const openDesignerEvent = useCallback((tab: EditorTab, name: string, event: LibUnitEvent | null, isForm = false) => {
     pushNavLocation()
-    const existingTab = tabsRef.current.find(t => t.filePath === eycPath)
-    if (existingTab) {
-      onSidebarTab?.('project')
-      setActiveTabId(existingTab.id)
-      return
-    }
-    const content = await window.api?.project?.readFile(eycPath)
-    if (content === null || content === undefined) return
-    const newTab: EditorTab = {
-      id: eycPath, label: resolveEycTabLabel(eycPath, content), language: 'eyc',
-      value: content, savedValue: content, filePath: eycPath,
-    }
-    setTabs(prev => {
-      const merged = [...prev, newTab]
-      onOpenTabsChange?.(merged)
-      return merged
-    })
-    onSidebarTab?.('project')
-    setActiveTabId(eycPath)
-  }, [onOpenTabsChange, onSidebarTab, pushNavLocation])
-
-  const handleControlDblClick = useCallback(async (ctrl: DesignControl, defaultEvent: LibUnitEvent | null) => {
-    const activeT = tabs.find(t => t.id === activeTabId)
-    if (!activeT || activeT.language !== 'efw' || !activeT.filePath) return
-    pushNavLocation()
-
-    // 优先使用 .efw 中定义的 sourceFile，否则回退到文件名替换
-    const efwDir = activeT.filePath.replace(/[/\\][^/\\]+$/, '')
-    const sourceFileName = activeT.formData?.sourceFile
-    const eycPath = sourceFileName
-      ? joinPathByBaseDir(efwDir, sourceFileName)
-      : activeT.filePath.replace(/\.efw$/i, '.eyc')
-    const eventName = defaultEvent?.name || '被单击'
-    const subName = buildEventSubName(ctrl.name, eventName)
-    const eventReturnType = defaultEvent?.returnType || ''
-    const params = (defaultEvent?.args || []).map(arg => ({
-      name: arg.name || 'param',
-      dataType: arg.dataType || '整数型',
-      isByRef: arg.isByRef ?? false,
+    const eventName = event?.name || (isForm ? '被创建完毕' : '被单击')
+    const subName = isForm ? `_${name}_${eventName}` : buildEventSubName(name, eventName)
+    const params = (event?.args || []).map(arg => ({
+      name:arg.name || 'param', dataType:arg.dataType || '整数型', isByRef:arg.isByRef ?? false
     }))
-
-    const existingTab = tabs.find(t => t.filePath === eycPath)
-    if (existingTab) {
-      if (existingTab.id === activeTabId) {
-        // 已在该标签页上，直接导航
-        eycEditorRef.current?.navigateOrCreateSub(subName, params, eventReturnType)
-        syncProjectTreeAfterEventSubChange()
-      } else {
-        onSidebarTab?.('project')
-        pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-        setActiveTabId(existingTab.id)
-      }
-    } else {
-      // 读取并打开 .eyc 文件
-      const content = await window.api?.project?.readFile(eycPath)
-      if (content === null || content === undefined) return
-      const newTab: EditorTab = {
-        id: eycPath, label: resolveEycTabLabel(eycPath, content), language: 'eyc',
-        value: content, savedValue: content, filePath: eycPath,
-      }
-      setTabs(prev => {
-        const merged = [...prev, newTab]
-        onOpenTabsChange?.(merged)
-        return merged
-      })
-      onSidebarTab?.('project')
-      pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-      setActiveTabId(eycPath)
-    }
-  }, [tabs, activeTabId, onOpenTabsChange, buildEventSubName, onSidebarTab, syncProjectTreeAfterEventSubChange, pushNavLocation])
-
-  // 双击可视化设计器窗口 → 跳转到 .eyc 文件并定位/创建窗口默认事件子程序
-  const handleFormDblClick = useCallback(async (formData: DesignForm, defaultEvent: LibUnitEvent | null) => {
-    const activeT = tabs.find(t => t.id === activeTabId)
-    if (!activeT || activeT.language !== 'efw' || !activeT.filePath) return
-    pushNavLocation()
-
-    const efwDir = activeT.filePath.replace(/[/\\][^/\\]+$/, '')
-    const sourceFileName = activeT.formData?.sourceFile
-    const eycPath = sourceFileName
-      ? joinPathByBaseDir(efwDir, sourceFileName)
-      : activeT.filePath.replace(/\.efw$/i, '.eyc')
-    const eventName = defaultEvent?.name || '被创建完毕'
-    const subName = `_${formData.name}_${eventName}`
-    const eventReturnType = defaultEvent?.returnType || ''
-    const params = (defaultEvent?.args || []).map(arg => ({
-      name: arg.name || 'param',
-      dataType: arg.dataType || '整数型',
-      isByRef: arg.isByRef ?? false,
-    }))
-
-    const existingTab = tabs.find(t => t.filePath === eycPath)
-    if (existingTab) {
-      if (existingTab.id === activeTabId) {
-        eycEditorRef.current?.navigateOrCreateSub(subName, params, eventReturnType)
-        syncProjectTreeAfterEventSubChange()
-      } else {
-        pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-        setActiveTabId(existingTab.id)
-      }
-    } else {
-      const content = await window.api?.project?.readFile(eycPath)
-      if (content === null || content === undefined) return
-      const newTab: EditorTab = {
-        id: eycPath, label: resolveEycTabLabel(eycPath, content), language: 'eyc',
-        value: content, savedValue: content, filePath: eycPath,
-      }
-      setTabs(prev => {
-        const merged = [...prev, newTab]
-        onOpenTabsChange?.(merged)
-        return merged
-      })
-      pendingNavigateRef.current = { kind: 'create-or-open', subName, params, returnType: eventReturnType }
-      setActiveTabId(eycPath)
-    }
-  }, [tabs, activeTabId, onOpenTabsChange, buildEventSubName, syncProjectTreeAfterEventSubChange, pushNavLocation])
-
-  // 单击设计器菜单栏里的菜单项 → 跳转/创建该菜单项的 _名_被选择 事件子程序
-  const handleMenuItemActivate = useCallback(async (itemName: string) => {
-    const activeT = tabs.find(t => t.id === activeTabId)
-    if (!activeT || activeT.language !== 'efw' || !activeT.filePath || !itemName) return
-    const efwDir = activeT.filePath.replace(/[/\\][^/\\]+$/, '')
-    const sourceFileName = activeT.formData?.sourceFile
-    const eycPath = sourceFileName
-      ? joinPathByBaseDir(efwDir, sourceFileName)
-      : activeT.filePath.replace(/\.efw$/i, '.eyc')
-    const subName = buildEventSubName(itemName, '被选择')
-    const params: Array<{ name: string; dataType: string; isByRef: boolean }> = []
-    pushNavLocation()
-    const existingTab = tabs.find(t => t.filePath === eycPath)
-    if (existingTab) {
-      if (existingTab.id === activeTabId) {
-        eycEditorRef.current?.navigateOrCreateSub(subName, params)
-        syncProjectTreeAfterEventSubChange()
-      } else {
-        onSidebarTab?.('project')
-        pendingNavigateRef.current = { kind: 'create-or-open', subName, params }
-        setActiveTabId(existingTab.id)
-      }
-    } else {
-      const content = await window.api?.project?.readFile(eycPath)
-      if (content === null || content === undefined) return
-      const newTab: EditorTab = {
-        id: eycPath, label: resolveEycTabLabel(eycPath, content), language: 'eyc',
-        value: content, savedValue: content, filePath: eycPath,
-      }
-      setTabs(prev => { const merged = [...prev, newTab]; onOpenTabsChange?.(merged); return merged })
-      onSidebarTab?.('project')
-      pendingNavigateRef.current = { kind: 'create-or-open', subName, params }
-      setActiveTabId(eycPath)
-    }
-  }, [tabs, activeTabId, onOpenTabsChange, buildEventSubName, onSidebarTab, syncProjectTreeAfterEventSubChange, pushNavLocation])
+    return openCompanion(tab, {kind:'create-or-open', subName, params, returnType:event?.returnType || ''}, !isForm)
+  }, [pushNavLocation, buildEventSubName, openCompanion])
 
   // 菜单项改名 → 同步源代码里的事件引用：_旧名_被选择 → _新名_被选择（打开的 .eyc 标签 + 磁盘未打开的）。
   // 事件名拼法与编译器一致：剥掉菜单项名的前导下划线（`_${name.replace(/^_+/,'')}_被选择`）。
@@ -2227,20 +2161,20 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
   // 标签切换后执行挂起的子程序导航
   useEffect(() => {
-    const pendingNav = pendingNavigateRef.current
-    if (!pendingNav) return
-    // 需要切到指定文件才能执行的导航：等目标文件成为活动标签；超过 3 秒仍未就绪则作废，避免之后切到该文件时突然跳动。
-    if (pendingNav.kind === 'navigate' && pendingNav.targetFilePath) {
-      const activeNow = tabs.find(t => t.id === activeTabId)
-      if (Date.now() - (pendingNav.createdAt || 0) > 3000) {
+    const pending = pendingNavigateRef.current
+    if (!pending) return
+    const activeT = tabs.find(t => t.id === activeTabId)
+    if (pending.kind === 'navigate' && pending.createdAt) {
+      if (Date.now() - pending.createdAt > 3000) {
         pendingNavigateRef.current = null
         return
       }
-      if (!activeNow?.filePath || sourcePathKey(activeNow.filePath) !== sourcePathKey(pendingNav.targetFilePath)) return
+      if (!activeT || sourcePathKey(activeT.filePath || activeT.id) !== pending.target) return
     }
-    const activeT = tabs.find(t => t.id === activeTabId)
-    if (!activeT || activeT.language !== 'eyc') return
-    if (!canEditAsTable(activeT.value)) {
+    if (!activeT || activeT.language !== 'eyc' ||
+      sourcePathKey(activeT.filePath || activeT.id) !== pending.target ||
+      (pending.expectedVersion !== undefined && pending.expectedVersion !== revisions.version(activeT.id)) ||
+      (pending.expectedText !== undefined && pending.expectedText !== activeT.value) || !canEditAsTable(activeT.value)) {
       pendingNavigateRef.current = null
       return
     }
@@ -2263,25 +2197,28 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     }
 
     if (!eycEditorRef.current) return
-    const pending = pendingNavigateRef.current
-    if (!pending) return
     pendingNavigateRef.current = null
-    setTimeout(() => {
-      if (!eycEditorRef.current) return
+    const sequence = ++navigationSequence.current
+    const version = revisions.version(activeT.id)
+    requestAnimationFrame(() => {
+      // useImperativeHandle 会随布局重建，核对文档和版本后再取最新的编辑器句柄。
+      const editor = eycEditorRef.current
+      if (!editor || navigationSequence.current !== sequence ||
+        activeTabIdRef.current !== activeT.id || !version || revisions.version(activeT.id) !== version) return
       if (pending.kind === 'create-or-open') {
-        eycEditorRef.current.navigateOrCreateSub(pending.subName, pending.params, pending.returnType)
+        editor.navigateOrCreateSub(pending.subName, pending.params, pending.returnType)
         syncProjectTreeAfterEventSubChange()
         return
       }
-      eycEditorRef.current.navigateToSubprogram(pending.subName, pending.fallbackLine)
-    }, 100)
-  }, [activeTabId, tabs, eycEditorModeTabs, eycFallbackTabs, syncProjectTreeAfterEventSubChange])
+      editor.navigateToSubprogram(pending.subName, pending.fallbackLine)
+    })
+  }, [activeTabId, tabs, eycEditorModeTabs, eycFallbackTabs, syncProjectTreeAfterEventSubChange, revisions])
 
   const activeTab = tabs.find(t => t.id === activeTabId) ?? null
 
   useEffect(() => {
-    if (!activeTabId && current) setActiveTabId(current.id)
-  }, [activeTabId, current])
+    if (!activeTabId && current && !mdi) setActiveTabId(current.id)
+  }, [activeTabId, current, mdi])
   // 语言服务对插件开放的接口（ycide.lang-eyc 声明的命令；第三方插件需要 workspace:read）
   const eycLanguageServiceRef = useRef(eycLanguageService)
   eycLanguageServiceRef.current = eycLanguageService
@@ -2309,21 +2246,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     },
   })
   // 装饰服务：当前文档的断点、调试位置与变量、AI 改动差异
-  // 文件名 / 主名 / 标签标题都作为候选键：断点与调试器按工程文件名（*.eyc）记录，
-  // 标签标题可能是 .程序集 名称（两者不一致时旧代码永远匹配不上）。
-  const activeTabSourceKeys = useMemo(() => editorTabSourceKeys(activeTab), [activeTab])
-  const activeBreakpointLines = useMemo(() => {
-    for (const key of activeTabSourceKeys) {
-      const lines = breakpointsByFile[key] || breakpointsByFile[key.toLowerCase()]
-      if (lines && lines.length > 0) return lines
-    }
-    return undefined
-  }, [breakpointsByFile, activeTabSourceKeys])
-  const activeDebugLine = useMemo(() => {
-    if (!debugLocation || !debugLocation.file) return undefined
-    const fileKey = normalizeEditorSourceKey(debugLocation.file)
-    return activeTabSourceKeys.some(key => normalizeEditorSourceKey(key) === fileKey) ? debugLocation.line : undefined
-  }, [debugLocation, activeTabSourceKeys])
+  const activeTabLabel = activeTab ? debugFileKey(projectDir,activeTab.filePath || activeTab.label) : ''
+  const activeBreakpointLines = breakpointsByFile[activeTabLabel]
+  const activeDebugLine = debugLocation?.file.replace(/\\/g,'/') === activeTabLabel ? debugLocation.line : undefined
   const activeDocumentDecorations = useMemo(() => ({
     ...EMPTY_DECORATIONS,
     breakpointLines: activeBreakpointLines || EMPTY_BREAKPOINT_LINES,
@@ -2357,7 +2282,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   const activeTabForceTableForPendingNavigation = !!(
     activeTab
     && isEycSourceLanguage(activeTab.language)
-    && pendingNavigateRef.current
+    && pendingNavigateRef.current?.target === sourcePathKey(activeTab.filePath || activeTab.id)
     && activeTabEycMode === 'text'
     && !activeTabFallbackTextMode
   )
@@ -2429,6 +2354,17 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       observer.observe(host)
       instance.onDidDispose(() => observer.disconnect())
     }
+    const recordCopy = () => {
+      const history = useClipHistory.getState()
+      const tab = tabsRef.current.find(t=>t.id===id)
+      if (!history.enabled || !isEycSourceLanguage(tab?.language) || !instance.hasTextFocus()) return
+      const range = instance.getSelection()
+      const model = instance.getModel()
+      if (range && model && !range.isEmpty() && model.getValueLengthInRange(range)<=8192)
+        history.record(model.getValueInRange(range))
+    }
+    host.addEventListener('copy',recordCopy,true)
+    instance.onDidDispose(()=>host.removeEventListener('copy',recordCopy,true))
     monacoEditors.current.set(id, instance)
     monacoRef.current = monaco
     instance.onDidDispose(() => {
@@ -2442,6 +2378,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     if (activeTabIdRef.current === id) {
       editorRef.current = instance
       if (focus) instance.focus()
+      deliverLine()
     }
   }
 
@@ -2741,23 +2678,27 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   }, [closeTabWithPrompt, closeToolPage])
 
   const switchTab = useCallback((tabId: string) => {
+    if (tabId !== activeTabIdRef.current) finishInput()
     setActiveTabId(tabId)
     if (isToolPage(tabId)) return
     const tab = tabs.find(t => t.id === tabId)
     syncSidebarByLanguage(tab?.language)
     // 切换后聚焦编辑器
-    setTimeout(() => monacoEditors.current.get(tabId)?.focus(), 0)
-  }, [tabs, syncSidebarByLanguage])
+    setTimeout(() => { if(activeTabIdRef.current===tabId) monacoEditors.current.get(tabId)?.focus() }, 0)
+  }, [tabs, syncSidebarByLanguage, finishInput])
 
-  const isModified = (tab: EditorTab) => tab.id === THEME_PAGE_ID ? themeDirty : isTabModified(tab)
+  function reorderDocument(source: string, target: string) {
+    const items = tabsRef.current
+    const from = items.findIndex(t => t.id === source)
+    const to = items.findIndex(t => t.id === target)
+    if (from < 0 || to < 0 || from === to) return
+    const next = items.slice()
+    next.splice(to, 0, ...next.splice(from, 1))
+    setTabs(next)
+    onOpenTabsChange?.(next)
+  }
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(EDITOR_TAB_BAR_POS_KEY, tabBarPosition)
-    } catch {
-      // ignore storage failures
-    }
-  }, [tabBarPosition])
+  const isModified = (tab: EditorTab) => tab.id === THEME_PAGE_ID ? !!themeDirty : isTabModified(tab)
 
   useEffect(() => {
     if (!tabContextMenu) return
@@ -2784,14 +2725,15 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   }, [])
 
   const toggleTabBarPosition = useCallback(() => {
-    setTabBarPosition(prev => prev === 'bottom' ? 'top' : 'bottom')
+    changeLayout({editorEdge:tabBarPosition==='bottom'?'top':'bottom'})
     setTabContextMenu(null)
-  }, [])
+  }, [changeLayout,tabBarPosition])
 
   const contextMenuTab = tabContextMenu
     ? tabs.find(t => t.id === (tabContextMenu.tabId ?? activeTabId)) || null
     : null
   const contextMenuTabIsEyc = isEycSourceLanguage(contextMenuTab?.language)
+  const sourceVersion = contextMenuTab && contextMenuTabIsEyc ? parseSourceVersion(contextMenuTab.value) : undefined
   const contextMenuEditors: EditorEntry[] = contextMenuTab ? editorsForLanguage(contextMenuTab.language, editorEntries) : []
   const contextMenuTabMode: EycEditorMode = contextMenuTab ? (eycEditorModeTabs[contextMenuTab.id] || 'table') : 'table'
   const contextMenuTabFallbackTextMode = !!(contextMenuTab && eycFallbackTabs[contextMenuTab.id])
@@ -2859,12 +2801,21 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     setTabContextMenu(null)
   }, [tabContextMenu, activeTabId, tabs, eycEditorModeTabs, eycFallbackTabs])
 
+  const welcomeRequested = useUiLayoutStore(s => s.welcome)
+  const showWelcome = welcomeRequested || (!pages.length && !!welcomePage)
+  useEffect(() => {
+    useUiLayoutStore.setState({ welcome: false })
+  }, [activeTabId, projectDir])
   const renderPage = (activeTab: EditorTab | null) => {
     if (activeTab?.id === libraryPage.id) return <LibraryDetail onActivate={() => setActiveTabId(libraryPage.id)} />
     if (activeTab?.id === THEME_PAGE_ID) {
       return <div className="editor-content theme-page" ref={themeDetailRef} onPointerDownCapture={() => setActiveTabId(THEME_PAGE_ID)} />
     }
-    const focused = activeTab?.id === activeTabId
+    const focused = activeTab?.id === activeTabId && (!showWelcome || floating.has(activeTab.id))
+    const name = activeTab && debugFileKey(projectDir,activeTab.filePath || activeTab.label)
+    const inactivePoints = name && breakpointsByFile[name]
+    const memory = activeTab ? viewStates.current.get(activeTab.id) ?? new Map<string, unknown>() : new Map<string, unknown>()
+    if (activeTab) viewStates.current.set(activeTab.id, memory)
     const activeEditorChoice = activeTab ? editorChoiceTabs[activeTab.id] : undefined
     const picked = activeTab ? pickEditor(activeTab.language, editorEntries, activeEditorChoice) : null
     const activeWebEditor = picked?.ui.type === 'web' ? picked : null
@@ -2873,26 +2824,24 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       ? parseSourceVersion(activeTab.value).diagnostics[0] : undefined
     const textMode = focused ? activeTabUseTextMode : !eycTableAvailable || !!problem || activeTabFallbackTextMode || (activeTab && eycEditorModeTabs[activeTab.id] === 'text')
     return (
-      <div className="editor-content" key={activeTab?.id} onPointerDownCapture={() => { if (activeTab && !focused) setActiveTabId(activeTab.id) }} onPasteCapture={focused ? handleEditorContentPasteCapture : undefined}>
-        {!activeTab && recentProjects?.length ? (
-          <section className="editor-recent" aria-label="最近打开的项目">
-            <div className="editor-recent-inner">
-              <h2>最近打开的项目</h2>
-              {recentProjects.map(item => (
-                <button key={item.path} type="button" title={item.path} onClick={() => onOpenRecentProject?.(item)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                    <path d="M3 19V5h7l2 3h9v11zM3 10h18" strokeLinejoin="round" />
-                  </svg>
-                  <span><strong>{item.label || item.path}</strong><small>{item.path}</small></span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : !activeTab ? (
+      <DocumentViewContext.Provider value={{ id:activeTab?.id,active: focused, state: memory }} key={activeTab?.id}>
+      <div className="editor-content" data-document={activeTab?.id} onFocusCapture={() => { if (activeTab && !focused) setActiveTabId(activeTab.id) }} onPointerDownCapture={() => { if (activeTab && !focused) setActiveTabId(activeTab.id) }} onPasteCapture={focused ? handleEditorContentPasteCapture : undefined}>
+      {focused && externalChangePrompt && activeTab && externalChangePrompt.tabId === activeTab.id && (
+        <div className="editor-external-change-banner" role="alert">
+          <span className="editor-external-change-text">
+            文件已被外部修改
+          </span>
+          <div className="editor-external-change-actions">
+            <button type="button" className="editor-external-change-btn" onClick={applyExternalFileContent}>更新为外部内容</button>
+            <button type="button" className="editor-external-change-btn primary" onClick={() => { void keepIdeContentAndOverwriteExternal() }}>保留 IDE 当前内容</button>
+          </div>
+        </div>
+      )}
+        {!activeTab ? (
           <div className="editor-empty">
             <img className="editor-mascot" src={mascot} alt="ycIDE 蜜桃小狐" draggable={false} />
             <div className="editor-empty-text">没有打开的文件</div>
-            <div className="editor-empty-hint">通过 文件 → 新建项目 或 文件 → 打开项目 开始</div>
+            <div className="editor-empty-hint">{projectDir ? '双击项目树中的文件开始编辑' : '通过 文件 → 新建项目 或 文件 → 打开项目 开始'}</div>
           </div>
         ) : activeWebEditor ? (
           <PluginWebEditor
@@ -2939,11 +2888,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
             canvasMode={designerCanvasMode}
             externalSelectedId={!focused || selection?.form.name!==activeTab.formData.name ? undefined :
               selection.kind==='form' ? '__form__' : selection.control.id}
-            onMultiSelectChange={onMultiSelectChange}
-            onControlDoubleClick={handleControlDblClick}
-            onFormDoubleClick={handleFormDblClick}
+            onMultiSelectChange={focused ? onMultiSelectChange : undefined}
+            onControlDoubleClick={(control, event) => openDesignerEvent(activeTab, control.name, event)}
+            onFormDoubleClick={(form, event) => openDesignerEvent(activeTab, form.name, event, true)}
             onUndo={globalUndo}
-            onOpenWindowSource={handleOpenWindowSource}
+            onOpenWindowSource={() => {
+              pushNavLocation()
+              return openCompanion(activeTab)
+            }}
             onNavigateBack={navigateBack}
             onCanNavigateBack={canNavigateBack}
             onPreviewWindow={() => {
@@ -2952,7 +2904,13 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
                 onPreviewWindow?.(activeT.filePath.replace(/^.*[\\/]/, ''))
               }
             }}
-            onMenuItemActivate={handleMenuItemActivate}
+            onMenuItemActivate={name => {
+              if (!name) return
+              pushNavLocation()
+              return openCompanion(activeTab, {
+                kind:'create-or-open', subName:buildEventSubName(name, '被选择'), params:[]
+              })
+            }}
             onMenuItemRenames={handleMenuItemRenames}
           />
           </EycEditorErrorBoundary>}
@@ -3029,7 +2987,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
               }}
             >
               <SourceSymbols tab={activeTab} resolve={forSource}>
-              <SourceDecorations base={activeTab.aiDiffBase} source={activeTab.value} debug={focused ? activeDocumentDecorations : EMPTY_DECORATIONS}>
+              <SourceDecorations base={activeTab.aiDiffBase} source={activeTab.value} debug={focused ? activeDocumentDecorations : inactivePoints ? {...EMPTY_DECORATIONS,breakpointLines:inactivePoints} : EMPTY_DECORATIONS}>
               <FlowLineRendererContext.Provider value={flowLineRenderer}>
               <EycTableEditor
                 ref={focused ? eycEditorRef : null}
@@ -3043,7 +3001,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
                 showMinimapPreview={editorShowMinimapPreview}
                 showVarSummaryPanel={editorShowVarSummaryPanel}
                 projectDir={projectDir}
-                targetPlatform={targetPlatform}
+                libraries={editorLibraries}
                 targetArch={targetArch}
                 isClassModule={/\.ecc$/i.test(activeTab.filePath || activeTab.label)}
                 onClassNameRename={handleClassModuleNameRename}
@@ -3060,7 +3018,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
                 onCommandClick={onCommandClick}
                 onCommandClear={onCommandClear}
                 onProblemsChange={focused ? onProblemsChange : undefined}
-                onCursorChange={onCursorChange}
+                onCursorChange={focused ? onCursorChange : undefined}
                 onRouteDeclarationPaste={handleRouteDeclarationPaste}
               />
               </FlowLineRendererContext.Provider>
@@ -3082,12 +3040,18 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           )}
           <div className="editor-eyc-textmode-main">
           <MonacoEditor
+          path={'ycide-document:///' + encodeURIComponent(activeTab.id)}
+          keepCurrentModel
           key={activeTab.id}
           language={activeTab.language}
           value={activeTab.value}
           theme={monacoThemeId}
           onChange={value => updateText(activeTab.id, value)}
-          onMount={mountEditor(activeTab.id)}
+          onMount={(instance, monaco) => {
+            const model = instance.getModel()
+            if (model) sourceModels.current.set(activeTab.id, model)
+            mountEditor(activeTab.id)(instance, monaco)
+          }}
           beforeMount={(monaco) => {
             // 注册 eyc 易语言
             registerEycLanguage(monaco)
@@ -3104,7 +3068,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           </div>
         )}
       </div>
-
+      </DocumentViewContext.Provider>
     )
   }
 
@@ -3130,29 +3094,14 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     const popup = activePopup
     if (!popup) return
     const shortcut = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing || event.defaultPrevented) return
-      const key = event.key.toLowerCase()
-      const target = event.target as HTMLElement
-      if ((key==='z' || key==='y') && popup.document.querySelector('.form-workspace') &&
-          !target.closest?.('input,textarea,select,[contenteditable=true],.monaco-editor,dialog,[role=dialog]')) {
-        event.preventDefault()
-        event.stopPropagation()
-        if (key==='y' || event.shiftKey) globalRedo()
-        else globalUndo()
-        return
-      }
-      if (event.shiftKey || key !== 's') return
-      event.preventDefault()
-      event.stopPropagation()
-      // 先提交正在输入的表格单元格，再读取最新文档。
-      popup.document.querySelector<HTMLElement>('.eyc-cell-input:focus, .eyc-inline-input:focus')?.blur()
-      window.setTimeout(() => saveCurrentFile(activeTabId), 0)
+      if(activeTabIdRef.current!==activeTabId || event.defaultPrevented || event.isComposing)return
+      dispatchKeybinding(event)
     }
-    popup.addEventListener('keydown', shortcut, true)
-    return () => popup.removeEventListener('keydown', shortcut, true)
-  }, [activeTabId, activePopup, saveCurrentFile, globalUndo, globalRedo])
+    popup.addEventListener('keydown', shortcut)
+    return () => popup.removeEventListener('keydown', shortcut)
+  }, [activeTabId, activePopup])
   return (
-    <div className={`editor ${tabBarPosition === 'top' ? 'editor-tabs-top' : 'editor-tabs-bottom'}`} role="main" aria-label="代码编辑器">
+    <div className={`editor editor-tabs-${tabBarPosition}${showWelcome?' showing-welcome':''}`} role="main" aria-label="代码编辑器">
       {removal && createPortal(
         <ControlRemovalDialog request={removal} units={windowUnits}
           dir={projectDir && isFileInProjectDir(removal.tab.filePath,projectDir) ? projectDir : ''}
@@ -3174,18 +3123,9 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           commit={changes=>publishRename({kind:'batch',changes},'apply')}
           close={()=>setRenameRequest(undefined)} />,
         activePopup?.document.body || document.body)}
-      {externalChangePrompt && activeTab && externalChangePrompt.tabId === activeTab.id && (
-        <div className="editor-external-change-banner" role="alert">
-          <span className="editor-external-change-text">
-            文件已被外部修改
-          </span>
-          <div className="editor-external-change-actions">
-            <button type="button" className="editor-external-change-btn" onClick={applyExternalFileContent}>更新为外部内容</button>
-            <button type="button" className="editor-external-change-btn primary" onClick={() => { void keepIdeContentAndOverwriteExternal() }}>保留 IDE 当前内容</button>
-          </div>
-        </div>
-      )}
-      {current !== pluginTab && renderPage(current ?? null)}
+      {showWelcome && welcomePage}
+      {!current && !showWelcome && renderPage(null)}
+      {current && current !== pluginTab && isToolPage(current.id) && renderPage(current)}
       {pluginTab && <PluginManagerDialog visible={current === pluginTab || !!pluginPopup} popup={pluginPopup} onActivate={() => setActiveTabId(pluginPage.id)} />}
       {pages.map(tab => {
         const popup = floating.get(tab.id)?.popup
@@ -3200,26 +3140,63 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           </EditorWindow.Provider>, popup.document.body, tab.id)
       })}
 
-      {/* 标签页 */}
-      <div
-        className="editor-tabs"
+      <DocumentWindows pages={pages} docked={docked} current={current} activeId={activeTabId}
+        tool={isToolPage} modified={isModified} floating={floating} dock={dock} detach={detach}
+        select={switchTab} deactivate={()=>setActiveTabId(null)} close={closeTabWithPrompt}
+        keepAlive={tab=>pickEditor(tab.language,editorEntries,editorChoiceTabs[tab.id])?.ui.type==='web'}
+        renderPage={renderPage}>
+      {(minimized,choose,names)=><TabStrip
+        selection={mdi ? activeTabId ?? undefined : current?.id}
+        className={'editor-tabs'+(mdi && !minimized.size && !pages.some(t=>isToolPage(t.id)) ? ' mdi-file-tabs' : '')}
         role="tablist"
         aria-label="打开的文件"
         onContextMenu={(e) => handleTabContextMenu(e, activeTabId)}
       >
-        {docked.map((tab) => (
+        {docked.map((tab, index) => (
           <button
             key={tab.id}
-            className={`editor-tab ${tab.id === current?.id ? 'active' : ''}`}
-            {...gestures(tab.id)}
-            onClick={() => switchTab(tab.id)}
+            className={`editor-tab ${tab.id === (mdi?activeTabId:current?.id) ? 'active' : ''}`}
+            data-minimized={minimized.has(tab.id)}
+            role="tab"
+            aria-selected={tab.id === (mdi ? activeTabId : current?.id)}
+            data-tab-index={index}
+            {...gestures(tab.id, isToolPage(tab.id) ? undefined : reorderDocument)}
+            onKeyDown={event => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return
+              const vertical = tabBarPosition === 'left' || tabBarPosition === 'right'
+              const forward = event.key === (vertical ? 'ArrowDown' : 'ArrowRight')
+              if (!forward && event.key !== (vertical ? 'ArrowUp' : 'ArrowLeft')) return
+              event.preventDefault()
+              event.stopPropagation()
+              const target = index + (forward ? 1 : -1)
+              if (event.altKey) {
+                if (docked[target]) reorderDocument(tab.id, docked[target].id)
+                const button = event.currentTarget
+                requestAnimationFrame(() => button.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+              } else {
+                const next = (target + docked.length) % docked.length
+                event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('.editor-tab')[next]?.focus()
+                choose(docked[next].id)
+              }
+            }}
+            onClick={() => choose(tab.id)}
+            onPointerDownCapture={e => {
+              if (e.button === 2) menuLocation.current = tab.id === activeTabIdRef.current
+                ? eycEditorRef.current?.captureLocation() : undefined
+            }}
             onContextMenu={(e) => handleTabContextMenu(e, tab.id)}
-            title={(tab.filePath || tab.label) + ' · 双击或拖动以独立显示'}
+            title={(tab.filePath || tab.label) + (isToolPage(tab.id)
+              ? ' · 双击或拖出以独立显示' : ' · 拖动或 Alt + 方向键排序，双击或拖出以独立显示')}
           >
             <span className="editor-tab-icon">
+              <TabIcon name={tab === themeTab ? 'color-picker' : tab === libraryTab ? 'library-manager' : tab === pluginTab ? 'extension' : fileIconKey(tab.filePath || tab.id, tab.language) ?? 'text'}>
               {tab === themeTab ? <Icon name="color-picker" /> : tab === libraryTab ? <Icon name="library-manager" /> : tab === pluginTab ? <Icon name="extension" /> : <FileIcon icon={fileIconKey(tab.filePath || tab.id, tab.language) ?? 'text'} />}
+              </TabIcon>
             </span>
-            <span className={`editor-tab-label ${getTabLabelClass(tab.language)}`}>{tab.label}</span>
+            <span className={`editor-tab-label ${getTabLabelClass(tab.language)}`}>{names.get(tab.id)}</span>
+            {isEycSourceLanguage(tab.language) && (
+              <SourceVersionLabel source={tab.value} />
+            )}
             {isModified(tab) && (
               <span
                 className={`editor-tab-modified${tab.aiModified ? ' editor-tab-modified-ai' : ''}`}
@@ -3233,7 +3210,8 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
             >×</span>
           </button>
         ))}
-      </div>
+      </TabStrip>}
+      </DocumentWindows>
 
       {tabContextMenu && (
         <div
@@ -3248,6 +3226,32 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
           >
             {tabBarPosition === 'bottom' ? '将文件标签移到编辑器上边' : '将文件标签移到编辑器下边'}
           </button>
+          {contextMenuTab && sourceVersion && (
+            <button type="button" className="editor-tab-context-item"
+              disabled={!!sourceVersion.diagnostics.length}
+              title={sourceVersion.diagnostics[0]?.message ?? '只修改当前文件的版本声明'}
+              onClick={() => {
+                setTabContextMenu(null)
+                const current = tabsRef.current.find(t => t.id === contextMenuTab.id)
+                if (!current) return
+                const location = menuLocation.current
+                menuLocation.current = undefined
+                let shift = 0
+                requestVersionChange(current.value, sourceVersion.version === 3 ? 2 : 3,
+                  message => window.confirm(message), (before, after) => {
+                    if (!parseSourceVersion(before).declaration) shift = 1
+                    updateText(current.id, after, true)
+                  })
+                if (current.id !== activeTabIdRef.current) return
+                requestAnimationFrame(() => {
+                  if (current.id !== activeTabIdRef.current || document.activeElement !== document.body) return
+                  if (contextMenuTabUseTextMode) monacoEditors.current.get(current.id)?.focus()
+                  else if (location?.selection) eycEditorRef.current?.restoreLocation({...location, line: location.line + shift})
+                })
+              }}>
+              切换到语言版本 {sourceVersion.version === 3 ? 2 : 3}
+            </button>
+          )}
           {contextMenuTabIsEyc && eycTableAvailable && (
             <button
               type="button"
@@ -3299,3 +3303,10 @@ function getTabLabelClass(language: string): string {
 }
 
 export default Editor
+
+function SourceVersionLabel({ source }: { source: string }) {
+  const parsed = useMemo(() => parseSourceVersion(source), [source])
+  return <span title={parsed.diagnostics[0]?.message ?? '当前文件的语言版本，右键标签可切换'}>
+    {parsed.diagnostics.length ? 'V?' : 'V' + parsed.version}
+  </span>
+}

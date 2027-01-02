@@ -450,11 +450,18 @@ test('双击调用定位到折叠的声明行及跨文件公开子程序', async
     const call = wrapper.locator('.eyc-block-row-wrap').filter({ hasText: '检查结果' }).last()
     await expect(call.locator('.eyc-gutter-linenum')).toHaveText('186')
     await call.locator('.eyc-subrefcolor:visible').last().dblclick()
+    // 逐帧捕捉首次到达声明，立即滚走，不能等延迟定位执行完才开始下一步。
+    await win.waitForFunction(() => document.querySelector('tr.highlight-flash')?.textContent.includes('检查结果'))
     await expect(wrapper.locator('tr.highlight-flash')).toContainText('检查结果')
     await expect(fold).toHaveAttribute('aria-expanded', 'true')
     await expect(fold).toBeInViewport()
     await bottom()
-    await wrapper.locator('.eyc-subrefcolor:visible').filter({ hasText: '跨文件计算' }).last().dblclick()
+    const remoteCall = wrapper.locator('.eyc-subrefcolor:visible').filter({ hasText: '跨文件计算' }).last()
+    // 只滚动一次。覆盖原来 120ms 后的重试，避免双击自动滚动掩盖跳回声明的问题。
+    await expect(remoteCall).toBeInViewport({ timeout: 2000 })
+    await win.waitForTimeout(220)
+    await expect(remoteCall).toBeInViewport({ timeout: 1000 })
+    await remoteCall.dblclick()
     await expect(wrapper.locator('tr.highlight-flash')).toContainText('跨文件计算')
   } finally {
     await closeAppDiscardingChanges(app)

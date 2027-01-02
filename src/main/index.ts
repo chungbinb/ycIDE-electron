@@ -9,6 +9,9 @@ import { communityModel } from '../shared/communityAccount'
 import { registerIdeMcp, syncIdeMcp, revokeIdeMcpGrants, mcpBuildTask } from './ideMcp'
 import { projectRenameFiles } from './projectRenameFiles'
 import { registerOpenCode } from './openCodeIpc'
+import { installWorkbenchWindows, fittedBounds } from './workbenchWindows'
+import { registerSkins } from './skinIpc'
+import { isWindowRect } from '../shared/workbenchGeometry'
 import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, screen, safeStorage, type BrowserWindowConstructorOptions, type MenuItemConstructorOptions } from 'electron'
 import { join, dirname, basename, extname } from 'path'
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, renameSync, appendFileSync, copyFileSync, statSync, unlinkSync, rmSync } from 'fs'
@@ -37,6 +40,7 @@ import {
   validateThemeImportConflictDecision,
   validateCustomThemeName,
   validateThemePortabilityImportPayload,
+  portableTheme,
   THEME_CONFIG_VERSION,
   THEME_PORTABILITY_SCHEMA_VERSION,
   createDefaultThemeTokenPayload,
@@ -406,6 +410,10 @@ function appendRendererDebugLog(payload: { source?: string; message: string; ext
 }
 
 function getThemesDirPath(): string {
+  // 桌面回归使用独立配置，编辑内置主题产生的自动副本也只能留在该次测试目录。
+  if (isDev && process.env.CI === '1' && process.argv.includes('--isolated-themes')) {
+    return join(app.getPath('userData'), 'themes')
+  }
   return isDev ? join(app.getAppPath(), 'themes') : join(dirname(process.execPath), 'themes')
 }
 
@@ -437,24 +445,11 @@ function readMainWindowState(): MainWindowState | null {
     const x = isFiniteNumber(raw.x) ? Math.round(raw.x) : undefined
     const y = isFiniteNumber(raw.y) ? Math.round(raw.y) : undefined
 
-    if (x !== undefined && y !== undefined) {
-      const displayBounds = screen.getDisplayNearestPoint({ x, y }).workArea
-      // 窗口需与所在显示器工作区有实际交集；原先只判右下越界，
-      // 拔掉显示器或窗口落在左上外侧时仍会被当成有效坐标，导致窗口开在屏幕外找不回来。
-      const inHorizontal = x + width > displayBounds.x && x < (displayBounds.x + displayBounds.width)
-      const inVertical = y + height > displayBounds.y && y < (displayBounds.y + displayBounds.height)
-      if (!inHorizontal || !inVertical) {
-        return { width, height, isMaximized: !!raw.isMaximized }
-      }
+    if (isWindowRect({x,y,width,height}) && x!==undefined && y!==undefined) {
+      return {...fittedBounds({x,y,width,height},'main'),isMaximized:!!raw.isMaximized}
     }
-
-    return {
-      width,
-      height,
-      x,
-      y,
-      isMaximized: !!raw.isMaximized,
-    }
+    const area=screen.getPrimaryDisplay().workArea
+    return {width:Math.min(width,area.width),height:Math.min(height,area.height),isMaximized:!!raw.isMaximized}
   } catch {
     return null
   }
@@ -1032,6 +1027,9 @@ function resolveThemeConfig(): ThemeResolutionResult {
 function createWindow(): void {
   const windowIconPath = resolveWindowIconPath()
   const previousWindowState = readMainWindowState()
+  const area=screen.getPrimaryDisplay().workArea
+  const width=previousWindowState?.width ?? Math.min(1400,area.width)
+  const height=previousWindowState?.height ?? Math.min(900,area.height)
 
   const chromeOptions: Pick<BrowserWindowConstructorOptions, 'frame' | 'titleBarStyle'> = runtimePlatform === 'macos'
     ? {
@@ -1044,12 +1042,12 @@ function createWindow(): void {
     }
 
   const mainWindow = new BrowserWindow({
-    width: previousWindowState?.width ?? 1400,
-    height: previousWindowState?.height ?? 900,
+    width,
+    height,
     ...(previousWindowState?.x !== undefined ? { x: previousWindowState.x } : {}),
     ...(previousWindowState?.y !== undefined ? { y: previousWindowState.y } : {}),
-    minWidth: 800,
-    minHeight: 600,
+    minWidth: Math.min(800,width),
+    minHeight: Math.min(600,height),
     ...chromeOptions,
     ...(windowIconPath ? { icon: windowIconPath } : {}),
     show: false,
@@ -1079,7 +1077,7 @@ function createWindow(): void {
       persistMainWindowStateTimer = undefined
     }
     if (mainWindow.isDestroyed()) return
-    const bounds = mainWindow.getBounds()
+    const bounds = mainWindow.getNormalBounds()
     writeMainWindowState({
       width: Math.max(800, Math.round(bounds.width)),
       height: Math.max(600, Math.round(bounds.height)),
@@ -1123,16 +1121,14 @@ function createWindow(): void {
   })
 
   // 外部链接在系统浏览器打开
+  const popupBounds = installWorkbenchWindows(mainWindow)
   mainWindow.webContents.setWindowOpenHandler((details) => {
     if (details.url === 'about:blank') {
       const editorWindow = details.frameName.startsWith('ycIDE-editor-')
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
-          width: 1080,
-          height: 820,
-          minWidth: 720,
-          minHeight: 520,
+          ...popupBounds(details.frameName),
           autoHideMenuBar: true,
           frame: editorWindow,
           titleBarStyle: editorWindow ? 'default' : 'hidden',
@@ -1434,6 +1430,7 @@ if (primaryInstance) void app.whenReady().then(() => {
   )
   const fromWorkbench = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
     event.sender === externalOpenWindow?.webContents && event.senderFrame === event.sender.mainFrame
+  registerSkins(() => externalOpenWindow, fromWorkbench, () => getPluginService()?.getContributedSkins() ?? [])
   registerGit(() => externalOpenWindow, fromWorkbench, () =>
     !!getPluginService()?.getState().plugins.some(p => p.id === 'ycide.git' && p.builtin && p.status === 'enabled'))
   ipcMain.on('file:externalDrop', (event, files: unknown) => {
@@ -1849,12 +1846,12 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   // 打开项目文件对话框（支持 .epp/.e/.ec）
-  ipcMain.handle('project:openEpp', async (): Promise<OpenProjectSelectionResult> => {
+  ipcMain.handle('project:openEpp', async (_event, importOnly = false): Promise<OpenProjectSelectionResult> => {
     const win = BrowserWindow.getFocusedWindow()
     if (!win) return { status: 'canceled' }
     const result = await dialog.showOpenDialog(win, {
-      title: '打开项目',
-      filters: [{ name: '易语言项目', extensions: ['epp', 'e', 'ec'] }],
+      title: importOnly ? '导入易语言工程或模块' : '打开项目',
+      filters: [{ name: '易语言项目', extensions: importOnly ? ['e','ec'] : ['epp', 'e', 'ec'] }],
       properties: ['openFile'],
     })
     if (result.canceled || result.filePaths.length === 0) return { status: 'canceled' }
@@ -1937,6 +1934,16 @@ if (primaryInstance) void app.whenReady().then(() => {
     return true
   })
 
+  // 起始页只核对本地工程是否存在，不读取工程内容，也不自动访问 UNC 共享。
+  ipcMain.handle('file:recentProjectState', async (event, path: string) => {
+    if (!fromWorkbench(event) || typeof path !== 'string' || !path || /^[\\/]{2}/.test(path)) return 'unknown'
+    try {
+      const info = await statAsync(validatePath(path))
+      return (/\.epp$/i.test(path) ? info.isFile() : info.isDirectory()) ? 'available' : 'missing'
+    } catch (error) {
+      return ['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code || '') ? 'missing' : 'unknown'
+    }
+  })
   // 读取目录内容
   ipcMain.handle('file:readDir', async (_event, dirPath: string) => {
     const safeDir = validatePath(dirPath)
@@ -2496,8 +2503,9 @@ if (primaryInstance) void app.whenReady().then(() => {
     broadcastLibrariesChanged()
     return result
   })
-  ipcMain.handle('library:getList', () => {
-    return libraryManager.getList()
+  ipcMain.handle('library:getList', (_event, cached?: boolean) => {
+    // 编辑器挂载只消费当前已加载的集合。管理和刷新入口保留原本的扫盘行为。
+    return cached === true ? libraryManager.getCachedList() : libraryManager.getList()
   })
   ipcMain.handle('library:getStoreCards', async () => {
     const settings = readIDESettings()
@@ -3086,9 +3094,10 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
 
     try {
+      const config = readThemeConfigForWrite()
       const payload: ThemePortabilityExportDto = {
         schemaVersion: THEME_PORTABILITY_SCHEMA_VERSION,
-        theme,
+        theme: portableTheme(theme, config.themePayloads[themeId], isReadonlyThemeId(themeId)),
       }
       writeFileSync(saveResult.filePath, JSON.stringify(payload, null, 2), 'utf-8')
       return {
@@ -3166,6 +3175,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
 
     const importedTheme: ThemeDefinition = {
+      ...validation.value.theme,
       name: validation.value.theme.name.trim(),
       colors: { ...validation.value.theme.colors },
     }
@@ -3269,6 +3279,7 @@ if (primaryInstance) void app.whenReady().then(() => {
     }
 
     const targetTheme: ThemeDefinition = {
+      ...importedTheme,
       name: targetThemeId,
       colors: { ...importedTheme.colors },
     }
@@ -3281,7 +3292,7 @@ if (primaryInstance) void app.whenReady().then(() => {
       const config = readThemeConfigForWrite()
       config.themePayloads[targetThemeId] = normalizeThemePayload(
         targetThemeId,
-        resolveThemeTokenPayload(undefined, targetTheme.colors)
+        resolveThemeTokenPayload(targetTheme, targetTheme.colors)
       )
       config.lastError = null
       if (config.retainedInvalidTheme?.themeId === targetThemeId) {

@@ -1,10 +1,16 @@
+import { writeEditorCopy } from '../../stores/clipHistory'
 import { catalog, commandSymbols, publicSymbols, workspaceIndex } from '../../languages/eyc/workspaceIndex'
 import { codeNames, indexDocument } from '../../languages/eyc/symbolIndex'
 import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { SymbolDialog, type Lookup } from './SymbolDialog'
 import { parseSourceVersion } from '../../../../shared/languageVersion'
-import { v3Commands,environment } from '../../../../shared/languageV3'
+import { v3Info } from '../v3Library'
+import { environment } from '../../../../shared/languageV3'
+import { RECALL_WINDOWS } from '../../workbench/layout/controls'
+import { tryPopup } from '../../workbench/layout/popupMemory'
 import { EditorWindow } from './useTabWindows'
+import { DocumentSearch } from './DocumentSearch'
+import { DocumentDensity, DocumentViewContext, useDocumentActive, useDocumentState } from './documentView'
 import { useContext, Fragment, memo, useState, useCallback, useEffect, useLayoutEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react'
 import { useEycProjectSymbolsService, useDocumentDecorations } from '../../languages/eyc/languageService'
 import { sourcePathKey } from '../../languages/eyc/projectCallables'
@@ -109,6 +115,7 @@ import {
   resolveMemberPropertyHintTarget,
 } from './editorCoreUtils'
 import type { CompletionItem, CompletionParam } from './editorCoreUtils'
+import type { EditorLibraries, LibraryCompletionType } from './editorLibraries'
 import { PublicInfoView } from '../Sidebar/ModulePublicInfo'
 import type { ModuleInfo, ModuleSymbol } from '../../../../shared/modules'
 import { useModules, moduleCommands } from '../../modules'
@@ -177,16 +184,11 @@ export interface EycTableEditorHandle {
   insertLocalVariable: () => void
   insertConstant: () => void
   navigateOrCreateSub: (subName: string, params: Array<{ name: string; dataType: string; isByRef: boolean }>, returnType?: string) => void
+  pasteHistory: (text:string)=>boolean
   navigateToLine: (line: number) => void
   navigateToSubprogram: (subName: string, fallbackLine?: number) => void
   getVisibleLineForSourceLine: (line: number) => number
   editorAction: (action: string) => void
-}
-
-interface LibraryCompletionType {
-  name: string
-  isEnum?: boolean
-  members?: Array<{ name: string; type: string; value?: string; description?: string }>
 }
 
 interface EycTableEditorProps {
@@ -199,7 +201,7 @@ interface EycTableEditorProps {
   freezeSubTableHeader?: boolean
   showMinimapPreview?: boolean
   projectDir?: string
-  targetPlatform?: string
+  libraries: EditorLibraries
   targetArch?: string
   isClassModule?: boolean
   onClassNameRename?: (oldName: string, newName: string) => void
@@ -507,12 +509,15 @@ function resolveCodeTokenAtPoint(input: HTMLInputElement, text: string, clientX:
 // 同一源码行可生成多个表格行。用行对象关联编号，折叠后块索引会变化。
 
 
-const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, targetPlatform = 'windows', targetArch = 'x64', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onNavigationStart, onProjectRename, onOpenDesigner, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
+const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(function EycTableEditor({ value, filePath, docLanguage = '', editorFontFamily = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace', editorFontSize = 14, editorLineHeight = 20, freezeSubTableHeader = false, showMinimapPreview = true, projectDir, libraries, targetArch = 'x64', isClassModule = false, onClassNameRename, onChange, onGlobalUndo, onGlobalRedo, onNavigationStart, onProjectRename, onOpenDesigner, onOpenDefinition, onCommandClick, onCommandClear, onProblemsChange, onCursorChange, onRouteDeclarationPaste, showVarSummaryPanel = true }, ref) {
   const view = useContext(EditorWindow)
+  const documentActive = useDocumentActive()
+  const docView = useContext(DocumentViewContext)
+  const [search,setSearch]=useState<{replace:boolean}>()
   const document = view.document
   // 项目语义来自 ycide.lang-eyc 语言服务、装饰来自宿主的装饰服务（设计稿 §6.2、§6.3），不再经 props 下传
   const {
-    projectGlobalVars, activeWindowControlNames: windowControlNames, activeWindowControls: windowControlTypes, projectWindows,
+    projectGlobalVars, activeWindowControlNames: windowControlNames, activeWindowControls: windowControlTypes, projectWindows, initialIndexPending,
     windowUnits, projectConstants, projectDllCommands, projectDataTypes, projectClassNames, projectSubprograms, projectSources, workspace,
   } = useEycProjectSymbolsService()
   const {
@@ -526,6 +531,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   editValRef.current = editVal
   const editorRootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const composingInput = useRef<{target: HTMLInputElement; value: string} | null>(null)
   // onChange 归一化改写输入值（如 “”→"）后，受控 input 会把光标重置到末尾；
   // 记录期望光标位，由 layout effect 在 DOM 提交后同步恢复，避免下一个按键落到行尾。
   const pendingInputCaretRef = useRef<number | null>(null)
@@ -586,10 +592,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const liveUpdateRef = useRef<(value: string) => void>(() => {})
   const liveUpdateTimerRef = useRef<number | null>(null)
   const pendingLiveUpdateValRef = useRef<string | null>(null)
-  const [expandedLines, setExpandedLines] = useState<Set<number>>(new Set())
-  const [expandedAssignRhsParamLines, setExpandedAssignRhsParamLines] = useState<Set<number>>(new Set())
+  const [expandedLines, setExpandedLines] = useDocumentState('table.expandedLines', () => new Set<number>())
+  const [expandedAssignRhsParamLines, setExpandedAssignRhsParamLines] = useDocumentState('table.expandedAssignRhsParamLines', () => new Set<number>())
   // 参数行的嵌套表达式子树展开状态（手动 +/- 控制），键为 `${lineIndex}:${paramIdx}`
-  const [expandedParamExprKeys, setExpandedParamExprKeys] = useState<Set<string>>(new Set())
+  const [expandedParamExprKeys, setExpandedParamExprKeys] = useDocumentState('table.expandedParamExprKeys', () => new Set<string>())
   const isResourceTableDoc = docLanguage === 'erc'
   // 当前文档自身是声明路由目标（常量表/全局变量/DLL命令/数据类型）时，粘贴的同类声明留在本地、不外送
   const localRouteLanguage = (docLanguage === 'ell' || docLanguage === 'egv' || docLanguage === 'ecs' || docLanguage === 'edt') ? docLanguage : ''
@@ -685,7 +691,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   // ===== 行选择状态 =====
   // 选区按画布上鼠标 / 键盘实际经过的行来定（所见即所选），不自动扩成整块；
   // 删除 DLL 命令 / 数据类型声明行时再连带其参数 / 成员（见 getDeletableSelection）。
-  const [selectedLines, setSelectedLines] = useState<Set<number>>(new Set())
+  const [selectedLines, setSelectedLines] = useDocumentState('table.selectedLines', () => new Set<number>())
   // 粘贴入口经 ref 取最新选区（覆盖粘贴语义），避免把选区塞进各粘贴回调的依赖
   const selectedLinesRef = useRef(selectedLines)
   // 画布上实际选中的可见行（表格 <tr> 的 data-vrow 键）。DLL 命令声明一行源码画成「命令名 / 库文件名 /
@@ -867,6 +873,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     if (!editorContextMenu) return
     const close = (): void => setEditorContextMenu(null)
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (!documentActive.current) return
       if (event.key === 'Escape') close()
     }
     view.addEventListener('click', close)
@@ -877,7 +884,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       view.removeEventListener('contextmenu', close)
       view.removeEventListener('keydown', onKeyDown)
     }
-  }, [view, editorContextMenu])
+  }, [documentActive, view, editorContextMenu])
 
   useEffect(() => {
     if (!editorContextMenu) {
@@ -1017,7 +1024,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [editorFontSize])
   const logicalLineCount = useMemo(() => currentText.split('\n').length, [currentText])
   // 缩略图最多采样 260 行渲染（见 minimapPreviewRows），开销与文件行数基本无关，大文件也照常显示
-  const shouldShowMinimapPreview = showMinimapPreview
+  const density=useContext(DocumentDensity)
+  const shouldShowMinimapPreview = showMinimapPreview && density!=='small'
   const [visibleLineWindow, setVisibleLineWindow] = useState<{ startLine: number; endLine: number }>(() => {
     const maxLine = Math.max(logicalLineCount - 1, 0)
     // 切回时直接用切走前的虚拟窗口起止行（见 editorScrollMemory.winStart/winEnd）首帧渲染：
@@ -1174,6 +1182,19 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     })
   }, [updateMinimapViewport])
 
+  // 虚拟占位高度切换为实际行高后，旧的最大 scrollTop 可能不再是文末。
+  // 只跟随这一次窗口重排。在滚动事件里判断是否已离开底部，不能在提交后比较新旧 scrollTop。
+  // Chromium 用实际行替换占位行时会先调整滚动锚点，即使用户没有向上滚动，读数也可能减小。
+  const virtualBottom = useRef<{ range: typeof visibleLineWindow; top: number } | null>(null)
+  useLayoutEffect(() => {
+    const previous = virtualBottom.current
+    virtualBottom.current = null
+    const wrapper = wrapperRef.current
+    if (!wrapper || scrollRestoringRef.current) return
+    if (previous?.range === visibleLineWindow) wrapper.scrollTop = wrapper.scrollHeight
+    scheduleMinimapViewportUpdate()
+  }, [visibleLineWindow, scheduleMinimapViewportUpdate])
+
   const updateVisibleLineWindow = useCallback(() => {
     // 恢复期间不要按当前（还没滚到目标的）可见行重算窗口：会把刚种下的切走前窗口改掉，
     // 布局被重排（实测 6648 → 5978 → 6488…）导致可见行乱跳。
@@ -1218,10 +1239,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const startLine = Math.max(0, Math.floor(rawStart / quantizeStep) * quantizeStep)
     const endLine = Math.min(maxLineIndex, Math.ceil(rawEnd / quantizeStep) * quantizeStep)
 
-    setVisibleLineWindow(prev => {
-      if (prev.startLine === startLine && prev.endLine === endLine) return prev
-      return { startLine, endLine }
-    })
+    const maxTop = wrapper.scrollHeight - wrapper.clientHeight
+    const range = { startLine, endLine }
+    virtualBottom.current = maxTop > 1 && wrapper.scrollTop >= maxTop - 1
+      ? { range, top: wrapper.scrollTop }
+      : null
+    setVisibleLineWindow(prev => prev.startLine === startLine && prev.endLine === endLine ? prev : range)
   }, [logicalLineCount])
 
   const scheduleVisibleLineWindowUpdate = useCallback(() => {
@@ -1240,6 +1263,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const travel = track.height - viewport.getBoundingClientRect().height
     if (travel <= 0) return
     const ratio = Math.min(Math.max((e.clientY - track.top - minimapGrabOffset.current) / travel, 0), 1)
+    if (ratio < 1) virtualBottom.current = null
     wrapper.scrollTo({ top: ratio * (wrapper.scrollHeight - wrapper.clientHeight), behavior })
     lastFocusedLine.current = Math.round(ratio * (logicalLineCount - 1))
   }, [logicalLineCount])
@@ -1320,6 +1344,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const wrapper = wrapperRef.current
     if (!wrapper) return
     const onScroll = (): void => {
+      if (virtualBottom.current && wrapper.scrollTop < virtualBottom.current.top - 1) {
+        virtualBottom.current = null
+      }
       scheduleMinimapViewportUpdate()
       scheduleVisibleLineWindowUpdate()
       clearCmdHoverTip()
@@ -1899,7 +1926,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     setSelectedLines(lines)
     setVisualRowSel(vis)
-  }, [rangeSet])
+  }, [setSelectedLines, rangeSet])
 
   /** Ctrl+单击表格行：按可见行加选 / 取消（取消到某源码行一个可见行都不剩时才从选区去掉该行） */
   const toggleVisualRow = useCallback((rowEl: HTMLElement, lineIndex: number, editingRowEl: HTMLElement | null, editingLine: number | undefined): void => {
@@ -1926,7 +1953,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     setSelectedLines(lines)
     setVisualRowSel({ lines, keys, minLine: Infinity, maxLine: -Infinity })
-  }, [])
+  }, [setSelectedLines])
 
   const handleLineMouseDown = useCallback((e: React.MouseEvent, lineIndex: number, opts?: { textSelectable?: boolean; isVirtual?: boolean }) => {
     // 正在编辑的输入框中不处理
@@ -1995,7 +2022,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     isDragging.current = true
     // 聚焦 wrapper 以便接收键盘事件（Delete等）
     focusWrapper()
-  }, [document, focusWrapper, applyRowRangeSelection, toggleVisualRow, tableRowElAtY])
+  }, [setSelectedLines, document, focusWrapper, applyRowRangeSelection, toggleVisualRow, tableRowElAtY])
 
   // 行号区按下：单击=整行选中、按住拖动=整行多选（不进入编辑态）；Shift+单击扩展选择。
   // 折叠按钮自带 stopPropagation 不会到这；断点圆点无独立交互、一并按整行选中处理。
@@ -2036,7 +2063,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     wasDragSelect.current = true
     isDragging.current = true
     focusWrapper()
-  }, [focusWrapper, applyRowRangeSelection, toggleVisualRow])
+  }, [setSelectedLines, focusWrapper, applyRowRangeSelection, toggleVisualRow])
 
   // Shift+↑/↓：按行扩大选区。编辑态下从当前编辑行开始（先提交编辑），已有选区时从锚点往远端继续扩，
   // 都没有时从最后聚焦的行开始。展开参数的编辑态不接管（参数行有自己的多选）。
@@ -2080,7 +2107,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${head}"]`)?.scrollIntoView({ block: 'nearest' })
     })
     return true
-  }, [focusWrapper, rangeSet])
+  }, [setSelectedLines, focusWrapper, rangeSet])
   const extendLineSelectionByArrowRef = useRef(extendLineSelectionByArrow)
   extendLineSelectionByArrowRef.current = extendLineSelectionByArrow
 
@@ -2133,7 +2160,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     wasDragSelect.current = true
     isDragging.current = false
     focusWrapper()
-  }, [focusWrapper, rangeSet])
+  }, [setSelectedLines, focusWrapper, rangeSet])
 
   // mousemove 和 mouseup 全局监听
   useEffect(() => {
@@ -2302,7 +2329,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       view.removeEventListener('mousemove', onMove)
       view.removeEventListener('mouseup', onUp)
     }
-  }, [view, document, findLineAtY, focusWrapper, rangeSet, updateLineTextSelect])
+  }, [setSelectedLines, view, document, findLineAtY, focusWrapper, rangeSet, updateLineTextSelect])
 
   // 全局键盘处理（选择状态下 Ctrl+C 复制、Delete 删除；Ctrl+A 全选）
   useEffect(() => {
@@ -2396,6 +2423,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     const handler = (e: KeyboardEvent): void => {
+      if (!documentActive.current) return
       // 正在编辑输入框时不处理（交给 onKey）
       const tag = (document.activeElement as HTMLElement)?.tagName
       // ===== 编辑态行级快捷键（统一分派，必须在下面 INPUT 早退之前）=====
@@ -2578,7 +2606,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         const sorted = [...expandSelectionWithCollapsedSubs(selectedLines)].sort((a, b) => a - b)
         const ls = currentText.split('\n')
         const selectedText = eycToYiFormat(appendMissingFlowEnds(filterClipboardSelectionIndices(ls, sorted.filter(i => i >= 0 && i < ls.length)).map(i => ls[i])).join('\n'))
-        navigator.clipboard.writeText(selectedText)
+        writeEditorCopy(selectedText)
         return
       }
       if (ctrl && e.key === 'x') {
@@ -2587,7 +2615,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         const { deletable: rawDeletable, sorted } = getDeletableSelection(ls, selectedLines)
         if (sorted.length === 0) return
         const selectedText = eycToYiFormat(appendMissingFlowEnds(filterClipboardSelectionIndices(ls, sorted).map(i => ls[i])).join('\n'))
-        navigator.clipboard.writeText(selectedText)
+        writeEditorCopy(selectedText)
         // 删除选中行
         const { deletable, forceBlank } = applySubAnchorDeleteRule(ls, rawDeletable)
         pushUndo(currentText)
@@ -2663,7 +2691,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     view.addEventListener('keydown', handler)
     return () => view.removeEventListener('keydown', handler)
-  }, [view, document, selectedLines, splitPartialRowClears, onChange, pushUndo, repairBrokenFlowAfterDelete, dissolveSingleFlowHeadIfAny, collectMatchingFlowMarkers, protectMinimalFlowInPartialSelection, onGlobalUndo, onGlobalRedo, localRouteLanguage, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, isResourceTableDoc, docLanguage])
+  }, [documentActive, setSelectedLines, view, document, selectedLines, splitPartialRowClears, onChange, pushUndo, repairBrokenFlowAfterDelete, dissolveSingleFlowHeadIfAny, collectMatchingFlowMarkers, protectMinimalFlowInPartialSelection, onGlobalUndo, onGlobalRedo, localRouteLanguage, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, isResourceTableDoc, docLanguage])
 
   // ===== 自动补全状态 =====
   const [acItems, setAcItems] = useState<AcDisplayItem[]>([])
@@ -2866,20 +2894,21 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   // 加载所有命令（用于补全），含流程关键字
   const libraryTypes = useRef<ReturnType<typeof commandSymbols>>([])
   const libraryRecords = useRef<ReturnType<typeof commandSymbols>>([])
-  const reloadSequence = useRef(0)
-  const reloadCommands = useCallback(() => {
-    const generation = ++reloadSequence.current
-    window.api.library.getAllCommands(targetPlatform).then((cmds: CompletionItem[]) => {
-      if (generation !== reloadSequence.current) return
-      libraryRecords.current=commandSymbols(cmds)
+  // 按平台和工程复用只读支持库信息，补全、选区和编辑状态仍按文档维护。
+  useEffect(() => {
+    let cancelled = false
+    libraries.commands().then(({ items: cmds, symbols }) => {
+      if (cancelled) return
+      libraryRecords.current = symbols
       const { independentItems, memberItems, libraryConstantItems } = buildCompletionCatalog([...cmds, ...moduleCommands(referencedModules)])
       if(v3){
-        for(const name of [...v3Commands,'如果编译','否则编译','如果编译结束']){
-          if(independentItems.some(c=>c.name===name))continue
-          const inputs:Record<string,string[]>={取处理器信息:['信息类别'],取处理器特性:['特性编号'],取数据类型大小:['类型名'],取成员偏移:['类型名','成员名'],字节序转换:['数值'],如果编译:['条件']}
-          const results:Record<string,string>={取高精度时间戳:'长整数型',取高精度计时:'长整数型',取计时频率:'长整数型',取处理器信息:'文本型',取处理器特性:'逻辑型',字节序转换:'通用型'}
-          const params=(inputs[name]??[]).map(label=>({name:label,type:name.startsWith('取处理器')?'整数型':'通用型',description:label,optional:false}))
-          independentItems.push({name,englishName:'',description:'易承语言 V3 · '+name,returnType:results[name]??(v3Commands.includes(name)?'整数型':''),category:'语言扩展',libraryName:'易承语言',isMember:false,ownerTypeName:'',params})
+        for (const command of v3Info.commands) {
+          if (!independentItems.some(c => c.name === command.name)) independentItems.push(command)
+        }
+        for (const name of ['如果编译','否则编译','如果编译结束']) {
+          if (independentItems.some(c => c.name === name)) continue
+          const params = name === '如果编译' ? [{name:'条件',type:'通用型',description:'编译条件',optional:false}] : []
+          independentItems.push({name,englishName:'',description:'易承语言 V3 · '+name,returnType:'',category:'语言扩展',libraryName:'易承语言',isMember:false,ownerTypeName:'',params})
         }
         for(const key of Object.keys(environment({arch:targetArch}))){
           libraryConstantItems.push({name:'#'+key,englishName:'',description:'编译环境常量',returnType:'整数型',category:'常量',libraryName:'易承语言',isMember:false,ownerTypeName:'',params:[]})
@@ -2890,83 +2919,32 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       libraryConstantCompletionItemsRef.current = libraryConstantItems
 
       setCmdLoadId(n => n + 1)
-    }).catch(() => {})
-  }, [targetPlatform, referencedModules,v3,targetArch])
+    }).catch(() => {
+      if (cancelled) return
+      libraryRecords.current = []
+      allCommandsRef.current = []
+      memberCommandsRef.current = []
+      libraryConstantCompletionItemsRef.current = []
+      setCmdLoadId(n => n + 1)
+    })
+    return () => { cancelled = true }
+  }, [libraries, referencedModules, v3, targetArch])
 
-  // 初始加载 + 支持库变更时重新加载命令
-  useEffect(() => {
-    reloadCommands()
-    const dispose = window.api.on('library:loaded', reloadCommands)
-    return () => { dispose() }
-  }, [reloadCommands])
-
-  // 从已加载支持库收集数据类型
   useEffect(() => {
     let cancelled = false
-    let version=0
-    const loadLibraryMeta = async () => {
-      const generation=++version
-      try {
-        const list = await window.api.library.getList() as Array<{ name: string; loaded?: boolean }>
-        const loadedLibs = (list || []).filter(lib => lib?.loaded !== false)
-        const detailList = await Promise.all(loadedLibs.map(lib => window.api.library.getInfo(lib.name))) as Array<{ name?: string; dataTypes?: LibraryCompletionType[]; constants?: Array<{ name?: string; englishName?: string; description?: string; value?: string }> } | null>
-        const types = new Map<string, LibraryCompletionType>()
-        const constants: Array<{ name: string; englishName: string; description: string; value: string; libraryName: string }> = []
-        const constSeen = new Set<string>()
-        for (let i = 0; i < detailList.length; i++) {
-          const detail = detailList[i]
-          const libName = (detail?.name || loadedLibs[i]?.name || '支持库').trim()
-          for (const dt of (detail?.dataTypes || [])) {
-            const name = (dt?.name || '').trim()
-            if (name && !dt.isEnum && !types.has(name)) types.set(name, dt)
-            if (!name || !dt.isEnum) continue
-            for (const field of dt.members || []) {
-              const key = name + '.' + field.name
-              if (!field.name || field.value == null || constSeen.has(key)) continue
-              const value = Number.isFinite(Number(field.value)) ? String(Number(field.value)) : String(field.value)
-              constSeen.add(key)
-              constants.push({ name: key, englishName: '', description: field.description || '', value, libraryName: libName })
-            }
-          }
-
-          for (const c of (detail?.constants || [])) {
-            const name = (c?.name || '').trim()
-            if (!name) continue
-            const key = name
-            if (constSeen.has(key)) continue
-            constSeen.add(key)
-            constants.push({
-              name,
-              englishName: (c?.englishName || '').trim(),
-              description: (c?.description || '').trim(),
-              value: (c?.value || '').trim(),
-              libraryName: libName,
-            })
-          }
-        }
-        if (!cancelled && generation===version) {
-          libraryTypes.current=detailList.flatMap((info,i)=>info ? commandSymbols([
-            ...(info.constants||[]).filter(c=>!!c.name).map(c=>({name:'#'+c.name,libraryName:loadedLibs[i].name})),
-            ...(info.dataTypes||[]).map(t=>({name:t.name,category:'数据类型',libraryName:loadedLibs[i].name})),
-          ]) : [])
-          setLibraryDataTypes([...types.values()])
-          setLibraryConstants(constants)
-        }
-      } catch {
-        if (!cancelled && generation===version) {
-          libraryTypes.current=[]
-          setLibraryDataTypes([])
-          setLibraryConstants([])
-        }
-      }
-    }
-    void loadLibraryMeta()
-    const dispose = window.api.on('library:loaded', loadLibraryMeta)
-    return () => {
-      cancelled = true
-      dispose()
-    }
-  }, [])
+    libraries.metadata().then(({types,constants,symbols}) => {
+      if (cancelled) return
+      libraryTypes.current = symbols
+      setLibraryDataTypes(types)
+      setLibraryConstants(constants)
+    }).catch(() => {
+      if (cancelled) return
+      libraryTypes.current = []
+      setLibraryDataTypes([])
+      setLibraryConstants([])
+    })
+    return () => { cancelled = true }
+  }, [libraries])
 
   // 确保选中项始终可见：只滚动补全列表自身（scrollIntoView 会连带滚动编辑器等祖先容器，
   // 且每次按键弹出补全时都强制一次整页布局，是输入延迟的热点之一）
@@ -3547,7 +3525,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     return changed ? linesForNormalize.join('\n') : text
   }, [isClassModule, isResourceTableDoc])
 
-  useEffect(() => {
+  // 父组件每次渲染都会传入新回调，单纯换回调不能重放旧文本。
+  // 在本次 DOM 提交内处理 value，避免上一帧的被动 effect 迟于下一次实时输入，
+  // 把自己刚提交的文本当成外部覆盖，导致独立窗口的输入框和补全列表消失。
+  const onNormalize = useRef(onChange)
+  useLayoutEffect(() => { onNormalize.current = onChange }, [onChange])
+  useLayoutEffect(() => {
     const normalizedValue = normalizeNonFlowCommandIndent(value)
     if (normalizedValue !== prevRef.current) {
       // 只有最近一次写回的原文经过缩进归一化才保留编辑态。聚焦期间也可能收到撤销或外部替换。
@@ -3567,9 +3550,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       prevRef.current = normalizedValue
     }
     if (normalizedValue !== value) {
-      onChange(normalizedValue)
+      onNormalize.current(normalizedValue)
     }
-  }, [value, normalizeNonFlowCommandIndent, onChange])
+  }, [value, normalizeNonFlowCommandIndent])
 
   const lines = useMemo(() => currentText.split('\n'), [currentText])
   const parsedLines = parsedLinesForCurrentText
@@ -3795,7 +3778,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   // ===== 子程序整体折叠（行号旁常驻 +/- 按钮，与代码行参数展开的 +/- 无关）=====
   // 以子程序名为 key（文本编辑导致行号平移时折叠状态仍跟随该子程序）
-  const [collapsedSubNames, setCollapsedSubNames] = useState<Set<string>>(new Set())
+  const [collapsedSubNames, setCollapsedSubNames] = useDocumentState('table.collapsedSubNames', () => new Set<string>())
 
   // 每个子程序的折叠范围：声明行 → 下一个非局部变量表格块的前一行（或文末）
   const subFoldRanges = useMemo(() => {
@@ -3841,13 +3824,13 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       else next.add(name)
       return next
     })
-  }, [])
+  }, [setCollapsedSubNames])
 
   // 一键折叠/展开当前文档的所有子程序（沿用 collapsedSubNames 的子程序名 key）
   const foldAllSubs = useCallback(() => {
     setCollapsedSubNames(new Set(subFoldRanges.map(range => range.name)))
-  }, [subFoldRanges])
-  const unfoldAllSubs = useCallback(() => setCollapsedSubNames(new Set()), [])
+  }, [setCollapsedSubNames, subFoldRanges])
+  const unfoldAllSubs = useCallback(() => setCollapsedSubNames(new Set()), [setCollapsedSubNames])
 
   // 编辑落在折叠范围内时自动展开该子程序（键盘导航/搜索跳转等路径兜底）
   const expandSubContainingLine = useCallback((lineIndex: number, includeHeader = false) => {
@@ -3860,7 +3843,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         return next
       })
     }
-  }, [])
+  }, [setCollapsedSubNames])
 
   // ===== 右侧变量汇总面板（程序集变量/全局变量为全文件，参数/局部变量跟随光标所在子程序）=====
   const [varPanelOpen, setVarPanelOpen] = useState<boolean>(() => {
@@ -4329,7 +4312,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     setSelectedLines(new Set([lineIndex]))
     // 折叠展开后目标行可能尚未渲染，下一拍再滚动定位
     window.setTimeout(() => scrollToLineIndex(lineIndex, 'auto'), 0)
-  }, [expandSubContainingLine, scrollToLineIndex])
+  }, [setSelectedLines, expandSubContainingLine, scrollToLineIndex])
 
   const unfoldedBlocks = useMemo(() =>
     unfoldFlowBlocks(blocks, flowLines, editCell != null && wasFlowStartRef.current),
@@ -5935,14 +5918,30 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
   }, [editCell, onCursorChange, lineNumMaps])
 
-  // commitRef: 始终指向最新的 commit 函数，供 mouseDown 等闭包调用
-  const commitRef = useRef<(overrideVal?: string) => void>(commit)
-  commitRef.current = commit
+  const snapshotCaret=useRef<()=>void>(()=>{})
+  // 双击选词的第二次按下和跨窗口失焦都会走这里。仅转移焦点时保留已存在的原文，
+  // 避免索引尚未返回时把标点重写。回车等显式提交仍执行命令补全与格式化。
+  const commitRef = useRef<() => void>(commit)
+  commitRef.current = () => {
+    if (commitGuardRef.current) return
+    if (editCell?.cellIndex === -1 && editCell.paramIdx === undefined && !editCell.isVirtual &&
+        pendingLiveUpdateValRef.current === null && editVal === codeLineEditOrigValRef.current &&
+        lines[editCell.lineIndex] === editOrigRawLineRef.current) {
+      // mousedown 会先开始下一行再触发旧输入框 blur。和正常提交一样，保护本轮事件，
+      // 防止旧行使用已经切换到下一行的缩进、原文和流程标记再次提交。
+      commitGuardRef.current = true
+      setAcVisible(false)
+      setEditCell(null)
+      return
+    }
+    commit()
+  }
 
   // 窗口失焦兜底提交：处理 Win 键/Alt+Tab 打断编辑导致的未格式化状态
   useEffect(() => {
     const flushEditing = (): void => {
       if (editCellRef.current) {
+        snapshotCaret.current()
         commitRef.current()
       }
     }
@@ -5972,7 +5971,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     if (!pending) return
     pendingCellFocus.current = null
     const input = inputRef.current
-    if (editCell !== pending.cell || !input) return
+    if (!documentActive.current || editCell !== pending.cell || !input) return
     input.focus()
     if (pending.caretIndex !== undefined) {
       const pos = Math.max(0, Math.min(pending.caretIndex, input.value.length))
@@ -5981,7 +5980,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     if (canUseTypeCompletion(editCell.lineIndex, editCell.fieldIdx)) {
       updateCompletion(input.value, input.selectionStart ?? input.value.length)
     }
-  }, [editCell, canUseTypeCompletion, updateCompletion])
+  }, [editCell, canUseTypeCompletion, updateCompletion, documentActive])
 
   // caretIndex：鼠标点进单元格时点中的字符位置，光标落在点击处；不给（键盘导航等）时光标在末尾
   const startEditCell = useCallback((li: number, ci: number, cellText: string, fieldIdx?: number, sliceField?: boolean, caretIndex?: number) => {
@@ -6005,7 +6004,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const initVal = cellText === '\u00A0' ? '' : (cellText || '')
     editCellOrigValRef.current = initVal
     setEditVal(initVal)
-  }, [pushUndo])
+  }, [setSelectedLines, pushUndo])
 
   const attachResourceFileToLine = useCallback(async (lineIndex: number): Promise<string | null> => {
     if (!isResourceTableDoc || !projectDir) return null
@@ -6188,7 +6187,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     editOrigRawLineRef.current = isVirtual ? '' : (latestText.split('\n')[li] ?? '')
     setEditCell({ lineIndex: li, cellIndex: -1, fieldIdx: -1, sliceField: false, isVirtual }); setEditVal(text)
     setTimeout(() => {
-      if (!inputRef.current) return
+      const cell = editCellRef.current
+      if (!documentActive.current || !inputRef.current || cell?.lineIndex !== li || cell.cellIndex !== -1) return
       const wrapper = wrapperRef.current
       const prevScrollLeft = wrapper?.scrollLeft ?? 0
       const prevScrollTop = wrapper?.scrollTop ?? 0
@@ -6239,7 +6239,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         wrapper.scrollTop = prevScrollTop
       }
     }, 0)
-  }, [document, currentText, pushUndo, flowLines, shouldAliasJudgeStartInTableMode, expandSubContainingLine])
+  }, [setSelectedLines, document, documentActive, currentText, pushUndo, flowLines, shouldAliasJudgeStartInTableMode, expandSubContainingLine])
 
   // 同一行内按住拖动（行未聚焦）：进入该行编辑态并选中拖动范围内的文本
   beginLineTextSelectRef.current = (li, isVirtual, anchorX, headX) => {
@@ -6320,7 +6320,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
   const refocusActiveEditorInput = useCallback(() => {
     const state = editCellRef.current
-    if (!state) return
+    // 重排或 Ctrl+Tab 后原文档仍然挂载，不能让先前安排的聚焦把它重新激活。
+    if (!documentActive.current || !state) return
     const target = state.paramIdx !== undefined ? (paramInputRef.current || inputRef.current) : inputRef.current
     if (!target) return
     try {
@@ -6328,7 +6329,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     } catch {
       target.focus()
     }
-  }, [])
+  }, [documentActive])
 
   useEffect(() => {
     const handleMouseUp = (): void => {
@@ -6637,7 +6638,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         }
       }, 0)
     }
-  }, [applyTextChange, beginCodeLineEdit, commit, expandedLines, focusCodeInputAt, pushUndo, startEditLine])
+  }, [setExpandedLines, applyTextChange, beginCodeLineEdit, commit, expandedLines, focusCodeInputAt, pushUndo, startEditLine])
 
   const applyFlowAutoExpandOnEnter = useCallback((params: {
     editCellState: EditState
@@ -6971,7 +6972,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     })
 
     return true
-  }, [applyTextChange, currentText, debugFlowPaste, editCell, pushUndo, shouldUseNativeInputPaste, localRouteLanguage])
+  }, [setSelectedLines, applyTextChange, currentText, debugFlowPaste, editCell, pushUndo, shouldUseNativeInputPaste, localRouteLanguage])
 
   const applyTypeCellSpaceGuard = useCallback((): boolean => {
     return handleTypeCellSpaceGuard({
@@ -7049,7 +7050,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
 
     commit()
-  }, [
+  }, [setExpandedLines,
     commit,
     editCell,
     editVal,
@@ -7193,7 +7194,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       return
     }
     startEditCell(line, cell.ci, cell.text, cell.fieldIdx, cell.sliceField)
-  }, [startEditCell, focusWrapper])
+  }, [setSelectedLines, startEditCell, focusWrapper])
 
   // 提交后按最新 blocks 定位并进入目标（代码行 / 同列单元格）
   const navigateEditableVertical = useCallback((fromLine: number, dir: -1 | 1, wantFieldIdx: number | undefined, keepHorizontalPos: number, wantCi?: number) => {
@@ -7406,6 +7407,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [onGlobalUndo, onGlobalRedo])
 
   const onKey = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    // 输入法候选阶段，Enter、方向键与空格均属于输入法，不能触发换行或跨单元格导航。
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
     const cursorPos = e.currentTarget.selectionStart ?? 0
     // Shift+↑/↓：结束编辑、从当前行开始按行多选（补全弹窗打开时仍由弹窗处理上下键）
     if (e.shiftKey && !(e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !acVisible) {
@@ -7478,7 +7481,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (mainAction.preventDefault) e.preventDefault()
       return
     }
-  }, [
+  }, [setSelectedLines,
     acVisible,
     applyArrowNavigationKey,
     applyCompletionPopupKey,
@@ -7534,7 +7537,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     onChange(nt)
     setSelectedLines(new Set())
     return true
-  }, [currentText, onChange, pushUndo, applyFlowAwareDeletion, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, splitPartialRowClears])
+  }, [setSelectedLines, currentText, onChange, pushUndo, applyFlowAwareDeletion, expandSelectionWithCollapsedSubs, ensureDeclTableSkeleton, splitPartialRowClears])
   deleteLineSelectionRef.current = deleteLineSelection
 
   const handleWrapperContextMenu = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -7558,16 +7561,16 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       y: Math.round(e.clientY / menuScale),
       lineIndex: Number.isFinite(lineIndex) && lineIndex >= 0 ? lineIndex : null,
     })
-  }, [eycScale, focusWrapper, selectedLines])
+  }, [setSelectedLines, eycScale, focusWrapper, selectedLines])
 
   const copySelectionToClipboard = useCallback((): boolean => {
     if (selectedLines.size > 0) {
-      void navigator.clipboard.writeText(getSelectedSourceText())
+      void writeEditorCopy(getSelectedSourceText())
       return true
     }
     const selectedText = getMouseRangeSelectedSourceText()
     if (!selectedText) return false
-    void navigator.clipboard.writeText(selectedText)
+    void writeEditorCopy(selectedText)
     return true
   }, [getMouseRangeSelectedSourceText, getSelectedSourceText, selectedLines])
 
@@ -7660,10 +7663,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     longTextAreaRef.current?.focus()
   }, [])
 
-  const pasteFromClipboardAtContext = useCallback(() => {
+  const pasteFromClipboardAtContext = useCallback((history?:string) => {
 
-    if (shouldUseNativeInputPaste(editCellRef.current)) return
-    void navigator.clipboard.readText().then(restoreEycLongTextsIfAny).then(clipText => {
+    if (history===undefined && shouldUseNativeInputPaste(editCellRef.current)) return
+    void (history===undefined ? navigator.clipboard.readText().then(restoreEycLongTextsIfAny) : Promise.resolve(history)).then(clipText => {
       if (!clipText) return
       const latestText = prevRef.current
       const cursorLine = editCellRef.current?.lineIndex
@@ -7693,7 +7696,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       setSelectedLines(newSel)
       lastFocusedLine.current = pasteResult.insertAt + pasteResult.pastedLineCount - 1
     })
-  }, [editorContextMenu?.lineIndex, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted, onChange, onRouteDeclarationPaste, pushUndo, sanitizePastedTextForCurrent, shouldUseNativeInputPaste, localRouteLanguage])
+  }, [setSelectedLines, editorContextMenu?.lineIndex, extractAssemblyVarLinesFromPasted, extractRoutedDeclarationLinesFromPasted, onChange, onRouteDeclarationPaste, pushUndo, sanitizePastedTextForCurrent, shouldUseNativeInputPaste, localRouteLanguage])
 
   const applyEditorContextAction = useCallback((action: 'newSubprogram' | 'newDllCommand' | 'newPtrCommand' | 'newConstant' | 'newGlobalVar' | 'newDataType' | 'newResource' | 'newLongConstant' | 'undo' | 'redo' | 'copy' | 'cut' | 'paste' | 'delete' | 'insertLine' | 'compileLine' | 'block' | 'unblock' | 'selectAll') => {
     if (action === 'newSubprogram') {
@@ -7811,7 +7814,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     if (action === 'cut') {
       if (selectedLines.size > 0) {
-        void navigator.clipboard.writeText(getSelectedSourceText())
+        void writeEditorCopy(getSelectedSourceText())
         deleteLineSelection(selectedLines)
       }
       setEditorContextMenu(null)
@@ -7885,7 +7888,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     setSelectedLines(all)
     dragAnchor.current = 0
     setEditorContextMenu(null)
-  }, [applyLineCommentState, applyTextChange, copySelectionToClipboard, deleteLineSelection, getSelectedSourceText, onChange, pasteFromClipboardAtContext, pushUndo, ref, resolveContextLineIndex, selectedLines, startEditLine, onGlobalUndo, onGlobalRedo, docLanguage, editorContextMenu?.lineIndex])
+  }, [setSelectedLines, applyLineCommentState, applyTextChange, copySelectionToClipboard, deleteLineSelection, getSelectedSourceText, onChange, pasteFromClipboardAtContext, pushUndo, ref, resolveContextLineIndex, selectedLines, startEditLine, onGlobalUndo, onGlobalRedo, docLanguage, editorContextMenu?.lineIndex])
   applyEditorContextActionRef.current = applyEditorContextAction
 
   // 撤销/重做统一走外层全局撤销栈：只要外层接了全局处理器就允许点击，
@@ -7893,12 +7896,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const canUndoContextAction = !!onGlobalUndo
   const canRedoContextAction = !!onGlobalRedo
   const hasLineSelection = selectedLines.size > 0
-  const hasCopySelection = hasLineSelection || (getMouseRangeSelectedSourceText() || '').length > 0
+  // 这个状态只供右键菜单和它的助记键使用。切换文档时读取原生选区会触发布局计算。
+  const hasCopySelection = hasLineSelection || (!!editorContextMenu && !!getMouseRangeSelectedSourceText())
   const canCutContextAction = hasLineSelection
 
   useEffect(() => {
     if (!editorContextMenu) return
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (!documentActive.current) return
       if (event.isComposing) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       const key = (event.key || '').toLowerCase()
@@ -7984,7 +7989,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     view.addEventListener('keydown', onKeyDown)
     return () => view.removeEventListener('keydown', onKeyDown)
-  }, [view, applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection, localRouteLanguage, isResourceTableDoc, subFoldRanges.length, foldAllSubs, unfoldAllSubs])
+  }, [documentActive, view, applyEditorContextAction, canCutContextAction, canRedoContextAction, canUndoContextAction, contextMenuCanPaste, docLanguage, editorContextMenu, hasCopySelection, localRouteLanguage, isResourceTableDoc, subFoldRanges.length, foldAllSubs, unfoldAllSubs])
 
   const navigateToSubprogramInternal = useCallback((subName: string, fallbackLine?: number, preferredHeaderIndex?: number) => {
     cancelRestoreRef.current?.()
@@ -8182,11 +8187,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const lineIndex = line - 1
     expandSubContainingLine(lineIndex, true)
     lastFocusedLine.current = lineIndex
-    let flashed = false, editingRestored = false
+    // 虚拟列表还没有挂载目标行时才重试。定位后继续滚动属于用户操作，
+    // 不能让下一帧或延时回调把视口和光标重新拉回第一次跳转的行。
+    let located = false
     const focusTargetLine = (): void => {
-      if (sequence !== jumpSequence.current || !wrapperRef.current) return
+      if (located || sequence !== jumpSequence.current || !wrapperRef.current) return
       const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
-      if (el) {
+      if (el && el.getClientRects().length) {
+        located = true
         if (restore) {
           const wrapper = wrapperRef.current
           wrapper.scrollTop = restore.top
@@ -8195,8 +8203,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           const bounds = wrapper.getBoundingClientRect()
           if (rect.bottom < bounds.top || rect.top > bounds.bottom) el.scrollIntoView({block:'center'})
           const selection = restore.selection
-          if (!editingRestored && selection && el.querySelector('.eyc-code-line')) {
-            editingRestored = true
+          if (selection && el.querySelector('.eyc-code-line')) {
             startEditLine(lineIndex, undefined, undefined, undefined, true)
             view.setTimeout(() => {
               if (sequence === jumpSequence.current && editCellRef.current?.lineIndex === lineIndex)
@@ -8206,10 +8213,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           return
         }
         el.scrollIntoView({ behavior: 'auto', block: 'center' })
-        if (!flashed) {
-          flashed = true
-          setJumpFlash({ filePath, lineIndex })
-        }
+        // 跳转只高亮目标时也要同步源码位置，无需强制打开单元格输入框。
+        onCursorChange?.(lineNumMaps.sourceLineNumMap.get(lineIndex) ?? line, 1, line)
+        setJumpFlash({ filePath, lineIndex })
       } else {
         // 先移动到目标附近，避免旧的滚动位置在下一帧将目标行移出虚拟窗口。
         scrollToLineIndex(lineIndex, 'auto')
@@ -8224,6 +8230,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
 
     const run = (): void => {
       focusTargetLine()
+      if (located) return
       view.requestAnimationFrame(focusTargetLine)
       view.setTimeout(focusTargetLine, 120)
     }
@@ -8242,7 +8249,64 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       wrapper.addEventListener('pointerdown', dispose)
       wrapper.addEventListener('keydown', dispose)
     } else run()
-  }, [expandSubContainingLine, filePath, logicalLineCount, modeledEndLine, scrollToLineIndex, startEditLine, view])
+  }, [expandSubContainingLine, filePath, lineNumMaps, logicalLineCount, modeledEndLine, onCursorChange, scrollToLineIndex, startEditLine, view])
+
+  type SavedCell = {cell:EditState; value:string; line:string; start:number; end:number}
+  function rememberCell(target:EventTarget) {
+    const input=inputRef.current
+    const cell=editCellRef.current
+    if (!docView || !input || target!==input || !cell || cell.isVirtual || cell.booleanCell || cell.paramIdx!==undefined) return
+    docView.state.set('table.caret',{cell,value:input.value,line:lines[cell.lineIndex],
+      start:input.selectionStart??0,end:input.selectionEnd??0} satisfies SavedCell)
+  }
+  // 仅在重新挂载或从别处激活时恢复。输入中的文本仍由文档持有，旧选区不能写回变更后的行。
+  snapshotCaret.current=()=>{if(inputRef.current)rememberCell(inputRef.current)}
+  useLayoutEffect(()=>{
+    const record=()=>snapshotCaret.current()
+    document.addEventListener('selectionchange',record)
+    return ()=>{
+      record()
+      document.removeEventListener('selectionchange',record)
+    }
+  },[document])
+  const active=docView?.active
+  const restoreCell=useRef<()=>boolean|undefined>(()=>undefined)
+  restoreCell.current=()=>{
+    if(!docView?.active || editCellRef.current || selectedLines.size || !wrapperRef.current)return
+    const saved=docView.state.get('table.caret') as SavedCell | undefined
+    if(!saved || saved.line!==lines[saved.cell.lineIndex])return
+    const focused=document.activeElement
+    if(focused && focused!==document.body && focused!==wrapperRef.current &&
+      !focused.closest('.editor-tabs,.mdi-caption,.editor-floating-header,.titlebar'))return
+    const cell=saved.cell
+    const row=wrapperRef.current.querySelector<HTMLElement>(`[data-line-index="${cell.lineIndex}"]`)
+    if(!row)return scrollRestoringRef.current
+    const bounds=wrapperRef.current.getBoundingClientRect(), rect=row.getBoundingClientRect()
+    // 浮窗停靠到较矮的子窗口后，锚点行仍在，选区可能暂时处在视口之外。
+    // 已渲染的代码行可以用 preventScroll 恢复选区，同时保留用户的滚动位置。
+    const keepSelection = cell.cellIndex === -1 && saved.start !== saved.end
+    if (!keepSelection && (rect.bottom < bounds.top || rect.top > bounds.bottom)) return scrollRestoringRef.current
+    if(cell.cellIndex===-1) startEditLine(cell.lineIndex,undefined,undefined,cell.isVirtual,true)
+    else {
+      const field=row.querySelector<HTMLElement>(`[data-field="${cell.fieldIdx}"]`)
+      if(!field || field.textContent?.trim()!==saved.value.trim())return
+      startEditCell(cell.lineIndex,cell.cellIndex,saved.value,cell.fieldIdx,cell.sliceField,saved.start)
+    }
+    view.requestAnimationFrame(()=>{
+      if(!documentActive.current || editCellRef.current?.lineIndex!==cell.lineIndex)return
+      const input=inputRef.current
+      if(input?.value===saved.value)input.setSelectionRange(saved.start,saved.end)
+    })
+  }
+  useLayoutEffect(()=>{
+    if(!active)return
+    let attempts=0
+    const run=()=>{
+      if(restoreCell.current() && attempts++<24)frame=view.requestAnimationFrame(run)
+    }
+    let frame=view.requestAnimationFrame(run)
+    return ()=>view.cancelAnimationFrame(frame)
+  },[active,view])
 
   function captureLocation(line = editCellRef.current?.lineIndex ?? lastFocusedLine.current): SourceLocation {
     const input = inputRef.current
@@ -8255,8 +8319,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
   }
 
+  // Ctrl+按下已执行跳转。随后同一行的 click 不能再创建编辑框，否则返回时会恢复一个虚假的光标。
+  const referencePress = useRef<HTMLDivElement | null>(null)
   // 第一次按下时高亮文本会被输入框替换，不能依赖原 span 收到 dblclick。
   function handleSubReferencePress(e: React.MouseEvent<HTMLDivElement>): void {
+    referencePress.current = null
     if (e.button !== 0 || e.shiftKey || e.altKey) return
     const shortcut = e.ctrlKey || e.metaKey
     if (e.detail !== (shortcut ? 1 : 2)) return
@@ -8279,6 +8346,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       if (!token) return
       e.preventDefault()
       e.stopPropagation()
+      referencePress.current = e.currentTarget
       lookupNameAt(token.name,line,'F12',false,false,text.slice(0,token.start))
       return
     }
@@ -8322,16 +8390,43 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const back = (e: KeyboardEvent) => {
       if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); popup.close(); view.focus() }
     }
+    window.addEventListener(RECALL_WINDOWS, close)
     popup.addEventListener('beforeunload', close)
     popup.addEventListener('keydown', back)
     return () => {
+      window.removeEventListener(RECALL_WINDOWS, close)
       popup.removeEventListener('beforeunload', close)
       popup.removeEventListener('keydown', back)
       if (!popup.closed) popup.close()
     }
   }, [moduleView, view])
   const [lookup, setLookup] = useState<Lookup>()
+  // 刚打开项目时编辑器可能先于跨文件索引就绪。只保留当前文档最后一次定位，
+  // 切换文档、修改源码、移动光标或取消操作后不再弹出旧的候选窗口。
+  const pendingDefinition = useRef<{
+    name: string
+    line: number
+    prefix: string
+    text: string
+    filePath?: string
+    projectDir?: string
+    stillFocused: () => boolean
+  } | null>(null)
+  useLayoutEffect(() => {
+    const pending = pendingDefinition.current
+    if (!pending) return
+    if (!documentActive.current || pending.filePath !== filePath || pending.projectDir !== projectDir ||
+        pending.text !== currentText || !pending.stillFocused()) {
+      pendingDefinition.current = null
+      return
+    }
+    if (!initialIndexPending) {
+      pendingDefinition.current = null
+      lookupNameAt(pending.name, pending.line, 'F12', false, false, pending.prefix)
+    }
+  })
   function symbolKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'Escape') pendingDefinition.current = null
     if (e.key !== 'F12' && e.key !== 'F2' && e.key !== 'F1') return
     const input = e.target as HTMLInputElement
     if (input.tagName !== 'INPUT' || !editCell || e.nativeEvent.isComposing) return
@@ -8351,6 +8446,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }
 
   function lookupNameAt(name: string, line: number, key: string, shift = false, alt = false, prefix = '') {
+    pendingDefinition.current = null
     const origin = captureLocation(line)
     const activeKey=sourcePathKey(filePath || '')
     const current=workspace.documents.get(activeKey)
@@ -8361,6 +8457,17 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const owner = /([\p{L}_][\p{L}\d_]*)\s*[.。．]\s*$/u.exec(prefix)?.[1]
     const constant = /#\s*$/.test(prefix)
     const defs = owner ? [] : index.resolve(name,line).filter(d => !constant || d.kind === '常量')
+    if (initialIndexPending && !defs.length && key === 'F12' && !shift && !alt) {
+      const focus = document.activeElement
+      const input = focus?.tagName === 'INPUT' ? focus as HTMLInputElement : null
+      const start = input?.selectionStart, end = input?.selectionEnd, value = input?.value
+      pendingDefinition.current = {
+        name, line, prefix, text: currentText, filePath, projectDir,
+        stillFocused: () => document.activeElement === focus && input?.selectionStart === start &&
+          input?.selectionEnd === end && input?.value === value,
+      }
+      return
+    }
     const symbols=catalog(snapshot,projectWindows,windowUnits,[...referencedModules.flatMap(m=>publicSymbols(m,'模块')),...libraryRecords.current,...libraryTypes.current])
     const matches=symbols.resolve(name,filePath || '',line,owner)
     const external = matches.filter(s=>s.source==='工程' && s.declaration && s.exported && sourcePathKey(s.filePath)!==activeKey)
@@ -8400,7 +8507,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
             options.push({
               label: [info.name, symbol.ownerTypeName, name, symbol.category].filter(Boolean).join(' · '),
               open: () => {
-                const popup = window.open('about:blank', 'ycIDE-editor-module-' + crypto.randomUUID(), 'popup=yes,width=1080,height=820')
+                const popup = tryPopup('ycIDE-editor-module-' + crypto.randomUUID())
                 if (popup) { setModuleView({ info, symbol, popup }); popup.focus() }
               }
             })
@@ -8695,6 +8802,11 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         focusCodeInputAt(0)
       }, 150)
     },
+    pasteHistory: text=>{
+      if (isResourceTableDoc) return false
+      pasteFromClipboardAtContext(text)
+      return true
+    },
     navigateToLine,
     navigateToSubprogram: (subName: string, fallbackLine?: number) => {
       navigateToSubprogramInternal(subName, fallbackLine)
@@ -8704,12 +8816,16 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       return lineNumMaps.sourceLineNumMap.get(line - 1) ?? line
     },
     editorAction: (action: string) => {
+      if(action==='find' || action==='replace') {
+        if (documentActive.current) setSearch({replace:action==='replace'})
+        return
+      }
       if (action === 'copy') {
         if (selectedLines.size > 0) {
-          void navigator.clipboard.writeText(getSelectedSourceText())
+          void writeEditorCopy(getSelectedSourceText())
         } else {
           const selectedText = getMouseRangeSelectedSourceText()
-          if (selectedText) void navigator.clipboard.writeText(selectedText)
+          if (selectedText) void writeEditorCopy(selectedText)
         }
         return
       }
@@ -8722,7 +8838,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         return
       }
     },
-  }), [applyTextChange, currentText, focusCodeInputAt, pushUndo, selectedLines, getSelectedSourceText, getMouseRangeSelectedSourceText, isResourceTableDoc, shouldUseNativeInputPaste, lineNumMaps, startEditLine, navigateToLine, navigateToSubprogramInternal])
+  }), [documentActive, setSelectedLines, applyTextChange, currentText, focusCodeInputAt, pushUndo, selectedLines, getSelectedSourceText, getMouseRangeSelectedSourceText, isResourceTableDoc, shouldUseNativeInputPaste, lineNumMaps, startEditLine, pasteFromClipboardAtContext, navigateToLine, navigateToSubprogramInternal])
 
   // 查找代码行中第一个有参数的有效命令
   const findCmdWithParams = useCallback((codeLine: string): CompletionItem | null => {
@@ -9046,6 +9162,18 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [applyTextChange, editCell, lines, replaceCallArg, parseAssignmentLineParts, restoreJudgeStartAlias])
 
   liveUpdateRef.current = liveUpdate
+  // 候选文字只在输入控件中显示。取消组合时不要对原有全角标点重新归一化或写入撤销记录。
+  function beginComposition(event: React.CompositionEvent<HTMLInputElement>) {
+    composingInput.current = {target: event.currentTarget, value: event.currentTarget.value}
+    setAcVisible(false)
+  }
+  function compositionUnchanged(input: HTMLInputElement) {
+    const before = composingInput.current
+    composingInput.current = null
+    if (before?.target !== input || before.value !== input.value) return false
+    setEditVal(before.value)
+    return true
+  }
 
   // 输入高频（尤其长按退格）时将文档同步节流到固定频率，降低全量重算导致的卡顿。
   const scheduleLiveUpdate = useCallback((val: string) => {
@@ -9055,10 +9183,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       liveUpdateTimerRef.current = null
       const nextVal = pendingLiveUpdateValRef.current
       pendingLiveUpdateValRef.current = null
-      if (nextVal == null) return
+      if (nextVal == null || editCellRef.current !== editCell || prevRef.current !== currentText) return
       liveUpdate(nextVal)
     }, 24)
-  }, [liveUpdate])
+  }, [currentText, editCell, liveUpdate])
 
   /**
    * 展开参数行「新增当前层级参数行」（照易语言：可重复参数上回车/顶层逗号追加下一个值行）。
@@ -9149,7 +9277,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     focusWrapper()
   }, [applyTextChange, pushUndo, formatParamOperators, beginCodeLineEdit, focusCodeInputAt, focusWrapper])
 
-  useEffect(() => {
+  // 这次节流预览只属于当前输入格。Tab、失焦、换行和撤销结束编辑时，
+  // 及时撤销基于旧行数组排队的写回，否则它会覆盖刚提交的引用改名等修改。
+  useLayoutEffect(() => {
     return () => {
       if (liveUpdateTimerRef.current != null) {
         window.clearTimeout(liveUpdateTimerRef.current)
@@ -9157,7 +9287,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       }
       pendingLiveUpdateValRef.current = null
     }
-  }, [])
+  }, [editCell])
 
   // 展开参数行多选与行选择互斥：一旦选了整行，清掉参数行选区
   useEffect(() => { if (selectedLines.size > 0 && selectedParamRows) setSelectedParamRows(null) }, [selectedLines, selectedParamRows])
@@ -9166,6 +9296,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   useEffect(() => {
     if (!selectedParamRows || selectedParamRows.argIdxs.size === 0) return
     const handler = (e: KeyboardEvent) => {
+      if (!documentActive.current) return
       const active = document.activeElement
       if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return
       if (e.key === 'Escape') { setSelectedParamRows(null); paramSelAnchorRef.current = null; return }
@@ -9187,7 +9318,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     view.addEventListener('keydown', handler)
     return () => view.removeEventListener('keydown', handler)
-  }, [view, document, selectedParamRows, applyTextChange, pushUndo])
+  }, [documentActive, view, document, selectedParamRows, applyTextChange, pushUndo])
 
   /** 渲染某行的流程线段：由设置里选的渲染后端绘制（设计稿 §11 阶段 3/4） */
   const flowLineRenderer = useFlowLineRenderer()
@@ -9376,6 +9507,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
           onChange(next)
           setLookup(undefined)
         }} />}
+      {search && active && <DocumentSearch text={currentText} request={search} jump={navigateToLine}
+        dismiss={()=>{setSearch(undefined);focusWrapper()}}
+        apply={(before,next)=>{
+          if(!documentActive.current || before!==prevRef.current || pendingLiveUpdateValRef.current!==null)return
+          pushUndo(before)
+          setEditCell(null)
+          applyTextChange(next)
+        }}/>}
       <div className="eyc-editor-main">
       <div
         className="eyc-table-shell"
@@ -9386,6 +9525,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         ref={wrapperRef}
         onWheelCapture={() => { subNavSeqRef.current++ }}
         onPointerDownCapture={() => { subNavSeqRef.current++ }}
+        onBlurCapture={e=>rememberCell(e.target)}
+        onSelectCapture={e=>rememberCell(e.target)}
         onMouseDown={(e) => {
           // 空白处按下（往上拖多选的起点）：起始可见行按按下位置定。此前沿用上一次点过的单元格所在行，
           // 一拖就从那一行开始高亮到鼠标处
@@ -9683,9 +9824,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                         const raw = e.target.value
                                         const rawPos = e.target.selectionStart ?? raw.length
                                         // IME 组合期间不改写 value、不更新补全弹窗，否则输入法组合会被取消（候选框闪退）
-                                        if ((e.nativeEvent as InputEvent).isComposing) {
+                                        if ((e.nativeEvent as InputEvent).isComposing || composingInput.current?.target === e.currentTarget) {
                                           setEditVal(raw)
-                                          scheduleLiveUpdate(raw)
                                           return
                                         }
                                         let v = raw
@@ -9702,8 +9842,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                         if (v !== raw) pendingInputCaretRef.current = pos
                                         updateCompletion(v, pos)
                                       }}
-                                      onCompositionStart={() => setAcVisible(false)}
+                                      onCompositionStart={beginComposition}
                                       onCompositionEnd={e => {
+                                        if (compositionUnchanged(e.currentTarget)) return
                                         // 组合提交后统一做空格清理并恢复补全弹窗
                                         const raw = e.currentTarget.value
                                         let v = raw
@@ -9712,11 +9853,9 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                           && /\s/.test(v)) {
                                           v = v.replace(/\s+/g, '')
                                         }
-                                        if (v !== raw) {
-                                          setEditVal(v)
-                                          scheduleLiveUpdate(v)
-                                          pendingInputCaretRef.current = v.length
-                                        }
+                                        setEditVal(v)
+                                        scheduleLiveUpdate(v)
+                                        if (v !== raw) pendingInputCaretRef.current = v.length
                                         updateCompletion(v, v === raw ? (e.currentTarget.selectionStart ?? v.length) : v.length)
                                       }}
                                       onBlur={() => {
@@ -9813,11 +9952,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
               <div
                 className={`eyc-code-line${isDiagnosticErrorLine ? ' eyc-code-line-error' : ''}${editCell && editCell.lineIndex === blk.lineIndex && editCell.isVirtual === blk.isVirtual && editCell.paramIdx === undefined ? ' eyc-code-line-editing' : ''}`}
                 onMouseDownCapture={handleSubReferencePress}
-                onClick={(e) => handleCodeLineClick(e, {
-                  lineIndex: blk.lineIndex,
-                  codeLineRaw,
-                  isVirtual: blk.isVirtual,
-                })}
+                onClick={(e) => {
+                  if (referencePress.current === e.currentTarget) {
+                    referencePress.current = null
+                    e.stopPropagation()
+                    return
+                  }
+                  handleCodeLineClick(e, { lineIndex: blk.lineIndex, codeLineRaw, isVirtual: blk.isVirtual })
+                }}
               >
               {editCell && editCell.lineIndex === blk.lineIndex && editCell.isVirtual === blk.isVirtual && editCell.paramIdx === undefined ? (
                 <>
@@ -9848,10 +9990,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                       onChange={e => {
                         const raw = e.target.value
                         const rawPos = e.target.selectionStart ?? raw.length
-                        // IME 组合期间不做任何值改写/光标干预/弹窗更新，否则输入法组合会被取消（候选框闪退）。
-                        // 同时也不能把组合中的拼音实时写回文档：此时命令尚未成词，写回会被当成无效命令
-                        // 触发截断/结构重算，导致输入中途失焦。文档统一等到组合结束（空格或回车选词）再写。
-                        if ((e.nativeEvent as InputEvent).isComposing) {
+                        // IME 组合期间不做任何值改写/光标干预/弹窗更新，否则输入法组合会被取消（候选框闪退）
+                        if ((e.nativeEvent as InputEvent).isComposing || composingInput.current?.target === e.currentTarget) {
                           setEditVal(raw)
                           return
                         }
@@ -9915,10 +10055,10 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                         if (v !== raw) pendingInputCaretRef.current = pos
                         updateCompletion(v, pos)
                       }}
-                      onCompositionStart={() => setAcVisible(false)}
+                      onCompositionStart={beginComposition}
                       onCompositionEnd={e => {
-                        // 组合提交后补跑归一化（组合期间跳过了所有改写），并恢复补全弹窗。
-                        // 组合期间没有写回文档，这里必须无条件同步一次，否则上屏的内容不会进入源码。
+                        if (compositionUnchanged(e.currentTarget)) return
+                        // 组合提交后补跑归一化（组合期间跳过了所有改写），并恢复补全弹窗
                         const raw = e.currentTarget.value
                         const rawPos = e.currentTarget.selectionStart ?? raw.length
                         const v = normalizeCodeLineInput(raw)
@@ -9939,8 +10079,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                           isVirtual: blk.isVirtual,
                         })) return
                         if (shouldSuppressBlurCommit()) return
-                        // commit 会同步关闭本次补全。延迟关闭会误伤切回窗口后新打开的列表。
-                        commit()
+                        // 同步关闭本次补全。延迟关闭会误伤切回窗口后新打开的列表。
+                        commitRef.current()
                       }}
                       onKeyDown={onKey}
                       spellCheck={false}
@@ -10446,7 +10586,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         ))}
       </div>
       </div>
-      {showVarSummaryPanel && !isResourceTableDoc && (varPanelOpen ? (
+      {showVarSummaryPanel && density==='normal' && !isResourceTableDoc && (varPanelOpen ? (
         <div className="eyc-var-panel">
           <div className="eyc-var-panel-head">
             <input

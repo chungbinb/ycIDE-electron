@@ -47,18 +47,25 @@ test('指定类型编译仅通过菜单触发，不拦截 Ctrl+1 到 Ctrl+4', as
     await menu.click()
     await win.locator('.titlebar-has-submenu').filter({ hasText: /^编译为指定类型/ }).hover()
     const submenu = win.locator('.titlebar-submenu:visible')
-    const labels = ['1. 窗口程序', '2. 控制台程序', '3. 动态链接库', '4. ycIDE模块']
+    const labels = ['1. 窗口程序', '2. 控制台程序', '3. 动态链接库', '4. yc 模块（按工程配置）',
+      '5. yc 编译模块 (.yec)', '6. yc 源码模块 (.ycm)', '7. yc 模块分发包 (.zip)']
     await expect(submenu.getByRole('menuitem')).toHaveText(labels)
     await expect(submenu.locator('.titlebar-dropdown-shortcut')).toHaveCount(0)
     await win.locator('.titlebar-has-submenu').filter({ hasText: '静态编译为指定类型' }).hover()
-    await expect(submenu.getByRole('menuitem')).toHaveText(labels)
+    // 静态子菜单不提供三种额外的模块格式。
+    await expect(submenu.getByRole('menuitem')).toHaveText(labels.slice(0, 4))
     await submenu.getByText('1. 窗口程序', { exact: true }).click()
     await expect.poll(() => fs.existsSync(path.join(output, 'static-window', '验证.exe')), { timeout: 30000 }).toBe(true)
     await expect(win.getByText(/原生编译成功/).first()).toBeVisible()
     await menu.click()
     await win.locator('.titlebar-has-submenu').filter({ hasText: /^编译为指定类型/ }).hover()
-    await submenu.getByText('4. ycIDE模块', { exact: true }).click()
+    await submenu.getByText(labels[3], { exact: true }).click()
     await expect.poll(() => fs.existsSync(path.join(output, 'module', '验证.ycm'))).toBe(true)
+    expect(fs.readFileSync(project, 'utf8')).toBe(config)
+    await menu.click()
+    await win.locator('.titlebar-has-submenu').filter({ hasText: /^编译为指定类型/ }).hover()
+    await submenu.getByText(labels[4], { exact: true }).click()
+    await expect.poll(() => fs.existsSync(path.join(output, 'module', '验证.yec'))).toBe(true)
     expect(fs.readFileSync(project, 'utf8')).toBe(config)
 
     const platform = win.locator('#toolbar-platform-select')

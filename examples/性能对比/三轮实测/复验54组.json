@@ -1,0 +1,866 @@
+[
+  {
+    "id": "sdk-object",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 699
+  },
+  {
+    "id": "sdk-object",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 3338
+  },
+  {
+    "id": "sdk-object",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 6896
+  },
+  {
+    "id": "sdk-object",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 242
+  },
+  {
+    "id": "sdk-object",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 2931
+  },
+  {
+    "id": "sdk-object",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "next=42",
+      "read=42"
+    ],
+    "actual": [
+      "next=42",
+      "read=42"
+    ],
+    "diff": [],
+    "elapsedMs": 5925
+  },
+  {
+    "id": "sdk",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 216
+  },
+  {
+    "id": "sdk",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 2584
+  },
+  {
+    "id": "sdk",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 5844
+  },
+  {
+    "id": "sdk",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 206
+  },
+  {
+    "id": "sdk",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 2579
+  },
+  {
+    "id": "sdk",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "sdk=42",
+      "text=3"
+    ],
+    "actual": [
+      "sdk=42",
+      "text=3"
+    ],
+    "diff": [],
+    "elapsedMs": 5586
+  },
+  {
+    "id": "canvas",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 235
+  },
+  {
+    "id": "canvas",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 2405
+  },
+  {
+    "id": "canvas",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 5409
+  },
+  {
+    "id": "canvas",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 211
+  },
+  {
+    "id": "canvas",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 2326
+  },
+  {
+    "id": "canvas",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "actual": [
+      "pixel=255",
+      "edge=65280"
+    ],
+    "diff": [],
+    "elapsedMs": 5237
+  },
+  {
+    "id": "core",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 208
+  },
+  {
+    "id": "core",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 2304
+  },
+  {
+    "id": "core",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 5538
+  },
+  {
+    "id": "core",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 203
+  },
+  {
+    "id": "core",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 2759
+  },
+  {
+    "id": "core",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "actual": [
+      "sum=627",
+      "bytes=100/1/1",
+      "mid=cdefg",
+      "call=42"
+    ],
+    "diff": [],
+    "elapsedMs": 5921
+  },
+  {
+    "id": "flow",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 213
+  },
+  {
+    "id": "flow",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 2504
+  },
+  {
+    "id": "flow",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 5374
+  },
+  {
+    "id": "flow",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 205
+  },
+  {
+    "id": "flow",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 2515
+  },
+  {
+    "id": "flow",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "actual": [
+      "static=7/12",
+      "branch=40",
+      "float=20",
+      "array=7"
+    ],
+    "diff": [],
+    "elapsedMs": 5280
+  },
+  {
+    "id": "dll",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 202
+  },
+  {
+    "id": "dll",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 2330
+  },
+  {
+    "id": "dll",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 6221
+  },
+  {
+    "id": "dll",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 188
+  },
+  {
+    "id": "dll",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 2302
+  },
+  {
+    "id": "dll",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "muldiv=21"
+    ],
+    "actual": [
+      "muldiv=21"
+    ],
+    "diff": [],
+    "elapsedMs": 6051
+  },
+  {
+    "id": "variant",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 214
+  },
+  {
+    "id": "variant",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 2490
+  },
+  {
+    "id": "variant",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 5486
+  },
+  {
+    "id": "variant",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 207
+  },
+  {
+    "id": "variant",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 2524
+  },
+  {
+    "id": "variant",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "number=42"
+    ],
+    "actual": [
+      "number=42"
+    ],
+    "diff": [],
+    "elapsedMs": 5368
+  },
+  {
+    "id": "object",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 205
+  },
+  {
+    "id": "object",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 2289
+  },
+  {
+    "id": "object",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 6174
+  },
+  {
+    "id": "object",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 197
+  },
+  {
+    "id": "object",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 2349
+  },
+  {
+    "id": "object",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "2112"
+    ],
+    "actual": [
+      "2112"
+    ],
+    "diff": [],
+    "elapsedMs": 6064
+  },
+  {
+    "id": "window",
+    "arch": "x86",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 200
+  },
+  {
+    "id": "window",
+    "arch": "x86",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 2743
+  },
+  {
+    "id": "window",
+    "arch": "x86",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 5670
+  },
+  {
+    "id": "window",
+    "arch": "x64",
+    "backend": "native",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 198
+  },
+  {
+    "id": "window",
+    "arch": "x64",
+    "backend": "zig",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 2935
+  },
+  {
+    "id": "window",
+    "arch": "x64",
+    "backend": "llvm",
+    "status": "通过",
+    "expected": [
+      "window=ready"
+    ],
+    "actual": [
+      "window=ready"
+    ],
+    "diff": [],
+    "elapsedMs": 5577
+  }
+]

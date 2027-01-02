@@ -380,34 +380,6 @@
 }
 
 /* 无文件打开的空状态 */
-.editor-recent {
-  height: 100%;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: clamp(20px, 7vh, 76px) 6%;
-}
-.editor-recent-inner { max-width: 620px; margin: 0 auto; }
-.editor-recent h2 { margin: 0 12px 16px; font-size: 1.3em; font-weight: 600; }
-.editor-recent button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.editor-recent button:hover, .editor-recent button:focus-visible { background: var(--bg-hover); }
-.editor-recent svg { flex: none; color: var(--accent); }
-.editor-recent span { min-width: 0; }
-.editor-recent strong, .editor-recent small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editor-recent small { color: var(--text-secondary); margin-top: 4px; font-size: .92em; }
-
 .editor-empty {
   display: flex;
   flex-direction: column;
@@ -423,11 +395,11 @@
 }
 .editor-empty-text {
   font-size: 16px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .editor-empty-hint {
   font-size: 13px;
-  color: var(--text-disabled);
+  color: var(--text-secondary);
 }
 
 /* AI 修改产生的未保存更改：白点外包圆角矩形（无框=人工编辑） */

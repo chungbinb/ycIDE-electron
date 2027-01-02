@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join,dirname} from 'node:path'
 import {it,expect,describe} from 'vitest'
 import {buildNativeProject} from '../../src/main/compilers/native/build'
+import {lowerSources} from '../../src/main/compilers/native/frontend'
 
 const sample=`.版本 3
 .程序集 测试
@@ -47,13 +48,13 @@ function inlineProgram(version:number, arch:string, tag=true) {
     '标准输出 (0, “after”)', '返回 (0)'
   ].join('\n')
 }
-function run(arch:'x86'|'x64',staticLink:boolean,text:string,dll='',extra=''){
+function run(arch:'x86'|'x64',staticLink:boolean,text:string,dll='',extra='',types=''){
  const projectDir=mkdtempSync(join(tmpdir(),'yc-v3-'))
  try{
   writeFileSync(join(projectDir,'p.epp'),'Version=1\nOutputType=WindowsConsole\nPlatform=windows\nFile=EYC|程序.eyc|1\nFile=EDT|type.edt|0\nFile=ELL|api.ell|0\nFile=EYC|extra.eyc|0\n')
   writeFileSync(join(projectDir,'api.ell'),dll)
   writeFileSync(join(projectDir,'extra.eyc'),extra||'.版本 2')
-  writeFileSync(join(projectDir,'type.edt'),'.版本 3\n.数据类型 结构\n.成员 头, 整数型\n.成员 地址, 指针型\n.成员 长度, 整数型')
+  writeFileSync(join(projectDir,'type.edt'),types || '.版本 3\n.数据类型 结构\n.成员 头, 整数型\n.成员 地址, 指针型\n.成员 长度, 整数型')
   writeFileSync(join(projectDir,'程序.eyc'),text)
   const result=buildNativeProject({projectDir,arch,mode:'compile',target:staticLink?{outputType:'Project',staticLink:true}:undefined})
   if(!result.success)throw Error(result.error)
@@ -137,4 +138,41 @@ describe.skipIf(process.platform!=='win32').each(['x86','x64'] as const)('%s 跨
    expect(()=>run(arch,false,main+'置入代码 ({'+tag+' 15,49,201,195})')).toThrow(/架构|目标|预留/)
   }
  })
+})
+
+describe.skipIf(process.platform !== 'win32')('x86 置入代码的记录基址', () => {
+  it('不向普通函数、非连续布局或隔着其他语句的汇编注入基址', () => {
+    const plan = (type: string, tail: string) => lowerSources([
+      ['类型.edt', '.版本 2\n.数据类型 坐标\n.成员 横, 整数型\n.成员 纵, ' + type],
+      ['主.eyc', '.版本 2\n.程序集 主\n.子程序 _启动子程序, 整数型\n.局部变量 点, 坐标\n.局部变量 数, 整数型\n点.横 ＝ 4\n' + tail + '\n返回 (0)']
+    ], true, undefined, undefined, false, false, undefined, false, undefined, {pointerSize:4})
+      .functions.some(f => f.preserveX86Ebx)
+    expect(plan('整数型', '置入代码 ({144})')).toBe(true)
+    expect(plan('整数型', '')).toBe(false)
+    expect(plan('整数型', '数 ＝ 3\n置入代码 ({144})')).toBe(false)
+    expect(plan('长整数型', '置入代码 ({144})')).toBe(false)
+    expect(plan('字节型', '置入代码 ({144})')).toBe(false)
+  })
+  const fields = '.版本 2\n.数据类型 记录\n.成员 甲, 整数型\n.成员 乙, 整数型\n.成员 丙, 整数型\n.成员 丁, 整数型'
+  it.each([false,true])('从非首成员定位，连续汇编、分支与不同存储区，静态=%s', single => {
+    const text = `.版本 2
+.支持库 spec
+.程序集 测试
+.程序集变量 共享, 记录
+.子程序 _启动子程序, 整数型
+.局部变量 左, 记录
+.局部变量 右, 记录
+左.丙 ＝ 7
+置入代码 ({199, 3, 11, 0, 0, 0})
+置入代码 ({199, 67, 12, 17, 0, 0, 0})
+.如果真 (左.甲 ＝ 11)
+右.丁 ＝ 左.丙 ＋ 2
+置入代码 ({[x86] 199, 67, 4, 23, 0, 0, 0})
+.如果真结束
+共享.乙 ＝ 13
+置入代码 ({199, 67, 8, 29, 0, 0, 0})
+调试输出 (左.甲, 左.丙, 左.丁, 右.乙, 右.丁, 共享.乙, 共享.丙)
+返回 (0)`
+    expect(run('x86',single,text,'','',fields)).toContain('* 11  7  17  23  9  13  29')
+  })
 })

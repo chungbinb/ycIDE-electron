@@ -54,7 +54,16 @@ test.describe('插件贡献的菜单与快捷键', () => {
 
       // 顶层菜单：来自 workbench / project / build / debug 四个内置插件，按 order 排列
       const menubar = win.locator('nav.titlebar-menu > .titlebar-menu-item > button');
-      await expect(menubar).toHaveText(['文件(F)', '编辑(E)', '查看(V)', '插入(I)', '编译(B)', '调试(D)', '工具(T)', '帮助(H)']);
+      await expect(menubar).toHaveText(['文件(F)', '编辑(E)', '查看(V)', '插入(I)', '编译(B)', '调试(D)', '工具(T)', '窗口(W)', '帮助(H)']);
+
+      // 没有工程时也能用布局命令找回面板。
+      await win.getByRole('menuitem', { name: '窗口(W)', exact: true }).click();
+      const layout = win.locator('.titlebar-dropdown').getByRole('menuitem', { name: /^布局与面板/ });
+      await expect(layout).toContainText('Ctrl+Shift+L');
+      await layout.click();
+      await expect(win.getByRole('dialog', { name: '布局与面板' })).toBeVisible();
+      await win.keyboard.press('Escape');
+      await expect(win.getByRole('dialog', { name: '布局与面板' })).toHaveCount(0);
 
       // 文件菜单：分组、快捷键显示文字、enablement（未打开项目文件 → 保存置灰）
       await win.getByRole('menuitem', { name: '文件(F)', exact: true }).click();

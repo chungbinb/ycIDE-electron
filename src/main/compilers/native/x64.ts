@@ -1,3 +1,4 @@
+import { planLongLayouts } from './x64Long'
 import { emitLinearLoop } from './linearLoop'
 import { checkedSwap } from './checkedSwap'
 import { lowerCountedLoop } from './countedLoop'
@@ -244,7 +245,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     frame(start, program.managedStatics.some(t => t.objectName) ? 56 : 40)
   }
 
+  const longLayouts = planLongLayouts(program)
   for (const fn of program.functions) {
+    const longs = longLayouts.get(fn.name)!
+    const rawLocal = (s: NativeSlot) => s.storage === 'local' && s.type === 'long' && longs.locals.has(s.slot)
+    const direct = (call: NativeCall) => call.callbackSlot === undefined ? longLayouts.get(call.name) : undefined
+    const ownedLocals = fn.managedLocals.filter(s => !rawLocal(s))
     // DLL 导出与取址共用 Win64 ABI 入口。内部子程序还可能需要窗口上下文和装箱的长整数。
     if ((exports && fn.exported) || fn.callbackEntry) {
       if (exports && fn.exported) exports.push({name:fn.exportName??fn.name,offset:code.length})
@@ -494,7 +500,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       paramSlot += wide ? 2 : 1
     }
 
-    function evaluateArgs(args: TypedValue[], scratch: number, borrow = false): number[] {
+    function evaluateArgs(args: TypedValue[], scratch: number, borrow = false, rawParams?: Set<number>): number[] {
       const slots: number[] = []
       for (const arg of args) {
         if (arg.value.kind === 'arrayPointer' && arg.value.array.length) {
@@ -507,6 +513,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           }
           stackOperand(scratch, 0x48, 0x8d)
           scratch += ARRAY_SLOTS
+        } else if (rawParams?.has(slots.length)) {
+          emitLong(arg.value, scratch)
         } else if (borrow && arg.value.kind === 'load' && isManaged(arg.type)) {
           variableOperand(arg.value.source, 0x8b)
           const present = Symbol()
@@ -542,7 +550,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         scratch+=2
         highSlot=Math.max(highSlot,scratch)
       }
-      const slots = evaluateArgs(call.args, scratch)
+      const slots = evaluateArgs(call.args, scratch, false, direct(call)?.parameters)
       for (let index = 0; index < call.args.length; index++) {
         const position = index + hiddenArgs
         const wide = call.args[index].value.kind === 'callback' || isManaged(call.args[index].type) || call.args[index].value.kind === 'address' || call.args[index].value.kind === 'arrayPointer'
@@ -596,11 +604,11 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     }
 
     function releaseLocals(): void {
-      if (!fn.managedLocals.length && !fn.finalizers?.length) return
+      if (!ownedLocals.length && !fn.finalizers?.length) return
       highSlot = Math.max(highSlot, fn.localCount + 2)
       stackOperand(fn.localCount, 0x48, 0x89)
       emitBlock(fn.finalizers??[],undefined,fn.localCount+2)
-      for (const local of fn.managedLocals) {
+      for (const local of ownedLocals) {
         if (local.length === 0) {
           variableOperand(local, 0x8d, true)
           freeDynamicArray(local)
@@ -1137,7 +1145,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           loadManaged(value.value, value.binary)
           break
         case 'runtime':
-          callRuntime(value, scratch)
+          if (longBinary(value, scratch)) {
+            if (value.operation === 'wideMath') boxLong()
+          } else if (value.operation === 'narrowInt' && value.args[0].type === 'long') {
+            emitLong(value.args[0].value, scratch)
+            code.push(0x89, 0xc0) // truncate to eax
+          } else callRuntime(value, scratch)
           break
         case 'control':
           selectControl(value.control)
@@ -1149,6 +1162,10 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           break
         case 'load':
           variableOperand(value.source, 0x8b)
+          if (rawLocal(value.source)) {
+            boxLong()
+            break
+          }
           if (isManaged(value.source.type)) {
             code.push(0x48, 0x89, 0xc1)
             runtime.call(value.source.addressedBuffer?'copyText':value.source.addressedWide?(value.source.single?'loadSingle':'copyWide'):'retain')
@@ -1156,6 +1173,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           break
         case 'call':
           callUser(value, scratch)
+          if (direct(value)?.result) boxLong()
           break
         case 'unary':
           emitValue(value.operand, scratch)
@@ -1324,6 +1342,117 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       callImport('msvcrt.dll', 'fflush')
     }
 
+    // Read an owned or borrowed numeric box. Keep the original pointer
+    // in RCX so callers can release an owned result after extracting it.
+    function payloadFromRax(): void {
+      const empty = Symbol()
+      code.push(0x48, 0x89, 0xc1, 0x31, 0xc0, 0x48, 0x85, 0xc9)
+      relative(empty, 0x0f, 0x84)
+      code.push(0x83, 0x79, 0xfc, 8)
+      relative(empty, 0x0f, 0x85)
+      code.push(0x48, 0x8b, 0x01)
+      mark(empty)
+    }
+
+    // RAX carries signed 64-bit values internally. Only materialize an owned
+    // box for a consumer that still uses the managed ABI.
+    function boxLong(): void {
+      code.push(0x48, 0x89, 0xc1)
+      runtime.call('boxBits')
+    }
+
+    function emitLong(value: NativeValue, scratch: number): void {
+      if (value.kind === 'load') {
+        variableOperand(value.source, 0x8b)
+        if (!rawLocal(value.source)) payloadFromRax()
+        return
+      }
+      if (value.kind === 'element') {
+        elementAddress(value.target, scratch)
+        code.push(0x48, 0x8b, 0x00)
+        payloadFromRax()
+        return
+      }
+      if (value.kind === 'literal') {
+        code.push(0x48, 0xc7, 0xc0); int32(value.value)
+        return
+      }
+      if (value.kind === 'string' && value.binary && value.value.length === 8) {
+        code.push(0x48, 0xb8, ...Buffer.from(value.value, 'latin1'))
+        return
+      }
+      if (value.kind === 'call' && direct(value)?.result) {
+        callUser(value, scratch)
+        return
+      }
+      if (value.kind === 'runtime' && !value.scan) {
+        switch (value.operation) {
+          case 'toLong':
+            emitValue(value.args[0].value, scratch)
+            code.push(0x48, 0x63, 0xc0)
+            return
+          case 'swap64':
+            emitLong(value.args[0].value, scratch)
+            code.push(0x48, 0x0f, 0xc8)
+            return
+          case 'timestampCounter':
+            code.push(0x0f, 0x31, 0x48, 0xc1, 0xe2, 32, 0x48, 0x09, 0xd0)
+            return
+          case 'perfCount':
+          case 'perfFrequency':
+            highSlot = Math.max(highSlot, scratch + 2)
+            code.push(0x48, 0x8d, 0x8c, 0x24); int32(localBase + scratch * 4)
+            callImport('kernel32.dll', value.operation === 'perfCount' ? 'QueryPerformanceCounter' : 'QueryPerformanceFrequency')
+            stackOperand(scratch, 0x48, 0x8b)
+            return
+          case 'wideMath':
+            if (longBinary(value, scratch)) return
+        }
+      }
+      // Foreign/managed result: extract once, then drop the owned reference.
+      emitValue(value, scratch)
+      highSlot = Math.max(highSlot, scratch + 2)
+      payloadFromRax()
+      stackOperand(scratch, 0x48, 0x89)
+      runtime.call('release')
+      stackOperand(scratch, 0x48, 0x8b)
+    }
+
+    function longBinary(value: RuntimeCall, scratch: number): boolean {
+      if (value.scan || (value.operation !== 'wideMath' && value.operation !== 'wideCompare')) return false
+      const [left, right, op, real] = value.args
+      if (real.value.kind !== 'literal' || real.value.value || op.value.kind !== 'literal') return false
+      const n = op.value.value
+      highSlot = Math.max(highSlot, scratch + 2)
+      emitLong(left.value, scratch)
+      stackOperand(scratch, 0x48, 0x89)
+      emitLong(right.value, scratch + 2)
+      code.push(0x48, 0x89, 0xc1)
+      stackOperand(scratch, 0x48, 0x8b)
+      if (value.operation === 'wideCompare') {
+        code.push(0x48, 0x39, 0xc8, 0x0f, [0x94,0x95,0x9c,0x9e,0x9f,0x9d][n], 0xc0, 0x0f, 0xb6, 0xc0)
+      } else if (n < 2) code.push(0x48, n ? 0x29 : 0x01, 0xc8)
+      else if (n === 2) code.push(0x48, 0x0f, 0xaf, 0xc1)
+      else {
+        const valid = Symbol(), divide = Symbol(), done = Symbol()
+        code.push(0x48, 0x85, 0xc9)
+        relative(valid, 0x0f, 0x85)
+        runtimeError('长整数型除数不能为 0')
+        mark(valid)
+        code.push(0x48, 0x83, 0xf9, 0xff)
+        relative(divide, 0x0f, 0x85)
+        // INT64_MIN / -1 wraps instead of raising a processor exception.
+        if (n === 3) code.push(0x48, 0xf7, 0xd8)
+        else code.push(0x31, 0xc0)
+        relative(done, 0xe9)
+        mark(divide)
+        code.push(0x48, 0x99, 0x48, 0xf7, 0xf9)
+        if (n === 4) code.push(0x48, 0x89, 0xd0)
+        mark(done)
+      }
+      return true
+    }
+
     function emitRawWide(value: NativeValue, type: 'long' | 'real', out: number, cursor: { next: number }): void {
       const storeRax = (slot: number) => stackOperand(slot, 0x48, 0x89)
       const alloc = (slots: number) => {
@@ -1331,16 +1460,6 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         cursor.next += slots
         highSlot = Math.max(highSlot, cursor.next)
         return slot
-      }
-      const payloadFromRax = () => {
-        const zero = Symbol()
-        code.push(0x31, 0xc9, 0x48, 0x85, 0xc0) // xor ecx,ecx; test rax,rax
-        relative(zero, 0x0f, 0x84)
-        code.push(0x83, 0x78, 0xfc, 0x08) // cmp dword [rax-4], 8
-        relative(zero, 0x0f, 0x85)
-        code.push(0x48, 0x8b, 0x00, 0x48, 0x89, 0xc1) // mov rax,[rax]; mov rcx,rax
-        mark(zero)
-        code.push(0x48, 0x89, 0xc8) // mov rax, rcx
       }
       if (value.kind === 'string') {
         loadManaged(value.value, true)
@@ -1350,7 +1469,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
       }
       if (value.kind === 'load') {
         variableOperand(value.source, 0x8b)
-        payloadFromRax()
+        if (!rawLocal(value.source)) payloadFromRax()
         storeRax(out)
         return
       }
@@ -1515,9 +1634,12 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     function emitForWideUpdate(stmt: Extract<NativeStatement, { kind: 'for' }>, update: WideUpdate, fallback: Label, done: Label): void {
       const { target, op, isReal, right } = update
       const positive = stmt.step.kind === 'literal' && stmt.step.value > 0
-      variableOperand(target, 0x8b)
-      code.push(0x48, 0x85, 0xc0); relative(fallback, 0x0f, 0x84)
-      code.push(0x83, 0x78, 0xf8, 0x01); relative(fallback, 0x0f, 0x85)
+      if (rawLocal(target)) variableOperand(target, 0x8d)
+      else {
+        variableOperand(target, 0x8b)
+        code.push(0x48, 0x85, 0xc0); relative(fallback, 0x0f, 0x84)
+        code.push(0x83, 0x78, 0xf8, 0x01); relative(fallback, 0x0f, 0x85)
+      }
       code.push(0x49, 0x89, 0xc1) // mov r9, rax
       if (isReal) code.push(0xf2, 0x41, 0x0f, 0x10, 0x01) // movsd xmm0, [r9]
       else code.push(0x4d, 0x8b, 0x01) // mov r8, [r9]
@@ -1701,6 +1823,11 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             runtimeError(stmt.location+'：整数不包含本地暂存的文本引用')
             break
           case 'store': {
+            if (rawLocal(stmt.target)) {
+              emitLong(stmt.value, scratchBase)
+              variableOperand(stmt.target, 0x89)
+              break
+            }
             const fill = matchRefill(stmt)
             if (fill) {
               emitValue(fill.size, scratchBase)
@@ -1743,7 +1870,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
           case 'runtime':
             if (stmt.kind === 'call') callUser(stmt, scratchBase)
             else callRuntime(stmt, scratchBase)
-            if (isManaged(stmt.resultType)) {
+            if (isManaged(stmt.resultType) && !(stmt.kind === 'call' && direct(stmt)?.result)) {
               code.push(0x48, 0x89, 0xc1)
               runtime.call('release')
             }
@@ -1808,7 +1935,8 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
             break
           case 'inlineBytes': for (const byte of stmt.bytes) code.push(byte); break
           case 'return':
-            emitValue(stmt.value, fn.localCount)
+            if (longs.result) emitLong(stmt.value, fn.localCount)
+            else emitValue(stmt.value, fn.localCount)
             relative(epilogue, 0xe9)
             break
           case 'if': {
@@ -1958,7 +2086,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
         int32(0)
       }
       debug.slots.forEach(({ tag, source }, i) => {
-        loadString(tag, 'rcx')
+        loadString(source && rawLocal(source) ? 'L' + tag.slice(1) : tag, 'rcx')
         moveRegister(0, debug.node.slot + 4 + 4 * i, true, true)
         if (source) variableOperand(source, 0x8d)
         else { code.push(0x48, 0x8d, 0x84, 0x24); int32(formHandle) }

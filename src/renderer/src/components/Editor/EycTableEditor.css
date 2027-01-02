@@ -2361,7 +2361,7 @@ tr.eyc-diff-deleted-placeholder-row:hover > td.eyc-diff-deleted-placeholder-cell
 .eyc-var-group-arrow {
   flex: none;
   width: 12px;
-  color: var(--accent-color, #569cd6);
+  color: var(--accent-color, var(--accent));
   font-size: 10px;
 }
 
@@ -2411,7 +2411,7 @@ tr.eyc-diff-deleted-placeholder-row:hover > td.eyc-diff-deleted-placeholder-cell
 .eyc-var-item-icon-int { background: #d7ba7d; }
 .eyc-var-item-icon-bool { background: #e8735c; }
 .eyc-var-item-icon-text { background: #6db3f2; }
-.eyc-var-item-icon-bin { background: #4ec9b0; }
+.eyc-var-item-icon-bin { background: color-mix(in srgb, var(--syntax-type, var(--accent)) 65%, white); }
 .eyc-var-item-icon-float { background: #c586c0; }
 .eyc-var-item-icon-date { background: #6a9955; color: #f0f0f0; }
 .eyc-var-item-icon-ptr { background: #dcdcaa; }
@@ -2463,7 +2463,7 @@ tr.eyc-diff-deleted-placeholder-row:hover > td.eyc-diff-deleted-placeholder-cell
 }
 
 .eyc-var-group-head-current .eyc-var-group-title {
-  color: var(--accent-color, #569cd6);
+  color: var(--accent-color, var(--accent));
 }
 
 /* 删除占位行内展示的被删原文 */

@@ -12,6 +12,7 @@
 }
 
 .ai-panel-resizer {
+  touch-action: none;
   position: absolute;
   left: -3px;
   top: 0;
@@ -21,6 +22,7 @@
   z-index: 10;
 }
 
+.ai-panel-resizer:focus-visible,
 .ai-panel-resizer:hover,
 .ai-panel-resizer:active {
   background: var(--focus-border, #007fd4);
@@ -1029,3 +1031,29 @@
 .ai-session-rows button[aria-current=true] { box-shadow: inset 2px 0 var(--accent); }
 .ai-session-rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-sessions small { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 12px; }
+
+.ai-inline-review {
+  max-height: 24vh;
+  overflow: auto;
+  border-top: 1px solid var(--border-color);
+}
+.ai-inline-review button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.ai-inline-review button:hover { background: var(--bg-active); }
+.ai-inline-review code {
+  display: block;
+  margin-top: 3px;
+  padding: 3px 6px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-inline-review .removed { background: rgba(221, 72, 72, .16); }
+.ai-inline-review .added { background: rgba(38, 182, 119, .18); }

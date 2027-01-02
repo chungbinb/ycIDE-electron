@@ -1,0 +1,294 @@
+/* 皮肤只装饰宿主控件。编辑器坐标、用户窗体、系统强制色由原组件控制。 */
+@media (forced-colors: none) {
+  :is(.skin-industrial, .skin-islands, .skin-paper, .skin-luna, .skin-terminal, .skin-desktop)
+    .editor-tab
+    .editor-tab-label {
+    color: inherit;
+  }
+  :is(.skin-industrial, .skin-islands, .skin-paper, .skin-luna, .skin-terminal, .skin-desktop)
+    .editor-tab:not(.active) {
+    color: var(--text-secondary);
+  }
+  :is(.skin-industrial, .skin-luna, .skin-desktop) :is(.titlebar-title, .titlebar-btn) {
+    color: white;
+  }
+  :is(.skin-industrial, .skin-luna, .skin-desktop)
+    :is(.skin-bar-line, .titlebar-menu, .skin-navigate, .skin-design-tools) {
+    background: var(--bg-tertiary);
+  }
+  :is(.skin-industrial, .skin-luna, .skin-desktop) .editor-tab.active {
+    font-weight: 600;
+  }
+  .skin-industrial .titlebar {
+    background: linear-gradient(#3b424a, #20242b);
+  }
+  .skin-industrial :is(.sidebar-header, .ai-panel-header, .mdi-caption) {
+    background: linear-gradient(#697480, #4a5360);
+    color: white;
+    padding-inline: 7px;
+    font-weight: 600;
+  }
+  .skin-industrial :is(.sidebar-header, .ai-panel-header) button {
+    color: white;
+  }
+  .skin-industrial .dock-divider {
+    background: #4b525b;
+  }
+  .skin-industrial .dock-divider:hover {
+    background: var(--accent);
+  }
+  .skin-industrial :is(.editor-tabs, .output-toolbar, .dock-tabs) {
+    background: #aeb6bc;
+  }
+  .skin-industrial :is(.tree-item, .output-tab, .dock-tabs button) {
+    border-bottom: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
+  }
+  .skin-industrial .editor-tab.active {
+    background: #424e60;
+    color: white;
+    box-shadow: inset 0 -3px #32d2c7;
+  }
+  .skin-industrial .editor-tabs .editor-tab:not(.active) {
+    color: #182635;
+  }
+  .skin-industrial .sidebar-tree-search {
+    background: #d0d4d7;
+  }
+  .skin-industrial .skin-bar-line {
+    background: linear-gradient(#e9ebed, #cbd0d4);
+  }
+  .skin-industrial .output-panel .output-tab.active {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+  .skin-industrial .sidebar-header::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    margin-left: 10px;
+    background: repeating-linear-gradient(90deg, #ffffff45 0 1px, transparent 1px 3px);
+  }
+  .skin-islands .titlebar {
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--bg-selection) 75%, var(--bg-secondary)),
+      var(--titlebar-bg) 76%
+    );
+    border: 0;
+  }
+  .skin-islands .skin-toolbar.toolbar {
+    background: var(--titlebar-bg);
+    --sw-row: 36px;
+    padding: 0 6px 4px;
+  }
+  .skin-islands .skin-bar-line {
+    border: 0;
+  }
+  .skin-islands .activity-bar {
+    background: var(--titlebar-bg);
+    border: none;
+  }
+  .skin-islands .activity-button {
+    border-radius: 8px;
+    margin-block: 2px;
+  }
+  .skin-islands .activity-bar .activity-button.active {
+    background: var(--bg-selection);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .skin-islands :is(.sidebar, .editor, .output-panel, .ai-panel) {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--border-color);
+  }
+  .skin-islands :is(.editor-tabs, .sidebar-header, .sidebar-tree-search) {
+    background: var(--bg-secondary);
+    border-radius: 9px 9px 0 0;
+  }
+  .skin-islands .sidebar-header {
+    font-weight: 600;
+    padding-inline: 14px;
+  }
+  .skin-islands .sidebar-tree-search-input {
+    border-radius: 6px;
+  }
+  .skin-islands .tree-item {
+    border-radius: 5px;
+    min-height: 25px;
+  }
+  .skin-islands .editor-tabs {
+    padding: 4px;
+    gap: 4px;
+  }
+  .skin-islands .editor-tabs .editor-tab {
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    margin: 0;
+  }
+  .skin-islands .editor-tabs .editor-tab.active {
+    background: var(--bg-selection);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .skin-islands .dock-divider:not(:hover) {
+    background: var(--titlebar-bg);
+  }
+  .skin-islands .skin-toolbar .toolbar-btn:not(:disabled):hover {
+    background: var(--bg-selection);
+    border-radius: 6px;
+  }
+  .skin-islands :is(.skin-toolbar select, .ai-composer) {
+    border-radius: 7px;
+  }
+  .skin-paper .titlebar {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+  .skin-paper .skin-toolbar.toolbar {
+    --sw-row: 38px;
+    background: var(--bg-secondary);
+  }
+  .skin-paper .skin-bar-line {
+    padding-inline: 12px;
+  }
+  .skin-paper .sidebar-header {
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .skin-paper .tree-item {
+    min-height: 25px;
+  }
+  .skin-paper .editor-tab.active {
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: inset 0 3px var(--accent);
+  }
+  .skin-paper :is(.sidebar-tree-search-input, .skin-toolbar select) {
+    border-radius: 12px;
+  }
+  .skin-paper .dock-tabs button[aria-pressed='true'] {
+    background: var(--bg-active);
+    border-radius: 9px;
+    color: var(--accent);
+  }
+  .skin-desktop .titlebar {
+    background: linear-gradient(90deg, #000080, #1084cf);
+    font-weight: bold;
+  }
+  .skin-desktop .titlebar-btn {
+    background: #c0c0c0;
+    box-shadow: var(--skin-raised);
+    color: black;
+  }
+  .skin-desktop .titlebar-btn:active {
+    box-shadow: var(--skin-sunken);
+  }
+  .skin-desktop .is-active > .mdi-caption {
+    background: linear-gradient(90deg, #000080, #1084cf);
+    color: #fff;
+  }
+  .skin-desktop .sidebar-header {
+    background: #bfbfbf;
+  }
+  .skin-desktop .statusbar {
+    box-shadow: var(--skin-sunken);
+  }
+  .skin-luna .titlebar {
+    background: linear-gradient(#469aff, #0758db 18%, #0655dd 72%, #013ca9);
+    --name-row: 27px;
+  }
+  .skin-luna .titlebar-title {
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #00246b;
+  }
+  .skin-luna .titlebar-controls {
+    align-items: center;
+    padding-right: 4px;
+    gap: 3px;
+  }
+  .skin-luna .titlebar .titlebar-btn {
+    height: 21px;
+    width: 23px;
+    min-width: 0;
+    background: linear-gradient(135deg, #81b8ff, #1257d5 70%);
+    border: 1px solid white;
+    border-radius: 4px;
+  }
+  .skin-luna .titlebar .titlebar-btn-close {
+    background: linear-gradient(135deg, #ffbb88, #d83614 70%);
+  }
+  .skin-luna .titlebar .titlebar-btn:hover {
+    filter: brightness(1.18);
+  }
+  .skin-luna :is(.skin-bar-line, .skin-navigate, .editor-tabs, .output-toolbar) {
+    background: linear-gradient(#fffef6, #e5e1cd);
+    border-color: #b6b198;
+  }
+  .skin-luna .sidebar-header {
+    background: linear-gradient(90deg, #e6edff, #bacbfa);
+    color: #164da1;
+    font-weight: bold;
+  }
+  .skin-luna .editor-tabs .editor-tab.active {
+    border-radius: 0 0 5px 5px;
+    box-shadow: inset 0 -3px #eca128;
+    background: #fff;
+    color: #172946;
+  }
+  .skin-luna .dock-tabs button[aria-pressed='true'] {
+    color: #103775;
+    background: white;
+    box-shadow: inset 0 -3px #eca128;
+  }
+  .skin-terminal {
+    --skin-font: Consolas, 'SimSun', monospace !important;
+  }
+  .skin-terminal :is(.skin-bar-line, .editor-tabs, .sidebar, .dock-tabs, .output-toolbar) {
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent);
+  }
+  .skin-terminal .editor-tabs .editor-tab.active,
+  .skin-terminal .tree-item-active {
+    color: var(--bg-primary);
+    background: var(--accent);
+    box-shadow: none;
+  }
+  .skin-terminal :is(.titlebar-title, .sidebar-header, .skin-toolbar) {
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .skin-terminal .sidebar-header {
+    border-bottom: 1px dashed var(--accent);
+  }
+  .skin-terminal .titlebar {
+    border-bottom: 1px solid var(--accent);
+  }
+  .skin-terminal .tree-item {
+    min-height: 21px;
+  }
+  .skin-terminal .sidebar-tree-search-input {
+    border-color: var(--border-color);
+  }
+  .skin-terminal .skin-targets select {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.skin-islands .ai-panel .studio-chat-start button {
+  background: var(--bg-secondary);
+  border-radius: 9px;
+  padding: 12px 16px;
+}
+.skin-islands .ai-panel .studio-chat-start button:hover {
+  background: var(--bg-selection);
+}
+.skin-islands .ai-panel-header {
+  background: var(--bg-secondary);
+  font-weight: 600;
+}
+.skin-islands .ai-panel .studio-chat-start span {
+  color: var(--text-secondary);
+}

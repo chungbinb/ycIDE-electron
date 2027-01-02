@@ -153,7 +153,7 @@
 }
 
 /* 未启用原色时覆盖 SVG 自带的分类色，与工具栏共用主题色。 */
-.app-side:not([data-original-icon-colors="true"]) svg.project-tree-icon {
+.app-content:not([data-original-icon-colors="true"]) svg.project-tree-icon {
   stroke: var(--toolbar-icon-color, var(--text-primary));
 }
 

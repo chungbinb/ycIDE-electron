@@ -1,6 +1,7 @@
 // 插件清单（plugin.json）的类型与校验。设计依据：docs/插件架构设计稿.md §3、§6。
 // 阶段 0 只落地命令 / 菜单 / 快捷键三类贡献点，其余贡献点字段先原样保留、不做解释。
 
+import { validSkinId } from '../skin'
 import { RENDERER_SURFACES } from './rendererContributions'
 import { isValidPermission } from './permissions'
 import { parseWhenClause } from './whenClause'
@@ -89,6 +90,8 @@ export interface PluginContributes {
   menus?: Record<string, MenuItemContribution[]>
   keybindings?: KeybindingContribution[]
   themes?: ThemeContribution[]
+  /** 只读 .ycskin，ID 归属当前插件。 */
+  skins?: {id:string;path:string}[]
   /** AI 模型提供方，见 aiContributions.ts */
   aiProviders?: unknown[]
   /** AI Agent 工具，见 aiContributions.ts */
@@ -417,6 +420,20 @@ export function validatePluginManifest(raw: unknown): ManifestValidationResult {
       }
     }
 
+    if (contributes.skins !== undefined) {
+      const ids = new Set<string>()
+      if (!Array.isArray(contributes.skins) || contributes.skins.length > 12) {
+        errors.push('contributes.skins 必须是最多 12 项的数组')
+      } else contributes.skins.forEach((skin, i) => {
+        if (!isRecord(skin) || Object.keys(skin).some(k => k !== 'id' && k !== 'path') ||
+            !validSkinId(skin.id) || !skin.id.startsWith(String(id) + '.') || ids.has(skin.id) ||
+            !isNonEmptyString(skin.path) || !isSafeRelativePath(skin.path) ||
+            !/\.ycskin$/i.test(skin.path) || skin.path.includes(':') || skin.path.includes('\\') ||
+            skin.path.split('/').some(segment => !segment || segment === '.' || segment.trim() !== segment)) {
+          errors.push('contributes.skins[' + i + ']: 需要插件 ID 前缀的唯一 id 和插件目录内的 .ycskin 相对路径')
+        } else ids.add(skin.id)
+      })
+    }
     if (contributes.themes !== undefined) {
       if (!Array.isArray(contributes.themes)) errors.push('contributes.themes 必须是数组')
       else contributes.themes.forEach((theme, i) => {

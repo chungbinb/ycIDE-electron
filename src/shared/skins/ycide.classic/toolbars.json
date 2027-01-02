@@ -1,0 +1,42 @@
+{
+  "rows": [
+    [
+      "file:newProject",
+      "file:openProject",
+      "file:save",
+      "file:saveAll",
+      "|",
+      "edit:cut",
+      "edit:copy",
+      "edit:paste",
+      "edit:undo",
+      "edit:redo",
+      "|",
+      "edit:find",
+      "|",
+      "window:columns",
+      "window:rows",
+      "window:cascade",
+      "|",
+      "debug:run",
+      "debug:stop",
+      "pause",
+      "debug:stepOver",
+      "debug:stepInto",
+      "debug:stepOut",
+      "debug:runToCursor",
+      "debug:toggleBreakpoint",
+      "|",
+      "build:compile",
+      "tools:settings",
+      "|",
+      "targets"
+    ],
+    [
+      "design"
+    ],
+    [
+      "navigation"
+    ]
+  ]
+}

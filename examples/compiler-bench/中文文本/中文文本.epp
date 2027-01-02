@@ -1,0 +1,5 @@
+Version=1
+ProjectName=Bench
+OutputType=WindowsConsole
+Platform=windows
+File=EYC|测试.eyc|1

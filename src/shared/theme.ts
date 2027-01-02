@@ -16,6 +16,9 @@ const CUSTOM_THEME_NAME_RESERVED_CHARS = /[\\/:*?"<>|]/
 export interface ThemeDefinition {
   name: ThemeId
   colors: Record<string, string>
+  /** 可选的编辑器与图标设置，早期 v1 文件没有这两项。 */
+  flowLine?: FlowLineModeConfig
+  icon?: ThemeIconConfig
   /** 主题自带的分组渐变（可选）：该主题尚无用户 payload 时作为初始渐变配置 */
   gradients?: ThemeGradientsConfig
 }
@@ -336,6 +339,23 @@ export function validateCustomThemeName(rawName: string): CustomThemeNameValidat
   }
 }
 
+// 导出选中主题已保存的有效配置。临时预览、皮肤覆盖层和未提交草稿都不参与导出。
+export function portableTheme(theme: ThemeDefinition, saved?: ThemeTokenPayload, readonly = false): ThemeDefinition {
+  if (!saved) return theme
+  const { flowLine, icon, tokenValues, gradients } = resolveThemeTokenPayload(saved, theme.colors)
+  return {
+    name: theme.name,
+    colors: {
+      ...theme.colors,
+      ...(!readonly && tokenValues),
+      '--flow-line-main': flowLine[flowLine.mode].mainColor,
+    },
+    flowLine,
+    icon,
+    gradients: gradients && Object.keys(gradients).length ? gradients : theme.gradients,
+  }
+}
+
 export function validateThemePortabilityImportPayload(payload: unknown): ThemeImportValidationResult {
   const diagnostics: ThemeImportValidationDiagnostic[] = []
   const data = payload && typeof payload === 'object'
@@ -385,7 +405,20 @@ export function validateThemePortabilityImportPayload(payload: unknown): ThemeIm
     })
   }
 
-  const colors = theme?.colors && typeof theme.colors === 'object'
+  if (themeName && !validateCustomThemeName(themeName).valid) {
+    diagnostics.push({ path: 'theme.name', code: 'invalid_value', message: '主题名称过长或包含非法字符。' })
+  }
+  const flow = theme?.flowLine
+  if (flow !== undefined && (!isFlowLineModeConfig(flow)
+    || ![flow.single.mainColor, flow.multi.mainColor].every(v => /^#[a-f0-9]{6}(?:[a-f0-9]{2})?$/i.test(v))
+    || ![flow.multi.depthHueStep, flow.multi.depthLightnessStep, flow.multi.depthSaturationStep].every(Number.isFinite))) {
+    diagnostics.push({ path: 'theme.flowLine', code: 'invalid_value', message: '请检查流程线颜色与层级参数。' })
+  }
+  const icon = theme?.icon as Partial<ThemeIconConfig> | undefined
+  if (icon !== undefined && typeof icon?.preserveToolbarIconOriginalColors !== 'boolean') {
+    diagnostics.push({ path: 'theme.icon', code: 'invalid_value', message: '请检查工具栏原色配置。' })
+  }
+  const colors = theme?.colors && typeof theme.colors === 'object' && !Array.isArray(theme.colors)
     ? theme.colors as Record<string, unknown>
     : null
   if (!colors) {
@@ -417,6 +450,9 @@ export function validateThemePortabilityImportPayload(payload: unknown): ThemeIm
       theme: {
         name: themeName,
         colors: colors as Record<string, string>,
+        ...(isFlowLineModeConfig(flow) && { flowLine: resolveThemeTokenPayload({ flowLine: flow }).flowLine }),
+        ...(icon && { icon: { preserveToolbarIconOriginalColors: !!icon.preserveToolbarIconOriginalColors } }),
+        ...(theme?.gradients && typeof theme.gradients === 'object' ? { gradients: normalizeThemeGradients(theme.gradients) } : {}),
       },
     },
   }

@@ -1,0 +1,273 @@
+.workbench-account {
+  position: fixed;
+  bottom: 32px;
+  left: 4px;
+  z-index: 2160;
+}
+.workbench-account .community-toggle {
+  display: none;
+}
+.skin-toolbar.toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: none;
+  height: auto;
+  width: 100%;
+  padding: 0;
+  gap: 0;
+  background: var(--bg-primary);
+  color: var(--toolbar-icon-color);
+  font: var(--skin-size) / 1.2 var(--skin-font);
+  border: 0;
+  --sw-row: max(calc(var(--skin-icon) + 8px), calc(var(--skin-size) + 12px));
+}
+.skin-bar-line,
+.skin-design-tools,
+.skin-navigate {
+  height: var(--sw-row);
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+  padding: 0 4px;
+  flex: none;
+  border-bottom: 1px solid var(--border-color);
+  border-top: 1px solid var(--skin-hi);
+}
+.skin-bevel :is(.skin-design-tools, .skin-navigate)::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: calc(var(--sw-row) - 7px);
+  margin: 1px 5px 1px 1px;
+  box-shadow:
+    inset 1px 1px var(--skin-hi),
+    inset -1px -1px var(--skin-lo);
+  flex: none;
+}
+.skin-strip {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.skin-bevel .skin-bar-line {
+  padding-left: 14px;
+}
+.skin-bevel .skin-bar-line::before {
+  content: '';
+  width: 3px;
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  bottom: 3px;
+  box-shadow:
+    inset 1px 1px var(--skin-hi),
+    inset -1px -1px var(--skin-lo);
+}
+.skin-strip > * {
+  flex: none;
+}
+.skin-bar-line.expanded .skin-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1091;
+  flex-wrap: wrap;
+  background: var(--bg-primary);
+  box-shadow: 0 4px 12px #0004;
+  border: 1px solid var(--border-color);
+  padding-right: 25px;
+}
+:is(.app, .st-sheet)[data-toolbar='bottom'] > .skin-toolbar .skin-bar-line.expanded .skin-strip {
+  top: auto;
+  bottom: 0;
+}
+.skin-clipped {
+  visibility: hidden;
+}
+.skin-overflow {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  bottom: 0;
+  width: 23px;
+  background: var(--bg-primary);
+  color: inherit;
+  border: 1px solid var(--border-color);
+  font-weight: bold;
+  z-index: 1092;
+}
+.skin-toolbar :is(.toolbar-btn, .vd-align-btn) {
+  width: calc(var(--skin-icon) + 7px);
+  height: calc(var(--sw-row) - 3px);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: var(--skin-radius);
+  color: var(--toolbar-icon-color);
+  border: 1px solid transparent;
+  background: transparent;
+}
+.skin-toolbar :is(.toolbar-btn, .vd-align-btn):disabled {
+  opacity: 0.48;
+  filter: grayscale(1);
+  cursor: default;
+}
+.skin-toolbar :is(.toolbar-btn, .vd-align-btn):not(:disabled):hover {
+  border-color: var(--border-focus);
+  background: var(--bg-active);
+}
+.skin-toolbar :is(.toolbar-btn, .vd-align-btn):not(:disabled):active {
+  background: var(--bg-selection);
+  box-shadow: inset 1px 1px var(--skin-lo);
+}
+.skin-toolbar .toolbar-btn .vs-icon {
+  width: var(--skin-icon);
+  height: var(--skin-icon);
+}
+.skin-divider {
+  width: 8px;
+  height: calc(var(--sw-row) - 7px);
+  position: relative;
+}
+.skin-divider::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--skin-hi);
+}
+.skin-targets {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 4px;
+}
+.skin-targets .toolbar-group {
+  gap: 3px;
+}
+.skin-targets .toolbar-select-label {
+  font: inherit;
+  color: var(--text-primary);
+}
+.skin-toolbar select {
+  height: calc(var(--sw-row) - 5px);
+  min-height: 0;
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: var(--skin-radius);
+  padding: 0 2px;
+  font: inherit;
+  color: var(--text-primary);
+  background-color: var(--bg-input);
+  width: auto;
+}
+.skin-toolbar .skin-navigate select {
+  width: min(201px, 38vw);
+  margin-right: 2px;
+}
+.skin-toolbar .skin-navigate select + select {
+  width: min(300px, 56vw);
+}
+.skin-design-tools {
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+.skin-design-tools .vd-align-btn:nth-child(5),
+.skin-design-tools .vd-align-btn:nth-child(7),
+.skin-design-tools .vd-align-btn:nth-child(10) {
+  margin-left: 7px;
+}
+
+@media (forced-colors: none) {
+  :is(.skin-toolbar, .st-bars)[data-icon-style='gray'] {
+    --icon-treatment: grayscale(1);
+    & .toolbar-btn > :is(.vs-icon, svg, img),
+    & > div > :is(.vs-icon, svg, img) {
+      filter: var(--icon-treatment);
+    }
+  }
+}
+
+/* 工作台图标统一跟随皮肤。用户窗体、文档正文和窗口控制按钮保留自身尺寸。 */
+.skin-active
+  .app
+  :is(
+    .activity-button,
+    .sidebar,
+    .editor-tab-icon,
+    .output-toolbar,
+    .statusbar,
+    .titlebar-dropdown,
+    .ai-panel-header,
+    .toolbar:not(.skin-toolbar)
+  )
+  :is(.vs-icon, .file-icon),
+.skin-active .app .sidebar .project-tree-icon {
+  width: var(--skin-icon) !important;
+  height: var(--skin-icon) !important;
+  flex-shrink: 0;
+}
+.skin-active .app :is(.editor-tab-icon, .sidebar) .file-icon :is(span, svg) {
+  width: 100%;
+  height: 100%;
+}
+.skin-active .app .sidebar .tree-item {
+  min-height: max(var(--tree-row-height, 24px), calc(var(--skin-icon) + 3px));
+}
+:is(.app, .st-sheet)[data-toolbar-align='left'] > .skin-toolbar .skin-bar-line .skin-strip {
+  margin-inline: 0 auto;
+  justify-content: flex-start;
+}
+:is(.app, .st-sheet)[data-toolbar-align='center'] > .skin-toolbar .skin-bar-line .skin-strip {
+  margin-inline: auto;
+  justify-content: safe center;
+}
+.app[data-toolbar-align='center'] > .toolbar:not(.skin-toolbar),
+.app[data-toolbar-align='center'] > .skin-toolbar > :is(.skin-navigate, .skin-design-tools),
+.st-sheet[data-toolbar-align='center'] .st-bars > div {
+  justify-content: safe center;
+}
+.st-sheet.macos:not([data-toolbar-align]) .st-bars > div {
+  justify-content: safe center;
+}
+
+@media (forced-colors: none) {
+  .vs-icon[data-icon-style='gray'],
+  .app[data-icon-style='gray']
+    :is(.activity-bar, .app-content, .statusbar, .titlebar, .toolbar)
+    :is(.vs-icon, .file-icon, .project-tree-icon),
+  .st-sheet[data-icon-style='gray'] .st-region-icon {
+    filter: grayscale(1) !important;
+  }
+  .app[data-icon-style='original'] :is(.activity-button, .toolbar-btn, .editor-tab-icon) .vs-icon,
+  .activity-button img.activity-icon-original {
+    filter: none !important;
+  }
+  .app[data-icon-style='gray'] .activity-button img.activity-icon-original {
+    filter: grayscale(1) !important;
+  }
+}
+
+.skin-bar-line > .skin-toolbar-sticker {
+  flex: 1 0 0;
+  width: 0;
+  min-width: 0;
+  max-width: 270px;
+  height: 120%;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+  user-select: none;
+}
+@media (forced-colors: active) {
+  .skin-toolbar-sticker { display: none; }
+}

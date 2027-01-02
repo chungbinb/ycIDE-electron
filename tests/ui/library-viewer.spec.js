@@ -35,11 +35,17 @@ test('按钮类型、分离停靠与树定位',async({},info)=>run(info,true,asy
   await view.getByText('定位支持库树').first().click()
   await expect(page.locator('[data-interface-key][aria-label^="窗口组件 按钮，"]').first()).toBeFocused()
 }))
-test('全拼查询、源码证据、恢复和 AI 草稿',async({},info)=>run(info,false,async(page,view)=>{
+test('全拼查询、源码证据、恢复和 AI 草稿',async({},info)=>run(info,false,async(page,view,app)=>{
   await open(page)
   await expect(view.locator('article h2')).toContainText('核心支持库')
   await view.getByRole('searchbox').fill('quwenbenzhongjian')
   await view.getByRole('button',{name:'取文本中间',exact:true}).first().click()
+  const floating=await require('./workbench-fixture').popup(app,()=>view.getByRole('button',{name:'独立窗口'}).click())
+  await require('./workbench-fixture').cycleLayouts(page)
+  await expect(floating.getByRole('searchbox')).toHaveValue('quwenbenzhongjian')
+  await floating.getByRole('button',{name:'停靠到主窗口'}).click()
+  await expect(view.getByRole('searchbox')).toHaveValue('quwenbenzhongjian')
+  await expect(view.locator('article .mp-name')).toHaveText('取文本中间')
   await expect(view.getByText('实测通过',{exact:true})).toHaveCount(6)
   await expect(view.getByLabel('本库样例验证')).toContainText('x86 / x64 · 自研普通、自研静态')
   await expect(view.getByLabel('本库文档覆盖率')).toContainText(/命令摘要 \d+\/829 · 参数说明 \d+\/\d+/)

@@ -1,0 +1,82 @@
+{
+  "tree": {
+    "kind": "split",
+    "id": "footer",
+    "axis": "y",
+    "unit": "ratio",
+    "size": 0.806,
+    "first": {
+      "kind": "split",
+      "id": "secondary",
+      "axis": "x",
+      "unit": "end",
+      "size": 255,
+      "first": {
+        "kind": "split",
+        "id": "sidebar",
+        "axis": "x",
+        "unit": "ratio",
+        "size": 0.21,
+        "first": {
+          "kind": "group",
+          "id": "primary",
+          "active": "project",
+          "items": [
+            "library",
+            "project",
+            "property"
+          ],
+          "edge": "bottom",
+          "collapsed": false
+        },
+        "second": {
+          "kind": "documents",
+          "id": "documents"
+        }
+      },
+      "second": {
+        "kind": "group",
+        "id": "tools",
+        "active": "plugins",
+        "items": [
+          "libraries",
+          "plugins",
+          "git",
+          "themes"
+        ],
+        "edge": "top",
+        "collapsed": true
+      }
+    },
+    "second": {
+      "kind": "group",
+      "id": "bottom",
+      "active": "output",
+      "items": [
+        "output"
+      ],
+      "edge": "top",
+      "collapsed": false
+    }
+  },
+  "documents": "mdi",
+  "sidebar": "project",
+  "activity": "left",
+  "showActivity": false,
+  "toolbar": "top",
+  "status": true,
+  "editorEdge": "bottom",
+  "outputEdge": "top",
+  "outputOrder": [
+    "hint",
+    "compile",
+    "debug",
+    "problems",
+    "terminal"
+  ],
+  "outputTab": "hint",
+  "aiOpen": false,
+  "aiWidth": 420,
+  "sessionsWidth": 240,
+  "aiSide": "right"
+}

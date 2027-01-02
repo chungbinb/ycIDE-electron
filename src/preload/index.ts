@@ -162,6 +162,7 @@ const api = {
     saveDialog: (defaultPath?: string) => ipcRenderer.invoke('file:saveDialog', defaultPath) as Promise<string | null>,
     open: (path: string) => ipcRenderer.invoke('file:open', path),
     save: (path: string, content: string, encoding?: string) => ipcRenderer.invoke('file:save', path, content, encoding),
+    recentProjectState: (path: string) => ipcRenderer.invoke('file:recentProjectState', path) as Promise<'available' | 'missing' | 'unknown'>,
     readDir: (path: string) => ipcRenderer.invoke('file:readDir', path)
   },
   // 项目管理
@@ -202,7 +203,7 @@ const api = {
     loadOpenTabs: (projectDir: string) => ipcRenderer.invoke('project:loadOpenTabs', projectDir) as Promise<{ openTabs: string[]; activeTabPath?: string }>,
     saveAiChat: (projectDir: string, payload: unknown) => ipcRenderer.invoke('project:saveAiChat', projectDir, payload),
     loadAiChat: (projectDir: string) => ipcRenderer.invoke('project:loadAiChat', projectDir) as Promise<unknown>,
-    openEpp: () => ipcRenderer.invoke('project:openEpp') as Promise<OpenProjectSelectionResult>,
+    openEpp: (importOnly = false) => ipcRenderer.invoke('project:openEpp', importOnly) as Promise<OpenProjectSelectionResult>,
     openWorkspaceFolder: () => ipcRenderer.invoke('project:openWorkspaceFolder') as Promise<OpenWorkspaceFolderSelectionResult>,
     importEFile: (request: EProjectImportRequest) => ipcRenderer.invoke('project:importEFile', request) as Promise<EProjectImportResult>,
     addFile: (projectDir: string, fileName: string, fileType: string, content: string) =>
@@ -268,7 +269,7 @@ const api = {
     unload: (name: string) => ipcRenderer.invoke('library:unload', name),
     loadAll: () => ipcRenderer.invoke('library:loadAll'),
     applySelection: (selectedNames: string[]) => ipcRenderer.invoke('library:applySelection', selectedNames),
-    getList: () => ipcRenderer.invoke('library:getList'),
+    getList: (cached = false) => ipcRenderer.invoke('library:getList', cached),
     getStoreCards: () => ipcRenderer.invoke('library:getStoreCards'),
     getRemoteIndex: () => ipcRenderer.invoke('library:getRemoteIndex'),
     installLocal: (): Promise<import('../shared/library-store').LibraryInstallResult | null> => ipcRenderer.invoke('library:installLocal'),
@@ -346,6 +347,20 @@ const api = {
     proposeEdit: (request: AIEditRequest) => ipcRenderer.invoke('ai:proposeEdit', request) as Promise<AIEditResult>,
     proposeEditStream: (request: AIEditRequest, requestId: string) => ipcRenderer.invoke('ai:proposeEditStream', request, requestId) as Promise<AIEditResult>,
   },
+  skins: {
+    openDesign:()=>ipcRenderer.invoke('skins:openDesign'),
+    saveDesign:(bundle,replaceId)=>ipcRenderer.invoke('skins:saveDesign',bundle,replaceId),
+    exportDesign:bundle=>ipcRenderer.invoke('skins:exportDesign',bundle),
+    list: () => ipcRenderer.invoke('skins:list'),
+    read: (id, version) => ipcRenderer.invoke('skins:read', id, version),
+    pick: () => ipcRenderer.invoke('skins:pick'),
+    install: (token, action, name, keepVersion) => ipcRenderer.invoke('skins:install', token, action, name, keepVersion),
+    saveCopy: (id,name,layout) => ipcRenderer.invoke('skins:saveCopy',id,name,layout),
+    export: (id,layout) => ipcRenderer.invoke('skins:export',id,layout),
+    remove: id => ipcRenderer.invoke('skins:remove',id),
+    repair: id => ipcRenderer.invoke('skins:repair',id),
+    safeMode: () => ipcRenderer.invoke('skins:safeMode'),
+  } as import('../shared/skin').SkinAPI,
   // 主题管理
   theme: {
     getList: () => ipcRenderer.invoke('theme:getList') as Promise<ThemeId[]>,

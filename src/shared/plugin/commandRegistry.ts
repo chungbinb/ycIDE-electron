@@ -23,8 +23,11 @@ export class CommandRegistry {
       throw new Error(`命令 ${id} 已经注册过处理函数`)
     }
     this.handlers.set(id, handler)
+    let disposed = false
     return {
       dispose: () => {
+        if (disposed) return
+        disposed = true
         if (this.handlers.get(id) === handler) this.handlers.delete(id)
       },
     }

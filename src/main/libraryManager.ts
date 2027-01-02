@@ -1469,7 +1469,7 @@ class LibraryManager {
     return this.scan()
   }
 
-  // 返回当前已扫描的支持库列表，不触发重扫。编译热路径专用：
+  // 编译和编辑器查询复用当前已扫描的支持库列表。
   // getList() 每次都会 scan()（全量扫盘 + 清空 metadataCache/allCommandsCache + invalidateYcmdRegistryCache），
   // 而一次编译里 loadCompileProtocols / collectUsedLibraryFileNames / 组装入口都会调它，
   // 等于反复全量扫盘并把所有缓存炸掉。编译期库集合不会变（增删改都另走 scan()），用缓存列表即可。

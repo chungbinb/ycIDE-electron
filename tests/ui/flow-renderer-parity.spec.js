@@ -6,7 +6,8 @@
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { test, expect, _electron: electron } = require('@playwright/test')
+const { test, expect } = require('@playwright/test')
+const { launchIsolatedApp } = require('./helpers/launch-app')
 
 const appRoot = path.resolve(__dirname, '..', '..')
 
@@ -67,7 +68,7 @@ const SOURCE = [
 ].join('\r\n')
 
 async function captureFlowArea(renderer, dir) {
-  const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1', YCIDE_TABLE_RENDERER: renderer } })
+  const { app } = await launchIsolatedApp({ YCIDE_TABLE_RENDERER: renderer })
   try {
     const win = await app.firstWindow()
     await win.waitForLoadState('domcontentloaded')
@@ -126,7 +127,7 @@ test('流程线：图像后端与 DOM 后端画出的结果一致', async () => 
     fs.writeFileSync(path.join(outDir, 'image.png'), image.png)
 
     // 在一个空白 Electron 窗口里逐像素比较（不额外依赖图像库）
-    const app = await electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } })
+    const { app } = await launchIsolatedApp()
     try {
       const win = await app.firstWindow()
       const result = await win.evaluate(async ([a, b]) => {

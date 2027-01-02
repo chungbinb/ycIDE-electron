@@ -483,6 +483,13 @@ export class PluginService {
     }
   }
 
+  getContributedSkins() {
+    return this.resolution.enabled.flatMap(({ id, contributes }) => {
+      const root = this.dirOf(id)
+      return root ? (contributes?.skins ?? []).map(s => ({ ...s, root, pluginId: id })) : []
+    })
+  }
+
   /**
    * 已启用插件贡献的主题：同一 ID 只取第一个（插件按依赖拓扑序，内置插件在前）。
    * 文件路径必须在插件目录内且存在，否则忽略并记录日志。

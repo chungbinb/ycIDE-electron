@@ -1,6 +1,8 @@
+import { DesignButtons, distribute, useDesignActions, type Alignment } from '../../workbench/skins/designTools'
 import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { initialProperties } from './designProperties'
 import { EditorWindow } from './useTabWindows'
+import { DocumentViewContext, useDocumentActive, useDocumentState } from './documentView'
 import { useContext, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { parseFontSpec, fontSpecToCss } from './fontSpec'
 import { sanitizeImageDisplaySrc, stripPngProfileChunks } from '../../utils/imageDisplay'
@@ -112,21 +114,7 @@ export type SelectionTarget =
   | null
 
 /** 对齐操作类型 */
-export type AlignAction = 'align-left' | 'align-right' | 'align-top' | 'align-bottom'
-  | 'center-h' | 'center-v' | 'same-width' | 'same-height' | 'same-size' | null
-
-// 设计器标尺下方的对齐工具条按钮（原先在顶部工具栏，现独立到可视化设计器内、只在设计窗口时显示）
-const VD_ALIGN_BUTTONS: { action: Exclude<AlignAction, null>; icon: string; title: string }[] = [
-  { action: 'align-left', icon: 'align-left', title: '左对齐' },
-  { action: 'align-right', icon: 'align-right', title: '右对齐' },
-  { action: 'align-top', icon: 'align-top', title: '顶端对齐' },
-  { action: 'align-bottom', icon: 'align-bottom', title: '底端对齐' },
-  { action: 'center-h', icon: 'center-h', title: '水平居中' },
-  { action: 'center-v', icon: 'center-v', title: '垂直居中' },
-  { action: 'same-width', icon: 'same-width', title: '相同宽度' },
-  { action: 'same-height', icon: 'same-height', title: '相同高度' },
-  { action: 'same-size', icon: 'same-size', title: '相同大小' },
-]
+export type AlignAction = Alignment | null
 
 interface VisualDesignerProps {
   form: DesignForm
@@ -428,18 +416,18 @@ let vdControlClipboard: DesignControl[] = []
 
 // ========== 组件 ==========
 
-// 记住上次选中的 id（跨重渲染保持）
-let lastSelectedId: string = '__form__'
 
 function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectControl, windowUnits = [], targetPlatform = 'windows', externalSelectedId, onMultiSelectChange, onControlDoubleClick, onFormDoubleClick, onUndo, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow, onMenuItemActivate, onMenuItemRenames, canvasMode = 'topleft' }: VisualDesignerProps): React.JSX.Element {
   const view = useContext(EditorWindow)
+  const documentActive = useDocumentActive()
   const document = view.document
   const [compatibilityError, setCompatibilityError] = useState('')
   // '__form__' 表示选中窗口自身，null 表示无选中
-  const [selectedId, setSelectedId] = useState<string | null>(()=>externalSelectedId ??
-    (form.controls.some(c=>c.id===lastSelectedId) ? lastSelectedId : '__form__'))
+  const documentView=useContext(DocumentViewContext)
+  const documentId=documentView?.id
+  const [selectedId, setSelectedId] = useDocumentState<string | null>('designer.selected', ()=>externalSelectedId ?? '__form__')
   // 多选支持
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [selectedIds, setSelectedIds] = useDocumentState('designer.selection', () => new Set<string>())
   const [activeTool, setActiveTool] = useState<string | null>(null)
   const activeToolUnit = windowUnits.find(unit => windowUnitKey(unit) === activeTool)
   // 右键菜单：位置(视口坐标) + 是否右键在控件上；null 表示未打开
@@ -627,11 +615,12 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
   const formIcon = typeof form.properties?.['图标'] === 'string' && (form.properties['图标'] as string).startsWith('data:image')
     ? (form.properties['图标'] as string)
     : ''
-  const viewStateStorageKey = useMemo(() => {
+  const legacyViewStateKey = useMemo(() => {
     const rawId = (form.sourceFile || form.name || 'untitled-form').trim()
     const safeId = rawId.replace(/[^\w.-]+/g, '_').toLowerCase()
     return `ycide.visual-designer.view-state.${safeId}`
   }, [form.name, form.sourceFile])
+  const viewStateStorageKey=documentId ? 'ycide.visual-designer.document.'+documentId : legacyViewStateKey
   const scaledFormWidth = visualFormWidth * zoom
   const scaledFormHeight = (visualFormHeight + formChromeHeight) * zoom
   const workspaceWidth = computeWorkspaceSpan(scaledFormWidth, viewportSize.width)
@@ -715,7 +704,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     let restoredScroll: { left: number; top: number } | null = null
 
     try {
-      const raw = localStorage.getItem(viewStateStorageKey)
+      const raw = localStorage.getItem(viewStateStorageKey) ?? localStorage.getItem(legacyViewStateKey)
       if (raw) {
         const parsed = JSON.parse(raw) as {
           zoom?: number
@@ -745,7 +734,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     pendingScrollRef.current = canvasModeRef.current === 'topleft' ? null : restoredScroll
     setZoom(restoredZoom)
     setScrollPos({ left: 0, top: 0 })
-  }, [viewStateStorageKey])
+  }, [viewStateStorageKey,legacyViewStateKey])
 
   useEffect(() => {
     const isTypingTarget = (target: EventTarget | null): boolean => {
@@ -756,6 +745,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     }
 
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (!documentActive.current) return
       if (event.code !== 'Space') return
       if (isTypingTarget(event.target) || (event.target as HTMLElement)?.closest?.('button,dialog,.monaco-editor,[role=dialog]')) return
       event.preventDefault()
@@ -786,7 +776,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       view.removeEventListener('keyup', onKeyUp, true)
       view.removeEventListener('blur', onWindowBlur)
     }
-  }, [view, document])
+  }, [documentActive, view, document])
 
   useEffect(() => {
     const host = canvasAreaRef.current
@@ -1107,16 +1097,11 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     }
   }, [stepZoom])
 
-  // 同步 lastSelectedId
-  useEffect(() => {
-    if (selectedId) lastSelectedId = selectedId
-  }, [selectedId])
-
   // 外部选中同步（属性面板下拉框切换）
   useEffect(() => {
     // 仅消费外部选择的变化，避免新建组件时旧选中项把本地状态覆盖。
     if (externalSelectedId !== undefined) setSelectedId(externalSelectedId)
-  }, [externalSelectedId])
+  }, [setSelectedId, externalSelectedId])
 
   // 旧组件的属性变动由 selectedControl 触发，选中窗体时也跟踪 JSON 或撤销产生的新窗体。
   const selectedForm = selectedId==='__form__' ? form : undefined
@@ -1184,7 +1169,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     setSelectedId(id)
     setSelectedIds(new Set())
     setActiveTool(null)
-  }, [windowUnits])
+  }, [setSelectedId, setSelectedIds, windowUnits])
 
   // ===== 右键菜单动作：复制/剪切/粘贴/层级/锁定，均作用于当前选中控件 =====
   const getSelectedControlIds = useCallback((): string[] => {
@@ -1230,7 +1215,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       setSelectedIds(new Set())
       setSelectedId(newControls[0]?.id ?? null)
     }
-  }, [windowUnits])
+  }, [setSelectedId, setSelectedIds, windowUnits])
 
   const deleteSelected = useCallback((cut = false) => {
     const ids = getSelectedControlIds()
@@ -1244,7 +1229,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     const latest = formRef.current
     approved()
     onChangeRef.current({...latest,controls:latest.controls.filter(c=>!ids.includes(c.id))})
-  }, [getSelectedControlIds,copySelected,onRequestDelete,readOnly])
+  }, [setSelectedId, setSelectedIds, getSelectedControlIds,copySelected,onRequestDelete,readOnly])
 
   const cutSelected = useCallback(() => deleteSelected(true),[deleteSelected])
 
@@ -1283,7 +1268,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     }
     setCtxSubmenuOpen(false)
     setContextMenu({ x: e.clientX, y: e.clientY, onControl: !!ctrl })
-  }, [selectedIds])
+  }, [setSelectedId, setSelectedIds, selectedIds])
 
   const runVdMenuAction = useCallback((action: string) => {
     setContextMenu(null)
@@ -1359,11 +1344,18 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
 
   // 执行对齐操作（由设计器标尺下方的对齐工具条直接调用；需选中 ≥2 个控件）
   const applyAlign = useCallback((action: AlignAction): void => {
-    if (!action) return
+    if (!action || readOnly) return
     // 收集所有选中的控件（多选 + 单选）
     const ids = selectedIds.size > 0 ? selectedIds : (selectedId && selectedId !== '__form__' ? new Set([selectedId]) : new Set<string>())
     const selected = form.controls.filter(c => ids.has(c.id))
     if (selected.length < 2) return
+    if (action === 'space-x' || action === 'space-y') {
+      const positions = distribute(selected, action === 'space-x')
+      if (!positions.size) return
+      const key = action === 'space-x' ? 'left' : 'top'
+      onChange({ ...form, controls: form.controls.map(c => positions.has(c.id) ? {...c,[key]:positions.get(c.id)!} : c) })
+      return
+    }
 
     // 以最边缘的控件为基准
     const minLeft = Math.min(...selected.map(c => c.left))
@@ -1390,11 +1382,13 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       }
     })
     onChange({ ...form, controls: updated })
-  }, [selectedIds, selectedId, form, onChange])
+  }, [selectedIds, selectedId, form, onChange, readOnly])
+  const hosted = useDesignActions(!!documentView?.active && !readOnly, selectedIds.size, applyAlign)
 
   // 键盘事件
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
+      if (!documentActive.current) return
       if (readOnly || e.defaultPrevented || e.isComposing ||
           (e.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable=true],.monaco-editor,dialog,[role=dialog],.form-bar')) return
       if (e.key === 'Delete' && (selectedId || selectedIds.size)) {
@@ -1408,13 +1402,14 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     }
     view.addEventListener('keydown', handler)
     return () => view.removeEventListener('keydown', handler)
-  }, [view, selectedId, selectedIds, deleteSelected, readOnly])
+  }, [documentActive, setSelectedId, view, selectedId, selectedIds, deleteSelected, readOnly])
 
   // 设计器编辑快捷键（Ctrl+C/X/V 复制剪切粘贴、Ctrl+T 置顶）。用「捕获阶段」抢在 App 全局
   // 快捷键之前处理并阻断：否则 App 的 edit:paste 对 efw 会触发命令粘贴，与控件粘贴冲突。
   // 仅在真正有可操作对象时才拦截（否则放行，交给 App/浏览器）。
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
+      if (!documentActive.current) return
       if (readOnly || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey ||
           (e.target as HTMLElement)?.closest?.('.monaco-editor,dialog,[role=dialog],.form-bar')) return
       const tgt = e.target
@@ -1435,7 +1430,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     }
     view.addEventListener('keydown', handler, true)
     return () => view.removeEventListener('keydown', handler, true)
-  }, [view, document, readOnly, getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
+  }, [documentActive, view, document, readOnly, getSelectedControlIds, copySelected, cutSelected, pasteControls, bringToFront, onOpenWindowSource, onNavigateBack, onCanNavigateBack, onPreviewWindow])
 
   // 画布鼠标按下 — 开始创建控件或选中窗口
   const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
@@ -1539,14 +1534,14 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     }
-  }, [document, activeTool, addControl, getCanvasPoint])
+  }, [setSelectedId, setSelectedIds, document, activeTool, addControl, getCanvasPoint])
 
   // 窗口标题栏点击 — 选中窗口
   const handleFormTitleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
     setSelectedId('__form__')
     setSelectedIds(new Set())
-  }, [])
+  }, [setSelectedId, setSelectedIds])
 
   // 窗口句柄拖拽 — 调整窗口大小
   const handleFormResizeMouseDown = useCallback((e: React.MouseEvent, handle: 'e' | 's' | 'se') => {
@@ -1882,7 +1877,7 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     }
-  }, [document, updateControl, selectedIds, selectedId, form.controls, form.width, form.height, getCanvasPoint])
+  }, [setSelectedId, setSelectedIds, document, updateControl, selectedIds, selectedId, form.controls, form.width, form.height, getCanvasPoint])
 
   // 句柄鼠标按下 — 开始缩放
   const handleResizeMouseDown = useCallback((e: React.MouseEvent, ctrl: DesignControl, handle: HandleDir) => {
@@ -3164,23 +3159,9 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
           ))}
         </div>
 
-        {/* 对齐工具条：独立于顶部工具栏，只在可视化设计器内、标尺下方显示；选中 ≥2 个控件时可用。
-            左上角固定模式下窗体钉在左上角会与它重叠，改放画布左下角 */}
-        <div className={`vd-align-bar ${canvasMode === 'topleft' ? 'vd-align-bar-bottom' : ''}`} role="toolbar" aria-label="对齐">
-          {VD_ALIGN_BUTTONS.map(b => (
-            <button
-              key={b.action}
-              type="button"
-              className="vd-align-btn"
-              title={b.title}
-              aria-label={b.title}
-              disabled={selectedIds.size < 2}
-              onClick={() => applyAlign(b.action)}
-            >
-              <Icon name={b.icon} size={16} />
-            </button>
-          ))}
-        </div>
+        {(!hosted || view !== window) && <div className={`vd-align-bar ${canvasMode === 'topleft' ? 'vd-align-bar-bottom' : ''}`} role="toolbar" aria-label="对齐">
+          <DesignButtons count={selectedIds.size} apply={readOnly ? undefined : applyAlign} />
+        </div>}
 
         <div
           className={`vd-canvas-scroll ${canvasMode !== 'topleft' && isSpacePressed ? 'vd-canvas-scroll-pan-ready' : ''} ${canvasMode !== 'topleft' && isPanningView ? 'vd-canvas-scroll-pan-active' : ''}`}

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { RECALL_WINDOWS } from '../../workbench/layout/controls'
+import { tryPopup } from '../../workbench/layout/popupMemory'
 import ModulePublicInfo from './ModulePublicInfo'
 import type { TreeNode } from './Sidebar'
 import { moduleCategoryLabel, useModules } from '../../modules'
@@ -25,8 +27,10 @@ export default function ModuleReferences({ dir, register }: {
   useEffect(() => {
     if (!popup) return
     const close = () => setViewer(undefined)
+    window.addEventListener(RECALL_WINDOWS, close)
     popup.addEventListener('beforeunload', close)
     return () => {
+      window.removeEventListener(RECALL_WINDOWS, close)
       popup.removeEventListener('beforeunload', close)
       if (!popup.closed) popup.close()
     }
@@ -51,8 +55,7 @@ export default function ModuleReferences({ dir, register }: {
     const actions = (path = '') => {
       const view = () => { select(path); search(''); filter(''); show(100); setOpen(true) }
       const inspect = () => {
-        const target = popup && !popup.closed ? popup : window.open(
-          'about:blank', 'ycIDE-editor-module-' + crypto.randomUUID(), 'popup=yes,width=1080,height=820')
+        const target = popup && !popup.closed ? popup : tryPopup('ycIDE-editor-module-' + crypto.randomUUID())
         if (!target) { view(); return }
         setViewer({ path, popup: target })
         target.focus()

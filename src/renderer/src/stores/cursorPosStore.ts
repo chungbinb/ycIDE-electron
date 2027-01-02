@@ -9,15 +9,16 @@ import { useSyncExternalStore } from 'react'
 export interface CursorPos {
   line?: number
   column?: number
+  sourceLine?: number
 }
 
 let state: CursorPos = {}
 const listeners = new Set<() => void>()
 
-export function setCursorPos(line?: number, column?: number): void {
-  if (state.line === line && state.column === column) return
+export function setCursorPos(line?: number, column?: number, sourceLine?: number): void {
+  if (state.line === line && state.column === column && state.sourceLine === sourceLine) return
   // 返回新对象，确保 useSyncExternalStore 的快照按引用判定为已变化。
-  state = { line, column }
+  state = { line, column, sourceLine }
   for (const listener of listeners) listener()
 }
 

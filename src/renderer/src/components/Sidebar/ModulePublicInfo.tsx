@@ -1,3 +1,4 @@
+import { watchAppearance } from '../../workbench/skins/appearance'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { ModuleInfo, ModuleSymbol } from '../../../../shared/modules'
@@ -148,14 +149,8 @@ export function PublicInfoView({ info, popup, path, library, definition }: {
       doc.head.appendChild(clone)
       return clone
     })
-    const sync = () => {
-      doc.documentElement.style.cssText = document.documentElement.style.cssText
-      doc.documentElement.className = document.documentElement.className
-    }
-    const observer = new MutationObserver(sync)
+    const stopAppearance = popup === window ? undefined : watchAppearance(popup)
     if (popup !== window) {
-      sync()
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style','class'] })
       doc.body.style.margin = '0'
       doc.title = windowTitle
     }
@@ -168,7 +163,7 @@ export function PublicInfoView({ info, popup, path, library, definition }: {
     }
     popup.addEventListener('keydown', shortcut)
     return () => {
-      observer.disconnect()
+      stopAppearance?.()
       styles.forEach(node => node.parentNode?.removeChild(node))
       popup.removeEventListener('keydown', shortcut)
     }
@@ -207,7 +202,7 @@ export function PublicInfoView({ info, popup, path, library, definition }: {
     }}>
     <header>
       {library?.picker ?? <strong title={path}>{name}</strong>}
-      <input ref={input} type="search" value={query} aria-label={library ? '搜索支持库接口' : '搜索模块接口'} placeholder="搜索命令、类型、参数或备注  (Ctrl+F)"
+      <input ref={input} type="search" disabled={!!library && !info.symbols.length} value={query} aria-label={library ? '搜索支持库接口' : '搜索模块接口'} placeholder="搜索命令、类型、参数或备注  (Ctrl+F)"
         onChange={e => change(e.target.value)} onKeyDown={e => {
           if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) }
           if (e.key === 'Escape' && query) { e.preventDefault(); change('') }

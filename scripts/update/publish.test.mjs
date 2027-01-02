@@ -314,3 +314,12 @@ test('大文件独立成包，历史清单或文件包损坏时不切换版本',
   await assert.rejects(run('1.0.1'), /历史文件包/)
   assert.equal(data.get('beta/latest.json'), old)
 })
+
+test('增量只发布预设主题，保留个人皮肤和配置', async t => {
+  const { root, put, run, data, publicKey } = await fixture(t)
+  for (const dir of ['themes','skins','Local Storage']) await mkdir(join(root,dir))
+  for (const path of ['themes/默认浅色.json','themes/自用.json','skins/me.ycskin','Local Storage/session','theme-config.json','plugin-secrets.json','workbench-windows.json']) await put(path,'sample')
+  await run('0.1.1','internal')
+  const info = decodeLatest(data.get('internal/latest.json'),publicKey,'internal')
+  assert.deepEqual(JSON.parse(data.get(info.manifest)).files.map(f=>f.path).filter(path=>/json|session|ycskin/.test(path)),['themes/默认浅色.json'])
+})

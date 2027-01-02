@@ -1,0 +1,148 @@
+/* 工具窗口的蓝色边框和橙色活动标签，保留编辑器及设计器自身的配色。 */
+@media (forced-colors: none) {
+  html.skin-blue-workbench {
+    --vs-frame: #5d6b99;
+    --vs-pane: #40588e;
+    --vs-bar: #cbd5ef;
+    --vs-tab: #ffcc82;
+    --sidebar-header-height: 24px;
+  }
+  .skin-blue-workbench :is(.titlebar, .skin-toolbar.toolbar, .skin-bar-line) {
+    color: #14223d;
+    background: var(--vs-bar);
+    border-color: var(--vs-bar);
+  }
+  .skin-blue-workbench .skin-toolbar.toolbar {
+    --sw-row: max(32px, calc(var(--skin-icon) + 10px));
+    border-bottom: 4px solid var(--vs-frame);
+  }
+  .skin-blue-workbench .skin-bar-line::before {
+    content: '';
+    width: 5px;
+    height: 18px;
+    margin: 0 6px;
+    background: radial-gradient(#62739b 0.8px, transparent 1px) 0 0 / 3px 3px;
+  }
+  .skin-blue-workbench :is(.dock-area, .dock-tabs, .editor-tabs, .output-tabs, .dock-divider) {
+    background: var(--vs-frame);
+    border-color: var(--vs-frame);
+  }
+  .skin-blue-workbench .dock-divider:hover {
+    background: #91ade9;
+  }
+  .skin-blue-workbench :is(.sidebar-header, .ai-panel-header, .output-header) {
+    color: white;
+    background: var(--vs-pane);
+    border: 0;
+    font-weight: 400;
+  }
+  .skin-blue-workbench :is(.sidebar-header, .ai-panel-header) :is(button, .ai-panel-title) {
+    color: white;
+  }
+  .skin-blue-workbench :is(.sidebar-header, .ai-panel-header) button:hover {
+    background: #5974ab;
+  }
+  .skin-blue-workbench .sidebar-tree-search {
+    background: var(--vs-bar);
+    padding: 4px;
+  }
+  .skin-blue-workbench .sidebar-tree-search-input {
+    border: 1px solid #8795b8;
+  }
+  .skin-blue-workbench .tree-item {
+    min-height: 20px;
+  }
+  .skin-blue-workbench :is(.editor-tab, .dock-tabs button, .output-tab) {
+    color: white;
+    border: 0;
+    border-radius: 0;
+    background: var(--vs-pane);
+  }
+  .skin-blue-workbench :is(.editor-tab, .dock-tabs button, .output-tab):hover {
+    background: #526fa8;
+  }
+  .skin-blue-workbench :is(.dock-tabs button[aria-pressed='true'], .output-tab.active) {
+    background: #f7f9fe;
+    color: #142342;
+  }
+  .skin-blue-workbench .editor-tabs .editor-tab.active {
+    background: var(--vs-tab);
+    color: #221807;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .skin-blue-workbench .editor-tabs {
+    border-bottom: 2px solid var(--vs-tab);
+  }
+  .skin-blue-workbench .ai-panel {
+    border-left: 5px solid var(--vs-frame);
+  }
+  .skin-blue-workbench .ai-panel.ai-panel-left {
+    border-left: 0;
+    border-right: 5px solid var(--vs-frame);
+  }
+  .skin-blue-workbench .output-toolbar {
+    background: var(--vs-bar);
+    color: #142342;
+  }
+  .skin-blue-workbench .statusbar {
+    border-top: 4px solid var(--vs-frame);
+  }
+}
+
+.skin-blue-workbench .editor-tab .editor-tab-label {
+  color: inherit;
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(300px, 100%);
+  margin: auto;
+  gap: 10px;
+  padding-block: 14px;
+  color: var(--text-secondary);
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start strong {
+  font: 400 24px/1.35 var(--skin-font);
+  color: var(--text-primary);
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start small {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start button {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  font: 12px/1.45 var(--skin-font);
+  color: var(--text-link);
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  padding: 10px 14px;
+  cursor: pointer;
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start button:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-selection);
+}
+:is(.skin-blue-workbench, .skin-islands) .studio-chat-start b {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+@media (forced-colors: none) {
+  .skin-blue-workbench .ai-panel {
+    background: var(--bg-secondary);
+  }
+  .skin-blue-workbench .editor-tabs .editor-tab {
+    min-height: 24px;
+    height: 26px;
+  }
+  .skin-blue-workbench .output-toolbar .output-tabs {
+    background: var(--vs-frame);
+  }
+  .skin-blue-workbench .ai-composer {
+    border-radius: 0;
+  }
+}

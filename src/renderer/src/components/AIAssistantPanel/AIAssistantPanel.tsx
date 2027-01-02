@@ -7,6 +7,7 @@ import { useApprovals, usePastedImages } from './useComposer'
 import type { OpenCodeEvent, OpenCodeToolResult } from '../../../../shared/openCode'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useUiLayoutStore } from '../../stores/uiLayoutStore'
 import { useTabWindows } from '../Editor/useTabWindows'
 import { collectAIModels } from '../../../../shared/plugin/aiContributions'
 import { communityModel } from '../../../../shared/communityAccount'
@@ -22,11 +23,11 @@ import './AIAssistantPanel.css'
 
 const AI_PANEL_MIN_WIDTH = 280
 const AI_PANEL_MAX_WIDTH = 800
-const AI_PANEL_DEFAULT_WIDTH = 420
 
 type EditChangeSummary = {
   filePath: string
   fileName: string
+  preview?: { line:number; title:string; before:string; after:string }[]
   addedLines: number
   deletedLines: number
   applied: boolean
@@ -80,6 +81,7 @@ interface AIAssistantPanelProps {
   onUndoEdit: (result: AIEditResult) => Promise<boolean>
   getAppliedEdit: (filePath: string) => AIEditResult | null
   onKeepEdit: (filePath: string) => void
+  onLocateEdit: (filePath: string, line: number) => Promise<void>
   onCancelRunning?: () => void
   resume?: { dir: string; goal: string; engine: string; images: string[] } | null
   onResumeConsumed?: () => void
@@ -103,10 +105,16 @@ function setCssVars(element: HTMLElement | null, vars: Record<string, string>): 
 }
 
 function editSummary(result: AIEditResult): EditChangeSummary {
-  const { blocks } = reviewChanges(result.filePath, result.originalContent, result.proposedContent)
+  const { blocks, after } = reviewChanges(result.filePath, result.originalContent, result.proposedContent)
   return {
     filePath: result.filePath,
     fileName: getFileName(result.filePath),
+    preview: blocks.slice(0, 8).map(b => ({
+      line: Math.max(1, Math.min(after.length, b.newAt + 1)),
+      title: b.title,
+      before: b.removed[0]?.trim().slice(0, 240) ?? '',
+      after: b.added[0]?.trim().slice(0, 240) ?? '',
+    })),
     addedLines: blocks.reduce((sum,b) => sum + b.added.length, 0),
     deletedLines: blocks.reduce((sum,b) => sum + b.removed.length, 0),
     applied: true,
@@ -151,6 +159,59 @@ function ProjectConversations(props: ProjectProps) {
     sidebar={sidebar} setSidebar={setSidebar} drafts={drafts.current} available={enabled && runtimeReady} />
 }
 
+function AssistantDivider({ placement, width, sessions }: {
+  placement: 'left' | 'right'
+  width: number
+  sessions?: boolean
+}) {
+  const changeLayout = useUiLayoutStore(s => s.changeLayout)
+  const drag = useRef<{ x: number, width: number, pointer: number } | null>(null)
+  const min = sessions ? 180 : AI_PANEL_MIN_WIDTH
+  const max = sessions ? 480 : AI_PANEL_MAX_WIDTH
+  const direction = placement === 'right' ? -1 : 1
+  const resize = (value: number) => {
+    const next = Math.min(max, Math.max(min, Math.round(value)))
+    changeLayout(sessions ? { sessionsWidth: next } : { aiWidth: next })
+  }
+  const reset = () => resize(sessions ? 240 : 420)
+  const cancel = () => {
+    if (drag.current) resize(drag.current.width)
+    drag.current = null
+  }
+  return <div
+    className={`ai-panel-resizer${placement === 'left' ? ' ai-panel-resizer-right' : ''}`}
+    role="separator" aria-label={sessions ? '调整会话记录宽度' : '调整 AI 面板宽度'}
+    aria-orientation="vertical" tabIndex={0} aria-valuenow={width} aria-valuemin={min} aria-valuemax={max}
+    title="左右方向键调整宽度，双击或 Enter 复位"
+    onDoubleClick={reset}
+    onPointerDown={e => {
+      if (e.button !== 0 || !e.isPrimary) return
+      e.preventDefault()
+      e.currentTarget.focus({ preventScroll: true })
+      e.currentTarget.setPointerCapture(e.pointerId)
+      drag.current = { x: e.screenX, width, pointer: e.pointerId }
+    }}
+    onPointerMove={e => {
+      const start = drag.current
+      if (start?.pointer === e.pointerId) resize(start.width + direction * (e.screenX - start.x))
+    }}
+    onPointerCancel={cancel}
+    onLostPointerCapture={() => { drag.current = null }}
+    onPointerUp={() => { drag.current = null }}
+    onKeyDown={e => {
+      if (e.key === 'Escape' && drag.current) cancel()
+      else if (e.key === 'Enter') reset()
+      else if (e.key === 'Home') resize(min)
+      else if (e.key === 'End') resize(max)
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        resize(width + direction * (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 32 : 8))
+      } else return
+      e.preventDefault()
+      e.stopPropagation()
+    }}
+  />
+}
+
 function ConversationPanel({
   windows, conversations, sidebar, setSidebar, drafts, available, libraryDraft, consumeDraft,
   model,
@@ -174,6 +235,7 @@ function ConversationPanel({
   onUndoEdit,
   getAppliedEdit,
   onKeepEdit,
+  onLocateEdit,
   onCancelRunning,
   onOpenCodeTool, resume, onResumeConsumed,
   onAgentTask,
@@ -187,60 +249,25 @@ function ConversationPanel({
   const { floating, detach, dock, gestures } = windows
   const popup = floating.get('assistant')?.popup
   const current = conversations.current!
-  const [panelWidth, setPanelWidth] = useState(() => {
-    try {
-      const v = Number(localStorage.getItem('ycide.aiPanel.width.v1'))
-      return v >= AI_PANEL_MIN_WIDTH && v <= AI_PANEL_MAX_WIDTH ? v : AI_PANEL_DEFAULT_WIDTH
-    } catch { return AI_PANEL_DEFAULT_WIDTH }
+  const quickPrompts = useUiLayoutStore(s => {
+    const finish = s.skin?.definition.style?.finish
+    return finish === 'studio' || finish === 'islands'
   })
+  const inlineReview = useUiLayoutStore(s=>s.skin?.definition.editor?.inlineReview)
+  const panelWidth = useUiLayoutStore(s=>s.layout.aiWidth)
+  const sessionWidth = useUiLayoutStore(s=>s.layout.sessionsWidth)
+  const showPanel = useUiLayoutStore(s=>s.showAIPanel)
   const dockRef = useRef<HTMLDivElement>(null)
-  const [sessionWidth, setSessionWidth] = useState(() => {
-    try {
-      const width = Number(localStorage.getItem('ycide.aiSessions.width.v1'))
-      if (width >= 180 && width <= 480) return width
-    } catch {}
-    return 240
-  })
-  useEffect(() => {
-    try { localStorage.setItem('ycide.aiSessions.width.v1', String(sessionWidth)) } catch {}
-  }, [sessionWidth])
-
   useLayoutEffect(() => {
     const body = dockRef.current?.closest<HTMLElement>('.app-body')
-    if (!body || popup || !sidebar) return
+    if (!body || popup || !sidebar || !showPanel) return
     const contentMin = workbenchSidebarWidth + 360
     body.style.setProperty('--ai-content-min', contentMin + 'px')
     const activityWidth = body.querySelector<HTMLElement>('.activity-bar')?.offsetWidth ?? 0
     const required = contentMin + activityWidth + panelWidth + sessionWidth
     if (required > body.clientWidth) window.api.window.ensureWorkspaceWidth(required, placement)
     return () => { body.style.removeProperty('--ai-content-min') }
-  }, [popup, sidebar, placement, workbenchSidebarWidth, panelWidth, sessionWidth])
-
-  const handleResizeMouseDown = useCallback((e: React.MouseEvent, sessions = false) => {
-    if (e.button !== 0) return
-    e.preventDefault()
-    const startX = e.screenX
-    const startWidth = e.currentTarget.parentElement!.offsetWidth
-    const onMove = (ev: MouseEvent): void => {
-      const delta = placement === 'right' ? startX - ev.screenX : ev.screenX - startX
-      const width = startWidth + delta
-      if (sessions) setSessionWidth(Math.max(180, Math.min(480, width)))
-      else setPanelWidth(Math.max(AI_PANEL_MIN_WIDTH, Math.min(AI_PANEL_MAX_WIDTH, width)))
-    }
-    const onUp = (): void => {
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseup', onUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-    }
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-  }, [placement])
-  useEffect(() => {
-    try { localStorage.setItem('ycide.aiPanel.width.v1', String(panelWidth)) } catch {}
-  }, [panelWidth])
+  }, [popup, sidebar, placement, workbenchSidebarWidth, panelWidth, sessionWidth,showPanel])
 
   const mode = current.mode
   const setMode = (m: PanelMode): void => {
@@ -1092,14 +1119,7 @@ function ConversationPanel({
         '--ai-font-size': aiFontSize ? `${aiFontSize}px` : 'inherit',
       })}
     >
-      {!popup && <div
-        className={`ai-panel-resizer${placement === 'left' ? ' ai-panel-resizer-right' : ''}`}
-        onMouseDown={handleResizeMouseDown}
-        role="separator"
-        aria-label="调整 AI 面板宽度"
-        aria-orientation="vertical"
-        tabIndex={0}
-      />}
+      {!popup && <AssistantDivider placement={placement} width={panelWidth} />}
       <header className="ai-panel-header">
         {popup ? <div className="ai-panel-title">{activeMode.label}</div> : (
           <button type="button" className="ai-panel-title ai-drag-title" title="双击或拖动以分离窗口" {...gestures('assistant')}
@@ -1129,7 +1149,26 @@ function ConversationPanel({
       {mode === 'chat' && (
         <div className="ai-panel-section">
           <div className="ai-chat-log" role="log" aria-label="聊天记录" ref={chatLogRef} onScroll={handleChatLogScroll}>
-            {chatHistory.length === 0 && <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}开始提问吧，聊天模式不会修改任何文件。</div>}
+            {chatHistory.length === 0 && (quickPrompts ? (
+              <div className="studio-chat-start">
+                <Icon name="module" size={44} />
+                <strong>ycIDE 助手</strong>
+                <small>选择一项填入提问，确认后发送</small>
+                {[
+                  ['优化代码', '找出耗时操作并给出优化建议'],
+                  ['编写测试', '为这段代码设计测试用例，覆盖边界条件'],
+                  ['排查错误', '分析错误原因并给出修复方案'],
+                ].map(([name, prompt]) => (
+                  <button type="button" key={name} onClick={() => {
+                    setChatInput(value => value ? value + '\n' + prompt : prompt)
+                    composerRef.current?.focus()
+                  }}>
+                    <b>{name}</b>
+                    <span>{prompt}</span>
+                  </button>
+                ))}
+              </div>
+            ) : <div className="ai-empty">{popup && <strong>{activeMode.title}</strong>}开始提问吧，聊天模式不会修改任何文件。</div>)}
             <ChatTimeline entries={chatHistory} activeStart={activeStart} />
           </div>
         </div>
@@ -1168,6 +1207,18 @@ function ConversationPanel({
         </div>
       )}
 
+      {inlineReview && (mode === 'edit' || mode === 'agent') && pendingEdit?.ok && !!editChangeSummary?.preview?.length && (
+        <div className="ai-inline-review" role="group" aria-label="AI 修改预览">
+          {editChangeSummary.preview.map((part, index) => (
+            <button type="button" key={index} disabled={busy}
+              onClick={() => void onLocateEdit(editChangeSummary.filePath, part.line).catch(() => setStatus('无法定位，请确认文件仍在工作区。'))}>
+              <strong>源码第 {part.line} 行　{part.title || editChangeSummary.fileName}</strong>
+              {part.before && <code className="removed">− {part.before}</code>}
+              {part.after && <code className="added">+ {part.after}</code>}
+            </button>
+          ))}
+        </div>
+      )}
       {(mode === 'edit' || mode === 'agent') && editChangeSummary && (
         <div className="ai-change-bar" aria-label="文件变更摘要">
           <div className="ai-change-bar-file">
@@ -1222,6 +1273,7 @@ function ConversationPanel({
       {reviewOpen && pendingEdit?.ok && <ReviewDialog title="AI 编辑差异" owner={popup?.document}
         left="编辑前" right="AI 建议" path={getFileName(pendingEdit.filePath)}
         before={pendingEdit.originalContent} after={pendingEdit.proposedContent}
+        locate={line => onLocateEdit(pendingEdit.filePath, line)}
         close={() => setReviewOpen(false)}
         note={/\.efw$/i.test(pendingEdit.filePath) ? '窗口属性和控件联动更新。关闭后可保留或撤销该文件的全部操作。' : undefined}
         actions={/\.efw$/i.test(pendingEdit.filePath) ? undefined : [{ label:'仅保留所选', run:async (ids,review) => {
@@ -1503,11 +1555,7 @@ function ConversationPanel({
   const sessionList = (popup || sidebar) && (
     <nav ref={el => setCssVars(el, { '--ai-session-width': sessionWidth + 'px' })}
       id="ai-conversation-list" aria-label="会话记录" className={'ai-sessions ' + (popup ? 'ai-sessions-inline' : 'ai-sessions-drawer ai-sessions-' + placement)}>
-      {!popup && <div
-        className={`ai-panel-resizer${placement === 'left' ? ' ai-panel-resizer-right' : ''}`}
-        role="separator" aria-label="调整会话记录宽度" aria-orientation="vertical"
-        onMouseDown={event => handleResizeMouseDown(event, true)}
-      />}
+      {!popup && <AssistantDivider placement={placement} width={sessionWidth} sessions />}
       <header>
         <strong>会话记录</strong>
         {!popup && <button type="button" title="关闭会话记录" onClick={() => setSidebar(false)}>×</button>}
@@ -1537,7 +1585,7 @@ function ConversationPanel({
   )
 
   if (!popup) return (
-    <div ref={dockRef} className="ai-dock" onKeyDown={event => {
+    <div ref={dockRef} hidden={!showPanel} className="ai-dock" onKeyDown={event => {
       if (sidebar && event.key === 'Escape') { setSidebar(false); composerRef.current?.focus() }
     }}>
       {panel}

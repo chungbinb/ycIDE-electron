@@ -6,7 +6,8 @@
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { test, expect, _electron: electron } = require('@playwright/test')
+const { test, expect } = require('@playwright/test')
+const { launchIsolatedApp } = require('./helpers/launch-app')
 
 const appRoot = path.resolve(__dirname, '..', '..')
 
@@ -14,11 +15,7 @@ test('插件网页编辑器：打开方式切换、编辑内容回到文档、�
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ycide-webeditor-'))
   const file = path.join(dir, '说明.txt')
   fs.writeFileSync(file, 'hello plugin editor', 'utf-8')
-  const app = await electron.launch({
-    args: [appRoot],
-    cwd: appRoot,
-    env: { ...process.env, CI: '1', YCIDE_EXTRA_PLUGIN_DIRS: path.join(appRoot, 'tests', 'fixtures', 'plugins') },
-  })
+  const { app } = await launchIsolatedApp({ YCIDE_EXTRA_PLUGIN_DIRS: path.join(appRoot, 'tests', 'fixtures', 'plugins') })
   try {
     const win = await app.firstWindow()
     await win.waitForLoadState('domcontentloaded')
@@ -42,6 +39,15 @@ test('插件网页编辑器：打开方式切换、编辑内容回到文档、�
     await expect(frameEl).toHaveAttribute('sandbox', 'allow-scripts')
     await expect(frameEl).toHaveAttribute('src', /^ycide-plugin:\/\/demo\.upper-editor\/ui\/editor\.html$/)
 
+    const mounted = await frameEl.elementHandle()
+    const text = await frame.locator('#text').elementHandle()
+    for (const mode of ['多文档模式','标签页模式']) {
+      await require('./workbench-fixture').menu(win, new RegExp(mode))
+      await expect(win.locator('.mdi-frame')).toHaveCount(mode === '多文档模式' ? 1 : 0)
+      await expect(frameEl).toHaveCount(1)
+      expect(await mounted.evaluate(node => node.isConnected)).toBe(true)
+      expect(await text.evaluate(node => node.isConnected)).toBe(true)
+    }
     await frame.getByRole('button', { name: '转大写' }).click()
     await expect(tab.locator('.editor-tab-modified')).toBeVisible()
 

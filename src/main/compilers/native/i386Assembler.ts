@@ -31,8 +31,8 @@ export function i386Assembler() {
   function literal(value:string,encoding:MachineImage['strings'][number]['encoding']='utf8') {
     return ()=>{emit(0xb8);strings.push({offset:code.length,value,encoding});word(0)}
   }
-  function global(slot:number) {
-    return ()=>{emit(0xb8);staticRefs.push({offset:code.length,slot});word(0)}
+  function global(slot:number, register: 'eax' | 'ebx' = 'eax') {
+    return ()=>{emit(register === 'ebx' ? 0xbb : 0xb8);staticRefs.push({offset:code.length,slot});word(0)}
   }
   const addr=(offset:number)=>()=>{emit(0x8d,0x85);word(offset)}
   const local=(offset:number)=>()=>{emit(0x8b,0x85);word(offset)}

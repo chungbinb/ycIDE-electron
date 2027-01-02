@@ -14,14 +14,15 @@ const themeSettingsDialogPath = path.resolve(process.cwd(), 'src/renderer/src/co
 const appPath = path.resolve(process.cwd(), 'src/renderer/src/App.tsx')
 const runtimeRequire = createRequire(import.meta.url)
 
-function loadFlowLineThemeModule() {
-  const source = fs.readFileSync(flowThemePath, 'utf-8')
+function loadFlowLineThemeModule(file = flowThemePath) {
+  const source = fs.readFileSync(file, 'utf-8')
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2020,
+      jsx: ts.JsxEmit.ReactJSX,
     },
-    fileName: flowThemePath,
+    fileName: file,
   }).outputText
   const module = { exports: {} }
   const context = vm.createContext({
@@ -30,7 +31,7 @@ function loadFlowLineThemeModule() {
     require: runtimeRequire,
     console,
   })
-  const script = new vm.Script(compiled, { filename: flowThemePath })
+  const script = new vm.Script(compiled, { filename: file })
   script.runInContext(context)
   return module.exports
 }
@@ -108,7 +109,18 @@ test('table editor applies flow-line mode engine output to render styles', () =>
   assert.match(tsx, /import\s+\{\s*resolveFlowLineColors\s*\}\s+from\s+'\.\/flowLineTheme'/)
   assert.match(tsx, /resolveFlowLineColors\(/)
   assert.match(flowRenderUtils, /--flow-main-color/)
-  assert.match(flowRenderUtils, /createFlowStyle\(/)
+  const { renderFlowSegsLine } = loadFlowLineThemeModule(flowRenderUtilsPath)
+  const { resolveFlowLineColors } = loadFlowLineThemeModule()
+  const { renderToStaticMarkup } = runtimeRequire('react-dom/server')
+  const { node } = renderFlowSegsLine({
+    flowLines: { maxDepth: 1, map: new Map([[0, [{ depth: 0, type: 'start', flowKind: 'ifTrue' }]]]) },
+    lineIndex: 0,
+    resolveColors: depth => resolveFlowLineColors({ mode: 'single', single: { mainColor: '#51a872' } }, depth),
+  })
+  const html = renderToStaticMarkup(node)
+  for (const token of ['main', 'branch', 'loop', 'arrow', 'inner-link']) {
+    assert.ok(html.includes('--flow-' + token + '-color:#51a872'), html)
+  }
   assert.match(css, /--flow-main-color/)
   assert.doesNotMatch(css, /#569cd6|#4ec9b0/)
 })

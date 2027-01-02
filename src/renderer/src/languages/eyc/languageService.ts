@@ -12,6 +12,7 @@ const EMPTY_ARRAY: never[] = []
 const EMPTY_LINE_SET: Set<number> = new Set()
 
 export const EMPTY_PROJECT_SYMBOLS: EycProjectSymbols = {
+  initialIndexPending: false,
   projectGlobalVars: EMPTY_ARRAY,
   projectConstants: EMPTY_ARRAY,
   projectDllCommands: EMPTY_ARRAY,

@@ -1,7 +1,7 @@
 {
   "name": "ycide",
-  "version": "0.1.10",
-  "ycideCompilerReleasedAt": "2027-01-01T21:20:12+08:00",
+  "version": "0.1.11",
+  "ycideCompilerReleasedAt": "2027-01-02T18:55:21+08:00",
   "description": "ycIDE - 易语言集成开发环境 (HTML版)",
   "license": "SEE LICENSE IN LICENSE",
   "author": "chungbinb",
@@ -164,7 +164,13 @@
       },
       {
         "from": "themes",
-        "to": "themes"
+        "to": "themes",
+        "filter": [
+          "默认深色.json",
+          "默认浅色.json",
+          "默认深色-渐变.json",
+          "默认浅色-渐变.json"
+        ]
       },
       {
         "from": "plugins",

@@ -60,7 +60,7 @@ test('项目树按分类、文件和声明显示图标，搜索后保留对应�
       'project', 'windows', 'window', 'sources', 'windowAssembly', 'sub', 'sub', 'assembly', 'sub', 'class', 'method',
       'globals', 'globalFile', 'field', 'constants', 'constantFile', 'constant', 'longConstant',
       'datatypes', 'datatypeFile', 'datatype', 'dllcmds', 'dllFile', 'dll', 'pointer',
-      'resources', 'resourceFile', 'image', 'audio', 'video', 'resource',
+      'resources', 'resourceFile', 'image', 'audio', 'video', 'resource', 'references',
     ])
     const active = panel.locator('.tree-item-active')
     await expect(active).toHaveCount(1)

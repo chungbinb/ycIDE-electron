@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises'
 import { createZstdCompress, zstdCompressSync } from 'node:zlib'
 import { Transform } from 'node:stream'
 import semver from 'semver'
+import { isPersonalPath } from '../distribution/release-paths.mjs'
 
 export const sha = data => createHash('sha256').update(data).digest('hex')
 // 独立 Zstd 帧串联，旧客户端可继续整文件解压。清单记录帧长与原始块摘要。
@@ -39,6 +40,7 @@ async function scan(root, cache) {
       if (/[\\:\x00-\x1f]|[. ]$/.test(entry.name) || seen.has(path.toLowerCase()))
         throw Error('不安全或重复的 Windows 路径 ' + path)
       seen.add(path.toLowerCase())
+      if (isPersonalPath(path)) continue
       if (entry.isDirectory()) { await walk(path + '/'); continue }
       if (!entry.isFile()) throw Error('不允许链接或特殊文件 ' + path)
       const blocks = path === 'ycIDE.exe' ? [] : undefined

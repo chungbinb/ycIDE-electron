@@ -4,14 +4,8 @@
  * 覆盖：默认启用；在设置窗里可关闭；保存后重新打开取值保持关闭；恢复启用不污染本机配置。
  * （编译产物层面的行为由 tests/unit/compileVc6Style.spec.ts 用真实 zig 编译坐实。）
  */
-const path = require('node:path');
-const { test, expect, _electron: electron } = require('@playwright/test');
-
-const appRoot = path.resolve(__dirname, '..', '..');
-
-async function launch() {
-  return electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
-}
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
 
 /** 打开 系统设置 独立窗口。必须先挂 window 事件监听再点菜单：window.open 的事件可能在点击返回前就发出。 */
 async function openSettings(win, app) {
@@ -39,7 +33,7 @@ async function saveAndClose(settingsWin, app) {
 }
 
 test('VC6 现代样式：默认启用，可关闭并持久化，收尾恢复默认', async () => {
-  const app = await launch();
+  const { app } = await launchIsolatedApp();
   try {
     const win = await app.firstWindow();
     await win.waitForLoadState('domcontentloaded');

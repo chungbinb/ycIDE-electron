@@ -44,8 +44,10 @@ function ToolbarButton({ onAction, onMouseDown, disabled, children, ...rest }: T
   )
 }
 
-interface ToolbarProps {
+export interface ToolbarProps {
   runtimePlatform?: RuntimePlatform
+  actions: import('../../workbench/layout/controls').CommandState
+  onCompile?: () => void
   onCompileRun?: () => void
   onStop?: () => void
   onDebugPause?: () => void
@@ -76,8 +78,71 @@ function getToolbarIconColorMode(preserve: boolean): IconColorMode {
   return preserve ? 'preserve-accent' : 'themed'
 }
 
+export function TargetControls({
+  platform = 'windows',
+  arch = 'x64',
+  onPlatformChange,
+  onArchChange,
+}: Pick<ToolbarProps, 'platform' | 'arch' | 'onPlatformChange' | 'onArchChange'>) {
+  const archOptions =
+    platform === 'macos' || platform === 'android' || platform === 'ios' || platform === 'harmony'
+      ? [{ value: 'arm64', label: 'arm64' }]
+      : [
+          { value: 'x64', label: 'x64' },
+          { value: 'x86', label: 'x86' },
+          { value: 'arm64', label: 'arm64' },
+        ]
+
+  return (
+    <>
+      <div className="toolbar-group">
+        <label className="toolbar-select-label" htmlFor="toolbar-platform-select">
+          平台
+        </label>
+        <select
+          id="toolbar-platform-select"
+          className="toolbar-select"
+          value={platform}
+          onChange={(e) => onPlatformChange?.(e.target.value)}
+          aria-label="目标平台"
+          title="目标平台"
+        >
+          <option value="windows">Windows</option>
+          <option value="macos">macOS</option>
+          <option value="linux">Linux</option>
+          <option value="android">Android</option>
+          <option value="ios">iOS</option>
+          <option value="harmony">HarmonyOS</option>
+        </select>
+      </div>
+
+      <div className="toolbar-group">
+        <label className="toolbar-select-label" htmlFor="toolbar-arch-select">
+          架构
+        </label>
+        <select
+          id="toolbar-arch-select"
+          className="toolbar-select"
+          value={arch}
+          onChange={(e) => onArchChange?.(e.target.value)}
+          aria-label="目标架构"
+          title="目标架构"
+        >
+          {archOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </>
+  )
+}
+
 function Toolbar({
   runtimePlatform = 'windows',
+  actions,
+  onCompile,
   onCompileRun,
   onStop,
   onDebugPause,
@@ -116,14 +181,6 @@ function Toolbar({
   const canStop = !!isRunning
   const canStep = !!hasProject && !!isDebugPaused
   const canRunToCursor = !!hasProject && !isCompiling && !compilerBlocked && !isRunning
-  const archOptions = platform === 'macos' || platform === 'android' || platform === 'ios' || platform === 'harmony'
-    ? [{ value: 'arm64', label: 'arm64' }]
-    : [
-      { value: 'x64', label: 'x64' },
-      { value: 'x86', label: 'x86' },
-      { value: 'arm64', label: 'arm64' },
-    ]
-
   const iconMode = getToolbarIconColorMode(preserveOriginalIconColors)
   const runIconMode: IconColorMode = preserveOriginalIconColors && canStartOrContinue ? 'preserve-accent' : 'themed'
   const stopIconMode: IconColorMode = preserveOriginalIconColors && canStop ? 'preserve-accent' : 'themed'
@@ -137,7 +194,7 @@ function Toolbar({
         <ToolbarButton className="toolbar-btn" aria-label="打开文件" title={`打开文件 (${mod}+O)`} onAction={onOpen}>
           <ToolbarIcon name="open-folder" colorMode={iconMode} />
         </ToolbarButton>
-        <ToolbarButton className="toolbar-btn" aria-label="保存" title={`保存 (${mod}+S)`} onAction={onSave}>
+        <ToolbarButton className="toolbar-btn" aria-label="保存" disabled={!actions['file:save']} title={`保存 (${mod}+S)`} onAction={onSave}>
           <ToolbarIcon name="save" colorMode={iconMode} />
         </ToolbarButton>
       </div>
@@ -155,42 +212,15 @@ function Toolbar({
 
       <div className="toolbar-separator" aria-hidden="true" />
 
-      <div className="toolbar-group">
-        <label className="toolbar-select-label" htmlFor="toolbar-platform-select">平台</label>
-        <select
-          id="toolbar-platform-select"
-          className="toolbar-select"
-          value={platform}
-          onChange={e => onPlatformChange?.(e.target.value)}
-          aria-label="目标平台"
-          title="目标平台"
-        >
-          <option value="windows">Windows</option>
-          <option value="macos">macOS</option>
-          <option value="linux">Linux</option>
-          <option value="android">Android</option>
-          <option value="ios">iOS</option>
-          <option value="harmony">HarmonyOS</option>
-        </select>
-      </div>
+      <TargetControls platform={platform} arch={arch} onPlatformChange={onPlatformChange} onArchChange={onArchChange} />
 
       <div className="toolbar-group">
-        <label className="toolbar-select-label" htmlFor="toolbar-arch-select">架构</label>
-        <select
-          id="toolbar-arch-select"
-          className="toolbar-select"
-          value={arch}
-          onChange={e => onArchChange?.(e.target.value)}
-          aria-label="目标架构"
-          title="目标架构"
-        >
-          {archOptions.map(option => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="toolbar-group">
+        <ToolbarButton className="toolbar-btn" aria-label="普通编译" disabled={!actions['build:compile']}
+          title={withReason(`普通编译 (${mod}+F7)`)} onAction={onCompile}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+            <path d="m8.5 6.5-7 7 1 1L10 7M5 4l2-2h3l4 4-2.5 2.5L8 5Z"/>
+          </svg>
+        </ToolbarButton>
         <ToolbarButton
           className="toolbar-btn toolbar-btn-run"
           aria-label={isDebugPaused ? '继续运行' : '编译运行'}
@@ -217,7 +247,7 @@ function Toolbar({
         <ToolbarButton className="toolbar-btn" aria-label="暂停" title="在下一条可执行语句暂停" disabled={!isRunning || isDebugPaused} onAction={onDebugPause}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h4v12H3zM9 2h4v12H9z" /></svg>
         </ToolbarButton>
-        <ToolbarButton className="toolbar-btn" aria-label="逐过程" title="逐过程 (F10)" disabled={!canStep} onAction={onDebugStepOver}>
+        <ToolbarButton className="toolbar-btn" aria-label="逐过程" title="逐过程 (F10)" disabled={!actions['debug:stepOver']} onAction={onDebugStepOver}>
           <ToolbarIcon name="step-over" colorMode={iconMode} />
         </ToolbarButton>
         <ToolbarButton className="toolbar-btn" aria-label="逐语句" title="逐语句 (F11)" disabled={!canStep} onAction={onDebugStepInto}>

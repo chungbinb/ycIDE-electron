@@ -54,6 +54,37 @@ async function setup(info, prepare, body) {
   }
 }
 
+test('Git 逐块定位还原最小化文档并复用独立窗口，不修改磁盘或暂存区', async ({},info) => {
+  await setup(info,({write}) => write(changed), async ({page,app,panel,open,read,git}) => {
+    const { menu, popup } = require('./workbench-fixture')
+    await menu(page, /多文档模式/)
+    const active = page.locator('.mdi-frame.is-active')
+    await expect(active).toContainText('订单处理')
+    await button(active, '最小化文档').click()
+    await expect(active).toHaveCount(0)
+    await open()
+    const locate = async (n) => {
+      if (!await panel.isVisible()) await open()
+      await button(panel, '比较更改 ' + file).click()
+      const review = page.getByRole('dialog', {name:'工作区更改'})
+      await button(review, '定位差异 ' + n).click()
+      await expect(review).toHaveCount(0)
+    }
+    await locate(2)
+    await expect(active).toBeVisible()
+    await expect(active.locator('.highlight-flash').first()).toContainText('85')
+    const child = await popup(app, () => button(active, '分离文档').click())
+    await expect(child.locator('.eyc-table-editor')).toContainText('订单处理')
+    await page.bringToFront()
+    await locate(1)
+    await expect(child.locator('.highlight-flash').first()).toContainText('25')
+    await expect.poll(() => child.evaluate(() => document.hasFocus())).toBe(true)
+    await expect(page.locator('.editor-tab')).toHaveCount(0)
+    expect(read()).toBe(changed)
+    expect(git('diff','--cached','--name-only')).toBe('')
+  })
+})
+
 test('源码和窗口比较、分块暂存和撤销、提交、文件历史与插件开关', async ({},info) => {
   await setup(info,({write,form}) => {
     write(changed)
@@ -374,12 +405,21 @@ test('独立 AI 窗口复用源码差异，部分保留和撤销不写磁盘，�
     await page.locator('.ai-window-action').click()
     const ai = await ready
     const input = ai.getByLabel('编辑指令')
+    await require('./workbench-fixture').menu(page, /多文档模式/)
+    await expect(page.locator('.mdi-frame.is-active')).toBeVisible()
     await input.fill('调整金额')
     await input.press('Enter')
     await button(ai,'查看 AI 差异').click()
     const dialog = ai.getByRole('dialog',{name:'AI 编辑差异'})
     await expect(dialog.locator('.review-block')).toHaveCount(2)
     await expect(dialog.locator('.eyc-decl-table').first()).toContainText('参数名')
+    await button(page.locator('.mdi-frame.is-active'), '最小化文档').click()
+    await expect(page.locator('.mdi-frame.is-active')).toHaveCount(0)
+    await button(dialog, '定位差异 1').click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.locator('.mdi-frame.is-active .highlight-flash').first()).toContainText('25')
+    await expect(page.locator('.editor-tab')).toHaveCount(1)
+    await button(ai,'查看 AI 差异').click()
     await expect(button(dialog,'表格')).toHaveAttribute('aria-pressed','true')
     await dialog.getByLabel('选择差异 2').uncheck()
     await dialog.screenshot({path:info.outputPath('git-ai.png')})
@@ -390,6 +430,9 @@ test('独立 AI 窗口复用源码差异，部分保留和撤销不写磁盘，�
     expect(read()).toBe(original)
     await open()
     await expect(panel).toContainText('未保存')
+    await require('./workbench-fixture').cycleLayouts(page)
+    await expect(panel).toContainText('未保存')
+    await expect(page.locator('.mdi-frame.is-active')).toContainText('25')
     const error = await page.evaluate(async dir => {
       const {version} = await window.api.git(dir,{op:'status'})
       return window.api.git(dir,{op:'act',version,action:{kind:'switch',branch:'不可切换'}}).then(()=>'').catch(e=>e.message)

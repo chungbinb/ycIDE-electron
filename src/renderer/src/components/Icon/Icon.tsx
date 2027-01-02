@@ -3,7 +3,7 @@
  * Normalizes SVG colors to currentColor so icon tint follows theme tokens.
  */
 
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, memo, useEffect, useRef } from 'react'
 
 // Toolbar icons
 import NewDocumentSvg from '../../assets/icons/NewDocument.svg?raw'
@@ -249,11 +249,13 @@ interface IconProps {
   colorMode?: IconColorMode
 }
 
-export default function Icon({ name, size = 16, className = '', title, preserveOriginalColors = false, colorMode }: IconProps): React.JSX.Element | null {
+export const IconStyleContext = createContext<'skin' | 'original' | 'gray' | undefined>(undefined)
+function Icon({ name, size = 16, className = '', title, preserveOriginalColors = false, colorMode }: IconProps): React.JSX.Element | null {
   // Hook 必须无条件调用（图标名缺失时也一样），提前返回放在所有 Hook 之后。
   const iconRef = useRef<HTMLSpanElement>(null)
   const raw = ICON_MAP[name]
-  const effectiveMode: IconColorMode = colorMode ?? (preserveOriginalColors ? 'original' : 'themed')
+  const style = useContext(IconStyleContext)
+  const effectiveMode: IconColorMode = style === 'original' ? 'original' : colorMode ?? (preserveOriginalColors ? 'original' : 'themed')
   const cacheKey = `${name}_${effectiveMode}`
   let processedSvg = raw ? _svgCache.get(cacheKey) : undefined
   if (raw && !processedSvg) {
@@ -283,6 +285,7 @@ export default function Icon({ name, size = 16, className = '', title, preserveO
   return (
     <span
       ref={iconRef}
+      data-icon-style={style}
       className={`vs-icon ${className}`}
       title={title}
       aria-label={title}
@@ -290,6 +293,9 @@ export default function Icon({ name, size = 16, className = '', title, preserveO
     />
   )
 }
+
+// 图标颜色由 CSS 变量驱动。属性不变时保留已有 SVG，避免切换文档时反复解析图标。
+export default memo(Icon)
 
 /**
  * Map a 易语言 component type name to an icon name for the toolbox.

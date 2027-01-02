@@ -1,0 +1,88 @@
+/* 背景层置于内容之后，文字和菜单不参与滤镜。 */
+@media (forced-colors: none) {
+  html.wall-workbench .app {
+    position: relative;
+    background: var(--bg-primary);
+  }
+  html.wall-editor .editor {
+    position: relative;
+    background: var(--table-bg, var(--bg-primary));
+  }
+  html.wall-editor
+    .editor
+    :is(.eyc-table-editor, .monaco-editor-background, .monaco-editor, .monaco-editor .margin) {
+    background: transparent;
+  }
+  html.wall-sidebar .sidebar :is(.sidebar-content, .sidebar-panel),
+  html.wall-ai .ai-panel .ai-chat-log {
+    background: transparent;
+  }
+  html.wall-workbench:not([data-skin-finish='liquid']) .app :is(.app-body, .app-content, .dock-area) {
+    background: transparent;
+  }
+  html.wall-workbench:not([data-skin-finish='liquid']):not(.wall-sidebar) .app .sidebar,
+  .st-sheet.wall-workbench:not(.wall-sidebar) .st-panel:not(.st-docs) {
+    background: color-mix(in srgb, var(--paper, var(--bg-secondary)) 68%, transparent);
+  }
+  html.wall-workbench:not(.wall-editor) .app .editor .eyc-table-editor,
+  .st-sheet.wall-workbench:not(.wall-editor) .st-docs {
+    background: color-mix(in srgb, var(--paper, var(--bg-primary)) 86%, transparent);
+  }
+  html.wall-workbench:not(.wall-editor) .app .editor {
+    background: transparent;
+  }
+  .st-sheet.wall-workbench :is(.st-bar, .st-tabs, .st-status, .st-bars > div) {
+    background: color-mix(in srgb, var(--sheet) 74%, transparent);
+  }
+  html.wall-workbench .app,
+  .st-sheet.wall-workbench,
+  html.wall-editor .editor,
+  .st-sheet.wall-editor .st-docs,
+  html.wall-sidebar .sidebar,
+  .st-sheet.wall-sidebar .st-panel:not(.st-docs, [data-zone='output']),
+  html.wall-ai .ai-panel,
+  .st-sheet.wall-ai .st-ai {
+    isolation: isolate;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      clip-path: inset(0);
+      background: var(--wall-still);
+      @media (prefers-reduced-motion: no-preference) {
+        background: var(--wall-motion, var(--wall-still));
+      }
+    }
+  }
+  html.wall-workbench .app::after,
+  .st-sheet.wall-workbench::after {
+    --wall-still: var(--wall-workbench);
+    --wall-motion: var(--wall-workbench-motion);
+    filter: var(--wall-workbench-filter);
+    opacity: var(--wall-workbench-opacity);
+  }
+  html.wall-editor .editor::after,
+  .st-sheet.wall-editor .st-docs::after {
+    --wall-still: var(--wall-editor);
+    --wall-motion: var(--wall-editor-motion);
+    filter: var(--wall-editor-filter);
+    opacity: var(--wall-editor-opacity);
+  }
+  html.wall-sidebar .sidebar::after,
+  .st-sheet.wall-sidebar .st-panel:not(.st-docs, [data-zone='output'])::after {
+    --wall-still: var(--wall-sidebar);
+    --wall-motion: var(--wall-sidebar-motion);
+    filter: var(--wall-sidebar-filter);
+    opacity: var(--wall-sidebar-opacity);
+  }
+  html.wall-ai .ai-panel::after,
+  .st-sheet.wall-ai .st-ai::after {
+    --wall-still: var(--wall-ai);
+    --wall-motion: var(--wall-ai-motion);
+    filter: var(--wall-ai-filter);
+    opacity: var(--wall-ai-opacity);
+  }
+}

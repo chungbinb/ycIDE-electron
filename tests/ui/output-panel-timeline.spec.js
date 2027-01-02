@@ -5,14 +5,8 @@
  * 编译消息 → 程序已启动（用时锚点重锚）→ 运行期调试输出。断言每行最左列的
  * 时间/类型/用时都渲染且格式正确，且运行期消息的用时小于编译期消息（重锚生效）。
  */
-const path = require('node:path');
-const { test, expect, _electron: electron } = require('@playwright/test');
-
-const appRoot = path.resolve(__dirname, '..', '..');
-
-async function launch() {
-  return electron.launch({ args: [appRoot], cwd: appRoot, env: { ...process.env, CI: '1' } });
-}
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
 
 // 从主进程按产品自己的 IPC 通道广播一条编译器输出（渲染层 window.api.on 的订阅原样收到）
 async function sendOutput(app, msg) {
@@ -24,7 +18,7 @@ async function sendOutput(app, msg) {
 
 test.describe('输出面板时间轴', () => {
   test('每行最左列显示时间轴/类型/用时，程序启动后用时重新锚定', async () => {
-    const app = await launch();
+    const { app } = await launchIsolatedApp();
     try {
       const win = await app.firstWindow();
       await win.waitForLoadState('domcontentloaded');
@@ -46,8 +40,12 @@ test.describe('输出面板时间轴', () => {
       await win.waitForTimeout(300);
       await sendOutput(app, { type: 'info', text: '调试输出：123' });
 
-      const lines = win.locator('.output-line');
+      // 全新配置还会显示无时间戳的主题提示，单独核对实际通过编译通道收到的三行及顺序。
+      const lines = win.locator('#output-panel-compile .output-line:has(.output-line-meta)');
       await expect(lines).toHaveCount(3);
+      await expect(lines.locator('.output-line-text')).toHaveText([
+        '正在分析项目元数据...', '程序已启动 (PID: 1234)', '调试输出：123',
+      ]);
 
       // 时间轴列：HH:MM:SS.mmm（本地时钟，固定 12 字符）
       await expect(lines.nth(0).locator('.output-line-time')).toHaveText(/\d{2}:\d{2}:\d{2}\.\d{3}/);

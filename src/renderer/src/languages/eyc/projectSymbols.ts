@@ -122,12 +122,13 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
   const [projectConstants, setProjectConstants] = useState<Array<{ name: string; value: string; kind?: 'constant' | 'resource' }>>([])
   const [projectDllCommands, setProjectDllCommands] = useState<ProjectDllCommand[]>([])
   const [projectDataTypes, setProjectDataTypes] = useState<Array<{ name: string; fields: Array<{ name: string; type: string }> }>>([])
-  const [diskSources,setProjectSources] = useState<Array<{filePath:string; text:string}>>([])
+  // 首轮枚举没有结束时还不能判定跨文件定义不存在。空数组表示已经读完但没有命中。
+  const [diskSources, setProjectSources] = useState<Array<{ filePath: string; text: string }>>()
   const previous = useRef<{dir?:string; index:WorkspaceIndex} | undefined>(undefined)
   const tabPaths=JSON.stringify(tabs.map(t=>t.filePath))
   const [refresh, setRefresh] = useState(0)
   useEffect(()=>{
-    setProjectSources([])
+    setProjectSources(undefined)
     const invalidate=()=>setRefresh(n=>n+1)
     window.addEventListener('focus',invalidate)
     window.addEventListener('ycide:project-index-change',invalidate)
@@ -135,7 +136,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
   },[projectDir])
   const projectSources=useMemo(()=>{
     const open=new Map(tabs.filter(t=>t.filePath).map(t=>[sourcePathKey(t.filePath!),t.value]))
-    return diskSources.flatMap(s=>{
+    return (diskSources ?? []).flatMap(s=>{
       if (!projectDir || !sourcePathKey(s.filePath).startsWith(sourcePathKey(projectDir).replace(/\/$/,'')+'/')) return []
       const text=open.get(sourcePathKey(s.filePath))
       return [text===undefined || text===s.text ? s : {...s,text}]
@@ -521,7 +522,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
         }))
         if (!cancelled) {
           setProjectSources(previous => {
-            const prior = new Map(previous.map(s => [s.filePath,s]))
+            const prior = new Map((previous ?? []).map(s => [s.filePath,s]))
             return sources.map(s => {
               const old = prior.get(s.filePath)
               return old?.text === s.text ? old : s
@@ -539,8 +540,8 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
 
   // 项目内所有窗口的控件表+子程序（读盘）：供「.eyc 代码打开但对应 .efw 未打开」时解析窗口成员，
   // 以及「在任意窗口代码里引用另一个窗口名」的跨窗口成员补全。
-  const [diskWindows, setDiskWindows] = useState<WinControlEntry[]>([])
-  useEffect(() => { setDiskWindows([]) }, [projectDir])
+  const [diskWindows, setDiskWindows] = useState<WinControlEntry[]>()
+  useEffect(() => { setDiskWindows(undefined) }, [projectDir])
   useEffect(() => {
     if (!projectDir) return
     let cancelled = false
@@ -569,15 +570,20 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
         }
       }
       if (!cancelled) setDiskWindows(list)
-    })()
+    })().catch(() => {
+      // 读目录失败也要结束等待，刷新失败则沿用此前可用的窗口表。
+      if (!cancelled) setDiskWindows(previous => previous ?? [])
+    })
     return () => { cancelled = true }
   }, [projectDir, debouncedTabs, refresh])
 
   const {projectWindows, controlsForSource} = useMemo(() =>
-    windowSymbols(diskWindows, tabs, windowUnits.find(unit => unit.topLevel)?.name || '窗口'),
+    windowSymbols(diskWindows ?? [], tabs, windowUnits.find(unit => unit.topLevel)?.name || '窗口'),
   [diskWindows, tabs, windowUnits])
 
+  const initialIndexPending = !!projectDir && (!diskWindows || !diskSources)
   const shared = useMemo(() => ({
+    initialIndexPending,
     projectGlobalVars,
     projectConstants,
     projectDllCommands,
@@ -587,7 +593,7 @@ export function useEycProjectSymbols({ projectDir, tabs, debouncedTabs, targetPl
     projectSources, workspace,
     projectWindows,
     windowUnits,
-  }), [projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectCallables, projectWindows, windowUnits, projectSources, workspace])
+  }), [initialIndexPending, projectGlobalVars, projectConstants, projectDllCommands, projectDataTypes, projectCallables, projectWindows, windowUnits, projectSources, workspace])
 
   const forSource = useCallback((tab: EditorTab) => {
     const sourceFileName = (tab.filePath?.split(/[\\/]/).pop() || tab.label).toLowerCase()

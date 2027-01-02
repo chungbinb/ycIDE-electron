@@ -1,0 +1,17 @@
+{
+  "id": "example.gallery",
+  "displayName": "皮肤示例",
+  "publisher": "example",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "none"
+  },
+  "contributes": {
+    "skins": [
+      {
+        "id": "example.gallery.minimal",
+        "path": "minimal.ycskin"
+      }
+    ]
+  }
+}

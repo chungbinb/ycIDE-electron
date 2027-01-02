@@ -200,9 +200,12 @@ function isEditableElement(el: HTMLElement | null): boolean {
  *   nativeTextSelection  页面上有浏览器原生的文本选区，复制 / 剪切交给浏览器处理
  */
 export function dispatchKeybinding(event: KeyboardEvent): boolean {
+  if (event.isComposing || event.defaultPrevented) return false
+  const view = event.view ?? (event.target as Node | null)?.ownerDocument?.defaultView ?? window
+  if (view.document.querySelector('dialog[open]')) return false
   const context = {
-    get editableFocus() { return isEditableElement(document.activeElement as HTMLElement | null) },
-    get nativeTextSelection() { return !!window.getSelection()?.toString() },
+    get editableFocus() { return isEditableElement(view.document.activeElement as HTMLElement | null) },
+    get nativeTextSelection() { return !!view.getSelection()?.toString() },
   }
   const match = matchKeybinding(currentModel, event, hostPlatform, context)
   if (!match) return false

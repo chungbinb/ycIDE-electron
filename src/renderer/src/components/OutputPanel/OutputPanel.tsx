@@ -1,4 +1,6 @@
-﻿import { debugDimensions, evaluateLiveWatch } from '../../../../shared/debugExpression'
+import { WorkspaceTools, type ToolsNavigation, type ToolView } from './WorkspaceTools'
+﻿import TabStrip from '../../workbench/layout/TabStrip'
+import { debugDimensions, evaluateLiveWatch } from '../../../../shared/debugExpression'
 import { useCallback, useEffect, useRef, useState, memo } from 'react'
 import { Terminal, type ITheme } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
@@ -76,13 +78,14 @@ export interface DebugPauseState {
 }
 
 type OutputTab = 'compile' | 'hint' | 'problems' | 'terminal' | 'debug'
-type OutputTabsPlacement = 'top' | 'bottom'
+import PanelIcon from '../../workbench/skins/PanelIcon'
+import { useUiLayoutStore } from '../../stores/uiLayoutStore'
 
-const OUTPUT_TABS_PLACEMENT_KEY = 'ycide.output.tabs.placement'
-
+type View=OutputTab | ToolView | 'stack'|'watch'|'variables'|'conditions'
+const debugViews:View[]=['debug','stack','watch','variables','conditions']
 interface OutputPanelProps {
-  height: number
-  onResize: (height: number) => void
+  navigation?:ToolsNavigation
+  projectKey?:string
   onClose: () => void
   messages?: OutputMessage[]
   commandDetail?: CommandDetail | null
@@ -157,6 +160,7 @@ function WatchValue({ expr, frame, variables }: { expr: string; frame: number; v
   const [result, setResult] = useState('等待暂停')
   useEffect(() => {
     if (!variables) { setResult('等待暂停'); return }
+    setResult("计算中…")
     let active = true
     const read = (slot: number, index: number) => active ? window.api.debug.readMember(frame, slot, index) : Promise.resolve(null)
     const finish = (value: unknown) => { if (active) setResult(String(value)) }
@@ -245,14 +249,25 @@ function VariableRows({ variables, frame, inspect, all }: { variables: DebugVari
   })}</>
 }
 
-function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, onResize, onClose, messages = [], commandDetail, highlightParamIndex, problems = [], debugPause = null, debugDisplayLine = null, isDebugPaused = false, onDebugContinue, forceTab, onProblemClick, onLocationClick, errorTableLines, terminalRunning = false, terminalLastCommand = '', onTerminalInterrupt, onTerminalActivate }: OutputPanelProps): React.JSX.Element {
-  const OUTPUT_MIN_HEIGHT = 100
-  const OUTPUT_MAX_HEIGHT = 500
-  const OUTPUT_RESIZE_STEP = 16
+function OutputPanel({ navigation, projectKey, breakpoints = {}, conditions = {}, onCondition, onClose, messages = [], commandDetail, highlightParamIndex, problems = [], debugPause:pause = null, debugDisplayLine = null, isDebugPaused = false, onDebugContinue, forceTab, onProblemClick, onLocationClick, errorTableLines, terminalRunning = false, terminalLastCommand = '', onTerminalInterrupt, onTerminalActivate }: OutputPanelProps): React.JSX.Element {
+  const changeLayout = useUiLayoutStore(s=>s.changeLayout)
+  const guide = useUiLayoutStore(s=>s.skin?.definition.welcome?.kind==='portal')
+  const order = useUiLayoutStore(s=>s.layout.outputOrder)
+  const debugPause=isDebugPaused ? pause : null
+  const [extra,setExtra]=useState<View>()
+  const [pinned,setPinned]=useState(false)
+  const base = useUiLayoutStore(s=>s.layout.outputTab)
+  const activeTab=guide && extra ? extra : base
+  const visible = useUiLayoutStore(s=>s.showOutput)
+  const setActiveTab = useCallback((id: View) => {
+    if (id!=='compile' && id!=='problems' && id!=='terminal' && id!=='hint' && id!=='debug') {setExtra(id);return}
+    setExtra(undefined)
+    const outputTab=id
+    if (useUiLayoutStore.getState().layout.outputTab !== outputTab) changeLayout({outputTab})
+  },[changeLayout])
   const contentRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const problemRowRefs = useRef<Array<HTMLDivElement | null>>([])
-  const [activeTab, setActiveTab] = useState<OutputTab>('compile')
   const [flashProblemIndex, setFlashProblemIndex] = useState<number>(-1)
   const [inspectError, setInspectError] = useState('')
   const selectedFrame = debugPause?.frame ?? 0
@@ -266,14 +281,9 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
   const [watch, setWatch] = useState('')
   const [debugFilter, setDebugFilter] = useState('')
   const [focusedProblemIndex, setFocusedProblemIndex] = useState(0)
-  const [tabsPlacement, setTabsPlacement] = useState<OutputTabsPlacement>(() => {
-    try {
-      const raw = localStorage.getItem(OUTPUT_TABS_PLACEMENT_KEY)
-      return raw === 'bottom' ? 'bottom' : 'top'
-    } catch {
-      return 'top'
-    }
-  })
+  const tabsPlacement = useUiLayoutStore(s=>s.layout.outputEdge)
+  const vertical = tabsPlacement === 'left' || tabsPlacement === 'right'
+  const dragIndex = useRef<number | null>(null)
   const [tabsContextMenu, setTabsContextMenu] = useState<{ x: number; y: number } | null>(null)
   const [terminalStatus, setTerminalStatus] = useState<string | null>(null)
   const [termMenu, setTermMenu] = useState<{ x: number; y: number; hasSelection: boolean } | null>(null)
@@ -282,10 +292,14 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
   const xtermRef = useRef<Terminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
 
+  useEffect(()=>{setWatches([]);setWatch('');setDebugFilter('');setPinned(false);setExtra(undefined)},[projectKey])
+  useEffect(()=>{setInspectError('')},[debugPause])
+  const autoSwitch=useRef({pinned:false,debugView:false})
+  autoSwitch.current={pinned:!!guide && pinned,debugView:debugViews.includes(activeTab)}
   // 外部强制切换标签（编译/运行时自动切到编译输出）
   useEffect(() => {
-    if (forceTab) setActiveTab(forceTab)
-  }, [forceTab])
+    if (forceTab && !autoSwitch.current.pinned) setActiveTab(forceTab)
+  }, [setActiveTab, forceTab])
 
   // 仅在“运行/编译触发并切到问题面板”时闪烁提示第一项，随后自动取消
   useEffect(() => {
@@ -299,12 +313,12 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
 
   // 当收到新的命令详情时自动切到提示标签
   useEffect(() => {
-    if (commandDetail && !isDebugPaused) setActiveTab('hint')
-  }, [commandDetail, isDebugPaused])
+    if (commandDetail && !isDebugPaused && !autoSwitch.current.pinned) setActiveTab('hint')
+  }, [setActiveTab, commandDetail, isDebugPaused])
 
   useEffect(() => {
-    if (isDebugPaused) setActiveTab('debug')
-  }, [debugPause, isDebugPaused])
+    if (isDebugPaused && !autoSwitch.current.pinned && !autoSwitch.current.debugView) setActiveTab('debug')
+  }, [setActiveTab, debugPause, isDebugPaused])
 
   useEffect(() => {
     if (activeTab !== 'problems') return
@@ -327,7 +341,7 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
   }, [messages, activeTab])
 
   useEffect(() => {
-    if (activeTab !== 'terminal') return
+    if (!visible || activeTab !== 'terminal') return
     const frame = window.requestAnimationFrame(() => {
       // 焦点仍在标签栏内说明用户在用方向键导航标签，此时抢占焦点会让键盘无法越过“终端”标签
       const focused = document.activeElement
@@ -335,12 +349,12 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
       xtermRef.current?.focus()
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [activeTab])
+  }, [activeTab,visible])
 
   useEffect(() => {
-    if (activeTab !== 'terminal') return
+    if (!visible || activeTab !== 'terminal') return
     void onTerminalActivate?.()
-  }, [activeTab, onTerminalActivate])
+  }, [activeTab, visible, onTerminalActivate])
 
   // xterm 生命周期：终端标签激活且容器就位时创建；离开标签销毁（重进时按主进程缓冲回放）。
   useEffect(() => {
@@ -425,54 +439,6 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
     }
   }, [activeTab])
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault()
-    const startY = e.clientY
-    const startHeight = height
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const newHeight = Math.max(OUTPUT_MIN_HEIGHT, Math.min(OUTPUT_MAX_HEIGHT, startHeight - (e.clientY - startY)))
-      onResize(newHeight)
-    }
-
-    const handleMouseUp = () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-    }
-
-    document.body.style.cursor = 'row-resize'
-    document.body.style.userSelect = 'none'
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseup', handleMouseUp)
-  }, [height, onResize, OUTPUT_MAX_HEIGHT, OUTPUT_MIN_HEIGHT])
-
-  const handleResizerKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      onResize(Math.min(OUTPUT_MAX_HEIGHT, height + OUTPUT_RESIZE_STEP))
-      return
-    }
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      onResize(Math.max(OUTPUT_MIN_HEIGHT, height - OUTPUT_RESIZE_STEP))
-      return
-    }
-
-    if (event.key === 'Home') {
-      event.preventDefault()
-      onResize(OUTPUT_MIN_HEIGHT)
-      return
-    }
-
-    if (event.key === 'End') {
-      event.preventDefault()
-      onResize(OUTPUT_MAX_HEIGHT)
-    }
-  }, [height, onResize, OUTPUT_MAX_HEIGHT, OUTPUT_MIN_HEIGHT, OUTPUT_RESIZE_STEP])
-
   const filteredDebugVariables = (() => {
     if (!debugPause) return []
     const keyword = debugFilter.trim().toLowerCase()
@@ -556,7 +522,7 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
     }
   }
 
-  const tabs: Array<{ id: OutputTab; label: string }> = [
+  const core: Array<{ id: OutputTab; label: string }> = [
     { id: 'compile', label: '输出' },
     { id: 'terminal', label: '终端' },
     { id: 'hint', label: '提示' },
@@ -564,13 +530,15 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
     { id: 'debug', label: `调试${isDebugPaused ? ' (暂停)' : ''}` },
   ]
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(OUTPUT_TABS_PLACEMENT_KEY, tabsPlacement)
-    } catch {
-      // ignore
-    }
-  }, [tabsPlacement])
+  const tabs:Array<{id:View;label:string}>=core.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+  if (guide) tabs.push({id:'stack',label:'调用表'},{id:'watch',label:'监视表'},{id:'variables',label:'变量表'},{id:'conditions',label:'条件断点'},
+    {id:'search1',label:'搜索1'},{id:'search2',label:'搜索2'},{id:'clips',label:'剪辑历史'})
+  const moveTab = (from: number, to: number) => {
+    if (from < 0 || from >= order.length || from === to || to < 0 || to >= order.length) return
+    const copy = [...order]
+    copy.splice(to,0,...copy.splice(from,1))
+    changeLayout({outputOrder:copy})
+  }
 
   useEffect(() => {
     if (!tabsContextMenu) return
@@ -597,15 +565,22 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
   }, [])
 
   const toggleTabsPlacementFromMenu = useCallback(() => {
-    setTabsPlacement(prev => (prev === 'top' ? 'bottom' : 'top'))
+    changeLayout({outputEdge:tabsPlacement === 'top' ? 'bottom' : 'top'})
     setTabsContextMenu(null)
-  }, [])
+  }, [changeLayout,tabsPlacement])
 
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, tabId: OutputTab): void => {
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, tabId: View): void => {
     const currentIndex = tabs.findIndex(tab => tab.id === tabId)
     if (currentIndex < 0) return
 
-    if (event.key === 'ArrowRight') {
+    const next = event.key === (vertical ? 'ArrowDown' : 'ArrowRight')
+    const previous = event.key === (vertical ? 'ArrowUp' : 'ArrowLeft')
+    if (event.altKey && (next || previous)) {
+      event.preventDefault()
+      moveTab(currentIndex,currentIndex+(next ? 1 : -1))
+      return
+    }
+    if (next) {
       event.preventDefault()
       const nextIndex = (currentIndex + 1) % tabs.length
       const nextTab = tabs[nextIndex]
@@ -614,7 +589,7 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
       return
     }
 
-    if (event.key === 'ArrowLeft') {
+    if (previous) {
       event.preventDefault()
       const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length
       const prevTab = tabs[prevIndex]
@@ -708,13 +683,19 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
   }, [termMenu])
 
   const toolbarNode = (
-    <div className={`output-toolbar ${tabsPlacement === 'bottom' ? 'output-toolbar-bottom' : 'output-toolbar-top'}`} onContextMenu={handleTabsContextMenu}>
-      <div className="output-tabs" role="tablist" aria-label="输出面板标签">
+    <div className={`output-toolbar output-toolbar-${tabsPlacement}`} onContextMenu={handleTabsContextMenu}>
+      <TabStrip selection={activeTab} className="output-tabs" role="tablist" aria-orientation={vertical ? 'vertical' : 'horizontal'} aria-label="输出面板标签">
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
             ref={(element) => { tabRefs.current[index] = element }}
             id={`output-tab-${tab.id}`}
+            draggable={index<order.length}
+            title={tab.label}
+            onDragStart={event=>{dragIndex.current=index; event.dataTransfer.setData('application/x-ycide-output-tab',tab.id)}}
+            onDragOver={event=>{if (dragIndex.current !== null) event.preventDefault()}}
+            onDrop={event=>{if (dragIndex.current !== null) {event.preventDefault(); moveTab(dragIndex.current,index)}}}
+            onDragEnd={()=>{dragIndex.current=null}}
             className={`output-tab ${activeTab === tab.id ? 'active' : ''}`}
             role="tab"
             aria-selected={activeTab === tab.id}
@@ -728,10 +709,13 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
             }}
             onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
             onContextMenu={handleTabsContextMenu}
-          >{tab.label}</button>
+          ><PanelIcon id={tab.id}/>{tab.label}</button>
         ))}
-      </div>
+      </TabStrip>
       <div className="output-header">
+      {guide && pinned && (messages.some(m=>m.type==='error') || problems.length>0) &&
+        <button className="output-alert" onClick={()=>setActiveTab(problems.length?'problems':'compile')}>查看错误</button>}
+      {guide && <button className="output-pin" title="固定当前页，阻止自动切换" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>{pinned?'已固定':'固定'}</button>}
       <button className="output-close" onClick={onClose} aria-label="关闭输出面板">×</button>
       </div>
     </div>
@@ -739,24 +723,11 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
 
   return (
     <div
-      className="output-panel"
-      ref={(element) => setCssVars(element, { '--output-panel-height': `${height}px` })}
+      className={`output-panel output-edge-${tabsPlacement}`}
       role="region"
       aria-label="输出面板"
     >
-      <div
-        className="output-resizer"
-        onMouseDown={handleMouseDown}
-        onKeyDown={handleResizerKeyDown}
-        role="separator"
-        aria-label="调整输出面板高度"
-        aria-orientation="horizontal"
-        aria-valuenow={Math.round(height)}
-        aria-valuemin={OUTPUT_MIN_HEIGHT}
-        aria-valuemax={OUTPUT_MAX_HEIGHT}
-        tabIndex={0}
-      />
-      {tabsPlacement === 'top' && toolbarNode}
+      {toolbarNode}
 
       {/* 编译输出内容 */}
       {activeTab === 'compile' && (
@@ -903,7 +874,14 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
               </div>
             )
           })() : (
-            <div className="cmd-detail-empty">点击代码中的命令查看详细信息</div>
+            guide ? <div className="skin-hints">
+              <strong>程序的输入方法</strong>
+              <p>　　在表格编辑器中输入命令名称、拼音或拼音首字母，使用 ↑、↓ 选择提示项，按回车确认。点击命令可在这里查看参数、返回值和用法。</p>
+              <p>　　选择左侧“支持库”可以查找命令。将光标移到命令上并按 F1 可查看详细说明。</p>
+              <strong>常用操作</strong>
+              <p>　　按 F12 跳到定义，Shift + F12 查看引用，F2 安全重命名。按 F5 编译运行，F9 切换断点，F10 逐过程调试。</p>
+              <p>　　从“窗口”菜单切换文档模式或平铺子窗口，也可以将文件标签拖出工作台，在独立窗口中继续编辑。</p>
+            </div> : <div className="cmd-detail-empty">点击代码中的命令查看详细信息</div>
           )}
         </div>
       )}
@@ -944,10 +922,11 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
           )}
         </div>
       )}
-      {activeTab === 'debug' && (
-        <div id="output-panel-debug" className="output-content output-hint-content" role="tabpanel" aria-labelledby="output-tab-debug" tabIndex={0} onKeyDown={handlePanelSelectAllKeyDown}>
-          <div className="debug-tools">
-            <details open>
+      {guide && navigation && <WorkspaceTools key={projectKey} nav={navigation} active={activeTab}/>}
+      {debugViews.includes(activeTab) && (
+        <div id={'output-panel-'+activeTab} className="output-content output-hint-content" role="tabpanel" aria-labelledby={'output-tab-'+activeTab} tabIndex={0} onKeyDown={handlePanelSelectAllKeyDown}>
+          {activeTab!=='variables' && <div className={activeTab==='debug'?'debug-tools':'debug-tools single-view'}>
+            {(activeTab==='debug'||activeTab==='watch') && <details open>
               <summary>监视表达式</summary>
               <form className="output-debug-toolbar" onSubmit={e => {
                 e.preventDefault()
@@ -961,8 +940,8 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
                 return <div key={expr}>{expr}　=　<WatchValue expr={expr} frame={selectedFrame} variables={isDebugPaused ? debugPause?.variables : undefined} />
                   <button className="output-tab" onClick={() => setWatches(prev => prev.filter(item => item !== expr))}>移除</button></div>
               })}
-            </details>
-            <details open>
+            </details>}
+            {(activeTab==='debug'||activeTab==='conditions') && <details open>
               <summary>条件断点</summary>
               {!Object.values(breakpoints).some(lines => lines.length) && <div>在代码行按 F9 设置断点</div>}
               {Object.entries(breakpoints).flatMap(([file, lines]) => lines.map(line => {
@@ -972,14 +951,15 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
                 </label>
               }))}
               {debugPause?.conditionError && <div role="alert">条件求值失败，已暂停　{debugPause.conditionError}</div>}
-            </details>
-            <details open>
+            </details>}
+            {(activeTab==='debug'||activeTab==='stack') && <details open>
               <summary>调用堆栈</summary>
+              {!debugPause?.frames?.length && <div>暂停后显示调用堆栈。</div>}
               {debugPause?.frames?.map(({ name, file, line }, i) =>
                 <div key={i}><button className={selectedFrame === i ? "output-tab active" : "output-tab"} aria-pressed={selectedFrame === i} onClick={() => { inspect?.({ frame: i }); onLocationClick?.(file, line) }}>{i + 1}　{name}　{file}:{line}</button></div>)}
-            </details>
-          </div>
-          {debugPause ? (
+            </details>}
+          </div>}
+          {(activeTab==='debug'||activeTab==='variables') && (debugPause ? (
             <div className="cmd-detail">
               <div className="cmd-detail-call">
                 <span className="cmd-detail-label">断点位置：</span>{debugPause.file}:{debugPause.line}
@@ -1029,11 +1009,11 @@ function OutputPanel({ breakpoints = {}, conditions = {}, onCondition, height, o
             </div>
           ) : (
             <div className="cmd-detail-empty">当前未在断点处暂停。</div>
-          )}
+          ))}
         </div>
       )}
 
-      {tabsPlacement === 'bottom' && toolbarNode}
+
       {tabsContextMenu && (
         <div
           className="output-tabs-context-menu"

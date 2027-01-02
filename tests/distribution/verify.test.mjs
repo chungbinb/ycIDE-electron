@@ -184,6 +184,7 @@ test('打包之前已经丢失的插件、SDK 和主题也会被报告，只放�
   for (const dir of ['plugins','themes','sdk/native']) {
     const prefix=dir==='sdk/native'?'resources/':''
     for (const [path,item] of Object.entries(inventory(join(root,dir)))) {
+      if (dir==='themes' && !/^默认[深浅]色(-渐变)?\.json$/.test(path)) continue
       files[prefix+dir+'/'+path]=item
     }
   }
@@ -194,9 +195,10 @@ test('打包之前已经丢失的插件、SDK 和主题也会被报告，只放�
   delete files[absent]
   delete files[theme]
   files[different]={sha256:'0'.repeat(64)}
+  files['themes/自用.json']={}
   const issues=[]
   checkSourceFiles(files,(code,path)=>issues.push([code,path]))
-  assert.deepEqual(issues,[['missing',absent],['missing',theme],['digest',different]])
+  assert.deepEqual(issues,[['unexpected','themes/自用.json'],['missing',absent],['missing',theme],['digest',different]])
   const sample='lib/eui/portable/cmake/share/cmake-4.3/Templates/Windows/Windows_TemporaryKey.pfx'
   const pinned='a957fb8c8a3e3e7b1b8d2c58e97e02759b61cd7cbecca409c0763c8d6d9691f4'
   assert.ok(!unexpectedCredential(sample,pinned))

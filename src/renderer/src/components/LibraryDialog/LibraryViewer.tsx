@@ -1,3 +1,4 @@
+import { v3Item, v3Info } from '../v3Library'
 import { DefinitionDetails, type ViewerActions } from './DefinitionDetails'
 import { useTabWindows } from '../Editor/useTabWindows'
 import { useEffect, useMemo, useState } from 'react'
@@ -80,7 +81,7 @@ function restore():Request|undefined {
 }
 export function LibraryViewer(actions:ViewerActions) {
   const [request, setRequest] = useState<Request|undefined>(restore)
-  const {floating,detach,dock}=useTabWindows(viewerTabs,'library',()=>{})
+  const {floating,detach,dock}=useTabWindows(request?viewerTabs:[],'library',()=>{})
   const popup=floating.get('library')?.popup
   const [libs, setLibs] = useState<Library[]>([])
   const [id, setId] = useState('')
@@ -101,6 +102,7 @@ export function LibraryViewer(actions:ViewerActions) {
     setInfo(undefined)
     window.api.library.getList().then((list: Library[]) => {
       if (!alive) return
+      list = [...list, v3Item]
       setLibs(list)
       const target = list.find(l => request.library && (l.name === request.library || l.libName === request.library))
       setId((target || list.find(l => l.name === 'krnln') || list[0])?.name || '')
@@ -112,6 +114,10 @@ export function LibraryViewer(actions:ViewerActions) {
     setInfo(undefined)
     if (!id || !request) return
     let alive = true
+    if (id === v3Item.name) {
+      setInfo(v3Info)
+      return
+    }
     window.api.library.getInfo(id,true).then((data: LibraryInfo | null) => {
       if (alive) setInfo(data)
     }).catch(() => { if (alive) setInfo(null) })

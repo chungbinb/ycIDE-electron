@@ -795,7 +795,17 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
           })
           crt('putchar',10);crt('fflush',0);break
         }
-        case 'inlineBytes': for (const byte of s.bytes) emit(byte); break
+        case 'inlineBytes': {
+          const base = s.x86RecordBase
+          if (base) {
+            // 探针之后才装载基址，保留 EAX、ESP 和标志位。
+            if (base.storage === 'local') {
+              emit(0x8d,0x9d); word(locals + 4 * base.slot)
+            } else global(base.slot,'ebx')()
+          }
+          for (const byte of s.bytes) emit(byte)
+          break
+        }
         case 'return':save(result,value(s.value));branch(epilogue);break
         case 'if':{
           const no=Symbol(),done=Symbol()
@@ -1076,6 +1086,9 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     begin(Symbol())
     locals=reserve(fn.localCount)
     result=reserve();epilogue=Symbol()
+    // 仅在使用记录基址的子程序保存一次，连续置入的指令可沿用寄存器。
+    const savedEbx = fn.preserveX86Ebx ? reserve() : undefined
+    if (savedEbx !== undefined) { emit(0x89,0x9d); word(savedEbx) }
     let pos=locals
     fn.parameters.forEach((p,i)=>{
       save(pos,arg(i+1))
@@ -1108,6 +1121,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
     else statements(fn.body)
     label(epilogue);statements(fn.finalizers??[]);fn.managedLocals.forEach(drop)
     if (debug) store(global(debug.top.slot), local(locals + debug.node.slot * 4))
+    if (savedEbx !== undefined) { emit(0x8b,0x9d); word(savedEbx) }
     local(result)();end(0, fn.initializedScalarFrame)
     // Win32 回调使用 stdcall，内部子程序另有首个隐藏 HWND，且长整数按装箱值传递。
     if ((exports && fn.exported) || fn.callbackEntry) {

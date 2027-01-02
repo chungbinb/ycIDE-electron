@@ -142,6 +142,7 @@
   padding: 4px 0;
   margin: 6px 0 6px 0;
 }
+.titlebar-dropdown-submenu-wrapper:focus-within > .titlebar-submenu,
 .titlebar-dropdown-submenu-wrapper:hover > .titlebar-submenu {
   display: block;
 }
@@ -183,3 +184,10 @@
   outline: 1px solid var(--border-focus);
   outline-offset: -1px;
 }
+
+.titlebar-dropdown[data-menu-id="window"] {
+  min-width:260px;
+  max-height:calc(100vh - 42px);
+  overflow-y:auto;
+}
+.titlebar-dropdown[data-menu-id="window"] .titlebar-dropdown-item { height:25px; }

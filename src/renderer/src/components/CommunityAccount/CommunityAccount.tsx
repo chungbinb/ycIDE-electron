@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { COMMUNITY_ORIGIN, type CommunityAccountState, type CommunityAction, type CommunityProfile } from '../../../../shared/communityAccount'
 import ycideLogo from '../../assets/peach/app/avatar.svg'
-import Icon from '../Icon/Icon'
+import { ActivityIcon } from '../../workbench/skins/WorkbenchIcon'
 import { Quota, showAccount } from './Quota'
 import './CommunityAccount.css'
 
@@ -83,7 +83,7 @@ export default function CommunityAccount({ iconSize }: { iconSize: number }) {
           setOpen(!open)
         }}
       >
-        {profile ? <Avatar profile={profile} /> : <Icon preserveOriginalColors className="activity-icon-original" name="account" size={iconSize} />}
+        {profile ? <Avatar profile={profile} /> : <ActivityIcon preserveOriginalColors className="activity-icon-original" name="account" size={iconSize} />}
         {(profile || busy) && <span className={`community-dot ${state.phase}`} />}
       </button>
       {open && (

@@ -15,6 +15,7 @@ interface Props {
   dir: string
   activeFile?: string
   dirty: string[]
+  locate: (file: string, line: number) => Promise<void>
   reload: (root: string, scope: NonNullable<GitOutcome['reload']>) => Promise<void>
 }
 const statuses: Record<string,string> = { 'M':'修改','A':'新增','D':'删除','R':'重命名','C':'复制','?':'未跟踪','U':'冲突','T':'类型变化' }
@@ -69,7 +70,8 @@ function ChangeGroup({rows,title,view,isUnsaved,filter,preview,history,run}: Gro
   </section>
 }
 
-function Comparison({preview,close,apply,dirty}: {
+function Comparison({preview,close,apply,dirty,locate}: {
+  locate?: (line: number) => Promise<void>
   preview: GitPreview; close: () => void; dirty: boolean; apply: (action: GitAction) => Promise<void>
 }) {
   const { file, token, from, before, after, workText, partial, note } = preview
@@ -87,11 +89,11 @@ function Comparison({preview,close,apply,dirty}: {
       {label:'还原所选',confirm:'将用暂存区内容替换磁盘中的所选改动。',run:part('restoreParts')},
     ]
   return <ReviewDialog path={title} before={before} after={after} title={labels[0]} left={labels[1]} right={labels[2]}
-    actions={actions} close={close} note={dirty && view !== 'history' ? '文件尚未保存。比较基于磁盘内容。' : note}
+    locate={locate} actions={actions} close={close} note={dirty && view !== 'history' ? '文件尚未保存。比较基于磁盘内容。' : note}
     conflict={workText === undefined || dirty ? undefined : { text:workText, apply:choices => apply({kind:'resolve',path,token,choices}) }} />
 }
 
-export function GitPanel({target,dir,activeFile,dirty,reload}: Props) {
+export function GitPanel({target,dir,activeFile,dirty,reload,locate}: Props) {
   const [state, setState] = useState<GitState>()
   const [page, setPage] = useState<Page>('更改')
   const [message, setMessage] = useState('')
@@ -264,7 +266,10 @@ export function GitPanel({target,dir,activeFile,dirty,reload}: Props) {
           {page === '分支' && <GitBranches key={repo.version} repo={repo} dirty={!!changed.size} run={run}/>}
           {page === '同步' && <GitSync key={repo.branch + ':' + repo.remotes.map(r => r.name).join(':')} repo={repo} dirty={!!changed.size} run={run}/>}
         </fieldset>
-        {preview && <Comparison preview={preview} dirty={isUnsaved(preview.file.path)} close={() => setPreview(undefined)} apply={apply}/>}
+        {preview && <Comparison preview={preview} dirty={isUnsaved(preview.file.path)}
+          locate={preview.file.view === 'work' && preview.after && !/\.(epp|e|ec)$/i.test(preview.file.path)
+            ? line => locate(repo.root + '/' + preview.file.path, line) : undefined}
+          close={() => setPreview(undefined)} apply={apply}/>}
       </>}
     </>}
   </div>, target)

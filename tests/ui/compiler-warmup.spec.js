@@ -7,24 +7,12 @@
  *
  * 第 2 条在本机跑不出真实冷启动（缓存早就热了），所以用主进程广播伪造 warming 状态来验证渲染侧门禁。
  */
-const fs = require('node:fs');
-const path = require('node:path');
-const os = require('node:os');
-const { test, expect, _electron: electron } = require('@playwright/test');
-
-const appRoot = path.resolve(__dirname, '..', '..');
-
-async function launch() {
-  return electron.launch({
-    args: [appRoot],
-    cwd: appRoot,
-    env: { ...process.env, CI: '1' },
-  });
-}
+const { test, expect } = require('@playwright/test');
+const { launchIsolatedApp } = require('./helpers/launch-app');
 
 test.describe('编译环境预热', () => {
   test('预热完成后运行按钮可用，状态栏不残留进度条', async () => {
-    const app = await launch();
+    const { app } = await launchIsolatedApp();
     try {
       const win = await app.firstWindow();
       await win.waitForLoadState('domcontentloaded');
@@ -53,7 +41,7 @@ test.describe('编译环境预热', () => {
   });
 
   test('warming 期间运行按钮禁用，tooltip 说明原因，状态栏显示进度', async () => {
-    const app = await launch();
+    const { app } = await launchIsolatedApp();
     try {
       const win = await app.firstWindow();
       await win.waitForLoadState('domcontentloaded');
@@ -98,7 +86,7 @@ test.describe('编译环境预热', () => {
   });
 
   test('未检测到编译器时使用状态栏提示', async () => {
-    const app = await launch();
+    const { app } = await launchIsolatedApp();
     try {
       const win = await app.firstWindow();
       await win.waitForLoadState('domcontentloaded');

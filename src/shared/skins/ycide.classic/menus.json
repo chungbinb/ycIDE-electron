@@ -1,0 +1,15 @@
+{
+  "order": [
+    "file",
+    "edit",
+    "view",
+    "insert",
+    "database",
+    "debug",
+    "build",
+    "tools",
+    "window",
+    "help"
+  ],
+  "prefixKeys": true
+}

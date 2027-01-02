@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>40 项性能对比 · ycIDE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162538;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1440px;margin:auto;padding:32px 3vw}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-size:28px;margin:4px 0}p{color:#516377;margin:4px 0 16px}small{letter-spacing:1.5px;color:#45607a;font-weight:700}
+#check{color:#006a53;background:#dcf4eb;border-radius:8px;padding:8px 14px;font-weight:600}
+#summary{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 22px}
+section,article{background:white;border:1px solid #dbe2eb;border-radius:12px;overflow:hidden}
+section{flex:1 1 365px;padding:14px 22px 16px}h2{display:flex;align-items:center;font-size:19px;margin:0 0 10px}
+h2 span{font-size:13px;color:#52667b;margin-left:14px;font-weight:400}h2 span:last-child{margin-left:auto}
+.barrow{display:grid;grid-template-columns:50px 1fr 64px 62px;align-items:center;margin:6px 0;gap:8px}
+.track{height:8px;border-radius:3px;background:#edf2f6}i{display:block;height:100%;background:#8aa6c9;border-radius:3px}
+em,.barrow strong{font-style:normal;font-weight:500;text-align:right}.best i{background:#00896c}.best strong,.best b{font-weight:750;color:#007158}
+nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input,select{font:inherit;color:inherit;background:white;border:1px solid #c8d4e0;padding:7px 10px;border-radius:7px}input{width:195px}
+#count{margin-left:auto;color:#52667b}article{overflow:auto;max-height:70vh}table{width:100%;border-spacing:0;white-space:nowrap}
+td,th{text-align:right;padding:9px 12px;border-bottom:1px solid #e7ecf2}th{background:#203653;color:white;position:sticky;top:0;font-size:13px;z-index:2}
+td:first-child{color:#65778c}td:nth-child(2),th:nth-child(2){text-align:left;position:sticky;left:0}
+td:nth-child(2){background:white}th:nth-child(2){z-index:3}td.sep{border-left:1px solid #d9e2ea}
+td.win{background:#e3f6ef;color:#006449}td.win strong{font-weight:750}tbody tr:hover td{background:#eff5ff}tbody tr:hover td.win{background:#cdf0e3}
+#empty{padding:18px;text-align:center}details{padding:14px 0;color:#42546b}summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){main{padding:15px 10px}h1{font-size:22px}td,th{padding:8px}td:nth-child(2),th:nth-child(2){white-space:normal;min-width:125px;max-width:140px}section{padding:12px}}
+@media print{article{max-height:none;overflow:visible}nav{display:none}td,th{padding:3px;font-size:10px}th{position:static;color:black}main{padding:0}}
+</style>
+<main><header><div><small>ycIDE · WINDOWS · 完整模式</small><h1>40 项性能对比</h1></div>
+<div id="check">✓ 六组结果逐项一致　校验值 648563</div></header>
+<p>表格单位为毫秒。各架构耗时最短的数值以<strong style="color:#006449">绿色粗体</strong>标出。每项一轮，较小差距可能来自运行波动。</p>
+<div id="summary"></div>
+<nav>
+<select id="arch" aria-label="架构"><option value="all">双架构</option><option value="0">x86</option><option value="1">x64</option></select>
+<select id="winner" aria-label="胜出者"><option value="all">全部胜出者</option><option value="0">自研胜出</option><option value="1">Zig 胜出</option><option value="2">LLVM 胜出</option></select>
+<select id="sort" aria-label="排序"><option value="id">原始顺序</option><option value="cost">最耗时优先</option><option value="gap">耗时差最大优先</option></select>
+<input type="search" placeholder="查找项目或序号" aria-label="查找项目或序号" id="q"><span id="count"></span></nav>
+<article><table><thead id="head"></thead><tbody id="rows"></tbody></table><div id="empty" hidden>没有匹配的项目</div></article>
+<details open><summary>如何解读结果</summary>
+六组在同机串行实测，每项一轮。Zig C++ 和 LLVM Clang 均使用 O2，对 IDE 生成代码中的类型数组、物类、计时及输出做了兼容处理。所有测试均含各自运行库的开销。固定输入允许编译优化。双架构视图筛选时，任一架构胜出就会显示该项。上方合计始终包含 40 项。</details>
+</main><script type="application/json" id="data">{"labels":["整数数组逐个写，1 亿次","整数数组逐个读，1 亿次","冒泡排序，1000 个整数，100 遍","二维数组：120 阶矩阵相乘，15 遍","三维数组逐个累加，2500 万次","数据类型数组读写成员，3000 万次","文本数组逐个前移，200 万次","加入成员，30 万次","在最前面插入成员，2 万次","删除最前面的成员，2 万次","数组当参数传递，1000 万次","整组复制 1000 个整数，200 万次","短文本赋值，2000 万次","1 万字的文本赋值，200 万次","短文本当参数，2000 万次","比较两份相同的 1 万字，40 万次","两段短文本相加，1000 万次","文本逐次接在后面，200 万次","取文本中间，1000 万次","整数到文本，500 万次","在 1 万字后面寻找文本，200 万次","子文本替换 1000 处，5 万次","字节集逐个写，1 亿次","字节集逐个读，1 亿次","1000 字节的字节集赋值，1000 万次","字节集逐次接在后面，200 万次","取字节集中间，1000 万次","数据类型赋值，1000 万次","嵌套的数据类型赋值，1000 万次","数据类型当参数，1 亿次","数据类型局部变量，400 万次","调用对象的方法，2 亿次","对象赋值，500 万次","对象局部变量，400 万次","变体型赋数值，2000 万次","变体型取数值，2000 万次","变体型赋文本，400 万次","变体型取文本，400 万次","变体型互相赋值，400 万次","变体型数组逐个赋值，1000 万次"],"columns":[[{"ticks":58838,"result":101000},{"ticks":35226,"result":100400505},{"ticks":1112858,"result":499},{"ticks":1657775,"result":1260},{"ticks":3074805,"result":10000},{"ticks":403724,"result":-420015000},{"ticks":211897,"result":3},{"ticks":9037,"result":60000},{"ticks":5609676,"result":1},{"ticks":6212452,"result":0},{"ticks":1031408,"result":50048},{"ticks":21424996,"result":2000000},{"ticks":625285,"result":23},{"ticks":282134,"result":10000},{"ticks":10687259,"result":2816},{"ticks":2616003,"result":400000},{"ticks":5507765,"result":23},{"ticks":17080119,"result":40000},{"ticks":14815073,"result":2896},{"ticks":9269346,"result":6784},{"ticks":8395789,"result":19584},{"ticks":8899383,"result":5000},{"ticks":16594,"result":8},{"ticks":33489,"result":64505},{"ticks":1410446,"result":1000},{"ticks":10081646,"result":40000},{"ticks":6408670,"result":26624},{"ticks":640684,"result":10000000},{"ticks":666884,"result":10000000},{"ticks":19385348,"result":32768},{"ticks":915717,"result":1152},{"ticks":18555135,"result":28800},{"ticks":985688,"result":5000000},{"ticks":1348398,"result":1152},{"ticks":31130182,"result":20000000},{"ticks":30678185,"result":0},{"ticks":12770741,"result":23},{"ticks":13334253,"result":52992},{"ticks":559377,"result":23},{"ticks":16204584,"result":1000}],[{"ticks":116860,"result":101000},{"ticks":76392,"result":100400505},{"ticks":1057307,"result":499},{"ticks":24785564,"result":1260},{"ticks":27195572,"result":10000},{"ticks":67334,"result":-420015000},{"ticks":2208679,"result":3},{"ticks":8083,"result":60000},{"ticks":218448,"result":1},{"ticks":276517,"result":0},{"ticks":72236,"result":50048},{"ticks":2363180,"result":2000000},{"ticks":10648723,"result":23},{"ticks":11837908,"result":10000},{"ticks":31368006,"result":2816},{"ticks":245410390,"result":400000},{"ticks":17766397,"result":23},{"ticks":227470664,"result":40000},{"ticks":31742624,"result":2896},{"ticks":21675751,"result":6784},{"ticks":344008381,"result":19584},{"ticks":11505908,"result":5000},{"ticks":5548424,"result":8},{"ticks":5555640,"result":64505},{"ticks":6555975,"result":1000},{"ticks":41455938,"result":40000},{"ticks":19843782,"result":26624},{"ticks":5807859,"result":10000000},{"ticks":5823030,"result":10000000},{"ticks":53518681,"result":32768},{"ticks":28868,"result":1152},{"ticks":784214,"result":28800},{"ticks":2718652,"result":5000000},{"ticks":28551,"result":1152},{"ticks":17830456,"result":20000000},{"ticks":121477828,"result":0},{"ticks":6878254,"result":23},{"ticks":14004694,"result":52992},{"ticks":670136,"result":23},{"ticks":8683256,"result":1000}],[{"ticks":365470,"result":101000},{"ticks":272117,"result":100400505},{"ticks":1276201,"result":499},{"ticks":22698904,"result":1260},{"ticks":24633694,"result":10000},{"ticks":156912,"result":-420015000},{"ticks":2185926,"result":3},{"ticks":6765,"result":60000},{"ticks":193106,"result":1},{"ticks":3417594,"result":0},{"ticks":77380,"result":50048},{"ticks":765330,"result":2000000},{"ticks":11473592,"result":23},{"ticks":10764930,"result":10000},{"ticks":31195854,"result":2816},{"ticks":245040780,"result":400000},{"ticks":15463781,"result":23},{"ticks":216193031,"result":40000},{"ticks":25310116,"result":2896},{"ticks":20101805,"result":6784},{"ticks":253015722,"result":19584},{"ticks":9100494,"result":5000},{"ticks":5551881,"result":8},{"ticks":4198684,"result":64505},{"ticks":6494509,"result":1000},{"ticks":32613414,"result":40000},{"ticks":20421102,"result":26624},{"ticks":5847178,"result":10000000},{"ticks":5921910,"result":10000000},{"ticks":58503570,"result":32768},{"ticks":70767,"result":1152},{"ticks":650994,"result":28800},{"ticks":2869928,"result":5000000},{"ticks":69689,"result":1152},{"ticks":17619237,"result":20000000},{"ticks":124739494,"result":0},{"ticks":7052007,"result":23},{"ticks":14113944,"result":52992},{"ticks":683284,"result":23},{"ticks":8480582,"result":1000}],[{"ticks":50188,"result":101000},{"ticks":35721,"result":100400505},{"ticks":842457,"result":499},{"ticks":747131,"result":1260},{"ticks":1192136,"result":10000},{"ticks":261397,"result":-420015000},{"ticks":68708,"result":3},{"ticks":7475,"result":60000},{"ticks":2260308,"result":1},{"ticks":2855375,"result":0},{"ticks":253767,"result":50048},{"ticks":15082441,"result":2000000},{"ticks":189105,"result":23},{"ticks":279640,"result":10000},{"ticks":3804879,"result":2816},{"ticks":774796,"result":400000},{"ticks":3440284,"result":23},{"ticks":12033281,"result":40000},{"ticks":7725593,"result":2896},{"ticks":3381975,"result":6784},{"ticks":5139955,"result":19584},{"ticks":7636333,"result":5000},{"ticks":16307,"result":8},{"ticks":32738,"result":64505},{"ticks":1406892,"result":1000},{"ticks":11826548,"result":40000},{"ticks":4236157,"result":26624},{"ticks":211243,"result":10000000},{"ticks":214137,"result":10000000},{"ticks":3361986,"result":32768},{"ticks":112079,"result":1152},{"ticks":2787204,"result":28800},{"ticks":704035,"result":5000000},{"ticks":153622,"result":1152},{"ticks":29283268,"result":20000000},{"ticks":25848993,"result":0},{"ticks":11340831,"result":23},{"ticks":10763454,"result":52992},{"ticks":565192,"result":23},{"ticks":14579404,"result":1000}],[{"ticks":69321,"result":101000},{"ticks":77735,"result":100400505},{"ticks":688009,"result":499},{"ticks":21633801,"result":1260},{"ticks":20050954,"result":10000},{"ticks":72803,"result":-420015000},{"ticks":1866264,"result":3},{"ticks":7012,"result":60000},{"ticks":192474,"result":1},{"ticks":271249,"result":0},{"ticks":62564,"result":50048},{"ticks":1201244,"result":2000000},{"ticks":8898750,"result":23},{"ticks":11553066,"result":10000},{"ticks":25342040,"result":2816},{"ticks":232888568,"result":400000},{"ticks":12694468,"result":23},{"ticks":207306507,"result":40000},{"ticks":20751720,"result":2896},{"ticks":14678488,"result":6784},{"ticks":291085910,"result":19584},{"ticks":10466926,"result":5000},{"ticks":5566810,"result":8},{"ticks":5602377,"result":64505},{"ticks":5202107,"result":1000},{"ticks":35355563,"result":40000},{"ticks":15869991,"result":26624},{"ticks":4547102,"result":10000000},{"ticks":4562225,"result":10000000},{"ticks":44876344,"result":32768},{"ticks":25723,"result":1152},{"ticks":788015,"result":28800},{"ticks":2299830,"result":5000000},{"ticks":25137,"result":1152},{"ticks":16491859,"result":20000000},{"ticks":76060490,"result":0},{"ticks":6661460,"result":23},{"ticks":12066127,"result":52992},{"ticks":574304,"result":23},{"ticks":8185439,"result":1000}],[{"ticks":262848,"result":101000},{"ticks":211767,"result":100400505},{"ticks":847277,"result":499},{"ticks":19347744,"result":1260},{"ticks":19981339,"result":10000},{"ticks":169843,"result":-420015000},{"ticks":1744849,"result":3},{"ticks":4688,"result":60000},{"ticks":193590,"result":1},{"ticks":191170,"result":0},{"ticks":64018,"result":50048},{"ticks":644770,"result":2000000},{"ticks":9165058,"result":23},{"ticks":11522034,"result":10000},{"ticks":188062593,"result":2816},{"ticks":233487334,"result":400000},{"ticks":12482877,"result":23},{"ticks":194543346,"result":40000},{"ticks":22123198,"result":2896},{"ticks":15299572,"result":6784},{"ticks":195530527,"result":19584},{"ticks":6840010,"result":5000},{"ticks":5558396,"result":8},{"ticks":4061073,"result":64505},{"ticks":4932744,"result":1000},{"ticks":32354910,"result":40000},{"ticks":15386005,"result":26624},{"ticks":4648767,"result":10000000},{"ticks":4554582,"result":10000000},{"ticks":45387944,"result":32768},{"ticks":25624,"result":1152},{"ticks":642018,"result":28800},{"ticks":2224885,"result":5000000},{"ticks":25834,"result":1152},{"ticks":16991738,"result":20000000},{"ticks":84824784,"result":0},{"ticks":6391254,"result":23},{"ticks":11874562,"result":52992},{"ticks":583364,"result":23},{"ticks":8440497,"result":1000}]],"wins":[27,7,6,26,7,7],"totals":[284146869,1329095162,1209611678,185507035,1126620776,1181629433],"names":["自研","Zig","LLVM"]}</script><script>(function display() {
+  const {labels,columns,wins,totals,names}=JSON.parse(document.querySelector('#data').textContent)
+  const $=id=>document.getElementById(id)
+  const title=['x86','x64']
+  const ms=t=>(t/10000).toFixed(4)
+  const seconds=t=>(t/1e7).toFixed(2)
+  function winner(i,k) {
+    const j=k<3?0:3
+    return columns[k][i].ticks===Math.min(...columns.slice(j,j+3).map(c=>c[i].ticks))
+  }
+  function draw(){
+    const arch=$('arch').value
+    const groups=arch==='all'?[0,1]:[+arch]
+    const keys=groups.flatMap(a=>[a*3,a*3+1,a*3+2])
+    const query=$('q').value.trim().toLowerCase()
+    const pick=$('winner').value
+    const list=labels.map((_,i)=>i).filter(i=>
+      (labels[i].toLowerCase().includes(query)||String(i+1)===query)&&
+      (pick==='all'||groups.some(a=>winner(i,a*3+Number(pick)))))
+    if($('sort').value!=='id'){
+      const score=i=>Math.max(...groups.map(a=>{
+        const t=columns.slice(a*3,a*3+3).map(c=>c[i].ticks)
+        return $('sort').value==='cost'?Math.max(...t):Math.max(...t)-Math.min(...t)
+      }))
+      list.sort((a,b)=>score(b)-score(a))
+    }
+    $('summary').innerHTML=groups.map(a=>{
+      const ts=totals.slice(a*3,a*3+3)
+      return '<section><h2>'+title[a]+' <span>全量合计 · 秒</span><span>胜出项数</span></h2>'+
+        ts.map((t,k)=>'<div class="barrow '+(t===Math.min(...ts)?'best':'')+'"><b>'+names[k]+'</b><div class="track"><i style="width:'+100*t/Math.max(...ts)+'%"></i></div><strong>'+seconds(t)+'</strong><em>'+wins[a*3+k]+' / 40</em></div>').join('')+'</section>'
+    }).join('')
+    $('count').textContent=list.length+' / 40 项'
+    $('head').innerHTML='<tr><th>序号</th><th>项目 · 完整次数</th>'+keys.map(k=>'<th class="'+(k%3===0?'sep':'')+'">'+title[Math.floor(k/3)]+' · '+names[k%3]+'</th>').join('')+'<th class="sep">结果</th></tr>'
+    const body=$('rows')
+    body.replaceChildren()
+    for(const i of list) {
+      const tr=body.insertRow()
+      tr.insertCell().textContent=i+1
+      tr.insertCell().textContent=labels[i]
+      for(const k of keys){
+        const cell=tr.insertCell()
+        if(k%3===0) cell.classList.add('sep')
+        const best=winner(i,k)
+        if(best)cell.classList.add('win')
+        const value=document.createElement(best?'strong':'span')
+        value.textContent=ms(columns[k][i].ticks)
+        cell.append(value)
+      }
+      const result=tr.insertCell()
+      result.textContent=columns[0][i].result
+      result.className='sep'
+    }
+    $('empty').hidden=!!list.length
+  }
+  for(const id of ['arch','winner','sort','q'])$(id).addEventListener('input',draw)
+  draw()
+})();</script></html>

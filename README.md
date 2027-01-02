@@ -12,7 +12,73 @@
 2. 在仓库的 [标准计算器目录](examples/standard-calculator/)中打开 `标准计算器.epp`，选择 **Windows / x64** 和内置自研编译器。
 3. 点击工具栏的运行按钮，试算一道加法。回到设计器，双击数字按钮就能查看对应的单击事件。
 
-[代码编辑](#代码编辑) · [窗口设计](#窗口设计) · [AI 助手](#ai-助手) · [编译与调试](#编译与调试) · [插件与支持库](#插件与支持库) · [开发进度](#开发进度)
+[工作台皮肤](#工作台皮肤) · [代码编辑](#代码编辑) · [窗口设计](#窗口设计) · [AI 助手](#ai-助手) · [编译与调试](#编译与调试) · [插件与支持库](#插件与支持库) · [开发进度](#开发进度)
+
+## 工作台皮肤
+
+当前开发版内置 **25 套皮肤**。打开 **查看 → 皮肤与布局…**，选择一套预览，点击“保留”应用，按 `Esc` 还原。每套皮肤分别记住面板位置，也可以单独换配色。
+
+空白工作台会显示欢迎页，可新建项目、打开最近项目或导入 `.e`、`.ec`。编辑时从 **窗口 → 起始页** 打开，点击「返回工作台」继续编辑。在 **设计皮肤 → 欢迎页** 中可[调整卡片、插画和显示内容](docs/ycIDE皮肤包格式.md#设置欢迎页)。
+
+| 默认卡片 | 绝区零，妄想天使 |
+| --- | --- |
+| [![默认欢迎页](docs/images/workbench/welcome-default.png)](docs/images/workbench/welcome-default.png) | [![插画欢迎页](docs/images/workbench/welcome-angels.png)](docs/images/workbench/welcome-angels.png) |
+
+**VS 2022 蓝色** 使用 ycIDE 自带的工具栏图标。左侧查看工程，右侧打开 AI 助手，橙色标签标出正在编辑的文档。
+
+[![VS 2022 蓝色在标准计算器工程中的实际效果](docs/images/workbench/studio.png)](docs/images/workbench/studio.png)
+
+以下截图均来自 Windows 桌面版的标准计算器工程，点击图片可查看原图。
+
+### 移动开发与桌面系统风格
+
+移动工坊的两张图展示同一套皮肤切换设计页和源码页后的效果。系统名称表示外观风格，截图均来自 Windows 版 ycIDE。
+
+| **移动工坊 · 窗体设计** | **移动工坊 · 源码编辑** |
+| --- | --- |
+| [![移动工坊 · 窗体设计](docs/images/workbench/mobile.png)](docs/images/workbench/mobile.png)<br>左侧查看属性，右侧选择组件 | [![移动工坊 · 源码编辑](docs/images/workbench/mobile-code.png)](docs/images/workbench/mobile-code.png)<br>点“收起面板”展开深蓝色代码区 |
+| **海岸 · macOS** | **云母 · Windows 11** |
+| [![海岸 · macOS](docs/images/workbench/macos.png)](docs/images/workbench/macos.png)<br>左侧窗口按钮与居中工具栏 | [![云母 · Windows 11](docs/images/workbench/win11.png)](docs/images/workbench/win11.png)<br>浅色圆角面板与顶部文档标签 |
+| **经典 · Windows 2000** | **银翼 · Windows XP** |
+| [![经典 · Windows 2000](docs/images/workbench/win2000.png)](docs/images/workbench/win2000.png)<br>灰色立体工具栏与底部文档标签 | [![银翼 · Windows XP](docs/images/workbench/silver.png)](docs/images/workbench/silver.png)<br>银灰标题栏与层叠子窗口 |
+| **玻璃 · Windows 7** | **磁贴 · Windows 8** |
+| [![玻璃 · Windows 7](docs/images/workbench/aero.png)](docs/images/workbench/aero.png)<br>玻璃质感标题和右侧面板 | [![磁贴 · Windows 8](docs/images/workbench/metro.png)](docs/images/workbench/metro.png)<br>青色工具区与纵向文档标签 |
+| **方窗 · Windows 10** | **macOS · 液态玻璃** |
+| [![方窗 · Windows 10](docs/images/workbench/win10.png)](docs/images/workbench/win10.png)<br>炭灰底色与蓝色活动线 | [![macOS · 液态玻璃](docs/images/workbench/liquid-coast.png)](docs/images/workbench/liquid-coast.png)<br>海岸日落壁纸与底部玻璃程序坞 |
+
+### 绝区零，妄想天使
+
+薄荷蓝渐变到樱花粉，工具栏右侧有三只像素小天使。窗口变窄时，装饰会自动收起，给工具按钮留出空间。
+
+[![绝区零，妄想天使 · 标准计算器工程](docs/images/workbench/angels.png)](docs/images/workbench/angels.png)
+
+### 现代工作台
+
+| 工控 · 银灰 | 轨道 · 深空 |
+| --- | --- |
+| [![工控 · 银灰在标准计算器工程中的实际效果](docs/images/workbench/factory.png)](docs/images/workbench/factory.png)<br>左右分列工程和属性，中央设计窗体 | [![轨道 · 深空在标准计算器工程中的实际效果](docs/images/workbench/orbit.png)](docs/images/workbench/orbit.png)<br>左侧 AI 对话，右侧变量摘要 |
+| **青瓷 · 晨光** | **星云 · 暮紫** |
+| [![青瓷 · 晨光在标准计算器工程中的实际效果](docs/images/workbench/jade.png)](docs/images/workbench/jade.png)<br>浅色编辑区，默认收起输出 | [![星云 · 暮紫在标准计算器工程中的实际效果](docs/images/workbench/nebula.png)](docs/images/workbench/nebula.png)<br>右侧工程树与代码小地图 |
+
+### 怀旧工作台
+
+| 旧时光 · 98 | 晴空 · XP |
+| --- | --- |
+| [![旧时光 · 98在标准计算器工程中的实际效果](docs/images/workbench/win98.png)](docs/images/workbench/win98.png)<br>立体按钮与层叠子窗口 | [![晴空 · XP在标准计算器工程中的实际效果](docs/images/workbench/meadow.png)](docs/images/workbench/meadow.png)<br>双下拉导航与底部文档标签 |
+| **涡轮 · 蓝屏** | **余晖 · 琥珀终端** |
+| [![涡轮 · 蓝屏在标准计算器工程中的实际效果](docs/images/workbench/turbo.png)](docs/images/workbench/turbo.png)<br>蓝底字符界面，工具栏置底 | [![余晖 · 琥珀终端在标准计算器工程中的实际效果](docs/images/workbench/amber.png)](docs/images/workbench/amber.png)<br>琥珀色文字与细线边框 |
+
+### 基础与专用工作台
+
+| ycIDE 默认 | 易语言经典 |
+| --- | --- |
+| [![ycIDE 默认在标准计算器工程中的实际效果](docs/images/workbench/default.png)](docs/images/workbench/default.png)<br>活动栏与标签页 | [![易语言经典在标准计算器工程中的实际效果](docs/images/workbench/classic.png)](docs/images/workbench/classic.png)<br>多排工具栏与多文档窗口 |
+| **经典多面板** | **极简专注** |
+| [![经典多面板在标准计算器工程中的实际效果](docs/images/workbench/multipanel.png)](docs/images/workbench/multipanel.png)<br>工程、窗体、属性和调试同屏 | [![极简专注在标准计算器工程中的实际效果](docs/images/workbench/focus.png)](docs/images/workbench/focus.png)<br>只留菜单和文档 |
+| **AI 编程** | **双屏工作台** |
+| [![AI 编程在标准计算器工程中的实际效果](docs/images/workbench/ai.png)](docs/images/workbench/ai.png)<br>右侧对话与修改预览 | [![双屏工作台在标准计算器工程中的实际效果](docs/images/workbench/dual.png)](docs/images/workbench/dual.png)<br>源码和设计并排，可分离到副屏 |
+
+在「设计皮肤 → 背景」中可为工作台、编辑器、侧栏和 AI 助手[分别设置壁纸](docs/images/workbench/background-studio.png)，支持 GIF 动图，图片随皮肤包分享。参见[预设与使用说明](docs/ycIDE皮肤预设与分享.md)和[可视化设计器与皮肤包格式](docs/ycIDE皮肤包格式.md)。
 
 ## 代码编辑
 
@@ -157,7 +223,8 @@
 | 简简单单 | 738822632 | — | — | — | 捐赠 |
 | ssxiaoqiao | 449834775 | — | — | — | 捐赠和测试 |
 | TermINatOr | 283100512 | — | — | — | 项目主要测试员 |
-| Tel: 小林子 喵~ | 452639766 | [452639766-cxl](https://github.com/452639766-cxl) | — | — | 项目测试、原生编译器长整数与双精度运算、数组和循环优化 |
+| Tel: 小林子 喵~ | 452639766 | [452639766-cxl](https://github.com/452639766-cxl) | — | — | 项目测试、原生编译器长整数与双精度运算、数组和循环优化、工程导入、菜单与编辑器输入修复 |
+|  | 896825328 | [**zx896825328**](https://github.com/zx896825328) | — | — | 编辑器光标与滚动定位、子程序跳转、悬停提示和参数补全 |
 | *其它群里测试和反馈的朋友们* | — | — | — | — | 测试、反馈 |
 
 </details>

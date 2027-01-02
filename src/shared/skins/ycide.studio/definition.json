@@ -1,0 +1,192 @@
+{
+  "editor": {
+    "grid": "fine",
+    "minimap": false,
+    "summary": false
+  },
+  "layout": {
+    "tree": {
+      "kind": "split",
+      "id": "sidebar",
+      "axis": "x",
+      "unit": "start",
+      "size": 264,
+      "first": {
+        "kind": "group",
+        "id": "primary",
+        "active": "project",
+        "items": [
+          "property",
+          "project",
+          "library"
+        ],
+        "edge": "bottom",
+        "collapsed": false
+      },
+      "second": {
+        "kind": "split",
+        "id": "footer",
+        "axis": "y",
+        "unit": "ratio",
+        "size": 0.77,
+        "first": {
+          "kind": "split",
+          "id": "secondary",
+          "axis": "x",
+          "unit": "end",
+          "size": 255,
+          "first": {
+            "kind": "documents",
+            "id": "documents"
+          },
+          "second": {
+            "kind": "group",
+            "id": "tools",
+            "active": "plugins",
+            "items": [
+              "libraries",
+              "plugins",
+              "git",
+              "themes"
+            ],
+            "edge": "top",
+            "collapsed": true
+          }
+        },
+        "second": {
+          "kind": "group",
+          "id": "bottom",
+          "active": "output",
+          "items": [
+            "output"
+          ],
+          "edge": "top",
+          "collapsed": false
+        }
+      }
+    },
+    "documents": "tabs",
+    "sidebar": "project",
+    "activity": "left",
+    "showActivity": false,
+    "toolbar": "top",
+    "status": true,
+    "editorEdge": "top",
+    "outputEdge": "bottom",
+    "outputOrder": [
+      "problems",
+      "compile",
+      "debug",
+      "terminal",
+      "hint"
+    ],
+    "outputTab": "compile",
+    "aiOpen": true,
+    "aiWidth": 410,
+    "sessionsWidth": 240,
+    "aiSide": "right"
+  },
+  "manifest": {
+    "format": 1,
+    "id": "ycide.studio",
+    "name": "VS 2022 蓝色",
+    "author": "ycIDE",
+    "license": "ycIDE 项目许可",
+    "version": "1.0.0",
+    "minHost": "0.1.10",
+    "entry": "layout.json",
+    "description": "浅蓝工具栏、橙色活动标签与底部输出。左侧查看工程，右侧可直接向 AI 助手提问。"
+  },
+  "menus": {
+    "order": [
+      "file",
+      "edit",
+      "view",
+      "insert",
+      "database",
+      "build",
+      "debug",
+      "tools",
+      "window",
+      "help"
+    ]
+  },
+  "style": {
+    "finish": "studio",
+    "font": "yahei",
+    "fontSize": 12,
+    "radius": 0,
+    "density": "compact",
+    "iconSize": 16
+  },
+  "theme": {
+    "base": "默认浅色",
+    "colors": {
+      "--text-primary": "#141414",
+      "--text-secondary": "#444444",
+      "--titlebar-bg": "#cbd5ef",
+      "--bg-primary": "#f6f8fc",
+      "--bg-secondary": "#ffffff",
+      "--bg-tertiary": "#e8edf8",
+      "--bg-input": "#ffffff",
+      "--toolbar-icon-color": "#1c355b",
+      "--toolbar-icon-disabled-color": "#848484",
+      "--statusbar-bg": "#40548c",
+      "--statusbar-text": "#ffffff",
+      "--border-color": "#aab6ce",
+      "--dialog-bg": "#f6f8fc",
+      "--panel-bg": "#ffffff",
+      "--border-focus": "#0a55b5",
+      "--table-header-bg": "#edf2fc",
+      "--table-header-text": "#000000",
+      "--table-bg": "#ffffff",
+      "--table-border": "#cdd6e5",
+      "--table-selection-bg": "#bad7fd",
+      "--table-cell-text": "#161616",
+      "--table-row-hover-bg": "#ecf4ff",
+      "--syntax-keyword": "#0000c5",
+      "--syntax-comment": "#008000",
+      "--syntax-string": "#a02620",
+      "--syntax-type": "#004699",
+      "--flow-line-main": "#293d88",
+      "--accent": "#375893",
+      "--bg-active": "#dce5f6",
+      "--bg-selection": "#c6dcff",
+      "--text-link": "#064db5"
+    }
+  },
+  "toolbars": {
+    "rows": [
+      [
+        "nav:back",
+        "|",
+        "file:newProject",
+        "file:openProject",
+        "file:save",
+        "file:saveAll",
+        "|",
+        "edit:undo",
+        "edit:redo",
+        "|",
+        "targets",
+        "debug:run",
+        "debug:stop",
+        "pause",
+        "debug:stepInto",
+        "debug:stepOver",
+        "debug:stepOut",
+        "debug:toggleBreakpoint",
+        "|",
+        "build:compile",
+        "edit:find",
+        "tools:settings"
+      ]
+    ]
+  },
+  "windows": {
+    "title": "merged",
+    "buttons": "right",
+    "detached": "accent",
+    "showTabs": true
+  }
+}

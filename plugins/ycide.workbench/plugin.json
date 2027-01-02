@@ -3,7 +3,7 @@
   "displayName": "工作台",
   "version": "1.0.0",
   "publisher": "ycide",
-  "description": "文件、编辑、查看、工具、帮助菜单及其命令与快捷键。",
+  "description": "文件、编辑、查看、工具、窗口、帮助菜单及其命令与快捷键。",
   "builtin": true,
   "engines": { "ycide": ">=0.0.5" },
   "contributes": {
@@ -12,6 +12,7 @@
       { "id": "edit", "title": "编辑", "mnemonic": "E", "order": 20 },
       { "id": "view", "title": "查看", "mnemonic": "V", "order": 30 },
       { "id": "tools", "title": "工具", "mnemonic": "T", "order": 70 },
+      { "id": "window", "title": "窗口", "mnemonic": "W", "order": 75 },
       { "id": "help", "title": "帮助", "mnemonic": "H", "order": 80 }
     ],
     "commands": [
@@ -43,6 +44,28 @@
       { "id": "view:output", "title": "输出面板" },
       { "id": "view:library", "title": "支持库" },
       { "id": "view:project", "title": "项目管理器" },
+      { "id": "view:search", "title": "搜索项目" },
+      { "id": "view:ai", "title": "AI 助手" },
+      { "id": "view:account", "title": "社区账号" },
+      { "id": "view:skins", "title": "皮肤与布局…" },
+      { "id": "window:welcome", "title": "起始页" },
+      { "id": "window:layout", "title": "布局与面板…" },
+      { "id": "window:reset", "title": "复位当前布局" },
+      { "id": "window:home", "title": "恢复 ycIDE 默认界面" },
+      { "id": "window:tabs", "title": "标签页模式" },
+      { "id": "window:mdi", "title": "多文档模式（MDI）" },
+      { "id": "window:rows", "title": "横向平铺" },
+      { "id": "window:columns", "title": "纵向平铺" },
+      { "id": "window:cascade", "title": "层叠窗口" },
+      { "id": "window:restoreAll", "title": "全部还原" },
+      { "id": "window:previous", "title": "上一个文档" },
+      { "id": "window:next", "title": "下一个文档" },
+      { "id": "window:maximize", "title": "最大化或还原当前文档" },
+      { "id": "window:minimize", "title": "最小化当前文档" },
+      { "id": "window:detach", "title": "分离当前文档" },
+      { "id": "window:recall", "title": "召回全部窗口" },
+      { "id": "window:closeOthers", "title": "关闭其他文档" },
+      { "id": "window:list", "title": "窗口列表…" },
       { "id": "theme:apply", "title": "切换主题" },
 
       { "id": "tools:com", "title": "OCX 组件转支持库" },
@@ -96,6 +119,10 @@
         { "command": "view:output", "group": "1_panels@2" },
         { "command": "view:library", "group": "1_panels@3" },
         { "command": "view:project", "group": "2_explorer@1" },
+        { "command": "view:search", "group": "2_explorer@2" },
+        { "command": "view:ai", "group": "2_explorer@3" },
+        { "command": "view:account", "group": "2_explorer@4" },
+        { "command": "view:skins", "group": "3_theme@0" },
         { "submenu": "ycide.themes", "title": "主题", "group": "3_theme@1" }
       ],
       "menubar/tools": [
@@ -105,6 +132,26 @@
         { "command": "tools:settings", "mnemonic": "S", "group": "2_settings@1" },
         { "command": "plugins:openManager", "mnemonic": "P", "group": "3_plugins@0" },
         { "command": "plugins:reload", "group": "3_plugins@1" }
+      ],
+      "menubar/window": [
+        { "command": "window:layout", "group": "1_layout@1" },
+        { "command": "window:reset", "group": "1_layout@2" },
+        { "command": "window:home", "group": "1_layout@3" },
+        { "command": "window:welcome", "group": "1_layout@4" },
+        { "command": "window:tabs", "group": "2_mode@4" },
+        { "command": "window:mdi", "group": "2_mode@5" },
+        { "command": "window:rows", "group": "3_arrange@6" },
+        { "command": "window:columns", "group": "3_arrange@7" },
+        { "command": "window:cascade", "group": "3_arrange@8" },
+        { "command": "window:restoreAll", "group": "3_arrange@9" },
+        { "command": "window:previous", "group": "4_focus@10" },
+        { "command": "window:next", "group": "4_focus@11" },
+        { "command": "window:maximize", "group": "4_focus@12" },
+        { "command": "window:minimize", "group": "4_focus@13" },
+        { "command": "window:detach", "group": "5_documents@14" },
+        { "command": "window:recall", "group": "5_documents@15" },
+        { "command": "window:closeOthers", "group": "5_documents@16" },
+        { "command": "window:list", "group": "6_list@17" }
       ],
       "menubar/help": [
         { "command": "help:topics", "mnemonic": "H", "group": "1_help@1" },
@@ -164,6 +211,7 @@
       { "command": "edit:undo", "key": "CmdOrCtrl+Z", "when": "!editableFocus" },
       { "command": "edit:redo", "key": "CmdOrCtrl+Y", "mac": "CmdOrCtrl+Shift+Z", "when": "!editableFocus" },
       { "command": "edit:redo", "key": "CmdOrCtrl+Y", "platforms": ["macos"], "when": "!editableFocus" },
+      { "command": "edit:redo", "key": "CmdOrCtrl+Shift+Z", "platforms": ["windows", "linux"], "when": "!editableFocus" },
       { "command": "nav:back", "key": "CmdOrCtrl+J" },
       { "command": "edit:cut", "key": "CmdOrCtrl+X", "when": "!editableFocus && !nativeTextSelection" },
       { "command": "edit:copy", "key": "CmdOrCtrl+C", "when": "!editableFocus && !nativeTextSelection" },
@@ -173,6 +221,10 @@
       { "command": "edit:find", "key": "CmdOrCtrl+F" },
       { "command": "edit:replace", "key": "CmdOrCtrl+H" },
 
+      { "command": "window:next", "key": "Ctrl+Tab" },
+      { "command": "window:previous", "key": "Ctrl+Shift+Tab" },
+      { "command": "window:list", "key": "CmdOrCtrl+Shift+W" },
+      { "command": "window:layout", "key": "CmdOrCtrl+Shift+L" },
       { "command": "help:topics", "key": "F1" }
     ]
   }

@@ -1,0 +1,389 @@
+/* 光带和玻璃只在宿主窗口内合成。保留设计器坐标和文本层的锐度。 */
+@media (forced-colors: none) {
+  [data-skin-finish='liquid'] {
+    --glass-edge:
+      inset 0 1px 1px #fff, inset 1px 0 1px #ffffffa8, inset -1px -1px 1px #ffffffb8,
+      inset 0 -3px 8px #547bb826, 0 2px 5px #2945811a;
+    --glass-tint: color-mix(in srgb, var(--bg-primary) 50%, transparent);
+    --glass-surface: linear-gradient(145deg, #ffffff58, transparent 47%, #ffffff18), var(--glass-tint);
+    --glass-filter: blur(18px) saturate(145%);
+    --titlebar-height: 36px;
+    --sidebar-header-height: 36px;
+  }
+  [data-skin-finish='liquid'] .app {
+    isolation: isolate;
+    background:
+      radial-gradient(
+        ellipse 58% 82% at -11% -19%,
+        transparent 71%,
+        #ffffff90 85%,
+        #ffffffdc 86%,
+        #467ee4b8 86.4%,
+        transparent 98%
+      ),
+      radial-gradient(
+        ellipse 66% 93% at 98% 116%,
+        transparent 77%,
+        #ffffff8c 88%,
+        #ffffffd9 89%,
+        #6468d58a 89.6%,
+        transparent 98%
+      ),
+      radial-gradient(
+        ellipse 98% 130% at 89% -39%,
+        transparent 63%,
+        #fff9 70%,
+        #fffc 70.3%,
+        #5376e790 70.7%,
+        transparent 84%
+      ),
+      radial-gradient(ellipse at 0% 85%, #4ed5fa, transparent 47%),
+      radial-gradient(ellipse at 86% 19%, #f7c9f0, transparent 48%),
+      linear-gradient(125deg, #a4ddff, #a5b7fb 30%, #d9c2ff 62%, #94baff);
+  }
+  [data-skin-finish='liquid']
+    :is(.app-body, .app-content, .dock-area, .skin-toolbar.toolbar, .skin-bar-line) {
+    background: transparent;
+    border: 0;
+  }
+  [data-skin-finish='liquid'] .app-body {
+    padding: 4px 10px 6px;
+    gap: 8px;
+  }
+  [data-skin-finish='liquid'] .titlebar {
+    background: color-mix(in srgb, var(--bg-primary) 42%, transparent);
+    border: 0;
+  }
+  [data-skin-finish='liquid'] .titlebar-title {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  [data-skin-finish='liquid'] .titlebar-menu-item > button {
+    border-radius: 12px;
+  }
+  [data-skin-finish='liquid'] .titlebar-controls .titlebar-btn {
+    box-shadow:
+      inset 0 1px 2px #fff8,
+      0 1px 2px #25376940;
+  }
+  [data-skin-finish='liquid'] .skin-toolbar.toolbar {
+    --sw-row: 44px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+  }
+  [data-skin-finish='liquid'] .skin-bar-line:not(.expanded) .skin-strip {
+    max-width: 100%;
+    flex: 0 1 auto;
+    margin: auto;
+    padding: 3px 12px;
+    box-sizing: border-box;
+    border-radius: var(--panel-override, 28px);
+    background: var(--glass-surface);
+    backdrop-filter: var(--glass-filter);
+    box-shadow:
+      var(--glass-edge),
+      0 6px 14px #3e558620;
+  }
+  [data-skin-finish='liquid'] .skin-toolbar :is(.toolbar-btn, .skin-targets select) {
+    height: 30px;
+    border-radius: 18px;
+  }
+  [data-skin-finish='liquid'] .skin-toolbar .toolbar-btn {
+    width: 33px;
+  }
+  [data-skin-finish='liquid'] .skin-targets select {
+    border-color: #ffffff94;
+    background: var(--glass-tint);
+  }
+  [data-skin-finish='liquid'] .app-body .activity-bar {
+    margin-block: 3px;
+    border: 0;
+    border-radius: var(--panel-override, 25px);
+    padding-block: 10px;
+    background: var(--glass-surface);
+    box-shadow: var(--glass-edge);
+  }
+  [data-skin-finish='liquid'] .activity-button {
+    border-radius: 50%;
+    color: var(--text-primary);
+  }
+  [data-skin-finish='liquid'] .activity-button.active {
+    background: linear-gradient(#4498ff, #0661da);
+    color: white;
+    border-color: #fff6;
+    box-shadow:
+      inset 0 1px 2px #fff9,
+      0 3px 7px #0060c44a;
+  }
+  [data-skin-finish='liquid'] .activity-button.active .vs-icon {
+    filter: brightness(0) invert(1);
+  }
+  [data-skin-finish='liquid'] .dock-layer > .sidebar,
+  [data-skin-finish='liquid'] :is(.output-panel, .editor, .ai-panel) {
+    border: none;
+    border-radius: var(--panel-radius, 20px);
+    background: var(--glass-surface);
+    box-shadow: var(--glass-edge);
+  }
+  /* 将模糊放入背景层，避免把右键菜单的固定定位限制在侧栏内。 */
+  [data-skin-finish='liquid'] .dock-layer > .sidebar {
+    width: calc(100% - 6px);
+  }
+  [data-skin-finish='liquid'] .dock-layer > .sidebar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    backdrop-filter: var(--glass-filter);
+  }
+  [data-skin-finish='liquid']
+    :is(
+      .sidebar-header,
+      .sidebar-tree-search,
+      .sidebar-panel,
+      .sidebar-content,
+      .output-toolbar,
+      .output-content,
+      .ai-panel-header
+    ) {
+    background: transparent;
+    border: 0;
+  }
+  [data-skin-finish='liquid'] .sidebar-header {
+    padding-inline: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  [data-skin-finish='liquid'] .sidebar-tree-search {
+    padding: 2px 10px 8px;
+  }
+  [data-skin-finish='liquid'] .sidebar-tree-search-input {
+    background: var(--glass-tint);
+    border-radius: 18px;
+    height: 29px;
+    border: 1px solid #ffffffaa;
+    box-shadow: inset 0 2px 4px #485c8617;
+    padding-inline: 12px;
+  }
+  [data-skin-finish='liquid'] .sidebar-content {
+    padding-inline: 7px;
+  }
+  [data-skin-finish='liquid'] .tree-item {
+    border-radius: 15px;
+    min-height: 27px;
+  }
+  [data-skin-finish='liquid'] .tree-item-active {
+    background: var(--glass-surface);
+    box-shadow: var(--glass-edge);
+    color: var(--accent);
+  }
+  [data-skin-finish='liquid'] .dock-divider:not(:hover) {
+    background: transparent;
+    border: 0;
+  }
+  [data-skin-finish='liquid'] .editor-tabs {
+    background: transparent;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  [data-skin-finish='liquid'] .editor-tabs .editor-tab {
+    background: transparent;
+    border: 0;
+    border-radius: 20px;
+    margin: 0;
+    color: var(--text-primary);
+  }
+  [data-skin-finish='liquid'] .editor-tabs .editor-tab.active {
+    background: var(--glass-surface);
+    box-shadow: var(--glass-edge);
+    font-weight: 600;
+  }
+  [data-skin-finish='liquid']
+    :is(.toolbar-btn:not(:disabled), .activity-button:not(.active), .editor-tab:not(.active)):hover {
+    box-shadow: var(--glass-edge);
+    background: var(--glass-surface);
+  }
+  [data-skin-finish='liquid'] .statusbar {
+    margin: 0 12px 7px;
+    border-radius: var(--panel-override, 16px);
+    background: var(--glass-surface);
+    border: 0;
+    box-shadow: var(--glass-edge);
+  }
+  [data-skin-finish='liquid'] :is(.titlebar-dropdown, .titlebar-submenu) {
+    border-radius: 15px;
+    padding: 6px;
+    background: color-mix(in srgb, var(--bg-primary) 87%, transparent);
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid #fff9;
+  }
+  [data-skin-finish='liquid'] .titlebar-dropdown-item {
+    border-radius: 10px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin-finish='liquid'] .app {
+    background: var(--bg-tertiary);
+  }
+  [data-skin-finish='liquid'] {
+    --glass-surface: var(--bg-secondary);
+    --glass-filter: none;
+  }
+}
+
+/* 底部程序坞保留按钮的原始命中区，只放大图标层。 */
+:is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+  > .skin-toolbar.toolbar {
+  --sw-row: 60px;
+  padding-block: 4px 8px;
+}
+:is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+  > .skin-toolbar
+  .skin-bar-line:not(.expanded)
+  .skin-strip {
+  overflow: visible;
+  padding: 5px 10px;
+  border-radius: var(--dock-radius, 23px);
+}
+:is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+  > .skin-toolbar
+  .skin-bar-line.expanded
+  .skin-strip {
+  border-radius: var(--panel-radius, 20px);
+  padding-block: 6px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+:is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+  > .skin-toolbar
+  .toolbar-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+}
+@media (forced-colors: none) {
+  :is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+    > .skin-toolbar {
+    & .skin-bar-line:not(.expanded) .skin-strip {
+      box-shadow:
+        var(--glass-edge),
+        0 5px 12px #36579536;
+    }
+    & .toolbar-btn:where([data-command]) {
+      --dock-color: #3867ca;
+      --dock-size: 1;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      border-radius: 15px;
+      color: white;
+    }
+    & .toolbar-btn[data-command='nav:back'] {
+      --dock-color: #526884;
+    }
+    & .toolbar-btn[data-command='file:openProject'] {
+      --dock-color: #e47b05;
+    }
+    & .toolbar-btn[data-command='edit:undo'] {
+      --dock-color: #6653ce;
+    }
+    & .toolbar-btn[data-command='edit:redo'] {
+      --dock-color: #984abc;
+    }
+    & .toolbar-btn[data-command='debug:run'] {
+      --dock-color: #04965d;
+    }
+    & .toolbar-btn[data-command='debug:stop'] {
+      --dock-color: #d63349;
+    }
+    & .toolbar-btn[data-command='build:compile'] {
+      --dock-color: #2a67ad;
+    }
+    & .toolbar-btn[data-command='view:search'] {
+      --dock-color: #007cae;
+    }
+    & .toolbar-btn[data-command='view:output'] {
+      --dock-color: #253854;
+    }
+    & .toolbar-btn[data-command='view:ai'] {
+      --dock-color: #a035a5;
+    }
+    & .toolbar-btn[data-command='tools:settings'] {
+      --dock-color: #57687c;
+    }
+    & .toolbar-btn[data-command]::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: var(--tile-radius, 12px);
+      background: linear-gradient(165deg, #ffffff66, transparent 58%, #16114425), var(--dock-color);
+      box-shadow:
+        inset 0 1px 2px #fffc,
+        inset 0 -1px 2px #07245630,
+        0 2px 4px #16347440;
+      transform: translateY(var(--dock-rise, 0px)) scale(var(--dock-size));
+      pointer-events: none;
+    }
+    & .toolbar-btn[data-command] > :is(.vs-icon, svg, img) {
+      position: relative;
+      transform: translateY(var(--dock-rise, 0px)) scale(calc(1.25 * var(--dock-size)));
+      pointer-events: none;
+    }
+    & .toolbar-btn[data-command] > :is(.vs-icon, svg) {
+      filter: brightness(0) invert(1) drop-shadow(0 1px 1px #0003);
+    }
+    &:is([data-icon-style='original'], [data-icon-style='gray']) .toolbar-btn[data-command] {
+      color: var(--text-primary);
+      &::before {
+        content: none;
+      }
+      & > :is(.vs-icon, svg, img) {
+        filter: var(--icon-treatment, none);
+      }
+    }
+    & .skin-overflow {
+      height: 36px;
+      margin-block: auto;
+      border-radius: 14px;
+      box-shadow: var(--glass-edge);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is([data-skin-finish='liquid'] .app, .st-sheet[data-skin-finish='liquid'])[data-dock='true']
+    > .skin-toolbar
+    .skin-bar-line:not(.expanded) {
+    & .toolbar-btn[data-command]::before,
+    & .toolbar-btn[data-command] > :is(.vs-icon, svg, img) {
+      transition: transform 155ms cubic-bezier(0.2, 0.75, 0.35, 1);
+    }
+    & .toolbar-btn:not(:disabled):is(:hover, :focus-visible) {
+      --dock-size: 1.34;
+      --dock-rise: -10px;
+      z-index: 2;
+    }
+    & .toolbar-btn:has(+ .toolbar-btn:enabled:hover),
+    & .toolbar-btn:enabled:hover + .toolbar-btn {
+      --dock-size: 1.08;
+      --dock-rise: -3px;
+    }
+  }
+}
+
+[data-skin-finish='liquid'] .app[data-toolbar='bottom'] .skin-preview {
+  bottom: 118px;
+  border-radius: 18px;
+  border-color: var(--border-color);
+  box-shadow: var(--glass-edge);
+  background: color-mix(in srgb, var(--bg-primary) 90%, transparent);
+  backdrop-filter: var(--glass-filter);
+}
+
+@media (forced-colors: none) {
+  [data-skin-finish='liquid'] .activity-button.active:has(img.activity-icon-original) {
+    background: linear-gradient(#fff9, #fffd);
+    box-shadow: inset 0 0 0 1px var(--accent), 0 2px 5px #52356825;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "ycide.classic",
+  "name": "易语言经典",
+  "version": "1.0.0",
+  "author": "ycIDE",
+  "minHost": "0.1.10",
+  "license": "ycIDE 项目许可，使用本仓库品牌图标与原创界面图形",
+  "description": "传统灰色工作台、双排工具栏、程序集导航和多文档窗口。",
+  "entry": "layout.json",
+  "requires": [
+    "layout",
+    "mdi",
+    "toolbar",
+    "theme",
+    "windows",
+    "welcome"
+  ],
+  "optional": [
+    "ycide.build",
+    "ycide.debug",
+    "ycide.git"
+  ]
+}

@@ -1,5 +1,9 @@
+import { ActivityIcon } from './workbench/skins/WorkbenchIcon'
+import { projectDocuments } from './workbench/skins/projectNavigation'
+import type { WorkspaceIndex } from './languages/eyc/workspaceIndex'
 import { tableLineMap } from './components/Editor/editorBlocksModelShared'
 import { querySymbol } from './languages/eyc/symbolIndex'
+import { sourcePathKey } from './languages/eyc/projectCallables'
 import { queryLibrary } from './workbench/agentLibrary'
 import { appendEvent, changeForm, readProperty, resolveUnit } from './workbench/agentDesigner'
 import type { OpenCodeToolResult } from '../../shared/openCode'
@@ -12,10 +16,9 @@ import { findWindowControlUnit, windowUnitKey } from '../../shared/plugin/window
 import { createPortal } from 'react-dom'
 import TitleBar from './components/TitleBar/TitleBar'
 import Toolbar from './components/Toolbar/Toolbar'
-import Sidebar from './components/Sidebar/Sidebar'
 import type { TreeNode, ProjectNodeAction } from './components/Sidebar/Sidebar'
 import { computeUnusedSubNames } from './components/Sidebar/unusedSubUtils'
-import Icon from './components/Icon/Icon'
+import Icon, { IconStyleContext } from './components/Icon/Icon'
 import Editor, { type EditorTab, type EditorHandle } from './components/Editor/Editor'
 import { addSnapshotValue, evaluateWatch } from '../../shared/debugExpression'
 import OutputPanel, { type OutputMessage, type CommandDetail, type FileProblem, type DebugPauseState } from './components/OutputPanel/OutputPanel'
@@ -39,7 +42,7 @@ import { resolveControlMethodDetail } from './components/Editor/editorCoreUtils'
 import { type RuntimePlatform } from './utils/shortcuts'
 import { documentVersion, DOCUMENT_VERSION_STALE } from '../../shared/plugin/documentVersion'
 import { isBuildOutput, type BuildTarget } from '../../shared/buildTargets'
-import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests, useEnabledManifests } from './workbench/commands'
+import { availableWorkbenchCommands, useCommandHandlers, executeCommand, executeLocalCommand, executeLegacyAction, dispatchKeybinding, onPluginMessage, getEnabledManifests, useEnabledManifests, usePluginModel } from './workbench/commands'
 import { runAgentTask, createProjectPathHelpers, collectEditableFiles, type AgentTaskResult, type AgentToolTrace, type AgentToolContext } from './workbench/aiAgent'
 import { collectAITools } from '../../shared/plugin/aiContributions'
 import { mountIdeActionLogger } from './utils/ideActionLogger'
@@ -58,6 +61,19 @@ import {
 import { createThemeDraftSession, type ThemeDraftSession } from '../../shared/theme-draft'
 import { THEME_TOKEN_GROUPS, DEFAULT_THEME_GROUP_GRADIENT, buildThemeGradientCss, type FlowLineMode, type FlowLineMultiConfig, type ThemeGradientsConfig, type ThemeGradientType, type ThemeTokenGroupId } from '../../shared/theme-tokens'
 import { DEFAULT_IDE_SETTINGS, resolveIDESettings, type IDESettings } from '../../shared/settings'
+import { collectCompilers } from '../../shared/plugin/compilerContributions'
+import { DockArea } from './workbench/layout/DockArea'
+import { debugFileKey } from './components/Editor/documentView'
+import { showAccount } from './components/CommunityAccount/Quota'
+import { watchAppearance } from './workbench/skins/appearance'
+import { SkinWelcome } from './workbench/skins/Welcome'
+import { SkinToolbar } from './workbench/skins/SkinToolbar'
+import { SkinManager } from './workbench/skins/SkinManager'
+import { useSkins, followCurrentTheme, usesSkinColors } from './workbench/skins/useSkins'
+import type { SkinPalette } from '../../shared/skin'
+import { LayoutDialog } from './workbench/layout/LayoutDialog'
+import { commandState, recallWindows, resetLayout } from './workbench/layout/controls'
+import { visible } from './workbench/layout/profiles'
 import { useUiLayoutStore, type SidebarTab } from './stores/uiLayoutStore'
 import { useSettingsStore } from './stores/settingsStore'
 import { setCursorPos } from './stores/cursorPosStore'
@@ -703,10 +719,8 @@ function App(): React.JSX.Element {
   }, [pathSeparator])
   // 布局/弹窗状态已迁入 uiLayoutStore（Zustand），变量名保持不变以兼容下方代码
   const sidebarWidth = useUiLayoutStore(s => s.sidebarWidth)
-  const setSidebarWidth = useUiLayoutStore(s => s.setSidebarWidth)
-  const outputHeight = useUiLayoutStore(s => s.outputHeight)
-  const setOutputHeight = useUiLayoutStore(s => s.setOutputHeight)
-  const showOutput = useUiLayoutStore(s => s.showOutput)
+  const layout = useUiLayoutStore(s => s.layout)
+  const reveal = useUiLayoutStore(s => s.reveal)
   const setShowOutput = useUiLayoutStore(s => s.setShowOutput)
   const showNewProject = useUiLayoutStore(s => s.showNewProject)
   const setShowNewProject = useUiLayoutStore(s => s.setShowNewProject)
@@ -718,12 +732,16 @@ function App(): React.JSX.Element {
   const [libraryDraft,setLibraryDraft]=useState('')
   const showAIPanel = useUiLayoutStore(s => s.showAIPanel)
   const toggleAIPanel = useUiLayoutStore(s => s.toggleAIPanel)
+  const hasOpenedAI = useRef(false)
+  if (showAIPanel) hasOpenedAI.current = true
   const ideSettings = useSettingsStore(s => s.ideSettings)
   // 插件命令处理函数里读最新设置用
   const ideSettingsRef = useRef(ideSettings)
   ideSettingsRef.current = ideSettings
   const setIdeSettings = useSettingsStore(s => s.setIdeSettings)
-  const gitEnabled = useEnabledManifests().some(m => m.id === 'ycide.git' && m.builtin) && !!window.api?.git
+  const plugins = usePluginModel()
+  const manifests = useEnabledManifests()
+  const gitEnabled = manifests.some(m => m.id === 'ycide.git' && m.builtin) && !!window.api?.git
   const [gitRoot, setGitRoot] = useState<HTMLDivElement | null>(null)
   const [themeListRoot, setThemeListRoot] = useState<HTMLDivElement | null>(null)
   const [themeManagerPortalRoot, setThemeManagerPortalRoot] = useState<HTMLElement | null>(null)
@@ -734,11 +752,7 @@ function App(): React.JSX.Element {
   const sidebarCollapsed = useUiLayoutStore(s => s.sidebarCollapsed)
   const setSidebarCollapsed = useUiLayoutStore(s => s.setSidebarCollapsed)
   const [selection, setSelection] = useState<SelectionTarget>(null)
-  const sidebarTab = useUiLayoutStore(s => s.sidebarTab)
   const setSidebarTab = useUiLayoutStore(s => s.setSidebarTab)
-  useEffect(() => {
-    if (!gitEnabled && sidebarTab === 'git') setSidebarTab('project')
-  }, [gitEnabled, sidebarTab, setSidebarTab])
   const [fileEncodingByPath, setFileEncodingByPath] = useState<Record<string, string>>({})
 
   const [openProjectFiles, setOpenProjectFiles] = useState<EditorTab[]>()
@@ -747,6 +761,7 @@ function App(): React.JSX.Element {
   // 覆盖 tab.value(用户实测:表格"没变化/要点两次/先出资源6后出资源5/放慢就好")。排队后每次
   // 都基于前一次的产物,一次即成。
   const insertResourceChainRef = useRef<Promise<void>>(Promise.resolve())
+  const [sourceIndex,setSourceIndex]=useState<WorkspaceIndex>()
   const [openEditorTabs, setOpenEditorTabs] = useState<EditorTab[]>([])
   const [projectTree, setProjectTree] = useState<TreeNode[]>([])
   useEffect(()=>{ window.dispatchEvent(new Event('ycide:project-index-change')) },[projectTree])
@@ -852,6 +867,7 @@ function App(): React.JSX.Element {
   const themeNoticeKeysRef = useRef<Set<string>>(new Set())
   const [targetPlatform, setTargetPlatform] = useState<TargetPlatform>('windows')
   const [targetArch, setTargetArch] = useState<TargetArch>('x64')
+  const welcomeRequested = useUiLayoutStore(s => s.welcome)
   const [recentOpened, setRecentOpened] = useState<RecentOpenedItem[]>([])
   const activityBarSide = useUiLayoutStore(s => s.activityBarSide)
   const setActivityBarSide = useUiLayoutStore(s => s.setActivityBarSide)
@@ -865,6 +881,20 @@ function App(): React.JSX.Element {
       unmount()
     }
   }, [])
+
+  const forgetProject = useCallback((path?:string) => {
+    setRecentOpened(prev => {
+      const next = prev.filter(item => item.type !== 'project' || (path && item.path !== path))
+      try {
+        localStorage.setItem(RECENT_OPENED_KEY, JSON.stringify(next))
+        // 打开的工程仍需要它自己的清单路径。清除记录不会关闭工程，也不会删除文件。
+        if (!currentProjectDir) for (const key of [LAST_PROJECT_EPP_KEY, LAST_FOLDER_KEY]) {
+          if (!path || localStorage.getItem(key) === path) localStorage.removeItem(key)
+        }
+      } catch { useUiLayoutStore.getState().notifyLayout('最近工程列表未能保存。') }
+      return next
+    })
+  }, [currentProjectDir])
 
   const pushRecentOpened = useCallback((item: RecentOpenedItem) => {
     if (item.type === 'project') {
@@ -1031,8 +1061,8 @@ function App(): React.JSX.Element {
   const toggleBreakpoint = useCallback((tabId?: string | null, line?: number) => {
     const fileId = tabId || activeFileIdRef.current
     if (!fileId || !line || line <= 0) return
-    const fileKey = getBaseName(fileId)
-    const editorFiles = editorRef.current?.getEditorFiles?.() || {}
+    const fileKey = debugFileKey(currentProjectDirRef.current,fileId)
+    const editorFiles = editorRef.current?.getEditorFiles?.(!!currentProjectDirRef.current) || {}
     const content = editorFiles[fileKey]
     const normalizedLine = (() => {
       if (!content) return line
@@ -1078,10 +1108,10 @@ function App(): React.JSX.Element {
   useEffect(() => {
     if (!debugPause) return
     const onStep = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || !['F10', 'F11'].includes(event.key)) return
+      if (event.isComposing || document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey || !['F10', 'F11'].includes(event.key)) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      if (!event.repeat) void continueDebugRun(event.key === 'F10' ? 'stepOver' : event.shiftKey ? 'stepOut' : 'stepInto')
+      if (!event.repeat) void executeCommand(event.key === 'F10' ? 'debug:stepOver' : event.shiftKey ? 'debug:stepOut' : 'debug:stepInto')
     }
     window.addEventListener('keydown', onStep, true)
     return () => window.removeEventListener('keydown', onStep, true)
@@ -1404,7 +1434,7 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     if (!debugPause || !activeFileId) return
-    if (getBaseName(activeFileId).toLowerCase() !== debugPause.file.toLowerCase()) return
+    if (debugFileKey(currentProjectDirRef.current,activeFileId).toLowerCase() !== debugPause.file.replace(/\\/g,'/').toLowerCase()) return
     syncDebugDisplayLine(debugPause.line)
   }, [activeFileId, debugPause, syncDebugDisplayLine])
 
@@ -1876,7 +1906,7 @@ function App(): React.JSX.Element {
   // 只更新 ref（供快捷键读取）+ 发布到 store（只让状态栏 Ln/Col 重渲染），不触发 App 重渲染。
   const handleEditorCursorChange = useCallback((line: number, col: number, sourceLine?: number) => {
     cursorRef.current = { line, column: col, sourceLine }
-    setCursorPos(line, col)
+    setCursorPos(line, col, sourceLine)
   }, [])
 
   const handleLibraryHint = useCallback((hint: { title: string; lines: string[] }) => {
@@ -1997,8 +2027,14 @@ function App(): React.JSX.Element {
   }, [])
 
   // 加载主题列表和当前主题
-  const applyTheme = useCallback(async (name: string, persist = true, incomingPayload?: ThemeTokenPayload | null): Promise<ThemeTokenPayload | null> => {
-    const theme = await window.api?.theme?.load(name)
+  const skinColors = useRef<SkinPalette | undefined>(undefined)
+  const applyTheme = useCallback(async (name: string, persist = true, incomingPayload?: ThemeTokenPayload | null, layer?: SkinPalette): Promise<ThemeTokenPayload | null> => {
+    if (persist && useUiLayoutStore.getState().skinPreview) {
+      useUiLayoutStore.getState().notifyLayout('请先保留或还原皮肤预览，再更改当前主题。')
+      return null
+    }
+    const raw = await window.api?.theme?.load(name)
+    const theme = layer && raw ? { ...raw, colors: { ...raw.colors, ...layer.colors } } : raw
     if (!theme?.colors) {
       pushThemeNotice('theme-apply-load-failed', '[主题] 主题未能完整加载，当前状态可能不完整。建议重启应用后重试。')
       return null
@@ -2036,6 +2072,18 @@ function App(): React.JSX.Element {
       payload = resolveThemeTokenPayload({ ...payload, gradients: theme.gradients }, theme.colors)
     }
 
+    if (layer) {
+      const mainColor = layer.colors?.['--flow-line-main']
+      const flowLine = layer.flowLine ?? (mainColor ? {
+        ...payload.flowLine,
+        single: { ...payload.flowLine.single, mainColor },
+        multi: { ...payload.flowLine.multi, mainColor }
+      } : payload.flowLine)
+      payload = resolveThemeTokenPayload({
+        ...payload, tokenValues: { ...payload.tokenValues, ...layer.colors },
+        flowLine, gradients: { ...payload.gradients, ...layer.gradients }
+      }, theme.colors)
+    }
     const root = document.documentElement
     // 键集不同的主题切换（如 59 键 → 31 键）会把上一主题多出的界面变量留在根上，
     // 表现为切主题后局部残留旧配色、重启才恢复——先清掉新主题没有的旧键。
@@ -2069,6 +2117,7 @@ function App(): React.JSX.Element {
       pushThemeNotice('theme-partial-apply', `[主题] 主题“${name}”仅部分生效，建议重启应用以完成应用。${missingRequired.length > 0 ? `缺失变量：${missingRequired.join(', ')}` : ''}`)
     }
     if (persist) {
+      followCurrentTheme()
       await persistCurrentThemePayload(name, payload)
     }
     if (themeRepairMessage) setThemeRepairMessage(null)
@@ -2086,7 +2135,11 @@ function App(): React.JSX.Element {
       return null
     }
     const nextPayload = payload.config?.themePayloads?.[payload.currentTheme]
-    const applied = await applyTheme(payload.currentTheme, false, nextPayload)
+    // 整理主题列表时，不应让删除无关主题打断皮肤的推荐配色。
+    const palette = usesSkinColors() ? skinColors.current : undefined
+    const useLayer = !showThemeManager && palette && payload.themes.includes(palette.base)
+    const applied = useLayer ? await applyTheme(palette.base, false, null, palette)
+      : await applyTheme(payload.currentTheme, false, nextPayload)
     if (notice) {
       pushThemeNotice(`theme-manager-notice:${payload.currentTheme}`, `[主题] ${notice}`, 'info', false)
     }
@@ -2155,6 +2208,7 @@ function App(): React.JSX.Element {
       return null
     }
 
+    followCurrentTheme()
     const payload = await applyTheme(saveResult.themeId, false, saveResult.themePayload)
     if (!payload) {
       setThemeSaveFeedback(`主题“${saveResult.themeId}”创建成功，但激活失败，请重新选择该主题。`)
@@ -2390,6 +2444,7 @@ function App(): React.JSX.Element {
       return { success: false, message: result.message || '创建主题失败，请更换名称后重试。' }
     }
 
+    followCurrentTheme()
     const payload = await syncThemeLifecycleState(result)
     if (payload) {
       setThemeDraftSession(createThemeDraftSession(result.themeId, payload))
@@ -2479,6 +2534,7 @@ function App(): React.JSX.Element {
     if (!config) {
       return { success: false, message: '保存主题失败，请稍后重试。' }
     }
+    followCurrentTheme()
     setThemeManagerCommittedThemeId(themeId)
     setThemeDraftSession(createThemeDraftSession(themeId, payload))
     setThemeSaveFeedback(null)
@@ -2522,6 +2578,7 @@ function App(): React.JSX.Element {
       return { success: false, message }
     }
 
+    followCurrentTheme()
     const payload = await applyTheme(saveResult.themeId, false, saveResult.themePayload)
     if (!payload) {
       const message = `主题“${saveResult.themeId}”保存成功，但激活失败，请重新选择该主题。`
@@ -2629,6 +2686,7 @@ function App(): React.JSX.Element {
       return { success: false, message }
     }
 
+    followCurrentTheme()
     const payload = await applyTheme(saveResult.themeId, false, saveResult.themePayload)
     if (!payload) {
       const message = `主题“${saveResult.themeId}”保存成功，但激活失败，请重新选择该主题。`
@@ -2703,10 +2761,25 @@ function App(): React.JSX.Element {
   const closeThemeDetail = useCallback(async () => {
     if (!await handleThemeDraftCloseIntent('close-button')) return false
     const restore = (await window.api.theme.getCurrent()).effectiveThemeId || themeManagerCommittedThemeId
-    if (restore && themeList.includes(restore)) await applyTheme(restore, false)
+    const palette = usesSkinColors() ? skinColors.current : undefined
+    if (palette && themeList.includes(palette.base)) await applyTheme(palette.base, false, null, palette)
+    else if (restore && themeList.includes(restore)) await applyTheme(restore, false)
     setShowThemeManager(false)
     return true
   }, [applyTheme, handleThemeDraftCloseIntent, setShowThemeManager, themeList, themeManagerCommittedThemeId])
+
+  const skins = useSkins({
+    currentTheme,
+    payload: getCurrentThemePayloadForManager,
+    apply: async (name, persist, payload, palette) => {
+      const applied = await applyTheme(name, persist, payload, palette)
+      if (applied) skinColors.current = palette
+      return applied
+    },
+    closeDraft: async () => showThemeManager || themeDraftSession ? closeThemeDetail() : true
+  })
+  const { startup: startSkinSession } = skins
+  const bootAppearance = useRef(false)
 
   // 主题列表变化时同步主题来源；插件启停可能增减插件提供的主题，届时重新获取列表
   useEffect(() => {
@@ -2725,16 +2798,20 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     (async () => {
-      const list = await window.api?.theme?.getList()
-      if (list) setThemeList(list)
-      const saved = await window.api?.theme?.getCurrent()
-      if (!saved?.effectiveThemeId) return
-      await applyTheme(saved.effectiveThemeId, false, saved.themePayload)
-      if (saved.warning) {
-        handleThemeWarning(saved.warning)
+      if (bootAppearance.current) return
+      bootAppearance.current = true
+      try {
+        const list = await window.api?.theme?.getList()
+        if (list) setThemeList(list)
+        const saved = await window.api?.theme?.getCurrent()
+        if (!saved?.effectiveThemeId) return
+        await applyTheme(saved.effectiveThemeId, false, saved.themePayload)
+        if (saved.warning) handleThemeWarning(saved.warning)
+      } finally {
+        await startSkinSession()
       }
     })()
-  }, [applyTheme, handleThemeWarning])
+  }, [applyTheme, handleThemeWarning, startSkinSession])
 
 
   useEffect(() => {
@@ -2783,7 +2860,7 @@ function App(): React.JSX.Element {
       document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
         popup.document.head.appendChild(node.cloneNode(true))
       })
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
+      watchAppearance(popup)
 
       const handlePopupClosed = (): void => {
         setIdeSettings(resolveIDESettings(settingsBaselineRef.current))
@@ -2797,19 +2874,12 @@ function App(): React.JSX.Element {
       setSettingsPortalRoot(root)
     } else {
       const popup = settingsWindowRef.current
-      popup.document.documentElement.style.cssText = document.documentElement.style.cssText
       popup.focus()
       const root = popup.document.getElementById('settings-root') as HTMLElement | null
       setSettingsPortalRoot(root)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showSettings])
-
-  useEffect(() => {
-    const popup = settingsWindowRef.current
-    if (!popup || popup.closed) return
-    popup.document.documentElement.style.cssText = document.documentElement.style.cssText
-  }, [ideSettings])
 
   useEffect(() => () => {
     if (settingsWindowRef.current && !settingsWindowRef.current.closed) {
@@ -3316,6 +3386,9 @@ function App(): React.JSX.Element {
     }
 
     editorRef.current?.clearAllTabs()
+    setDebugPause(null)
+    setDebugResumePending(false)
+    setSourceIndex(undefined)
     setOpenProjectFiles([])
     setProjectTree([])
     setCurrentProjectDir('')
@@ -3608,17 +3681,23 @@ function App(): React.JSX.Element {
       return openProjectByEppPath(filePath)
     }
 
-    const tab = await buildTabFromPath(filePath)
-    if (!tab) return false
-    editorRef.current?.openFile(tab)
-    if (targetLine && targetLine > 0) {
-      // 跨文档切换时，目标编辑器与行布局可能尚未稳定；分多拍重试可避免需要二次双击。
-      window.setTimeout(() => editorRef.current?.navigateToLine(targetLine, tab.id), 80)
-    }
+    const session=projectSession.current
+    const pathKey = sourcePathKey(filePath)
+    const opened = openTabsRef.current.find(t => t.filePath && sourcePathKey(t.filePath) === pathKey)
+    const tab = opened ?? await buildTabFromPath(filePath)
+    if (!tab || projectSession.current!==session) return false
+    editorRef.current?.openFile(tab, targetLine)
     const label = getBaseName(filePath) || filePath
     pushRecentOpened({ type: 'file', path: filePath, label })
     return true
   }, [buildTabFromPath, getBaseName, joinPath, openProjectByEppPath, pushRecentOpened, runEProjectImport])
+
+  const locateReview = useCallback(async (path: string, line: number) => {
+    // 差异里的“定位”只打开当前文件，不导入工程，也不把预览内容写回磁盘。
+    if (!path || /\.(epp|e|ec)$/i.test(path) || !await openFileByPath(path, line)) {
+      throw Error('无法定位到当前文件，请确认文件仍在工作区。')
+    }
+  }, [openFileByPath])
 
   useEffect(() => {
     openFileByPathRef.current = openFileByPath
@@ -3669,17 +3748,20 @@ function App(): React.JSX.Element {
       if (!payload?.path) return
       try {
         if (payload.type === 'project') {
-          const lowerPath = payload.path.toLowerCase()
-          if (lowerPath.endsWith('.epp')) {
-            await openProjectByEppPath(payload.path)
-          } else {
-            await openWorkspaceFolderByPath(payload.path)
+          const epp = /\.epp$/i.test(payload.path)
+          const current = currentProjectDirRef.current
+          const active = epp ? localStorage.getItem(LAST_PROJECT_EPP_KEY) : current
+          // 在起始页重新选择当前工程时只返回编辑区，避免重新加载覆盖未保存文档。
+          if (current && active && isProjectWorkspace === epp &&
+              normalizeProjectPathForCompare(active) === normalizeProjectPathForCompare(payload.path)) {
+            useUiLayoutStore.setState({ welcome: false })
+            return true
           }
-        } else {
-          await openFileByPath(payload.path)
+          return await (epp ? openProjectByEppPath(payload.path) : openWorkspaceFolderByPath(payload.path))
         }
+        return await openFileByPath(payload.path)
       } catch {
-        // 忽略无效最近打开项
+        return false
       }
     },
 
@@ -3704,8 +3786,8 @@ function App(): React.JSX.Element {
     'file:newProject': () => {
       setShowNewProject(true)
     },
-    'file:openProject': async () => {
-      const selection = await window.api?.project?.openEpp()
+    'file:openProject': async (mode?: unknown) => {
+      const selection = await window.api?.project?.openEpp(mode === 'importE')
       if (!selection || selection.status === 'canceled') return
       if (selection.status === 'epp') {
         await openProjectByEppPath(selection.eppPath)
@@ -3735,8 +3817,19 @@ function App(): React.JSX.Element {
       }
       await openWorkspaceFolderByPath(selection.folderPath)
     },
+    'view:skins': skins.open,
+    'view:ai': () => openAIPanel(),
+    'view:search': () => openSearchPanel(),
+    'view:account': () => { window.dispatchEvent(new Event(showAccount)) },
+    'view:project': () => useUiLayoutStore.getState().reveal('project'),
+    'view:property': () => useUiLayoutStore.getState().reveal('property'),
+    'window:welcome': () => useUiLayoutStore.setState({ welcome: true }),
+    'window:layout': () => useUiLayoutStore.getState().setLayoutDialog(true),
+    'window:reset': () => resetLayout(),
+    'window:home': () => skins.reset(),
+    'window:recall': recallWindows,
     'file:save': () => {
-      editorRef.current?.save()
+      if (actions['file:save']) editorRef.current?.save()
     },
     'file:saveAs': () => {
       editorRef.current?.saveAs()
@@ -3786,7 +3879,7 @@ function App(): React.JSX.Element {
       editorRef.current?.editorAction('navBack')
     },
     'build:compile': () => {
-      handleCompile()
+      if (actions['build:compile']) return handleCompile()
     },
     'build:static': () => handleCompile({ outputType: 'Project', staticLink: true }),
     'build:as': (outputType: unknown) => {
@@ -3821,9 +3914,9 @@ function App(): React.JSX.Element {
       {
         const fileId = activeFileIdRef.current
         if (!fileId) return
-        const fileKey = getBaseName(fileId)
+        const fileKey = debugFileKey(currentProjectDirRef.current,fileId)
         const requestedLine = (cursorRef.current.sourceLine ?? cursorRef.current.line)!
-        const editorFiles = editorRef.current?.getEditorFiles?.() || {}
+        const editorFiles = editorRef.current?.getEditorFiles?.(true) || {}
         const content = editorFiles[fileKey]
         const targetLine = (() => {
           if (!content) return requestedLine
@@ -3859,7 +3952,7 @@ function App(): React.JSX.Element {
       }
     },
     'debug:stepOver': async () => {
-      await continueDebugRun('stepOver')
+      if (actions['debug:stepOver']) await continueDebugRun('stepOver')
     },
     'debug:stepInto': async () => {
       await continueDebugRun('stepInto')
@@ -3885,6 +3978,7 @@ function App(): React.JSX.Element {
     'tools:themeManager': () => {
       openSidebarPanel('themes')
     },
+    'help:topics': () => useUiLayoutStore.setState({ welcome: true }),
     'help:update': () => window.api?.about?.checkUpdate?.(),
     'help:about': () => {
       setShowAbout(true)
@@ -4538,7 +4632,7 @@ function App(): React.JSX.Element {
 
     // 子程序节点优先按名称实时定位，避免项目树缓存行号在编辑后漂移到错误位置。
     if (targetType === 'sub' && (targetLabel || '').trim()) {
-      await openFileByPath(filePath)
+      if (!await openFileByPath(filePath)) return
       const subName = (targetLabel || '').trim()
       // 传目标文件路径：标签提交可能晚于此次调用，Editor 会在目标文件成为活动标签后再执行跳转。
       editorRef.current?.navigateToSubprogram(subName, targetLine, filePath)
@@ -4681,8 +4775,7 @@ function App(): React.JSX.Element {
   }, [showNewProject])
 
   const openSidebarPanel = (panel: SidebarTab): void => {
-    setSidebarCollapsed(false)
-    setSidebarTab(panel)
+    reveal(panel)
   }
 
   const reloadAfterGit = async (root: string, scope: NonNullable<GitOutcome['reload']>) => {
@@ -4715,10 +4808,8 @@ function App(): React.JSX.Element {
   }
 
   const openSearchPanel = useCallback(() => {
-    setSidebarCollapsed(false)
-    setSidebarTab('project')
-    setShowOutput(true)
-    setOutputMessages(prev => [...prev, { type: 'info', text: '搜索功能正在开发中。' }])
+    useUiLayoutStore.getState().reveal('project')
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.sidebar-tree-search-input[aria-label="搜索项目管理器"]')?.select())
   }, [])
 
   const aiPopupRef = useRef<Window | null>(null)
@@ -4767,7 +4858,7 @@ function App(): React.JSX.Element {
     if (!activeTab) return null
     return activeTab.filePath || activeTab.label
   })()
-  const activeTabForEncoding = openTabsRef.current.find(item => item.id === activeFileId) || null
+  const activeTabForEncoding = openEditorTabs.find(item => item.id === activeFileId) || null
   const activeFileEncodingLabel = (() => {
     const filePath = activeTabForEncoding?.filePath
     if (!filePath) return ''
@@ -5665,6 +5756,14 @@ function App(): React.JSX.Element {
   const handleDebugRunToCursor = useCallback(() => { void handleMenuAction('debug:runToCursor') }, [handleMenuAction])
   const handleToolbarNew = useCallback(() => { void handleMenuAction('file:newFile') }, [handleMenuAction])
   const handleToolbarOpen = useCallback(() => { void handleMenuAction('file:openFile') }, [handleMenuAction])
+  const handleToolbarCompile = useCallback(() => { void executeCommand('build:compile') }, [])
+  const MainToolbar = skins.skin?.definition.toolbars ? SkinToolbar : Toolbar
+  const hasFile = !!activeFileId && openEditorTabs.some(t=>t.id===activeFileId)
+  const actions = useMemo(()=>commandState(plugins.commands,{
+    hasFile, hasProject:!!currentProjectDir && isProjectWorkspace,
+    paused:!!debugPause && !debugResumePending, compiler:collectCompilers(manifests).length>0,
+    canBuild: !isCompiling && !isRunning && !['checking','warming','failed','no-compiler'].includes(warmupState.phase),
+  }),[plugins,manifests,hasFile,currentProjectDir,isProjectWorkspace,debugPause,debugResumePending,isCompiling,isRunning,warmupState.phase])
   const handleToolbarSave = useCallback(() => { void handleMenuAction('file:save') }, [handleMenuAction])
   const handleToolbarUndo = useCallback(() => { void handleMenuAction('edit:undo') }, [handleMenuAction])
   const handleToolbarRedo = useCallback(() => { void handleMenuAction('edit:redo') }, [handleMenuAction])
@@ -5689,20 +5788,33 @@ function App(): React.JSX.Element {
   const allProblems = useMemo(() => [...fileProblems, ...designProblems], [fileProblems, designProblems])
   const problemErrorCount = useMemo(() => allProblems.filter(p => p.severity === 'error').length, [allProblems])
   const problemWarningCount = useMemo(() => allProblems.filter(p => p.severity === 'warning').length, [allProblems])
+  const navigation = useMemo(()=>({
+    openCount:openEditorTabs.length, projectDir:currentProjectDir || undefined, tabs:projectDocuments(openEditorTabs,sourceIndex), activeId:activeFileId,
+    onNavigate:(tab:EditorTab,line:number)=>{
+      useUiLayoutStore.setState({welcome:false})
+      editorRef.current?.rememberNavigation()
+      if (tab.id.startsWith('indexed:') && tab.filePath) void openFileByPath(tab.filePath,line)
+      else editorRef.current?.openFile(tab,line)
+    },
+    read:readFileForExternalCheck,
+    paste:(text:string)=>editorRef.current?.pasteHistory(text) ?? false
+  }),[currentProjectDir,openEditorTabs,sourceIndex,activeFileId,openFileByPath,readFileForExternalCheck])
   const displayDebugPause = useMemo(
     () => (debugPause ? { ...debugPause, line: debugDisplayLine ?? debugPause.line } : null),
     [debugPause, debugDisplayLine],
   )
   const handleDebugContinueClick = useCallback(() => { void continueDebugRun() }, [continueDebugRun])
   const handleProblemClick = useCallback((p: FileProblem) => {
-    editorRef.current?.navigateToLine(p.line)
-  }, [])
+    if (p.file && currentProjectDirRef.current)openErrorLocation(p.file,p.line)
+    else editorRef.current?.navigateToLine(p.line)
+  }, [openErrorLocation])
   const handleReopenWithEncodingClick = useCallback((encoding: string) => {
     void handleReopenCurrentFileWithEncoding(encoding)
   }, [handleReopenCurrentFileWithEncoding])
 
   return (
-    <div className={`app${isWorkspaceEmpty ? ' app-empty-workspace' : ''}`}>
+    <IconStyleContext.Provider value={skins.skin?.definition.style?.iconStyle}>
+    <div className={`app${isWorkspaceEmpty ? ' app-empty-workspace' : ''}`} data-icon-style={skins.skin?.definition.style?.iconStyle} data-ai-side={layout.aiSide} data-toolbar-align={skins.skin?.definition.style?.toolbarAlign} data-toolbar={layout.toolbar === 'dock' ? 'bottom' : layout.toolbar} data-dock={layout.toolbar === 'dock' || undefined} data-status={layout.status}>
       {backgroundImageUrl && ideSettings.backgroundForegroundOpacity < 100 && (
         <div
           className={`app-background-image app-background-image-${ideSettings.backgroundImageFit}${ideSettings.backgroundFrostedGlass ? ' app-background-image-frosted' : ''}`}
@@ -5714,12 +5826,22 @@ function App(): React.JSX.Element {
           } as React.CSSProperties}
         />
       )}
-      <TitleBar onCommand={executeCommand} onWindowClose={handleWindowCloseClick} runtimePlatform={runtimePlatform} hasProject={!!currentProjectDir && isProjectWorkspace} hasWorkspace={!!currentProjectDir} hasOpenFile={(openProjectFiles?.length ?? 0) > 0} themes={themeList} currentTheme={currentTheme} recentOpened={recentOpened} />
-      <Toolbar
+      <TitleBar
+        projectName={projectTree[0]?.label || currentProjectDir?.split(/[\\/]/).filter(Boolean).pop()}
+        documentName={activeTabForEncoding?.label || docType}
+        modified={!!activeTabForEncoding && isEditorTabModifiedSnapshot(activeTabForEncoding)}
+        onCommand={executeCommand} onWindowClose={handleWindowCloseClick} runtimePlatform={runtimePlatform} hasProject={!!currentProjectDir && isProjectWorkspace} hasWorkspace={!!currentProjectDir} hasOpenFile={hasFile} actions={actions} fileCount={openEditorTabs.length} themes={themeList} currentTheme={currentTheme} recentOpened={recentOpened} />
+      <MainToolbar
+        {...(skins.skin?.definition.toolbars ? {
+          hasWorkspace: !!currentProjectDir, hasOpenFile: hasFile,
+          navigation
+        } : {})}
         hasProject={!!currentProjectDir && isProjectWorkspace}
         canCompileRun={canCompileRunCurrentTab}
         runtimePlatform={runtimePlatform}
         preserveOriginalIconColors={themeIconConfig.preserveToolbarIconOriginalColors}
+        actions={actions}
+        onCompile={handleToolbarCompile}
         onCompileRun={handleCompileRun}
         onStop={handleStop}
         onDebugPause={() => {
@@ -5745,7 +5867,7 @@ function App(): React.JSX.Element {
         onRedo={handleToolbarRedo}
       />
       <div className={`app-body${isWorkspaceEmpty ? ' app-body-empty-workspace' : ''}${activityBarSide === 'right' ? ' app-body-right' : ''}`}>
-        <aside className={`activity-bar${activityBarSide === 'right' ? ' activity-bar-right' : ''}`} role="navigation" aria-label="主活动栏" onContextMenu={handleActivityBarContextMenu}>
+        <aside hidden={!layout.showActivity} className={`activity-bar${activityBarSide === 'right' ? ' activity-bar-right' : ''}`} role="navigation" aria-label="主活动栏" onContextMenu={handleActivityBarContextMenu}>
           <button
             type="button"
             className="activity-button"
@@ -5753,10 +5875,10 @@ function App(): React.JSX.Element {
             aria-label={sidebarCollapsed ? '展开侧边栏' : '收缩侧边栏'}
             onClick={toggleSidebarCollapse}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name={sidebarCollapsed ? 'expand-right' : 'collapse-left'} size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name={sidebarCollapsed ? 'expand-right' : 'collapse-left'} size={ideSettings.toolbarIconSize} />
           </button>
           {SIDEBAR_ACTIVITIES.map(({ id, label, icon }) => {
-            const active = !sidebarCollapsed && sidebarTab === id
+            const active = visible(layout,id)
             return (
               <button
                 key={id}
@@ -5768,7 +5890,7 @@ function App(): React.JSX.Element {
                 aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
                 onClick={() => openSidebarPanel(id)}
               >
-                <Icon preserveOriginalColors className="activity-icon-original" name={icon} size={ideSettings.toolbarIconSize} />
+                <ActivityIcon preserveOriginalColors className="activity-icon-original" name={icon} size={ideSettings.toolbarIconSize} />
               </button>
             )
           })}
@@ -5779,51 +5901,51 @@ function App(): React.JSX.Element {
             aria-label="搜索"
             onClick={openSearchPanel}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name="search" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name="search" size={ideSettings.toolbarIconSize} />
           </button>
           {gitEnabled && <button
             type="button"
-            className={`activity-button${!sidebarCollapsed && sidebarTab === 'git' ? ' active' : ''}`}
-            aria-pressed={!sidebarCollapsed && sidebarTab === 'git'}
+            className={`activity-button${visible(layout,'git') ? ' active' : ''}`}
+            aria-pressed={visible(layout,'git')}
             aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             title="源代码管理"
             aria-label="源代码管理"
             onClick={() => void executeCommand('git:open')}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name="source-control" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name="source-control" size={ideSettings.toolbarIconSize} />
           </button>}
           <button
             type="button"
-            className={`activity-button${!sidebarCollapsed && sidebarTab === 'libraries' ? ' active' : ''}`}
-            aria-pressed={!sidebarCollapsed && sidebarTab === 'libraries'}
+            className={`activity-button${visible(layout,'libraries') ? ' active' : ''}`}
+            aria-pressed={visible(layout,'libraries')}
             aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             title="支持库管理"
             aria-label="支持库管理"
             onClick={() => void executeCommand('tools:library')}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name="library-manager" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name="library-manager" size={ideSettings.toolbarIconSize} />
           </button>
           <button
             type="button"
-            className={`activity-button${!sidebarCollapsed && sidebarTab === 'plugins' ? ' active' : ''}`}
-            aria-pressed={!sidebarCollapsed && sidebarTab === 'plugins'}
+            className={`activity-button${visible(layout,'plugins') ? ' active' : ''}`}
+            aria-pressed={visible(layout,'plugins')}
             aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             title="插件"
             aria-label="插件"
             onClick={() => void executeCommand('plugins:openManager')}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name="extension" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name="extension" size={ideSettings.toolbarIconSize} />
           </button>
           <button
             type="button"
-            className={`activity-button${!sidebarCollapsed && sidebarTab === 'themes' ? ' active' : ''}`}
+            className={`activity-button${visible(layout,'themes') ? ' active' : ''}`}
             title="主题管理器"
             aria-label="主题管理器"
-            aria-pressed={!sidebarCollapsed && sidebarTab === 'themes'}
+            aria-pressed={visible(layout,'themes')}
             aria-controls={sidebarCollapsed ? undefined : 'workbench-side-panel'}
             onClick={() => openSidebarPanel('themes')}
           >
-            <Icon className="activity-icon-original" name="color-picker" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon className="activity-icon-original" name="color-picker" size={ideSettings.toolbarIconSize} />
           </button>
           <button
             type="button"
@@ -5832,10 +5954,11 @@ function App(): React.JSX.Element {
             aria-label="AI 助手"
             onClick={openAIPanel}
           >
-            <Icon preserveOriginalColors className="activity-icon-original" name="spy" size={ideSettings.toolbarIconSize} />
+            <ActivityIcon preserveOriginalColors className="activity-icon-original" name="spy" size={ideSettings.toolbarIconSize} />
           </button>
-          <CommunityAccount iconSize={ideSettings.toolbarIconSize} />
+          {layout.showActivity && <CommunityAccount iconSize={ideSettings.toolbarIconSize} />}
         </aside>
+        {!layout.showActivity && <div className="workbench-account"><CommunityAccount iconSize={ideSettings.toolbarIconSize} /></div>}
         {activityBarContextMenu && (
           <div
             className="activity-context-menu"
@@ -5853,7 +5976,7 @@ function App(): React.JSX.Element {
             </button>
           </div>
         )}
-        <div className="app-content">
+        <div className="app-content" data-original-icon-colors={skins.skin?.definition.style?.iconStyle === 'original' || themeIconConfig.preserveToolbarIconOriginalColors}>
           <LibraryViewer platform={targetPlatform}
             insert={text=>editorRef.current?.insertLibraryCode(text) ?? false}
             locate={target=>{
@@ -5873,96 +5996,99 @@ function App(): React.JSX.Element {
           {gitEnabled && <GitPanel key={currentProjectDir} target={gitRoot} dir={currentProjectDir}
             activeFile={openEditorTabs.find(tab => tab.id === activeFileId)?.filePath}
             dirty={gitRoot ? openEditorTabs.filter(isEditorTabModifiedSnapshot).flatMap(t => t.filePath ? [t.filePath] : []) : []}
-            reload={reloadAfterGit} />}
-          <LibraryBrowser visible={!sidebarCollapsed && sidebarTab === 'libraries'} targetPlatform={targetPlatform}
+            locate={locateReview} reload={reloadAfterGit} />}
+          <LibraryBrowser visible={visible(layout,'libraries')} targetPlatform={targetPlatform}
             openDetail={name => editorRef.current?.openLibraryDetail(name)}>
-          <PluginBrowser visible={!sidebarCollapsed && sidebarTab === 'plugins'} storeIndexUrl={ideSettings.libraryStoreIndexUrl}
+          <PluginBrowser visible={visible(layout,'plugins')} storeIndexUrl={ideSettings.libraryStoreIndexUrl}
             openDetail={name => editorRef.current?.openPluginDetail(name)}>
-          <div className="app-workspace">
-            <div
-              className={`app-side${activityBarSide === 'right' ? ' app-side-right' : ''}`}
-              data-original-icon-colors={themeIconConfig.preserveToolbarIconOriginalColors}
-            >
-              {!sidebarCollapsed && (
-                <Sidebar gitPanelRef={setGitRoot} themeListRef={setThemeListRoot} width={sidebarWidth} onResize={setSidebarWidth} placement={activityBarSide} selection={selection} activeTab={sidebarTab} onSelectControl={setSelection} onPropertyChange={(kind, ctrlId, prop, val) => editorRef.current?.updateFormProperty(kind, ctrlId, prop, val)} projectTree={projectTree} onOpenFile={handleOpenFile} activeFileId={activeFileId ? activeFileId.replace(/^.*[\\/]/, '') : null} projectDir={currentProjectDir} openTabs={openEditorTabs} onEventNavigate={(sel, eventName, eventArgs, eventReturnType) => editorRef.current?.navigateToEventSub(sel, eventName, eventArgs, eventReturnType)} onSaveProject={handleSaveSingleProject} onCloseProject={(projectDir) => { void handleCloseSingleProject(projectDir) }} onLibraryChange={handleLibraryChange} onLibraryHint={handleLibraryHint} onProjectNodeAction={(action, node) => { void handleProjectNodeAction(action, node) }} canPasteWindow={copiedWindowFile != null} />
-              )}
-              <div className="app-main">
-                <Editor
-                  ref={editorRef}
-                  themeName={showThemeManager ? currentTheme : undefined}
-                  themeDirty={!!themeDraftSession?.dirty}
-                  themeDetailRef={setThemeManagerPortalRoot}
-                  onCloseTheme={closeThemeDetail}
-                  onSelectControl={setSelection}
-                  onSidebarTab={setSidebarTab}
-                  onPreviewWindow={handlePreviewWindow}
-                  selection={selection}
-                  openProjectFiles={openProjectFiles}
-                  onOpenTabsChange={handleOpenTabsChange}
-                  onActiveTabChange={setActiveFileId}
-                  loadRenameTab={buildTabFromPath}
-                  renameManifest={isProjectWorkspace ? localStorage.getItem(LAST_PROJECT_EPP_KEY) || undefined : undefined}
-                  onOpenDefinition={openFileByPath}
-                  onCommandClick={handleCommandClick}
-                  onCommandClear={handleCommandClear}
-                  onProblemsChange={setFileProblems}
-                  onCursorChange={handleEditorCursorChange}
-                  onDocTypeChange={setDocType}
-                  projectDir={currentProjectDir}
-                  onProjectTreeRefresh={refreshProjectTree}
-                  breakpointsByFile={breakpointsByFile}
-                  debugLocation={debugPause && !debugResumePending ? { file: debugPause.file, line: debugPause.line } : null}
-                  debugVariables={debugResumePending ? [] : debugPause?.variables || []}
-                  currentTheme={currentTheme}
-                  themeTokenValues={themeTokenValues}
-                  editorFontFamily={ideSettings.editorFontFamily}
-                  editorFontSize={ideSettings.editorFontSize}
-                  editorLineHeight={ideSettings.editorLineHeight}
-                  editorFreezeSubTableHeader={ideSettings.editorFreezeSubTableHeader}
-                  recentProjects={currentProjectDir ? undefined : recentOpened.filter(item => item.type === 'project')}
-                  onOpenRecentProject={item => void executeCommand('file:openRecent', { type: 'project', path: item.path })}
-                  designerCanvasMode={ideSettings.designerCanvasMode}
-                  editorShowMinimapPreview={ideSettings.editorShowMinimapPreview}
-                  editorShowVarSummaryPanel={ideSettings.editorShowVarSummaryPanel}
-                  tableRendererId={ideSettings.tableRendererId}
-                  targetPlatform={targetPlatform}
-                  targetArch={targetArch}
-                  readFileForExternalCheck={readFileForExternalCheck}
-                  resolveFileEncoding={resolveFileEncoding}
-                />
-              </div>
-            </div>
-          </div>
+          <DockArea gitEnabled={gitEnabled}
+            sidebar={{
+              gitPanelRef:setGitRoot, themeListRef:setThemeListRoot, selection, onSelectControl:setSelection,
+              onPropertyChange:(kind,ctrlId,prop,val)=>editorRef.current?.updateFormProperty(kind,ctrlId,prop,val),
+              projectTree, onOpenFile:handleOpenFile, activeFileId:activeFileId ? debugFileKey(currentProjectDir,activeFileId) : null,
+              projectDir:currentProjectDir, openTabs:openEditorTabs,
+              onEventNavigate:(sel,name,args,ret)=>editorRef.current?.navigateToEventSub(sel,name,args,ret),
+              onSaveProject:handleSaveSingleProject, onCloseProject:dir=>{void handleCloseSingleProject(dir)},
+              onLibraryChange:handleLibraryChange, onLibraryHint:handleLibraryHint,
+              onProjectNodeAction:(action,node)=>{void handleProjectNodeAction(action,node)}, canPasteWindow:copiedWindowFile!=null
+            }}
+            output={
+              <OutputPanel
+                navigation={navigation}
+                projectKey={currentProjectDir || ''}
+                onClose={handleCloseOutput}
+                messages={outputMessages}
+                commandDetail={commandDetail}
+                highlightParamIndex={highlightParamIndex}
+                problems={allProblems}
+                debugPause={displayDebugPause}
+                isDebugPaused={!!debugPause && !debugResumePending}
+                onDebugContinue={handleDebugContinueClick}
+                breakpoints={breakpointsByFile}
+                conditions={conditions}
+                onCondition={(key, value) => setConditions(prev => ({ ...prev, [key]: value }))}
+                forceTab={forceOutputTab}
+                onProblemClick={handleProblemClick}
+                onLocationClick={openErrorLocation}
+                errorTableLines={errorTableLines}
+                terminalRunning={terminalRunning}
+                terminalLastCommand={terminalCommands.length > 0 ? terminalCommands[terminalCommands.length - 1] : ''}
+                onTerminalSend={handleTerminalSend}
+                onTerminalInterrupt={handleTerminalInterrupt}
+                onTerminalActivate={handleTerminalActivate}
+              />
+            }>
+            <Editor
+              ref={editorRef}
+              themeName={showThemeManager ? currentTheme : undefined}
+              themeDirty={!!themeDraftSession?.dirty}
+              themeDetailRef={setThemeManagerPortalRoot}
+              onCloseTheme={closeThemeDetail}
+              onSelectControl={setSelection}
+              onSidebarTab={setSidebarTab}
+              onPreviewWindow={handlePreviewWindow}
+              selection={selection}
+              openProjectFiles={openProjectFiles}
+              onIndex={setSourceIndex}
+              onOpenTabsChange={handleOpenTabsChange}
+              onActiveTabChange={setActiveFileId}
+              loadRenameTab={buildTabFromPath}
+              renameManifest={isProjectWorkspace ? localStorage.getItem(LAST_PROJECT_EPP_KEY) || undefined : undefined}
+              onOpenDefinition={openFileByPath}
+              onCommandClick={handleCommandClick}
+              onCommandClear={handleCommandClear}
+              onProblemsChange={setFileProblems}
+              onCursorChange={handleEditorCursorChange}
+              onDocTypeChange={setDocType}
+              projectDir={currentProjectDir}
+              onProjectTreeRefresh={refreshProjectTree}
+              breakpointsByFile={breakpointsByFile}
+              debugLocation={debugPause && !debugResumePending ? { file: debugPause.file, line: debugPause.line } : null}
+              debugVariables={debugResumePending ? [] : debugPause?.variables || []}
+              currentTheme={currentTheme}
+              themeTokenValues={themeTokenValues}
+              editorFontFamily={ideSettings.editorFontFamily}
+              editorFontSize={ideSettings.editorFontSize}
+              editorLineHeight={ideSettings.editorLineHeight}
+              editorFreezeSubTableHeader={ideSettings.editorFreezeSubTableHeader}
+              welcomePage={!currentProjectDir || welcomeRequested ? (
+                <SkinWelcome skin={skins.skin} explicit={welcomeRequested}
+                  items={recentOpened.filter(item => item.type === 'project')} forget={forgetProject} />
+              ) : undefined}
+              designerCanvasMode={ideSettings.designerCanvasMode}
+              editorShowMinimapPreview={layout.editorMinimap ?? skins.skin?.definition.editor?.minimap ?? ideSettings.editorShowMinimapPreview}
+              editorShowVarSummaryPanel={layout.editorSummary ?? skins.skin?.definition.editor?.summary ?? ideSettings.editorShowVarSummaryPanel}
+              tableRendererId={ideSettings.tableRendererId}
+              targetPlatform={targetPlatform}
+              targetArch={targetArch}
+              readFileForExternalCheck={readFileForExternalCheck}
+              resolveFileEncoding={resolveFileEncoding}
+            />
+          </DockArea>
           </PluginBrowser>
           </LibraryBrowser>
-          {showOutput && (
-            <OutputPanel
-              height={outputHeight}
-              onResize={setOutputHeight}
-              onClose={handleCloseOutput}
-              messages={outputMessages}
-              commandDetail={commandDetail}
-              highlightParamIndex={highlightParamIndex}
-              problems={allProblems}
-              debugPause={displayDebugPause}
-              isDebugPaused={!!debugPause && !debugResumePending}
-              onDebugContinue={handleDebugContinueClick}
-              breakpoints={breakpointsByFile}
-              conditions={conditions}
-              onCondition={(key, value) => setConditions(prev => ({ ...prev, [key]: value }))}
-              forceTab={forceOutputTab}
-              onProblemClick={handleProblemClick}
-              onLocationClick={openErrorLocation}
-              errorTableLines={errorTableLines}
-              terminalRunning={terminalRunning}
-              terminalLastCommand={terminalCommands.length > 0 ? terminalCommands[terminalCommands.length - 1] : ''}
-              onTerminalSend={handleTerminalSend}
-              onTerminalInterrupt={handleTerminalInterrupt}
-              onTerminalActivate={handleTerminalActivate}
-            />
-          )}
         </div>
-        {showAIPanel && (
+        {hasOpenedAI.current && (
           <AIAssistantPanel
             libraryDraft={libraryDraft} consumeDraft={()=>setLibraryDraft('')}
             workbenchSidebarWidth={sidebarCollapsed ? 0 : sidebarWidth}
@@ -5972,7 +6098,7 @@ function App(): React.JSX.Element {
             activeFilePath={activeAIFilePath}
             activeFileLabel={activeAIFileLabel}
             problems={allProblems}
-            placement={activityBarSide === 'right' ? 'left' : 'right'}
+            placement={layout.aiSide}
             projectDir={currentProjectDir}
             ideContext={aiIdeContext}
             aiFontFamily={ideSettings.aiFontFamily}
@@ -5987,6 +6113,7 @@ function App(): React.JSX.Element {
             onApplyEdit={handleAIApplyEdit}
             onUndoEdit={handleAIUndoEdit}
             onKeepEdit={handleAIKeepEdit}
+            onLocateEdit={locateReview}
             onCancelRunning={handleAICancelRunning}
             resume={agentResume}
             onResumeConsumed={() => setAgentResume(null)}
@@ -6007,6 +6134,8 @@ function App(): React.JSX.Element {
         onReopenWithEncoding={handleReopenWithEncodingClick}
         compilerWarmup={warmupState}
       />
+      <LayoutDialog gitEnabled={gitEnabled} />
+      <SkinManager controller={skins} />
       <NewProjectDialog open={showNewProject} onClose={() => setShowNewProject(false)} onConfirm={handleNewProjectConfirm} />
       <AboutDialog open={showAbout} onClose={() => setShowAbout(false)} />
       <EProjectImportDialog
@@ -6054,7 +6183,8 @@ function App(): React.JSX.Element {
         onOpenThemeManager={() => openSidebarPanel('themes')}
         repairMessage={themeRepairMessage}
       />
-      {(themeListRoot || showThemeManager) && <ThemeManager
+      {skins.preview && themeListRoot && createPortal(<div className="sidebar-empty">请先保留或还原皮肤，再编辑主题。</div>, themeListRoot)}
+      {!skins.preview && (themeListRoot || showThemeManager) && <ThemeManager
         listRoot={themeListRoot}
         detailRoot={themeManagerPortalRoot}
         selectedThemeId={showThemeManager ? currentTheme : ''}
@@ -6090,6 +6220,7 @@ function App(): React.JSX.Element {
         onImportThemeCommit={handleThemeManagerImportCommit}
       />}
     </div>
+    </IconStyleContext.Provider>
   )
 }
 

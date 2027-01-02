@@ -1,0 +1,6 @@
+.版本 2
+.DLL命令 系统_取计时, 逻辑型, kernel32.dll, QueryPerformanceCounter, , 高精度计时器：不受「取启动时间」约 15 毫秒刻度的限制
+.参数 计数, 长整数型, 参考
+
+.DLL命令 系统_取计时频率, 逻辑型, kernel32.dll, QueryPerformanceFrequency
+.参数 每秒次数, 长整数型, 参考

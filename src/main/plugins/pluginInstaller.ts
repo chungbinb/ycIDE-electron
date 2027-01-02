@@ -162,7 +162,7 @@ export class PluginInstaller {
       if (manifest.publisher !== publisher) throw new Error(`包里的发布者（${manifest.publisher}）与商店条目（${publisher}）不一致`)
       if (entry.kind === 'theme') {
         if (manifest.runtime && manifest.runtime.type !== 'none') throw new Error('主题包不能带代码')
-        if (!(manifest.contributes?.themes?.length)) throw new Error('主题包里没有声明主题')
+        if (!manifest.contributes?.themes?.length && !manifest.contributes?.skins?.length) throw new Error('主题包里没有声明主题')
       }
       const requested = requestedPermissions(manifest)
       const notConsented = requested.filter(p => !consent.permissions.includes(p))

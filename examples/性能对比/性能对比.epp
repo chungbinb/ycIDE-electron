@@ -1,0 +1,13 @@
+# YiCode Project File
+Version=1
+ProjectName=性能对比
+OutputType=WindowsConsole
+Platform=windows
+LegacyReferenceTemps=1
+LegacyTextCodePage=936
+
+File=EYC|窗口程序集_启动窗口.eyc|1
+File=EYC|测试程序集.eyc|1
+File=EYC|物类.eyc|1
+File=EDT|自定义数据类型.edt|1
+File=ELL|DLL命令.ell|1

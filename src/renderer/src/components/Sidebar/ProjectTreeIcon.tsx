@@ -1,3 +1,4 @@
+import { useIconImage } from '../../workbench/skins/WorkbenchIcon'
 import { FileIcon, fileIconKey } from '../Icon/FileIcon'
 import { inferResourceTypeByFileName } from '../Editor/eycBlocks'
 import type { TreeNode } from './Sidebar'
@@ -54,6 +55,7 @@ const symbols = {
   resource: ['资源', 'sub', 'M2 5l6-3 6 3v7l-6 3-6-3zM2 5l6 3 6-3M8 8v7M5 3.5l6 3'],
 } as const
 
+export const symbolNames = Object.keys(symbols) as SymbolName[]
 export type SymbolName = keyof typeof symbols
 const categories: Record<string, SymbolName> = {
   _cat_windows: 'windows', _cat_sources: 'sources', _cat_globals: 'globals',
@@ -103,7 +105,12 @@ const documentIcons: Partial<Record<SymbolName, string>> = {
 }
 
 export function ProjectTreeIcon({ name, node }: { name: SymbolName; node: TreeNode }): React.JSX.Element {
-  const file = node.id.startsWith('ws:file:') ? fileIconKey(node.fileName || node.label) : documentIcons[name]
+  const src = useIconImage('tree:' + name)
+  if (src) return <img alt="" className="project-tree-icon" data-symbol={name} src={src}/>
+  return <DefaultTreeIcon name={name} node={node}/>
+}
+export function DefaultTreeIcon({name,node}:{name:SymbolName;node?:TreeNode}){
+  const file = node?.id.startsWith('ws:file:') ? fileIconKey(node.fileName || node.label) : documentIcons[name]
   if (file) return <FileIcon icon={file} symbol={name} />
   return <TreeSymbol name={name} />
 }

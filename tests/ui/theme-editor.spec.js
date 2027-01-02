@@ -93,12 +93,17 @@ test('QUAL-01 切换主题后能拖选变量行、编辑单元格并保存源码
   const input = rows.locator('input.eyc-cell-input')
   await expect(input).toHaveValue('件数')
   await input.fill('数量')
-  // 最后一行按 Enter 还会插入新声明。按 Tab 只提交本次编辑。
-  await input.press('Tab')
+  // 直接在当前输入框按 Tab。最后一行按 Enter 会再插入一条声明。
+  await page.keyboard.press('Tab')
   await expect(rows.getByText('数量', { exact: true })).toBeVisible()
+  // 等过实时预览的节流周期，再核对两个引用。避免刚提交正确又被之前的草稿覆盖。
+  await page.waitForTimeout(80)
+  const code = table.locator('.eyc-code-line')
+  await expect(code.filter({ hasText: '数量' })).toHaveCount(2)
   await page.keyboard.press('Control+s')
   await expect.poll(() => fs.readFileSync(ide.file, 'utf8')).toContain('.局部变量 数量, 整数型')
   const saved = fs.readFileSync(ide.file, 'utf8')
+  expect(saved).toContain('数量 ＝ 2')
   expect(saved).toContain('单价 × 数量')
   expect(saved).not.toContain('件数')
   expect(saved.split(/\r?\n/).filter(line => line.startsWith('.局部变量 '))).toEqual([
@@ -114,6 +119,9 @@ test('QUAL-01 查看菜单切换主题时保留取消的草稿，确认放弃后
   const manager = await openThemeManager(ide)
   await setColorTokenByLabel(manager, '基础文本/背景-主文本', '#ace024')
   await expect.poll(() => readRootCssVar(page, '--text-primary')).toBe('#ace024')
+  await require('./workbench-fixture').cycleLayouts(page)
+  await expect.poll(() => readRootCssVar(page, '--text-primary')).toBe('#ace024')
+  await expect(manager.getByRole('button', { name: '撤销上一步' })).toBeEnabled()
   // 仅替代原生确认框的用户选择，仍从查看 → 主题触发实际命令和持久化。
   await page.evaluate(() => {
     window.__themeDecisions = []

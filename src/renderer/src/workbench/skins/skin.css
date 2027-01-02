@@ -1,0 +1,235 @@
+.layout-dialog.skin-manager {
+  width: min(666px, 95vw);
+}
+.skin-main {
+  display: grid;
+  grid-template-columns: minmax(146px, 28%) 1fr;
+  min-height: min(357px, 48vh);
+  overflow: auto;
+}
+.skin-main aside,
+.skin-details,
+.skin-question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+.skin-main aside {
+  border-right: 1px solid var(--border-color);
+  padding: 12px;
+  max-height: min(420px, 62vh);
+}
+.skin-list {
+  overflow: auto;
+  flex: 1;
+}
+.skin-list button {
+  width: 100%;
+  text-align: left;
+  min-height: 52px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border-color: transparent;
+}
+.skin-list button strong,
+.skin-heading strong {
+  font-weight: 500;
+  font-size: 14px;
+  word-break: break-all;
+}
+.skin-manager small,
+.skin-preview small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.skin-details label,
+.skin-actions,
+.skin-heading,
+.skin-preview {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.skin-heading {
+  justify-content: space-between;
+}
+.skin-heading strong {
+  font-size: 16px;
+}
+.skin-details label select,
+.skin-details label input:not([type='checkbox']) {
+  min-width: 0;
+  flex: 1;
+}
+.skin-details p,
+.skin-message,
+.skin-problem {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.skin-message {
+  padding: 8px 16px;
+  border-top: 1px solid var(--border-color);
+  max-height: 14vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.skin-question {
+  padding: 10px 0;
+  gap: 18px;
+}
+.skin-actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+.skin-manager footer {
+  flex-wrap: wrap;
+}
+.skin-manager footer .layout-confirm {
+  margin-left: auto;
+}
+.skin-picture {
+  height: 149px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  overflow: hidden;
+  flex: none;
+}
+.skin-thumbnail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.skin-thumbnail .st-stage {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+}
+.skin-picture > img {
+  object-fit: contain;
+  max-height: 147px;
+  max-width: 100%;
+}
+.skin-diagram {
+  width: min(79%, 255px);
+  height: 127px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 7px #0002;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font:
+    10px system-ui,
+    sans-serif;
+}
+.skin-diagram i {
+  padding-left: 2px;
+  font-style: normal;
+}
+.skin-diagram b {
+  width: 62%;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px);
+  opacity: 0.35;
+}
+.skin-diagram em {
+  width: 10px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.skin-diagram section,
+.skin-diagram div {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-height: 0;
+}
+.skin-diagram span {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 9px;
+  overflow: hidden;
+}
+.skin-diagram div > :first-child {
+  flex-grow: var(--first);
+}
+.skin-diagram div > :last-child {
+  flex-grow: var(--last);
+}
+.skin-diagram div > :only-child {
+  flex-grow: 1;
+}
+.skin-diagram .skin-diagram-doc {
+  color: white;
+  background: linear-gradient(#357fd1, #2066a9);
+}
+.skin-preview {
+  position: fixed;
+  right: 18px;
+  bottom: 34px;
+  max-width: 94vw;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-focus);
+  border-radius: var(--skin-radius, 6px);
+  box-shadow: 0 5px 22px #0003;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  z-index: 2147483600;
+  font-size: 13px;
+}
+.skin-preview > div {
+  display: grid;
+  gap: 4px;
+  margin-right: 8px;
+  overflow-wrap: anywhere;
+}
+.skin-preview button {
+  flex: none;
+  font: inherit;
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--skin-radius, 4px);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.skin-preview button.layout-confirm {
+  background: var(--accent);
+  color: var(--button-text, #fff);
+}
+.skin-preview button:hover {
+  outline: 1px solid var(--border-focus);
+}
+
+/* 预览浮条是宿主的安全出口。即使包把前景、背景配成同色，也要能看清还原按钮。 */
+.skin-preview {
+  color-scheme: light dark;
+  --bg-primary: Canvas;
+  --bg-secondary: ButtonFace;
+  --text-primary: CanvasText;
+  --text-secondary: CanvasText;
+  --border-color: ButtonBorder;
+  --border-focus: Highlight;
+  --accent: Highlight;
+  --button-text: HighlightText;
+}
+.skin-preview button:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}

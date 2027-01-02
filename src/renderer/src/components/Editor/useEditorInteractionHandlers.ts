@@ -1,3 +1,4 @@
+import { useClipHistory } from '../../stores/clipHistory'
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import { buildMultiLinePasteResult } from './editorPasteUtils'
 
@@ -244,9 +245,17 @@ export function useEditorInteractionHandlers(params: UseEditorInteractionHandler
 
   const handleWrapperCopy = useCallback((e: React.ClipboardEvent<HTMLDivElement>) => {
     const mouseRangeText = selectedLines.size === 0 ? getMouseRangeSelectedSourceText() : null
-    if (selectedLines.size === 0 && !mouseRangeText) return
+    if (selectedLines.size === 0 && !mouseRangeText) {
+      const target=e.target as HTMLInputElement
+      if (target.matches('input.eyc-inline-input, input.eyc-cell-input, textarea.eyc-cell-input') &&
+          target.type !== 'password' && target.selectionStart != null && target.selectionEnd != null)
+        useClipHistory.getState().record(target.value.slice(target.selectionStart,target.selectionEnd))
+      return
+    }
     e.preventDefault()
-    e.clipboardData.setData('text/plain', selectedLines.size > 0 ? getSelectedSourceText() : (mouseRangeText || ''))
+    const copied = selectedLines.size > 0 ? getSelectedSourceText() : (mouseRangeText || '')
+    e.clipboardData.setData('text/plain', copied)
+    useClipHistory.getState().record(copied)
   }, [getMouseRangeSelectedSourceText, getSelectedSourceText, selectedLines])
 
   /** 文档级整行粘贴的落地（从 handleWrapperPaste 抽出，便于易语言长文本还原后复用） */

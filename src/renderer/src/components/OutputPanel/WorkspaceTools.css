@@ -1,0 +1,69 @@
+.workspace-tool:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 6px;
+  gap: 4px;
+  font-size: 12px;
+}
+.workspace-tool form,
+.workspace-list > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.workspace-tool :is(button, input, select),
+.output-pin {
+  font: inherit;
+  color: inherit;
+  background: var(--bg-primary, transparent);
+  border: 1px solid var(--border-color, currentColor);
+  padding: 2px 6px;
+}
+.workspace-tool button,
+.output-pin {
+  cursor: pointer;
+}
+.workspace-tool button:disabled {
+  opacity: 0.6;
+}
+.workspace-list {
+  overflow: auto;
+  flex: 1;
+  user-select: text;
+}
+.workspace-list > button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border: 0;
+}
+.workspace-list > div > span {
+  flex: 1;
+}
+.workspace-list > div > span,
+.workspace-list > button {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-tool button:hover,
+.workspace-tool button[aria-pressed='true'],
+.output-pin[aria-pressed='true'] {
+  background: Highlight;
+  color: HighlightText;
+}
+.output-panel .debug-tools.single-view {
+  grid-template-columns: 1fr;
+}
+.output-header .output-pin {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.output-header .output-alert {
+  color: var(--error, #ce3333);
+  white-space: nowrap;
+}

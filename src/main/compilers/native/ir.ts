@@ -164,7 +164,7 @@ export type ControlText =
   | { kind: 'format'; expression: RealExpression }
 
 export type NativeStatement =
-  | { kind: 'inlineBytes'; bytes: number[] }
+  | { kind: 'inlineBytes'; bytes: number[]; x86RecordBase?: NativeSlot }
   | { kind: 'runtimeError'; message:string }
   | { kind: 'setProgress'; control: number; value: NativeValue }
   | { kind: 'setText'; control: number; text: ControlText }
@@ -201,6 +201,7 @@ export interface NativeFunction {
   callbackEntry?: { symbol: string; form?: string }
   debugLayout?: DebugLayout
   initializedScalarFrame?: boolean
+  preserveX86Ebx?: boolean
   legacyByteText?: boolean
   name: string
   module: string
