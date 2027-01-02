@@ -10,6 +10,7 @@ import Icon, { resolveUnitIconName } from '../Icon/Icon'
 import '../Icon/Icon.css'
 import './VisualDesigner.css'
 import MenuEditorDialog from './MenuEditorDialog'
+import ListItemEditorDialog from './ListItemEditorDialog'
 import ListViewPreview from './ListViewPreview'
 import { isListView, type ListViewColumn } from '../../../../shared/listView'
 import type { WindowUiPreviewTheme } from '../../../../shared/plugin/windowUiProviders'
@@ -438,6 +439,8 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
   const [typeInfoUnit, setTypeInfoUnit] = useState<LibWindowUnit | null>(null)
   // 「菜单编辑器」对话框是否打开
   const [menuEditorOpen, setMenuEditorOpen] = useState(false)
+  // 组合框右键「设置列表项目 / 设置列表数值」对话框：目标控件与编辑模式；null 表示未打开
+  const [comboListEditor, setComboListEditor] = useState<{ controlId: string; mode: 'items' | 'values' } | null>(null)
   // 设计器菜单栏：当前展开的顶级菜单下标（null 表示未展开）
   const [menuBarOpenTop, setMenuBarOpenTop] = useState<number | null>(null)
   const [toolboxFloat, setToolboxFloat] = useState(false)
@@ -1286,6 +1289,12 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       case 'navBack': onNavigateBack?.(); break
       case 'preview': onPreviewWindow?.(); break
       case 'menuEditor': setMenuEditorOpen(true); break
+      case 'comboItems':
+      case 'comboValues': {
+        const ctrl = formRef.current.controls.find(c => c.id === getSelectedControlIds()[0])
+        if (ctrl && ctrl.type === '组合框') setComboListEditor({ controlId: ctrl.id, mode: action === 'comboValues' ? 'values' : 'items' })
+        break
+      }
       case 'viewType': {
         const ctrl = formRef.current.controls.find(c => c.id === getSelectedControlIds()[0])
         if (ctrl) {
@@ -2318,10 +2327,14 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       case '组合框': {
         const props = ctrl.properties || {}
         const kind = Number(props['类型'] ?? 2)
-        const items = String(props['列表项目'] ?? '').split('\n').filter(Boolean)
-        const curSel = Number(props['现行选中项'] ?? -1)
+        // 与真实列表项目一致：空行也是独立的项目，不能过滤掉，否则选中项下标会错位
+        const rawItems = String(props['列表项目'] ?? '').split(/\r?\n/)
+        const items = rawItems.length === 1 && rawItems[0] === '' ? [] : rawItems
+        // 现行选中项：-1 表示无选中项，设计器预览显示空白；0 为第一项
+        const curSelRaw = props['现行选中项']
+        const curSel = curSelRaw === undefined || curSelRaw === '' ? -1 : Math.trunc(Number(curSelRaw))
         const displayText = kind === 2
-          ? (curSel >= 0 && items[curSel] ? items[curSel] : (items[0] || ctrl.text))
+          ? (curSel >= 0 && curSel < items.length ? items[curSel] : '')
           : (String(props['内容'] ?? '') || ctrl.text)
         const bgNum = typeof props['背景颜色'] === 'number' ? (props['背景颜色'] as number) : 16777215
         const textNum = typeof props['文本颜色'] === 'number' ? (props['文本颜色'] as number) : 0
@@ -2557,9 +2570,11 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       }
       case '列表框': {
         const props = ctrl.properties || {}
-        const items = String(props['列表项目'] ?? '').split('\n').filter(Boolean)
+        const rawItems = String(props['列表项目'] ?? '').split(/\r?\n/)
+        const items = rawItems.length === 1 && rawItems[0] === '' ? [] : rawItems
         const rows = items.length ? items : ['列表项目 1', '列表项目 2', '列表项目 3']
-        const curSel = Number(props['现行选中项'] ?? -1)
+        const curSelRaw = props['现行选中项']
+        const curSel = curSelRaw === undefined || curSelRaw === '' ? -1 : Math.trunc(Number(curSelRaw))
         const bgNum = typeof props['背景颜色'] === 'number' ? (props['背景颜色'] as number) : 16777215
         const textNum = typeof props['文本颜色'] === 'number' ? (props['文本颜色'] as number) : 0
         return (
@@ -2892,7 +2907,9 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
     const canPaste = vdControlClipboard.length > 0
     const allLocked = hasSel && selIds.every(id => form.controls.find(c => c.id === id)?.locked)
     const anyLocked = hasSel && selIds.some(id => form.controls.find(c => c.id === id)?.locked)
-    const menuW = 236, menuH = 408
+    const firstSel = hasSel ? form.controls.find(c => c.id === selIds[0]) : undefined
+    const isCombo = selIds.length === 1 && firstSel?.type === '组合框'
+    const menuW = 236, menuH = isCombo ? 408 + 2 * 26 : 408
     const x = Math.max(4, Math.min(contextMenu.x, view.innerWidth - menuW - 4))
     const y = Math.max(4, Math.min(contextMenu.y, view.innerHeight - menuH - 4))
     const alignItems: { label: string; action: Exclude<AlignAction, null> }[] = [
@@ -2966,6 +2983,8 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
         {mkItem('K', '解除锁定', 'unlock', undefined, !anyLocked)}
         <div className="vd-ctx-sep" />
         {mkItem('M', '菜单编辑器', 'menuEditor', 'Ctrl+E')}
+        {isCombo ? mkItem('I', '设置列表项目', 'comboItems') : null}
+        {isCombo ? mkItem('N', '设置列表数值', 'comboValues') : null}
         {mkItem('V', '预览', 'preview', 'Ctrl+Enter')}
         {mkItem('Z', '跳回先前位置', 'navBack', 'Ctrl+J', !onCanNavigateBack?.())}
         {mkItem('J', '到对应窗口程序集', 'openSource', 'Ctrl+U')}
@@ -3458,6 +3477,30 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
           }}
         />
       )}
+
+      {/* 组合框右键「设置列表项目 / 设置列表数值」对话框 */}
+      {comboListEditor && (() => {
+        const ctrl = form.controls.find(c => c.id === comboListEditor.controlId)
+        if (!ctrl) return null
+        const propKey = comboListEditor.mode === 'items' ? '列表项目' : '项目数值'
+        return (
+          <ListItemEditorDialog
+            mode={comboListEditor.mode}
+            value={String(ctrl.properties?.[propKey] ?? '')}
+            controlName={ctrl.name}
+            controlType={ctrl.type}
+            onClose={() => setComboListEditor(null)}
+            onSave={(value) => {
+              const latest = formRef.current
+              onChangeRef.current({
+                ...latest,
+                controls: latest.controls.map(c => c.id === ctrl.id ? { ...c, properties: { ...c.properties, [propKey]: value } } : c),
+              })
+              setComboListEditor(null)
+            }}
+          />
+        )
+      })()}
     </div>
     </div>
   )

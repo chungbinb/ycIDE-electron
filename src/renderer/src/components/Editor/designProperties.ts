@@ -60,6 +60,8 @@ export function resolveControlPropValue(prop: LibUnitProperty, control: DesignCo
     if (stored === undefined && fallback !== undefined) return fallback
   }
   if (stored !== undefined && !Array.isArray(stored)) return stored
+  // 组合框：旧窗体未保存「现行选中项」时按 -1（无选中项）解析，0 才是第一项
+  if (control.type === '组合框' && prop.name === '现行选中项') return -1
   const field = getControlFieldValue(prop.name, control)
   if (field !== undefined) return field
   return getDefaultPropValue(prop)
@@ -72,6 +74,8 @@ const coreDefaults: Record<string, DesignControl['properties']> = {
   文件框: { 通常:true, 存档:true, 只读:true, 边框:1, 背景颜色:0xffffff },
   目录框: { 边框:1, 背景颜色:0xffffff },
   驱动器框: { 背景颜色:0xffffff },
+  // 组合框默认不选中任何项：现行选中项 -1 显示空白，0 为第一项
+  组合框: { 现行选中项:-1 },
 }
 
 export function initialProperties(library:string,type:string): DesignControl['properties'] {
