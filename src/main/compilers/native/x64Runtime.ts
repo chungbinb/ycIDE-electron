@@ -976,7 +976,7 @@ export function createRuntime(asm: RuntimeEmitter, legacyTextPositions = false) 
       call('length')
       load('rcx', a)
       load('r8', b)
-      emit(0x44, 0x29, 0xc0, 0x8d, 0x50, 0)
+      emit(0x44, 0x29, 0xc0, 0x8d, 0x50, 1)
       call('mid')
     },
     find(end) {

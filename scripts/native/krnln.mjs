@@ -2355,6 +2355,9 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     const size_t start=size_t(pos-1);
     size_t avail=start<data.size()?data.size()-start:0;
     if(avail>size_t(width))avail=size_t(width);
+    // 游标模式沿用原有契约：尾部不足定宽时返回 0 并把游标标为 -1；
+    // 字面量位置读取时尾部不足则高位补零（性能测试项188）。
+    if(cursor&&avail<size_t(width)){*cursor=-1;return 0;}
     long long value=0;
     if(avail)memcpy(&value,data.data()+start,avail);
     if(signedShort&&avail==2&&width==2&&(data[start+1]&0x80))value|=~0LL<<16;
