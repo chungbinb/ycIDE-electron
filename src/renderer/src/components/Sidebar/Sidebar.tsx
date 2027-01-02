@@ -2026,7 +2026,7 @@ function PropertyPanel({ selection, windowUnits, onSelectControl, onPropertyChan
                     </td>
                   </tr>
                 }
-                if (typeName === '选择列表框' && (p.name === '列表项目' || p.name === '项目数值')) {
+                if ((typeName === '选择列表框' || typeName === '组合框') && (p.name === '列表项目' || p.name === '项目数值')) {
                   const mode: 'items' | 'values' = p.name === '项目数值' ? 'values' : 'items'
                   return (
                     <tr key={p.name} className="prop-row">
