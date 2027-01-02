@@ -558,6 +558,56 @@ function parseProjectDllCommandsByParsedLines(content: string, out: Map<string, 
   }
 }
 
+const hintCache = new WeakMap<{ text: string }, CommandDetail[]>()
+function sourceHints(source: { text: string }): CommandDetail[] {
+  const cached = hintCache.get(source)
+  if (cached) return cached
+  const parsed = parseLines(source.text)
+  const candidates: CommandDetail[] = []
+  let assembly = ''
+  for (let i = 0; i < parsed.length; i++) {
+    const ln = parsed[i]
+    if (ln.type === 'assembly') { assembly = (ln.fields[0] || '').trim(); continue }
+    if (ln.type !== 'sub') continue
+    const f = ln.fields
+    const name = (f[0] || '').trim()
+    if (!name) continue
+    const params: CommandDetail['params'] = []
+    for (let j = i + 1; j < parsed.length; j++) {
+      const next = parsed[j]
+      if (next.type === 'blank' || next.type === 'comment') continue
+      if (next.type !== 'subParam') break
+      const pf = next.fields
+      const pName = (pf[0] || '').trim()
+      if (!pName) continue
+      const flags = (pf[2] || '').trim()
+      params.push({
+        name: pName,
+        type: (pf[1] || '').trim() || '整数型',
+        description: pf.slice(3).map(part => part.trim()).filter(Boolean).join(', '),
+        optional: flags.includes('可空'),
+        isVariable: flags.includes('传址') || flags.includes('参考'),
+        isArray: flags.includes('数组'),
+      })
+    }
+    const remark = f.slice(3).map(part => part.trim()).filter(Boolean).join(', ')
+    candidates.push({
+      name,
+      englishName: '',
+      description: remark || '用户子程序',
+      returnType: (f[1] || '').trim(),
+      category: '子程序',
+      libraryName: '当前源码',
+      assemblyName: assembly || undefined,
+      isEventSubroutine: false,
+      eventDescription: '',
+      params,
+    })
+  }
+  hintCache.set(source, candidates)
+  return candidates
+}
+
 async function findProjectDllDetail(
   lookupName: string,
   projectDir: string,
@@ -1568,6 +1618,19 @@ function App(): React.JSX.Element {
       '通用型': '可承载多种类型的值。',
     }
 
+    const resolveSubprogramDetail = (subName: string, preferredAssembly: string): CommandDetail | null => {
+      let fallback: CommandDetail | null = null
+      for (const source of editorRef.current?.getHintSources() ?? []) {
+        if (!/\.(eyc|ecc)$/i.test(source.filePath)) continue
+        for (const hit of sourceHints(source)) {
+          if (hit.name !== subName) continue
+          if (preferredAssembly && hit.assemblyName === preferredAssembly) return hit
+          if (!/\.ecc$/i.test(source.filePath)) fallback ??= hit
+        }
+      }
+      return fallback
+    }
+
     if (commandName.startsWith('__TYPE__:')) {
       const typeName = commandName.slice('__TYPE__:'.length).trim()
       if (!typeName) return
@@ -1654,19 +1717,20 @@ function App(): React.JSX.Element {
         }
       }
 
+      const resolved = resolveSubprogramDetail(subName, assemblyName)
       if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
       setCommandDetail({
         name: subName,
         englishName: '',
-        description: '',
-        returnType: '',
+        description: resolved?.description || '',
+        returnType: resolved?.returnType || '',
         category: '子程序',
         libraryName: '当前源码',
-        assemblyName,
+        assemblyName: assemblyName || resolved?.assemblyName || '',
         isEventSubroutine: !!eventDescription,
         eventDescription,
-        params: [],
+        params: resolved?.params || [],
       })
       setShowOutput(true)
       return
@@ -1726,8 +1790,13 @@ function App(): React.JSX.Element {
       const subName = (sep >= 0 ? payload.slice(0, sep) : payload).trim()
       const assemblyName = (sep >= 0 ? payload.slice(sep + 1) : '').trim()
       if (!subName) return
+      const resolved = resolveSubprogramDetail(subName, assemblyName)
+      if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
-      setCommandDetail({
+      setCommandDetail(resolved ? {
+        ...resolved,
+        assemblyName: resolved.assemblyName || assemblyName,
+      } : {
         name: subName,
         englishName: '',
         description: '',
@@ -1784,7 +1853,14 @@ function App(): React.JSX.Element {
         if (projectDllDetail) {
           setCommandDetail(projectDllDetail)
         } else {
-          setCommandDetail({ name, englishName: '', description: NOT_FOUND_DESC, returnType: '', category: '', libraryName: '', params: [] })
+          // 库命令/控件方法/DLL 均未命中：尝试按用户子程序（含 .ecc 类方法，对象.方法 已归一化为方法名）解析真实签名
+          const userSubDetail = resolveSubprogramDetail(name, '')
+          if (version !== commandHintVersion.current) return
+          if (userSubDetail) {
+            setCommandDetail(userSubDetail)
+          } else {
+            setCommandDetail({ name, englishName: '', description: NOT_FOUND_DESC, returnType: '', category: '', libraryName: '', params: [] })
+          }
         }
       }
     }
@@ -4464,7 +4540,8 @@ function App(): React.JSX.Element {
     if (targetType === 'sub' && (targetLabel || '').trim()) {
       await openFileByPath(filePath)
       const subName = (targetLabel || '').trim()
-      editorRef.current?.navigateToSubprogram(subName, targetLine)
+      // 传目标文件路径：标签提交可能晚于此次调用，Editor 会在目标文件成为活动标签后再执行跳转。
+      editorRef.current?.navigateToSubprogram(subName, targetLine, filePath)
       return
     }
 

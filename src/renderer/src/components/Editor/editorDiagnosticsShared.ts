@@ -624,6 +624,7 @@ export function buildEditorDiagnosticsProblems(
   const validCommandNames = new Set(request.validCommandNames)
   validCommandNames.add('置入代码')
   if(v3)for(const name of v3Commands)validCommandNames.add(name)
+  if (validCommandNames.has('对象.取窗口句柄')) validCommandNames.add('取窗口句柄')
   const variables = variableNamesByLine(parsedForDiagnostics, new Set(request.allKnownVarNames))
   const constantNames = new Set(request.constantNames)
   for (const line of parsedForDiagnostics) {

@@ -2557,7 +2557,8 @@ if (primaryInstance) void app.whenReady().then(() => {
     const directory = projectDir ? validatePath(projectDir) : undefined
     const hasProject = directory && readdirSync(directory).some(file => file.toLowerCase().endsWith('.epp'))
     const target = targetPlatform || (directory ? readProjectValue(directory, 'Platform') : undefined) || 'windows'
-    const units = libraryManager.getAllWindowUnits().concat(comMetadata().units)
+    const controlLibraries = directory && hasProject ? readProjectValue(directory, 'ControlLibraries').split(',') : []
+    const units = libraryManager.getAllWindowUnits(undefined, controlLibraries).concat(comMetadata().units)
     const providerId = hasProject ? projectWindowUi(directory).uiProvider : undefined
     const provider = providerId
       ? collectWindowUiProviders(getPluginService()?.getState().manifests ?? [], target).find(entry => entry.id === providerId)

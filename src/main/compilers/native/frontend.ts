@@ -1507,6 +1507,13 @@ function lowerFunction(
     }
     if(otherWindow && adapters.krnln.methods.some(m=>m.owner==='窗口'&&m.name===memberName))
       obj={name:'窗口',library:adapters.krnln}
+    if(window && memberName==='取窗口句柄' && !expr.args.length && !callableNames.has(expr.name)){
+      if(!parts || (parts[1]===window.name && !parts[2] && !scopeOf(parts[1])))return formHandle
+      if(!parts[2] && !scopeOf(parts[1])){
+        const index=window.controls.findIndex(c=>c.name===parts[1]&&!!c.className)
+        if(index>=0)return {type:'int',value:{kind:'widget',control:index+1}}
+      }
+    }
     if(window && (!parts || parts[1]===window.name || memberName==='弹出菜单'&&window.controls.some(c=>c.name===parts[1])) && !callableNames.has(expr.name)){
       if(memberName==='是否已创建'&&expr.args.length===1){
         const argument=expr.args[0]
@@ -1534,9 +1541,14 @@ function lowerFunction(
       if(memberName==='弹出菜单'||memberName==='弹出托盘菜单'){
         const [menu,...coords]=expr.args
         const key=menu?.kind==='var'?menu.name:menu?.kind==='ctrlProp'&&menu.objectName===window.name?menu.propertyName:''
+        const scope=menu?.kind==='var'?scopeOf(key):undefined
+        const slot=scope?.get(key)
         const id=menus.get(key)
-        if(!id||coords.length>2)return fail(location,'弹出菜单需要当前窗口的菜单和可选坐标')
-        const values=[formHandle,numberArg(id)]
+        const menuValue=scope
+          ? slot?.menu && slot.length===undefined ? scalar(key,location) : undefined
+          : id ? numberArg(id) : undefined
+        if(!menuValue||coords.length>2)return fail(location,'弹出菜单需要当前窗口的菜单和可选坐标')
+        const values=[formHandle,menuValue]
         const tags=[8,1]
         for(let i=0;i<2;i++){
           const arg=coords[i]

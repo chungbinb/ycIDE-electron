@@ -73,6 +73,18 @@ describe('易语言支持库转换', () => {
     }
   })
 
+  it('导入工程的窗口控件查询不改变全局加载状态', () => {
+    const state = join(dir, 'library-state.json')
+    const snapshot = () => existsSync(state) ? readFileSync(state, 'utf8') : null
+    const before = snapshot()
+    const hasList = (ids: string[]) => libraryManager.getAllWindowUnits('windows', ids)
+      .some(u => u.libraryName === 'iext' && u.name === '超级列表框')
+    expect(hasList([])).toBe(false)
+    expect(hasList(['IEXT.fne'])).toBe(true)
+    expect(hasList([])).toBe(false)
+    expect(snapshot()).toBe(before)
+  })
+
   it('按需启用，同名成员按类型区分，隐藏命令不参与补全', () => {
     expect(libraryManager.getAllCommands('windows').some(c => c.interfaceOnly)).toBe(false)
     for (const name of ['console', 'edatastructure', 'iext']) expect(libraryManager.load(name).success).toBe(true)

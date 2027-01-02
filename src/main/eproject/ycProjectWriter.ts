@@ -4,6 +4,7 @@ import { staticPath, readStatic } from '../compilers/native/staticCoff'
 import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
+import { normalizeLibraryId } from '../../shared/plugin/windowControls'
 import type { NativeProjectSnapshot } from './sections'
 import { importReferencedModules } from './moduleRecord'
 import {
@@ -210,8 +211,8 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
     if (type==='时钟') properties.时钟周期 = e.extension && e.extension.length >= 8 ? Buffer.from(e.extension).readInt32LE(4) : 0
     if (type==='编辑框') properties.内容=text
     else if (['按钮','标签'].includes(type)) properties.标题=text
-    const libraryId=libraryName((e.dataType>>>16)-1)?.toLowerCase()
-    controls.push({id:String(e.id),name,type,libraryId,text,left:e.left,top:e.top,width:e.width,height:e.height,
+    const libraryId=normalizeLibraryId(libraryName((e.dataType>>>16)-1))
+    controls.push({id:String(e.id),name,type,libraryId:libraryId||undefined,text,left:e.left,top:e.top,width:e.width,height:e.height,
       visible:!!(e.flags&1),enabled:!(e.flags&2),parentId:e.parent?String(e.parent):undefined,properties,
       nativeType:e.dataType,nativeEvents:e.events,nativeProperties:e.extension?.length?Buffer.from(e.extension).toString('base64'):undefined})
   }
@@ -270,11 +271,15 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     : []
   const files: string[] = []
 
+  // 窗口里用到的第三方组件来自哪些支持库：按工程查询对应控件元数据，避免设计器把控件判成「不支持」。
+  const controlLibraries = new Set<string>()
   for(const form of parsedProject.forms??[]){
     const klass=parsedProject.classes.find(c=>c.id===form.classId||c.formId===form.id)
     const sourceFile=klass?safeFileName(resolveName(klass.id),`程序集_${klass.id.toString(16)}`)+'.eyc':''
     const fileName=safeFileName(form.name,'窗口_'+form.id)+'.efw'
-    writeTextFile(join(options.projectDir,fileName),JSON.stringify(formDefinition(form,sourceFile,resolveName,createLibraryNameResolver(parsedProject.supportLibraries)),null,2))
+    const definition=formDefinition(form,sourceFile,resolveName,createLibraryNameResolver(parsedProject.supportLibraries))
+    for(const control of definition.controls)if(control.libraryId)controlLibraries.add(control.libraryId)
+    writeTextFile(join(options.projectDir,fileName),JSON.stringify(definition,null,2))
     files.push(`File=EFW|${fileName}|1`)
   }
 
@@ -506,6 +511,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     `OutputType=${inferOutputType(options.snapshot, files.some(line=>line.startsWith('File=EFW|')) || parsedProject.classes.some(c => c.formId > 0))}`,
     ...(!parsedProject.forms?.length&&files.some(line=>line.startsWith('File=EFW|'))?['StartFromEntry=1']:[]),
     'Platform=x64',
+    ...(controlLibraries.size ? ['ControlLibraries=' + [...controlLibraries].filter(id => !/[,\r\n]/.test(id)).join(',')] : []),
     'LegacyReferenceTemps=1',
     'LegacyTextCodePage=936',
     ...referencedModules.map(ref => 'Module=' + ref),

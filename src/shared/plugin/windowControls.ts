@@ -20,23 +20,38 @@ export interface WindowControlCapability {
   englishName: string
   className?: string
   topLevel?: boolean
+  nonVisual?: boolean
+  toolboxCategory?: string
 }
 
 export function windowUnitSupportsTarget(unit: WindowControlCapability, target: string): boolean {
-  const targets = unit.supportedTargets ?? (unit.controlAdapters?.includes('win32') || unit.className ? ['windows'] : [])
-  return supportsWindowTarget(targets, target)
+  if (unit.supportedTargets !== undefined) return supportsWindowTarget(unit.supportedTargets, target)
+  const functional = !unit.topLevel && !unit.controlAdapters?.length && !unit.uiProviders?.length &&
+    (unit.nonVisual || unit.toolboxCategory === '功能组件')
+  return !!(unit.controlAdapters?.includes('win32') || unit.className || functional) && supportsWindowTarget(['windows'], target)
 }
 
 export function windowUnitKey(unit: WindowUnitIdentity): string {
   return JSON.stringify([unit.libraryName, unit.englishName || unit.name])
 }
 
+/**
+ * 归一化支持库标识。
+ * 导入的 .e 工程按原版记录支持库文件名（可能是 `krnln.fnr`、`C:\…\iext.fne` 或 `.npk`），
+ * 而窗口单元上的 libraryName 是内置库目录名（`krnln`、`iext`），直接全等比较会失配，
+ * 设计器把控件判成「不支持」。这里统一去掉路径、后缀并转小写后比较。
+ */
+export function normalizeLibraryId(value?: string): string {
+  return (value ?? '').trim().replace(/.*[\\/]/, '').replace(/\.(fne|fnr|dll|npk)$/i, '').toLowerCase()
+}
+
 export function findWindowControlUnit<T extends WindowUnitIdentity>(units: T[], control: WindowControlIdentity): T | undefined {
   // Imported .e controls may have a library ID and localized type but no type ID.
   // Keep the library constraint while resolving that type within its own library.
+  const libraryId = normalizeLibraryId(control.libraryId)
   const matches = units.filter(unit => control.typeId !== undefined
-    ? unit.libraryName === control.libraryId && unit.englishName === control.typeId
-    : (control.libraryId === undefined || unit.libraryName === control.libraryId) &&
+    ? normalizeLibraryId(unit.libraryName) === libraryId && unit.englishName === control.typeId
+    : (!libraryId || normalizeLibraryId(unit.libraryName) === libraryId) &&
       (unit.name === control.type || unit.englishName === control.type))
   return matches.length === 1 ? matches[0] : undefined
 }

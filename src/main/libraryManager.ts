@@ -5,7 +5,7 @@
 import { decodeLibrary, maxSize } from '../../sdk/native/yclib.mjs'
 import { isBundledId, readSdkPackage, validateSdkPackage, type SdkReference } from './nativeSdk'
 import { getRuntimeEnv } from './runtimeEnv'
-import { parseEuiControlType, type EuiControlType } from '../shared/plugin/windowControls'
+import { normalizeLibraryId as normalizeControlLibraryId, parseEuiControlType, type EuiControlType } from '../shared/plugin/windowControls'
 import { createHash, randomUUID } from 'crypto'
 import AdmZip from 'adm-zip'
 import { dirname, join, resolve, sep } from 'path'
@@ -1658,9 +1658,17 @@ class LibraryManager {
     }
   }
 
-  getAllWindowUnits(targetPlatform?: string): LibraryWindowUnit[] {
-    return this.getLoadedLibrariesForTarget(targetPlatform)
-      .filter(lib => !lib.interfaceOnly)
+  getAllWindowUnits(targetPlatform?: string, controlLibraries: string[] = []): LibraryWindowUnit[] {
+    // 导入工程只补充本次查询的控件元数据，不修改用户加载列表或其他工程的可见控件。
+    const libraries = this.getLoadedLibrariesForTarget(targetPlatform)
+    const wanted = new Set(controlLibraries.map(normalizeControlLibraryId).filter(Boolean))
+    if (wanted.size) {
+      for (const lib of this.libraries) {
+        if (lib.loaded || lib.interfaceOnly || lib.loadError || !wanted.has(normalizeControlLibraryId(lib.name))) continue
+        if (this.librarySupportsTargetPlatform(lib, targetPlatform) && !this.validateForLoad(lib)) libraries.push(lib)
+      }
+    }
+    return libraries.filter(lib => !lib.interfaceOnly)
       .flatMap(lib => this.getLibraryMetadata(lib.name)?.windowUnits || [])
   }
 

@@ -448,3 +448,34 @@ it.skipIf(!canRun).each(['x86','x64'])('%s 编译表格、数据源和端口事�
     expect(probe.status,probe.stderr).toBe(0)
   } finally { child.kill() }
 })
+
+it.skipIf(!canRun).each(['x86','x64'])('%s 窗口与控件返回不同的有效句柄', arch => {
+  const source = `.版本 2
+.程序集 窗口程序集1
+.子程序 __启动窗口_创建完毕
+调试输出 (取窗口句柄 ())
+调试输出 (_启动窗口.取窗口句柄 ())
+调试输出 (按钮1.取窗口句柄 ())
+销毁 ()`
+  const result = buildNativeProject({projectDir,arch,mode:'compile'}, new Map([['_启动窗口.eyc',source]]))
+  expect(result.error).toBeUndefined()
+  const child = spawnSync(result.outputFile,[],{timeout:5000,windowsHide:true,encoding:'utf8'})
+  expect(child.status,child.stderr).toBe(0)
+  const handles = child.stdout.trim().split(/\r?\n/).map(line => Number(line.replace(/^\* /,'')))
+  expect(handles).toHaveLength(3)
+  expect(handles.every(h => Number.isInteger(h) && h !== 0)).toBe(true)
+  expect(handles[0]).toBe(handles[1])
+  expect(handles[0]).not.toBe(handles[2])
+})
+
+it('弹出菜单拒绝拼写错误及普通整数，接受菜单变量', () => {
+  const form = JSON.parse(readFileSync(join(projectDir,'_启动窗口.efw'),'utf8'))
+  form.menu = [{name:'文件菜单',caption:'文件'},{name:'编辑菜单',caption:'编辑'}]
+  const compile = (arg:string) => buildNativeProject({projectDir,arch:'x64',mode:'compile'},new Map([
+    ['_启动窗口.efw',JSON.stringify(form)],
+    ['_启动窗口.eyc','.版本 2\n.程序集 窗口程序集1\n.子程序 __启动窗口_创建完毕\n.局部变量 目标, 菜单\n.局部变量 编号, 整数型\n目标 = 编辑菜单\n弹出菜单 ('+arg+')']
+  ])).error
+  expect(compile('目标')).toBeUndefined()
+  expect(compile('编号')).toContain('弹出菜单需要')
+  expect(compile('拼错菜单')).toContain('弹出菜单需要')
+})
