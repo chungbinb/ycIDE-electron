@@ -131,8 +131,12 @@ test('keyboard dispatcher contract: invalidated flow command removes structural 
 test('keyboard dispatcher contract: code line input guards paren protection, smart quotes and caret restore', () => {
   const source = fs.readFileSync(tableEditorTsxPath, 'utf-8')
 
-  // 命令调用行右括号之后禁止插入内容
-  assert.match(source, /isPureCommandCall\s*&&\s*insertAt\s*>=\s*trimmedOld\.length/)
+  // 命令调用行右括号之后禁止插入内容：判定抽到 shouldBlockAfterCallParen，
+  // 内部要求「整行是命令调用」且括号已闭合，缺右括号时必须放行，用户才能补齐括号。
+  assert.match(source, /shouldBlockAfterCallParen\(old,\s*insertAt\)/)
+  const textUtilsSource = fs.readFileSync(path.resolve(process.cwd(), 'src/renderer/src/components/Editor/editorTextUtils.ts'), 'utf-8')
+  assert.match(textUtilsSource, /export function shouldBlockAfterCallParen/)
+  assert.match(textUtilsSource, /pureCall\s*&&\s*insertAt\s*>=\s*trimmed\.length\s*&&\s*isArgParensBalanced\(trimmed\)/)
   // 智能引号：光标右侧已是引号时跳过；成对上屏光标置中
   assert.match(source, /const\s+isQuoteChar\s*=\s*\(c\?:\s*string\):\s*boolean\s*=>/)
   assert.match(source, /if\s*\(isQuoteChar\(old\[insertAt\]\)\)/)

@@ -49,6 +49,7 @@ import {
   removeCallArgs,
   isArgParensBalanced,
   isQuotedTextLiteral,
+  shouldBlockAfterCallParen,
   parseAssignmentDetail,
   parseAssignmentLineParts,
   parseCallArgs,
@@ -9214,17 +9215,13 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                         const isPlainInsertion = insertedLen > 0 && insertAt >= 0
                           && raw.slice(0, insertAt) === old.slice(0, insertAt)
                           && raw.slice(rawPos) === old.slice(insertAt)
-                        // ===== 括号保护：命令调用行的右括号之后不允许输入内容 =====
-                        if (isPlainInsertion) {
-                          const trimmedOld = old.trimEnd()
-                          const isPureCommandCall = /^\s*\.?[一-龥㐀-䶿가-힣぀-ヿA-Za-z_][一-龥㐀-䶿가-힣぀-ヿA-Za-z0-9_.。．]*\s*[(（][\s\S]*[)）]$/.test(trimmedOld)
-                          if (isPureCommandCall && insertAt >= trimmedOld.length) {
-                            e.target.value = old
-                            const pos = Math.min(insertAt, old.length)
-                            e.target.setSelectionRange(pos, pos)
-                            updateCompletion(old, pos)
-                            return
-                          }
+                        // ===== 括号保护：命令调用行完整闭合后，右括号之后不允许输入内容 =====
+                        if (isPlainInsertion && shouldBlockAfterCallParen(old, insertAt)) {
+                          e.target.value = old
+                          const pos = Math.min(insertAt, old.length)
+                          e.target.setSelectionRange(pos, pos)
+                          updateCompletion(old, pos)
+                          return
                         }
                         // ===== 智能引号 =====
                         // 输入法自动配对会把 “” 成对上屏，连续按引号会堆出 ""\""；
