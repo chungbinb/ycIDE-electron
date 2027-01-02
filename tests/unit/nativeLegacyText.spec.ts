@@ -294,6 +294,11 @@ const measuring = `
 文 = “前” + 到文本 ({65, 0, 66}) + “后”
 标准输出 (, 取文本长度 (文), “|”, 取文本长度 (“前😀后”), “|”, 取文本长度 (“欧€Ω”))`
 
+const repeatGuard = `
+.局部变量 次数, 整数型
+次数 = 2147483647
+标准输出 (, 取文本长度 (取重复文本 (次数, “OVERFLOW_SAFE”)), “|”, 取文本长度 (取重复文本 (4, “AB”)), “|”, 取文本长度 (取重复文本 (-5, “ABC”)), “|”, 取字节集长度 (取重复字节集 (次数, {1,2})))`
+
 describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 文本和字节集', arch => {
   const timer = '.子程序 读取计数, 长整数型\n置入代码 ({15, 49, 201, 195})\n返回 (0)'.replace('{15, 49, 201, 195}',arch==='x86'?'{15, 49, 201, 195}':'{[x64] 15, 49, 72, 193, 226, 32, 72, 9, 208, 195}')
   it('拒绝临时值、回调槽和宽度不一致的参考取址', () => {
@@ -333,6 +338,9 @@ describe.skipIf(process.platform !== 'win32').each(['x86', 'x64'] as const)('%s 
     })
     it(build + '查找边界、双字节尾字节、空片段以及共享内容', () => {
       expect(execute(arch, single, true, edges)).toBe('OK')
+    })
+    it(build + '重复文本与字节集超出容量时安全返回空', () => {
+      expect(execute(arch, single, true, repeatGuard)).toBe('0|8|0|0')
     })
     it(build + '局部真实地址、偏移读写与递归帧隔离', () => {
       expect(execute(arch, single, true, addressCases, { spec: true, procedures: recursive })).toBe('OK')

@@ -2456,16 +2456,29 @@ extern "C" void* krnln_RpSubBin(const void* sourceBin,
   return ycBinRet(std::move(out));
 }
 
+// 重复类命令（取重复文本/取重复字节集/取空白文本/取空白字节集）的容量防护：
+// 乘法溢出或超过单次返回上限时返回空内容，而不是让 std::bad_alloc 结束整个程序。
+static bool ycRepeatFits(size_t unit, size_t count, size_t& total) {
+  constexpr size_t limit = size_t(256) << 20;
+  if (unit != 0 && count > limit / unit) return false;
+  total = unit * count;
+  return true;
+}
+
 extern "C" void* krnln_SpaceBin(int zeroCount) {
   if (zeroCount <= 0) return ycBinRet(YcBin());
-  return ycBinRet(YcBin(static_cast<size_t>(zeroCount), 0));   // 真的 zeroCount 个 0 字节（旧 ABI 下会被当空串）
+  size_t total = 0;
+  if (!ycRepeatFits(1, static_cast<size_t>(zeroCount), total)) return ycBinRet(YcBin());
+  return ycBinRet(YcBin(total, 0));   // 真的 zeroCount 个 0 字节（旧 ABI 下会被当空串）
 }
 
 extern "C" void* krnln_bin(int repeatCount, const void* unitBin) {
   const YcBin& unit = ycBinArg(unitBin);
   if (repeatCount <= 0 || unit.empty()) return ycBinRet(YcBin());
+  size_t total = 0;
+  if (!ycRepeatFits(unit.size(), static_cast<size_t>(repeatCount), total)) return ycBinRet(YcBin());
   YcBin out;
-  out.reserve(unit.size() * static_cast<size_t>(repeatCount));
+  out.reserve(total);
   for (int i = 0; i < repeatCount; ++i) out.insert(out.end(), unit.begin(), unit.end());
   return ycBinRet(std::move(out));
 }
@@ -2894,16 +2907,20 @@ extern "C" const char* krnln_RpSubText(const char* text,
 
 extern "C" const char* krnln_space(int count) {
   if (count <= 0) return keepUtf8("");
-  return keepUtf8(std::string(static_cast<size_t>(count), ' '));
+  size_t total = 0;
+  if (!ycRepeatFits(1, static_cast<size_t>(count), total)) return keepUtf8("");
+  return keepUtf8(std::string(total, ' '));
 }
 
 extern "C" const char* krnln_string(int count, const char* value) {
   if (count <= 0) return keepUtf8("");
   std::string s = value ? value : "";
   if (s.empty()) return keepUtf8("");
+  size_t total = 0;
+  if (!ycRepeatFits(s.size(), static_cast<size_t>(count), total)) return keepUtf8("");
 
   std::string out;
-  out.reserve(static_cast<size_t>(count) * s.size());
+  out.reserve(total);
   for (int i = 0; i < count; ++i) {
     out += s;
   }
