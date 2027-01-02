@@ -215,3 +215,66 @@ test('Ctrl+单击菜单名、类名和类方法跳到对应声明', async ({},in
     await app.close()
   }
 })
+
+test('Ctrl+单击大数据类型成员与DLL命令会滚动到可视声明行', async ({},info)=>{
+  const project=info.outputPath('大表导航.epp')
+  writeFileSync(project,[
+    'ProjectName=大表导航','OutputType=WindowsConsole','Platform=windows',
+    'File=EYC|入口.eyc|1','File=EDT|类型.edt|0','File=ELL|外部.ell|0'
+  ].join('\n'))
+  const edtLines=[]
+  for(let i=0;i<24;i++){
+    edtLines.push('.数据类型 类型'+i)
+    for(let j=0;j<4;j++) edtLines.push('.成员 成员'+i+'_'+j+', 整数型')
+  }
+  edtLines.push('.数据类型 其他','.成员 结构大小, 整数型','.数据类型 窗口类','.成员 结构大小, 整数型, , , 窗口类大小')
+  for(let j=0;j<8;j++) edtLines.push('.成员 字段'+j+', 文本型')
+  writeFileSync(info.outputPath('类型.edt'),edtLines.join('\n'))
+  const ellLines=[]
+  for(let i=0;i<35;i++){
+    ellLines.push('.DLL命令 准备'+i+', 整数型, "user32.dll", "Prepare'+i+'W"')
+    for(let j=0;j<4;j++) ellLines.push('.参数 参数'+i+'_'+j+', 整数型')
+  }
+  ellLines.push('.DLL命令 目标DLL, 整数型, "user32.dll", "TargetDLLW", , 目标命令')
+  ellLines.push('.参数 甲, 整数型','.参数 乙, 整数型')
+  writeFileSync(info.outputPath('外部.ell'),ellLines.join('\n'))
+  writeFileSync(info.outputPath('入口.eyc'),[
+    '.版本 2','.程序集 入口','.子程序 测试','.局部变量 窗口, 窗口类','.局部变量 结果, 整数型',
+    '窗口.结构大小 ＝ 80','结果 ＝ 目标DLL (1, 2)'
+  ].join('\n'))
+  const app=await _electron.launch({args:[process.cwd(),'--user-data-dir='+info.outputPath('profile-big'),project],env:{...process.env,CI:'1'}})
+  try{
+    const page=await app.firstWindow()
+    const code=page.locator('.eyc-code-line:visible')
+    const press=async(line,name)=>{
+      await expect(line).toBeVisible()
+      const position=await line.evaluate((el,name)=>{
+        const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
+        for(let node=walker.nextNode();node;node=walker.nextNode()){
+          const start=node.data.indexOf(name)
+          if(start<0) continue
+          const range=document.createRange()
+          range.setStart(node,start); range.setEnd(node,start+name.length)
+          const rect=range.getBoundingClientRect(),box=el.getBoundingClientRect()
+          return {x:rect.left+rect.width/2-box.left,y:rect.top+rect.height/2-box.top}
+        }
+      },name)
+      await expect(line).toContainText(name)
+      await line.click({position,modifiers:['Control'],timeout:10000})
+    }
+    const flash=page.locator('tr.highlight-flash, .highlight-flash')
+    await press(code.filter({hasText:'结构大小 ＝ 80'}),'结构大小')
+    const memberFlash=flash.filter({hasText:'结构大小'}).first()
+    await expect(memberFlash).toBeVisible({timeout:10000})
+    await expect(memberFlash).toContainText('窗口类大小')
+    await expect(memberFlash).toBeInViewport()
+    await page.keyboard.press('Alt+ArrowLeft')
+    await expect(code.filter({hasText:'结构大小 ＝ 80'})).toBeVisible()
+    await press(code.filter({hasText:'目标DLL (1, 2)'}),'目标DLL')
+    const dllFlash=flash.filter({hasText:'目标DLL'}).first()
+    await expect(dllFlash).toBeVisible({timeout:10000})
+    await expect(dllFlash).toBeInViewport()
+  } finally {
+    await app.close()
+  }
+})
