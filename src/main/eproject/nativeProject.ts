@@ -731,7 +731,10 @@ export function variableToLine(variable: NativeVariableInfo, kind: '全局变量
   const optionalFlag = kind === '参数' && (variable.flags & 0x4) !== 0 ? '可空' : ''
   const arrayParamFlag = kind === '参数' && (variable.flags & 0x8) !== 0 ? '数组' : ''
   const flags = [publicFlag, staticFlag, byRefFlag, optionalFlag, arrayParamFlag].filter(Boolean).join(' ')
-  return formatDefinition(kind, [resolveName(variable.id), dataTypeName(variable.dataType, resolveName), flags, arraySuffix(variable.uBound), variable.comment])
+  // A named variable with type zero uses the language's default integer type.
+  // Resolve it here: zero still means no return value for method declarations.
+  const type = variable.dataType === 0 && variable.name ? '整数型' : dataTypeName(variable.dataType, resolveName)
+  return formatDefinition(kind, [resolveName(variable.id), type, flags, arraySuffix(variable.uBound), variable.comment])
 }
 
 export function classToText(klass: NativeClassInfo, methods: NativeMethodInfo[], resolveName: (id: number) => string, supportLibraries: string[] = []): string {
