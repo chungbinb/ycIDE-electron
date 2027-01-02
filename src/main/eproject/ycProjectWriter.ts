@@ -4,6 +4,7 @@ import { staticPath, readStatic } from '../compilers/native/staticCoff'
 import { basename, dirname, extname, join } from 'path'
 import { existsSync, mkdirSync, rmSync, readFileSync, lstatSync, writeFileSync as writeDiskFile } from 'fs'
 import type { EProjectImportConflictAction } from '../../shared/eprojectImport'
+import { normalizeLibraryId } from '../../shared/plugin/windowControls'
 import type { NativeProjectSnapshot } from './sections'
 import { importReferencedModules } from './moduleRecord'
 import {
@@ -210,8 +211,8 @@ function formDefinition(form:NativeForm, sourceFile:string, resolveName:(id:numb
     if (type==='时钟') properties.时钟周期 = e.extension && e.extension.length >= 8 ? Buffer.from(e.extension).readInt32LE(4) : 0
     if (type==='编辑框') properties.内容=text
     else if (['按钮','标签'].includes(type)) properties.标题=text
-    const libraryId=libraryName((e.dataType>>>16)-1)?.toLowerCase()
-    controls.push({id:String(e.id),name,type,libraryId,text,left:e.left,top:e.top,width:e.width,height:e.height,
+    const libraryId=normalizeLibraryId(libraryName((e.dataType>>>16)-1))
+    controls.push({id:String(e.id),name,type,libraryId:libraryId||undefined,text,left:e.left,top:e.top,width:e.width,height:e.height,
       visible:!!(e.flags&1),enabled:!(e.flags&2),parentId:e.parent?String(e.parent):undefined,properties,
       nativeType:e.dataType,nativeEvents:e.events,nativeProperties:e.extension?.length?Buffer.from(e.extension).toString('base64'):undefined})
   }
@@ -236,7 +237,7 @@ function publicSignatures(source:string,visibility?:string):string[]{
   return result.sort()
 }
 
-export function writeImportedProject(options: ImportedProjectWriteOptions, virtual?: Map<string,string>): { projectDir: string; eppPath: string; warnings: string[] } {
+export function writeImportedProject(options: ImportedProjectWriteOptions, virtual?: Map<string,string>): { projectDir: string; eppPath: string; warnings: string[]; controlLibraries: string[] } {
   const warnings: string[] = []
   function writeFileSync(path:string, value:string|Uint8Array, encoding?:'utf8'|'utf-8'){
     if(!virtual)return writeDiskFile(path,value,encoding)
@@ -270,11 +271,15 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     : []
   const files: string[] = []
 
+  // 窗口里用到的第三方组件来自哪些支持库：导入后据此自动加载对应支持库，避免设计器把控件判成「不支持」。
+  const controlLibraries = new Set<string>()
   for(const form of parsedProject.forms??[]){
     const klass=parsedProject.classes.find(c=>c.id===form.classId||c.formId===form.id)
     const sourceFile=klass?safeFileName(resolveName(klass.id),`程序集_${klass.id.toString(16)}`)+'.eyc':''
     const fileName=safeFileName(form.name,'窗口_'+form.id)+'.efw'
-    writeTextFile(join(options.projectDir,fileName),JSON.stringify(formDefinition(form,sourceFile,resolveName,createLibraryNameResolver(parsedProject.supportLibraries)),null,2))
+    const definition=formDefinition(form,sourceFile,resolveName,createLibraryNameResolver(parsedProject.supportLibraries))
+    for(const control of definition.controls)if(control.libraryId)controlLibraries.add(control.libraryId)
+    writeTextFile(join(options.projectDir,fileName),JSON.stringify(definition,null,2))
     files.push(`File=EFW|${fileName}|1`)
   }
 
@@ -543,5 +548,5 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     warnings.push('已链接第三方兼容模块 '+compatibility.marker.module)
   }
   writeFileSync(eppPath, eppLines.join('\n'), 'utf-8')
-  return { projectDir: options.projectDir, eppPath, warnings }
+  return { projectDir: options.projectDir, eppPath, warnings, controlLibraries: [...controlLibraries] }
 }

@@ -29,6 +29,7 @@ import { registerGit } from './git/ipc'
 import { CompilerService, ZIG_COMPILER_ID, NATIVE_COMPILER_ID, readProjectValue, type CompilerEntry, type CompilerBackend } from './compilers/compilerService'
 import { filterWindowUnits, projectWindowUi, resolveWindowProviders, validateProjectWindowUi } from './windowUiService'
 import { collectWindowUiProviders, readWindowUiProject, requireWindowUiProvider } from '../shared/plugin/windowUiProviders'
+import { normalizeLibraryId } from '../shared/plugin/windowControls'
 import { buildContributionModel } from '../shared/plugin/contributions'
 import { resolveMenubar, type ResolvedMenuItem } from '../shared/plugin/contributions'
 import { buildTargetMenus, buildRecentOpenedEntries, buildThemeEntries, RECENT_OPENED_SUBMENU, THEMES_SUBMENU } from '../shared/plugin/workbenchMenus'
@@ -1890,7 +1891,17 @@ if (primaryInstance) void app.whenReady().then(() => {
   })
 
   ipcMain.handle('project:importEFile', (_event, request: EProjectImportRequest) => {
-    return importEProjectFile(request, modulesEnabled())
+    const result = importEProjectFile(request, modulesEnabled())
+    // 导入的窗体会引用第三方组件（如拖放对象）：自动加载对应支持库，否则设计器把控件判成「不支持」。
+    if (result.status === 'success' && result.controlLibraries?.length) {
+      const wanted = new Set(result.controlLibraries.map(id => normalizeLibraryId(id)))
+      for (const library of libraryManager.getList()) {
+        if (library.loaded || library.interfaceOnly || library.loadError) continue
+        if (!wanted.has(normalizeLibraryId(library.name))) continue
+        libraryManager.load(library.name)
+      }
+    }
+    return result
   })
 
   // 保存文件内容
