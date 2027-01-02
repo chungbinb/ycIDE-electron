@@ -1,5 +1,5 @@
 import {test,expect} from 'vitest'
-import {catalog,workspaceIndex,publicSymbols,commandSymbols} from '../../src/renderer/src/languages/eyc/workspaceIndex'
+import {catalog,workspaceIndex,memberOwner,publicSymbols,commandSymbols} from '../../src/renderer/src/languages/eyc/workspaceIndex'
 import {collectProjectCallables} from '../../src/renderer/src/languages/eyc/projectCallables'
 import {tableLineMap} from '../../src/renderer/src/components/Editor/editorBlocksModelShared'
 import {lowerSources} from '../../src/main/compilers/native/frontend'
@@ -52,3 +52,28 @@ test('万行工程单次编辑与全量重建一致',()=>{
   }
   console.log('首次、编辑、重建 ms',times.map(t=>t.sort((a,b)=>a-b)[2].toFixed(2)))
 },30000)
+
+test('按接收者类型定位同名成员，支持数组、嵌套成员和跨文件全局变量',()=>{
+  const types={filePath:'结构.edt',text:'.数据类型 菜单\n    .成员 菜单名, 文本型\n.数据类型 窗体\n.成员 菜单名, 整数型\n.成员 子菜单, 菜单'}
+  const source={filePath:'入口.eyc',text:'.子程序 测试\n.局部变量 项, 菜单\n.局部变量 菜单名, 文本型\n项.菜单名 = 窗.子菜单.菜单名\n窗.菜单名 = 1'}
+  const c=catalog(workspaceIndex([types,source,{filePath:'变量.egv',text:'.全局变量 窗, 窗体'}]),[],[],[])
+  const lookup=(prefix:string)=>c.resolve('菜单名',source.filePath,3,memberOwner(prefix))
+  expect(lookup('项[1]．')[0]).toMatchObject({filePath:types.filePath,declaration:{line:1}})
+  expect(lookup('窗。')[0].declaration?.line).toBe(3)
+  expect(lookup('输出 (窗.子菜单.')).toEqual(lookup('项.'))
+  expect(c.references(lookup('项.')[0]).map(h=>h.line)).toEqual([3,3])
+  expect(lookup('')[0].kind).toBe('局部变量')
+  expect(lookup('未知.')).toEqual([])
+  expect(c.resolve('菜单名',types.filePath,0)).toEqual([])
+})
+
+test('类型列跳到类定义，公开方法仅通过对象访问，私有方法限类内',()=>{
+  const cls={filePath:'计数.ecc',text:'.程序集 计数类\n.子程序 读取, 整数型, 公开\n.子程序 清空'}
+  const source={filePath:'入口.eyc',text:'.子程序 测试\n.局部变量 计数类, 计数类\n计数类.读取 ()'}
+  const c=catalog(workspaceIndex([source,cls]),[],[],[])
+  expect(c.resolve('计数类',source.filePath,1,undefined,true)[0]).toMatchObject({filePath:cls.filePath,declaration:{line:0}})
+  expect(c.resolve('读取',source.filePath,2,'计数类')[0].declaration?.line).toBe(1)
+  expect(c.resolve('读取',source.filePath,2)).toEqual([])
+  expect(c.resolve('清空',source.filePath,2,'计数类')).toEqual([])
+  expect(c.resolve('清空',cls.filePath,2,'计数类')[0].declaration?.line).toBe(2)
+})

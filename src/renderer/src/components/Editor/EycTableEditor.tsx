@@ -1,5 +1,5 @@
 import { writeEditorCopy } from '../../stores/clipHistory'
-import { catalog, commandSymbols, publicSymbols, workspaceIndex } from '../../languages/eyc/workspaceIndex'
+import { catalog, commandSymbols, memberOwner, publicSymbols, workspaceIndex } from '../../languages/eyc/workspaceIndex'
 import { codeNames, indexDocument } from '../../languages/eyc/symbolIndex'
 import { openLibraryViewer } from '../LibraryDialog/LibraryViewer'
 import { SymbolDialog, type Lookup } from './SymbolDialog'
@@ -8320,7 +8320,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }
 
   // Ctrl+按下已执行跳转。随后同一行的 click 不能再创建编辑框，否则返回时会恢复一个虚假的光标。
-  const referencePress = useRef<HTMLDivElement | null>(null)
+  const referencePress = useRef<HTMLElement | null>(null)
   // 第一次按下时高亮文本会被输入框替换，不能依赖原 span 收到 dblclick。
   function handleSubReferencePress(e: React.MouseEvent<HTMLDivElement>): void {
     referencePress.current = null
@@ -8340,8 +8340,18 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         text = input.value
         token = codeNames(text,line,true).find(t => t.start <= pos && pos < t.end)
       } else {
-        const word = target.textContent?.trim()
-        token = codeNames(text,line,true).find(t => t.name === word)
+        if (target === e.currentTarget) return
+        const content = target.textContent || ''
+        const pos = textPosForRelativeX(target, content, e.clientX - target.getBoundingClientRect().left, 'character')
+        const hit = codeNames(content,line,true).find(t => t.start <= pos && pos < t.end)
+        if (!hit) return
+        // 同一行可有多个同名成员。按点击前的出现次数映射回源码，忽略表格缩进。
+        const before = target.ownerDocument.createRange()
+        before.selectNodeContents(e.currentTarget)
+        before.setEndBefore(target)
+        const prior = before.toString() + content.slice(0,hit.start)
+        const ordinal = codeNames(prior,line,true).filter(t => t.name === hit.name).length
+        token = codeNames(text,line,true).filter(t => t.name === hit.name)[ordinal]
       }
       if (!token) return
       e.preventDefault()
@@ -8407,6 +8417,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     name: string
     line: number
     prefix: string
+    typeOnly: boolean
     text: string
     filePath?: string
     projectDir?: string
@@ -8422,7 +8433,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     if (!initialIndexPending) {
       pendingDefinition.current = null
-      lookupNameAt(pending.name, pending.line, 'F12', false, false, pending.prefix)
+      lookupNameAt(pending.name, pending.line, 'F12', false, false, pending.prefix, pending.typeOnly)
     }
   })
   function symbolKey(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -8442,41 +8453,51 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       setAcVisible(false)
       setEditCell(null)
     }
-    lookupNameAt(token.name, line, e.key, e.shiftKey, e.altKey, input.value.slice(0,token.start))
+    lookupNameAt(token.name, line, e.key, e.shiftKey, e.altKey, input.value.slice(0,token.start),
+      e.key === 'F12' && editCell.cellIndex >= 0 && canUseTypeCompletion(line, editCell.fieldIdx))
   }
 
-  function lookupNameAt(name: string, line: number, key: string, shift = false, alt = false, prefix = '') {
+  function lookupNameAt(name: string, line: number, key: string, shift = false, alt = false, prefix = '', typeOnly = false) {
     pendingDefinition.current = null
     const origin = captureLocation(line)
     const activeKey=sourcePathKey(filePath || '')
     const current=workspace.documents.get(activeKey)
-    const snapshot=!filePath || current?.doc.text===currentText ? workspace : workspaceIndex([
-      ...projectSources.filter(s=>sourcePathKey(s.filePath)!==activeKey),{filePath,text:currentText}
+    const snapshot=current?.doc.text===currentText ? workspace : workspaceIndex([
+      ...projectSources.filter(s=>sourcePathKey(s.filePath)!==activeKey),{filePath:filePath || '',text:currentText}
     ],workspace)
     const index = snapshot.documents.get(activeKey)?.index ?? indexDocument(lines)
-    const owner = /([\p{L}_][\p{L}\d_]*)\s*[.。．]\s*$/u.exec(prefix)?.[1]
+    const owner = memberOwner(prefix)
     const constant = /#\s*$/.test(prefix)
-    const defs = owner ? [] : index.resolve(name,line).filter(d => !constant || d.kind === '常量')
+    const defs = owner || typeOnly ? [] : index.resolve(name,line).filter(d => !constant || d.kind === '常量')
     if (initialIndexPending && !defs.length && key === 'F12' && !shift && !alt) {
       const focus = document.activeElement
       const input = focus?.tagName === 'INPUT' ? focus as HTMLInputElement : null
       const start = input?.selectionStart, end = input?.selectionEnd, value = input?.value
       pendingDefinition.current = {
-        name, line, prefix, text: currentText, filePath, projectDir,
+        name, line, prefix, typeOnly, text: currentText, filePath, projectDir,
         stillFocused: () => document.activeElement === focus && input?.selectionStart === start &&
           input?.selectionEnd === end && input?.value === value,
       }
       return
     }
     const symbols=catalog(snapshot,projectWindows,windowUnits,[...referencedModules.flatMap(m=>publicSymbols(m,'模块')),...libraryRecords.current,...libraryTypes.current])
-    const matches=symbols.resolve(name,filePath || '',line,owner)
-    const external = matches.filter(s=>s.source==='工程' && s.declaration && s.exported && sourcePathKey(s.filePath)!==activeKey)
+    const matches=symbols.resolve(name,filePath || '',line,owner,typeOnly)
+    const qualified = !!owner || typeOnly
+    const external = matches.filter(s=>s.source==='工程' && s.declaration &&
+      (sourcePathKey(s.filePath)===activeKey ? qualified : s.exported))
       .map(s=>({filePath:s.filePath,line:s.declaration!.line+1,text:snapshot.documents.get(sourcePathKey(s.filePath))!.lines[s.declaration!.line]}))
     const library = matches.find(s=>s.source==='支持库')?.filePath || allCommandsRef.current.find(c => c.name === name)?.libraryName
     if (key === 'F2' && filePath && onProjectRename && !constant &&
         (owner || !defs.length || defs.every(d=>d.kind==='子程序' || d.kind==='程序集'))) {
       onProjectRename({path:filePath,name,owner,assembly:defs[0]?.kind==='程序集'})
       return
+    }
+    const openTarget = (path:string, target:number) => {
+      onNavigationStart?.(origin)
+      if (sourcePathKey(path)===activeKey) {
+        focusWrapper()
+        navigateToLine(target)
+      } else onOpenDefinition?.(path,target)
     }
     if (key === 'F1') return openLibraryViewer({name,library})
     if (key === 'F12' && !shift && !alt) {
@@ -8486,9 +8507,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         navigateToLine(defs[0].line+1)
         return
       }
-      if (!defs.length && external.length === 1 && onOpenDefinition) {
-        onNavigationStart?.(origin)
-        return onOpenDefinition(external[0].filePath,external[0].line)
+      if (!defs.length && external.length === 1 && (onOpenDefinition || sourcePathKey(external[0].filePath)===activeKey)) {
+        return openTarget(external[0].filePath,external[0].line)
       }
       if (!defs.length && !external.length) {
         const source = filePath?.split(/[\\/]/).pop()?.toLowerCase()
@@ -8530,7 +8550,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
         candidates.push({filePath:hit.filePath,line:hit.line+1,text:snapshot.documents.get(path)!.lines[hit.line]})
       }
     }
-    setLookup({name, line, index, text:currentText, action, external:candidates, origin, open:(path, target) => {onNavigationStart?.(origin); onOpenDefinition?.(path,target)}})
+    setLookup({name, line, index, text:currentText, action, external:candidates, origin, qualified, open:openTarget})
   }
 
   useImperativeHandle(ref, () => ({
@@ -9761,8 +9781,26 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
                                 data-field={cell.fieldIdx}
                                 onMouseEnter={cellHoverInfo ? (e) => setDebugHover({ x: e.clientX + 12, y: e.clientY + 12, variable: cellHoverInfo }) : undefined}
                                 onMouseLeave={cellHoverInfo ? () => setDebugHover(current => (current?.variable.name === cellHoverInfo.name ? null : current)) : undefined}
+                                onMouseDownCapture={e => {
+                                  referencePress.current = null
+                                  if (row.isHeader || e.button !== 0 || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey ||
+                                      !canUseTypeCompletion(row.lineIndex, cell.fieldIdx ?? -1)) return
+                                  const name = (e.target instanceof HTMLInputElement ? e.target.value : cell.text).trim()
+                                  if (!name || (!initialIndexPending && !classMethodMap.has(name) &&
+                                      !customDataTypeFieldMap.has(name) && !workspace.symbols.some(s => s.name === name &&
+                                        (s.kind === '数据类型' || (s.kind === '程序集' && s.exported))))) return
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  referencePress.current = e.currentTarget
+                                  lookupNameAt(name, row.lineIndex, 'F12', false, false, '', true)
+                                }}
                                 onMouseDown={handleTableCellMouseDown}
                                 onClick={(e) => {
+                                  if (referencePress.current === e.currentTarget) {
+                                    referencePress.current = null
+                                    e.stopPropagation()
+                                    return
+                                  }
                                   // 长文本常量的值格：弹多行文本编辑框，绝不进行内编辑
                                   //（占位文本 `<文本长度: N>` 若被行内编辑写回，真值就没了）
                                   if (cell.longText && !row.isHeader) {

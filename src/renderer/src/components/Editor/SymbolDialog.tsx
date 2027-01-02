@@ -11,6 +11,7 @@ export interface Lookup {
   action: 'rename' | 'references' | 'preview'
   origin: SourceLocation
   index: ReturnType<typeof indexDocument>
+  qualified: boolean
   external: ProjectHit[]
   open?: (file: string, line: number) => void
 }
@@ -23,7 +24,7 @@ export function SymbolDialog({lookup, host, close, go, apply, file, stale, check
   const {name, line, action, index, text} = lookup
   const [next, setNext] = useState(name)
   const lines = useMemo(() => text.split('\n'),[text])
-  const declarations = useMemo(() => index.resolve(name,line),[index,name,line])
+  const declarations = useMemo(() => lookup.qualified ? [] : index.resolve(name,line),[lookup.qualified,index,name,line])
   const target = declarations.length === 1 ? declarations[0] : undefined
   const rows = useMemo(() => target && action !== 'preview'
     ? [target, ...index.references(target)] : declarations, [target,index,action,declarations])
@@ -62,7 +63,7 @@ export function SymbolDialog({lookup, host, close, go, apply, file, stale, check
       <header><strong>{action === 'preview' ? '定义预览' : '查找引用'} · {name}</strong>
         <button onClick={close}>关闭</button></header>
       <article>
-        {rows.length === 0 ? '当前文件没有可解析的声明' : <small>{file} · {rows.length} 处，含声明</small>}
+        {rows.length === 0 ? (lookup.external.length ? null : '未找到可解析的声明') : <small>{file} · {rows.length} 处，含声明</small>}
         {unique.map(i => <div key={i} style={{marginBlock:12}}><button onClick={() => go(i)}>第 {i+1} 行</button>　{lines[i]}
           </div>)}
         {lookup.external.map(hit => <p key={hit.filePath + ':' + hit.line}>

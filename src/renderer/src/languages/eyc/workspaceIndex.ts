@@ -11,6 +11,7 @@ export interface SymbolRecord {
   source:'工程'|'窗口'|'模块'|'支持库'
   kind:string
   filePath:string
+  ownerType?:string
   scope:string
   type:string
   declaration?:Range
@@ -22,13 +23,19 @@ type Token = Range & {owner?:string; call:boolean; constant:boolean; local?:stri
 function identity(path:string,scope:string,kind:string,name:string) {
   return JSON.stringify([sourcePathKey(path),scope,kind,name])
 }
+export function memberOwner(prefix:string) {
+  if (!/[.。．]\s*$/.test(prefix)) return
+  return /([\p{L}_][\p{L}\p{N}_]*(?:\s*[.。．]\s*[\p{L}_][\p{L}\p{N}_]*)*)\s*[.。．]\s*$/u.exec(prefix.replace(/\[[^\[\]]*\]|【[^【】]*】/g,''))?.[1]
+}
 function scan(doc:SourceDocument) {
   const {filePath,text}=doc
   const lines=text.split('\n')
   const index=indexDocument(lines)
   const scopes=new Map<number,string>()
   const counts=new Map<string,number>()
-  const records=index.declarations.map(d=>{
+  const isClass=/\.ecc$/i.test(filePath)
+  let className=''
+  const records:SymbolRecord[]=index.declarations.map(d=>{
     const {name,line,start,end,kind}=d
     const fields=lines[line].slice(end).split(/[,，]/).map(x=>x.trim())
     const scope=scopes.get(d.scope) || filePath
@@ -37,18 +44,32 @@ function scan(doc:SourceDocument) {
     counts.set(base,ordinal+1)
     const id=base+':'+ordinal
     if (['程序集','子程序','DLL命令'].includes(kind)) scopes.set(line,id)
-    const exported = ['全局变量','DLL命令','常量','数据类型'].includes(kind) ||
-      (kind==='子程序' && !/\.ecc$/i.test(filePath) && ['公开','工程内'].includes(fields[2]))
-    return {id,name,kind,filePath,scope,source:'工程' as const,editable:true,exported,
+    if (isClass && kind==='程序集') className=name
+    const ownerType=className && kind==='子程序' ? className : undefined
+    const exported = (isClass && kind==='程序集') || ['全局变量','DLL命令','常量','数据类型'].includes(kind) ||
+      (kind==='子程序' && (isClass ? fields[2]==='公开' : ['公开','工程内'].includes(fields[2])))
+    return {id,name,kind,filePath,scope,ownerType,source:'工程' as const,editable:true,exported,
       type:kind==='常量' || kind==='程序集' ? '' : fields[1] || '',declaration:{filePath,line,start,end}}
   })
   const ids=new Map(index.declarations.map((d,i)=>[d,records[i].id]))
   const tokens=new Map<string,Token[]>()
+  let dataType=''
   lines.forEach((text,line)=>{
+    const header=/^\s*\.数据类型\s+([\p{L}_][\p{L}\p{N}_]*)/u.exec(text)
+    if (header) dataType=header[1]
+    else if (/^\s*\.(程序集|子程序|DLL命令)\s/.test(text)) dataType=''
+    const member=dataType && /^\s*\.成员\s+([\p{L}_][\p{L}\p{N}_]*)/u.exec(text)
+    if (member) {
+      const name=member[1],end=member[0].length
+      const type=text.slice(end).split(/[,，]/)[1]?.trim() || ''
+      records.push({id:identity(filePath,dataType,'成员',name)+':'+line,name,kind:'成员',type,
+        filePath,scope:dataType,ownerType:dataType,source:'工程',editable:true,exported:true,
+        declaration:{filePath,line,start:end-name.length,end}})
+    }
     if (/^\s*\.(版本|程序集|子程序|局部变量|参数|程序集变量|全局变量|DLL命令|常量|数据类型|成员|支持库)\s/.test(text)) return
     for (const t of codeNames(text,line,true)) {
       const prefix=text.slice(0,t.start)
-      const owner=/([\p{L}_][\p{L}\p{N}_]*)\s*[.。．]\s*$/u.exec(prefix)?.[1]
+      const owner=memberOwner(prefix)
       const constant=/#\s*$/.test(prefix)
       if (!owner && /[.。．]\s*$/.test(prefix)) continue
       const defs=owner ? [] : index.resolve(t.name,line).filter(d=>!constant || d.kind==='常量')
@@ -117,17 +138,30 @@ export function catalog(workspace:WorkspaceIndex,windows:WindowInfo[],units:LibW
     list.push(event ? {...entry,kind:'事件'} : entry)
     records.set(entry.name,list)
   }
-  function resolve(name:string,path:string,line:number,owner?:string) {
+  function resolve(name:string,path:string,line:number,owner?:string,typeOnly=false) {
     const list=records.get(name)||[]
     const doc=workspace.documents.get(sourcePathKey(path))
+    if (typeOnly) return list.filter(r=>r.kind==='数据类型' || (r.kind==='程序集' && r.exported))
     if (owner) {
-      const bindings=doc?.index.resolve(owner,line)||[]
-      const type=bindings.length===1 ? doc?.records.find(r=>r.declaration.line===bindings[0].line)?.type : undefined
-      return list.filter(r=>r.scope===(type||owner))
+      const [root,...parts]=owner.split(/\s*[.。．]\s*/)
+      const bindings=doc?.index.resolve(root,line)||[]
+      const variables=bindings.length ? doc?.records.filter(r=>bindings.some(d=>d.line===r.declaration?.line)) || []
+        : (records.get(root)||[]).filter(r=>r.kind==='全局变量')
+      if (variables.length>1) return []
+      let type=variables[0]?.type || root
+      const members=(key:string)=>(records.get(key)||[]).filter(r=>r.source==='工程'
+        ? r.ownerType===type && (r.exported || sourcePathKey(r.filePath)===sourcePathKey(path))
+        : r.scope===type)
+      for (const part of parts) {
+        const next=members(part)
+        if (next.length!==1 || !next[0].type) return []
+        type=next[0].type
+      }
+      return members(name)
     }
     const defs=doc?.index.resolve(name,line) || []
     if (defs.length) return list.filter(r=>r.filePath===doc?.doc.filePath && defs.some(d=>d.line===r.declaration?.line))
-    const found=list.filter(r=>r.exported && r.source==='工程')
+    const found=list.filter(r=>r.exported && !r.ownerType && r.source==='工程')
     if (found.length) return found
     const forms=list.filter(r=>r.source==='窗口')
     if (forms.length) {

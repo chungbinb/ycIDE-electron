@@ -171,3 +171,47 @@ test('F2 程序集变量支持预览、取消、冲突拦截和一次撤销，�
     await app.close()
   }
 })
+
+test('Ctrl+单击菜单名、类名和类方法跳到对应声明', async ({},info) => {
+  const project=info.outputPath('导航.epp')
+  writeFileSync(project,[
+    'ProjectName=导航','OutputType=WindowsConsole','Platform=windows',
+    'File=EYC|入口.eyc|1','File=EDT|类型.edt|0','File=ECC|菜单类.ecc|0'
+  ].join('\n'))
+  writeFileSync(info.outputPath('入口.eyc'),[
+    '.版本 2','.程序集 入口','.子程序 测试','.局部变量 项, 菜单项','.局部变量 对象, 菜单类',
+    '项.菜单名 = “文件”','对象.显示菜单 ()'
+  ].join('\n'))
+  writeFileSync(info.outputPath('类型.edt'),'.版本 2\n.数据类型 其他\n.成员 菜单名, 整数型\n.数据类型 菜单项\n.成员 菜单名, 文本型')
+  writeFileSync(info.outputPath('菜单类.ecc'),'.版本 2\n.程序集 菜单类\n.子程序 显示菜单, , 公开')
+  const app=await _electron.launch({args:[process.cwd(),'--user-data-dir='+info.outputPath('profile'),project],env:{...process.env,CI:'1'}})
+  try {
+    const page=await app.firstWindow()
+    const code=page.locator('.eyc-code-line:visible')
+    const rows=page.locator('tr.eyc-data-row:visible')
+    async function jump(from,line,name) {
+      await expect(from).toBeVisible()
+      const position=await from.evaluate((el,name)=>{
+        const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
+        for(let node=walker.nextNode();node;node=walker.nextNode()){
+          const start=node.data.indexOf(name)
+          if(start<0) continue
+          const range=document.createRange()
+          range.setStart(node,start)
+          range.setEnd(node,start+name.length)
+          const rect=range.getBoundingClientRect(),box=el.getBoundingClientRect()
+          return {x:rect.left+rect.width/2-box.left,y:rect.top+rect.height/2-box.top}
+        }
+      },name)
+      await from.click({position,modifiers:['Control'],timeout:10000})
+      await expect(rows.filter({hasText:name}).and(page.locator('.highlight-flash[data-line-index="'+line+'"]'))).toBeVisible()
+      await page.keyboard.press('Alt+ArrowLeft')
+      await expect(from).toBeVisible()
+    }
+    await jump(code.filter({hasText:'菜单名'}),4,'菜单名')
+    await jump(rows.locator('td[data-field="1"]').filter({hasText:'菜单类'}),1,'菜单类')
+    await jump(code.filter({hasText:'显示菜单'}),2,'显示菜单')
+  } finally {
+    await app.close()
+  }
+})
