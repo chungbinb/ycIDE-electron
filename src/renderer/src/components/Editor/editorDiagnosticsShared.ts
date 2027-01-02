@@ -624,6 +624,12 @@ export function buildEditorDiagnosticsProblems(
   const validCommandNames = new Set(request.validCommandNames)
   validCommandNames.add('置入代码')
   if(v3)for(const name of v3Commands)validCommandNames.add(name)
+  // 易语言允许省略对象前缀直接调用对象成员命令（取窗口句柄 () 即 对象.取窗口句柄 ()），
+  // 命令表里登记的是带前缀的名字；补上无前缀形式，避免原版源码被判成「未知命令」。
+  for (const name of [...validCommandNames]) {
+    const dot = name.lastIndexOf('.')
+    if (dot > 0 && dot < name.length - 1) validCommandNames.add(name.slice(dot + 1))
+  }
   const variables = variableNamesByLine(parsedForDiagnostics, new Set(request.allKnownVarNames))
   const constantNames = new Set(request.constantNames)
   for (const line of parsedForDiagnostics) {

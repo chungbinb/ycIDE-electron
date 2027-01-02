@@ -5347,7 +5347,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   // 调用位置不接受仅有变量或常量声明的名称。
   const validCommandNames = useMemo(() => {
     const s = new Set<string>()
-    for (const c of allCommandsRef.current) if (!c.category.includes('常量') && !c.name.startsWith('#')) s.add(c.name)
+    for (const c of allCommandsRef.current) {
+      if (c.category.includes('常量') || c.name.startsWith('#')) continue
+      s.add(c.name)
+      // 易语言允许在窗口代码里省略对象前缀直接调用对象成员命令（如「取窗口句柄()」即「对象.取窗口句柄()」），
+      // 命令表里登记的是带前缀的名字，这里补上无前缀形式，避免导入的原版源码被误报「未知命令」。
+      const bare = c.name.split('.').pop()
+      if (bare && bare !== c.name) s.add(bare)
+    }
     for (const c of dllCompletionItemsRef.current) s.add(c.name)
     for (const name of userSubCompletionNames) s.add(name)
     for (const k of FLOW_KW) s.add(k)
@@ -5389,10 +5396,14 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     const map: Record<string, DiagCommandSignature> = {}
     for (const c of [...allCommandsRef.current, ...dllCompletionItemsRef.current]) {
       if (!c.name || c.isMember) continue
-      map[c.name] = {
+      const signature = {
         params: c.params.map(p => ({ name: p.name, type: p.type, optional: p.optional, isArray: p.isArray, repeatable: p.repeatable })),
         returnType: c.returnType || '',
       }
+      map[c.name] = signature
+      // 无前缀调用对象成员命令时同样按该命令签名做实参检查（如「取窗口句柄()」返回整数型）。
+      const bare = c.name.split('.').pop()
+      if (bare && bare !== c.name && !map[bare]) map[bare] = signature
     }
     return map
     // eslint-disable-next-line react-hooks/exhaustive-deps

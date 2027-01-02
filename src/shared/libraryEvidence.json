@@ -2216,7 +2216,7 @@
         },
         {
           "path": "krnln.library.json",
-          "sha256": "76458fa1dc019c5d46a69d61738001eacdace4fab10d3ad5de5f5dbb8e9c1354"
+          "sha256": "976af94682989c3f7443aa6662ea5f0985bcf4d0642be491729007c8e721b17e"
         },
         {
           "path": "plugin.json",
