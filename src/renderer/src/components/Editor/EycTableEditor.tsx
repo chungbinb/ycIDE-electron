@@ -8179,9 +8179,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }, [modeledEndLine])
   useLayoutEffect(() => () => pendingJump.current?.dispose(), [filePath])
   const jumpSequence = useRef(0)
+  const settleCleanupRef = useRef<(() => void) | null>(null)
   const navigateToLine = useCallback((line: number, restore?: SourceLocation) => {
     cancelRestoreRef.current?.()
     pendingJump.current?.dispose()
+    settleCleanupRef.current?.()
+    settleCleanupRef.current = null
     const sequence = ++jumpSequence.current
     if (restore) setJumpFlash(null)
     const lineIndex = line - 1
@@ -8190,44 +8193,107 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     // 虚拟列表还没有挂载目标行时才重试。定位后继续滚动属于用户操作，
     // 不能让下一帧或延时回调把视口和光标重新拉回第一次跳转的行。
     let located = false
-    const focusTargetLine = (): void => {
-      if (located || sequence !== jumpSequence.current || !wrapperRef.current) return
-      const el = wrapperRef.current?.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
-      if (el && el.getClientRects().length) {
-        located = true
-        if (restore) {
-          const wrapper = wrapperRef.current
-          wrapper.scrollTop = restore.top
-          wrapper.scrollLeft = restore.left
-          const rect = el.getBoundingClientRect()
-          const bounds = wrapper.getBoundingClientRect()
-          if (rect.bottom < bounds.top || rect.top > bounds.bottom) el.scrollIntoView({block:'center'})
-          const selection = restore.selection
-          if (selection && el.querySelector('.eyc-code-line')) {
-            startEditLine(lineIndex, undefined, undefined, undefined, true)
-            view.setTimeout(() => {
-              if (sequence === jumpSequence.current && editCellRef.current?.lineIndex === lineIndex)
-                inputRef.current?.setSelectionRange(...selection)
-            }, 0)
-          }
-          return
-        }
-        el.scrollIntoView({ behavior: 'auto', block: 'center' })
-        // 跳转只高亮目标时也要同步源码位置，无需强制打开单元格输入框。
-        onCursorChange?.(lineNumMaps.sourceLineNumMap.get(lineIndex) ?? line, 1, line)
-        setJumpFlash({ filePath, lineIndex })
-      } else {
-        // 先移动到目标附近，避免旧的滚动位置在下一帧将目标行移出虚拟窗口。
-        scrollToLineIndex(lineIndex, 'auto')
-        setVisibleLineWindow(prev => {
-          const startLine = Math.max(0, Math.floor((lineIndex - 80) / 32) * 32)
-          const endLine = Math.min(Math.max(logicalLineCount - 1, 0), Math.ceil((lineIndex + 80) / 32) * 32)
-          if (prev.startLine === startLine && prev.endLine === endLine) return prev
-          return { startLine, endLine }
-        })
-      }
+    let verifyAttempts = 0
+    // 目标行尚未渲染或大表首帧布局未撑开时，保持虚拟窗口覆盖目标行，避免它被窗口裁剪掉
+    const revealTargetWindow = (): void => {
+      scrollToLineIndex(lineIndex, 'auto')
+      setVisibleLineWindow(prev => {
+        const startLine = Math.max(0, Math.floor((lineIndex - 80) / 32) * 32)
+        const endLine = Math.min(Math.max(logicalLineCount - 1, 0), Math.ceil((lineIndex + 80) / 32) * 32)
+        if (prev.startLine === startLine && prev.endLine === endLine) return prev
+        return { startLine, endLine }
+      })
     }
-
+    // 跳转后布局（字体/行高/缩放、content-visibility 离屏块）可能在后续若干帧才展开，目标行会被顶出视口。
+    // 目标行首次可见即高亮，同时短暂观察沉降：若目标移出视口则重新对齐并刷新高亮；用户操作立即取消观察。
+    const startSettleWatch = (): void => {
+      const wrapper = wrapperRef.current
+      if (!wrapper || settleCleanupRef.current) return
+      const startedAt = Date.now()
+      let frame = 0
+      const cancel = (): void => {
+        if (frame) view.cancelAnimationFrame(frame)
+        frame = 0
+        wrapper.removeEventListener('wheel', cancel)
+        wrapper.removeEventListener('pointerdown', cancel)
+        wrapper.removeEventListener('keydown', cancel)
+        if (settleCleanupRef.current === cancel) settleCleanupRef.current = null
+      }
+      settleCleanupRef.current = cancel
+      wrapper.addEventListener('wheel', cancel, { passive: true })
+      wrapper.addEventListener('pointerdown', cancel)
+      wrapper.addEventListener('keydown', cancel)
+      const tick = (): void => {
+        frame = 0
+        if (sequence !== jumpSequence.current || wrapperRef.current !== wrapper || !wrapper.isConnected) { cancel(); return }
+        const currentWrapper = wrapper
+        const el = currentWrapper.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
+        if (el && el.getClientRects().length) {
+          const rect = el.getBoundingClientRect()
+          const bounds = currentWrapper.getBoundingClientRect()
+          const inViewport = rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom
+          if (!inViewport) {
+            el.scrollIntoView({ behavior: 'auto', block: 'center' })
+            setJumpFlash({ filePath, lineIndex })
+          }
+        } else {
+          revealTargetWindow()
+        }
+        if (Date.now() - startedAt > 1500) { cancel(); return }
+        frame = view.requestAnimationFrame(tick)
+      }
+      frame = view.requestAnimationFrame(tick)
+    }
+    const finishLocate = (): void => {
+      if (located) return
+      located = true
+      // 跳转只高亮目标时也要同步源码位置，无需强制打开单元格输入框。
+      onCursorChange?.(lineNumMaps.sourceLineNumMap.get(lineIndex) ?? line, 1, line)
+      setJumpFlash({ filePath, lineIndex })
+      startSettleWatch()
+    }
+    function retryLater(): void {
+      if (located || sequence !== jumpSequence.current || verifyAttempts++ > 120) return
+      view.requestAnimationFrame(focusTargetLine)
+    }
+    function focusTargetLine(): void {
+      if (located || sequence !== jumpSequence.current || !wrapperRef.current) return
+      const wrapper = wrapperRef.current
+      const el = wrapper.querySelector<HTMLElement>(`[data-line-index="${lineIndex}"]`)
+      if (restore) {
+        if (!el || !el.getClientRects().length) { retryLater(); return }
+        located = true
+        wrapper.scrollTop = restore.top
+        wrapper.scrollLeft = restore.left
+        const rect = el.getBoundingClientRect()
+        const bounds = wrapper.getBoundingClientRect()
+        if (rect.bottom < bounds.top || rect.top > bounds.bottom) el.scrollIntoView({block:'center'})
+        const selection = restore.selection
+        if (selection && el.querySelector('.eyc-code-line')) {
+          startEditLine(lineIndex, undefined, undefined, undefined, true)
+          view.setTimeout(() => {
+            if (sequence === jumpSequence.current && editCellRef.current?.lineIndex === lineIndex)
+              inputRef.current?.setSelectionRange(...selection)
+          }, 0)
+        }
+        return
+      }
+      if (!el || !el.getClientRects().length) {
+        revealTargetWindow()
+        retryLater()
+        return
+      }
+      el.scrollIntoView({ behavior: 'auto', block: 'center' })
+      const rect = el.getBoundingClientRect()
+      const bounds = wrapper.getBoundingClientRect()
+      const inViewport = rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom
+      if (!inViewport) {
+        revealTargetWindow()
+        retryLater()
+        return
+      }
+      finishLocate()
+    }
     const run = (): void => {
       focusTargetLine()
       if (located) return
