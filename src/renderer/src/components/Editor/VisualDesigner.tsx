@@ -2327,10 +2327,14 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       case '组合框': {
         const props = ctrl.properties || {}
         const kind = Number(props['类型'] ?? 2)
-        const items = String(props['列表项目'] ?? '').split('\n').filter(Boolean)
-        const curSel = Number(props['现行选中项'] ?? -1)
+        // 与真实列表项目一致：空行也是独立的项目，不能过滤掉，否则选中项下标会错位
+        const rawItems = String(props['列表项目'] ?? '').split(/\r?\n/)
+        const items = rawItems.length === 1 && rawItems[0] === '' ? [] : rawItems
+        // 现行选中项：-1 表示无选中项，设计器预览显示空白；0 为第一项
+        const curSelRaw = props['现行选中项']
+        const curSel = curSelRaw === undefined || curSelRaw === '' ? -1 : Math.trunc(Number(curSelRaw))
         const displayText = kind === 2
-          ? (curSel >= 0 && items[curSel] ? items[curSel] : (items[0] || ctrl.text))
+          ? (curSel >= 0 && curSel < items.length ? items[curSel] : '')
           : (String(props['内容'] ?? '') || ctrl.text)
         const bgNum = typeof props['背景颜色'] === 'number' ? (props['背景颜色'] as number) : 16777215
         const textNum = typeof props['文本颜色'] === 'number' ? (props['文本颜色'] as number) : 0
@@ -2566,9 +2570,11 @@ function VisualDesigner({ form, onChange, onRequestDelete, readOnly, onSelectCon
       }
       case '列表框': {
         const props = ctrl.properties || {}
-        const items = String(props['列表项目'] ?? '').split('\n').filter(Boolean)
+        const rawItems = String(props['列表项目'] ?? '').split(/\r?\n/)
+        const items = rawItems.length === 1 && rawItems[0] === '' ? [] : rawItems
         const rows = items.length ? items : ['列表项目 1', '列表项目 2', '列表项目 3']
-        const curSel = Number(props['现行选中项'] ?? -1)
+        const curSelRaw = props['现行选中项']
+        const curSel = curSelRaw === undefined || curSelRaw === '' ? -1 : Math.trunc(Number(curSelRaw))
         const bgNum = typeof props['背景颜色'] === 'number' ? (props['背景颜色'] as number) : 16777215
         const textNum = typeof props['文本颜色'] === 'number' ? (props['文本颜色'] as number) : 0
         return (

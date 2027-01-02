@@ -72,6 +72,8 @@ const coreDefaults: Record<string, DesignControl['properties']> = {
   文件框: { 通常:true, 存档:true, 只读:true, 边框:1, 背景颜色:0xffffff },
   目录框: { 边框:1, 背景颜色:0xffffff },
   驱动器框: { 背景颜色:0xffffff },
+  // 组合框默认不选中任何项：现行选中项 -1 显示空白，0 为第一项
+  组合框: { 现行选中项:-1 },
 }
 
 export function initialProperties(library:string,type:string): DesignControl['properties'] {
