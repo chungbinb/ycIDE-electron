@@ -121,7 +121,7 @@ export function encodeX64(program: NativeProgram, dll = false, projectDir = '') 
     },
     emit: (...bytes) => { code.push(...bytes) }, int32, relative, mark, callImport, loadWide, prologue, frame,
   }
-  const runtime = createRuntime({ ...asm, loadManaged, loadString })
+  const runtime = createRuntime({ ...asm, loadManaged, loadString }, !!program.legacyTextPositions)
   function freeDynamicArray(slot: NativeSlot): void {
     code.push(0x31, 0xd2, 0x45, 0x31, 0xc0, 0x41, 0xb9)
     int32(isManaged(slot.type) ? 8 : 4)

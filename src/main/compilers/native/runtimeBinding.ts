@@ -49,7 +49,8 @@ export function bindRuntime(name: string, inputs: TypedValue[], location: string
       return runtimeValue(conversion[arg.type], 'text', arg)
     }
     if (arg.type === 'int' || arg.type === 'bool') return runtimeValue('integerBytes', 'bytes', arg)
-    // 文本已经按 UTF-8 保存，直接转移当前表达式拥有的引用。
+    // 文本按 UTF-8 保存；导入工程（代码页 936）需要在后续阶段改走 GBK 编码，故先留标记。
+    if (arg.type === 'text') return runtimeValue('textBytes', 'bytes', arg)
     return { type: 'bytes', value: arg.value }
   }
   const [operation, result, ...types] = libraries.commands.get(name) ?? signatures[name as keyof typeof signatures]

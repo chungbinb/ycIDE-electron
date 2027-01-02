@@ -21,7 +21,7 @@ export function encodeI386(program:NativeProgram, dll=false, projectDir=''):Mach
   const coff:CoffCall[]=[]
   const a=i386Assembler()
   const {emit,word,branch,label,cmp,test,begin,end,load,call,save,temp,field,plus,local,arg,addr,reserve,store,crt,kernel,user,literal,pointer,global,api}=a
-  const rt=runtimeI386(a)
+  const rt=runtimeI386(a, !!program.legacyTextPositions)
   const {expr,invoke,bad,add,mul,keep}=rt
   const forms=program.window?[program.window,...program.window.secondary??[]]:[]
   const handles=program.staticCount,live=global(handles+forms.length)

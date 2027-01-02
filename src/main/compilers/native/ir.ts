@@ -71,7 +71,7 @@ export type RuntimeOperation =
   | 'exitProcess' | 'closeForm' | 'directory' | 'tick' | 'arrayDataPointer' | 'automationPointer' | 'slotPointer' | 'bufferSlot' | 'singlePointer' | 'bufferPointer' | 'numberPointer' | 'perfCount' | 'perfFrequency' | 'cpuName' | 'cpuVendor' | 'cpuFeature' | 'swap16' | 'swap32' | 'swap64' | 'timestampCounter' | 'removeFile'
   | 'wideText' | 'realToLong' | 'longToReal' | 'narrowInt' | 'toLong' | 'toReal' | 'roundSingle' | 'wideMath' | 'wideCompare' | 'tableIndex' | 'matrixSize'
   | 'cnConvert' | 'xpStyle' | 'iconvOpen' | 'iconvRun' | 'iconvClose' | 'iconvConvert' | 'byteAt'
-  | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'decode'
+  | 'concat' | 'equal' | 'byteLength' | 'blank' | 'integerBytes' | 'textBytes' | 'decode'
   | 'byteMid' | 'byteRight' | 'readByte' | 'readShort' | 'readInt' | 'readLong' | 'textLong'
   | 'length' | 'codePoint' | 'character' | 'mid' | 'right' | 'find'
   | 'integerText' | 'booleanText' | 'readFile' | 'writeFile' | 'exists'
@@ -220,6 +220,8 @@ export interface NativeFunction {
 }
 
 export interface NativeProgram {
+  /** 导入工程（代码页 936）保留易语言取文本中间原语义：起始位置 0 或负数返回空文本。 */
+  legacyTextPositions?: boolean
   runtimeInitializers?: string[]
   entry: string
   functions: NativeFunction[]

@@ -6,7 +6,8 @@ import type { Arg, Assembler32, Label } from './i386Assembler'
 
 // The bridge and generated procedures share a single allocator. A payload is
 // preceded by two signed words (reference count, byte length). -1 is immortal.
-export function runtimeI386(a:Assembler32) {
+export function runtimeI386(a:Assembler32, legacyTextPositions = false) {
+  const legacyMid = legacyTextPositions
   const {emit,branch,label,cmp,test,begin,end,load,call,save,temp,field,plus,local,arg,addr,reserve,store,crt,kernel,user,literal}=a
   const bad=Symbol('运行时错误')
   const errors=new Map<string,symbol>()
@@ -311,6 +312,12 @@ export function runtimeI386(a:Assembler32) {
         // A byte count is a safe upper bound on UTF-8 positions. Only a
         // right-aligned slice needs the exact code point count up front.
         const size=temp(binary||!right?len(x):expr('length',x)),n=reserve(),pos=reserve()
+        if(legacyMid&&!right&&op==='mid'){
+          // 导入工程保持易语言原语义：起始位置 0 或负数返回空文本。
+          const positive=Symbol();cmp(y,1);branch(positive,0x8d)
+          invoke('bytes',x,0);branch(done)
+          label(positive)
+        }
         save(n,right?y:z)
         cmp(local(n),0);branch(skip,0x8d);save(n,0);label(skip)
         if(!right){cmp(y,1);branch(other,0x8d);save(12,1);label(other)}

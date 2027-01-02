@@ -2225,6 +2225,12 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
     Bytes data(size_t(a->size)*width);
     for(int i=0;i<a->size;i++)memcpy(data.data()+size_t(i)*width,static_cast<int*>(a->data)+i,width);
     return f.bin(data);}
+  case 10358:{
+    // 标量到字节集：按声明宽度读取变量地址处的原始字节（小端），供到字节集(字节型/短整数型)使用。
+    auto address=(void*)f.raw(0);
+    const int width=int(f.raw(1));
+    if(!address||(width!=1&&width!=2&&width!=4&&width!=8))throw "invalid scalar bytes";
+    Bytes data;data.resize(size_t(width));memcpy(data.data(),address,size_t(width));return f.bin(data);}
   case 12153:case 10259:{
     auto parent=(HWND)f.raw(0);
     Text data=wide((void*)f.raw(1)),prefix=wide((void*)f.raw(2)),type=wide((void*)f.raw(3));
@@ -2338,6 +2344,23 @@ extern "C" __declspec(dllexport) Word yc_invoke(int op,Arg* args,Hooks* hooks) n
   }
   case 10253:SendMessageW((HWND)f.raw(0),BM_CLICK,0,0);return 0;
   case 10252:return wide((void*)f.raw(0)).compare(wide((void*)f.raw(1)));
+  case 10359:{
+    // 取字节集数据（字节型/短整数型/整数型）：一基索引；尾部不足定宽时高位补零，游标越过末尾置 -1。
+    auto data=bytes(f.raw(0));
+    int* cursor=args[1].tag==8?(int*)f.raw(1):nullptr;
+    const int width=int(f.raw(2));
+    const bool signedShort=int(f.raw(3))!=0;
+    int pos=cursor?*cursor:int(f.raw(1));
+    if(pos<1)pos=1;
+    const size_t start=size_t(pos-1);
+    size_t avail=start<data.size()?data.size()-start:0;
+    if(avail>size_t(width))avail=size_t(width);
+    long long value=0;
+    if(avail)memcpy(&value,data.data()+start,avail);
+    if(signedShort&&avail==2&&width==2&&(data[start+1]&0x80))value|=~0LL<<16;
+    if(cursor)*cursor=start+size_t(width)<data.size()?int(start+size_t(width)+1):-1;
+    return int(value);
+  }
   case 10357:case 10251:{
     const auto data=bytes(f.raw(0));
     int* cursor=args[1].tag==8?(int*)f.raw(1):nullptr;

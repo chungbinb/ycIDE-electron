@@ -21,7 +21,9 @@ const conditions = { eq: 0x84, ne: 0x85, lt: 0x8c, le: 0x8e, ge: 0x8d, gt: 0x8f,
  * 码点和字节偏移。只读常量采用同样的块头，引用计数为 -1。
  * 运行时以 Windows x64 ABI 借用输入，返回值交由调用方持有。
  */
-export function createRuntime(asm: RuntimeEmitter) {
+export function createRuntime(asm: RuntimeEmitter, legacyTextPositions = false) {
+  // 导入工程保留 取文本中间 起始位置 0/负数返回空文本 的语义
+  const legacySlice = legacyTextPositions
   const { emit, int32, relative, mark, callImport, loadManaged, loadString, loadWide } = asm
   const used = new Map<Helper, symbol>()
   function call(name: Helper): void {
@@ -153,6 +155,8 @@ export function createRuntime(asm: RuntimeEmitter) {
     error('DLL 文本参数转换失败')
   }
   const bodies: Record<Helper, (end: symbol) => void> = {
+    // 到字节集(文本) 在降级阶段已改写为普通工程复用缓冲、导入工程走内置 GBK 编码，不会走到这里。
+    textBytes(){ throw new Error('到字节集(文本) 未在降级阶段改写') },
     textReal(){
       set('rdx',0);callImport('ucrtbase.dll','strtod')
       emit(0x66,0x48,0x0f,0x7e,0xc0)
@@ -913,6 +917,15 @@ export function createRuntime(asm: RuntimeEmitter) {
       loadManaged('')
       jump(end)
       mark(nonEmpty)
+      if (legacySlice) {
+        // 导入工程保持易语言原语义：起始位置 0 或负数时返回空文本，而不是从首位截取。
+        const positive = Symbol()
+        emit(0x85, 0xd2)
+        branch('gt', positive)
+        loadManaged('')
+        jump(end)
+        mark(positive)
+      }
       // For a slice contained in a full ASCII prefix, byte and code-point
       // positions agree. Guard both the vector load and position arithmetic.
       const unicode = Symbol()
@@ -963,7 +976,7 @@ export function createRuntime(asm: RuntimeEmitter) {
       call('length')
       load('rcx', a)
       load('r8', b)
-      emit(0x44, 0x29, 0xc0, 0x8d, 0x50, 1)
+      emit(0x44, 0x29, 0xc0, 0x8d, 0x50, 0)
       call('mid')
     },
     find(end) {
