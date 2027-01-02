@@ -572,6 +572,41 @@ td.eyc-cell-bool-focus {
   color: var(--table-text, var(--text-primary, #f5f7f7));
 }
 
+/* 普通编辑：悬停已声明变量显示变量信息（名称/类型/作用域/数组/备注） */
+.eyc-var-hoverable {
+  cursor: help;
+}
+
+.eyc-debug-hover-remark {
+  font-size: 12px;
+  color: var(--text-secondary, #8ca8a2);
+  margin-bottom: 2px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 自定义数据类型成员 / 子程序参数列表 */
+.eyc-debug-hover-section {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary, #8ca8a2);
+}
+
+.eyc-debug-hover-members {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.eyc-debug-hover-member {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--table-text, var(--text-primary, #d6f7f1));
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .eyc-debug-line .eyc-code-line {
   background: var(--table-row-hover-bg-gradient, var(--table-row-hover-bg, var(--bg-hover, rgba(78, 201, 176, 0.12))));
 }
