@@ -3163,6 +3163,13 @@ function lowerFunction(
               const array=arrayVariable(arg,location,expr.name)
               return {type:'bytes',value:invoke(adapters.krnln,10064,[{type:'int',value:{kind:'arrayPointer',array}},numberArg(slot.integerBytes??4)],'bytes',[8,1])}
             }
+            // 标量：按声明宽度取原始字节（字节型 1、短整数型 2、小数型 4）。
+            if(slot && slot.length===undefined && arg.kind==='var'){
+              if(slot.single)
+                return {type:'bytes',value:invoke(adapters.krnln,10309,[coerce(lowerValue(arg,location),'real')],'bytes',[tag.real])}
+              if(slot.type==='int' && (slot.integerBytes===1 || slot.integerBytes===2))
+                return {type:'bytes',value:invoke(adapters.krnln,10358,[{type:'int',value:{kind:'address',target:slot}},numberArg(slot.integerBytes)],'bytes',[8,1])}
+            }
           }
           const output = libraries.optionalOutputs.get(expr.name)
           const args = expr.args.map((arg, i): TypedValue => {
@@ -5443,6 +5450,8 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     else code.push(entry)
   }
   const { functions, ordered, globals, scopes, staticCount, managedStatics, records, libraries: enabled } = collectDeclarations(code, window,dllOutput)
+  // 导入工程（代码页 936）沿用易语言 取文本中间 的边界语义；普通工程保持原有钳制行为。
+  const legacyTextPositions = legacyByteText && !dllOutput
   const libraries = bindLibraries(enabled, loadedLibraries, () => {
     const names = referencedCommands(new Map(code))
     for (const name of dlls.keys()) names.delete(name)
@@ -5604,10 +5613,12 @@ export function lowerSources(sources: Iterable<[string, string]>, requireEntry =
     const entry = callbackEntries.get(fn.name)
     if (entry) fn.callbackEntry = entry
   }
-  if (debug) return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
+  if (debug) return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered,
+    ...(legacyTextPositions?{legacyTextPositions:true}:{})}
   optimizeCalls(lowered)
   for (const fn of lowered) optimizeScalarIR(fn)
   for (const fn of lowered) optimizeSSA(fn)
   for (const fn of lowered) optimizeTextLoops(fn)
-  return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered}
+  return {entry:ENTRY_NAME,staticCount:nextStatic,managedStatics,window,functions:lowered,
+    ...(legacyTextPositions?{legacyTextPositions:true}:{})}
 }

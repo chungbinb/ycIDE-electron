@@ -55,6 +55,17 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
     if(node instanceof Map){for(const item of node.values())visit(item);return}
     if(Array.isArray(node)){node.forEach(visit);return}
     const c=node as RuntimeCall
+    if(c.kind==='runtime'&&(c.operation==='readByte'||c.operation==='readShort'||c.operation==='readInt')){
+      // 取字节集数据：尾部不足定宽时按零填充补齐，统一交给核心库处理，游标语义与原有实现一致。
+      const width=c.operation==='readByte'?1:c.operation==='readShort'?2:4
+      const [data,first,second]=c.args
+      const address=second?.value.kind==='address'?second:first?.value.kind==='address'?first:undefined
+      const index=address===first?second:first
+      c.args=[data,address??index,int(width),int(c.operation==='readShort'?1:0)]
+      c.operation='bridge'
+      c.bridge={dll:adapters.krnln.dll,op:10359,tags:[tag.bytes,address?8:1,1,1]}
+      caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
+    }
     if(caller.legacyByteText&&c.kind==='runtime'){
       // The three-argument intrinsic and the optional-argument form must
       // agree on byte offsets. Keep the ABI tags (omitted is not zero).
@@ -74,6 +85,21 @@ export function lowerNativeIntrinsics(program:NativeProgram, missing?:Set<number
         caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
         linkBuiltinLibrary(program,c,'legacyText',method)
       }
+      // 导入工程里 到字节集(文本) 按代码页 936 取字节，与文本索引的字节语义保持一致。
+      if(c.operation==='textBytes'){
+        caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
+        linkBuiltinLibrary(program,c,'legacyText','编码')
+      }
+      // 文本替换 在导入工程里按 GBK 字节位置替换。
+      if(c.operation==='bridge'&&c.bridge?.dll===adapters.krnln.dll&&c.bridge.op===232&&c.args[0]?.type==='text'){
+        if(c.args.length===3)c.args.push({type:'text',value:{kind:'string',value:''}})
+        caller.maxCallArgs=Math.max(caller.maxCallArgs,c.args.length)
+        linkBuiltinLibrary(program,c,'legacyText','替换')
+      }
+    }
+    if(c.kind==='runtime'&&c.operation==='textBytes'){
+      // 普通工程保持原样：直接复用文本自身的 UTF-8 缓冲区，不额外复制。
+      Object.assign(c,c.args[0].value)
     }
     if(!caller.name.startsWith('$builtin.')&&c.kind==='runtime'&&c.operation==='bridge'&&c.bridge){
       const library=c.bridge.dll===adapters.sqlite3.dll?'sqlite3':c.bridge.dll===adapters.sqlitedb.dll?'sqlitedb':undefined
