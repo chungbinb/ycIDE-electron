@@ -169,6 +169,7 @@ export interface SourceLocation {
 }
 
 export interface EycTableEditorHandle {
+  flushPendingInput: () => void
   captureLocation: (line?: number) => SourceLocation
   restoreLocation: (location: SourceLocation) => void
   insertLibraryCode: (text:string) => boolean
@@ -455,6 +456,7 @@ function parseClassInfoFromLines(lines: ReturnType<typeof parseLines>, sourceFil
   }
   return cls
 }
+const classHintCache = new WeakMap<{ text: string }, HoverClassInfo | null>()
 // ===== 行内编辑输入框悬停：按鼠标横坐标 + 输入框实际字体测量定位所在标识符 =====
 let codeHoverMeasureCtx: CanvasRenderingContext2D | null = null
 const CODE_HOVER_TOKEN_CHAR = /[A-Za-z0-9_\u4e00-\u9fff\u3400-\u4dbf\uac00-\ud7a3\u3040-\u30ff.．。]/
@@ -581,6 +583,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const editCellOrigValRef = useRef<string>('') // 表格单元格编辑前的原始值（liveUpdate 会实时更新 lines，需保存原始值用于重命名比较）
   const codeLineEditOrigValRef = useRef<string>('') // 代码行编辑初始值，用于无改动时跳过重排
   const editOrigRawLineRef = useRef<string>('') // 代码行编辑前的整行原始文本，编辑期间供流程模型使用（避免正在键入/删除的流程命令实时改流程线）
+  const liveUpdateRef = useRef<(value: string) => void>(() => {})
   const liveUpdateTimerRef = useRef<number | null>(null)
   const pendingLiveUpdateValRef = useRef<string | null>(null)
   const [expandedLines, setExpandedLines] = useState<Set<number>>(new Set())
@@ -675,10 +678,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       setDiagnosticsText(currentText)
       return
     }
-    // 编辑期间冻结诊断：命令还没敲完时实时算诊断，会让当前行立刻出现错误标记（波浪线/标红），
-    // 该行样式与高度随之变化并触发重排，输入框被重建后失焦，用户无法继续输入或退格。
-    // 诊断等提交（editCell 归空）后再一次性刷新，保证「最多提示命令不存在，但不打断输入」。
-    return
+    const timer = window.setTimeout(() => setDiagnosticsText(currentText), 350)
+    return () => window.clearTimeout(timer)
   }, [currentText, editCell])
 
   // ===== 行选择状态 =====
@@ -3549,20 +3550,16 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   useEffect(() => {
     const normalizedValue = normalizeNonFlowCommandIndent(value)
     if (normalizedValue !== prevRef.current) {
-      // value 与本编辑器上次写入的值相同（selfEcho），差异只可能来自 normalizeNonFlowCommandIndent
-      // 去掉行首缩进：这是自身回流，不是外部替换，不能借它清空编辑态，否则行内退格/输入会让
-      // 输入框被卸载而失焦。只在确实处于编辑态时才做这项比较，避免非编辑期多算一遍全文。
-      // 用户光标还在行内输入框里，说明任何文本回流都来自自身键入/退格，绝不能清空编辑态：
-      // 否则输入框被卸载，表现为「打几个字母或退格到空行时光标消失，必须重新点这一行」。
-      const typingInInput = document.activeElement === inputRef.current || document.activeElement === paramInputRef.current
-      const selfEcho = value === prevRef.current
-      const indentOnly = typingInInput || (selfEcho && !!editCellRef.current &&
-        normalizedValue.replace(/^[ \t]+/gm, '') === value.replace(/^[ \t]+/gm, ''))
+      // 只有最近一次写回的原文经过缩进归一化才保留编辑态。聚焦期间也可能收到撤销或外部替换。
+      const indentOnly = value === prevRef.current && normalizedValue.replace(/^[ \t]+/gm, '') === value.replace(/^[ \t]+/gm, '')
       // 外部替换了整份文本（切换文档标签复用同一编辑器实例 / 全局撤销等外部写入）：挂着的
       // 单元格/行编辑态必须丢弃并抑制其 blur 提交——否则旧文档的编辑值会按旧行号、旧字段
       // commit 进新文本（实测：常量值单元格编辑中切到全局变量文档，「全局变量2, 整数型」被
       // 写成「全局变量2, 6」）。
       if (editCellRef.current && !indentOnly) {
+        if (liveUpdateTimerRef.current !== null) window.clearTimeout(liveUpdateTimerRef.current)
+        liveUpdateTimerRef.current = null
+        pendingLiveUpdateValRef.current = null
         suppressBlurCommitUntilRef.current = Date.now() + 300
         setEditCell(null)
       }
@@ -4179,9 +4176,12 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     }
     // --- 类模块（.ecc）：类名/基类/类成员/类方法 ---
     const classMap = new Map<string, HoverClassInfo>()
-    for (const source of projectSources || []) {
-      if (!/\.ecc$/i.test(source.filePath || '')) continue
-      const parsedClass = parseClassInfoFromLines(parseLines(source.text || ''), baseNameOf(source.filePath))
+    for (const { doc } of workspace.documents.values()) {
+      if (!/\.ecc$/i.test(doc.filePath)) continue
+      if (!classHintCache.has(doc)) {
+        classHintCache.set(doc, parseClassInfoFromLines(parseLines(doc.text), baseNameOf(doc.filePath)))
+      }
+      const parsedClass = classHintCache.get(doc)
       if (parsedClass) classMap.set(parsedClass.name, parsedClass)
     }
     if (isClassModule) {
@@ -4319,7 +4319,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       return null
     }
     return { lookupSymbol, lookupTableCell, lookupClassMemberAccess }
-  }, [parsedLines, projectDataTypes, projectSubprograms, projectSources, variableHoverLookup, filePath, isClassModule])
+  }, [parsedLines, projectDataTypes, projectSubprograms, workspace, variableHoverLookup, filePath, isClassModule])
   symbolHoverLookupRef.current = symbolHover.lookupSymbol
   tableCellHoverLookupRef.current = symbolHover.lookupTableCell
   resolveClassMemberAccessRef.current = symbolHover.lookupClassMemberAccess
@@ -5359,10 +5359,7 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     for (const c of allCommandsRef.current) {
       if (c.category.includes('常量') || c.name.startsWith('#')) continue
       s.add(c.name)
-      // 易语言允许在窗口代码里省略对象前缀直接调用对象成员命令（如「取窗口句柄()」即「对象.取窗口句柄()」），
-      // 命令表里登记的是带前缀的名字，这里补上无前缀形式，避免导入的原版源码被误报「未知命令」。
-      const bare = c.name.split('.').pop()
-      if (bare && bare !== c.name) s.add(bare)
+      if (c.name === '对象.取窗口句柄') s.add('取窗口句柄')
     }
     for (const c of dllCompletionItemsRef.current) s.add(c.name)
     for (const name of userSubCompletionNames) s.add(name)
@@ -5404,15 +5401,13 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   const diagCommandSignatures = useMemo(() => {
     const map: Record<string, DiagCommandSignature> = {}
     for (const c of [...allCommandsRef.current, ...dllCompletionItemsRef.current]) {
-      if (!c.name || c.isMember) continue
+      if (!c.name || (c.isMember && c.name !== '对象.取窗口句柄')) continue
       const signature = {
         params: c.params.map(p => ({ name: p.name, type: p.type, optional: p.optional, isArray: p.isArray, repeatable: p.repeatable })),
         returnType: c.returnType || '',
       }
       map[c.name] = signature
-      // 无前缀调用对象成员命令时同样按该命令签名做实参检查（如「取窗口句柄()」返回整数型）。
-      const bare = c.name.split('.').pop()
-      if (bare && bare !== c.name && !map[bare]) map[bare] = signature
+      if (c.name === '对象.取窗口句柄') map['取窗口句柄'] ??= signature
     }
     return map
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -8432,6 +8427,15 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
   }
 
   useImperativeHandle(ref, () => ({
+    flushPendingInput: () => {
+      const pending = pendingLiveUpdateValRef.current
+      if (pending == null || !editCellRef.current) return
+      if (liveUpdateTimerRef.current != null) window.clearTimeout(liveUpdateTimerRef.current)
+      liveUpdateTimerRef.current = null
+      pendingLiveUpdateValRef.current = null
+      // 保存读取父组件标签快照之前，先提交节流队列里的最后一次输入。
+      flushSync(() => liveUpdateRef.current(pending))
+    },
     captureLocation,
     restoreLocation: loc => {
       focusWrapper()
@@ -9041,6 +9045,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
     applyTextChange(nt)
   }, [applyTextChange, editCell, lines, replaceCallArg, parseAssignmentLineParts, restoreJudgeStartAlias])
 
+  liveUpdateRef.current = liveUpdate
+
   // 输入高频（尤其长按退格）时将文档同步节流到固定频率，降低全量重算导致的卡顿。
   const scheduleLiveUpdate = useCallback((val: string) => {
     pendingLiveUpdateValRef.current = val
@@ -9378,6 +9384,8 @@ const EycTableEditor = forwardRef<EycTableEditorHandle, EycTableEditorProps>(fun
       <div
         className="eyc-table-wrapper"
         ref={wrapperRef}
+        onWheelCapture={() => { subNavSeqRef.current++ }}
+        onPointerDownCapture={() => { subNavSeqRef.current++ }}
         onMouseDown={(e) => {
           // 空白处按下（往上拖多选的起点）：起始可见行按按下位置定。此前沿用上一次点过的单元格所在行，
           // 一拖就从那一行开始高亮到鼠标处

@@ -25,7 +25,7 @@ export type EProjectImportErrorCode =
   | 'conversionFailed'
 
 export type EProjectImportResult =
-  | { status: 'success'; projectDir: string; eppPath: string; warnings: string[]; controlLibraries?: string[] }
+  | { status: 'success'; projectDir: string; eppPath: string; warnings: string[] }
   | { status: 'passwordRequired'; passwordHint?: string }
   | { status: 'passwordInvalid'; passwordHint?: string }
   | { status: 'targetConflict'; eFilePath: string; projectName: string; targetDir: string }

@@ -558,8 +558,11 @@ function parseProjectDllCommandsByParsedLines(content: string, out: Map<string, 
   }
 }
 
-function findUserSubprogramDetailInText(content: string, subName: string, preferredAssembly = ''): CommandDetail | null {
-  const parsed = parseLines(content)
+const hintCache = new WeakMap<{ text: string }, CommandDetail[]>()
+function sourceHints(source: { text: string }): CommandDetail[] {
+  const cached = hintCache.get(source)
+  if (cached) return cached
+  const parsed = parseLines(source.text)
   const candidates: CommandDetail[] = []
   let assembly = ''
   for (let i = 0; i < parsed.length; i++) {
@@ -568,7 +571,7 @@ function findUserSubprogramDetailInText(content: string, subName: string, prefer
     if (ln.type !== 'sub') continue
     const f = ln.fields
     const name = (f[0] || '').trim()
-    if (name !== subName) continue
+    if (!name) continue
     const params: CommandDetail['params'] = []
     for (let j = i + 1; j < parsed.length; j++) {
       const next = parsed[j]
@@ -601,8 +604,8 @@ function findUserSubprogramDetailInText(content: string, subName: string, prefer
       params,
     })
   }
-  if (candidates.length === 0) return null
-  return (preferredAssembly && candidates.find(c => c.assemblyName === preferredAssembly)) || candidates[0]
+  hintCache.set(source, candidates)
+  return candidates
 }
 
 async function findProjectDllDetail(
@@ -1615,41 +1618,17 @@ function App(): React.JSX.Element {
       '通用型': '可承载多种类型的值。',
     }
 
-    const resolveSubprogramDetail = async (subName: string, preferredAssembly: string): Promise<CommandDetail | null> => {
-      const tabs = openTabsRef.current || []
-      let found: CommandDetail | null = null
-      for (const tab of tabs) {
-        const content = tab?.value
-        if (!content) continue
-        if (tab.language !== 'eyc' && !/\.(eyc|ecc)$/i.test(tab.filePath || '')) continue
-        const hit = findUserSubprogramDetailInText(content, subName, preferredAssembly)
-        if (hit) {
-          if (!found || (preferredAssembly && hit.assemblyName === preferredAssembly)) found = hit
-          if (preferredAssembly && hit.assemblyName === preferredAssembly) break
+    const resolveSubprogramDetail = (subName: string, preferredAssembly: string): CommandDetail | null => {
+      let fallback: CommandDetail | null = null
+      for (const source of editorRef.current?.getHintSources() ?? []) {
+        if (!/\.(eyc|ecc)$/i.test(source.filePath)) continue
+        for (const hit of sourceHints(source)) {
+          if (hit.name !== subName) continue
+          if (preferredAssembly && hit.assemblyName === preferredAssembly) return hit
+          if (!/\.ecc$/i.test(source.filePath)) fallback ??= hit
         }
       }
-      if (preferredAssembly && found?.assemblyName === preferredAssembly) return found
-      if (currentProjectDir) {
-        try {
-          const opened = new Set(tabs.map(t => (t.filePath || '').replace(/\\/g, '/').toLowerCase()))
-          const files = await window.api?.file?.readDir(currentProjectDir) as string[] | undefined
-          if (files) {
-            for (const f of files) {
-              if (!/\.(eyc|ecc)$/i.test(f)) continue
-              const fp = joinPath(currentProjectDir, f)
-              if (opened.has(fp.replace(/\\/g, '/').toLowerCase())) continue
-              const content = await window.api?.project?.readFile(fp)
-              if (!content) continue
-              const hit = findUserSubprogramDetailInText(content, subName, preferredAssembly)
-              if (hit) {
-                if (!found || (preferredAssembly && hit.assemblyName === preferredAssembly)) found = hit
-                if (preferredAssembly && hit.assemblyName === preferredAssembly) break
-              }
-            }
-          }
-        } catch { /* 读取工程文件失败时退回已收集结果 */ }
-      }
-      return found
+      return fallback
     }
 
     if (commandName.startsWith('__TYPE__:')) {
@@ -1738,7 +1717,7 @@ function App(): React.JSX.Element {
         }
       }
 
-      const resolved = await resolveSubprogramDetail(subName, assemblyName)
+      const resolved = resolveSubprogramDetail(subName, assemblyName)
       if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
       setCommandDetail({
@@ -1811,7 +1790,7 @@ function App(): React.JSX.Element {
       const subName = (sep >= 0 ? payload.slice(0, sep) : payload).trim()
       const assemblyName = (sep >= 0 ? payload.slice(sep + 1) : '').trim()
       if (!subName) return
-      const resolved = await resolveSubprogramDetail(subName, assemblyName)
+      const resolved = resolveSubprogramDetail(subName, assemblyName)
       if (version !== commandHintVersion.current) return
       setHighlightParamIndex(paramIndex)
       setCommandDetail(resolved ? {
@@ -1875,7 +1854,7 @@ function App(): React.JSX.Element {
           setCommandDetail(projectDllDetail)
         } else {
           // 库命令/控件方法/DLL 均未命中：尝试按用户子程序（含 .ecc 类方法，对象.方法 已归一化为方法名）解析真实签名
-          const userSubDetail = await resolveSubprogramDetail(name, '')
+          const userSubDetail = resolveSubprogramDetail(name, '')
           if (version !== commandHintVersion.current) return
           if (userSubDetail) {
             setCommandDetail(userSubDetail)

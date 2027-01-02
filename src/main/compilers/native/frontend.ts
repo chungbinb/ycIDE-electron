@@ -1507,16 +1507,14 @@ function lowerFunction(
     }
     if(otherWindow && adapters.krnln.methods.some(m=>m.owner==='窗口'&&m.name===memberName))
       obj={name:'窗口',library:adapters.krnln}
-    if(window && (!parts || parts[1]===window.name || memberName==='弹出菜单'&&window.controls.some(c=>c.name===parts[1])) && !callableNames.has(expr.name)){
-      // 易语言允许省略对象前缀直接调用窗口成员命令：取窗口句柄 () 即本窗口句柄，
-      // 组件名.取窗口句柄 () 即该组件的窗口句柄（与对象.取窗口句柄 帮助一致）。
-      if(memberName==='取窗口句柄'&&!expr.args.length){
-        if(!parts)return formHandle
-        if(!parts[2]){
-          const index=window.controls.findIndex(c=>c.name===parts[1]&&!!c.className)
-          if(index>=0)return {type:'int',value:{kind:'widget',control:index+1}}
-        }
+    if(window && memberName==='取窗口句柄' && !expr.args.length && !callableNames.has(expr.name)){
+      if(!parts || (parts[1]===window.name && !parts[2] && !scopeOf(parts[1])))return formHandle
+      if(!parts[2] && !scopeOf(parts[1])){
+        const index=window.controls.findIndex(c=>c.name===parts[1]&&!!c.className)
+        if(index>=0)return {type:'int',value:{kind:'widget',control:index+1}}
       }
+    }
+    if(window && (!parts || parts[1]===window.name || memberName==='弹出菜单'&&window.controls.some(c=>c.name===parts[1])) && !callableNames.has(expr.name)){
       if(memberName==='是否已创建'&&expr.args.length===1){
         const argument=expr.args[0]
         const key=argument.kind==='var'?argument.name:argument.kind==='arrayIdx'?argument.arrayName:''
@@ -1543,11 +1541,14 @@ function lowerFunction(
       if(memberName==='弹出菜单'||memberName==='弹出托盘菜单'){
         const [menu,...coords]=expr.args
         const key=menu?.kind==='var'?menu.name:menu?.kind==='ctrlProp'&&menu.objectName===window.name?menu.propertyName:''
-        // 「菜单」数据类型的变量在易语言里代表本窗口菜单，原生侧按整数型保存（没有运行时句柄），
-        // 名称对不上已登记菜单项时退回窗口根菜单，避免「弹出菜单 (菜单)」被判成缺少菜单。
-        const id=menus.get(key) ?? (key&&(window.menu?.length??0)>0?1:0)
-        if(!id||coords.length>2)return fail(location,'弹出菜单需要当前窗口的菜单和可选坐标')
-        const values=[formHandle,numberArg(id)]
+        const scope=menu?.kind==='var'?scopeOf(key):undefined
+        const slot=scope?.get(key)
+        const id=menus.get(key)
+        const menuValue=scope
+          ? slot?.menu && slot.length===undefined ? scalar(key,location) : undefined
+          : id ? numberArg(id) : undefined
+        if(!menuValue||coords.length>2)return fail(location,'弹出菜单需要当前窗口的菜单和可选坐标')
+        const values=[formHandle,menuValue]
         const tags=[8,1]
         for(let i=0;i<2;i++){
           const arg=coords[i]

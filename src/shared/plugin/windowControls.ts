@@ -20,16 +20,15 @@ export interface WindowControlCapability {
   englishName: string
   className?: string
   topLevel?: boolean
+  nonVisual?: boolean
+  toolboxCategory?: string
 }
 
 export function windowUnitSupportsTarget(unit: WindowControlCapability, target: string): boolean {
-  const targets = unit.supportedTargets?.length
-    ? unit.supportedTargets
-    : (unit.controlAdapters?.includes('win32') || unit.className ? ['windows'] : [])
-  if (targets.length) return supportsWindowTarget(targets, target)
-  // 功能组件（时钟、通用对话框、菜单、拖放对象等）不创建窗口，也没有平台相关的绘制代码。
-  // 它们没有可推断的目标平台，若按「未声明即不支持」处理，组件箱不会列出、设计器还会把已放置的控件标成不支持。
-  return target === 'windows' || target.startsWith('windows-')
+  if (unit.supportedTargets !== undefined) return supportsWindowTarget(unit.supportedTargets, target)
+  const functional = !unit.topLevel && !unit.controlAdapters?.length && !unit.uiProviders?.length &&
+    (unit.nonVisual || unit.toolboxCategory === '功能组件')
+  return !!(unit.controlAdapters?.includes('win32') || unit.className || functional) && supportsWindowTarget(['windows'], target)
 }
 
 export function windowUnitKey(unit: WindowUnitIdentity): string {

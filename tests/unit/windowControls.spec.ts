@@ -75,7 +75,10 @@ describe('window control metadata identity', () => {
   it('keeps functional components supported on windows targets', () => {
     // 时钟 / 通用对话框 / 菜单 / 拖放对象没有窗口类名，也未声明目标平台：
     // 旧实现把它们当成「不支持任何平台」，组件箱不列出、已放置控件还会被标红。
-    const timer = { englishName: 'Timer' }
+    const timer = { englishName: 'Timer', toolboxCategory: '功能组件' }
+    expect(windowUnitSupportsTarget({ englishName: 'Unknown' }, 'windows')).toBe(false)
+    expect(windowUnitSupportsTarget({ ...timer, supportedTargets: [] }, 'windows')).toBe(false)
+    expect(windowUnitSupportsTarget({ ...timer, controlAdapters: ['eui'] }, 'windows')).toBe(false)
     for (const target of ['windows', 'windows-x64', 'windows-x86', 'windows-arm64']) {
       expect(windowUnitSupportsTarget(timer, target)).toBe(true)
     }

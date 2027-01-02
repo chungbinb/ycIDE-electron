@@ -361,6 +361,7 @@ export interface EditorHandle {
   insertLocalVariable: () => void
   insertConstant: () => void
   navigateToLine: (line: number, expectedTabId?: string) => void
+  getHintSources: () => Array<{ filePath: string; text: string }>
   navigateToSubprogram: (subName: string, fallbackLine?: number, targetFilePath?: string) => void
   getVisibleLineForSourceLine: (line: number) => number
   updateFormProperty: (targetKind: 'form' | 'control', controlId: string | null, propName: string, value: ControlPropertyValue) => void
@@ -908,6 +909,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   }, [floating])
 
   const saveTabAs = useCallback(async (tabId: string): Promise<string | null> => {
+    if (tabId === activeTabIdRef.current) eycEditorRef.current?.flushPendingInput()
     const tab = tabsRef.current.find(t => t.id === tabId)
     if (!tab || revealDraft(tab)) return null
 
@@ -946,6 +948,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
   const saveCurrentFile = useCallback((currentId = activeTabIdRef.current) => {
     void (async () => {
       if (!currentId) return
+      if (currentId === activeTabIdRef.current) eycEditorRef.current?.flushPendingInput()
       const tab = tabsRef.current.find(t => t.id === currentId)
       if (!tab || revealDraft(tab)) return
       if (!tab.filePath) {
@@ -964,6 +967,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
   // 先检查整个范围，再写盘。窗口草稿未通过检查时保留所有未保存状态，阻止关闭。
   const saveAllFiles = useCallback(async (directory?: string) => {
+    eycEditorRef.current?.flushPendingInput()
     const pending = tabsRef.current.filter(t=>t.filePath && (!directory || isFileInProjectDir(t.filePath,directory)) && isTabModified(t))
     if (pending.some(revealDraft)) return false
     try {
@@ -1514,6 +1518,15 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
 
   // 暴露给父组件的方法
   useImperativeHandle(ref, () => ({
+    getHintSources: () => {
+      const sources = new Map([...eycLanguageServiceRef.current.workspace.documents].map(([key, entry]) => [key, entry.doc]))
+      for (const tab of tabs) {
+        if (!tab.filePath || !/\.(eyc|ecc)$/i.test(tab.filePath)) continue
+        const key = sourcePathKey(tab.filePath)
+        if (sources.get(key)?.text !== tab.value) sources.set(key, {filePath:tab.filePath, text:tab.value})
+      }
+      return [...sources.values()]
+    },
     insertLibraryCode: text=>eycEditorRef.current?.insertLibraryCode(text) ?? false,
     openLibraryDetail,
     openPluginDetail,
@@ -1812,7 +1825,7 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
       // 调用方（项目树点击）刚 openFile(tab) 就调用本方法时，React 提交可能还没发生：
       // 闭包里的 activeTabId/tabs 与 eycEditorRef 仍指向旧标签的编辑器实例，跳转会落在旧实例上随后随卸载丢失。
       // 目标文件尚未成为当前活动标签 → 先挂起，由 activeTabId/tabs 变化后的 effect 在目标标签提交、编辑器挂载后执行。
-      if (targetFilePath && (!active || active.filePath !== targetFilePath)) {
+      if (targetFilePath && (!active?.filePath || sourcePathKey(active.filePath) !== sourcePathKey(targetFilePath))) {
         pendingNavigateRef.current = { kind: 'navigate', subName, fallbackLine, targetFilePath, createdAt: Date.now() }
         return
       }
@@ -2219,10 +2232,11 @@ const Editor = forwardRef<EditorHandle, ThemePageProps & { loadRenameTab?: (path
     // 需要切到指定文件才能执行的导航：等目标文件成为活动标签；超过 3 秒仍未就绪则作废，避免之后切到该文件时突然跳动。
     if (pendingNav.kind === 'navigate' && pendingNav.targetFilePath) {
       const activeNow = tabs.find(t => t.id === activeTabId)
-      if (!activeNow || activeNow.filePath !== pendingNav.targetFilePath) {
-        if (Date.now() - (pendingNav.createdAt || 0) > 3000) pendingNavigateRef.current = null
+      if (Date.now() - (pendingNav.createdAt || 0) > 3000) {
+        pendingNavigateRef.current = null
         return
       }
+      if (!activeNow?.filePath || sourcePathKey(activeNow.filePath) !== sourcePathKey(pendingNav.targetFilePath)) return
     }
     const activeT = tabs.find(t => t.id === activeTabId)
     if (!activeT || activeT.language !== 'eyc') return

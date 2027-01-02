@@ -454,7 +454,7 @@ describe('对象成员命令省略前缀', () => {
   const check = (text: string) => buildEditorDiagnosticsProblems({
     text,
     hasCommandCatalog: true,
-    validCommandNames: ['对象.取窗口句柄', '弹出菜单', '调试输出'],
+    validCommandNames: ['对象.取窗口句柄', '对象.私有成员测试', '弹出菜单', '调试输出'],
     allKnownVarNames: ['句柄', '菜单'],
     reservedNames: [],
     commandSignatures: {},
@@ -462,6 +462,9 @@ describe('对象成员命令省略前缀', () => {
   it('取窗口句柄 () 按对象.取窗口句柄 识别，不再报未知命令', () => {
     expect(check('.子程序 测试\n.局部变量 句柄, 整数型\n句柄 ＝ 取窗口句柄 ()\n')
       .filter(problem => problem.message.includes('未知命令'))).toEqual([])
+  })
+  it('其他对象方法仍需对象前缀', () => {
+    expect(check('.子程序 测试\n私有成员测试 ()\n').some(p => p.message.includes('未知命令'))).toBe(true)
   })
   it('真正的未知命令仍然报错', () => {
     expect(check('.子程序 测试\n不存在的命令 ()\n')

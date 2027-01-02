@@ -237,7 +237,7 @@ function publicSignatures(source:string,visibility?:string):string[]{
   return result.sort()
 }
 
-export function writeImportedProject(options: ImportedProjectWriteOptions, virtual?: Map<string,string>): { projectDir: string; eppPath: string; warnings: string[]; controlLibraries: string[] } {
+export function writeImportedProject(options: ImportedProjectWriteOptions, virtual?: Map<string,string>): { projectDir: string; eppPath: string; warnings: string[] } {
   const warnings: string[] = []
   function writeFileSync(path:string, value:string|Uint8Array, encoding?:'utf8'|'utf-8'){
     if(!virtual)return writeDiskFile(path,value,encoding)
@@ -271,7 +271,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     : []
   const files: string[] = []
 
-  // 窗口里用到的第三方组件来自哪些支持库：导入后据此自动加载对应支持库，避免设计器把控件判成「不支持」。
+  // 窗口里用到的第三方组件来自哪些支持库：按工程查询对应控件元数据，避免设计器把控件判成「不支持」。
   const controlLibraries = new Set<string>()
   for(const form of parsedProject.forms??[]){
     const klass=parsedProject.classes.find(c=>c.id===form.classId||c.formId===form.id)
@@ -511,6 +511,7 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     `OutputType=${inferOutputType(options.snapshot, files.some(line=>line.startsWith('File=EFW|')) || parsedProject.classes.some(c => c.formId > 0))}`,
     ...(!parsedProject.forms?.length&&files.some(line=>line.startsWith('File=EFW|'))?['StartFromEntry=1']:[]),
     'Platform=x64',
+    ...(controlLibraries.size ? ['ControlLibraries=' + [...controlLibraries].filter(id => !/[,\r\n]/.test(id)).join(',')] : []),
     'LegacyReferenceTemps=1',
     'LegacyTextCodePage=936',
     ...referencedModules.map(ref => 'Module=' + ref),
@@ -548,5 +549,5 @@ export function writeImportedProject(options: ImportedProjectWriteOptions, virtu
     warnings.push('已链接第三方兼容模块 '+compatibility.marker.module)
   }
   writeFileSync(eppPath, eppLines.join('\n'), 'utf-8')
-  return { projectDir: options.projectDir, eppPath, warnings, controlLibraries: [...controlLibraries] }
+  return { projectDir: options.projectDir, eppPath, warnings }
 }
